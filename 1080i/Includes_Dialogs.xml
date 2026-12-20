@@ -1,0 +1,1122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dialog building blocks. -->
+<includes>
+	<expression name="Ctx_HasFavouriteButton">String.IsEqual(Control.GetLabel(1001),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1001),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1002),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1002),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1003),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1003),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1004),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1004),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1005),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1005),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1006),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1006),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1007),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1007),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1008),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1008),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1009),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1009),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1010),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1010),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1011),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1011),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1012),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1012),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1013),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1013),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1014),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1014),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1015),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1015),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1016),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1016),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1017),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1017),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1018),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1018),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1019),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1019),$LOCALIZE[14077]) | String.IsEqual(Control.GetLabel(1020),$LOCALIZE[14076]) | String.IsEqual(Control.GetLabel(1020),$LOCALIZE[14077])</expression>
+	<!-- constants -->
+	<constant name="dlg_panel_x">1200</constant>
+	<constant name="dlg_panel_w">720</constant>
+	<constant name="dlg_panel_pad">72</constant>
+	<constant name="dlg_panel_in_w">576</constant>
+	<constant name="dlg_panel_top">64</constant>
+	<constant name="dlg_track_row_h">58</constant>
+	<constant name="dlg_osd_row_h">76</constant>
+	<constant name="dlg_row_pad">16</constant>
+	<constant name="dlg_check">22</constant>
+	<constant name="dlg_check_gutter">56</constant>
+	<constant name="dlg_btn_h">60</constant>
+	<!-- expressions -->
+	<expression name="Dlg_IsTrackPanel">Player.HasVideo + Window.IsActive(fullscreenvideo)</expression>
+	<expression name="Dlg_FromSubtitleSettings">Window.IsVisible(osdsubtitlesettings)</expression>
+	<expression name="Dlg_IsOSDSettings">Window.IsActive(osdaudiosettings) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(osdvideosettings) | Window.IsActive(osdcmssettings)</expression>
+	<!-- variables -->
+	<variable name="Dlg_SelectKicker">
+		<value condition="Window.IsVisible(osdsubtitlesettings)">$LOCALIZE[31127]$VAR[PL_Container_3_NumItems_Track]</value>
+		<value condition="Window.IsVisible(osdaudiosettings)">$LOCALIZE[31128]$VAR[PL_Container_3_NumItems_Track]</value>
+		<value condition="Window.IsVisible(osdvideosettings)">$LOCALIZE[31398]$VAR[PL_Container_3_NumItems_Option]</value>
+		<value condition="Control.IsVisible(6)">$LOCALIZE[31535]$VAR[PL_Container_6_NumItems_Item]</value>
+		<value>$LOCALIZE[31535]$VAR[PL_Container_3_NumItems_Item]</value>
+	</variable>
+	<variable name="Dlg_SelectPosition">
+		<value condition="Control.IsVisible(6)">$INFO[Container(6).CurrentItem]$INFO[Container(6).NumItems, / ,]</value>
+		<value>$INFO[Container(3).CurrentItem]$INFO[Container(3).NumItems, / ,]</value>
+	</variable>
+	<variable name="Dlg_PlayState">
+		<value condition="Player.Paused">$LOCALIZE[31536]  ·  $INFO[Player.Time]$INFO[Player.Duration, / ,]</value>
+		<value>$INFO[Player.Time]$INFO[Player.Duration, / ,]</value>
+	</variable>
+	<variable name="Dlg_PlayTitle">
+		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TVShowTitle]</value>
+		<value>$INFO[VideoPlayer.Title]</value>
+	</variable>
+	<variable name="Dlg_AddonNewsLabel">
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.addonnews))">$LOCALIZE[31537]</value>
+		<value>$LOCALIZE[31538]</value>
+	</variable>
+	<!-- texture switches -->
+	<include name="Dlg_Tex_DialogButton">
+		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
+	</include>
+	<include name="Dlg_Tex_RowFocus">
+		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+	</include>
+	<include name="Dlg_Tex_RowRule">
+		<param name="flip">false</param>
+		<definition>
+			<texturenofocus border="0,0,0,2" flipy="$PARAM[flip]" colordiffuse="00ffffff">dialogs/row_rule.png</texturenofocus>
+		</definition>
+	</include>
+	<!-- generic dialog -->
+	<include name="MR_GenericDialog">
+		<param name="header_id"/>
+		<param name="header_label"/>
+		<param name="kicker"/>
+		<definition>
+			<control type="image">
+				<description>backdrop dim</description>
+				<left>-2000</left>
+				<top>-2000</top>
+				<width>6000</width>
+				<height>6000</height>
+				<include>Anim_DialogFade</include>
+				<texture colordiffuse="$VAR[MR_DimDialog]">common/white.png</texture>
+			</control>
+			<control type="group">
+				<description>panel: soft card</description>
+				<left>0</left>
+				<top>0</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<include>Anim_DialogFade</include>
+				<include>MR_Card</include>
+			</control>
+			<control type="label" id="$PARAM[header_id]">
+				<description>heading</description>
+				<left>dialog_pad</left>
+				<top>0</top>
+				<right>260</right>
+				<height>dialog_header_h</height>
+				<font>serif_34</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$PARAM[header_label]</label>
+			</control>
+			<control type="label">
+				<description>kicker</description>
+				<right>dialog_pad</right>
+				<top>0</top>
+				<width>220</width>
+				<height>dialog_header_h</height>
+				<align>right</align>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_AccentText]</textcolor>
+				<label>$PARAM[kicker]</label>
+			</control>
+			<control type="image">
+				<left>dialog_pad</left>
+				<top>dialog_header_h</top>
+				<right>dialog_pad</right>
+				<height>2</height>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_DialogButton">
+		<param name="width">300</param>
+		<param name="height">dialog_row_h</param>
+		<param name="label"/>
+		<param name="onclick">noop</param>
+		<param name="onclick2">noop</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<label>$PARAM[label]</label>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+				<disabledcolor>$VAR[MR_Disabled]</disabledcolor>
+				<align>center</align>
+				<textoffsetx>16</textoffsetx>
+				<include>Dlg_Tex_DialogButton</include>
+				<onclick>$PARAM[onclick]</onclick>
+				<onclick>$PARAM[onclick2]</onclick>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="Dlg_FactRow">
+		<param name="valuew">620</param>
+		<definition>
+			<control type="label">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>160</width>
+				<height>28</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+			<control type="label">
+				<left>160</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[valuew]</width>
+				<height>28</height>
+				<font>num_20</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$PARAM[value]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- list rows -->
+	<include name="Dlg_RowFocus">
+		<definition>
+			<control type="image">
+				<left>2</left>
+				<top>2</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+				<visible>Control.HasFocus($PARAM[list_id])</visible>
+			</control>
+			<control type="image">
+				<left>2</left>
+				<top>2</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+				<visible>!Control.HasFocus($PARAM[list_id])</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_ListLayout">
+		<param name="width">800</param>
+		<param name="height">64</param>
+		<param name="label">$INFO[ListItem.Label]</param>
+		<param name="label2">$INFO[ListItem.Label2]</param>
+		<param name="list_id">50</param>
+		<definition>
+			<itemlayout width="$PARAM[width]" height="$PARAM[height]" infoupdate="100">
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>rule_h</height>
+					<texture colordiffuse="00ffffff">common/hairline.png</texture>
+				</control>
+				<control type="image">
+					<left>dlg_row_pad</left>
+					<centertop>50%</centertop>
+					<width>dlg_check</width>
+					<height>dlg_check</height>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/22/check.png</texture>
+					<visible>ListItem.IsSelected</visible>
+				</control>
+				<control type="label">
+					<left>dlg_check_gutter</left>
+					<top>0</top>
+					<right>240</right>
+					<height>$PARAM[height]</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+				<control type="label">
+					<right>24</right>
+					<top>0</top>
+					<width>210</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<font>num_20</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$PARAM[label2]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="$PARAM[width]" height="$PARAM[height]" infoupdate="100">
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>rule_h</height>
+					<texture colordiffuse="00ffffff">common/hairline.png</texture>
+				</control>
+				<include content="Dlg_RowFocus">
+					<param name="list_id" value="$PARAM[list_id]"/>
+					<param name="width" value="$PARAM[width]"/>
+					<param name="height" value="$PARAM[height]"/>
+				</include>
+				<control type="image">
+					<left>dlg_row_pad</left>
+					<centertop>50%</centertop>
+					<width>dlg_check</width>
+					<height>dlg_check</height>
+					<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/22/check.png</texture>
+					<visible>[ListItem.IsSelected] + !Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="image">
+					<left>dlg_row_pad</left>
+					<centertop>50%</centertop>
+					<width>dlg_check</width>
+					<height>dlg_check</height>
+					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/22/check.png</texture>
+					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<left>dlg_check_gutter</left>
+					<top>0</top>
+					<right>240</right>
+					<height>$PARAM[height]</height>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<scroll>true</scroll>
+					<label>$PARAM[label]</label>
+					<visible>!Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<left>dlg_check_gutter</left>
+					<top>0</top>
+					<right>240</right>
+					<height>$PARAM[height]</height>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<scroll>true</scroll>
+					<label>$PARAM[label]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<right>24</right>
+					<top>0</top>
+					<width>210</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<font>num_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$PARAM[label2]</label>
+					<visible>!Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<right>24</right>
+					<top>0</top>
+					<width>210</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<font>num_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$PARAM[label2]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+	<include name="Dlg_IndexListLayout">
+		<param name="width">860</param>
+		<param name="height">72</param>
+		<param name="list_id">9000</param>
+		<definition>
+			<!-- no infoupdate on the unfocused rows: they show only their item's own labels (Kodi redraws a row when its
+			     item changes) and text colours, which follow the palette every frame anyway -->
+			<itemlayout width="$PARAM[width]" height="$PARAM[height]">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>rule_h</height>
+					<texture colordiffuse="00ffffff">common/hairline.png</texture>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>0</top>
+					<right>128</right>
+					<height>$PARAM[height]</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="label">
+					<right>24</right>
+					<top>0</top>
+					<width>320</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="$PARAM[width]" height="$PARAM[height]" infoupdate="100">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>rule_h</height>
+					<texture colordiffuse="00ffffff">common/hairline.png</texture>
+				</control>
+				<include content="Dlg_RowFocus">
+					<param name="list_id" value="$PARAM[list_id]"/>
+					<param name="width" value="$PARAM[width]"/>
+					<param name="height" value="$PARAM[height]"/>
+				</include>
+				<control type="label">
+					<left>24</left>
+					<top>0</top>
+					<right>128</right>
+					<height>$PARAM[height]</height>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>0</top>
+					<right>128</right>
+					<height>$PARAM[height]</height>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<right>24</right>
+					<top>0</top>
+					<width>320</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>!Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<right>24</right>
+					<top>0</top>
+					<width>320</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+	<include name="Dlg_TrackListLayout">
+		<param name="list_id">3</param>
+		<definition>
+			<itemlayout width="dlg_panel_in_w" height="dlg_track_row_h">
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>dlg_panel_in_w</width>
+					<height>rule_h</height>
+					<texture colordiffuse="00ffffff">common/hairline.png</texture>
+				</control>
+				<include>Dlg_TrackRowContent</include>
+			</itemlayout>
+			<focusedlayout width="dlg_panel_in_w" height="dlg_track_row_h" infoupdate="100">
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>dlg_panel_in_w</width>
+					<height>rule_h</height>
+					<texture colordiffuse="00ffffff">common/hairline.png</texture>
+				</control>
+				<include content="Dlg_RowFocus">
+					<param name="list_id" value="$PARAM[list_id]"/>
+					<param name="width" value="dlg_panel_in_w"/>
+					<param name="height" value="dlg_track_row_h"/>
+				</include>
+				<include content="Dlg_TrackRowContent">
+					<param name="focused" value="true"/>
+					<param name="list_id" value="$PARAM[list_id]"/>
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+	<include name="Dlg_TrackRowContent">
+		<param name="focused">false</param>
+		<param name="list_id">0</param>
+		<definition>
+			<control type="image">
+				<left>dlg_row_pad</left>
+				<top>19</top>
+				<width>20</width>
+				<height>20</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/20/check.png</texture>
+				<visible>[ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>dlg_row_pad</left>
+					<top>19</top>
+					<width>20</width>
+					<height>20</height>
+					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/20/check.png</texture>
+					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
+			<control type="label">
+				<left>56</left>
+				<top>0</top>
+				<right>150</right>
+				<height>dlg_track_row_h</height>
+				<font>button_22_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>[!ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>56</left>
+					<top>0</top>
+					<right>150</right>
+					<height>dlg_track_row_h</height>
+					<font>button_22_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>[!ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
+			<control type="label">
+				<left>56</left>
+				<top>0</top>
+				<right>150</right>
+				<height>dlg_track_row_h</height>
+				<font>button_22</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>[ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>56</left>
+					<top>0</top>
+					<right>150</right>
+					<height>dlg_track_row_h</height>
+					<font>button_22</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
+			<control type="label">
+				<right>dlg_row_pad</right>
+				<top>0</top>
+				<width>130</width>
+				<height>dlg_track_row_h</height>
+				<align>right</align>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$INFO[ListItem.Label2]</label>
+				<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<right>dlg_row_pad</right>
+					<top>0</top>
+					<width>130</width>
+					<height>dlg_track_row_h</height>
+					<align>right</align>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
+		</definition>
+	</include>
+	<include name="MR_DetailRow">
+		<param name="focused">false</param>
+		<param name="width">560</param>
+		<definition>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>0</left>
+					<top>4</top>
+					<width>$PARAM[width]</width>
+					<height>52</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
+			<control type="label">
+				<left>18</left>
+				<top>0</top>
+				<width>240</width>
+				<height>60</height>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>18</left>
+					<top>0</top>
+					<width>240</width>
+					<height>60</height>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
+			<control type="label">
+				<left>260</left>
+				<top>0</top>
+				<right>18</right>
+				<height>60</height>
+				<align>right</align>
+				<font>ui_22</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$INFO[ListItem.Label2]</label>
+				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>260</left>
+					<top>0</top>
+					<right>18</right>
+					<height>60</height>
+					<align>right</align>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
+			<control type="image">
+				<left>18</left>
+				<top>59</top>
+				<width>$PARAM[width]</width>
+				<height>1</height>
+				<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="MR_Scrollbar">
+		<param name="onleft">noop</param>
+		<param name="onright">noop</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>6</width>
+				<height>$PARAM[height]</height>
+				<control type="scrollbar" id="$PARAM[id]">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<texturesliderbackground border="6" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturesliderbackground>
+					<texturesliderbar border="6" colordiffuse="$VAR[MR_Line2]">moonrise/track_8_2x.png</texturesliderbar>
+					<texturesliderbarfocus border="6" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</texturesliderbarfocus>
+					<onleft>$PARAM[onleft]</onleft>
+					<onright>$PARAM[onright]</onright>
+					<orientation>vertical</orientation>
+					<include>MR_Half</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- right-hand playback panel -->
+	<include name="Dlg_SidePanelFrame">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<include>Anim_DialogFade</include>
+			<texture colordiffuse="$VAR[MR_DimDialog]">common/white.png</texture>
+		</control>
+		<control type="group">
+			<left>dlg_panel_x</left>
+			<include content="Anim_SidePanel"/>
+			<control type="group">
+				<left>-24</left>
+				<top>24</top>
+				<width>800</width>
+				<height>1032</height>
+				<include content="MR_Card">
+					<param name="color" value="$VAR[MR_Panel]"/>
+				</include>
+			</control>
+		</control>
+	</include>
+	<!-- DialogSelect -->
+	<variable name="Dlg_FileBrowserPos">
+		<value condition="Control.IsVisible(451)">$INFO[Container(451).CurrentItem]$INFO[Container(451).NumItems, / ,]</value>
+		<value>$INFO[Container(450).CurrentItem]$INFO[Container(450).NumItems, / ,]</value>
+	</variable>
+	<include name="Dlg_SelectCentred">
+		<control type="group">
+			<centerleft>50%</centerleft>
+			<centertop>50%</centertop>
+			<width>1120</width>
+			<height>800</height>
+			<include content="MR_GenericDialog">
+				<param name="width" value="1120"/>
+				<param name="height" value="800"/>
+				<param name="header_id" value="1"/>
+				<param name="kicker" value="$VAR[Dlg_SelectPosition]"/>
+			</include>
+			<control type="list" id="3">
+				<left>dialog_inset</left>
+				<top>dialog_content_top</top>
+				<width>768</width>
+				<height>612</height>
+				<onup>3</onup>
+				<ondown>3</ondown>
+				<onleft>9001</onleft>
+				<onright>9001</onright>
+				<pagecontrol>61</pagecontrol>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<include content="MR_ListLayout">
+					<param name="width" value="768"/>
+					<param name="height" value="dialog_row_h"/>
+					<param name="list_id" value="3"/>
+				</include>
+			</control>
+			<control type="list" id="6">
+				<left>dialog_inset</left>
+				<top>dialog_content_top</top>
+				<width>768</width>
+				<height>636</height>
+				<onup>6</onup>
+				<ondown>6</ondown>
+				<onleft>9001</onleft>
+				<onright>9001</onright>
+				<pagecontrol>61</pagecontrol>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<itemlayout width="768" height="106">
+					<control type="image">
+						<left>0</left>
+						<bottom>0</bottom>
+						<width>768</width>
+						<height>rule_h</height>
+						<texture colordiffuse="00ffffff">common/hairline.png</texture>
+					</control>
+					<include>Dlg_SelectDetailRow</include>
+				</itemlayout>
+				<focusedlayout width="768" height="106" infoupdate="100">
+					<control type="image">
+						<left>0</left>
+						<bottom>0</bottom>
+						<width>768</width>
+						<height>rule_h</height>
+						<texture colordiffuse="00ffffff">common/hairline.png</texture>
+					</control>
+					<include content="Dlg_RowFocus">
+						<param name="list_id" value="6"/>
+						<param name="width" value="768"/>
+						<param name="height" value="106"/>
+					</include>
+					<include content="Dlg_SelectDetailRow">
+						<param name="focused" value="true"/>
+						<param name="list_id" value="6"/>
+					</include>
+				</focusedlayout>
+			</control>
+			<control type="label">
+				<left>64</left>
+				<top>dialog_content_top</top>
+				<width>700</width>
+				<height>dialog_row_h</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$LOCALIZE[31226]</label>
+				<visible>[Control.IsVisible(3) + Integer.IsEqual(Container(3).NumItems,0)] | [Control.IsVisible(6) + Integer.IsEqual(Container(6).NumItems,0)]</visible>
+			</control>
+			<include content="MR_Scrollbar">
+				<param name="id" value="61"/>
+				<param name="left" value="800"/>
+				<param name="top" value="dialog_content_top"/>
+				<param name="height" value="612"/>
+			</include>
+			<control type="grouplist" id="9001">
+				<left>820</left>
+				<top>dialog_content_top</top>
+				<width>276</width>
+				<height>400</height>
+				<orientation>vertical</orientation>
+				<itemgap>12</itemgap>
+				<onleft condition="Control.IsVisible(3)">3</onleft>
+				<onleft condition="Control.IsVisible(6)">6</onleft>
+				<onright condition="Control.IsVisible(3)">3</onright>
+				<onright condition="Control.IsVisible(6)">6</onright>
+				<onup>9001</onup>
+				<ondown>9001</ondown>
+				<include content="MR_DialogButton">
+					<param name="id" value="5"/>
+					<param name="width" value="276"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="8"/>
+					<param name="width" value="276"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="7"/>
+					<param name="label" value="$LOCALIZE[222]"/>
+					<param name="width" value="276"/>
+				</include>
+			</control>
+		</control>
+	</include>
+	<include name="Dlg_SelectDetailRow">
+		<param name="focused">false</param>
+		<param name="list_id">0</param>
+		<definition>
+			<control type="image">
+				<left>dlg_row_pad</left>
+				<top>13</top>
+				<width>80</width>
+				<height>80</height>
+				<aspectratio>keep</aspectratio>
+				<texture background="true">$VAR[ListItemArt]</texture>
+			</control>
+			<control type="image">
+				<right>dlg_row_pad</right>
+				<top>42</top>
+				<width>dlg_check</width>
+				<height>dlg_check</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/22/check.png</texture>
+				<visible>[ListItem.IsSelected] + [!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<right>dlg_row_pad</right>
+					<top>42</top>
+					<width>dlg_check</width>
+					<height>dlg_check</height>
+					<texture colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/22/check.png</texture>
+					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
+			<control type="label">
+				<left>116</left>
+				<top>14</top>
+				<right>56</right>
+				<height>40</height>
+				<font>ui_24_semibold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>116</left>
+					<top>14</top>
+					<right>56</right>
+					<height>40</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
+			<control type="label">
+				<left>116</left>
+				<top>56</top>
+				<right>56</right>
+				<height>34</height>
+				<font>small_20</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$INFO[ListItem.Label2]</label>
+				<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[list_id])]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>116</left>
+					<top>56</top>
+					<right>56</right>
+					<height>34</height>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+			</include>
+		</definition>
+	</include>
+	<include name="Dlg_SelectPanel">
+		<include>Dlg_SidePanelFrame</include>
+		<control type="group">
+			<left>page_margin</left>
+			<top>874</top>
+			<width>1000</width>
+			<include>Anim_FadeVisible</include>
+			<control type="label">
+				<left>0</left>
+				<top>0</top>
+				<width>1000</width>
+				<height>24</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$VAR[Dlg_PlayState]</label>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>34</top>
+				<width>1000</width>
+				<height>60</height>
+				<font>display_48</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$VAR[Dlg_PlayTitle]</label>
+			</control>
+		</control>
+		<control type="group">
+			<left>dlg_panel_x</left>
+			<include content="Anim_SidePanel"/>
+			<control type="label">
+				<description>kicker</description>
+				<left>dlg_panel_pad</left>
+				<top>dlg_panel_top</top>
+				<width>dlg_panel_in_w</width>
+				<height>20</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Accent]</textcolor>
+				<label>$VAR[Dlg_SelectKicker]</label>
+			</control>
+			<control type="label" id="1">
+				<description>heading (Kodi)</description>
+				<left>dlg_panel_pad</left>
+				<top>94</top>
+				<width>dlg_panel_in_w</width>
+				<height>56</height>
+				<font>display_48</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+			</control>
+			<control type="image">
+				<left>dlg_panel_pad</left>
+				<top>176</top>
+				<width>dlg_panel_in_w</width>
+				<height>rule_h</height>
+				<texture colordiffuse="00ffffff">common/hairline.png</texture>
+			</control>
+			<control type="list" id="3">
+				<left>dlg_panel_pad</left>
+				<top>177</top>
+				<width>dlg_panel_in_w</width>
+				<height>754</height>
+				<onup>9100</onup>
+				<ondown>9100</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<pagecontrol>61</pagecontrol>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<include content="Dlg_TrackListLayout">
+					<param name="list_id" value="3"/>
+				</include>
+			</control>
+			<control type="list" id="6">
+				<left>dlg_panel_pad</left>
+				<top>177</top>
+				<width>dlg_panel_in_w</width>
+				<height>754</height>
+				<onup>9100</onup>
+				<ondown>9100</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<pagecontrol>61</pagecontrol>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<include content="Dlg_TrackListLayout">
+					<param name="list_id" value="6"/>
+				</include>
+			</control>
+			<control type="label">
+				<left>dlg_panel_pad</left>
+				<top>177</top>
+				<width>dlg_panel_in_w</width>
+				<height>dlg_track_row_h</height>
+				<textoffsetx>56</textoffsetx>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$LOCALIZE[31226]</label>
+				<visible>[Control.IsVisible(3) + Integer.IsEqual(Container(3).NumItems,0)] | [Control.IsVisible(6) + Integer.IsEqual(Container(6).NumItems,0)]</visible>
+			</control>
+			<control type="scrollbar" id="61">
+				<left>646</left>
+				<top>177</top>
+				<width>2</width>
+				<height>754</height>
+				<texturesliderbackground colordiffuse="00FFFFFF">common/white.png</texturesliderbackground>
+				<texturesliderbar colordiffuse="$VAR[MR_Line2]">common/white.png</texturesliderbar>
+				<texturesliderbarfocus colordiffuse="$VAR[MR_Line2]">common/white.png</texturesliderbarfocus>
+				<orientation>vertical</orientation>
+			</control>
+			<control type="grouplist" id="9100">
+				<left>dlg_panel_pad</left>
+				<top>964</top>
+				<width>dlg_panel_in_w</width>
+				<height>dlg_btn_h</height>
+				<orientation>horizontal</orientation>
+				<itemgap>14</itemgap>
+				<onleft>9100</onleft>
+				<onright>9100</onright>
+				<onup condition="Control.IsVisible(3)">3</onup>
+				<onup condition="Control.IsVisible(6)">6</onup>
+				<ondown condition="Control.IsVisible(3)">3</ondown>
+				<ondown condition="Control.IsVisible(6)">6</ondown>
+				<include content="MR_DialogButton">
+					<param name="id" value="9101"/>
+					<param name="label" value="$LOCALIZE[31406]"/>
+					<param name="width" value="281"/>
+					<param name="height" value="dlg_btn_h"/>
+					<param name="onclick" value="Dialog.Close(selectdialog)"/>
+					<param name="onclick2" value="ActivateWindow(SubtitleSearch)"/>
+					<param name="visible" value="$EXP[Dlg_FromSubtitleSettings]"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="9102"/>
+					<param name="label" value="$LOCALIZE[31539]"/>
+					<param name="width" value="281"/>
+					<param name="height" value="dlg_btn_h"/>
+					<param name="onclick" value="Dialog.Close(selectdialog)"/>
+					<param name="visible" value="$EXP[Dlg_FromSubtitleSettings]"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="5"/>
+					<param name="width" value="181"/>
+					<param name="height" value="dlg_btn_h"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="8"/>
+					<param name="width" value="181"/>
+					<param name="height" value="dlg_btn_h"/>
+				</include>
+				<include content="MR_DialogButton">
+					<param name="id" value="7"/>
+					<param name="label" value="$LOCALIZE[222]"/>
+					<param name="width" value="181"/>
+					<param name="height" value="dlg_btn_h"/>
+					<param name="visible" value="!$EXP[Dlg_FromSubtitleSettings]"/>
+				</include>
+			</control>
+		</control>
+	</include>
+	<include name="Dlg_SubNavRadio">
+		<param name="w">320</param>
+		<param name="rx">290</param>
+		<definition>
+		<width>$PARAM[w]</width>
+		<height>subnav_h</height>
+		<font>cap_20</font>
+		<textcolor>$VAR[MR_Ink2]</textcolor>
+		<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+		<disabledcolor>$VAR[MR_Disabled]</disabledcolor>
+		<textoffsetx>12</textoffsetx>
+		<aligny>center</aligny>
+		<pulseonselect>false</pulseonselect>
+		<texturefocus border="22,0,22,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_44.png</texturefocus>
+		<texturenofocus/>
+		<radiowidth>18</radiowidth>
+		<radioheight>18</radioheight>
+		<radioposx>$PARAM[rx]</radioposx>
+		<textureradioonfocus colordiffuse="$VAR[MR_OnAccent]">moonrise/icons/18/check.png</textureradioonfocus>
+		<textureradioonnofocus colordiffuse="$VAR[MR_Accent]">moonrise/icons/18/check.png</textureradioonnofocus>
+		<textureradioofffocus border="10" colordiffuse="$VAR[MR_OnAccent]">common/rect_outline_1.png</textureradioofffocus>
+		<textureradiooffnofocus border="10" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1.png</textureradiooffnofocus>
+		</definition>
+	</include>
+	<!-- toasts -->
+	<include name="MR_ToastFrame">
+		<param name="height">104</param>
+		<definition>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>toast_w</width>
+				<height>$PARAM[height]</height>
+				<include>MR_Card</include>
+			</control>
+		</definition>
+	</include>
+	<!-- keyboard keys -->
+	<include name="MR_KeyboardKey">
+		<font>ui_26_semibold</font>
+		<textcolor>$VAR[MR_Ink]</textcolor>
+		<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+		<disabledcolor>$VAR[MR_Disabled]</disabledcolor>
+		<align>center</align>
+		<aligny>center</aligny>
+		<textoffsetx>0</textoffsetx>
+		<pulseonselect>false</pulseonselect>
+		<include>Dlg_Tex_Key_Round</include>
+	</include>
+	<include name="MR_KeyboardFunc">
+		<font>cap_20</font>
+		<textcolor>$VAR[MR_Ink2]</textcolor>
+		<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+		<disabledcolor>$VAR[MR_Disabled]</disabledcolor>
+		<align>center</align>
+		<aligny>center</aligny>
+		<textoffsetx>0</textoffsetx>
+		<pulseonselect>false</pulseonselect>
+		<include>Dlg_Tex_Key_Round</include>
+	</include>
+	<include name="Dlg_Tex_Key_Round">
+		<texturefocus border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texturefocus>
+		<texturenofocus border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texturenofocus>
+	</include>
+	<!-- keyboard suggestions -->
+	<expression name="MR_KbAutoOn">System.AddonIsEnabled(plugin.program.autocompletion) + !Skin.HasSetting(moonrise.kb.nosuggest) + !Control.IsVisible(310)</expression>
+	<expression name="MR_KbSuggest">$EXP[MR_KbAutoOn] + Integer.IsGreater(Container(9850).NumItems,0)</expression>
+	<variable name="MR_KbAutoPath">
+		<value condition="$EXP[MR_KbAutoOn] + !String.IsEmpty(Control.GetLabel(312).index(1))">plugin://plugin.program.autocompletion/?info=autocomplete&amp;limit=10&amp;id=$INFO[Control.GetLabel(312).index(1)]</value>
+	</variable>
+	<include name="MR_KbSuggestion">
+		<param name="focused">false</param>
+		<definition>
+			<control type="image">
+				<left>4</left>
+				<top>4</top>
+				<width>264</width>
+				<height>48</height>
+				<texture border="24,0,24,0" colordiffuse="$VAR[MR_Raised]">moonrise/pill_48.png</texture>
+				<visible>![$PARAM[focused] + Control.HasFocus(9850)]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>264</width>
+					<height>48</height>
+					<texture border="24,0,24,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_48.png</texture>
+					<visible>Control.HasFocus(9850)</visible>
+				</control>
+			</include>
+			<control type="label">
+				<left>24</left>
+				<top>4</top>
+				<width>224</width>
+				<height>48</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[MR_Ink]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>![$PARAM[focused] + Control.HasFocus(9850)]</visible>
+			</control>
+			<include content="MR_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>24</left>
+					<top>4</top>
+					<width>224</width>
+					<height>48</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus(9850)</visible>
+				</control>
+			</include>
+		</definition>
+	</include>
+</includes>

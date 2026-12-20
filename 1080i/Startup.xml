@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<!-- settings that are gone (Backdrop Blur / Off, Performance mode, Animation speed / Off, Day accent): cleared -->
+	<!-- Film colour is gone: its settings and TMDb Helper's colour service (the script switched it on without PIL) -->
+	<onload condition="Skin.HasSetting(TMDbHelper.EnableColors)">Skin.Reset(TMDbHelper.EnableColors)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.colour.mode))">Skin.Reset(moonrise.colour.mode)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.colour.strength))">Skin.Reset(moonrise.colour.strength)</onload>
+	<onload condition="Skin.HasSetting(moonrise.colour.scale2)">Skin.Reset(moonrise.colour.scale2)</onload>
+	<onload condition="Skin.HasSetting(moonrise.colour.fanart.off)">Skin.Reset(moonrise.colour.fanart.off)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.art.last))">Skin.Reset(moonrise.art.last)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.art.last2))">Skin.Reset(moonrise.art.last2)</onload>
+	<!-- earlier "hero follows" settings: following is on unless moonrise.hero.stay is set -->
+	<onload condition="Skin.HasSetting(moonrise.hero.nofollow)">Skin.Reset(moonrise.hero.nofollow)</onload>
+	<onload condition="Skin.HasSetting(moonrise.hero.follow)">Skin.Reset(moonrise.hero.follow)</onload>
+	<onload condition="Skin.HasSetting(moonrise.backdrop.blur)">Skin.Reset(moonrise.backdrop.blur)</onload>
+	<onload condition="Skin.HasSetting(moonrise.noartcolour)">Skin.Reset(moonrise.noartcolour)</onload>
+	<onload condition="Skin.HasSetting(moonrise.perfmode)">Skin.Reset(moonrise.perfmode)</onload>
+	<onload condition="Skin.HasSetting(moonrise.reducemotion)">Skin.Reset(moonrise.reducemotion)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.animspeed))">Skin.Reset(moonrise.animspeed)</onload>
+	<!-- fixed colour: its stored palette derived again after the derivation changed (moonrise_accent.PALETTE_VERSION) -->
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.fix.colour)) + !String.IsEqual(Skin.String(moonrise.fix.version),5)">RunScript(special://skin/scripts/moonrise_accent.py,refresh)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.eveningaccent))">Skin.Reset(moonrise.eveningaccent)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.eve.accent))">Skin.Reset(moonrise.eve.accent)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(moonrise.bedtime))">Skin.Reset(moonrise.bedtime)</onload>
+	<onload condition="!$EXP[MR_FanartCycleOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
+	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists
+	     (Moonrise reads none of them; hundreds of window properties per focused item otherwise), and no
+	     online ratings while the skin hides them -->
+	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)]">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)]">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
+	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onload>
+	<!-- Eclipse: titles as clearlogo by default (once; "Titles" in Skin settings > Display can switch back to text) -->
+	<onload condition="!Skin.HasSetting(eclipse.logo.default)">Skin.SetBool(moonrise.title.logo)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.logo.default)">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.logo.default)">Skin.SetBool(eclipse.logo.default)</onload>
+	<onload>ReplaceWindow($INFO[System.StartupWindow])</onload>
+	<controls>
+		<include>MR_Background</include>
+		<control type="label">
+			<left>page_margin</left>
+			<top>460</top>
+			<width>page_width</width>
+			<height>140</height>
+			<font>display_84</font>
+			<label>$LOCALIZE[31024]</label>
+		</control>
+	</controls>
+</window>

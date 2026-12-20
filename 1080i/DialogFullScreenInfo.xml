@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<include>MROSD_AwardsOnload</include>
+	<defaultcontrol always="true">999</defaultcontrol>
+	<include>Anim_OSDSlideUp</include>
+	<controls>
+		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<include>VidInfo_RatingFlags</include>
+		<include>MROSD_RatingsList</include>
+		<control type="button" id="999">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<label/>
+			<texturefocus/>
+			<onright>StepForward</onright>
+			<onleft>StepBack</onleft>
+			<!-- live TV and radio: up / down switch the channel, as in plain full screen (Kodi's FullscreenLiveTV
+			     keymap); OK confirms a channel preview there (pvrplayback.confirmchannelswitch) -->
+			<onup condition="$EXP[OSD_LiveChannel]">ChannelUp</onup>
+			<onup condition="!$EXP[OSD_LiveChannel]">ChapterOrBigStepForward</onup>
+			<ondown condition="$EXP[OSD_LiveChannel]">ChannelDown</ondown>
+			<ondown condition="!$EXP[OSD_LiveChannel]">ChapterOrBigStepBack</ondown>
+			<onclick condition="Player.ChannelPreviewActive">Action(Select,12005)</onclick>
+			<onclick condition="!Player.ChannelPreviewActive">OSD</onclick>
+		</control>
+		<control type="group">
+			<visible>!Window.IsVisible(sliderdialog) + !Window.IsVisible(selectdialog) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdvideosettings)</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="MROSD_Scrims">
+				<param name="bottomalpha" value="50"/>
+			</include>
+			<include>MR_MoodLine</include>
+			<include>MR_ClockOnly</include>
+			<include content="MROSD_Panel">
+				<param name="left" value="dlosd_panel_x"/>
+				<param name="width" value="dlosd_panel_w"/>
+				<param name="top" value="590"/>
+				<param name="height" value="426"/>
+			</include>
+			<include content="MROSD_TitleRow">
+				<param name="top" value="626"/>
+				<param name="sub_w" value="1420"/>
+				<param name="split" value="true"/>
+				<param name="clock" value="false"/>
+			</include>
+			<control type="textbox">
+				<left>228</left>
+				<top>756</top>
+				<width>1564</width>
+				<height>108</height>
+				<font>body_24</font>
+				<label>$INFO[VideoPlayer.Plot]</label>
+				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+			</control>
+			<include content="MROSD_InfoRow">
+				<param name="left" value="228"/>
+				<param name="top" value="880"/>
+				<param name="width" value="1564"/>
+				<param name="ratings_w" value="1400"/>
+				<param name="withnext_w" value="820"/>
+				<param name="slide" value="false"/>
+				<param name="clock" value="true"/>
+				<param name="weather" value="false"/>
+			</include>
+			<include content="MROSD_ProgressRow">
+				<param name="top" value="950"/>
+			</include>
+			<include content="MROSD_Bubble">
+				<param name="top" value="912"/>
+				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
+			</include>
+		</control>
+	</controls>
+</window>

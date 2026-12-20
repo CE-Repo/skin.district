@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<visible>Window.IsActive(fullscreenvideo)</visible>
+	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo)]</visible>
+	<visible>Player.Seeking | Player.HasPerformedSeek(3) | [Player.Paused + !Player.Caching] | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | !String.IsEmpty(Player.SeekNumeric)</visible>
+	<zorder>0</zorder>
+	<include>Anim_Toast</include>
+	<controls>
+		<control type="group">
+			<visible>!$EXP[OSD_SeekBarHidden]</visible>
+			<visible>!Player.HasGame</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="image">
+				<left>0</left>
+				<top>700</top>
+				<width>screen_w</width>
+				<height>380</height>
+				<include>Anim_DialogFade</include>
+				<animation effect="fade" start="50" end="50" time="0" condition="true">Conditional</animation>
+				<texture colordiffuse="$VAR[MR_Scrim]">moonrise/osd_scrim_bottom.png</texture>
+			</control>
+			<include content="MROSD_Panel">
+				<param name="left" value="dlosd_panel_x"/>
+				<param name="width" value="dlosd_panel_w"/>
+				<param name="top" value="862"/>
+				<param name="height" value="154"/>
+			</include>
+			<control type="label">
+				<left>128</left>
+				<top>890</top>
+				<width>900</width>
+				<height>40</height>
+				<font>ui_26_semibold</font>
+				<label>$VAR[OSD_ShortTitle]</label>
+			</control>
+			<control type="grouplist">
+				<left>940</left>
+				<top>890</top>
+				<width>852</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>10</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="image">
+					<top>8</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_MoodIcon]</texture>
+				</control>
+				<control type="label">
+					<width max="800">auto</width>
+					<height>40</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$VAR[MROSD_EndLine]</label>
+				</control>
+			</control>
+			<include content="MROSD_ProgressRow">
+				<param name="top" value="954"/>
+			</include>
+			<control type="slider" id="401">
+				<left>dlosd_track_x</left>
+				<top>953</top>
+				<width>dlosd_track_w</width>
+				<height>32</height>
+				<texturesliderbar>osd/slider_bg.png</texturesliderbar>
+				<textureslidernib colordiffuse="clear">osd/slider_nib.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="clear">osd/slider_nib.png</textureslidernibfocus>
+			</control>
+			<include content="MROSD_Bubble">
+				<param name="top" value="814"/>
+				<param name="visible" value="Player.SeekEnabled + [$EXP[OSD_SeekActive] | Player.Forwarding | Player.Rewinding]"/>
+			</include>
+			<control type="grouplist">
+				<left>128</left>
+				<top>808</top>
+				<width>800</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<visible>!$EXP[OSD_SeekActive] + [Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching]</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[MROSD_State]</label>
+					<font>small_20_bold</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_OnAccent]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

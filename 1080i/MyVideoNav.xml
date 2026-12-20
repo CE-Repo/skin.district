@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<defaultcontrol always="true">50</defaultcontrol>
+	<menucontrol>9000</menucontrol>
+	<backgroundcolor>ff100e0c</backgroundcolor>
+	<views>500,501,502,503,505,50,509</views>
+	<!-- one loop for the library (scripts/moonrise_studio.py): the ratings of the focused film, show, season or
+	     episode (TMDb cache, else TMDb Helper's service; the previous title's stay until the new ones are there), the TMDb timeout
+	     watcher for other items and the view remembered per add-on -->
+	<!-- moonrise_studio.py pauses TMDb Helper while the library rests: never start paused -->
+	<onload>ClearProperty(TMDbHelper.ServicePause,10025)</onload>
+	<!-- the colour loop and the library loop (moonrise_service.py: one Python instance for the session) -->
+	<include content="MR_PyRun"><param name="task" value="videos"/></include>
+	<!-- empty folder: Kodi can't focus an empty view -->
+	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating">SetFocus(9000)</onload>
+	<controls>
+		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<include>VidInfo_RatingFlags</include>
+		<include>VidView_Window</include>
+	</controls>
+</window>

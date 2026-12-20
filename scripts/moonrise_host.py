@@ -1,0 +1,246 @@
+"""Eclipse's background loop: the main thread of the one Python instance (moonrise_service.py).
+
+It holds the instance's token (Window(Home).Property(moonrise.host.token), with the skin version and REV next to
+it: $EXP[MR_PyHostDown] in Includes_Moonrise.xml starts a new instance only while none runs or the running one is
+outdated), hands the windows' task requests to moonrise_service.Tasks, and runs Cycle fanart for items with a
+single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
+one, in Window(Home).Property(moonrise.fanart.tmdb)). A run that ends for any reason clears the token; should two
+start anyway, the newer one takes over and the older loop ends.
+"""
+import json
+import random
+import sys
+import time
+
+import xbmc
+import xbmcgui
+import xbmcvfs
+
+SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from moonrise_common import HOME, info_labels, logger, window_labels  # noqa: E402
+from moonrise_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
+
+log = logger('moonrise_host')
+
+TOKEN = 'moonrise.host.token'
+VERSION = 'moonrise.host.version'
+# raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
+# $EXP[MR_PyHostDown] with it
+REV = '3'
+REV_PROP = 'moonrise.host.rev'
+SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
+# the container whose focused item counts on Home (the spotlight or the focused row)
+WIDGET = 'TMDbHelper.WidgetContainer'
+# set while a video or music info dialog is open: then its own item counts (ListItem)
+INFO_OPEN = 'moonrise.art.info'
+CYCLE_SECS = 10.0
+KNOWN_MAX = 300   # items whose online fanart is remembered
+FIRST_WAIT = 5.0  # how long a new item's online fanart is awaited for its random first picture
+CYCLE_PICTURE = 'moonrise.fanart.tmdb'
+CYCLE_ID = 'moonrise.fanart.tmdb.id'
+CYCLE_SHOW = 'moonrise.fanart.tmdb.show'
+# poll fast while the focus moves, slower when it rests, slowest without Cycle fanart
+TICK = 0.1
+IDLE_AFTER = 3.0
+IDLE_TICK = 0.25
+REST_TICK = 0.5
+# Cycle fanart on: read every SLOW_EVERY seconds
+CYCLE_LABEL = '$VAR[MRPy_FanartCycle]'
+SLOW_EVERY = 5.0
+HOME_LABELS = window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]',)
+TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
+FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
+                                                               for kind in ('', 'tvshow.') for i in range(11)))
+
+
+class OnlineFanart(object):
+    """Cycle fanart for items with a single fanart in Kodi: TMDb Helper's online fanart, shuffled, no repeats.
+    Movies and shows are known by Kodi's own tmdb id at once, seasons and episodes by their show's (looked up
+    once per show in the library), and the fanart TMDb Helper had for them is remembered (KNOWN_MAX items):
+    back on one, a random picture of it is shown without waiting for TMDb Helper."""
+
+    def __init__(self, home):
+        self.home = home
+        self.id = None
+        self.since = 0.0
+        self.order = []
+        self.shown = None
+        self.waiting = False  # a new item: its first picture is taken as soon as its fanart is known
+        self.shown_key = None  # the item key the shown picture belongs to
+        self.known = {}       # id: its online fanart, oldest first
+        self.shows = {}       # a show's library id: its tmdb id ('' when it has none)
+        self.clear()
+
+    def clear(self):
+        self.id = None
+        self.drop()
+
+    def show_id(self, dbid):
+        """The tmdb id of the library show dbid, read once per show."""
+        if dbid not in self.shows:
+            tmdb_id = ''
+            try:
+                reply = json.loads(xbmc.executeJSONRPC(json.dumps({
+                    'jsonrpc': '2.0', 'id': 1, 'method': 'VideoLibrary.GetTVShowDetails',
+                    'params': {'tvshowid': int(dbid), 'properties': ['uniqueid']}})))
+                tmdb_id = str(reply['result']['tvshowdetails'].get('uniqueid', {}).get('tmdb') or '')
+            except (KeyError, TypeError, ValueError) as exc:
+                log('no tmdb id for show %s (%s)' % (dbid, exc))
+            if len(self.shows) > KNOWN_MAX:
+                self.shows.clear()
+            self.shows[dbid] = tmdb_id
+        return self.shows[dbid]
+
+    def update(self, values, item_id, dbtype, show_dbid, extras, now):
+        """values: what the loop read for FANART_LABELS this tick; item_id, dbtype, show_dbid: the focused
+        item's UniqueID(tmdb), DBType and TvShowDBID in Kodi; extras: whether Kodi has extra fanart for it
+        (Art(fanart1) or Art(tvshow.fanart1)), which TMDb Helper's own cycle goes through."""
+        helper_id = values[0]
+        show = show_dbid if dbtype in ('season', 'episode') and show_dbid.isdigit() else ''
+        if show:  # TMDb Helper's id of a season or an episode is its show's
+            own = self.show_id(show)
+        else:
+            own = item_id if item_id and dbtype in ('movie', 'tvshow') else ''
+        # the rest: TMDb Helper's id; music and other items have no online fanart (an id left from the last video
+        # would cycle its pictures there)
+        key = own or (helper_id if dbtype in ('movie', 'tvshow', 'season', 'episode') else '')
+        found = []
+        if helper_id and (not own or helper_id == own):  # TMDb Helper's properties are this item's
+            for value in values[1:]:
+                if value and value not in found:
+                    found.append(value)
+            if len(found) > 1:
+                self.known.pop(key, None)
+                self.known[key] = found
+                if len(self.known) > KNOWN_MAX:
+                    del self.known[next(iter(self.known))]
+        ident = (key, item_id, dbtype)  # each episode of a show is an item of its own, with the show's fanart
+        if ident != self.id:
+            # a new item (or back on an earlier one). As Arctic Fuse 3 with TMDb Helper's cycle: the picture
+            # shown stays until the new item's random one is there. Without an id, or with extra fanart in
+            # Kodi (TMDb Helper's own cycle shows those), it goes at once
+            self.id, self.since, self.order, self.waiting = ident, now, [], bool(key) and not extras
+            if not self.waiting:
+                self.drop()
+        if not self.waiting and (not key or extras):
+            return
+        if self.waiting:
+            if now - self.since >= FIRST_WAIT:  # nothing coming for it: its own fanart
+                self.waiting = False
+                self.drop()
+        elif now - self.since < CYCLE_SECS:
+            return
+        if len(found) < 2:
+            found = self.known.get(key) or []
+            if len(found) < 2:
+                return
+        self.waiting = False
+        self.since = now
+        self.order = [p for p in self.order if p in found]
+        if not self.order:
+            self.order = [p for p in found if p != self.shown]
+            random.shuffle(self.order)
+        self.shown = self.order.pop()
+        self.shown_key = key
+        # the picture with the item it belongs to (the fanart variables of Home's hero check it)
+        self.home.setProperty(CYCLE_PICTURE, self.shown)
+        self.home.setProperty(CYCLE_ID, key)
+        if show and own:
+            self.home.setProperty(CYCLE_SHOW, show)
+        else:
+            self.home.clearProperty(CYCLE_SHOW)
+
+    @property
+    def key(self):
+        """The focused item's key (its tmdb id, a season's or an episode's that of its show), '' when unknown."""
+        return self.id[0] if self.id else ''
+
+    def current(self):
+        """The online picture the fanart variables show for the focused item, or '' (none, or still the last item's)."""
+        return self.shown if self.shown and self.shown_key == self.key else ''
+
+    def drop(self):
+        """No online picture for the focused item: the fanart variables fall back to TMDb Helper's / its own."""
+        self.shown = None
+        self.shown_key = None
+        self.home.clearProperty(CYCLE_PICTURE)
+        self.home.clearProperty(CYCLE_ID)
+        self.home.clearProperty(CYCLE_SHOW)
+
+
+class Events(xbmc.Monitor):
+    """Hands the windows' task requests (NotifyAll(moonrise.run,...)) to moonrise_service.Tasks at once."""
+
+    def __init__(self, tasks=None):
+        super(Events, self).__init__()
+        self.tasks = tasks
+
+    def onNotification(self, sender, method, data):
+        if sender == RUN_SENDER and self.tasks:
+            self.tasks.poll()
+
+
+def main(tasks=None):
+    """tasks: moonrise_service.Tasks, whose requests this loop looks at with every tick."""
+    home = xbmcgui.Window(HOME)
+    token = '%.6f' % time.time()
+    home.setProperty(TOKEN, token)
+    home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
+    home.setProperty(REV_PROP, REV)
+    try:
+        run(home, token, tasks)
+    finally:
+        if home.getProperty(TOKEN) == token:
+            for key in (TOKEN, VERSION, REV_PROP):
+                home.clearProperty(key)
+
+
+def run(home, token, tasks=None):
+    monitor = Events(tasks)
+    online = OnlineFanart(home)
+    cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
+    slow_due = time.time() + SLOW_EVERY
+    last_widget = last_info = ''
+    last_key, moved = None, time.time()
+    while not monitor.abortRequested():
+        now = time.time()
+        item = 'Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info else 'ListItem.'
+        if cycle_on:
+            extra = FANART_LABELS + (item + 'UniqueID(tmdb)', item + 'DBType', item + 'TvShowDBID',
+                                     item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)', item + 'Label')
+        else:
+            extra = ()
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra))
+        run_token, info_open, widget, idle = values[:len(HOME_LABELS)]
+        last_widget, last_info = widget, info_open
+        if tasks:
+            tasks.poll(values[len(HOME_LABELS):TICK_BASE])
+        if run_token != token:
+            break
+        if now >= slow_due:
+            slow_due = now + SLOW_EVERY
+            cycle = info_labels(CYCLE_LABEL)[0] == '1'
+            if cycle != cycle_on:
+                cycle_on = cycle
+                if not cycle_on:
+                    online.clear()
+        if cycle_on and extra:
+            fanart = values[TICK_BASE:TICK_BASE + len(extra)]
+            key = fanart[-6:]
+            if key != last_key:
+                last_key, moved = key, now
+            online.update(fanart[:-6], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now)
+            wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
+        else:
+            wait = REST_TICK
+        if monitor.waitForAbort(wait):
+            break
+    if home.getProperty(TOKEN) == token:  # no newer run took over (Kodi quits)
+        online.clear()
+
+
+if __name__ == '__main__':  # started on its own, it is the one instance all the same
+    import moonrise_service
+    moonrise_service.main()

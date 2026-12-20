@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<defaultcontrol/>
+	<onload>SetProperty(moonrise.fsseen,1,home)</onload>
+	<!-- Besetzung and Regie & Crew for the Video OSD are fetched ahead (MROSD_Preload), a few seconds
+	     after playback started so they do not compete with the start of the film -->
+	<onload>ClearProperty(moonrise.osd.preload,home)</onload>
+	<onload>CancelAlarm(moonrise_osdpreload,true)</onload>
+	<onload>AlarmClock(moonrise_osdpreload,SetProperty(moonrise.osd.preload,1,home),00:05,silent)</onload>
+	<onunload>CancelAlarm(moonrise_osdpreload,true)</onunload>
+	<onunload>ClearProperty(moonrise.osd.preload,home)</onunload>
+	<controls>
+		<include>MROSD_Preload</include>
+		<control type="group" id="0">
+			<control type="image">
+				<left>72</left>
+				<top>28</top>
+				<width>1776</width>
+				<height>124</height>
+				<texture colordiffuse="$VAR[MR_ScrimTrack]">common/white.png</texture>
+				<visible>!String.IsEmpty(Control.GetLabel(10)) | !String.IsEmpty(Control.GetLabel(11)) | !String.IsEmpty(Control.GetLabel(12))</visible>
+			</control>
+			<control type="label" id="10">
+				<left>page_margin</left>
+				<top>40</top>
+				<width>page_width</width>
+				<height>30</height>
+				<font>num_20</font>
+			</control>
+			<control type="label" id="11">
+				<left>page_margin</left>
+				<top>72</top>
+				<width>page_width</width>
+				<height>30</height>
+				<font>num_20</font>
+			</control>
+			<control type="label" id="12">
+				<left>page_margin</left>
+				<top>104</top>
+				<width>page_width</width>
+				<height>30</height>
+				<font>num_20</font>
+			</control>
+		</control>
+		<control type="group" id="1">
+			<visible>Player.Caching</visible>
+			<visible>!Window.IsVisible(videoosd) + !Window.IsVisible(fullscreeninfo)</visible>
+			<animation effect="fade" delay="300" time="250" tween="sine" easing="out">Visible</animation>
+			<animation effect="fade" time="170" tween="sine" easing="in">Hidden</animation>
+			<centerleft>50%</centerleft>
+			<centertop>50%</centertop>
+			<width>320</width>
+			<height>72</height>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>320</width>
+				<height>72</height>
+				<texture colordiffuse="$VAR[MR_ScrimTrack]">common/white.png</texture>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>12</top>
+				<width>272</width>
+				<height>30</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<label>$LOCALIZE[31016]</label>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>12</top>
+				<width>272</width>
+				<height>30</height>
+				<align>right</align>
+				<font>num_20</font>
+				<textcolor>$VAR[MR_Accent]</textcolor>
+				<label>$INFO[Player.CacheLevel,,%]</label>
+			</control>
+			<control type="progress">
+				<left>24</left>
+				<top>52</top>
+				<width>272</width>
+				<height>2</height>
+				<info>Player.CacheLevel</info>
+				<texturebg colordiffuse="$VAR[MR_Line2]">common/white.png</texturebg>
+				<midtexture colordiffuse="$VAR[MR_Accent]">common/white.png</midtexture>
+			</control>
+		</control>
+	</controls>
+</window>

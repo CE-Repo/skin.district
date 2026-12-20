@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Search window. -->
+<window type="window" id="1150">
+	<defaultcontrol always="true">9099</defaultcontrol>
+	<backgroundcolor>ff100e0c</backgroundcolor>
+	<!-- the query, URL-encoded for the result paths: Window(Home).Property(Moonrise.Search.Encoded) -->
+	<!-- its watcher (moonrise_search.py) is a task of moonrise_service.py -->
+	<include content="MR_PyRun"><param name="task" value="search"/></include>
+	<onunload>ClearProperty(Moonrise.Search.Encoded,home)</onunload>
+	<controls>
+		<control type="button" id="9099">
+			<left>-100</left>
+			<top>-100</top>
+			<width>1</width>
+			<height>1</height>
+			<texturefocus/>
+			<onfocus>SetFocus(9001)</onfocus>
+			<onfocus condition="!$EXP[Search_HasQuery] + !Skin.HasSetting(moonrise.search.nokeyboard)">Action(Select)</onfocus>
+			<!-- SendClick does not open an edit field's keyboard; Select does -->
+			<visible allowhiddenfocus="true">false</visible>
+		</control>
+		<include>MR_Background</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include content="MR_LibraryTopLine">
+				<param name="gid" value="9400"/>
+				<param name="p" value="940"/>
+				<param name="ondown" value="9001"/>
+			</include>
+			<include>Search_Query</include>
+			<include>Search_Results</include>
+		</control>
+	</controls>
+</window>

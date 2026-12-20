@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<defaultcontrol always="true">9000</defaultcontrol>
+	<menucontrol>9000</menucontrol>
+	<backgroundcolor>ff100e0c</backgroundcolor>
+	<!-- moonrise_home.py pauses TMDb Helper while Home rests: never start paused (e.g. after a crash) -->
+	<onload>ClearProperty(TMDbHelper.ServicePause,home)</onload>
+	<!-- Eclipse defaults, set once (Kodi has no default for a skin bool): the year alone in the hero's meta line -->
+	<onload condition="!Skin.HasSetting(eclipse.defaults)">Skin.SetBool(moonrise.pill.yearonly)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults)">Skin.SetBool(eclipse.defaults)</onload>
+	<!-- a saved main menu order from before a button was added: complete it (moonrise_slots.py, nav_order) -->
+	<onload condition="[!String.IsEmpty(Skin.String(moonrise.nav.1)) + String.IsEmpty(Skin.String(moonrise.nav.13))] | String.IsEqual(Skin.String(moonrise.nav.1),search) | String.IsEqual(Skin.String(moonrise.nav.2),search) | String.IsEqual(Skin.String(moonrise.nav.3),search) | String.IsEqual(Skin.String(moonrise.nav.4),search) | String.IsEqual(Skin.String(moonrise.nav.5),search) | String.IsEqual(Skin.String(moonrise.nav.6),search) | String.IsEqual(Skin.String(moonrise.nav.7),search) | String.IsEqual(Skin.String(moonrise.nav.8),search) | String.IsEqual(Skin.String(moonrise.nav.9),search)">RunScript(special://skin/scripts/moonrise_slots.py,menu:migrate)</onload>
+	<!-- the see-through colours' alpha (Includes_Moonrise.xml, MR_CardAlphaHex): settings made before it existed
+	     get theirs once, so the colours look up one string instead of the percent table -->
+	<onload condition="String.IsEmpty(Skin.String(moonrise.home.cardalpha.hex))">Skin.SetString(moonrise.home.cardalpha.hex,$VAR[MR_CardAlphaHex])</onload>
+	<onload condition="String.IsEmpty(Skin.String(moonrise.osd.alpha.hex))">Skin.SetString(moonrise.osd.alpha.hex,$VAR[MR_OsdAlphaHex])</onload>
+	<onload condition="String.IsEmpty(Skin.String(moonrise.ring.alpha.hex))">Skin.SetString(moonrise.ring.alpha.hex,$VAR[MR_RingAlphaHex])</onload>
+	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
+	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
+	<onload condition="$EXP[MR_TMDbH] + [[$EXP[MR_LogoOn] | $EXP[MR_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)]">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!$EXP[MR_LogoOn] + !$EXP[MR_OsdLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
+	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists
+	     (Moonrise reads none of them; hundreds of window properties per focused item otherwise), and no
+	     online ratings while the skin hides them -->
+	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)]">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)]">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
+	<onload condition="!Skin.HasSetting(moonrise.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onload>
+	<onload condition="$EXP[MR_TMDbH] + [$EXP[MR_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)]">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="!$EXP[MR_DesatOn] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
+	<onload condition="$EXP[MR_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
+	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
+	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
+	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.Service)">Skin.Reset(TMDbHelper.Service)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
+	<!-- Cycle fanart (Includes_Moonrise.xml, MR_FanartCycleOn): TMDb Helper's blur with Art(fanart{x}), kept tiny -->
+	<onload condition="$EXP[MR_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Size),16)">Skin.SetString(TMDbHelper.Blur.Size,16)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Radius),1)">Skin.SetString(TMDbHelper.Blur.Radius,1)</onload>
+	<onload condition="$EXP[MR_FanartCycleOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<onload condition="!$EXP[MR_FanartCycleOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
+	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
+	<!-- second page (Next Up, own rows): loads once the spotlight is there (moonrise_home.py sets
+	     moonrise.home.rows; the alarm only in case the script does not run). Kept when Home was left from a
+	     row there, so the focus finds that row again -->
+	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.home.keeprows))">ClearProperty(moonrise.home.rows,home)</onload>
+	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.home.keeprows))">CancelAlarm(moonrise_rows,true)</onload>
+	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.home.keeprows))">AlarmClock(moonrise_rows,SetProperty(moonrise.home.rows,1,home),00:06,silent)</onload>
+	<onunload condition="$EXP[Home_RowsFocus]">SetProperty(moonrise.home.keeprows,1,home)</onunload>
+	<onunload condition="!$EXP[Home_RowsFocus]">ClearProperty(moonrise.home.keeprows,home)</onunload>
+	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
+	<!-- the colour loop and the Home loop (moonrise_service.py: one Python instance for the session) -->
+	<include content="MR_PyRun"><param name="task" value="home"/></include>
+	<!-- back from an own menu item: focus its pill again (the property holds the pill's control id) -->
+	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.custommenu))">SetFocus($INFO[Window(Home).Property(moonrise.custommenu)])</onload>
+	<onload>ClearProperty(moonrise.custommenu,home)</onload>
+	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/moonrise_slots.py,probe)</onload>
+	<controls>
+		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<include>VidInfo_RatingFlags</include>
+		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+		<control type="list" id="9102">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="1">$VAR[Home_HeroRatingsPath]</content>
+		</control>
+		<include>MR_Background</include>
+		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
+		<control type="group">
+			<include>Anim_WindowOpenClose</include>
+			<include>Home_DataLists</include>
+			<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+			<control type="list" id="9157">
+				<left>-20</left>
+				<top>-20</top>
+				<width>1</width>
+				<height>1</height>
+				<itemlayout width="1" height="1"/>
+				<focusedlayout width="1" height="1"/>
+				<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
+			</control>
+			<include>Home_GridCounters</include>
+			<!-- the spotlight stays; only the rows below it scroll (Home_RowsPageAnim) -->
+			<include>Home_Backdrop</include>
+			<control type="group">
+				<include>Home_RowsPageAnim</include>
+				<include>Home_Cards</include>
+				<include>Home_CustomRows</include>
+			</control>
+			<include>Home_TopLine</include>
+			<include>Home_NowPlaying</include>
+			<include>Home_Hero</include>
+		</control>
+	</controls>
+</window>

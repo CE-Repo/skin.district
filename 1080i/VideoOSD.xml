@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<include>MROSD_AwardsOnload</include>
+	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
+	<defaultcontrol always="true">602</defaultcontrol>
+	<onunload>ClearProperty(moonrise.osdhold,home)</onunload>
+	<!-- cast, crew and the subtitle / audio lists do not load while the OSD opens: they follow a second later
+	     (Includes_OSD_Moonrise.xml, MROSD_CastPath / MROSD_On_crew; scripts/moonrise_streams.py waits for
+	     moonrise.osd.cast too). Cast and crew then come from TMDb Helper's cache, filled by the preload in the
+	     full screen video (MROSD_Preload) -->
+	<onload>ClearProperty(moonrise.osd.cast,home)</onload>
+	<onload>CancelAlarm(moonrise_osdcast,true)</onload>
+	<onload>AlarmClock(moonrise_osdcast,SetProperty(moonrise.osd.cast,1,home),00:01,silent)</onload>
+	<!-- the chapter window waits for cast and crew, at most 8 seconds (MROSD_ChaptersReady) -->
+	<onload>ClearProperty(moonrise.osd.castlate,home)</onload>
+	<onload>ClearProperty(moonrise.osd.chapterwait,home)</onload>
+	<onload>CancelAlarm(moonrise_osdcastlate,true)</onload>
+	<onload>AlarmClock(moonrise_osdcastlate,SetProperty(moonrise.osd.castlate,1,home),00:08,silent)</onload>
+	<!-- the subtitle / audio lists (moonrise_streams.watch), a task of moonrise_service.py -->
+	<include content="MR_PyRun"><param name="task" value="streams"/></include>
+	<onunload>CancelAlarm(moonrise_osdcast,true)</onunload>
+	<onunload>CancelAlarm(moonrise_osdcastlate,true)</onunload>
+	<onunload>ClearProperty(moonrise.osd.chapterwait,home)</onunload>
+	<!-- the plot starts at the top on every open: the window keeps its scroll position, so an invisible
+	     [B][/B] is toggled onto the label, and a changed text resets a textbox -->
+	<onload condition="String.IsEmpty(Window(Home).Property(moonrise.osdplotkey))">SetProperty(moonrise.osdplotkey,[B][/B],home)</onload>
+	<onload condition="!String.IsEmpty(Window(Home).Property(moonrise.osdplotkey))">ClearProperty(moonrise.osdplotkey,home)</onload>
+	<include>Anim_OSDSlideUp</include>
+	<controls>
+		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<include>VidInfo_RatingFlags</include>
+		<include>MROSD_RatingsList</include>
+		<control type="group">
+			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="MROSD_Scrims">
+				<param name="top" value="false"/>
+				<param name="bottomalpha" value="50"/>
+			</include>
+		</control>
+		<control type="group">
+			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<include>Anim_FadeVisible</include>
+			<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-420" time="340" tween="sine" easing="out"/>
+			</animation>
+			<control type="group">
+				<visible>!Control.HasFocus(88)</visible>
+				<include content="Anim_OSDPanelSwap"><param name="from" value="134.2"/></include>
+				<include content="MROSD_Panel">
+					<param name="left" value="dlosd_panel_x"/>
+					<param name="width" value="dlosd_panel_w"/>
+					<param name="top" value="490"/>
+					<param name="height" value="526"/>
+				</include>
+			</control>
+			<control type="group">
+				<visible>Control.HasFocus(88)</visible>
+				<include content="Anim_OSDPanelSwap"><param name="from" value="74.5"/></include>
+				<include content="MROSD_Panel">
+					<param name="left" value="dlosd_panel_x"/>
+					<param name="width" value="dlosd_panel_w"/>
+					<param name="top" value="310"/>
+					<param name="height" value="706"/>
+				</include>
+			</control>
+			<control type="group">
+				<visible>!Control.HasFocus(88)</visible>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,-180"/></include>
+				<include content="MROSD_TitleRow">
+					<param name="top" value="526"/>
+					<param name="weather" value="true"/>
+					<param name="split" value="true"/>
+					<param name="clock" value="false"/>
+					<param name="poster_w" value="196"/>
+					<param name="poster_h" value="294"/>
+					<param name="poster_mask" value="moonrise/mask_poster_196x294.png"/>
+					<param name="ph_x" value="62"/>
+					<param name="ph_y" value="111"/>
+					<param name="ph_size" value="72"/>
+					<param name="ph_icon" value="moonrise/icons/film_l.png"/>
+					<param name="text_x" value="224"/>
+					<param name="text_w" value="736"/>
+					<param name="sub_w" value="1300"/>
+				</include>
+			</control>
+			<control type="group">
+				<visible>Control.HasFocus(88)</visible>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,180"/></include>
+				<include content="MROSD_TitleRow">
+					<param name="top" value="346"/>
+					<param name="weather" value="true"/>
+					<param name="split" value="true"/>
+					<param name="clock" value="false"/>
+					<param name="poster_w" value="316"/>
+					<param name="poster_h" value="474"/>
+					<param name="poster_mask" value="moonrise/mask_poster_info_316x474.png"/>
+					<param name="ph_x" value="122"/>
+					<param name="ph_y" value="201"/>
+					<param name="ph_size" value="96"/>
+					<param name="ph_icon" value="moonrise/icons/film_l.png"/>
+					<param name="text_x" value="344"/>
+					<param name="text_w" value="616"/>
+					<param name="sub_w" value="1180"/>
+				</include>
+			</control>
+			<control type="textbox">
+				<left>352</left>
+				<top>656</top>
+				<width>1440</width>
+				<height>108</height>
+				<font>body_24</font>
+				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(moonrise.osdplotkey)]</label>
+				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+				<visible>!Control.HasFocus(88)</visible>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,-180"/></include>
+			</control>
+			<control type="textbox">
+				<left>472</left>
+				<top>476</top>
+				<width>1320</width>
+				<height>288</height>
+				<font>body_24</font>
+				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(moonrise.osdplotkey)]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">true</autoscroll>
+				<visible>Control.HasFocus(88)</visible>
+				<include content="Anim_OSDContentSwap"><param name="from" value="0,180"/></include>
+			</control>
+			<control type="label">
+				<left>352</left>
+				<top>656</top>
+				<width>1440</width>
+				<height>36</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$LOCALIZE[31776]</label>
+				<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
+			</control>
+			<include content="MROSD_InfoRow">
+				<param name="left" value="352"/>
+				<param name="top" value="780"/>
+				<param name="width" value="1440"/>
+				<param name="ratings_w" value="1060"/>
+				<param name="withnext_w" value="540"/>
+				<param name="slide" value="true"/>
+				<param name="clock" value="true"/>
+			</include>
+			<include>MROSD_ProgressRow</include>
+			<include content="MROSD_Bubble">
+				<param name="top" value="824"/>
+				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
+			</include>
+			<control type="grouplist">
+				<left>128</left>
+				<top>436</top>
+				<width>800</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<animation type="Conditional" condition="Control.HasFocus(88)" reversible="true">
+					<effect type="slide" start="0,0" end="0,-180" time="460" tween="sine" easing="out"/>
+				</animation>
+				<visible>$EXP[OSD_HasSkipStep] | Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding</visible>
+				<control type="button">
+					<width>auto</width>
+					<height>40</height>
+					<label>$VAR[MROSD_State]</label>
+					<font>small_20_bold</font>
+					<textoffsetx>18</textoffsetx>
+					<disabledcolor>$VAR[MR_OnAccent]</disabledcolor>
+					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturenofocus>
+					<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
+					<enable>false</enable>
+				</control>
+			</control>
+			<control type="button" id="87">
+				<description>seek stepper</description>
+				<include>MR_Hidden</include>
+				<onup condition="!String.IsEmpty(VideoPlayer.Plot)">88</onup>
+				<ondown>200</ondown>
+				<onleft>StepBack</onleft>
+				<onright condition="!Player.Paused">StepForward</onright>
+				<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
+				<visible>Player.SeekEnabled</visible>
+			</control>
+			<control type="button" id="88">
+				<description>plot expander</description>
+				<include>MR_Hidden</include>
+				<onfocus>SetProperty(moonrise.osdhold,1,home)</onfocus>
+				<onunfocus>ClearProperty(moonrise.osdhold,home)</onunfocus>
+				<onup>noop</onup>
+				<ondown>87</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onclick>SetFocus(87)</onclick>
+				<onback>87</onback>
+			</control>
+			<control type="image">
+				<left>242</left>
+				<top>859</top>
+				<width>2860</width>
+				<height>64</height>
+				<texture border="32,0,32,0" colordiffuse="$VAR[MR_Halo]">moonrise/pill_32_line_2x.png</texture>
+				<visible>Control.HasFocus(87)</visible>
+				<include>Anim_FadeVisible</include>
+				<include>MR_Half</include>
+			</control>
+			<control type="group">
+				<left>dlosd_panel_x</left>
+				<top>490</top>
+				<width>dlosd_panel_w</width>
+				<height>526</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<texture border="80" colordiffuse="$VAR[MR_DimDialog]">moonrise/card_2x.png</texture>
+					<visible>[Control.HasFocus(70046) + Integer.IsGreater(Container(7201).NumItems,0)] | [Control.HasFocus(70049) + Integer.IsGreater(Container(7202).NumItems,0)] | Control.HasFocus(7201) | Control.HasFocus(7202) | Control.HasFocus(7203)</visible>
+					<include>Anim_FadeVisible</include>
+					<animation effect="fade" start="85" end="85" time="0" condition="true">Conditional</animation>
+					<include>MR_Half</include>
+				</control>
+			</control>
+			<include>MROSD_Controls</include>
+			<include>MROSD_StreamPopups</include>
+		</control>
+		<include>MROSD_CastRow</include>
+	</controls>
+</window>

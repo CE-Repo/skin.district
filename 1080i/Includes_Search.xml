@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Search window pieces (Custom_1150_Search). -->
+<includes>
+	<!-- constants -->
+	<constant name="search_edit_h">80</constant>
+	<constant name="search_poster_w">130</constant>
+	<constant name="search_poster_h">195</constant>
+	<constant name="search_poster_pitch">156</constant>
+	<constant name="search_cover_w">150</constant>
+	<constant name="search_cover_pitch">176</constant>
+	<constant name="search_artist_w">240</constant>
+	<constant name="search_artist_h">56</constant>
+	<constant name="search_artist_pitch">256</constant>
+	<constant name="search_pad">22</constant>
+	<constant name="search_list_x">108</constant>
+	<!-- expressions -->
+	<expression name="Search_HasQuery">!String.IsEmpty(Control.GetLabel(9001).index(1))</expression>
+	<expression name="Search_HasEncoded">$EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(Moonrise.Search.Encoded))</expression>
+	<variable name="Search_N9101">
+		<value condition="Integer.IsGreater(Container(9101).NumItems,30)">30+</value>
+		<value>$INFO[Container(9101).NumItems]</value>
+	</variable>
+	<variable name="Search_N9102">
+		<value condition="Integer.IsGreater(Container(9102).NumItems,30)">30+</value>
+		<value>$INFO[Container(9102).NumItems]</value>
+	</variable>
+	<variable name="Search_N9103">
+		<value condition="Integer.IsGreater(Container(9103).NumItems,30)">30+</value>
+		<value>$INFO[Container(9103).NumItems]</value>
+	</variable>
+	<variable name="Search_N9104">
+		<value condition="Integer.IsGreater(Container(9104).NumItems,30)">30+</value>
+		<value>$INFO[Container(9104).NumItems]</value>
+	</variable>
+	<variable name="Search_N9105">
+		<value>$INFO[Container(9105).NumItems]</value>
+	</variable>
+	<variable name="Search_N9106">
+		<value>$INFO[Container(9106).NumItems]</value>
+	</variable>
+	<variable name="Search_N9107">
+		<value>$INFO[Container(9107).NumItems]</value>
+	</variable>
+	<expression name="Search_Row9101">Integer.IsGreater(Container(9101).NumItems,0) | Container(9101).IsUpdating</expression>
+	<expression name="Search_Row9102">Integer.IsGreater(Container(9102).NumItems,0) | Container(9102).IsUpdating</expression>
+	<expression name="Search_Row9103">Integer.IsGreater(Container(9103).NumItems,0) | Container(9103).IsUpdating</expression>
+	<expression name="Search_Row9104">Integer.IsGreater(Container(9104).NumItems,0) | Container(9104).IsUpdating</expression>
+	<expression name="Search_Row9105">Integer.IsGreater(Container(9105).NumItems,0) | Container(9105).IsUpdating</expression>
+	<expression name="Search_Row9106">Integer.IsGreater(Container(9106).NumItems,0) | Container(9106).IsUpdating</expression>
+	<expression name="Search_Row9107">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
+	<expression name="Search_NothingFound">$EXP[Search_HasEncoded] + !$EXP[Search_Row9101] + !$EXP[Search_Row9102] + !$EXP[Search_Row9103] + !$EXP[Search_Row9104] + !$EXP[Search_Row9105] + !$EXP[Search_Row9106] + !$EXP[Search_Row9107]</expression>
+	<!-- paths -->
+	<variable name="Search_PathMovies">
+		<value condition="$EXP[Search_HasEncoded]">videodb://movies/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+	</variable>
+	<variable name="Search_PathTV">
+		<value condition="$EXP[Search_HasEncoded]">videodb://tvshows/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
+	</variable>
+	<variable name="Search_PathAlbums">
+		<value condition="$EXP[Search_HasEncoded]">musicdb://albums/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22album%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22album%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22albums%22%7D</value>
+	</variable>
+	<variable name="Search_PathArtists">
+		<value condition="$EXP[Search_HasEncoded]">musicdb://artists/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22artist%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22artist%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(Home).Property(Moonrise.Search.Encoded)]%5D%7D%5D%7D%2C%22type%22%3A%22artists%22%7D</value>
+	</variable>
+	<variable name="Search_PathTmdbMovies">
+		<value condition="$EXP[MR_TMDbH] + [$EXP[Search_HasEncoded]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=movie&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
+	</variable>
+	<variable name="Search_PathTmdbTV">
+		<value condition="$EXP[MR_TMDbH] + [$EXP[Search_HasEncoded]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=tv&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
+	</variable>
+	<variable name="Search_PathTmdbPeople">
+		<value condition="$EXP[MR_TMDbH] + [$EXP[Search_HasEncoded]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=person&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(Moonrise.Search.Encoded)]</value>
+	</variable>
+	<include name="Search_TmdbClick">
+		<definition>
+			<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+			<onclick condition="$EXP[MR_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container($PARAM[id]).ListItem.UniqueID(tmdb)],tmdb_type=$PARAM[type],call_auto=1170)</onclick>
+		</definition>
+	</include>
+	<!-- pieces -->
+	<include name="Search_RowHeader">
+		<definition>
+			<control type="group" id="$PARAM[hid]">
+				<top>-$PARAM[slot]</top>
+				<height>$PARAM[slot]</height>
+				<visible>$EXP[Search_Row$PARAM[id]]</visible>
+				<control type="grouplist">
+					<left>page_margin</left>
+					<top>0</top>
+					<width>900</width>
+					<height>30</height>
+					<orientation>horizontal</orientation>
+					<itemgap>16</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="label">
+						<width>auto</width>
+						<height>36</height>
+						<font>serif_28</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$PARAM[title]</label>
+					</control>
+					<control type="label">
+						<top>6</top>
+						<width>auto</width>
+						<height>26</height>
+						<font>small_20_bold</font>
+						<textcolor>$VAR[MR_AccentText]</textcolor>
+						<label>$VAR[Search_N$PARAM[id]]</label>
+						<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+					</control>
+					<control type="label">
+						<top>6</top>
+						<width>auto</width>
+						<height>26</height>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink3]</textcolor>
+						<label>$LOCALIZE[31239]</label>
+						<visible>Container($PARAM[id]).IsUpdating</visible>
+					</control>
+				</control>
+				<control type="label">
+					<left>page_margin</left>
+					<top>12</top>
+					<width>page_width</width>
+					<height>24</height>
+					<align>right</align>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$PARAM[detail]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="Search_Row">
+		<param name="art">$INFO[ListItem.Art(poster)]</param>
+		<param name="line2">$INFO[ListItem.Year]</param>
+		<param name="icon">moonrise/icons/film_l.png</param>
+		<param name="markers">true</param>
+		<param name="label_y">229</param>
+		<param name="line2_y">257</param>
+		<param name="mask_round">masks/poster_round8_130x195.png</param>
+		<param name="target">videos</param>
+		<param name="tmdb">false</param>
+		<param name="type">movie</param>
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<left>search_list_x</left>
+				<top>26</top>
+				<width>1836</width>
+				<height>$PARAM[list_h]</height>
+				<visible allowhiddenfocus="true">$EXP[Search_Row$PARAM[id]]</visible>
+				<orientation>horizontal</orientation>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onback>9001</onback>
+				<include content="Search_TmdbClick" condition="$PARAM[tmdb]">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="type" value="$PARAM[type]"/>
+				</include>
+				<preloaditems>2</preloaditems>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<itemlayout width="$PARAM[pitch]" height="$PARAM[list_h]" infoupdate="100">
+					<control type="group">
+						<left>12</left>
+						<top>search_pad</top>
+						<width>$PARAM[w]</width>
+						<height>$PARAM[h]</height>
+						<include content="Home_Art">
+							<param name="art" value="$PARAM[art]"/>
+							<param name="mask_round" value="$PARAM[mask_round]"/>
+							<param name="title" value=""/>
+							<param name="icon" value="$PARAM[icon]"/>
+						</include>
+						<control type="group">
+							<visible>$PARAM[markers]</visible>
+							<include>MR_WatchedMarkers</include>
+						</control>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[label_y]</top>
+						<width>$PARAM[w]</width>
+						<height>28</height>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[line2_y]</top>
+						<width>$PARAM[w]</width>
+						<height>26</height>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$PARAM[line2]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout width="$PARAM[pitch]" height="$PARAM[list_h]" infoupdate="100">
+					<control type="group">
+						<left>12</left>
+						<top>search_pad</top>
+						<width>$PARAM[w]</width>
+						<height>$PARAM[h]</height>
+						<include>Anim_FocusZoom</include>
+						<include content="Home_Art">
+							<param name="art" value="$PARAM[art]"/>
+							<param name="mask_round" value="$PARAM[mask_round]"/>
+							<param name="title" value=""/>
+							<param name="icon" value="$PARAM[icon]"/>
+						</include>
+						<control type="group">
+							<visible>$PARAM[markers]</visible>
+							<include>MR_WatchedMarkers</include>
+						</control>
+						<include content="MR_FocusRing">
+							<param name="r" value="14"/>
+							<param name="visible" value="Control.HasFocus($PARAM[id])"/>
+						</include>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[label_y]</top>
+						<width>$PARAM[w]</width>
+						<height>28</height>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<scroll>true</scroll>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>$PARAM[line2_y]</top>
+						<width>$PARAM[w]</width>
+						<height>26</height>
+						<font>small_20</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$PARAM[line2]</label>
+					</control>
+				</focusedlayout>
+				<content target="$PARAM[target]" limit="30">$PARAM[path]</content>
+			</control>
+		</definition>
+	</include>
+	<include name="Search_ArtistRow">
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<left>104</left>
+				<top>26</top>
+				<width>1816</width>
+				<height>100</height>
+				<visible allowhiddenfocus="true">$EXP[Search_Row$PARAM[id]]</visible>
+				<orientation>horizontal</orientation>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onback>9001</onback>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<itemlayout width="search_artist_pitch" height="100">
+					<control type="group">
+						<left>16</left>
+						<top>search_pad</top>
+						<width>search_artist_w</width>
+						<height>search_artist_h</height>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<width>search_artist_w</width>
+							<height>search_artist_h</height>
+							<texture border="28,0,28,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_56.png</texture>
+						</control>
+						<control type="label">
+							<left>20</left>
+							<top>0</top>
+							<width>200</width>
+							<height>search_artist_h</height>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+					</control>
+				</itemlayout>
+				<focusedlayout width="search_artist_pitch" height="100" infoupdate="100">
+					<control type="group">
+						<left>16</left>
+						<top>search_pad</top>
+						<width>search_artist_w</width>
+						<height>search_artist_h</height>
+						<include>Anim_FocusZoom</include>
+						<control type="image">
+							<left>0</left>
+							<top>0</top>
+							<width>search_artist_w</width>
+							<height>search_artist_h</height>
+							<texture border="28,0,28,0" colordiffuse="$VAR[MR_Surface]">moonrise/pill_56.png</texture>
+						</control>
+						<control type="label">
+							<left>20</left>
+							<top>0</top>
+							<width>200</width>
+							<height>search_artist_h</height>
+							<font>ui_22_bold</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="image">
+							<left>-5</left>
+							<top>-5</top>
+							<right>-5</right>
+							<bottom>-5</bottom>
+							<texture border="33,0,33,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_56_ring.png</texture>
+							<visible>Control.HasFocus($PARAM[id])</visible>
+						</control>
+					</control>
+				</focusedlayout>
+				<content target="music" limit="30">$PARAM[path]</content>
+			</control>
+		</definition>
+	</include>
+	<!-- layout -->
+	<include name="Search_Query">
+		<control type="group">
+			<left>page_margin</left>
+			<top>160</top>
+			<width>page_width</width>
+			<height>116</height>
+			<include content="MR_Card">
+				<param name="page" value="true"/>
+			</include>
+			<include content="MR_FocusRing">
+				<param name="r" value="28"/>
+				<param name="visible" value="Control.HasFocus(9001)"/>
+			</include>
+			<control type="image">
+				<left>40</left>
+				<top>38</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$VAR[MR_Accent]">moonrise/icons/40/search.png</texture>
+			</control>
+		</control>
+		<control type="edit" id="9001">
+			<left>224</left>
+			<top>178</top>
+			<width>1540</width>
+			<height>search_edit_h</height>
+			<font>display_48</font>
+			<textcolor>$VAR[MR_Ink]</textcolor>
+			<focusedcolor>$VAR[MR_Ink]</focusedcolor>
+			<disabledcolor>$VAR[MR_Ink3]</disabledcolor>
+			<textoffsetx>0</textoffsetx>
+			<aligny>center</aligny>
+			<label/>
+			<hinttext>$LOCALIZE[31240]</hinttext>
+			<texturefocus/>
+			<texturenofocus/>
+			<onup>9400</onup>
+			<onleft>noop</onleft>
+			<onright>noop</onright>
+			<ondown>9101</ondown>
+		</control>
+		<control type="label">
+			<left>page_margin</left>
+			<top>294</top>
+			<width>page_width</width>
+			<height>24</height>
+			<font>small_20</font>
+			<textcolor>$VAR[MR_Ink3]</textcolor>
+			<label>$LOCALIZE[31241]</label>
+			<visible>Control.HasFocus(9001)</visible>
+		</control>
+	</include>
+	<include name="Search_Results">
+		<control type="grouplist" id="9150">
+			<left>0</left>
+			<top>340</top>
+			<width>1920</width>
+			<height>740</height>
+			<orientation>vertical</orientation>
+			<itemgap>0</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<scrolltime tween="sine" easing="out">260</scrolltime>
+			<onup>9001</onup>
+			<ondown>noop</ondown>
+			<visible>$EXP[Search_HasQuery]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="Search_Row">
+				<param name="id" value="9101"/>
+				<param name="list_h" value="296"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathMovies]"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9101"/>
+				<param name="hid" value="9111"/>
+				<param name="slot" value="322"/>
+				<param name="title" value="$LOCALIZE[342]"/>
+				<param name="detail" value="$INFO[Container(9101).ListItem.Label]$INFO[Container(9101).ListItem.Year,  ·  ,]"/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9102"/>
+				<param name="list_h" value="296"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathTV]"/>
+				<param name="icon" value="moonrise/icons/tv_l.png"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9102"/>
+				<param name="hid" value="9112"/>
+				<param name="slot" value="322"/>
+				<param name="title" value="$LOCALIZE[20343]"/>
+				<param name="detail" value="$INFO[Container(9102).ListItem.Label]$INFO[Container(9102).ListItem.Year,  ·  ,]"/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9103"/>
+				<param name="list_h" value="250"/>
+				<param name="label_y" value="184"/>
+				<param name="line2_y" value="212"/>
+				<param name="w" value="search_cover_w"/>
+				<param name="h" value="search_cover_w"/>
+				<param name="pitch" value="search_cover_pitch"/>
+				<param name="path" value="$VAR[Search_PathAlbums]"/>
+				<param name="target" value="music"/>
+				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+				<param name="line2" value="$INFO[ListItem.Artist]"/>
+				<param name="icon" value="moonrise/icons/music_l.png"/>
+				<param name="mask_round" value="masks/square_round8_150.png"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9103"/>
+				<param name="hid" value="9113"/>
+				<param name="slot" value="276"/>
+				<param name="title" value="$LOCALIZE[132]"/>
+				<param name="detail" value="$INFO[Container(9103).ListItem.Label]$INFO[Container(9103).ListItem.Artist,  ·  ,]"/>
+			</include>
+			<include content="Search_ArtistRow">
+				<param name="id" value="9104"/>
+				<param name="path" value="$VAR[Search_PathArtists]"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9104"/>
+				<param name="hid" value="9114"/>
+				<param name="slot" value="126"/>
+				<param name="title" value="$LOCALIZE[133]"/>
+				<param name="detail" value=""/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9105"/>
+				<param name="list_h" value="296"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathTmdbMovies]"/>
+				<param name="tmdb" value="true"/>
+				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
+				<param name="type" value="movie"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9105"/>
+				<param name="hid" value="9115"/>
+				<param name="slot" value="322"/>
+				<param name="title" value="$LOCALIZE[342]  ·  TMDb"/>
+				<param name="detail" value="$INFO[Container(9105).ListItem.Label]$INFO[Container(9105).ListItem.Year,  ·  ,]"/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9106"/>
+				<param name="list_h" value="296"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathTmdbTV]"/>
+				<param name="icon" value="moonrise/icons/tv_l.png"/>
+				<param name="tmdb" value="true"/>
+				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
+				<param name="type" value="tv"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9106"/>
+				<param name="hid" value="9116"/>
+				<param name="slot" value="322"/>
+				<param name="title" value="$LOCALIZE[20343]  ·  TMDb"/>
+				<param name="detail" value="$INFO[Container(9106).ListItem.Label]$INFO[Container(9106).ListItem.Year,  ·  ,]"/>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9107"/>
+				<param name="list_h" value="296"/>
+				<param name="w" value="search_poster_w"/>
+				<param name="h" value="search_poster_h"/>
+				<param name="pitch" value="search_poster_pitch"/>
+				<param name="path" value="$VAR[Search_PathTmdbPeople]"/>
+				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+				<param name="line2" value="$VAR[VidInfo_PersonDept]"/>
+				<param name="icon" value="moonrise/icons/person_l.png"/>
+				<param name="tmdb" value="true"/>
+				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
+				<param name="type" value="person"/>
+			</include>
+			<include content="Search_RowHeader">
+				<param name="id" value="9107"/>
+				<param name="hid" value="9117"/>
+				<param name="slot" value="322"/>
+				<param name="title" value="$LOCALIZE[31857]"/>
+				<param name="detail" value=""/>
+			</include>
+		</control>
+		<control type="label">
+			<left>page_margin</left>
+			<top>348</top>
+			<width>page_width</width>
+			<height>30</height>
+			<font>ui_22_reg</font>
+			<textcolor>$VAR[MR_Ink2]</textcolor>
+			<label>$LOCALIZE[31238]</label>
+			<visible>$EXP[Search_NothingFound]</visible>
+		</control>
+		<control type="label">
+			<left>page_margin</left>
+			<top>348</top>
+			<width>page_width</width>
+			<height>30</height>
+			<font>ui_22_reg</font>
+			<textcolor>$VAR[MR_Ink2]</textcolor>
+			<label>$LOCALIZE[31242]</label>
+			<visible>!$EXP[Search_HasQuery]</visible>
+		</control>
+	</include>
+</includes>

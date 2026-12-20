@@ -1,0 +1,517 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Music library building blocks. -->
+<includes>
+	<!-- constants -->
+	<constant name="music_list_top">160</constant>
+	<constant name="music_panel_x">1264</constant>
+	<constant name="music_panel_art">560</constant>
+	<constant name="music_np_top">984</constant>
+	<constant name="music_np_h">96</constant>
+	<!-- expressions -->
+	<expression name="Music_IsPlaying">Player.HasAudio</expression>
+	<expression name="Music_TabArtists">String.StartsWith(Container.FolderPath,musicdb://artists/)</expression>
+	<expression name="Music_TabGenres">String.StartsWith(Container.FolderPath,musicdb://genres/)</expression>
+	<expression name="Music_TabSongs">String.StartsWith(Container.FolderPath,musicdb://songs/)</expression>
+	<expression name="Music_TabAlbums">String.StartsWith(Container.FolderPath,musicdb://albums/) | String.StartsWith(Container.FolderPath,musicdb://recentlyaddedalbums/) | String.StartsWith(Container.FolderPath,musicdb://compilations/) | [Container.Content(albums) + !String.StartsWith(Container.FolderPath,musicdb://artists/) + !String.StartsWith(Container.FolderPath,musicdb://genres/)]</expression>
+	<expression name="Music_InfoIsAlbum">String.IsEqual(ListItem.DBType,album)</expression>
+	<expression name="Music_InfoIsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
+	<expression name="Music_InfoIsSong">String.IsEqual(ListItem.DBType,song)</expression>
+	<!-- variables -->
+	<variable name="Music_ItemLabel">
+		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="Music_SortArrow">
+		<value condition="Container.SortDirection(descending)">↓</value>
+		<value>↑</value>
+	</variable>
+	<variable name="Music_NPKicker">
+		<value condition="Player.Paused">$LOCALIZE[31536]$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
+		<value>$LOCALIZE[31017]$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
+	</variable>
+	<variable name="Music_PlayModes">
+		<value condition="Playlist.IsRandom + Playlist.IsRepeatOne">$LOCALIZE[31566]</value>
+		<value condition="Playlist.IsRandom + Playlist.IsRepeat">$LOCALIZE[31567]</value>
+		<value condition="Playlist.IsRandom">$LOCALIZE[31568]</value>
+		<value condition="Playlist.IsRepeatOne">$LOCALIZE[31569]</value>
+		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
+	</variable>
+	<variable name="Music_InfoKicker">
+		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31377]</value>
+		<value condition="$EXP[Music_InfoIsSong]">$LOCALIZE[31571]$INFO[ListItem.TrackNumber,  ·  $LOCALIZE[31572] ,]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(Album_ReleaseType)) + !String.IsEqual(ListItem.Property(Album_ReleaseType),album)">$LOCALIZE[31381]$INFO[ListItem.Property(Album_ReleaseType),  ·  ,]</value>
+		<value>$LOCALIZE[31381]</value>
+	</variable>
+	<variable name="Music_InfoTitle">
+		<value condition="$EXP[Music_InfoIsArtist] + !String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
+		<value condition="$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value condition="$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Album)">$INFO[ListItem.Album]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="Music_InfoSubline">
+		<value condition="$EXP[Music_InfoIsArtist]">$INFO[ListItem.Property(Artist_Type)]$INFO[ListItem.Property(Artist_Style),  ·  ,]</value>
+		<value condition="$EXP[Music_InfoIsSong]">$INFO[ListItem.Artist]$INFO[ListItem.Album,  ·  ,]</value>
+		<value>$INFO[ListItem.Artist]</value>
+	</variable>
+	<variable name="Music_InfoDescription">
+		<value condition="$EXP[Music_InfoIsArtist]">$INFO[ListItem.Property(Artist_Description)]</value>
+		<value condition="$EXP[Music_InfoIsSong]">$INFO[ListItem.Comment]</value>
+		<value>$INFO[ListItem.Property(Album_Description)]</value>
+	</variable>
+	<variable name="Music_InfoListCaption">
+		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31573]$INFO[Container(50).NumItems,  ·  ,]</value>
+		<value>$LOCALIZE[31574]$INFO[Container(50).NumItems,  ·  ,]</value>
+	</variable>
+	<variable name="Music_InfoShuffleAction">
+		<value condition="$EXP[Music_InfoIsArtist]">PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)</value>
+		<value>PlayMedia(musicdb://albums/$INFO[ListItem.DBID]/,isdir)</value>
+	</variable>
+	<variable name="Music_QueueTitle">
+		<value condition="Window.IsActive(videoplaylist)">$LOCALIZE[31575]</value>
+		<value>$LOCALIZE[31576]</value>
+	</variable>
+	<variable name="Music_QueueShuffleLabel">
+		<value condition="Playlist.IsRandom">$LOCALIZE[31577]</value>
+		<value>$LOCALIZE[31578]</value>
+	</variable>
+	<!-- cover -->
+	<include name="Music_Cover">
+		<param name="art">$INFO[ListItem.Art(thumb)]</param>
+		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="mask_round">masks/square_round8.png</param>
+		<param name="diffuse">white</param>
+		<param name="fadetime">160</param>
+		<param name="parent_icon">40</param>
+		<param name="parent_tex">moonrise/icons/40/back.png</param>
+		<param name="parent_caption">false</param>
+		<definition>
+			<include content="Music_ParentTile">
+				<param name="icon" value="$PARAM[parent_icon]"/>
+				<param name="icon_tex" value="$PARAM[parent_tex]"/>
+				<param name="caption_visible" value="$PARAM[parent_caption]"/>
+			</include>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<visible>!ListItem.IsParentFolder</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+					<include>MR_Half</include>
+				</control>
+				<control type="textbox">
+					<left>16</left>
+					<top>14</top>
+					<right>16</right>
+					<height>52</height>
+					<font>small_20_bold</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<fadetime>$PARAM[fadetime]</fadetime>
+					<texture background="true" diffuse="$PARAM[mask_round]" colordiffuse="$PARAM[diffuse]">$PARAM[art]</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="Music_ParentTile">
+		<param name="icon">40</param>
+		<param name="icon_tex">moonrise/icons/40/back.png</param>
+		<param name="caption_visible">false</param>
+		<definition>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<visible>ListItem.IsParentFolder</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>200%</width>
+					<height>200%</height>
+					<texture border="20" colordiffuse="$VAR[MR_Line2]">common/rect_outline_1_round8_2x.png</texture>
+					<include>MR_Half</include>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>$PARAM[icon]</width>
+					<height>$PARAM[icon]</height>
+					<texture colordiffuse="$VAR[MR_Ink2]">$PARAM[icon_tex]</texture>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<right>0</right>
+					<bottom>24</bottom>
+					<height>22</height>
+					<align>center</align>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$LOCALIZE[31232]</label>
+					<visible>$PARAM[caption_visible]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- now-playing bar -->
+	<include name="Music_NowPlayingBar">
+		<param name="visible">$EXP[Music_IsPlaying]</param>
+		<definition>
+			<control type="group">
+				<left>0</left>
+				<top>music_np_top</top>
+				<width>screen_w</width>
+				<height>music_np_h</height>
+				<visible>$PARAM[visible]</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>screen_w</width>
+					<height>music_np_h</height>
+					<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>screen_w</width>
+					<height>rule_h</height>
+					<texture colordiffuse="$VAR[MR_Line2]">common/hairline.png</texture>
+				</control>
+				<control type="group">
+					<left>page_margin</left>
+					<top>18</top>
+					<width>60</width>
+					<height>60</height>
+					<include content="Music_Cover">
+						<param name="art" value="$INFO[Player.Art(thumb)]"/>
+						<param name="title" value=""/>
+						<param name="mask_round" value="masks/square_round8_60.png"/>
+					</include>
+				</control>
+				<control type="label">
+					<left>184</left>
+					<top>20</top>
+					<width>420</width>
+					<height>20</height>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Accent]</textcolor>
+					<label>$VAR[Music_NPKicker]</label>
+				</control>
+				<control type="grouplist">
+					<left>184</left>
+					<top>42</top>
+					<width>420</width>
+					<height>32</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="label">
+						<width max="300">auto</width>
+						<height>32</height>
+						<font>ui_22_bold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$INFO[MusicPlayer.Title]</label>
+					</control>
+					<control type="label">
+						<width max="400">auto</width>
+						<height>32</height>
+						<font>ui_22</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[MusicPlayer.Artist,  ·  ,]</label>
+					</control>
+				</control>
+				<control type="progress">
+					<left>632</left>
+					<top>47</top>
+					<width>1014</width>
+					<height>2</height>
+					<texturebg colordiffuse="$VAR[MR_Line2]">common/white.png</texturebg>
+					<midtexture colordiffuse="$VAR[MR_Ink]">common/white.png</midtexture>
+					<info>Player.Progress</info>
+				</control>
+				<control type="label">
+					<left>1674</left>
+					<top>33</top>
+					<width>150</width>
+					<height>30</height>
+					<align>right</align>
+					<font>num_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[Player.Time]$INFO[Player.Duration, / ,]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- music OSD -->
+	<expression name="Music_InfoHasDescription">[$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Property(Album_Description))] | [$EXP[Music_InfoIsArtist] + !String.IsEmpty(ListItem.Property(Artist_Description))] | [$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Comment)]</expression>
+	<!-- text rows (lists 50/100) -->
+	<include name="Music_RowLayout">
+		<param name="width">1080</param>
+		<param name="list_id">50</param>
+		<param name="condition">true</param>
+		<definition>
+			<itemlayout width="$PARAM[width]" height="66" condition="$PARAM[condition]">
+				<control type="label">
+					<left>list_text_x</left>
+					<top>0</top>
+					<right>200</right>
+					<height>66</height>
+					<font>ui_24_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[Music_ItemLabel]</label>
+				</control>
+				<control type="label">
+					<right>list_text_x</right>
+					<top>0</top>
+					<width>180</width>
+					<height>66</height>
+					<align>right</align>
+					<font>num_20</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>rule_h</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
+				</control>
+			</itemlayout>
+			<focusedlayout width="$PARAM[width]" height="66" condition="$PARAM[condition]" infoupdate="100">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>66</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<left>list_text_x</left>
+					<top>0</top>
+					<right>200</right>
+					<height>66</height>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<scroll>true</scroll>
+					<label>$VAR[Music_ItemLabel]</label>
+					<visible>!Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<left>list_text_x</left>
+					<top>0</top>
+					<right>200</right>
+					<height>66</height>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<scroll>true</scroll>
+					<label>$VAR[Music_ItemLabel]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<right>list_text_x</right>
+					<top>0</top>
+					<width>180</width>
+					<height>66</height>
+					<align>right</align>
+					<font>num_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>!Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="label">
+					<right>list_text_x</right>
+					<top>0</top>
+					<width>180</width>
+					<height>66</height>
+					<align>right</align>
+					<font>num_20</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<selectedcolor>$VAR[MR_OnAccent]</selectedcolor>
+					<label>$INFO[ListItem.Label2]</label>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>rule_h</height>
+					<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+	<include name="Music_SongLayout">
+		<param name="width">1080</param>
+		<param name="list_id">50</param>
+		<param name="number">$INFO[ListItem.TrackNumber]</param>
+		<param name="condition">true</param>
+		<definition>
+			<itemlayout width="$PARAM[width]" height="66" condition="$PARAM[condition]" infoupdate="100">
+				<include content="Music_SongRow">
+					<param name="width" value="$PARAM[width]"/>
+					<param name="number" value="$PARAM[number]"/>
+					<param name="title_font" value="ui_24_semibold"/>
+					<param name="title_color" value="$VAR[MR_Ink2]"/>
+					<param name="scroll" value="false"/>
+				</include>
+			</itemlayout>
+			<focusedlayout width="$PARAM[width]" height="66" condition="$PARAM[condition]" infoupdate="100">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>66</height>
+					<texture border="20" colordiffuse="$VAR[MR_Accent]">moonrise/card16.png</texture>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<include content="Music_SongRow">
+					<param name="width" value="$PARAM[width]"/>
+					<param name="number" value="$PARAM[number]"/>
+					<param name="title_font" value="ui_24_bold"/>
+					<param name="title_color" value="$VAR[MR_Ink]"/>
+					<param name="scroll" value="true"/>
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+	<include name="Music_SongRow">
+		<param name="width">1080</param>
+		<param name="number">$INFO[ListItem.TrackNumber]</param>
+		<param name="title_font">ui_24_semibold</param>
+		<param name="title_color">$VAR[MR_Ink2]</param>
+		<param name="scroll">false</param>
+		<definition>
+			<control type="label">
+				<left>list_text_x</left>
+				<top>0</top>
+				<width>52</width>
+				<height>66</height>
+				<font>num_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
+				<visible>!ListItem.IsPlaying</visible>
+			</control>
+			<control type="label">
+				<left>list_text_x</left>
+				<top>0</top>
+				<width>52</width>
+				<height>66</height>
+				<font>num_20</font>
+				<textcolor>$VAR[MR_Accent]</textcolor>
+				<label>→</label>
+				<visible>ListItem.IsPlaying</visible>
+			</control>
+			<control type="label">
+				<left>92</left>
+				<top>0</top>
+				<width>480</width>
+				<height>66</height>
+				<font>$PARAM[title_font]</font>
+				<textcolor>$PARAM[title_color]</textcolor>
+				<scroll>$PARAM[scroll]</scroll>
+				<label>$VAR[Music_ItemLabel]</label>
+				<visible>String.IsEmpty(ListItem.Title)</visible>
+			</control>
+			<control type="label">
+				<left>92</left>
+				<top>0</top>
+				<width>480</width>
+				<height>66</height>
+				<font>$PARAM[title_font]</font>
+				<textcolor>$PARAM[title_color]</textcolor>
+				<scroll>$PARAM[scroll]</scroll>
+				<label>$INFO[ListItem.Title]</label>
+				<visible>!String.IsEmpty(ListItem.Title)</visible>
+			</control>
+			<control type="label">
+				<left>596</left>
+				<top>0</top>
+				<right>150</right>
+				<height>66</height>
+				<font>ui_22_reg</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$INFO[ListItem.Artist]$INFO[ListItem.TVShowTitle]</label>
+			</control>
+			<control type="label">
+				<right>list_text_x</right>
+				<top>0</top>
+				<width>110</width>
+				<height>66</height>
+				<align>right</align>
+				<font>num_20</font>
+				<textcolor>$VAR[MR_Ink3]</textcolor>
+				<label>$INFO[ListItem.Duration]</label>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<bottom>0</bottom>
+				<width>$PARAM[width]</width>
+				<height>rule_h</height>
+				<texture colordiffuse="$VAR[MR_Line]">common/hairline.png</texture>
+			</control>
+		</definition>
+	</include>
+	<include name="Music_ListPanel">
+		<param name="top">music_list_top</param>
+		<definition>
+			<control type="group">
+				<left>music_panel_x</left>
+				<top>$PARAM[top]</top>
+				<width>music_panel_art</width>
+				<control type="group">
+					<width>music_panel_art</width>
+					<height>music_panel_art</height>
+					<include content="Music_Cover">
+						<param name="mask_round" value="music/square_round8_560.png"/>
+						<param name="parent_icon" value="96"/>
+						<param name="parent_tex" value="moonrise/icons/back_l.png"/>
+						<param name="parent_caption" value="true"/>
+					</include>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>584</top>
+					<width>music_panel_art</width>
+					<height>36</height>
+					<font>ui_22_bold</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>$VAR[Music_ItemLabel]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>624</top>
+					<width>music_panel_art</width>
+					<height>28</height>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$INFO[ListItem.Artist]$INFO[ListItem.Album,  ·  ,]$INFO[ListItem.Year,  ·  ,]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>656</top>
+					<width>music_panel_art</width>
+					<height>28</height>
+					<font>cap_20</font>
+					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<label>$INFO[ListItem.Genre]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+</includes>

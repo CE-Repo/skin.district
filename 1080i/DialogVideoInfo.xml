@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<defaultcontrol always="true">9000</defaultcontrol>
+	<onload>SetProperty(moonrise.origin.dbid,$INFO[ListItem.DBID],home)</onload>
+	<onload>SetProperty(moonrise.origin.type,$VAR[VidInfo_OriginType],home)</onload>
+	<onload>SetProperty(moonrise.origin.tmdb_id,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
+	<onload>SetProperty(moonrise.origin.season,$INFO[ListItem.Season],home)</onload>
+	<onload>SetProperty(moonrise.origin.episode,$INFO[ListItem.Episode],home)</onload>
+	<!-- person pages load their rows page by page (lazy loading, see moonrise_studio.py) -->
+	<onload>ClearProperty(moonrise.lazy.id,home)</onload>
+	<!-- lower rows, crew and images: 2 s later (VidInfo_Late), or as soon as the user moves into the rows. Kodi loads
+	     the containers before these onload actions run, so the flags are cleared again on unload (and the alarms
+	     cancelled): kept from the last opening they would load every row at once and again after 2 s.
+	     moonrise.info.settled (4 s) ends VidInfo_Wake, which shows the late rows long enough for their lists to load.
+	     moonrise.info.open: the rows' focus only counts once the dialog is open (Kodi keeps the last focused control
+	     while it is closed) -->
+	<onload>ClearProperty(moonrise.info.late,home)</onload>
+	<onload>ClearProperty(moonrise.info.settled,home)</onload>
+	<onload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onload>
+	<onload condition="System.HasAlarm(moonrise_infosettled)">CancelAlarm(moonrise_infosettled,true)</onload>
+	<onload>AlarmClock(moonrise_infolate,SetProperty(moonrise.info.late,1,home),00:02,silent)</onload>
+	<onload>AlarmClock(moonrise_infosettled,SetProperty(moonrise.info.settled,1,home),00:04,silent)</onload>
+	<onload>SetProperty(moonrise.info.open,1,home)</onload>
+	<onunload>ClearProperty(moonrise.info.open,home)</onunload>
+	<onunload>ClearProperty(moonrise.info.late,home)</onunload>
+	<onunload>ClearProperty(moonrise.info.settled,home)</onunload>
+	<onunload condition="System.HasAlarm(moonrise_infolate)">CancelAlarm(moonrise_infolate,true)</onunload>
+	<onunload condition="System.HasAlarm(moonrise_infosettled)">CancelAlarm(moonrise_infosettled,true)</onunload>
+	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
+	<include content="MR_PyRun"><param name="task" value="info"/></include>
+	<!-- Cycle fanart: moonrise_host.py takes the info's own item, not the focused one of Home underneath -->
+	<onload>SetProperty(moonrise.art.info,1,home)</onload>
+	<onunload>ClearProperty(moonrise.art.info,home)</onunload>
+	<onload condition="$EXP[MR_TMDbH] + [[!Skin.HasSetting(moonrise.info.hide.ratings) | $EXP[MR_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
+	<include>Anim_DialogOpenClose</include>
+	<controls>
+		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<include>VidInfo_RatingFlags</include>
+		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+		<control type="list" id="9455">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="1">$VAR[VidInfo_Path_trailer]</content>
+		</control>
+		<control type="list" id="9456">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="1">$VAR[VidInfo_Path_set]</content>
+		</control>
+		<control type="list" id="9457">
+			<description>details card: directors for items without library credits</description>
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="8">$VAR[VidInfo_Path_fact_dir]</content>
+		</control>
+		<control type="list" id="9458">
+			<description>details card: writers for items without library credits</description>
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="10">$VAR[VidInfo_Path_fact_wri]</content>
+		</control>
+		<include>MR_Background</include>
+		<control type="group">
+			<description>top line (hidden while the rows have focus: the page then runs up to the screen edge)</description>
+			<visible>![ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</visible>
+			<include>Anim_FadeVisible</include>
+			<include>MR_MoodLine</include>
+			<include>MR_ClockOnly</include>
+		</control>
+		<control type="group">
+			<description>page (slides up while the cast row has focus)</description>
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_IsPerson]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-440" time="320" tween="sine" easing="out"/>
+			</animation>
+			<!-- person pages: the rows sit 312 higher (no lower cards), so the page goes up less: hero above the first row -->
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + $EXP[VidInfo_IsPerson]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-128" time="320" tween="sine" easing="out"/>
+			</animation>
+			<include>VidInfo_RowsScroll</include>
+			<include>VidInfo_Hero</include>
+			<include>VidInfo_LowerCards</include>
+			<include>VidInfo_MoreRow</include>
+			<include>VidInfo_Rows</include>
+		</control>
+		<include>VidInfo_FullPlot</include>
+		<include>VidInfo_ImageViewer</include>
+		<include>VidInfo_ReviewViewer</include>
+	</controls>
+</window>
