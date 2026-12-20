@@ -442,6 +442,19 @@
 	</variable>
 	<!-- hero buttons (Home_HeroButtons): play is always filled white, the others are outlined until they have the
 	     focus; the focused one wears the corona (a ring in the accent with a soft glow) -->
+	<!-- Eclipse: Play is filled only while focused, like Trailer and Info -->
+	<variable name="Home_BtnFillP">
+		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">FFFFFFFF</value>
+		<value>0FFFFFFF</value>
+	</variable>
+	<variable name="Home_BtnLineP">
+		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">00FFFFFF</value>
+		<value>66FFFFFF</value>
+	</variable>
+	<variable name="Home_BtnInkP">
+		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">FF000000</value>
+		<value>FFFFFFFF</value>
+	</variable>
 	<variable name="Home_BtnFillT">
 		<value condition="Control.HasFocus(9112)">FFFFFFFF</value>
 		<value>0FFFFFFF</value>
@@ -608,7 +621,7 @@
 				<param name="on" value="!$EXP[Home_CardHero]"/>
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
-				<param name="nobtn" value="$EXP[Home_HeroPlain]"/>
+				<param name="nobtn" value="[$EXP[Home_HeroPlain] | !$EXP[Home_HeroFocused]]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
@@ -1145,8 +1158,9 @@
 			<animation effect="slide" start="0,0" end="0,36" time="0" condition="$EXP[Home_HeroLandExtra] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]">Conditional</animation>
 			<control type="group">
 				<visible>!$EXP[Home_HeroPlain]</visible>
+				<!-- Eclipse: only while the spotlight has the focus (its buttons or 9101), not from the menu bar -->
 				<include content="Anim_HeroFaceSwap">
-					<param name="on" value="!$EXP[Home_CardHero]"/>
+					<param name="on" value="!$EXP[Home_CardHero] + $EXP[Home_HeroFocused]"/>
 				</include>
 				<control type="grouplist">
 					<left>-14</left>
@@ -1217,8 +1231,8 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="22" colordiffuse="FFFFFFFF">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="22" colordiffuse="FFFFFFFF">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="22" colordiffuse="$VAR[Home_BtnFillP]">eclipse/btn_fill.png</texturefocus>
+						<texturenofocus border="22" colordiffuse="$VAR[Home_BtnFillP]">eclipse/btn_fill.png</texturenofocus>
 						<visible>true</visible>
 					</control>
 					<control type="button">
@@ -1268,8 +1282,8 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="22" colordiffuse="00FFFFFF">eclipse/btn_line.png</texturefocus>
-						<texturenofocus border="22" colordiffuse="00FFFFFF">eclipse/btn_line.png</texturenofocus>
+						<texturefocus border="22" colordiffuse="$VAR[Home_BtnLineP]">eclipse/btn_line.png</texturefocus>
+						<texturenofocus border="22" colordiffuse="$VAR[Home_BtnLineP]">eclipse/btn_line.png</texturenofocus>
 						<visible>true</visible>
 					</control>
 					<control type="button">
@@ -1317,8 +1331,8 @@
 						<aligny>center</aligny>
 						<label>$VAR[Home_PlayLabel]</label>
 						<enable>false</enable>
-						<textcolor>FF000000</textcolor>
-						<disabledcolor>FF000000</disabledcolor>
+						<textcolor>$VAR[Home_BtnInkP]</textcolor>
+						<disabledcolor>$VAR[Home_BtnInkP]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>true</visible>
