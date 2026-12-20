@@ -63,7 +63,7 @@ GOLD = 'f2c57c'
 ACCENT_L = (0.64, 0.86)
 # colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue
 INTENSITY = 'eclipse.colour.intensity'
-DEFAULT_INTENSITY = 0.7
+DEFAULT_INTENSITY = 1.0
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
 # stays, above GREY_TO the film's hue shows fully, in between they are blended
 GREY_FROM = 0.02
