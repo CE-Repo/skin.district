@@ -43,6 +43,11 @@
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
 	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
 	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
+	<!-- Eclipse: how many credit rows (Regie / Genre / cast, VidView_DetailCredits) a collection shows under its plot -->
+	<expression name="VidView_SetRows0">!$EXP[VidView_CreditsOn] + !$EXP[VidView_GenreOn] + !$EXP[VidView_CastOn]</expression>
+	<expression name="VidView_SetRows3">$EXP[VidView_CreditsOn] + $EXP[VidView_GenreOn] + $EXP[VidView_CastOn]</expression>
+	<expression name="VidView_SetRows2">[$EXP[VidView_CreditsOn] + $EXP[VidView_GenreOn] + !$EXP[VidView_CastOn]] | [$EXP[VidView_CreditsOn] + !$EXP[VidView_GenreOn] + $EXP[VidView_CastOn]] | [!$EXP[VidView_CreditsOn] + $EXP[VidView_GenreOn] + $EXP[VidView_CastOn]]</expression>
+	<expression name="VidView_SetRows1">!$EXP[VidView_SetRows0] + !$EXP[VidView_SetRows2] + !$EXP[VidView_SetRows3]</expression>
 	<expression name="VidView_GenreOn">!String.IsEmpty(ListItem.Genre) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]</expression>
 	<expression name="VidView_CastOn">!String.IsEmpty(ListItem.Cast) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.cast))]</expression>
 	<expression name="VidView_CreditsOn">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio) | [$EXP[VidView_Svc] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]]</expression>
@@ -1638,12 +1643,12 @@
 				<param name="flat" value="true"/>
 				<param name="uo" value="[UPPERCASE]"/>
 				<param name="uc" value="[/UPPERCASE]"/>
-				<param name="tex" value="moonrise/chip_32_soft.png"/>
-				<param name="texborder" value="8"/>
+				<param name="tex" value="moonrise/chip_28_line.png"/>
+				<param name="texborder" value="10"/>
 				<param name="texcol" value="$VAR[MR_Ink]"/>
-				<param name="font" value="small_20_bold"/>
+				<param name="font" value="eclipse_caps_16"/>
 				<param name="txtcol" value="$VAR[MR_Ink]"/>
-				<param name="pad" value="12"/>
+				<param name="pad" value="10"/>
 			</include>
 			<control type="image">
 				<width>10</width>
@@ -1693,7 +1698,8 @@
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
 			</control>
-			<!-- a collection (no ratings, no credits): 13 lines under a one-line title, 11 under a two-line title or a logo -->
+			<!-- a collection (no ratings): 13 lines under a one-line title, 11 under a two-line title or a logo; Eclipse: per row of
+			     credits under it (Regie / Genre / cast) the lines that take: 1 row 2 lines, 2 rows 3, 3 rows 4 -->
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
@@ -1702,7 +1708,7 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1712,7 +1718,67 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="360">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="324">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="396">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="324">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="288">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="252">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoInfo] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
 			</control>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
 			<control type="textbox">
@@ -1900,15 +1966,15 @@
 					<top>28</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[MR_AccentText]">$VAR[VidView_WhenIcon]</texture>
+					<texture colordiffuse="$VAR[MR_Ink]">$VAR[VidView_WhenIcon]</texture>
 				</control>
 				<control type="label">
 					<left>64</left>
 					<top>24</top>
 					<width>186</width>
-					<height>32</height>
-					<font>small_20_bold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<height>36</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidView_WhenHeading]</label>
 				</control>
 				<control type="label">
@@ -2503,12 +2569,12 @@
 				<param name="flat" value="true"/>
 				<param name="uo" value="[UPPERCASE]"/>
 				<param name="uc" value="[/UPPERCASE]"/>
-				<param name="tex" value="moonrise/chip_32_soft.png"/>
-				<param name="texborder" value="8"/>
+				<param name="tex" value="moonrise/chip_28_line.png"/>
+				<param name="texborder" value="10"/>
 				<param name="texcol" value="$VAR[MR_Ink]"/>
-				<param name="font" value="small_20_bold"/>
+				<param name="font" value="eclipse_caps_16"/>
 				<param name="txtcol" value="$VAR[MR_Ink]"/>
-				<param name="pad" value="12"/>
+				<param name="pad" value="10"/>
 			</include>
 			<control type="image">
 				<width>10</width>
