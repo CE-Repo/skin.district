@@ -1701,13 +1701,13 @@
 		<value>$VAR[Home_HeroPoster]</value>
 	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140).
-	     Only with eclipse.hero.follow (Look, "Follows the cards", off by default): else the hero keeps the spotlight -->
-	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9120) + !$EXP[Home_CardIsMoreA]] | [Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(moonrise_more))]] + Skin.HasSetting(eclipse.hero.follow)</expression>
+	     Unless eclipse.hero.stay (Look, "Follows the cards" off; on by default): then the hero keeps the spotlight -->
+	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9120) + !$EXP[Home_CardIsMoreA]] | [Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(moonrise_more))]] + !Skin.HasSetting(eclipse.hero.stay)</expression>
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.show),ListItem.TvShowDBID)]] | Skin.HasSetting(eclipse.hero.follow)]">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]] | Skin.HasSetting(eclipse.hero.follow)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.show),ListItem.TvShowDBID)]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(poster)]</value>
@@ -2443,9 +2443,9 @@
 					<onright>$PARAM[onright]</onright>
 					<onback>9000</onback>
 					<!-- TMDb Helper (ratings) and moonrise_host.py (Cycle fanart) look at the focused card only while the hero follows the cards
-					     (with eclipse.hero.follow); otherwise at the spotlight, so the colour stays the hero's -->
-					<onfocus condition="Skin.HasSetting(eclipse.hero.follow)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
-					<onfocus condition="!Skin.HasSetting(eclipse.hero.follow)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					     (unless eclipse.hero.stay); otherwise at the spotlight, so the colour stays the hero's -->
+					<onfocus condition="!Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 						<itemlayout width="196" height="310" condition="!$PARAM[land]" infoupdate="100">
@@ -2680,8 +2680,8 @@
 					<onright>noop</onright>
 					<onback>9000</onback>
 					<!-- as the cards above: TMDb Helper (the colour) follows the row only while the hero follows the cards -->
-					<onfocus condition="Skin.HasSetting(eclipse.hero.follow)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
-					<onfocus condition="!Skin.HasSetting(eclipse.hero.follow)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					<onfocus condition="!Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 					<visible>$PARAM[listvis]</visible>

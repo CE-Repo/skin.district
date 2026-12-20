@@ -7,7 +7,7 @@ On their own, as before: RunScript(special://skin/scripts/moonrise_home.py[,play
 Spotlight rotation
     Advances the Home spotlight (list 9101) every Skin.String(moonrise.herorotate) seconds. Paused
     while the spotlight buttons have focus, and while a card below (9120/9140) has focus only when the
-    hero follows the cards (Skin.HasSetting(eclipse.hero.follow)).
+    hero follows the cards (!Skin.HasSetting(eclipse.hero.stay)).
 
 Award counts
     Window(Home).Property(moonrise.heroaw.*), read from TMDb Helper's awards database.
