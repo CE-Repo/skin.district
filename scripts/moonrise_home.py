@@ -7,7 +7,7 @@ On their own, as before: RunScript(special://skin/scripts/moonrise_home.py[,play
 Spotlight rotation
     Advances the Home spotlight (list 9101) every Skin.String(moonrise.herorotate) seconds. Paused
     while the spotlight buttons have focus, and while a card below (9120/9140) has focus only when the
-    hero follows the cards (!Skin.HasSetting(moonrise.hero.stay)).
+    hero follows the cards (Skin.HasSetting(eclipse.hero.follow)).
 
 Award counts
     Window(Home).Property(moonrise.heroaw.*), read from TMDb Helper's awards database.
@@ -101,7 +101,7 @@ PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
 FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(moonrise.fanart.cycle))'
 RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.home.hideratings)'
 OSD_RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings) + !Skin.HasSetting(moonrise.osd.hideratings)'
-TRAILER_ON = TMDBH + ' + !Skin.HasSetting(moonrise.hidetrailer)'
+TRAILER_ON = TMDBH + ' + Skin.HasSetting(eclipse.trailer)'
 # The conditions each tick looks at are skin variables (Includes_Moonrise.xml), read with the tick's labels:
 #   MRPy_HomeReady     the spotlight may turn (Home in front, no menu or dialog, the focus not on the hero's
 #                      buttons or on a card the hero shows)

@@ -277,10 +277,11 @@ def row_choose(name, options, actions):
 
 
 def row_run(name, action):
+    """True when a pick or favourite stored a new source"""
     if action == 'pick':
-        row_pick(name)
+        return row_pick(name)
     elif action == 'fav':
-        row_favourite(name)
+        return row_favourite(name)
     elif action == 'rename':
         label = xbmcgui.Dialog().input(loc(31947), skin_string('CustomRow.%s.Label' % name))
         if label:
@@ -299,7 +300,7 @@ def row_run(name, action):
 
 
 def format_option(key, options, actions):
-    """posters / landscape images of a card or widget (stored 'landscape', else posters)"""
+    """posters / landscape images of a card or widget (stored 'landscape', else posters; new widgets start landscape)"""
     options.append(loc(31139) if skin_string(key) == 'landscape' else loc(31138))
     actions.append('format:' + key)
 
@@ -366,8 +367,9 @@ def row_add():
     options, actions = [], []
     row_choose(num, options, actions)
     choice = xbmcgui.Dialog().select(row_heading(num), options)
-    if choice >= 0:
-        row_run(str(num), actions[choice])
+    # Eclipse: a new widget shows landscape images by default (Poster in its options)
+    if choice >= 0 and row_run(str(num), actions[choice]):
+        set_string('CustomRow.%d.Art' % num, 'landscape')
 
 
 # own main menu items: up to CMENU_SLOTS, packed from 1, in Skin.String(CustomMenu.<n>.Path / Label / ...).

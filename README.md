@@ -17,7 +17,7 @@ Eclipse is built on [Moonrise](https://github.com/CE-Repo/skin.moonrise) and kee
 - **Warm black, white and gold:** backgrounds are a black with a hint of warmth (#100E0C, cards #1A1815), text is white in three strengths, and one accent (#F2C57C) marks the active menu item, the progress lines and the focus glow. There are no day or night palettes.
 - **Fanart on the right:** the spotlight's fanart fills the right of the Home screen and fades into black towards the text; the rows below sit on black.
 - **Text menu:** HOME, FILMS, SHOWS, MUSIC and your own items in small capitals next to the eclipse mark, the active one white, the focused one underlined in the accent. The weather and the clock sit on the right.
-- **Spotlight:** the title in large Archivo Expanded capitals (or a large clearlogo), two rows of outlined chips (4K, HDR10, Atmos; then runtime, age rating, year, genre and when it ends), the tagline, up to four lines of plot with the ratings in their own row right under it, and the buttons *Play* (white, with a golden glow when focused), *Trailer* and *Info* (outlined).
+- **Spotlight:** the title in large Archivo Expanded capitals (or a large clearlogo), two rows of outlined chips (4K, HDR10, Atmos; then runtime, age rating, year, genre and when it ends), the tagline, up to four lines of plot with the ratings in their own row right under it, and the buttons *Play* (white, with a golden glow when focused), *Trailer* (off by default) and *Info* (outlined). The spotlight keeps its own title; *Follows the cards* (off by default) makes it show the focused card instead.
 - **One widget per row:** every Home row (the two cards, Next Up and your own widgets) spans the full width and runs off the right edge; each shows 16:9 tiles with a thin accent progress line, the title and a short caption, or posters (switch per row in the widget settings). The spotlight stays at the top and shows the focused tile; the rows scroll beneath it, one per step.
 - **Accent colour:** gold by default, or any other colour of your choice (*Skin settings → Colours → Accent colour*: ready colours in Kodi's colour picker or your own HEX code; `scripts/moonrise_accent.py` derives and stores its palette once). Backgrounds, cards and text stay warm black and white.
 - **Background colours:** Home's page behind the artwork is black by default, every other window warm black (#100E0C); both can be changed in *Skin settings → Colours* (*Home background*, *Background colour*: dark ready colours in Kodi's colour picker or your own HEX code). The global colour takes the panels, cards and lines with it (`scripts/eclipse_ground.py` derives them once); colours too light for white text are darkened.
@@ -25,9 +25,9 @@ Eclipse is built on [Moonrise](https://github.com/CE-Repo/skin.moonrise) and kee
 ### Home
 - **Spotlight** with auto-advance (interval configurable, 0 = off).
 - **Your own spotlight and cards:** under *Skin settings → Widgets*, the spotlight and the two cards below it can each show something else instead of Eclipse's own choice: a folder of an add-on (a widget such as TMDb Helper's *Trending* or JellyCon's *Continue Watching*), a smart playlist, a library node or a favourite. Cards can be renamed and show posters or landscape images with the title or details below (OK on the card); *Back to Eclipse's choice* restores the default. Shows and folders in the spotlight open instead of playing.
-- **Rain:** when it rains, a few still streaks lie over the background.
+- **Rain:** when it rains, a few still streaks lie over the background (off by default: *Skin settings → Display → Show rain*).
 - **Context-aware widgets:** continue watching, new episodes, newest films and albums, top rated & unwatched, and more.
-- **Up to 10 custom widgets:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each widget can show posters or landscape images (OK on the widget; Eclipse's own row of shows in progress has its own entry there). Add widgets with *+ Add widget*; removing one moves the widgets below up. Home scrolls when there are more widgets than fit on the screen. Home always holds all 10 widget slots (generated once by `scripts/moonrise_rowsgen.py`), so adding, removing or reordering widgets never reloads the skin.
+- **Up to 10 custom widgets:** add-on folders (e.g. JellyCon's *Continue Watching*), smart playlists, library nodes or favourites. Each widget can show posters or landscape images (new widgets start in landscape; OK on the widget; Eclipse's own row of shows in progress has its own entry there). Add widgets with *+ Add widget*; removing one moves the widgets below up. Home scrolls when there are more widgets than fit on the screen. Home always holds all 10 widget slots (generated once by `scripts/moonrise_rowsgen.py`), so adding, removing or reordering widgets never reloads the skin.
 - **Freely ordered main menu:** move, show or hide items, plus up to 10 custom menu items (add-ons, favourites, library folders), kept in the skin's own settings. From the fifth item on, they scroll inside the menu bar.
 
 ### Info page
@@ -87,7 +87,7 @@ The weather features need a weather add-on, set up in Kodi under **Settings → 
 Open the skin settings via the gear in the main menu → **Eclipse settings**:
 
 - **General**
-  - **Colours** – accent colour, Home background, background colour, opacity of the cards and of the focus frame
+  - **Colours** – accent colour, Home background, background colour, opacity of the cards and of the focus frame (60 % by default)
   - **Display** – titles as text or clearlogo, watched markers, watched in greyscale, rain
   - **Spotlight** – auto-advance, following the cards, poster, buttons, trailer button, outline
   - **Playback** – OSD auto-hide, OSD opacity, title in the player, sync bar

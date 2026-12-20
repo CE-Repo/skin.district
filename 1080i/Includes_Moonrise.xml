@@ -18,7 +18,7 @@
 	     draws a random one of fanart, fanart1-9 as soon as the focus comes to an item and another every 10 seconds (shuffled,
 	     its own timer), and writes the picture it took to TMDbHelper.ListItem.BlurImage.Original. The skin shows that original
 	     as Arctic Fuse 3 does, everywhere: directly, the last picture staying until the new one is there (only with
-	     moonrise.hero.stay do Home's hero and focused card check it is theirs: their container is then not always the one
+	     eclipse.hero.follow off (the default) do Home's hero and focused card check it is theirs: their container is then not always the one
 	     TMDb Helper watches). The blur
 	     is kept tiny (TMDbHelper.Blur.Size / Radius) so it costs next to nothing.
 	     TMDb Helper's cycle only reads the extra fanart stored in Kodi, so scraped videos with a single fanart would not
@@ -63,8 +63,8 @@
 	     Video library: in front, and its rest -->
 	<expression name="MRPyE_HomeFront">Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Window.IsVisible(movieinformation)</expression>
 	<variable name="MRPy_HomeFront"><value condition="$EXP[MRPyE_HomeFront]">1</value></variable>
-	<variable name="MRPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)] + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101) + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | Skin.HasSetting(moonrise.hero.stay)]">1</value></variable>
-	<variable name="MRPy_HomeCard"><value condition="[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !Skin.HasSetting(moonrise.hero.stay)">1</value></variable>
+	<variable name="MRPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + [!Control.HasFocus(9110) | Skin.HasSetting(moonrise.hero.nobuttons)] + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101) + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | !Skin.HasSetting(eclipse.hero.follow)]">1</value></variable>
+	<variable name="MRPy_HomeCard"><value condition="[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + Skin.HasSetting(eclipse.hero.follow)">1</value></variable>
 	<variable name="MRPy_HomeRowsLost"><value condition="$EXP[Home_RowsLost]">1</value></variable>
 	<!-- the first two card rows (9120, 9140) show their first card while they are not focused (moonrise_home.py
 	     moves them back): their lists have three contents, the static "See all" tile is there first and Kodi
@@ -253,7 +253,7 @@
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<variable name="MR_RingAlphaLabel">
-		<value condition="String.IsEmpty(Skin.String(moonrise.ring.alpha))">33 %</value>
+		<value condition="String.IsEmpty(Skin.String(moonrise.ring.alpha))">60 %</value>
 		<value>$INFO[Skin.String(moonrise.ring.alpha)] %</value>
 	</variable>
 	<variable name="MR_RingAlphaFill">
@@ -261,7 +261,7 @@
 		<value>$VAR[MR_Ink2]</value>
 	</variable>
 	<!-- see-through colours: the cards' (Skin.String(moonrise.home.cardalpha), 40-100 %, empty = 100), the Video OSD
-	     cards' (moonrise.osd.alpha, 40-100 %, empty = 95) and the focus ring's (moonrise.ring.alpha, 25-70 %, empty = 33)
+	     cards' (moonrise.osd.alpha, 40-100 %, empty = 95) and the focus ring's (moonrise.ring.alpha, 25-70 %, empty = 60)
 	     opacity is the alpha byte of the colour itself (alpha in front of the token's RGB), not one conditional fade per
 	     step, which Kodi checked on every card in every frame. The sliders (SkinSettings.xml) write that byte as
 	     Skin.String(<setting>.hex) next to the percent; while it is empty (update, reset) the percent is looked up here.
@@ -446,7 +446,7 @@
 		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),68)">ad</value>
 		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),69)">af</value>
 		<value condition="String.IsEqual(Skin.String(moonrise.ring.alpha),70)">b2</value>
-		<value>54</value>
+		<value>98</value>
 	</variable>
 	<variable name="MR_SurfaceCard">
 		<value condition="$EXP[MR_BgPalette]">$VAR[MR_CardAlphaHex]$INFO[Skin.String(eclipse.bg.surface.rgb)]</value>
@@ -494,7 +494,7 @@
 	</variable>
 	<expression name="MR_Rain">$EXP[MR_HasWeather] + [Integer.IsEqual(Weather.FanartCode,1) | Integer.IsEqual(Weather.FanartCode,2) | Integer.IsEqual(Weather.FanartCode,3) | Integer.IsEqual(Weather.FanartCode,4) | Integer.IsEqual(Weather.FanartCode,6) | Integer.IsEqual(Weather.FanartCode,8) | Integer.IsEqual(Weather.FanartCode,9) | Integer.IsEqual(Weather.FanartCode,10) | Integer.IsEqual(Weather.FanartCode,11) | Integer.IsEqual(Weather.FanartCode,12) | Integer.IsEqual(Weather.FanartCode,17) | Integer.IsEqual(Weather.FanartCode,18) | Integer.IsEqual(Weather.FanartCode,35) | Integer.IsEqual(Weather.FanartCode,37) | Integer.IsEqual(Weather.FanartCode,38) | Integer.IsEqual(Weather.FanartCode,39) | Integer.IsEqual(Weather.FanartCode,40) | Integer.IsEqual(Weather.FanartCode,45) | Integer.IsEqual(Weather.FanartCode,47) | String.Contains(Weather.Conditions,ain) | String.Contains(Weather.Conditions,hower) | String.Contains(Weather.Conditions,rizzle) | String.Contains(Weather.Conditions,hunder)]</expression>
 	<expression name="MR_Snow">$EXP[MR_HasWeather] + [Integer.IsEqual(Weather.FanartCode,5) | Integer.IsEqual(Weather.FanartCode,7) | Integer.IsEqual(Weather.FanartCode,13) | Integer.IsEqual(Weather.FanartCode,14) | Integer.IsEqual(Weather.FanartCode,15) | Integer.IsEqual(Weather.FanartCode,16) | Integer.IsEqual(Weather.FanartCode,41) | Integer.IsEqual(Weather.FanartCode,42) | Integer.IsEqual(Weather.FanartCode,43) | Integer.IsEqual(Weather.FanartCode,46) | String.Contains(Weather.Conditions,now) | String.Contains(Weather.Conditions,leet)]</expression>
-	<expression name="MR_RainOverlay">!Skin.HasSetting(moonrise.norain) + $EXP[MR_Rain]</expression>
+	<expression name="MR_RainOverlay">Skin.HasSetting(eclipse.rain) + $EXP[MR_Rain]</expression>
 	<!-- Christmas snow (Custom_1156_Snow.xml, moonrise.nosnow): only between the chosen days, both included.
 	     scripts/moonrise_snow.py stores them as MMDD (moonrise.snow.start / .end); a range may run over New Year.
 	     Not chosen yet: 1 December to 6 January -->
