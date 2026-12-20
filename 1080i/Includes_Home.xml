@@ -474,14 +474,22 @@
 		<value>00FFFFFF</value>
 	</variable>
 	<!-- top line -->
+	<!-- Eclipse: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
+	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]</expression>
 	<include name="Home_TopLine">
-		<include content="MR_NavPills">
-			<param name="gid" value="9000"/>
-			<param name="p" value="900"/>
-			<param name="ondown" value="SetFocus(9110)"/>
-			<param name="click1" value="SetFocus(9110)"/>
-			<param name="custom" value="true"/>
-		</include>
+		<control type="group">
+			<animation type="Conditional" condition="$EXP[Home_SpotFocus]" reversible="true">
+				<effect type="fade" start="100" end="0" time="280" tween="sine" easing="inout"/>
+				<effect type="slide" start="0,0" end="0,-40" time="280" tween="sine" easing="inout"/>
+			</animation>
+			<include content="MR_NavPills">
+				<param name="gid" value="9000"/>
+				<param name="p" value="900"/>
+				<param name="ondown" value="SetFocus(9110)"/>
+				<param name="click1" value="SetFocus(9110)"/>
+				<param name="custom" value="true"/>
+			</include>
+		</control>
 	</include>
 	<include name="Home_NowPlaying">
 		<control type="group">
@@ -592,7 +600,9 @@
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
 				<param name="nobtn" value="$EXP[Home_HeroPlain]"/>
-				<param name="onerow" value="$EXP[Home_HeroOneRow]"/>
+				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
+				<param name="spot" value="$EXP[Home_SpotFocus]"/>
+				<param name="single" value="$EXP[Home_HeroOneRow]"/>
 				<param name="ratings" value="$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include content="Home_HeroFace">
@@ -602,7 +612,9 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="nobtn" value="true"/>
-				<param name="onerow" value="$EXP[Home_HeroOneRowLI]"/>
+				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
+				<param name="spot" value="$EXP[Home_SpotFocus]"/>
+				<param name="single" value="$EXP[Home_HeroOneRowLI]"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include>Home_HeroButtons</include>
@@ -641,6 +653,9 @@
 		<param name="v"/>
 		<param name="nobtn">false</param>
 		<param name="onerow">false</param>
+		<!-- Eclipse: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
+		<param name="spot">false</param>
+		<param name="single">false</param>
 		<definition>
 			<control type="group">
 				<!-- both faces stay "visible"; the conditional fades show the one that is on (Anim_HeroFaceSwap) -->
@@ -654,11 +669,14 @@
 						<param name="label" value="$INFO[$PARAM[li].Label]"/>
 						<param name="logo" value="$EXP[MR_LogoHero$PARAM[v]]"/>
 						<param name="logoimg" value="$VAR[MR_LogoImgHero$PARAM[v]]"/>
+						<param name="logodown" value="$PARAM[spot] + $PARAM[single]"/>
 					</include>
 					<!-- chips, row 1: resolution, HDR, audio, Atmos -->
 					<control type="grouplist">
 						<left>0</left>
 						<top>288</top>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<width>1100</width>
 						<height>32</height>
 						<orientation>horizontal</orientation>
@@ -685,6 +703,7 @@
 					<control type="grouplist">
 						<left>0</left>
 						<top>330</top>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
 						<width>1100</width>
 						<height>32</height>
@@ -715,6 +734,7 @@
 						<left>0</left>
 						<top>378</top>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<width>640</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -735,6 +755,7 @@
 						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<visible>![$PARAM[nobtn]] + ![$PARAM[onerow]]</visible>
 					</control>
 					<control type="textbox">
@@ -748,6 +769,7 @@
 						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<visible>![$PARAM[nobtn]] + $PARAM[onerow]</visible>
 					</control>
 					<control type="textbox">
@@ -761,6 +783,7 @@
 						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<visible>$PARAM[nobtn] + ![$PARAM[onerow]]</visible>
 					</control>
 					<control type="textbox">
@@ -774,6 +797,7 @@
 						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<visible>$PARAM[nobtn] + $PARAM[onerow]</visible>
 					</control>
 					<!-- invisible: does the plot fit in 6 / 5 / 4 lines (for the longer plots: without buttons, single row of chips) -->
@@ -835,6 +859,7 @@
 					<control type="grouplist">
 						<left>0</left>
 						<top>578</top>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
 						<width>1100</width>
 						<height>32</height>
 						<orientation>horizontal</orientation>
@@ -923,6 +948,7 @@
 	<include name="Home_HeroTitle">
 		<param name="logo">false</param>
 		<param name="logoimg"></param>
+		<param name="logodown">false</param>
 		<definition>
 			<control type="textbox" id="$PARAM[tid]1">
 				<left>0</left>
@@ -974,14 +1000,30 @@
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 				<visible>![$PARAM[logo]] + Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
 			</control>
+			<!-- clearlogo: 600 x 110; while the menu bar is hidden (Home_SpotFocus) taller (600 x 150, higher up in the menu bar's
+			     place), no wider than the plot - the two crossfade -->
 			<control type="image">
 				<left>0</left>
 				<top>139</top>
 				<width>600</width>
 				<height>110</height>
-				<aspectratio align="left" aligny="bottom">keep</aspectratio>
+				<aspectratio align="left" aligny="center">keep</aspectratio>
 				<fadetime>280</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
+				<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="inout" condition="$EXP[Home_SpotFocus]">Conditional</animation>
+				<visible>$PARAM[logo]</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>62</top>
+				<width>600</width>
+				<height>150</height>
+				<aspectratio align="left" aligny="center">keep</aspectratio>
+				<fadetime>280</fadetime>
+				<texture background="true">$PARAM[logoimg]</texture>
+				<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
+				<!-- a single row of chips: lower by that row, the same gap to the chips -->
+				<animation effect="slide" start="0,0" end="0,24" time="0" condition="$PARAM[logodown]">Conditional</animation>
 				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
@@ -1577,18 +1619,9 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<control type="label">
-				<left>home_pad</left>
-				<top>242</top>
-				<width>home_poster_w</width>
-				<height>26</height>
-				<font>small_20_semibold</font>
-				<align>center</align>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$PARAM[caption]</label>
-				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
-			</control>
-			<include content="MR_Nest" condition="$PARAM[focused]">
+			<!-- Eclipse: the text moves down with the focused card (it grows: Anim_FocusZoom) -->
+			<control type="group">
+				<animation effect="slide" start="0,0" end="0,8" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
 					<top>242</top>
@@ -1596,12 +1629,25 @@
 					<height>26</height>
 					<font>small_20_semibold</font>
 					<align>center</align>
-					<textcolor>$VAR[MR_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$PARAM[caption]</label>
-					<scroll>true</scroll>
-					<visible>Control.HasFocus($PARAM[id])</visible>
+					<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 				</control>
-			</include>
+				<include content="MR_Nest" condition="$PARAM[focused]">
+					<control type="label">
+						<left>home_pad</left>
+						<top>242</top>
+						<width>home_poster_w</width>
+						<height>26</height>
+						<font>small_20_semibold</font>
+						<align>center</align>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$PARAM[caption]</label>
+						<scroll>true</scroll>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
+				</include>
+			</control>
 		</definition>
 	</include>
 	<!-- 16:9 tile (Eclipse): 368 x 207 every 388 px, a thin accent line for the resume point, title and second line
@@ -1677,37 +1723,41 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<control type="label">
-				<left>home_pad</left>
-				<top>232</top>
-				<width>368</width>
-				<height>28</height>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[id])] + ![$PARAM[ismore]]</visible>
-			</control>
-			<include content="MR_Nest" condition="$PARAM[focused]">
+			<!-- Eclipse: the text moves down with the focused card (it grows: Anim_FocusZoom) -->
+			<control type="group">
+				<animation effect="slide" start="0,0" end="0,8" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
 					<top>232</top>
 					<width>368</width>
 					<height>28</height>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<scroll>true</scroll>
-					<visible>Control.HasFocus($PARAM[id]) + ![$PARAM[ismore]]</visible>
+					<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[id])] + ![$PARAM[ismore]]</visible>
 				</control>
-			</include>
-			<control type="label">
-				<left>home_pad</left>
-				<top>261</top>
-				<width>368</width>
-				<height>26</height>
-				<font>small_20</font>
-				<textcolor>9EFFFFFF</textcolor>
-				<label>$VAR[Home_TileSub]</label>
+				<include content="MR_Nest" condition="$PARAM[focused]">
+					<control type="label">
+						<left>home_pad</left>
+						<top>232</top>
+						<width>368</width>
+						<height>28</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<scroll>true</scroll>
+						<visible>Control.HasFocus($PARAM[id]) + ![$PARAM[ismore]]</visible>
+					</control>
+				</include>
+				<control type="label">
+					<left>home_pad</left>
+					<top>261</top>
+					<width>368</width>
+					<height>26</height>
+					<font>small_20</font>
+					<textcolor>9EFFFFFF</textcolor>
+					<label>$VAR[Home_TileSub]</label>
+				</control>
 			</control>
 		</definition>
 	</include>
