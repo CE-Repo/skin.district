@@ -956,55 +956,65 @@
 		<param name="logoimg"></param>
 		<param name="logodown">false</param>
 		<definition>
+			<!-- Eclipse: the title as text (no clearlogo) in the clearlogo's place and width (640, the plot's): one line in
+			     54 when it fits, else two lines in 45, else three lines in 37, scrolling when longer (measured by the invisible textboxes tid1 /
+			     tid2: a second page means it did not fit); centred on the clearlogo's box, up with it while the menu bar
+			     is hidden (Home_SpotFocus) -->
 			<control type="textbox" id="$PARAM[tid]1">
 				<left>0</left>
-				<top>166</top>
-				<width>1400</width>
-				<height>116</height>
-				<font>eclipse_hero_96</font>
+				<top>0</top>
+				<width>640</width>
+				<height>66</height>
+				<font>eclipse_hero_54</font>
 				<textcolor>00ffffff</textcolor>
-				<label>$PARAM[label]</label>
+				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 			</control>
 			<control type="textbox" id="$PARAM[tid]2">
 				<left>0</left>
-				<top>180</top>
-				<width>1400</width>
-				<height>88</height>
-				<font>eclipse_hero_72</font>
+				<top>0</top>
+				<width>640</width>
+				<height>112</height>
+				<font>display_72</font>
 				<textcolor>00ffffff</textcolor>
-				<label>$PARAM[label]</label>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>166</top>
-				<width>1400</width>
-				<height>116</height>
-				<aligny>center</aligny>
-				<font>eclipse_hero_96</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
-				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container($PARAM[tid]1).NumPages,1)</visible>
 			</control>
-			<control type="label">
-				<left>0</left>
-				<top>180</top>
-				<width>1400</width>
-				<height>88</height>
-				<aligny>center</aligny>
-				<font>eclipse_hero_72</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
-				<visible>![$PARAM[logo]] + Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + !Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
-			</control>
-			<control type="textbox">
-				<left>0</left>
-				<top>156</top>
-				<width>1300</width>
-				<height>132</height>
-				<font>eclipse_hero_54</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
-				<visible>![$PARAM[logo]] + Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
+			<control type="group">
+				<visible>![$PARAM[logo]]</visible>
+				<animation effect="slide" start="0,0" end="0,-57" time="280" tween="sine" easing="inout" condition="$EXP[Home_SpotFocus]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,24" time="0" condition="$PARAM[logodown]">Conditional</animation>
+				<control type="label">
+					<left>0</left>
+					<top>153</top>
+					<width>640</width>
+					<height>66</height>
+					<aligny>center</aligny>
+					<font>eclipse_hero_54</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<visible>!Integer.IsGreater(Container($PARAM[tid]1).NumPages,1)</visible>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>131</top>
+					<width>640</width>
+					<height>112</height>
+					<font>display_72</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + !Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>129</top>
+					<width>640</width>
+					<height>124</height>
+					<font>display_60</font>
+					<textcolor>$VAR[MR_Ink]</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<!-- three lines at most: a longer title scrolls -->
+					<autoscroll delay="3000" time="2500" repeat="6000">true</autoscroll>
+					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
+				</control>
 			</control>
 			<!-- clearlogo: 600 x 110; while the menu bar is hidden (Home_SpotFocus) taller (600 x 150, higher up in the menu bar's
 			     place), no wider than the plot - the two crossfade -->
