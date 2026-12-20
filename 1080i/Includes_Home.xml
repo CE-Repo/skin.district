@@ -2,14 +2,10 @@
 <!-- Home window pieces. -->
 <includes>
 	<!-- constants -->
-	<constant name="home_hero_y">192</constant>
-	<constant name="home_hero_h">468</constant>
-	<constant name="home_hero_text_y">0</constant>
 	<constant name="home_cards_y">692</constant>
 	<!-- custom rows grid: right below the cards row of the first screen (696 + 348 + 36), one continuous page -->
 	<constant name="home_rows_y">1076</constant>
 	<constant name="home_card_h">348</constant>
-	<constant name="home_card_w">822</constant>
 	<constant name="home_poster_w">176</constant>
 	<constant name="home_poster_h">264</constant>
 	<constant name="home_pad">14</constant>
@@ -29,7 +25,6 @@
 		<value>PlayMedia($ESCINFO[Window(Home).Property(moonrise.tr.url)],playlist_type_hint=1)</value>
 	</variable>
 	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0)</expression>
-	<expression name="Home_LandB">!String.IsEqual(Skin.String(moonrise.rowart.B),poster)</expression>
 	<expression name="Home_LandC">!String.IsEqual(Skin.String(moonrise.rowart.C),poster)</expression>
 	<variable name="Home_LandArt">
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
@@ -173,10 +168,6 @@
 	<!-- ratings: the spotlight's fallback when TMDb Helper's service has not answered (scripts/moonrise_home.py) -->
 	<variable name="Home_HeroRatingsPath">
 		<value>$INFO[Window(Home).Property(moonrise.rt.path)]</value>
-	</variable>
-	<variable name="Home_PlayLine2">
-		<value condition="Container(9101).ListItem.IsResumable">$INFO[Container(9101).ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
-		<value>$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
 	</variable>
 	<variable name="Home_HeroAge">
 		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"></value>
@@ -345,21 +336,7 @@
 		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,720)">HD</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SD</value>
 	</variable>
-	<!-- bottom-right chip while the focus is outside the hero: Regie · Genre -->
 	<!-- show status for TV shows in the corner chip: next episode / runs on / ended (TMDb Helper's service while it holds this show) -->
-	<expression name="Home_HeroStatusSvc">String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [[!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),Container(9101).ListItem.Title)]</expression>
-	<expression name="Home_HeroHasStatus">[$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)] | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)] | [$EXP[Home_HeroStatusSvc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]] | [String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]]</expression>
-	<variable name="Home_HeroStatus">
-		<value condition="$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)">$LOCALIZE[31050]</value>
-		<value condition="$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)">$LOCALIZE[31051]</value>
-		<value condition="$EXP[Home_HeroStatusSvc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))">$LOCALIZE[31052] $INFO[Window(Home).Property(TMDbHelper.ListItem.next_aired)]</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]">$LOCALIZE[31053]</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]">$LOCALIZE[31056]</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]">$LOCALIZE[31057]</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]">$LOCALIZE[31057]</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]">$LOCALIZE[31060]</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.DBType,tvshow) + [String.IsEqual(Container(9101).ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
-	</variable>
 	<expression name="Home_HeroStatusSvcLI">String.IsEqual(ListItem.DBType,tvshow) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
 	<expression name="Home_HeroHasStatusLI">[$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)] | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)] | [$EXP[Home_HeroStatusSvcLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]]</expression>
 	<variable name="Home_HeroStatusLI">
@@ -372,18 +349,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]">$LOCALIZE[31057]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]">$LOCALIZE[31060]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
-	</variable>
-	<variable name="Home_HeroCorner">
-		<value condition="$EXP[Home_HeroHasStatus] + !String.IsEmpty(Container(9101).ListItem.Genre)">$VAR[Home_HeroStatus]  ·  $INFO[Container(9101).ListItem.Genre]</value>
-		<value condition="$EXP[Home_HeroHasStatus]">$VAR[Home_HeroStatus]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Director) + !String.IsEmpty(Container(9101).ListItem.Genre)">$INFO[Container(9101).ListItem.Director]  ·  $INFO[Container(9101).ListItem.Genre]</value>
-		<value>$INFO[Container(9101).ListItem.Director]$INFO[Container(9101).ListItem.Genre]</value>
-	</variable>
-	<variable name="Home_HeroCornerLI">
-		<value condition="$EXP[Home_HeroHasStatusLI] + !String.IsEmpty(ListItem.Genre)">$VAR[Home_HeroStatusLI]  ·  $INFO[ListItem.Genre]</value>
-		<value condition="$EXP[Home_HeroHasStatusLI]">$VAR[Home_HeroStatusLI]</value>
-		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
-		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
 	<!-- Eclipse: the hero always has its buttons (the former setting moonrise.hero.nobuttons is gone) -->
@@ -401,14 +366,6 @@
 	<!-- caption below the posters of the two cards: title (default) or runtime / date (moonrise.caption.A / .C = info) -->
 	<expression name="Home_CaptionTitleA">!String.IsEqual(Skin.String(moonrise.caption.A),info)</expression>
 	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(moonrise.caption.C),info)</expression>
-	<variable name="Home_PosterCaption">
-		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
-		<value condition="$EXP[Home_CaptionTitleA]">$INFO[ListItem.Label]</value>
-		<value condition="$EXP[Home_CustomA] + !String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
-		<value condition="$EXP[Home_CustomA]">$INFO[ListItem.Year]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[MR_DurItem]</value>
-		<value>$INFO[ListItem.Year]</value>
-	</variable>
 	<variable name="Home_PosterCaptionC">
 		<value condition="!String.IsEmpty(ListItem.Property(moonrise_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
@@ -442,9 +399,10 @@
 	</variable>
 	<!-- hero buttons (Home_HeroButtons): play is always filled white, the others are outlined until they have the
 	     focus; the focused one wears the corona (a ring in the accent with a soft glow) -->
-	<!-- Eclipse: Play is filled only while focused, like Trailer and Info -->
+	<!-- Eclipse: Play is filled only while focused, like Trailer and Info; the fill is the accent colour (Skin settings >
+	     Colours), the text on it MR_OnAccent (dark or white, whichever reads better on the accent) -->
 	<variable name="Home_BtnFillP">
-		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">FFFFFFFF</value>
+		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">$VAR[MR_Accent]</value>
 		<value>0FFFFFFF</value>
 	</variable>
 	<variable name="Home_BtnLineP">
@@ -452,15 +410,15 @@
 		<value>66FFFFFF</value>
 	</variable>
 	<variable name="Home_BtnInkP">
-		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">FF000000</value>
+		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">$VAR[MR_OnAccent]</value>
 		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="Home_BtnFillT">
-		<value condition="Control.HasFocus(9112)">FFFFFFFF</value>
+		<value condition="Control.HasFocus(9112)">$VAR[MR_Accent]</value>
 		<value>0FFFFFFF</value>
 	</variable>
 	<variable name="Home_BtnFillI">
-		<value condition="Control.HasFocus(9111)">FFFFFFFF</value>
+		<value condition="Control.HasFocus(9111)">$VAR[MR_Accent]</value>
 		<value>0FFFFFFF</value>
 	</variable>
 	<variable name="Home_BtnLineT">
@@ -472,11 +430,11 @@
 		<value>66FFFFFF</value>
 	</variable>
 	<variable name="Home_BtnInkT">
-		<value condition="Control.HasFocus(9112)">FF000000</value>
+		<value condition="Control.HasFocus(9112)">$VAR[MR_OnAccent]</value>
 		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="Home_BtnInkI">
-		<value condition="Control.HasFocus(9111)">FF000000</value>
+		<value condition="Control.HasFocus(9111)">$VAR[MR_OnAccent]</value>
 		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="Home_BtnCoronaP">
@@ -719,9 +677,9 @@
 							<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
 							<param name="tex" value="moonrise/chip_28_line.png"/>
 							<param name="texborder" value="10"/>
-							<param name="texcol" value="$VAR[MR_Ink]"/>
+							<param name="texcol" value="$VAR[MR_ChipLine]"/>
 							<param name="font" value="eclipse_caps_16"/>
-							<param name="txtcol" value="$VAR[MR_Ink]"/>
+							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
 							<param name="pad" value="10"/>
 						</include>
 					</control>
@@ -750,9 +708,9 @@
 							<param name="vis_stars" value="Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
 							<param name="tex" value="moonrise/chip_28_line.png"/>
 							<param name="texborder" value="10"/>
-							<param name="texcol" value="$VAR[MR_Ink]"/>
+							<param name="texcol" value="$VAR[MR_ChipLine]"/>
 							<param name="font" value="eclipse_caps_16"/>
-							<param name="txtcol" value="$VAR[MR_Ink]"/>
+							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
 							<param name="pad" value="10"/>
 						</include>
 					</control>
@@ -1615,7 +1573,7 @@
 				<top>0</top>
 				<width>1760</width>
 				<height>1080</height>
-				<texture colordiffuse="59100e0c">eclipse/fade_left.png</texture>
+				<texture colordiffuse="$VAR[MR_HomeGroundLeft]">eclipse/fade_left.png</texture>
 			</control>
 			<!-- the fanart fades out to the left into the ambient fill (alpha mask) instead of into black -->
 			<control type="image">
@@ -1632,38 +1590,29 @@
 				<top>0</top>
 				<width>1920</width>
 				<height>180</height>
-				<texture colordiffuse="$VAR[MR_Ground]">eclipse/fade_top.png</texture>
+				<texture colordiffuse="$VAR[MR_HomeGround]">eclipse/fade_top.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
 				<top>380</top>
 				<width>1920</width>
 				<height>400</height>
-				<texture colordiffuse="$VAR[MR_Ground]">eclipse/fade_bottom.png</texture>
+				<texture colordiffuse="$VAR[MR_HomeGround]">eclipse/fade_bottom.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
 				<top>778</top>
 				<width>1920</width>
 				<height>302</height>
-				<texture colordiffuse="$VAR[MR_Ground]">common/white.png</texture>
+				<texture colordiffuse="$VAR[MR_HomeGround]">common/white.png</texture>
 			</control>
 		</control>
-	</include>
-	<!-- Moonrise showed the tops of the next page's cards here; Eclipse draws no cards -->
-	<include name="Home_NextPeek">
-		<description>nothing</description>
 	</include>
 	<variable name="Home_PlayLabel">
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">$LOCALIZE[31170]</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">$LOCALIZE[31668]</value>
 		<value condition="$EXP[Home_HasHero]">$LOCALIZE[208]</value>
 		<value>$LOCALIZE[31331]</value>
-	</variable>
-	<variable name="Home_PlayIcon">
-		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">moonrise/icons/22/film.png</value>
-		<value condition="$EXP[Home_HasHero]">moonrise/icons/22/play.png</value>
-		<value>moonrise/icons/22/film.png</value>
 	</variable>
 	<variable name="Home_PlayAction">
 		<!-- a show or folder of an own spotlight source opens instead -->
@@ -1675,38 +1624,18 @@
 		<value condition="$EXP[Home_HasHero]">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath])</value>
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
 	</variable>
-	<!-- hero poster (on by default) -->
-	<!-- the ratings row under the hero poster is there (the "ratings" params of the two Home_HeroFace) -->
-	<expression name="Home_HeroRatingsShown">[!$EXP[Home_CardHero] + $EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]] | [$EXP[Home_CardHero] + !Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]]</expression>
-	<expression name="Home_HeroPosterOn">!Skin.HasSetting(moonrise.hero.hideposter)</expression>
-	<variable name="Home_HeroPoster">
-		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Art(tvshow.poster))">$INFO[Container(9101).ListItem.Art(tvshow.poster)]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(poster))">$INFO[Container(9101).ListItem.Art(poster)]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(tvshow.poster))">$INFO[Container(9101).ListItem.Art(tvshow.poster)]</value>
-		<value>$INFO[Container(9101).ListItem.Art(thumb)]</value>
-	</variable>
-	<variable name="Home_HeroPosterLI">
-		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
-		<value>$INFO[ListItem.Art(thumb)]</value>
-	</variable>
 	<variable name="Home_HeroArtNow">
 		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroArtLI]</value>
 		<value>$VAR[Home_HeroArt]</value>
 	</variable>
-	<variable name="Home_HeroPosterNow">
-		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroPosterLI]</value>
-		<value>$VAR[Home_HeroPoster]</value>
-	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140).
-	     Unless setting moonrise.hero.stay (Look, "Hero follows the cards" off): then the hero keeps the spotlight -->
-	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9120) + !$EXP[Home_CardIsMoreA]] | [Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(moonrise_more))]] + !Skin.HasSetting(moonrise.hero.stay)</expression>
+	     Unless eclipse.hero.stay (Look, "Follows the cards" off; on by default): then the hero keeps the spotlight -->
+	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9120) + !$EXP[Home_CardIsMoreA]] | [Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(moonrise_more))]] + !Skin.HasSetting(eclipse.hero.stay)</expression>
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[MR_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.show),ListItem.TvShowDBID)]] | !Skin.HasSetting(moonrise.hero.stay)]">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]] | !Skin.HasSetting(moonrise.hero.stay)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.show),ListItem.TvShowDBID)]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(poster)]</value>
@@ -1814,10 +1743,6 @@
 		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
 	</variable>
-	<variable name="Home_PlayLine2LI">
-		<value condition="$EXP[MR_LIResumable]">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
-		<value>$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
-	</variable>
 	<variable name="Home_HeroRuntimeLI">
 		<value>$VAR[MR_DurFocus]</value>
 	</variable>
@@ -1826,13 +1751,6 @@
 	</variable>
 	<variable name="Home_HeroYearLI">
 		<value>$VAR[MR_YearLI]</value>
-	</variable>
-	<variable name="Home_PlayLabelLI">
-		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31668]</value>
-		<value>$LOCALIZE[208]</value>
-	</variable>
-	<variable name="Home_PlayIconLI">
-		<value>moonrise/icons/22/play.png</value>
 	</variable>
 	<!-- cards -->
 	<include name="Home_CardHeader">
@@ -2442,9 +2360,9 @@
 					<onright>$PARAM[onright]</onright>
 					<onback>9000</onback>
 					<!-- TMDb Helper (ratings) and moonrise_host.py (Cycle fanart) look at the focused card only while the hero follows the cards
-					     (unless moonrise.hero.stay); otherwise at the spotlight, so the colour stays the hero's -->
-					<onfocus condition="!Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
-					<onfocus condition="Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					     (unless eclipse.hero.stay); otherwise at the spotlight, so the colour stays the hero's -->
+					<onfocus condition="!Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 						<itemlayout width="196" height="310" condition="!$PARAM[land]" infoupdate="100">
@@ -2679,8 +2597,8 @@
 					<onright>noop</onright>
 					<onback>9000</onback>
 					<!-- as the cards above: TMDb Helper (the colour) follows the row only while the hero follows the cards -->
-					<onfocus condition="!Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
-					<onfocus condition="Skin.HasSetting(moonrise.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					<onfocus condition="!Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>2</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 					<visible>$PARAM[listvis]</visible>
