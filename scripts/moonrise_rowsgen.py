@@ -68,7 +68,7 @@ def grid(rows):
             '[Control.HasFocus(%d) + Integer.IsGreaterOrEqual(Container(%d).NumItems,%d)]' % (nid(g), 9900 + g, k)
             for g in range(k + 1, cells + 1)))
     for g in range(1, cells + 1):
-        out += ['\t<include name="Home_GridCell%d">' % g, '\t\t<left>92</left>', '\t\t<top>home_rows_y</top>']
+        out += ['\t<include name="Home_GridCell%d">' % g, '\t\t<left>52</left>', '\t\t<top>home_rows_y</top>']
         for j in range(1, g):
             out.append('\t\t<animation effect="slide" start="0,0" end="0,%d" time="0" condition="Integer.IsEqual(Container(%d).NumItems,%d)">Conditional</animation>'
                        % (LINE * j, 9900 + g, j))
