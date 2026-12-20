@@ -391,6 +391,9 @@
 	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroPlain">false</expression>
+	<!-- Eclipse: the row under the hero shows landscape tiles without text (eclipse.home.hidelandtext; it is 50 lower):
+	     the plot one line longer -->
+	<expression name="Home_HeroLandExtra">Skin.HasSetting(eclipse.home.hidelandtext) + [[!$EXP[Home_RowsFocus] + $EXP[Home_LandC]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]]</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
 		<value>$LOCALIZE[31541].</value>
@@ -608,6 +611,7 @@
 				<param name="nobtn" value="$EXP[Home_HeroPlain]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
+				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
 				<param name="single" value="$EXP[Home_HeroOneRow]"/>
 				<param name="ratings" value="$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]"/>
 			</include>
@@ -620,6 +624,7 @@
 				<param name="nobtn" value="true"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
+				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
 				<param name="single" value="$EXP[Home_HeroOneRowLI]"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
@@ -658,6 +663,7 @@
 	<include name="Home_HeroFace">
 		<param name="v"/>
 		<param name="nobtn">false</param>
+		<param name="extra">false</param>
 		<param name="onerow">false</param>
 		<!-- Eclipse: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
 		<param name="spot">false</param>
@@ -762,7 +768,7 @@
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
-						<visible>![$PARAM[nobtn]] + ![$PARAM[onerow]]</visible>
+						<visible>![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[extra]]</visible>
 					</control>
 					<control type="textbox">
 						<left>0</left>
@@ -776,7 +782,21 @@
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
-						<visible>![$PARAM[nobtn]] + $PARAM[onerow]</visible>
+						<visible>![$PARAM[nobtn]] + ![$PARAM[onerow]] + $PARAM[extra]</visible>
+					</control>
+					<control type="textbox">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>186</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<visible>![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]]</visible>
 					</control>
 					<control type="textbox">
 						<left>0</left>
@@ -790,7 +810,21 @@
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
-						<visible>$PARAM[nobtn] + ![$PARAM[onerow]]</visible>
+						<visible>![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra]</visible>
+					</control>
+					<control type="textbox">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>222</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<visible>$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]]</visible>
 					</control>
 					<control type="textbox">
 						<left>0</left>
@@ -804,9 +838,55 @@
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
-						<visible>$PARAM[nobtn] + $PARAM[onerow]</visible>
+						<visible>$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra]</visible>
 					</control>
-					<!-- invisible: does the plot fit in 6 / 5 / 4 lines (for the longer plots: without buttons, single row of chips) -->
+					<control type="textbox">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>294</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<visible>$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]]</visible>
+					</control>
+					<control type="textbox">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>330</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<visible>$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra]</visible>
+					</control>
+					<!-- invisible: does the plot fit in 7 / 6 / 5 / 4 lines (for the longer plots: without buttons, single row of chips) -->
+					<control type="textbox" id="$PARAM[tid]0">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>294</height>
+						<font>eclipse_plot</font>
+						<textcolor>00ffffff</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+					</control>
+					<control type="textbox" id="$PARAM[tid]9">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>258</height>
+						<font>eclipse_plot</font>
+						<textcolor>00ffffff</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+					</control>
 					<control type="textbox" id="$PARAM[tid]8">
 						<left>0</left>
 						<top>416</top>
@@ -879,6 +959,10 @@
 						<animation effect="slide" start="0,0" end="0,72" time="0" condition="$PARAM[nobtn]">Conditional</animation>
 						<!-- a single row of chips: a row (42) higher, the plot a line (36) longer -->
 						<animation effect="slide" start="0,0" end="0,-6" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<!-- Eclipse: without buttons and with a single row of chips (or the menu bar hidden) eight lines: a line lower,
+						     back up when the plot fits in seven -->
+						<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="[$PARAM[nobtn] | $PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
@@ -886,6 +970,12 @@
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]4).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-54" time="0" condition="String.IsEmpty($PARAM[li].Plot)">Conditional</animation>
+						<!-- Eclipse: one line more (Home_HeroLandExtra): a line lower, back up when the plot fits without it -->
+						<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[extra]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
 						<include content="VidInfo_RatingSlot">
 							<param name="n" value="1"/>
@@ -1050,6 +1140,9 @@
 	     (moonrise.hero.nobuttons) 9110 alone stands for the whole hero -->
 	<include name="Home_HeroButtons">
 		<control type="group">
+			<!-- Eclipse: all layers lower under the plot when it takes the extra line (Home_HeroLandExtra; 7737 / 7736:
+			     does it fit without) -->
+			<animation effect="slide" start="0,0" end="0,36" time="0" condition="$EXP[Home_HeroLandExtra] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]">Conditional</animation>
 			<control type="group">
 				<visible>!$EXP[Home_HeroPlain]</visible>
 				<include content="Anim_HeroFaceSwap">
@@ -1592,7 +1685,8 @@
 	</variable>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
-		<!-- Eclipse: the Home cards grow less (Anim_FocusZoomCard); a poster has no text under it -->
+		<!-- Eclipse: the Home cards grow less (Anim_FocusZoomCard); the title under the poster only with
+	     Skin.HasSetting(eclipse.home.postertext) (Skin settings > Spotlight), left aligned -->
 		<param name="zoom">Anim_FocusZoomCard</param>
 		<param name="textdown">5</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
@@ -1636,6 +1730,34 @@
 				<include content="MR_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
+				</include>
+			</control>
+			<!-- Eclipse: the text moves down with the focused card (it grows: $PARAM[zoom]) -->
+			<control type="group">
+				<visible>Skin.HasSetting(eclipse.home.postertext) + ![$PARAM[ismore]]</visible>
+				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
+				<control type="label">
+					<left>home_pad</left>
+					<top>284</top>
+					<width>home_poster_w</width>
+					<height>26</height>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$PARAM[caption]</label>
+					<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<include content="MR_Nest" condition="$PARAM[focused]">
+					<control type="label">
+						<left>home_pad</left>
+						<top>284</top>
+						<width>home_poster_w</width>
+						<height>26</height>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$PARAM[caption]</label>
+						<scroll>true</scroll>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
 				</include>
 			</control>
 		</definition>
@@ -1716,8 +1838,10 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- Eclipse: the text moves down with the focused card (it grows: $PARAM[zoom]) -->
+			<!-- Eclipse: the text moves down with the focused card (it grows: $PARAM[zoom]); hidden with
+			     Skin.HasSetting(eclipse.home.hidelandtext) (Skin settings > Spotlight) -->
 			<control type="group">
+				<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
 				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
@@ -1760,8 +1884,8 @@
 			<control type="group">
 				<left>28</left>
 				<top>78</top>
-				<width>980</width>
-				<height>278</height>
+				<width>1840</width>
+				<height>300</height>
 				<visible>$PARAM[visible]</visible>
 				<include>Anim_FadeVisible</include>
 				<include content="Anim_SkeletonPulse">
@@ -1809,6 +1933,136 @@
 						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
 						<include>MR_Half</include>
 					</control>
+					<control type="image">
+						<left>980</left>
+						<top>0</top>
+						<width>352</width>
+						<height>528</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>0</top>
+						<width>352</width>
+						<height>528</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>1372</left>
+						<top>0</top>
+						<width>352</width>
+						<height>528</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>1568</left>
+						<top>0</top>
+						<width>352</width>
+						<height>528</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>1764</left>
+						<top>0</top>
+						<width>352</width>
+						<height>528</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>196</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>392</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>588</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>784</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>980</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>1372</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>1568</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
+					<control type="image">
+						<left>1764</left>
+						<top>270</top>
+						<width>180</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+					</control>
 				</control>
 				<control type="group">
 					<visible>$PARAM[land]</visible>
@@ -1827,9 +2081,10 @@
 						<height>28</height>
 						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
 						<include>MR_Half</include>
+						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
 					</control>
 					<control type="image">
-						<left>396</left>
+						<left>388</left>
 						<top>0</top>
 						<width>736</width>
 						<height>414</height>
@@ -1837,12 +2092,64 @@
 						<include>MR_Half</include>
 					</control>
 					<control type="image">
-						<left>505</left>
+						<left>497</left>
 						<top>234</top>
 						<width>300</width>
 						<height>28</height>
 						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
 						<include>MR_Half</include>
+						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+					</control>
+					<control type="image">
+						<left>776</left>
+						<top>0</top>
+						<width>736</width>
+						<height>414</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>885</left>
+						<top>234</top>
+						<width>300</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+					</control>
+					<control type="image">
+						<left>1164</left>
+						<top>0</top>
+						<width>736</width>
+						<height>414</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>1273</left>
+						<top>234</top>
+						<width>300</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+					</control>
+					<control type="image">
+						<left>1552</left>
+						<top>0</top>
+						<width>736</width>
+						<height>414</height>
+						<texture border="40" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+					</control>
+					<control type="image">
+						<left>1661</left>
+						<top>234</top>
+						<width>300</width>
+						<height>28</height>
+						<texture border="14" colordiffuse="$VAR[MR_Raised]">moonrise/card16_2x.png</texture>
+						<include>MR_Half</include>
+						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
 					</control>
 				</control>
 			</control>
@@ -1921,6 +2228,10 @@
 				<top>0</top>
 				<width>page_width</width>
 				<height>home_card_h</height>
+				<!-- Eclipse: posters with the title under them (eclipse.home.postertext): header, posters and text 4 higher -->
+				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(eclipse.home.postertext) + !$PARAM[land]">Conditional</animation>
+				<!-- Eclipse: landscape tiles without text under them (eclipse.home.hidelandtext): header and tiles 50 lower -->
+				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(eclipse.home.hidelandtext) + $PARAM[land]">Conditional</animation>
 				<include content="Home_CardHeader">
 					<param name="icon" value="$PARAM[icon]"/>
 					<param name="title" value="$PARAM[title]"/>
@@ -2163,6 +2474,10 @@
 				<top>0</top>
 				<width>$PARAM[w]</width>
 				<height>home_card_h</height>
+				<!-- Eclipse: posters with the title under them (eclipse.home.postertext): header, posters and text 4 higher -->
+				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(eclipse.home.postertext) + !$EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
+				<!-- Eclipse: landscape tiles without text under them (eclipse.home.hidelandtext): header and tiles 50 lower -->
+				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(eclipse.home.hidelandtext) + $EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
 				<control type="group">
 					<visible>$PARAM[deco]</visible>
 					<include content="Home_CardHeader">
@@ -2173,6 +2488,11 @@
 						<param name="chevx" value="$PARAM[chevx]"/>
 					</include>
 				</control>
+				<!-- Eclipse: loading placeholder in the row's format (poster / landscape), like the fixed row -->
+				<include content="Home_SkeletonRow">
+					<param name="visible" value="!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + Container($PARAM[id]).IsUpdating"/>
+					<param name="land" value="$EXP[Home_LandCustom$PARAM[n]]"/>
+				</include>
 				<control type="list" id="$PARAM[id]">
 					<left>14</left>
 					<top>64</top>
