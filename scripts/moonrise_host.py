@@ -4,7 +4,8 @@ It holds the instance's token (Window(Home).Property(moonrise.host.token), with 
 it: $EXP[MR_PyHostDown] in Includes_Moonrise.xml starts a new instance only while none runs or the running one is
 outdated), hands the windows' task requests to moonrise_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
-one, in Window(Home).Property(moonrise.fanart.tmdb)). A run that ends for any reason clears the token; should two
+one, in Window(Home).Property(moonrise.fanart.tmdb)) and the film colour (eclipse_filmcolour.FilmColour: the accent
+follows the focused film while Interface colour is Film colour). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
 """
 import hashlib
@@ -24,6 +25,7 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from moonrise_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
 from moonrise_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
+import eclipse_filmcolour  # noqa: E402
 
 log = logger('moonrise_host')
 
@@ -31,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '4'
+REV = '6'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -54,7 +56,8 @@ CYCLE_LABEL = '$VAR[MRPy_FanartCycle]'
 SLOW_EVERY = 5.0
 # Home's ambient background (Ambient): the fanart Home shows now, while Home is up and the background is on
 AMBIENT_LABEL = '$VAR[MRPy_AmbientArt]'
-HOME_LABELS = window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL)
+HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL)
+               + eclipse_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
@@ -180,7 +183,13 @@ class Ambient(object):
     blur, but of exactly the picture Home shows (also the online fanart of OnlineFanart, which TMDb Helper never
     blurs): blurred (480 px, radius 40) and laid out as a mirrored 2 x 2 tile (the blur top right, mirrored to the
     left and down), cached in addon_data. Window(Home).Property(eclipse.ambient) = the tile, eclipse.ambient.src = the
-    picture it is of. Made in a thread of its own; needs PIL (script.module.pil), without it nothing is set."""
+    picture it is of. Made in a thread of its own; needs PIL (script.module.pil), without it nothing is set.
+
+    Whenever a tile cannot be made the property is cleared, so Home shows TMDb Helper's own tile of the same fanart
+    (Home_AmbientTile) instead of a stale one. After a skin update or reload a new instance starts in a fresh Python
+    interpreter, and there PIL can fail until Kodi restarts (a C extension loaded once per process); then this stays
+    out of the way for the rest of the session (broken) and TMDb Helper's tile, made in its own long running
+    service, is the background. The tile of an earlier instance is dropped at the start for the same reason."""
     PROP = 'eclipse.ambient'
     SRC = 'eclipse.ambient.src'
     SIZE = 480
@@ -192,9 +201,29 @@ class Ambient(object):
         self.wanted = ''
         self.busy = False
         self.dir = xbmcvfs.translatePath('special://profile/addon_data/skin.eclipse/ambient/')
+        self.broken = False
+        self.failed = 0
+        self.clear()
+
+    @staticmethod
+    def name(source):
+        return hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest() + '.jpg'
+
+    def clear(self):
+        self.home.clearProperty(self.PROP)
+        self.home.clearProperty(self.SRC)
 
     def update(self, source):
         if not source or source == self.wanted:
+            return
+        if self.broken:  # no PIL here: only tiles made before, else TMDb Helper's
+            self.wanted = source
+            path = os.path.join(self.dir, self.name(source))
+            if os.path.exists(path):
+                self.home.setProperty(self.PROP, path)
+                self.home.setProperty(self.SRC, source)
+            else:
+                self.clear()
             return
         self.wanted = source
         if not self.busy:
@@ -207,9 +236,14 @@ class Ambient(object):
             while done != self.wanted:
                 done = self.wanted
                 path = self.tile(done)
-                if path and done == self.wanted:
+                if done != self.wanted:
+                    continue
+                if path:
+                    self.failed = 0
                     self.home.setProperty(self.PROP, path)
                     self.home.setProperty(self.SRC, done)
+                else:  # TMDb Helper's tile instead of the last picture's
+                    self.clear()
         finally:
             self.busy = False
             if self.wanted != done:  # a new picture came while the last one was saved
@@ -217,12 +251,16 @@ class Ambient(object):
                 threading.Thread(target=self.work).start()
 
     def tile(self, source):
-        name = hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest() + '.jpg'
-        path = os.path.join(self.dir, name)
+        path = os.path.join(self.dir, self.name(source))
         if os.path.exists(path):
             return path
         try:
             from PIL import Image, ImageFilter
+        except Exception as exc:  # no PIL, or PIL not usable in this interpreter (after a skin reload)
+            log('ambient off: no PIL (%s)' % exc, xbmc.LOGWARNING)
+            self.broken = True
+            return ''
+        try:
             os.makedirs(self.dir, exist_ok=True)
             img = open_image(source)
             img.draft('RGB', (self.SIZE, self.SIZE))
@@ -241,8 +279,12 @@ class Ambient(object):
             os.replace(temp, path)
             self.prune()
             return path
-        except Exception as exc:  # no PIL, unreadable picture, ...
-            log('ambient: %s (%s)' % (exc, source))
+        except Exception as exc:  # unreadable picture, or PIL broken in this interpreter
+            log('ambient: %s (%s)' % (exc, source), xbmc.LOGWARNING)
+            self.failed += 1
+            if self.failed >= 5:  # five pictures in a row: PIL itself does not work here
+                log('ambient off for this session: TMDb Helper\'s tile instead', xbmc.LOGWARNING)
+                self.broken = True
             return ''
 
     def prune(self):
@@ -287,6 +329,7 @@ def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
     ambient = Ambient(home)
+    film = eclipse_filmcolour.FilmColour(home)
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
     last_widget = last_info = ''
@@ -299,21 +342,25 @@ def run(home, token, tasks=None):
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)', item + 'Label')
         else:
             extra = ()
-        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra))
-        run_token, info_open, widget, idle, ambient_art = values[:len(HOME_LABELS)]
+        film_labels = film.labels(last_widget, last_info)
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
+        run_token, info_open, widget, idle, ambient_art, recheck = values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
         last_widget, last_info = widget, info_open
         if tasks:
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
         if run_token != token:
             break
-        if now >= slow_due:
+        if now >= slow_due or recheck:
             slow_due = now + SLOW_EVERY
+            film.settings(bool(recheck))
             cycle = info_labels(CYCLE_LABEL)[0] == '1'
             if cycle != cycle_on:
                 cycle_on = cycle
                 if not cycle_on:
                     online.clear()
+        # the film colour, with the labels read this tick (none when the settings above just left Fixed)
+        film_busy = film.update(values[TICK_BASE + len(extra):] if film_labels else (), now)
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             key = fanart[-6:]
@@ -323,9 +370,15 @@ def run(home, token, tasks=None):
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK
+        if film_busy:
+            wait = eclipse_filmcolour.FRAME
+        elif film_labels and wait == REST_TICK and idle != '1':
+            wait = IDLE_TICK  # a new focus is coloured quickly
         if monitor.waitForAbort(wait):
             break
-    if home.getProperty(TOKEN) == token:  # no newer run took over (Kodi quits)
+    quitting = home.getProperty(TOKEN) == token  # no newer run took over (Kodi quits)
+    film.close(quitting)
+    if quitting:
         online.clear()
 
 

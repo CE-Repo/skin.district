@@ -125,7 +125,9 @@ def current(mode):
 
 
 def rederive_accent():
-    """the fixed accent reads against the ground and uses it for its dark text: derive it again"""
+    """the fixed accent reads against the ground and uses it for its dark text: derive it again (the film colour,
+    eclipse_filmcolour.py, too: at once)"""
+    xbmcgui.Window(10000).setProperty('moonrise.art.recheck', '1')
     accent = clean(skin_string('moonrise.fix.colour'))
     if not accent:
         return

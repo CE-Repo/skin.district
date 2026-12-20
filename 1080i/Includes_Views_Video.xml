@@ -40,6 +40,10 @@
 	     item has itself always comes first -->
 	<expression name="VidView_Svc">$EXP[MR_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]</expression>
 	<!-- PyPlexer hands an empty plot over as one punctuation space (U+2008) -->
+	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows split) -->
+	<expression name="VidView_PillsTwo">$EXP[VidPan_Tech] + $EXP[VidPan_MetaHas]</expression>
+	<!-- the spotlight view shows two chip rows (codecs, then the details; VidInfo_PillRows flat) -->
+	<expression name="VidView_SpotPillsTwo">$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]</expression>
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
 	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
 	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
@@ -1660,6 +1664,10 @@
 				<height>12</height>
 				<texture/>
 			</control>
+			<!-- Eclipse: only one row of chips (no codecs, or no details): the row's room (36 px) goes to the plot, one line
+			     more; each box below has a twin for that (VidView_PillsTwo) -->
+			<!-- Eclipse: in the grid (500) the plot of films, shows and episodes has one line (36 px) more: each of its boxes
+			     below has a twin for the grid (collections keep theirs, it already reaches the card under it) -->
 			<!-- tagline above the plot: the plot's size and colour, only bold (like the home hero); the plot gives up one line for it (body_24 = 36 px per line) -->
 			<control type="label">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1686,7 +1694,7 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1696,7 +1704,67 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="252">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="288">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="252">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="288">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="288">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="324">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
 			</control>
 			<!-- a collection (no ratings): 13 lines under a one-line title, 11 under a two-line title or a logo; Eclipse: per row of
 			     credits under it (Regie / Genre / cast) the lines that take: 1 row 2 lines, 2 rows 3, 3 rows 4 -->
@@ -1789,7 +1857,7 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -1799,7 +1867,67 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="216">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="252">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="216">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="252">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="252">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="288">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
 			</control>
 			<control type="image">
 				<width>10</width>
@@ -2600,9 +2728,20 @@
 				<visible>$EXP[VidView_TaglineOn]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
-			<!-- 4 lines under a one-line title, 3 under a two-line title or a logo (so Regie / Genre still fit);
+			<!-- 5 lines under a one-line title, 4 under a two-line title or a logo (so Regie / Genre still fit); one line less
+			     with two rows of chips (codecs and details, VidView_SpotPillsTwo), which take that line's room;
 			     a collection has no tagline, ratings or credits: 9 / 7 lines -->
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="180">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
@@ -2611,7 +2750,17 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="216">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2621,9 +2770,19 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="144">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
@@ -2632,7 +2791,17 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="180">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2642,7 +2811,7 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2720,7 +2889,41 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<include content="VidView_SpotFlow"/>
 			</control>
-			<!-- Regie / Genre docked right above the posters: bottom-aligned twin of the block above + credits -->
+			<!-- Regie / Genre centred in the room between the block above (its ratings) and the two status lines: a centred
+			     grouplist of [invisible twin of the block above + credits], ending above the status lines (32 + 460 = 492 = their
+			     top, 520 - 2 x 26 - 8). Centring twin + credits puts the credits exactly in the middle of what the block leaves
+			     free; when it leaves too little, Kodi aligns to the top and the credits follow right under the block -->
+			<control type="grouplist">
+				<include>Anim_ScrollDim</include>
+				<left>40</left>
+				<top>32</top>
+				<width>760</width>
+				<height>460</height>
+				<orientation>vertical</orientation>
+				<align>center</align>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="VidView_SpotFlow">
+					<param name="ghost" value="true"/>
+				</include>
+				<control type="label">
+					<width>760</width>
+					<height>32</height>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[VidView_Credits]</label>
+					<visible>$EXP[VidView_CreditsOn]</visible>
+				</control>
+				<control type="label">
+					<width>760</width>
+					<height>30</height>
+					<font>ui_22_reg</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$VAR[VidView_Genre][/COLOR]</label>
+					<visible>$EXP[VidView_GenreOn]</visible>
+				</control>
+			</control>
+			<!-- the status lines docked right above the posters: bottom-aligned twin of the block above + the lines -->
 			<control type="grouplist">
 				<include>Anim_ScrollDim</include>
 				<left>40</left>
@@ -2740,20 +2943,17 @@
 					<height>10</height>
 					<texture/>
 				</control>
-				<control type="label">
-					<width>760</width>
+				<!-- invisible room of Regie / Genre: with a full block the status lines still go below them -->
+				<control type="image">
+					<width>10</width>
 					<height>32</height>
-					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[VidView_Credits]</label>
+					<texture/>
 					<visible>$EXP[VidView_CreditsOn]</visible>
 				</control>
-				<control type="label">
-					<width>760</width>
+				<control type="image">
+					<width>10</width>
 					<height>30</height>
-					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$VAR[VidView_Genre][/COLOR]</label>
+					<texture/>
 					<visible>$EXP[VidView_GenreOn]</visible>
 				</control>
 				<control type="image">

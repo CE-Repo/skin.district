@@ -1,0 +1,595 @@
+"""Film colour (Skin settings > Colours > Interface colour: Film colour): the accent follows the focused film.
+
+Ported from Moonrise (moonrise_artcolour.py), cut down to what Eclipse colours: only the accent tokens. Backgrounds,
+cards and text stay black and white; the accent (buttons, the active menu item, progress lines, focus ring, halo)
+takes the film's hue.
+
+Where the colour comes from
+    On Home: the fanart Home shows ($VAR[Home_HeroArtNow], read as $VAR[MRPy_HomeFanart]: the spotlight's or the
+    focused card's, the picture of Cycle fanart included), so the buttons take the colour of the picture behind
+    them. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
+    artists: their thumb first). On Home the item is the one of Container(TMDbHelper.WidgetContainer) (the spotlight
+    or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(moonrise.art.info))
+    it is the info's own item. During video playback it is the playing video's own poster (else fanart), taken once
+    at the start of the video. A cover is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the
+    coloured clusters grouped by hue, the group with the largest share x colourfulness wins) and its colour is kept
+    in memory and in special://profile/addon_data/skin.eclipse/filmcolour.json.
+
+How the accent is built (palette)
+    In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
+    with a chroma of Skin.String(eclipse.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
+    empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is the clearest colour the screen can show, 0 %
+    a grey. How much the film's hue shows follows its colourfulness:
+    a black and white or grey poster leaves the chosen accent colour (Skin settings > Colours > Default colour, gold
+    unless another is chosen). Last, the accent is lightened where it would read below 3:1 on the backgrounds
+    (also the global background colour of eclipse_ground.py); the text on it is the page colour or white, whichever
+    reads better.
+
+The chosen accent colour is the default: it shows until the first cover gives a colour (and for colourless ones).
+The last film's colour then stays everywhere (settings, menus and items without artwork) until another cover brings
+a new one; it is saved in Skin.String(moonrise.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
+once after a restart.
+
+While Interface colour is Fixed (Skin.String(moonrise.colour.mode) = fixed, $VAR[MRPy_Fixed]) nothing is read or
+computed and the properties are cleared, so the skin shows the fixed colour (moonrise_accent.py).
+
+The result: Window(Home).Property(moonrise.art.<accent|accenttext|onaccent|halo>) and moonrise.art.accent.rgb (the
+see-through focus ring). Includes_Moonrise.xml picks them up while $EXP[MR_ArtPalette] is true. It runs in the host
+loop of Eclipse's one Python instance (moonrise_host.py), which reads FilmColour.labels() in its one info label call
+per tick and hands the values to FilmColour.update().
+"""
+import colorsys
+import math
+import time
+
+import xbmc
+import xbmcvfs
+
+from moonrise_common import first_label, info_labels, logger, open_image, read_items, window_labels, write_items
+
+log = logger('eclipse_filmcolour')
+
+PREFIX = 'moonrise.art.'
+TOKENS = ('accent', 'accenttext', 'onaccent', 'halo')
+RGB_KEY = PREFIX + 'accent.rgb'
+# set by the settings (and moonrise_accent.py / eclipse_ground.py): look at the settings at once
+RECHECK = 'moonrise.art.recheck'
+LAST = 'moonrise.art.last'
+SAVE_AFTER = 3.0
+# the chosen accent's default (colors/defaults.xml e_accent)
+GOLD = 'f2c57c'
+# the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
+# (darker would not read on black, lighter turns pastel)
+ACCENT_L = (0.64, 0.86)
+# colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue
+INTENSITY = 'eclipse.colour.intensity'
+DEFAULT_INTENSITY = 1.0
+# how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
+# stays, above GREY_TO the film's hue shows fully, in between they are blended
+GREY_FROM = 0.02
+GREY_TO = 0.07
+# contrast of the accent against the backgrounds (as moonrise_accent.NEED)
+NEED = 3.0
+HALO_ALPHA = '59'
+INK = 'ffffff'
+BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml)
+
+# the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
+HOME_FANART = '$VAR[MRPy_HomeFanart]'
+SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
+MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
+MUSIC_TYPES = ('album', 'song', 'artist')
+PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
+              'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
+PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once: read again for this long
+# a focused cover must stand this long before the accent follows it (one recolouring when scrolling stops); a cover
+# not in the cache a little longer, so no picture is decoded for a film only passed over
+SETTLE = 0.08
+DECODE_SETTLE = 0.25
+# the accent is eased from one colour to the next in FADE seconds, FRAME seconds per step
+FADE = 0.3
+FRAME = 0.075
+
+# the settings, read every few seconds in one call: Interface colour Fixed, the chosen accent, the global background
+SETTINGS_LABELS = ('$VAR[MRPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(moonrise.fix.colour)', 'Skin.String(eclipse.bg.colour)',
+                   'Skin.String(eclipse.bg.ground)', 'Skin.String(eclipse.bg.surface)', 'Skin.String(eclipse.bg.raised)')
+# read by the host loop with every tick
+TICK_LABELS = window_labels(RECHECK)
+
+CACHE_FILE = 'special://profile/addon_data/skin.eclipse/filmcolour.json'
+CACHE_VERSION = 2        # as Moonrise's (same image_colour)
+CACHE_MAX = 4000
+CACHE_SAVE_AFTER = 5.0
+BROKEN_AFTER = 5
+
+ANALYSE_SIZE = 64
+QUANT_COLOURS = 12
+DARK_L = 0.20
+LIGHT_L = 0.95
+COLOURFUL_C = 0.025
+HUE_GROUP = math.radians(32)
+CHROMA_BIAS = 0.03
+
+
+# ==============================================================================================
+# colour maths: sRGB <-> OKLab / OKLCH (Bjoern Ottosson), WCAG contrast (as moonrise_artcolour.py)
+# ==============================================================================================
+def _to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _to_srgb(c):
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def _cbrt(x):
+    return math.copysign(abs(x) ** (1.0 / 3.0), x)
+
+
+def _linear_rgb(rgb):
+    return tuple(_to_linear(int(rgb[i:i + 2], 16) / 255.0) for i in (0, 2, 4))
+
+
+def _lab_linear(r, g, b):
+    l = _cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    m = _cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    s = _cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def _linear_lab(value):
+    L, a, b = value
+    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    return (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+
+
+def lab(rgb):
+    return _lab_linear(*_linear_rgb(rgb))
+
+
+def lab_hex(value):
+    return ''.join('%02x' % int(round(max(0.0, min(1.0, _to_srgb(max(0.0, min(1.0, c))))) * 255))
+                   for c in _linear_lab(value))
+
+
+def lch(value):
+    L, a, b = value
+    return L, math.hypot(a, b), math.atan2(b, a)
+
+
+def _in_gamut(value, eps=1e-4):
+    return all(-eps <= c <= 1.0 + eps for c in _linear_lab(value))
+
+
+def from_lch(L, C, h):
+    """(L, C, h) -> (L, a, b); chroma reduced as far as needed to stay inside sRGB."""
+    L = max(0.0, min(1.0, L))
+    point = (L, C * math.cos(h), C * math.sin(h))
+    if _in_gamut(point):
+        return point
+    low, high = 0.0, C
+    for _ in range(14):
+        mid = (low + high) / 2.0
+        if _in_gamut((L, mid * math.cos(h), mid * math.sin(h))):
+            low = mid
+        else:
+            high = mid
+    return L, low * math.cos(h), low * math.sin(h)
+
+
+def max_chroma(L, h):
+    return lch(from_lch(L, 0.4, h))[1] or 1e-6
+
+
+def mix_lab(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def _smoothstep(edge0, edge1, x):
+    t = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _luminance(rgb):
+    r, g, b = _linear_rgb(rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    la, lb = _luminance(a), _luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def _hls(rgb):
+    return colorsys.rgb_to_hls(*[int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)])
+
+
+def _hex(h, l, s):
+    return ''.join('%02x' % int(round(max(0.0, min(1.0, c)) * 255)) for c in colorsys.hls_to_rgb(h % 1.0, l, s))
+
+
+def warp(hue):
+    """Pull crimson / magenta hues (HLS 300-360 deg) halfway towards red: tints of them read mauve or pink, while
+    the film's colour is usually a red."""
+    deg = hue * 360.0
+    if deg > 300.0:
+        deg = 360.0 - (360.0 - deg) * 0.5
+    return (deg % 360.0) / 360.0
+
+
+def film_hue(rgb):
+    """The film colour's OKLCH hue after warp() (as moonrise_artcolour._film_hue)."""
+    h, l, s = _hls(rgb)
+    return lch(lab(_hex(warp(h), l, s)))[2]
+
+
+def lift(rgb, backs, need=NEED):
+    """rgb lightened (OKLCH lightness up, hue and chroma kept where sRGB allows) until it reads on every background."""
+    if all(contrast(rgb, bg) >= need for bg in backs):
+        return rgb
+    L, C, h = lch(lab(rgb))
+    best = rgb
+    while L < 1.0:
+        L = min(1.0, L + 0.01)
+        best = lab_hex(from_lch(L, C, h))
+        if all(contrast(best, bg) >= need for bg in backs):
+            break
+    return best
+
+
+_CUSP = {}
+
+
+def cusp(h):
+    """The OKLab lightness at which sRGB has the most chroma for hue h (in steps of 0.01, cached per degree)."""
+    key = int(round(math.degrees(h))) % 360
+    if key not in _CUSP:
+        hue = math.radians(key)
+        _CUSP[key] = max((max_chroma(L / 100.0, hue), L / 100.0) for L in range(30, 99))[1]
+    return _CUSP[key]
+
+
+def intensity(value):
+    """The slider's value (Skin.String(eclipse.colour.intensity)) as 0.0-1.0."""
+    try:
+        return max(0.0, min(1.0, int(value) / 100.0))
+    except (TypeError, ValueError):
+        return DEFAULT_INTENSITY
+
+
+def palette(film, fallback=GOLD, backs=BACKS, level=DEFAULT_INTENSITY):
+    """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
+    backgrounds backs (ground, surface, raised), at the colour intensity level (0.0-1.0)."""
+    own = lab(fallback)
+    weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
+    hue = film_hue(film)
+    L = max(ACCENT_L[0], min(ACCENT_L[1], cusp(hue)))
+    tinted = from_lch(L, level * max_chroma(L, hue), hue)
+    accent = lift(lab_hex(mix_lab(own, tinted, weight)), backs)
+    dark = backs[0]
+    on = dark if contrast(accent, dark) >= contrast(accent, INK) else INK
+    return {'accent': 'ff' + accent, 'accenttext': 'ff' + accent, 'onaccent': 'ff' + on, 'halo': HALO_ALPHA + accent}
+
+
+def clean(value):
+    value = (value or '').strip().lower().lstrip('#')
+    if len(value) == 8:
+        value = value[2:]
+    if len(value) != 6:
+        return None
+    try:
+        int(value, 16)
+    except ValueError:
+        return None
+    return value
+
+
+# ==============================================================================================
+# the colour of a picture (as moonrise_artcolour.py)
+# ==============================================================================================
+def main_colour(img):
+    """The main colour of a PIL image as rrggbb."""
+    from PIL import Image
+    if img.mode in ('RGBA', 'LA', 'PA') or (img.mode == 'P' and 'transparency' in img.info):
+        img = img.convert('RGBA')
+        back = Image.new('RGBA', img.size, (0, 0, 0, 255))
+        back.alpha_composite(img)
+        img = back
+    img = img.convert('RGB')
+    if max(img.size) > ANALYSE_SIZE:
+        img.thumbnail((ANALYSE_SIZE, ANALYSE_SIZE), getattr(Image, 'BOX', 4))
+    quant = img.quantize(colors=QUANT_COLOURS, method=2)
+    pal = quant.getpalette()
+    clusters = []
+    for count, index in quant.getcolors(256) or ():
+        rgb = '%02x%02x%02x' % tuple(pal[index * 3:index * 3 + 3])
+        clusters.append((count, lab(rgb), rgb))
+    quant.close()
+    if not clusters:
+        return None
+    groups = []  # [hue, score, weight, sum L, sum a, sum b]
+    for count, value, _rgb in sorted(clusters, key=lambda c: -c[0]):
+        L, C, h = lch(value)
+        if L < DARK_L or L > LIGHT_L or C < COLOURFUL_C:
+            continue
+        for group in groups:
+            if abs(math.atan2(math.sin(h - group[0]), math.cos(h - group[0]))) <= HUE_GROUP:
+                break
+        else:
+            group = [h, 0.0, 0, 0.0, 0.0, 0.0]
+            groups.append(group)
+        group[1] += count * (C + CHROMA_BIAS)
+        group[2] += count
+        group[3] += count * value[0]
+        group[4] += count * value[1]
+        group[5] += count * value[2]
+    if groups:
+        best = max(groups, key=lambda g: g[1])
+        return lab_hex((best[3] / best[2], best[4] / best[2], best[5] / best[2]))
+    # no colour at all (black and white): the average in linear light, a grey
+    total = float(sum(c[0] for c in clusters))
+    mean = [0.0, 0.0, 0.0]
+    for count, _value, rgb in clusters:
+        for i, c in enumerate(_linear_rgb(rgb)):
+            mean[i] += c * count / total
+    return lab_hex(_lab_linear(*mean))
+
+
+def image_colour(path):
+    try:
+        img = open_image(path)
+        img.draft('RGB', (ANALYSE_SIZE, ANALYSE_SIZE))
+        try:
+            return main_colour(img)
+        finally:
+            img.close()
+    except Exception as exc:  # no PIL, unreadable picture, ...
+        log('no colour from %s (%s)' % (path, exc))
+        return None
+
+
+class ColourCache(object):
+    """{artwork path: rrggbb} in memory and on disk; the least recently used entries are dropped first."""
+
+    def __init__(self):
+        self.path = xbmcvfs.translatePath(CACHE_FILE)
+        self.data = read_items(self.path, CACHE_VERSION)
+        self.dirty = False
+        self.touched = 0.0
+        # pictures in a row that gave no colour: from BROKEN_AFTER on PIL is taken as unusable in this interpreter (after
+        # a skin update or reload it can fail until Kodi restarts) and only colours already cached are used
+        self.failed = 0
+        self.broken = False
+
+    def get(self, key):
+        value = self.data.pop(key, None)
+        if value is not None:
+            self.data[key] = value
+        return value
+
+    def colour(self, key):
+        value = self.get(key)
+        if value is None and not self.broken:
+            value = image_colour(key)
+            if not value:
+                self.failed += 1
+                if self.failed >= BROKEN_AFTER:
+                    log('no colours from pictures in this session: cached ones only', xbmc.LOGWARNING)
+                    self.broken = True
+            if value:
+                self.failed = 0
+                self.data[key] = value
+                self.dirty = True
+                self.touched = time.time()
+                while len(self.data) > CACHE_MAX:
+                    del self.data[next(iter(self.data))]
+        return value
+
+    def save(self):
+        if not self.dirty:
+            return
+        disk = read_items(self.path, CACHE_VERSION)
+        merged = dict((k, v) for k, v in disk.items() if k not in self.data)
+        merged.update(self.data)
+        while len(merged) > CACHE_MAX:
+            del merged[next(iter(merged))]
+        self.data = merged
+        try:
+            write_items(self.path, CACHE_VERSION, self.data)
+            self.dirty = False
+        except OSError as exc:
+            log('cache not saved (%s)' % exc, xbmc.LOGWARNING)
+
+
+def _argb(value):
+    return [int(value[i:i + 2], 16) for i in (0, 2, 4, 6)]
+
+
+def _mix(a, b, t):
+    return ''.join('%02x' % int(round(x + (y - x) * t)) for x, y in zip(a, b))
+
+
+class Fader(object):
+    """Eases the accent properties from what is shown to a new target (sine in-out)."""
+
+    def __init__(self, home):
+        self.home = home
+        self.shown = {}
+        self.start = {}
+        self.target = {}
+        self.began = 0.0
+
+    @property
+    def busy(self):
+        return bool(self.target)
+
+    def _write(self, name, value):
+        self.home.setProperty(PREFIX + name, value)
+        if name == 'accent':
+            self.home.setProperty(RGB_KEY, value[2:])
+
+    def go(self, colours, instant=False):
+        if not self.shown or instant:
+            for name, value in colours.items():
+                argb = _argb(value)
+                if self.shown.get(name) != argb:
+                    self.shown[name] = argb
+                    self._write(name, value)
+            self.target = {}
+            return
+        if all(self.shown.get(k) == _argb(v) for k, v in colours.items()):
+            return
+        self.start = dict(self.shown)
+        self.target = dict((k, _argb(v)) for k, v in colours.items())
+        self.began = time.time()
+
+    def step(self):
+        if not self.target:
+            return
+        t = min(1.0, (time.time() - self.began) / FADE)
+        eased = 0.5 - 0.5 * math.cos(math.pi * t)
+        for name, end in self.target.items():
+            value = _mix(self.start.get(name, end), end, eased)
+            argb = _argb(value)
+            if self.shown.get(name) != argb:
+                self.shown[name] = argb
+                self._write(name, value)
+        if t >= 1.0:
+            self.target = {}
+
+    def clear(self):
+        self.shown, self.target = {}, {}
+        for name in TOKENS:
+            self.home.clearProperty(PREFIX + name)
+        self.home.clearProperty(RGB_KEY)
+
+
+def playing_file(player):
+    try:
+        return player.getPlayingFile() if player.isPlayingVideo() else ''
+    except RuntimeError:
+        return ''
+
+
+class FilmColour(object):
+    """The film colour in the host loop: labels() before the tick's info label call, update() with its values."""
+
+    def __init__(self, home):
+        self.home = home
+        self.cache = ColourCache()
+        self.fader = Fader(home)
+        self.player = xbmc.Player()
+        self.fixed, self.level, self.fallback, self.backs = self.read_settings()
+        self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
+        self.changed = 0.0
+        self.prefix = 'ListItem.'
+        # the focused cover, since when it stands, its colour, and whether it is done (nothing more read for it)
+        self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
+        self.played_file, self.played_art, self.player_rgb, self.art_until = '', '', None, 0.0
+        home.clearProperty(RECHECK)
+        if self.fixed or not self.last:
+            self.fader.clear()
+        else:  # the last film's colour at once (after a restart)
+            self.show(instant=True)
+
+    def read_settings(self):
+        fixed, level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
+        backs = BACKS
+        if bg:
+            stored = tuple(clean(c) for c in (ground, surface, raised))
+            if all(stored):
+                backs = stored
+        return fixed == '1', intensity(level), clean(colour) or GOLD, backs
+
+    def show(self, instant=False):
+        self.fader.go(palette(self.last, self.fallback, self.backs, self.level), instant)
+
+    def labels(self, widget, info_open):
+        """The info labels this tick needs: the focused item's artwork and type (none while Fixed)."""
+        if self.fixed:
+            return ()
+        self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
+        # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
+        return ((HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)'),) + tuple(
+            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
+
+    def settings(self, recheck=False):
+        """Read the settings again (every few seconds, and at once on recheck)."""
+        if recheck:
+            self.home.clearProperty(RECHECK)
+        fixed, level, fallback, backs = self.read_settings()
+        if fixed != self.fixed:
+            self.fixed = fixed
+            if fixed:
+                self.fader.clear()
+                self.seen, self.done = None, False
+                return
+        self.fixed = fixed
+        if (level, fallback, backs) != (self.level, self.fallback, self.backs):
+            self.level, self.fallback, self.backs = level, fallback, backs
+            if self.last and not fixed:
+                self.show()
+        elif not fixed and self.last and not self.fader.shown:  # back from Fixed: the last film's colour at once
+            self.show(instant=True)
+
+    def art(self, values):
+        if values[0]:  # Home: the fanart it shows
+            return values[0]
+        values = values[1:]
+        n = len(SOURCE)
+        video, music, dbtype = values[:n], values[n:n + len(MUSIC_SOURCE)], values[-1]
+        for value in (music if dbtype in MUSIC_TYPES else video):
+            if value:
+                return value
+        return ''
+
+    def update(self, values, now):
+        """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
+        if self.fixed:
+            return False
+        rgb = None
+        current = playing_file(self.player)
+        if current:
+            if current != self.played_file:
+                self.played_file, self.played_art, self.player_rgb = current, '', None
+                self.art_until = now + PLAYER_ART_WAIT
+            if not self.played_art and now < self.art_until:
+                self.played_art = first_label(*PLAYER_ART)
+                if self.played_art:
+                    self.player_rgb = self.cache.colour(self.played_art)
+            rgb = self.player_rgb
+        else:
+            self.played_file, self.played_art, self.player_rgb = '', '', None
+        pending = False
+        if not rgb and values:
+            value = self.art(values)
+            if value != self.seen:
+                self.seen, self.since, self.seen_rgb, self.done = value, now, None, not value
+            if not self.done:
+                known = self.cache.get(self.seen)
+                if now - self.since >= (SETTLE if known else DECODE_SETTLE):
+                    self.seen_rgb, self.done = known or self.cache.colour(self.seen), True
+                else:
+                    pending = True
+            rgb = self.seen_rgb
+        if rgb and rgb != self.last:
+            self.last, self.changed = rgb, now
+            self.show()
+        if self.last and self.last != self.saved and now - self.changed > SAVE_AFTER:
+            self.saved = self.last
+            xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, self.last))
+        if self.cache.dirty and now - self.cache.touched > CACHE_SAVE_AFTER:
+            self.cache.save()
+        self.fader.step()
+        return pending or self.fader.busy or (current and not self.played_art and now < self.art_until)
+
+    def close(self, quitting):
+        self.cache.save()
+        if quitting:
+            self.fader.clear()

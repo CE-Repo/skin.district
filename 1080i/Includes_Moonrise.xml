@@ -29,7 +29,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     MR_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the 3 is
 	     moonrise_host.REV) -->
-	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.host.token)) | !String.IsEqual(Window(Home).Property(moonrise.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(moonrise.host.rev),4)</expression>
+	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.host.token)) | !String.IsEqual(Window(Home).Property(moonrise.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(moonrise.host.rev),6)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -166,14 +166,17 @@
 		<value>e_line2</value>
 	</variable>
 	<variable name="MR_Accent">
+		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.accent)]</value>
 		<value condition="$EXP[MR_FixPalette]">$INFO[Skin.String(moonrise.fix.e.accent)]</value>
 		<value>e_accent</value>
 	</variable>
 	<variable name="MR_AccentText">
+		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.accenttext)]</value>
 		<value condition="$EXP[MR_FixPalette]">$INFO[Skin.String(moonrise.fix.e.accenttext)]</value>
 		<value>e_accenttext</value>
 	</variable>
 	<variable name="MR_OnAccent">
+		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.onaccent)]</value>
 		<value condition="$EXP[MR_FixPalette]">$INFO[Skin.String(moonrise.fix.e.onaccent)]</value>
 		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.ground)]</value>
 		<value>e_onaccent</value>
@@ -195,6 +198,7 @@
 		<value>e_shadow</value>
 	</variable>
 	<variable name="MR_Halo">
+		<value condition="$EXP[MR_ArtPalette]">$INFO[Window(Home).Property(moonrise.art.halo)]</value>
 		<value condition="$EXP[MR_FixPalette]">$INFO[Skin.String(moonrise.fix.e.halo)]</value>
 		<value>e_halo</value>
 	</variable>
@@ -458,16 +462,39 @@
 		<value>$VAR[MR_OsdAlphaHex]25221e</value>
 	</variable>
 	<variable name="MR_AccentRing">
+		<value condition="$EXP[MR_ArtPalette]">$VAR[MR_RingAlphaHex]$INFO[Window(Home).Property(moonrise.art.accent.rgb)]</value>
 		<value condition="$EXP[MR_FixPalette]">$VAR[MR_RingAlphaHex]$INFO[Skin.String(moonrise.fix.e.accent.rgb)]</value>
 		<value>$VAR[MR_RingAlphaHex]f2c57c</value>
 	</variable>
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="MR_DesatOn">Skin.HasSetting(moonrise.hero.desat)</expression>
+	<!-- Interface colour (Skin settings > Colours, Skin.String(moonrise.colour.mode)): empty = Film colour (the accent
+	     follows the focused film, scripts/eclipse_filmcolour.py in the host loop), fixed = Fixed colour (the accent
+	     colour below, always). With Film colour the accent colour is only the default: it shows until a cover gives
+	     a colour (and for colourless covers); after that the last film's colour stays -->
+	<expression name="MR_FixedMode">String.IsEqual(Skin.String(moonrise.colour.mode),fixed)</expression>
+	<!-- the fanart Home shows (spotlight or focused card): on Home the film colour takes it, so the buttons match it -->
+	<variable name="MRPy_HomeFanart"><value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation)">$VAR[Home_HeroArtNow]</value></variable>
+	<!-- Colour intensity slider (Skin settings > Colours, Film colour only): value text and fill colour (accent while focused) -->
+	<variable name="MR_IntensityLabel">
+		<value condition="String.IsEmpty(Skin.String(eclipse.colour.intensity))">100 %</value>
+		<value>$INFO[Skin.String(eclipse.colour.intensity)] %</value>
+	</variable>
+	<variable name="MR_IntensityFill">
+		<value condition="Control.HasFocus(9526)">$VAR[MR_Accent]</value>
+		<value>$VAR[MR_Ink2]</value>
+	</variable>
+	<variable name="MRPy_Fixed"><value condition="$EXP[MR_FixedMode]">1</value></variable>
+	<!-- the film's accent (Window(Home).Property(moonrise.art.<token>)): comes first in every accent variable -->
+	<expression name="MR_ArtPalette">!String.IsEmpty(Window(Home).Property(moonrise.art.accent)) + !$EXP[MR_FixedMode]</expression>
 	<!-- Accent colour (Skin settings > Colours): empty = gold, else one colour of your choice, derived once by
 	     scripts/moonrise_accent.py and stored as Skin.String(moonrise.fix.e.<token>) -->
 	<expression name="MR_FixPalette">!String.IsEmpty(Skin.String(moonrise.fix.colour))</expression>
 	<variable name="MR_FixColourLabel"><value>$LOCALIZE[31177]</value></variable>
-	<variable name="MR_FixColourHint"><value>$LOCALIZE[31183]</value></variable>
+	<variable name="MR_FixColourHint">
+		<value condition="$EXP[MR_FixedMode]">$LOCALIZE[31183]</value>
+		<value>$LOCALIZE[31337]</value>
+	</variable>
 	<variable name="MR_FixColour">
 		<value condition="!String.IsEmpty(Skin.String(moonrise.fix.colour))">ff$INFO[Skin.String(moonrise.fix.colour)]</value>
 		<value>e_accent</value>

@@ -1,4 +1,7 @@
-"""Accent colour (Skin settings > Colours > Fixed colour): gold or one colour of your choice.
+"""Accent colour (Skin settings > Colours > Accent colour): gold or one colour of your choice.
+
+With Interface colour: Fixed colour it is the accent always; with Film colour it is only the default, shown until a
+cover gives a colour (and for colourless covers; eclipse_filmcolour.py blends it in there).
 
 RunScript(special://skin/scripts/moonrise_accent.py,<pick|input|reset|refresh|RRGGBB>)
 
@@ -114,12 +117,18 @@ def palette(accent):
     return {'accent': 'ff' + rgb, 'accenttext': 'ff' + rgb, 'onaccent': 'ff' + on, 'halo': HALO_ALPHA + rgb}
 
 
+def recheck():
+    """the film colour (eclipse_filmcolour.py in the host loop) takes the new default at once"""
+    xbmcgui.Window(10000).setProperty('moonrise.art.recheck', '1')
+
+
 def reset():
     for key in (COLOUR, NAME, VERSION):
         builtin('Skin.Reset(%s)' % key)
     for name in TOKENS:
         builtin('Skin.Reset(%s%s)' % (PREFIX, name))
     builtin('Skin.Reset(%saccent.rgb)' % PREFIX)
+    recheck()
 
 
 def apply(accent, label=''):
@@ -139,6 +148,7 @@ def apply(accent, label=''):
     else:
         builtin('Skin.Reset(%s)' % NAME)
     builtin('Skin.SetString(%s,%s)' % (COLOUR, accent))
+    recheck()
 
 
 def clean(text):
@@ -168,7 +178,7 @@ def palette_tiles():
 
 
 def ask():
-    heading = loc(31182)
+    heading = loc(31177)
     value = current()
     while True:
         value = xbmcgui.Dialog().input(heading, value.upper())
@@ -194,7 +204,7 @@ def pick():
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]
     selected = ('ff' + colour) if colour in known else hex_tile
-    chosen = dialog.colorpicker(loc(31182), selected, colorlist=items)
+    chosen = dialog.colorpicker(loc(31177), selected, colorlist=items)
     if not chosen:
         return
     chosen = chosen.lower()

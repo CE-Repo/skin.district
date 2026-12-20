@@ -215,8 +215,18 @@ def own(out):
     left = np.interp(x, [p for p, _ in stops], [v for _, v in stops])
     save(os.path.join(d, 'fade_left.png'), np.ones((8, 512)), np.tile(left, (8, 1)))
     y = np.linspace(0, 1, 512)
-    bottom = y * y * (3 - 2 * y)
-    save(os.path.join(d, 'fade_bottom.png'), np.ones((512, 8)), np.tile(bottom[:, None], (1, 8)))
+    # bottom fade (Includes_Home.xml, drawn 1920 x 580 from y 200): no straight line across the picture. A vignette
+    # rises from below the bottom-left corner, darkest behind the title, plot and buttons and opening up towards the
+    # top right; a soft floor under it closes the bottom edge over the whole width
+    bx = np.linspace(0, 1, 512)[None, :]
+    by = np.linspace(0, 1, 256)[:, None]
+
+    def ease(t, p):
+        return 0.5 - 0.5 * np.cos(np.pi * np.clip(t, 0, 1) ** p)
+
+    r = np.sqrt((bx / 1.15) ** 2 + (by - 1.25) ** 2)
+    bottom = np.maximum(ease((1.05 - r) / 0.75, 1.0), ease((by - 0.55) / 0.43, 1.4))
+    save(os.path.join(d, 'fade_bottom.png'), np.ones_like(bottom), bottom)
     top = 0.75 * (1 - y)
     save(os.path.join(d, 'fade_top.png'), np.ones((512, 8)), np.tile(top[:, None], (1, 8)))
     # Home hero buttons (auto width, so drawn as button textures): 64 x 88 with 14 px of room around the 60 px
