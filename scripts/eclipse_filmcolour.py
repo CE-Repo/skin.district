@@ -100,6 +100,7 @@ CACHE_FILE = 'special://profile/addon_data/skin.eclipse/filmcolour.json'
 CACHE_VERSION = 2        # as Moonrise's (same image_colour)
 CACHE_MAX = 4000
 CACHE_SAVE_AFTER = 5.0
+BROKEN_AFTER = 5
 
 ANALYSE_SIZE = 64
 QUANT_COLOURS = 12
@@ -361,6 +362,10 @@ class ColourCache(object):
         self.data = read_items(self.path, CACHE_VERSION)
         self.dirty = False
         self.touched = 0.0
+        # pictures in a row that gave no colour: from BROKEN_AFTER on PIL is taken as unusable in this interpreter (after
+        # a skin update or reload it can fail until Kodi restarts) and only colours already cached are used
+        self.failed = 0
+        self.broken = False
 
     def get(self, key):
         value = self.data.pop(key, None)
@@ -370,9 +375,15 @@ class ColourCache(object):
 
     def colour(self, key):
         value = self.get(key)
-        if value is None:
+        if value is None and not self.broken:
             value = image_colour(key)
+            if not value:
+                self.failed += 1
+                if self.failed >= BROKEN_AFTER:
+                    log('no colours from pictures in this session: cached ones only', xbmc.LOGWARNING)
+                    self.broken = True
             if value:
+                self.failed = 0
                 self.data[key] = value
                 self.dirty = True
                 self.touched = time.time()

@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '5'
+REV = '6'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -183,7 +183,13 @@ class Ambient(object):
     blur, but of exactly the picture Home shows (also the online fanart of OnlineFanart, which TMDb Helper never
     blurs): blurred (480 px, radius 40) and laid out as a mirrored 2 x 2 tile (the blur top right, mirrored to the
     left and down), cached in addon_data. Window(Home).Property(eclipse.ambient) = the tile, eclipse.ambient.src = the
-    picture it is of. Made in a thread of its own; needs PIL (script.module.pil), without it nothing is set."""
+    picture it is of. Made in a thread of its own; needs PIL (script.module.pil), without it nothing is set.
+
+    Whenever a tile cannot be made the property is cleared, so Home shows TMDb Helper's own tile of the same fanart
+    (Home_AmbientTile) instead of a stale one. After a skin update or reload a new instance starts in a fresh Python
+    interpreter, and there PIL can fail until Kodi restarts (a C extension loaded once per process); then this stays
+    out of the way for the rest of the session (broken) and TMDb Helper's tile, made in its own long running
+    service, is the background. The tile of an earlier instance is dropped at the start for the same reason."""
     PROP = 'eclipse.ambient'
     SRC = 'eclipse.ambient.src'
     SIZE = 480
@@ -195,9 +201,29 @@ class Ambient(object):
         self.wanted = ''
         self.busy = False
         self.dir = xbmcvfs.translatePath('special://profile/addon_data/skin.eclipse/ambient/')
+        self.broken = False
+        self.failed = 0
+        self.clear()
+
+    @staticmethod
+    def name(source):
+        return hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest() + '.jpg'
+
+    def clear(self):
+        self.home.clearProperty(self.PROP)
+        self.home.clearProperty(self.SRC)
 
     def update(self, source):
         if not source or source == self.wanted:
+            return
+        if self.broken:  # no PIL here: only tiles made before, else TMDb Helper's
+            self.wanted = source
+            path = os.path.join(self.dir, self.name(source))
+            if os.path.exists(path):
+                self.home.setProperty(self.PROP, path)
+                self.home.setProperty(self.SRC, source)
+            else:
+                self.clear()
             return
         self.wanted = source
         if not self.busy:
@@ -210,9 +236,14 @@ class Ambient(object):
             while done != self.wanted:
                 done = self.wanted
                 path = self.tile(done)
-                if path and done == self.wanted:
+                if done != self.wanted:
+                    continue
+                if path:
+                    self.failed = 0
                     self.home.setProperty(self.PROP, path)
                     self.home.setProperty(self.SRC, done)
+                else:  # TMDb Helper's tile instead of the last picture's
+                    self.clear()
         finally:
             self.busy = False
             if self.wanted != done:  # a new picture came while the last one was saved
@@ -220,12 +251,16 @@ class Ambient(object):
                 threading.Thread(target=self.work).start()
 
     def tile(self, source):
-        name = hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest() + '.jpg'
-        path = os.path.join(self.dir, name)
+        path = os.path.join(self.dir, self.name(source))
         if os.path.exists(path):
             return path
         try:
             from PIL import Image, ImageFilter
+        except Exception as exc:  # no PIL, or PIL not usable in this interpreter (after a skin reload)
+            log('ambient off: no PIL (%s)' % exc, xbmc.LOGWARNING)
+            self.broken = True
+            return ''
+        try:
             os.makedirs(self.dir, exist_ok=True)
             img = open_image(source)
             img.draft('RGB', (self.SIZE, self.SIZE))
@@ -244,8 +279,12 @@ class Ambient(object):
             os.replace(temp, path)
             self.prune()
             return path
-        except Exception as exc:  # no PIL, unreadable picture, ...
-            log('ambient: %s (%s)' % (exc, source))
+        except Exception as exc:  # unreadable picture, or PIL broken in this interpreter
+            log('ambient: %s (%s)' % (exc, source), xbmc.LOGWARNING)
+            self.failed += 1
+            if self.failed >= 5:  # five pictures in a row: PIL itself does not work here
+                log('ambient off for this session: TMDb Helper\'s tile instead', xbmc.LOGWARNING)
+                self.broken = True
             return ''
 
     def prune(self):
