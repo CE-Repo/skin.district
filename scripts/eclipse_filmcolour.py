@@ -5,7 +5,9 @@ cards and text stay black and white; the accent (buttons, the active menu item, 
 takes the film's hue.
 
 Where the colour comes from
-    The focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
+    On Home: the fanart Home shows ($VAR[Home_HeroArtNow], read as $VAR[MRPy_HomeFanart]: the spotlight's or the
+    focused card's, the picture of Cycle fanart included), so the buttons take the colour of the picture behind
+    them. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
     artists: their thumb first). On Home the item is the one of Container(TMDbHelper.WidgetContainer) (the spotlight
     or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(moonrise.art.info))
     it is the info's own item. During video playback it is the playing video's own poster (else fanart), taken once
@@ -14,8 +16,10 @@ Where the colour comes from
     in memory and in special://profile/addon_data/skin.eclipse/filmcolour.json.
 
 How the accent is built (palette)
-    In OKLCH: the film's hue at the lightness and the relative chroma of Eclipse's gold (ACCENT_REF), so every film
-    gives an accent as light and as calm as the gold one. How much the film's hue shows follows its colourfulness:
+    In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
+    with a chroma of Skin.String(eclipse.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
+    empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is the clearest colour the screen can show, 0 %
+    a grey. How much the film's hue shows follows its colourfulness:
     a black and white or grey poster leaves the chosen accent colour (Skin settings > Colours > Default colour, gold
     unless another is chosen). Last, the accent is lightened where it would read below 3:1 on the backgrounds
     (also the global background colour of eclipse_ground.py); the text on it is the page colour or white, whichever
@@ -52,17 +56,14 @@ RGB_KEY = PREFIX + 'accent.rgb'
 RECHECK = 'moonrise.art.recheck'
 LAST = 'moonrise.art.last'
 SAVE_AFTER = 3.0
-# Eclipse's own accent (colors/defaults.xml e_accent): the film accent's lightness and relative chroma
+# the chosen accent's default (colors/defaults.xml e_accent)
 GOLD = 'f2c57c'
-ACCENT_REF = GOLD
-# ... a little below gold's own lightness (OKLab 0.85): at gold's, blues and purples have so little room in sRGB
-# that they turn pastel
-ACCENT_L = 0.80
-# upper bound on the film accent's OKLCH chroma, whatever its hue: sRGB allows green, purple and red far more chroma
-# than gold, so 'as vivid as gold relative to the gamut' would turn neon there
-ACCENT_MAX_C = 0.12
-# a red as light as gold reads pink: red film accents get this much darker (OKLab lightness)
-RED_DARKEN = 0.10
+# the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
+# (darker would not read on black, lighter turns pastel)
+ACCENT_L = (0.64, 0.86)
+# colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue
+INTENSITY = 'eclipse.colour.intensity'
+DEFAULT_INTENSITY = 0.7
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
 # stays, above GREY_TO the film's hue shows fully, in between they are blended
 GREY_FROM = 0.02
@@ -74,6 +75,7 @@ INK = 'ffffff'
 BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
+HOME_FANART = '$VAR[MRPy_HomeFanart]'
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
@@ -89,7 +91,7 @@ FADE = 0.3
 FRAME = 0.075
 
 # the settings, read every few seconds in one call: Interface colour Fixed, the chosen accent, the global background
-SETTINGS_LABELS = ('$VAR[MRPy_Fixed]', 'Skin.String(moonrise.fix.colour)', 'Skin.String(eclipse.bg.colour)',
+SETTINGS_LABELS = ('$VAR[MRPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(moonrise.fix.colour)', 'Skin.String(eclipse.bg.colour)',
                    'Skin.String(eclipse.bg.ground)', 'Skin.String(eclipse.bg.surface)', 'Skin.String(eclipse.bg.raised)')
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
@@ -220,17 +222,10 @@ def warp(hue):
     return (deg % 360.0) / 360.0
 
 
-def redness(hue):
-    """1.0 at pure red (HLS hue), falling to 0.0 at 40 deg either side."""
-    deg = hue * 360.0
-    return max(0.0, 1.0 - min(deg, 360.0 - deg) / 40.0)
-
-
 def film_hue(rgb):
-    """The film colour's OKLCH hue after warp(), and its redness (as moonrise_artcolour._film_hue)."""
+    """The film colour's OKLCH hue after warp() (as moonrise_artcolour._film_hue)."""
     h, l, s = _hls(rgb)
-    warped = warp(h)
-    return lch(lab(_hex(warped, l, s)))[2], redness(warped)
+    return lch(lab(_hex(warp(h), l, s)))[2]
 
 
 def lift(rgb, backs, need=NEED):
@@ -247,17 +242,34 @@ def lift(rgb, backs, need=NEED):
     return best
 
 
-def palette(film, fallback=GOLD, backs=BACKS):
+_CUSP = {}
+
+
+def cusp(h):
+    """The OKLab lightness at which sRGB has the most chroma for hue h (in steps of 0.01, cached per degree)."""
+    key = int(round(math.degrees(h))) % 360
+    if key not in _CUSP:
+        hue = math.radians(key)
+        _CUSP[key] = max((max_chroma(L / 100.0, hue), L / 100.0) for L in range(30, 99))[1]
+    return _CUSP[key]
+
+
+def intensity(value):
+    """The slider's value (Skin.String(eclipse.colour.intensity)) as 0.0-1.0."""
+    try:
+        return max(0.0, min(1.0, int(value) / 100.0))
+    except (TypeError, ValueError):
+        return DEFAULT_INTENSITY
+
+
+def palette(film, fallback=GOLD, backs=BACKS, level=DEFAULT_INTENSITY):
     """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
-    backgrounds backs (ground, surface, raised)."""
+    backgrounds backs (ground, surface, raised), at the colour intensity level (0.0-1.0)."""
     own = lab(fallback)
-    ref = lab(ACCENT_REF)
-    rL, rC, rh = lch(ref)
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
-    hue, red = film_hue(film)
-    tL = ACCENT_L - RED_DARKEN * red
-    vivid = rC / max_chroma(rL, rh)  # gold's chroma relative to the most sRGB has at its lightness and hue
-    tinted = from_lch(tL, min(vivid * max_chroma(tL, hue), ACCENT_MAX_C), hue)
+    hue = film_hue(film)
+    L = max(ACCENT_L[0], min(ACCENT_L[1], cusp(hue)))
+    tinted = from_lch(L, level * max_chroma(L, hue), hue)
     accent = lift(lab_hex(mix_lab(own, tinted, weight)), backs)
     dark = backs[0]
     on = dark if contrast(accent, dark) >= contrast(accent, INK) else INK
@@ -462,7 +474,7 @@ class FilmColour(object):
         self.cache = ColourCache()
         self.fader = Fader(home)
         self.player = xbmc.Player()
-        self.fixed, self.fallback, self.backs = self.read_settings()
+        self.fixed, self.level, self.fallback, self.backs = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
         self.changed = 0.0
         self.prefix = 'ListItem.'
@@ -476,29 +488,31 @@ class FilmColour(object):
             self.show(instant=True)
 
     def read_settings(self):
-        fixed, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
+        fixed, level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
         backs = BACKS
         if bg:
             stored = tuple(clean(c) for c in (ground, surface, raised))
             if all(stored):
                 backs = stored
-        return fixed == '1', clean(colour) or GOLD, backs
+        return fixed == '1', intensity(level), clean(colour) or GOLD, backs
 
     def show(self, instant=False):
-        self.fader.go(palette(self.last, self.fallback, self.backs), instant)
+        self.fader.go(palette(self.last, self.fallback, self.backs, self.level), instant)
 
     def labels(self, widget, info_open):
         """The info labels this tick needs: the focused item's artwork and type (none while Fixed)."""
         if self.fixed:
             return ()
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
-        return tuple(self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
+        # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
+        return ((HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)'),) + tuple(
+            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
 
     def settings(self, recheck=False):
         """Read the settings again (every few seconds, and at once on recheck)."""
         if recheck:
             self.home.clearProperty(RECHECK)
-        fixed, fallback, backs = self.read_settings()
+        fixed, level, fallback, backs = self.read_settings()
         if fixed != self.fixed:
             self.fixed = fixed
             if fixed:
@@ -506,14 +520,17 @@ class FilmColour(object):
                 self.seen, self.done = None, False
                 return
         self.fixed = fixed
-        if (fallback, backs) != (self.fallback, self.backs):
-            self.fallback, self.backs = fallback, backs
+        if (level, fallback, backs) != (self.level, self.fallback, self.backs):
+            self.level, self.fallback, self.backs = level, fallback, backs
             if self.last and not fixed:
                 self.show()
         elif not fixed and self.last and not self.fader.shown:  # back from Fixed: the last film's colour at once
             self.show(instant=True)
 
     def art(self, values):
+        if values[0]:  # Home: the fanart it shows
+            return values[0]
+        values = values[1:]
         n = len(SOURCE)
         video, music, dbtype = values[:n], values[n:n + len(MUSIC_SOURCE)], values[-1]
         for value in (music if dbtype in MUSIC_TYPES else video):
