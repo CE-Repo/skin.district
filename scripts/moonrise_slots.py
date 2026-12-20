@@ -35,7 +35,7 @@ NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 
                'programs', 'favourites', 'files']
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
-    'music': ('HideMenu.Music', True), 'weather': ('ShowMenu.Weather', False),
+    'music': ('ShowMenu.Music', False), 'weather': ('ShowMenu.Weather', False),
     'livetv': ('ShowMenu.LiveTV', False), 'pictures': ('ShowMenu.Pictures', False),
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
     'radio': ('ShowMenu.Radio', False), 'musicvideos': ('ShowMenu.MusicVideos', False),
