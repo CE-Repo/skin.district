@@ -4,7 +4,8 @@ It holds the instance's token (Window(Home).Property(moonrise.host.token), with 
 it: $EXP[MR_PyHostDown] in Includes_Moonrise.xml starts a new instance only while none runs or the running one is
 outdated), hands the windows' task requests to moonrise_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
-one, in Window(Home).Property(moonrise.fanart.tmdb)). A run that ends for any reason clears the token; should two
+one, in Window(Home).Property(moonrise.fanart.tmdb)) and the film colour (eclipse_filmcolour.FilmColour: the accent
+follows the focused film while Interface colour is Film colour). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
 """
 import hashlib
@@ -24,6 +25,7 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from moonrise_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
 from moonrise_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
+import eclipse_filmcolour  # noqa: E402
 
 log = logger('moonrise_host')
 
@@ -31,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '4'
+REV = '5'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -54,7 +56,8 @@ CYCLE_LABEL = '$VAR[MRPy_FanartCycle]'
 SLOW_EVERY = 5.0
 # Home's ambient background (Ambient): the fanart Home shows now, while Home is up and the background is on
 AMBIENT_LABEL = '$VAR[MRPy_AmbientArt]'
-HOME_LABELS = window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL)
+HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL)
+               + eclipse_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
@@ -287,6 +290,7 @@ def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
     ambient = Ambient(home)
+    film = eclipse_filmcolour.FilmColour(home)
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
     last_widget = last_info = ''
@@ -299,21 +303,25 @@ def run(home, token, tasks=None):
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)', item + 'Label')
         else:
             extra = ()
-        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra))
-        run_token, info_open, widget, idle, ambient_art = values[:len(HOME_LABELS)]
+        film_labels = film.labels(last_widget, last_info)
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
+        run_token, info_open, widget, idle, ambient_art, recheck = values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
         last_widget, last_info = widget, info_open
         if tasks:
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
         if run_token != token:
             break
-        if now >= slow_due:
+        if now >= slow_due or recheck:
             slow_due = now + SLOW_EVERY
+            film.settings(bool(recheck))
             cycle = info_labels(CYCLE_LABEL)[0] == '1'
             if cycle != cycle_on:
                 cycle_on = cycle
                 if not cycle_on:
                     online.clear()
+        # the film colour, with the labels read this tick (none when the settings above just left Fixed)
+        film_busy = film.update(values[TICK_BASE + len(extra):] if film_labels else (), now)
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             key = fanart[-6:]
@@ -323,9 +331,15 @@ def run(home, token, tasks=None):
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK
+        if film_busy:
+            wait = eclipse_filmcolour.FRAME
+        elif film_labels and wait == REST_TICK and idle != '1':
+            wait = IDLE_TICK  # a new focus is coloured quickly
         if monitor.waitForAbort(wait):
             break
-    if home.getProperty(TOKEN) == token:  # no newer run took over (Kodi quits)
+    quitting = home.getProperty(TOKEN) == token  # no newer run took over (Kodi quits)
+    film.close(quitting)
+    if quitting:
         online.clear()
 
 

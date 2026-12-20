@@ -42,7 +42,7 @@
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31115]"/>
 					<param name="key" value="colours"/>
-					<param name="onright" value="9536"/>
+					<param name="onright" value="9535"/>
 					<param name="onup" value="9553"/>
 					<param name="ondown" value="9551"/>
 					<param name="h" value="56"/>
@@ -363,8 +363,55 @@
 					<itemgap>12</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<!-- Accent colour: Kodi's colour picker
-					     with ready colours and a HEX entry (scripts/moonrise_accent.py derives and stores the palette once) -->
+					<!-- Interface colour: Film colour (the accent follows the focused film, scripts/eclipse_filmcolour.py; the accent
+					     colour below is then only the default until a cover gives a colour) or Fixed colour (the accent colour
+					     always, Skin.String(moonrise.colour.mode) = fixed; the film colour then reads and computes nothing) -->
+					<control type="group">
+						<left>24</left>
+						<top>2</top>
+						<width>880</width>
+						<height>102</height>
+						<include content="Dlg_SkinRowChrome">
+							<param name="id" value="9535"/>
+							<param name="label" value="$LOCALIZE[31174]"/>
+							<param name="hint" value="$LOCALIZE[31179]"/>
+						</include>
+						<control type="button" id="9535">
+							<include>Dlg_SkinRowButton</include>
+							<onup>9520</onup>
+							<ondown>9536</ondown>
+							<onback>9550</onback>
+							<onclick condition="$EXP[MR_FixedMode]">Skin.Reset(moonrise.colour.mode)</onclick>
+							<onclick condition="!$EXP[MR_FixedMode]">Skin.SetString(moonrise.colour.mode,fixed)</onclick>
+							<onright condition="Control.HasFocus(9535) + [!$EXP[MR_FixedMode]]">Skin.SetString(moonrise.colour.mode,fixed)</onright>
+							<onleft condition="Control.HasFocus(9535) + [$EXP[MR_FixedMode]]">Skin.Reset(moonrise.colour.mode)</onleft>
+							<onleft condition="!$EXP[MR_FixedMode]">SetFocus(9550)</onleft>
+							<!-- the film colour follows at once -->
+							<onclick>SetProperty(moonrise.art.recheck,1,home)</onclick>
+							<onright condition="Control.HasFocus(9535)">SetProperty(moonrise.art.recheck,1,home)</onright>
+							<onleft condition="Control.HasFocus(9535)">SetProperty(moonrise.art.recheck,1,home)</onleft>
+						</control>
+						<include content="Dlg_SegOption">
+							<param name="left" value="560"/>
+							<param name="width" value="140"/>
+							<param name="label" value="$LOCALIZE[31180]"/>
+							<param name="selected" value="!$EXP[MR_FixedMode]"/>
+							<param name="row" value="9535"/>
+						</include>
+						<include content="Dlg_SegOption">
+							<param name="left" value="700"/>
+							<param name="width" value="160"/>
+							<param name="label" value="$LOCALIZE[31182]"/>
+							<param name="selected" value="$EXP[MR_FixedMode]"/>
+							<param name="row" value="9535"/>
+						</include>
+						<include content="Dlg_SegFrame">
+							<param name="left" value="560"/>
+							<param name="width" value="300"/>
+						</include>
+					</control>
+					<!-- Accent colour: Kodi's colour picker with ready colours and a HEX entry (scripts/moonrise_accent.py derives
+					     and stores the palette once). With Film colour it is the default until a cover gives a colour -->
 					<control type="group">
 						<left>24</left>
 						<top>2</top>
@@ -377,7 +424,7 @@
 						</include>
 						<control type="button" id="9536">
 							<include>Dlg_SkinRowButton</include>
-							<onup>9520</onup>
+							<onup>9535</onup>
 							<ondown>9543</ondown>
 							<onback>9550</onback>
 							<onleft>SetFocus(9550)</onleft>
@@ -1877,7 +1924,7 @@
 						<control type="button" id="9520">
 							<include>Dlg_SkinRowButton</include>
 							<onup>9529</onup>
-							<ondown>9536</ondown>
+							<ondown>9535</ondown>
 							<onback>9550</onback>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.ring.alpha),25)">Skin.SetString(moonrise.ring.alpha,26)</onclick>
 							<onclick condition="String.IsEqual(Skin.String(moonrise.ring.alpha),25)">Skin.SetString(moonrise.ring.alpha.hex,42)</onclick>
