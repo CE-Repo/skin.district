@@ -24,7 +24,7 @@ NAME = 'moonrise.fix.name'
 VERSION = 'moonrise.fix.version'
 PREFIX = 'moonrise.fix.e.'
 TOKENS = ('accent', 'accenttext', 'onaccent', 'halo')
-BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml)
+BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml); see backs()
 INK = 'ffffff'
 NEED = 3.0          # contrast of the accent against those backgrounds
 HALO_ALPHA = '59'
@@ -87,19 +87,29 @@ def hls_hex(h, l, s):
     return '%02x%02x%02x' % tuple(int(round(c * 255)) for c in colorsys.hls_to_rgb(h, l, s))
 
 
-def readable(rgb):
+def backs():
+    """ground, surface, raised: the global background colour's (eclipse_ground.py) while one is set"""
+    if not xbmc.getInfoLabel('Skin.String(eclipse.bg.colour)'):
+        return BACKS
+    stored = tuple(xbmc.getInfoLabel('Skin.String(eclipse.bg.%s)' % name)[-6:].lower()
+                   for name in ('ground', 'surface', 'raised'))
+    return stored if all(re.match(r'^[0-9a-f]{6}$', c) for c in stored) else BACKS
+
+
+def readable(rgb, grounds=BACKS):
     """rgb lightened (HLS lightness, hue and saturation kept) until it reads on every background."""
     h, l, s = colorsys.rgb_to_hls(*(int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)))
     best = rgb
-    while not all(contrast(best, bg) >= NEED for bg in BACKS) and l < 1.0:
+    while not all(contrast(best, bg) >= NEED for bg in grounds) and l < 1.0:
         l = min(1.0, l + 0.01)
         best = hls_hex(h, l, s)
     return best
 
 
 def palette(accent):
-    rgb = readable(accent)
-    dark = BACKS[0]
+    grounds = backs()
+    rgb = readable(accent, grounds)
+    dark = grounds[0]
     on = dark if contrast(rgb, dark) >= contrast(rgb, INK) else INK
     return {'accent': 'ff' + rgb, 'accenttext': 'ff' + rgb, 'onaccent': 'ff' + on, 'halo': HALO_ALPHA + rgb}
 

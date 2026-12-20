@@ -99,16 +99,47 @@
 		<value>dialogs/panel_w_2x.png</value>
 	</variable>
 	<variable name="MR_PanelTint">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.surface)]</value>
 		<value>e_surface</value>
 	</variable>
-	<!-- colour tokens -->
+	<!-- colour tokens. Eclipse: the background colours (Skin settings > Colours, scripts/eclipse_ground.py). Global: empty =
+	     Eclipse's #100E0C (colors/defaults.xml), else the ground and the panels, cards, lines and chips derived from it,
+	     stored as Skin.String(eclipse.bg.<token>) (eclipse.bg.colour is set last). Home: its page behind the artwork,
+	     Skin.String(eclipse.home.bg), empty = black -->
+	<expression name="MR_BgPalette">!String.IsEmpty(Skin.String(eclipse.bg.colour))</expression>
+	<variable name="MR_HomeGround">
+		<value condition="!String.IsEmpty(Skin.String(eclipse.home.bg))">ff$INFO[Skin.String(eclipse.home.bg)]</value>
+		<value>ff000000</value>
+	</variable>
+	<!-- the darkening under Home's text on the left (35 %) -->
+	<variable name="MR_HomeGroundLeft">
+		<value condition="!String.IsEmpty(Skin.String(eclipse.home.bg))">59$INFO[Skin.String(eclipse.home.bg)]</value>
+		<value>59000000</value>
+	</variable>
+	<variable name="MR_BgColour">
+		<value condition="$EXP[MR_BgPalette]">ff$INFO[Skin.String(eclipse.bg.colour)]</value>
+		<value>e_ground</value>
+	</variable>
+	<variable name="MR_BgColourName">
+		<value condition="!$EXP[MR_BgPalette]">$LOCALIZE[31637]</value>
+		<value condition="!String.IsEmpty(Skin.String(eclipse.bg.name))">$INFO[Skin.String(eclipse.bg.name)]</value>
+		<value>#$INFO[Skin.String(eclipse.bg.colour)]</value>
+	</variable>
+	<variable name="MR_HomeBgName">
+		<value condition="String.IsEmpty(Skin.String(eclipse.home.bg))">$LOCALIZE[31635]</value>
+		<value condition="!String.IsEmpty(Skin.String(eclipse.home.bg.name))">$INFO[Skin.String(eclipse.home.bg.name)]</value>
+		<value>#$INFO[Skin.String(eclipse.home.bg)]</value>
+	</variable>
 	<variable name="MR_Ground">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.ground)]</value>
 		<value>e_ground</value>
 	</variable>
 	<variable name="MR_Surface">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.surface)]</value>
 		<value>e_surface</value>
 	</variable>
 	<variable name="MR_Raised">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.raised)]</value>
 		<value>e_raised</value>
 	</variable>
 	<variable name="MR_Ink">
@@ -127,9 +158,11 @@
 		<value>e_disabled</value>
 	</variable>
 	<variable name="MR_Line">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.line)]</value>
 		<value>e_line</value>
 	</variable>
 	<variable name="MR_Line2">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.line2)]</value>
 		<value>e_line2</value>
 	</variable>
 	<variable name="MR_Accent">
@@ -142,18 +175,23 @@
 	</variable>
 	<variable name="MR_OnAccent">
 		<value condition="$EXP[MR_FixPalette]">$INFO[Skin.String(moonrise.fix.e.onaccent)]</value>
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.ground)]</value>
 		<value>e_onaccent</value>
 	</variable>
 	<variable name="MR_Scrim">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.ground)]</value>
 		<value>e_ground</value>
 	</variable>
 	<variable name="MR_ScrimTrack">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.scrimtrack)]</value>
 		<value>e_scrimtrack</value>
 	</variable>
 	<variable name="MR_DimDialog">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.dimdialog)]</value>
 		<value>e_dimdialog</value>
 	</variable>
 	<variable name="MR_Shadow">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.shadow)]</value>
 		<value>e_shadow</value>
 	</variable>
 	<variable name="MR_Halo">
@@ -179,10 +217,12 @@
 		<value>e_rain</value>
 	</variable>
 	<variable name="MR_Chip">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.chip)]</value>
 		<value>e_chip</value>
 	</variable>
 	<!-- the chip, nearly opaque: hero buttons over bright art -->
 	<variable name="MR_ChipSolid">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.chipsolid)]</value>
 		<value>e_chipsolid</value>
 	</variable>
 	<!-- button bar and Regie/Genre chip of the heroes: while the art under them is dark (moonrise_home.DarkArt) the page's
@@ -193,6 +233,7 @@
 		<value>e_chiptext</value>
 	</variable>
 	<variable name="MR_Panel">
+		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.panel)]</value>
 		<value>e_panel</value>
 	</variable>
 	<variable name="MR_PageCardAlphaLabel">
@@ -225,7 +266,8 @@
 	     step, which Kodi checked on every card in every frame. The sliders (SkinSettings.xml) write that byte as
 	     Skin.String(<setting>.hex) next to the percent; while it is empty (update, reset) the percent is looked up here.
 	     Each byte is the one Kodi's fade gave: int(255 * (percent * 0.01f)), so 40 % = 65, 55 % = 8c.
-	     The RGB repeats colors/defaults.xml (e_surface, e_raised, e_accent): keep both in step -->
+	     The RGB repeats colors/defaults.xml (e_surface, e_raised, e_accent): keep both in step; with a global background
+	     colour the stored eclipse.bg.<surface|raised>.rgb -->
 	<variable name="MR_CardAlphaHex">
 		<value condition="!String.IsEmpty(Skin.String(moonrise.home.cardalpha.hex))">$INFO[Skin.String(moonrise.home.cardalpha.hex)]</value>
 		<value condition="String.IsEqual(Skin.String(moonrise.home.cardalpha),40)">65</value>
@@ -407,12 +449,15 @@
 		<value>54</value>
 	</variable>
 	<variable name="MR_SurfaceCard">
+		<value condition="$EXP[MR_BgPalette]">$VAR[MR_CardAlphaHex]$INFO[Skin.String(eclipse.bg.surface.rgb)]</value>
 		<value>$VAR[MR_CardAlphaHex]1a1815</value>
 	</variable>
 	<variable name="MR_SurfaceOsd">
+		<value condition="$EXP[MR_BgPalette]">$VAR[MR_OsdAlphaHex]$INFO[Skin.String(eclipse.bg.surface.rgb)]</value>
 		<value>$VAR[MR_OsdAlphaHex]1a1815</value>
 	</variable>
 	<variable name="MR_RaisedOsd">
+		<value condition="$EXP[MR_BgPalette]">$VAR[MR_OsdAlphaHex]$INFO[Skin.String(eclipse.bg.raised.rgb)]</value>
 		<value>$VAR[MR_OsdAlphaHex]25221e</value>
 	</variable>
 	<variable name="MR_AccentRing">

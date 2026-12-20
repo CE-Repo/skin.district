@@ -20,6 +20,7 @@ Eclipse is built on [Moonrise](https://github.com/CE-Repo/skin.moonrise) and kee
 - **Spotlight:** the title in large Archivo Expanded capitals (or a large clearlogo), two rows of outlined chips (4K, HDR10, Atmos; then runtime, age rating, year, genre and when it ends), the tagline, up to four lines of plot with the ratings in their own row right under it, and the buttons *Play* (white, with a golden glow when focused), *Trailer* and *Info* (outlined).
 - **One widget per row:** every Home row (the two cards, Next Up and your own widgets) spans the full width and runs off the right edge; each shows 16:9 tiles with a thin accent progress line, the title and a short caption, or posters (switch per row in the widget settings). The spotlight stays at the top and shows the focused tile; the rows scroll beneath it, one per step.
 - **Accent colour:** gold by default, or any other colour of your choice (*Skin settings → Colours → Accent colour*: ready colours in Kodi's colour picker or your own HEX code; `scripts/moonrise_accent.py` derives and stores its palette once). Backgrounds, cards and text stay warm black and white.
+- **Background colours:** Home's page behind the artwork is black by default, every other window warm black (#100E0C); both can be changed in *Skin settings → Colours* (*Home background*, *Background colour*: dark ready colours in Kodi's colour picker or your own HEX code). The global colour takes the panels, cards and lines with it (`scripts/eclipse_ground.py` derives them once); colours too light for white text are darkened.
 
 ### Home
 - **Spotlight** with auto-advance (interval configurable, 0 = off).
@@ -86,7 +87,7 @@ The weather features need a weather add-on, set up in Kodi under **Settings → 
 Open the skin settings via the gear in the main menu → **Eclipse settings**:
 
 - **General**
-  - **Colours** – accent colour, opacity of the cards and of the focus frame
+  - **Colours** – accent colour, Home background, background colour, opacity of the cards and of the focus frame
   - **Display** – titles as text or clearlogo, watched markers, watched in greyscale, rain
   - **Spotlight** – auto-advance, following the cards, poster, buttons, trailer button, outline
   - **Playback** – OSD auto-hide, OSD opacity, title in the player, sync bar
