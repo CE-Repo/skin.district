@@ -1563,8 +1563,11 @@
 		</control>
 	</include>
 	<!-- Eclipse: ambient fill (Home_Backdrop): TMDb Helper's main colour of the fanart (Home.xml switches it on) -->
-	<variable name="Home_AmbientBlur">
-		<value condition="$EXP[MR_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
+	<!-- the mirrored blur tile behind the fanart: the skin's own of exactly the picture on show (moonrise_host.py, Ambient),
+	     else TMDb Helper's (its -tiled.jpg) while the skin's is not there -->
+	<variable name="Home_AmbientTile">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.ambient))">$INFO[Window(Home).Property(eclipse.ambient)]</value>
+		<value condition="$EXP[MR_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage),,-tiled.jpg]</value>
 	</variable>
 	<variable name="Home_AmbientColor">
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]</value>
@@ -1582,13 +1585,15 @@
 				<width>1920</width>
 				<height>1080</height>
 				<texture colordiffuse="$VAR[Home_AmbientColor]">common/white.png</texture>
-				<visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main))</visible>
+				<visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main)) + !Skin.HasSetting(eclipse.home.noambient)</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- over it, as Arctic Fuse 3: TMDb Helper's blur of the same fanart as its mirrored 2 x 2 tile ("-tiled.jpg", the
 			     blur top right, mirrored to the left and down), twice the fanart's size with the blur exactly behind the
 			     fanart (650, 0, 1387 x 780): left of it the picture goes on, mirrored and soft, in its own colours -->
 			<control type="group">
+				<!-- off in Skin settings > Spotlight (eclipse.home.noambient): black -->
+				<visible>!Skin.HasSetting(eclipse.home.noambient)</visible>
 				<left>-737</left>
 				<top>0</top>
 				<width>2774</width>
@@ -1600,7 +1605,7 @@
 					<height>1560</height>
 					<aspectratio>stretch</aspectratio>
 					<fadetime>400</fadetime>
-					<texture background="true" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_AmbientBlur,,-tiled.jpg]</texture>
+					<texture background="true" colordiffuse="$VAR[MR_ArtDim]">$VAR[Home_AmbientTile]</texture>
 				</control>
 			</control>
 			<!-- a little darker under the text on the left, fading out only where the fanart is in full (its mask ends at

@@ -7,9 +7,12 @@ single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused 
 one, in Window(Home).Property(moonrise.fanart.tmdb)). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
 """
+import hashlib
 import json
+import os
 import random
 import sys
+import threading
 import time
 
 import xbmc
@@ -19,7 +22,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_common import HOME, info_labels, logger, window_labels  # noqa: E402
+from moonrise_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
 from moonrise_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 
 log = logger('moonrise_host')
@@ -28,7 +31,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '3'
+REV = '4'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -49,7 +52,9 @@ REST_TICK = 0.5
 # Cycle fanart on: read every SLOW_EVERY seconds
 CYCLE_LABEL = '$VAR[MRPy_FanartCycle]'
 SLOW_EVERY = 5.0
-HOME_LABELS = window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]',)
+# Home's ambient background (Ambient): the fanart Home shows now, while Home is up and the background is on
+AMBIENT_LABEL = '$VAR[MRPy_AmbientArt]'
+HOME_LABELS = window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
@@ -170,6 +175,87 @@ class OnlineFanart(object):
         self.home.clearProperty(CYCLE_SHOW)
 
 
+class Ambient(object):
+    """Home's background beside the fanart (Includes_Home.xml, Home_Backdrop), as Arctic Fuse 3 does with TMDb Helper's
+    blur, but of exactly the picture Home shows (also the online fanart of OnlineFanart, which TMDb Helper never
+    blurs): blurred (480 px, radius 40) and laid out as a mirrored 2 x 2 tile (the blur top right, mirrored to the
+    left and down), cached in addon_data. Window(Home).Property(eclipse.ambient) = the tile, eclipse.ambient.src = the
+    picture it is of. Made in a thread of its own; needs PIL (script.module.pil), without it nothing is set."""
+    PROP = 'eclipse.ambient'
+    SRC = 'eclipse.ambient.src'
+    SIZE = 480
+    RADIUS = 40
+    KEEP = 300  # tiles kept in the cache
+
+    def __init__(self, home):
+        self.home = home
+        self.wanted = ''
+        self.busy = False
+        self.dir = xbmcvfs.translatePath('special://profile/addon_data/skin.eclipse/ambient/')
+
+    def update(self, source):
+        if not source or source == self.wanted:
+            return
+        self.wanted = source
+        if not self.busy:
+            self.busy = True
+            threading.Thread(target=self.work).start()
+
+    def work(self):
+        try:
+            done = None
+            while done != self.wanted:
+                done = self.wanted
+                path = self.tile(done)
+                if path and done == self.wanted:
+                    self.home.setProperty(self.PROP, path)
+                    self.home.setProperty(self.SRC, done)
+        finally:
+            self.busy = False
+            if self.wanted != done:  # a new picture came while the last one was saved
+                self.busy = True
+                threading.Thread(target=self.work).start()
+
+    def tile(self, source):
+        name = hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest() + '.jpg'
+        path = os.path.join(self.dir, name)
+        if os.path.exists(path):
+            return path
+        try:
+            from PIL import Image, ImageFilter
+            os.makedirs(self.dir, exist_ok=True)
+            img = open_image(source)
+            img.draft('RGB', (self.SIZE, self.SIZE))
+            img.thumbnail((self.SIZE // 4, self.SIZE // 4))  # blurred at a quarter of the size, then scaled up
+            img = img.convert('RGB').filter(ImageFilter.GaussianBlur(self.RADIUS / 4))
+            img = img.resize((img.width * 4, img.height * 4), Image.BILINEAR)
+            w, h = img.size
+            tile = Image.new('RGB', (w * 2, h * 2))
+            flip = img.transpose(Image.FLIP_LEFT_RIGHT)
+            tile.paste(img, (w, 0))
+            tile.paste(flip, (0, 0))
+            tile.paste(img.transpose(Image.FLIP_TOP_BOTTOM), (w, h))
+            tile.paste(flip.transpose(Image.FLIP_TOP_BOTTOM), (0, h))
+            temp = path + '.tmp'
+            tile.save(temp, 'JPEG', quality=88)
+            os.replace(temp, path)
+            self.prune()
+            return path
+        except Exception as exc:  # no PIL, unreadable picture, ...
+            log('ambient: %s (%s)' % (exc, source))
+            return ''
+
+    def prune(self):
+        try:
+            files = [os.path.join(self.dir, f) for f in os.listdir(self.dir) if f.endswith('.jpg')]
+            if len(files) > self.KEEP:
+                files.sort(key=os.path.getmtime)
+                for f in files[:len(files) - self.KEEP]:
+                    os.remove(f)
+        except OSError:
+            pass
+
+
 class Events(xbmc.Monitor):
     """Hands the windows' task requests (NotifyAll(moonrise.run,...)) to moonrise_service.Tasks at once."""
 
@@ -200,6 +286,7 @@ def main(tasks=None):
 def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
+    ambient = Ambient(home)
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
     last_widget = last_info = ''
@@ -213,7 +300,8 @@ def run(home, token, tasks=None):
         else:
             extra = ()
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra))
-        run_token, info_open, widget, idle = values[:len(HOME_LABELS)]
+        run_token, info_open, widget, idle, ambient_art = values[:len(HOME_LABELS)]
+        ambient.update(ambient_art)
         last_widget, last_info = widget, info_open
         if tasks:
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
