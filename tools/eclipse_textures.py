@@ -219,24 +219,6 @@ def own(out):
     save(os.path.join(d, 'fade_bottom.png'), np.ones((512, 8)), np.tile(bottom[:, None], (1, 8)))
     top = 0.75 * (1 - y)
     save(os.path.join(d, 'fade_top.png'), np.ones((512, 8)), np.tile(top[:, None], (1, 8)))
-    # hero buttons: fill and 1.5 px outline, 6 px corners (2x: 64 px canvas, border 16)
-    save(os.path.join(d, 'btn_fill_2x.png'), np.ones((64, 64)), rrect(64, 64, RADIUS * 2))
-    ring = np.clip(rrect(64, 64, RADIUS * 2) - rrect(64, 64, RADIUS * 2 - 3, 3, 3, 61, 61), 0, 1)
-    save(os.path.join(d, 'btn_line_2x.png'), np.ones((64, 64)), ring)
-    # badge outline (4K / HDR10 / ATMOS): 1 px, 4 px corners (2x: 48 px canvas, border 12)
-    ring = np.clip(rrect(48, 48, 8) - rrect(48, 48, 6, 2, 2, 46, 46), 0, 1)
-    save(os.path.join(d, 'badge_line_2x.png'), np.ones((48, 48)), ring)
-    # focus of the primary button: a black gap of 3 px, a 2 px accent ring, a soft glow (drawn white, tinted).
-    # 1x, 192 px canvas around a 96 px button area: border 56 (48 of glow + 8 of the corner)
-    n, pad = 192, 48
-    ring = np.clip(rrect(n, n, RADIUS + 5, pad - 5, pad - 5, n - pad + 5, n - pad + 5)
-                   - rrect(n, n, RADIUS + 3, pad - 3, pad - 3, n - pad + 3, n - pad + 3), 0, 1)
-    halo = Image.fromarray((rrect(n, n, RADIUS + 5, pad - 5, pad - 5, n - pad + 5, n - pad + 5) * 255)
-                           .astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))
-    halo = np.asarray(halo, np.float64) / 255.0 * 0.47
-    hole = rrect(n, n, RADIUS + 3, pad - 3, pad - 3, n - pad + 3, n - pad + 3)
-    alpha = np.maximum(ring, halo * (1 - hole))
-    save(os.path.join(d, 'btn_glow.png'), np.ones((n, n)), alpha)
     # Home hero buttons (auto width, so drawn as button textures): 64 x 88 with 14 px of room around the 60 px
     # button for the focus corona; border 22. Fill (white, or 6 % for the outlined ones), 1.5 px outline, corona
     # (a black gap of 3 px, a 2 px ring, a soft glow; white, drawn in the accent)

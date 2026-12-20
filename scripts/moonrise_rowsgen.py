@@ -135,11 +135,6 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Label))">$INFO[Skin.String(CustomRow.{n}.Label)]</value>
 		<value>$LOCALIZE[31951]</value>
 	</variable>
-	<variable name="CustomRow_Count{n}">
-		<value condition="Container({id}).IsUpdating + !Integer.IsGreater(Container({id}).NumItems,0)">$LOCALIZE[31952]</value>
-		<value condition="Integer.IsEqual(Container({id}).NumItems,1)">$LOCALIZE[31953]</value>
-		<value>$INFO[Container({id}).NumItems] $LOCALIZE[31954]</value>
-	</variable>
 	<variable name="CustomRow_Value{n}">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Path)) + !String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))">$INFO[Skin.String(CustomRow.{n}.Label),,  ·  ]$LOCALIZE[31786]</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Path)) + !String.IsEmpty(Skin.String(CustomRow.{n}.Label))">$INFO[Skin.String(CustomRow.{n}.Label)]</value>

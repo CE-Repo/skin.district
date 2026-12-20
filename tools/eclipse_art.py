@@ -3,7 +3,7 @@
     python3 tools/eclipse_art.py <repo dir>
 """
 import math, random, sys
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 REPO = sys.argv[1]
 CORONA = (242, 197, 124)
 

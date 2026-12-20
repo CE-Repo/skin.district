@@ -25,7 +25,6 @@ TMDb cache
     falls back to a plugin call of its own (hidden list 9102, moonrise.rt.path) when the service has
     not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
 """
-import json
 import os
 import sqlite3
 import sys
