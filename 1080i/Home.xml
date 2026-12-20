@@ -21,8 +21,8 @@
 	<onload condition="!Skin.HasSetting(eclipse.defaults3)">Skin.SetBool(eclipse.defaults3)</onload>
 	<!-- Eclipse: Cycle fanart (Online data) on by default, once (as the settings button turns it on) -->
 	<onload condition="!Skin.HasSetting(eclipse.defaults4) + String.IsEmpty(Skin.String(moonrise.fanart.cycle))">SetProperty(TMDbHelper.Blur.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onload>
-	<onload condition="!Skin.HasSetting(eclipse.defaults4) + String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Size,16)</onload>
-	<onload condition="!Skin.HasSetting(eclipse.defaults4) + String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Radius,1)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults4) + String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Size,480)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults4) + String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Radius,40)</onload>
 	<onload condition="!Skin.HasSetting(eclipse.defaults4) + String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
 	<onload condition="!Skin.HasSetting(eclipse.defaults4) + String.IsEmpty(Skin.String(moonrise.fanart.cycle))">Skin.SetString(moonrise.fanart.cycle,on)</onload>
 	<onload condition="!Skin.HasSetting(eclipse.defaults4)">Skin.SetBool(eclipse.defaults4)</onload>
@@ -48,16 +48,29 @@
 	<onload condition="$EXP[MR_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
 	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
 	<onload condition="$EXP[MR_TMDbH] + [!Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
+	<!-- Eclipse: TMDb Helper's main colour of the fanart (TMDbHelper.ListItem.Colors.Main) for Home's ambient fill
+	     (Includes_Home.xml, Home_Backdrop): a dark tone of it (luminance 0.28), fading over when the item changes -->
+	<onload condition="$EXP[MR_TMDbH] + !Skin.HasSetting(TMDbHelper.EnableColors)">Skin.SetBool(TMDbHelper.EnableColors)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableColors)">Skin.Reset(TMDbHelper.EnableColors)</onload>
+	<!-- with "Cycle fanart" the same source as the blur: TMDb Helper shares one draw of the cycle between them, so the colour
+	     follows the fanart on show -->
+	<onload condition="$EXP[MR_TMDbH] + $EXP[MR_FanartCycleOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onload>
+	<onload condition="$EXP[MR_TMDbH] + !$EXP[MR_FanartCycleOn]">SetProperty(TMDbHelper.Colors.SourceImage,Art(fanart)|Art(tvshow.fanart)|Art(landscape),home)</onload>
+	<onload condition="!String.IsEqual(Skin.String(TMDbHelper.Colors.Luminance),0.28)">Skin.SetString(TMDbHelper.Colors.Luminance,0.28)</onload>
 	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
 	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.Service)">Skin.Reset(TMDbHelper.Service)</onload>
 	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
-	<!-- Cycle fanart (Includes_Moonrise.xml, MR_FanartCycleOn): TMDb Helper's blur with Art(fanart{x}), kept tiny -->
+	<!-- Cycle fanart (Includes_Moonrise.xml, MR_FanartCycleOn): TMDb Helper's blur with Art(fanart{x}). Eclipse: the blur is
+	     also Home's background beside the fanart (Includes_Home.xml, Home_Backdrop; as Arctic Fuse 3: its mirrored tile
+	     "-tiled.jpg" behind the fanart), so always on with TMDb Helper and at TMDb Helper's full size (480, radius 40;
+	     TMDb Helper reads these when Kodi starts) -->
 	<onload condition="$EXP[MR_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onload>
-	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Size),16)">Skin.SetString(TMDbHelper.Blur.Size,16)</onload>
-	<onload condition="$EXP[MR_FanartCycleOn] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Radius),1)">Skin.SetString(TMDbHelper.Blur.Radius,1)</onload>
-	<onload condition="$EXP[MR_FanartCycleOn] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
-	<onload condition="!$EXP[MR_FanartCycleOn] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
+	<onload condition="$EXP[MR_TMDbH] + !$EXP[MR_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)|Art(tvshow.fanart)|Property(fanart)||PicturePath,home)</onload>
+	<onload condition="$EXP[MR_TMDbH] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Size),480)">Skin.SetString(TMDbHelper.Blur.Size,480)</onload>
+	<onload condition="$EXP[MR_TMDbH] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Radius),40)">Skin.SetString(TMDbHelper.Blur.Radius,40)</onload>
+	<onload condition="$EXP[MR_TMDbH] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<onload condition="!$EXP[MR_TMDbH] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
 	<!-- second page (Next Up, own rows): loads once the spotlight is there (moonrise_home.py sets
 	     moonrise.home.rows; the alarm only in case the script does not run). Kept when Home was left from a
