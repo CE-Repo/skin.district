@@ -385,6 +385,9 @@
 	</variable>
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
 	<!-- Eclipse: the hero always has its buttons (the former setting moonrise.hero.nobuttons is gone) -->
+	<!-- hero: only one row of chips (none of row 1 or none of row 2 is shown): row 2, tagline and plot move up a row, the plot gets a line more -->
+	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
+	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroPlain">false</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
@@ -589,6 +592,7 @@
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
 				<param name="nobtn" value="$EXP[Home_HeroPlain]"/>
+				<param name="onerow" value="$EXP[Home_HeroOneRow]"/>
 				<param name="ratings" value="$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include content="Home_HeroFace">
@@ -598,6 +602,7 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="nobtn" value="true"/>
+				<param name="onerow" value="$EXP[Home_HeroOneRowLI]"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include>Home_HeroButtons</include>
@@ -635,6 +640,7 @@
 	<include name="Home_HeroFace">
 		<param name="v"/>
 		<param name="nobtn">false</param>
+		<param name="onerow">false</param>
 		<definition>
 			<control type="group">
 				<!-- both faces stay "visible"; the conditional fades show the one that is on (Anim_HeroFaceSwap) -->
@@ -679,6 +685,7 @@
 					<control type="grouplist">
 						<left>0</left>
 						<top>330</top>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
 						<width>1100</width>
 						<height>32</height>
 						<orientation>horizontal</orientation>
@@ -707,6 +714,7 @@
 					<control type="label">
 						<left>0</left>
 						<top>378</top>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
 						<width>640</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -714,7 +722,8 @@
 						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$INFO[$PARAM[li].Tagline]</label>
 					</control>
-					<!-- plot: up to four lines of 36 px with the buttons, six without them (one line higher without a tagline) -->
+					<!-- plot: up to four lines of 36 px with the buttons, six without them, one more with a single row of chips
+					     (one line higher without a tagline, a row higher with a single row of chips) -->
 					<control type="textbox">
 						<left>0</left>
 						<top>416</top>
@@ -725,7 +734,21 @@
 						<label>$INFO[$PARAM[li].Plot]</label>
 						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
-						<visible>![$PARAM[nobtn]]</visible>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<visible>![$PARAM[nobtn]] + ![$PARAM[onerow]]</visible>
+					</control>
+					<control type="textbox">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>186</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<visible>![$PARAM[nobtn]] + $PARAM[onerow]</visible>
 					</control>
 					<control type="textbox">
 						<left>0</left>
@@ -737,9 +760,32 @@
 						<label>$INFO[$PARAM[li].Plot]</label>
 						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
-						<visible>$PARAM[nobtn]</visible>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<visible>$PARAM[nobtn] + ![$PARAM[onerow]]</visible>
 					</control>
-					<!-- invisible: does the plot fit in 5 / 4 lines (for the six-line plot without buttons) -->
+					<control type="textbox">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>258</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+						<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<visible>$PARAM[nobtn] + $PARAM[onerow]</visible>
+					</control>
+					<!-- invisible: does the plot fit in 6 / 5 / 4 lines (for the longer plots: without buttons, single row of chips) -->
+					<control type="textbox" id="$PARAM[tid]8">
+						<left>0</left>
+						<top>416</top>
+						<width>640</width>
+						<height>222</height>
+						<font>eclipse_plot</font>
+						<textcolor>00ffffff</textcolor>
+						<label>$INFO[$PARAM[li].Plot]</label>
+					</control>
 					<control type="textbox" id="$PARAM[tid]6">
 						<left>0</left>
 						<top>416</top>
@@ -800,8 +846,11 @@
 						     without a plot -->
 						<!-- without buttons the plot may take six lines: two lines lower, one back up for each it does not need -->
 						<animation effect="slide" start="0,0" end="0,72" time="0" condition="$PARAM[nobtn]">Conditional</animation>
+						<!-- a single row of chips: a row (42) higher, the plot a line (36) longer -->
+						<animation effect="slide" start="0,0" end="0,-6" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="[$PARAM[nobtn] | $PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]4).NumPages,1)">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)">Conditional</animation>
@@ -1161,8 +1210,13 @@
 				<orientation>horizontal</orientation>
 				<itemgap>-12</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
+				<!-- left of Play: the previous spotlight item, right of the last button: the next one. The noop keeps
+				     these: when none of a grouplist's onleft / onright is true while the window loads (the spotlight
+				     not filled yet), Kodi wires its first and last item to each other instead -->
 				<onleft condition="$EXP[Home_HeroMany]">Control.Move(9101,-1)</onleft>
 				<onright condition="$EXP[Home_HeroMany]">Control.Move(9101,1)</onright>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
 				<onup>9000</onup>
 				<ondown>$VAR[Home_DownFromHero]</ondown>
 				<control type="button" id="9110">
