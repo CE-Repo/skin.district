@@ -382,6 +382,9 @@
 	<include name="T_VidView_Title">
 		<param name="logo">false</param>
 		<param name="logoimg"></param>
+		<param name="sub">false</param>
+		<param name="sublabel"></param>
+		<param name="subw">500</param>
 		<param name="color">$VAR[MR_Ink]</param>
 		<definition>
 			<control type="textbox" id="7741">
@@ -441,7 +444,28 @@
 				<aspectratio align="left" aligny="top">keep</aspectratio>
 				<fadetime>280</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
-				<visible>$PARAM[logo]</visible>
+				<visible>$PARAM[logo] + ![$PARAM[sub]]</visible>
+			</control>
+			<!-- Eclipse: a season / episode: the show's logo smaller, its name in a line under it -->
+			<control type="image">
+				<left>0</left>
+				<top>8</top>
+				<width>400</width>
+				<height>70</height>
+				<aspectratio align="left" aligny="top">keep</aspectratio>
+				<fadetime>280</fadetime>
+				<texture background="true">$PARAM[logoimg]</texture>
+				<visible>$PARAM[logo] + $PARAM[sub]</visible>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>84</top>
+				<width>$PARAM[subw]</width>
+				<height>28</height>
+				<font>ui_22_semibold</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<label>$PARAM[sublabel]</label>
+				<visible>$PARAM[logo] + $PARAM[sub]</visible>
 			</control>
 		</definition>
 	</include>
@@ -638,6 +662,9 @@
 		<param name="w">760</param>
 		<param name="logo">false</param>
 		<param name="logoimg"></param>
+		<param name="sub">false</param>
+		<param name="sublabel"></param>
+		<param name="subw">$PARAM[w]</param>
 		<param name="color">$VAR[MR_Ink]</param>
 		<definition>
 			<control type="textbox" id="7781">
@@ -697,7 +724,28 @@
 				<aspectratio align="left" aligny="top">keep</aspectratio>
 				<fadetime>280</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
-				<visible>$PARAM[logo]</visible>
+				<visible>$PARAM[logo] + ![$PARAM[sub]]</visible>
+			</control>
+			<!-- Eclipse: a season / episode: the show's logo smaller, its name in a line under it -->
+			<control type="image">
+				<left>0</left>
+				<top>8</top>
+				<width>400</width>
+				<height>66</height>
+				<aspectratio align="left" aligny="top">keep</aspectratio>
+				<fadetime>280</fadetime>
+				<texture background="true">$PARAM[logoimg]</texture>
+				<visible>$PARAM[logo] + $PARAM[sub]</visible>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>80</top>
+				<width>$PARAM[subw]</width>
+				<height>28</height>
+				<font>ui_22_semibold</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<label>$PARAM[sublabel]</label>
+				<visible>$PARAM[logo] + $PARAM[sub]</visible>
 			</control>
 		</definition>
 	</include>
@@ -758,6 +806,22 @@
 	<variable name="MR_LogoImgInfo">
 		<value condition="$EXP[MR_CropOKInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value>$INFO[ListItem.Art(clearlogo)]</value>
+	</variable>
+	<!-- Eclipse, video library views: a season or episode shows its show's clearlogo (TMDb Helper's crop only while it was
+	     made from that very logo), a little smaller, with the season / episode name in a line under it (MR_LogoSub) -->
+	<expression name="MR_LogoShowOK">[String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !ListItem.IsParentFolder</expression>
+	<expression name="MR_CropOKShow">!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.CropImage)) + !String.IsEmpty(ListItem.Art(tvshow.clearlogo)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.CropImage.Original),ListItem.Art(tvshow.clearlogo))</expression>
+	<expression name="MR_LogoSub">$EXP[MR_LogoOn] + $EXP[MR_LogoShowOK] + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))</expression>
+	<expression name="MR_LogoView">$EXP[MR_LogoInfo] | $EXP[MR_LogoSub]</expression>
+	<variable name="MR_LogoImgView">
+		<value condition="$EXP[MR_LogoSub] + $EXP[MR_CropOKShow]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+		<value condition="$EXP[MR_LogoSub]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value>$VAR[MR_LogoImgInfo]</value>
+	</variable>
+	<variable name="MR_LogoSubLabel">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Episode)">S$INFO[ListItem.Season] · E$INFO[ListItem.Episode]$INFO[ListItem.Title,  ·  ,]</value>
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<!-- Video OSD / fullscreen info: own switch (moonrise.osd.logo). TMDb Helper's player monitor crops the playing
 	     item's logo (TMDbHelper.Player.CropImage, also found online); else the show's or film's own clearlogo -->
