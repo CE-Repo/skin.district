@@ -765,11 +765,13 @@
 	<expression name="VidMeta_Year">!Skin.HasSetting(moonrise.hero.hide.year) + !$EXP[VidMeta_IsPerson] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
 	<expression name="VidMeta_Age">!Skin.HasSetting(moonrise.hero.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
 	<expression name="VidMeta_Runtime">!Skin.HasSetting(moonrise.hero.hide.runtime) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
+	<expression name="VidMeta_Genre">!Skin.HasSetting(moonrise.hero.hide.genre) + !$EXP[VidMeta_IsPerson] + !String.IsEmpty(ListItem.Genre)</expression>
+	<expression name="VidMeta_End">!Skin.HasSetting(moonrise.hero.hide.end) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]</expression>
 	<expression name="VidMeta_Episodes">String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio)</expression>
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidMeta_Stars">Skin.HasSetting(moonrise.hero.show.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
-	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
+	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
 	<variable name="VidMeta_EpisodeCount">
 		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31628]</value>
 		<value>$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31629]]</value>
@@ -783,8 +785,10 @@
 	<expression name="VidPan_Runtime">!Skin.HasSetting(moonrise.panel.hide.runtime) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
 	<expression name="VidPan_Age">!Skin.HasSetting(moonrise.panel.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
 	<expression name="VidPan_Year">!Skin.HasSetting(moonrise.panel.hide.year) + !$EXP[VidMeta_IsPerson] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
+	<expression name="VidPan_Genre">!Skin.HasSetting(moonrise.panel.hide.genre) + !$EXP[VidMeta_IsPerson] + !String.IsEmpty(ListItem.Genre)</expression>
+	<expression name="VidPan_End">!Skin.HasSetting(moonrise.panel.hide.end) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]</expression>
 	<expression name="VidPan_Tech">$EXP[VidPan_Res] | $EXP[VidPan_Hdr] | $EXP[VidPan_Aud] | $EXP[VidPan_Atmos]</expression>
-	<expression name="VidPan_MetaHas">$EXP[VidPan_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
+	<expression name="VidPan_MetaHas">$EXP[VidPan_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidPan_Genre] | $EXP[VidPan_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
 	<!-- loading placeholder of a poster row: nine cards with two text bars, as one static list (one layout
 	     of three images instead of 27 separate controls). Disabled: it never takes the focus -->
 	<include name="VidInfo_SkeletonPosters">
@@ -976,6 +980,8 @@
 					<param name="vis_runtime" value="$EXP[VidPan_Runtime]"/>
 					<param name="vis_age" value="$EXP[VidPan_Age]"/>
 					<param name="vis_year" value="$EXP[VidPan_Year]"/>
+					<param name="vis_genre" value="$EXP[VidPan_Genre]"/>
+					<param name="vis_end" value="$EXP[VidPan_End]"/>
 					<param name="tex" value="$PARAM[tex]"/>
 					<param name="texborder" value="$PARAM[texborder]"/>
 					<param name="texcol" value="$PARAM[texcol]"/>
@@ -1090,6 +1096,8 @@
 					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
 					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
 					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
+					<param name="vis_genre" value="$EXP[VidMeta_Genre]"/>
+					<param name="vis_end" value="$EXP[VidMeta_End]"/>
 					<param name="tex" value="$PARAM[tex]"/>
 					<param name="texborder" value="$PARAM[texborder]"/>
 					<param name="texcol" value="$PARAM[texcol]"/>

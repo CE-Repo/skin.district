@@ -59,11 +59,11 @@ RATING_LIST_FIRST = 4
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
 ORDER_KINDS = {
     'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.hero.hide', 9577, 31152),
-    'pill2': ('moonrise.pill2', ['runtime', 'age', 'year'], 'moonrise.hero.hide', 9574, 31153, 1),
+    'pill2': ('moonrise.pill2', ['runtime', 'age', 'year', 'genre', 'end'], 'moonrise.hero.hide', 9574, 31153, 1),
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
-                                      'year', 'rating', 'genre'], 'moonrise.osdpill.hide', 9579, 31145),
+                                      'year', 'rating', 'genre', 'end'], 'moonrise.osdpill.hide', 9579, 31145),
     # grid / list panel: own order and switches; row 1 after the fixed stars, row 2 the technical chips
-    'panelC': ('moonrise.panelC', ['runtime', 'age', 'year'], 'moonrise.panel.hide', 9573, 31159, 1),
+    'panelC': ('moonrise.panelC', ['runtime', 'age', 'year', 'genre', 'end'], 'moonrise.panel.hide', 9573, 31159, 1),
     'panelT': ('moonrise.panelT', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.panel.hide', 9571, 31160),
 }
 
@@ -600,7 +600,7 @@ def rating(pos):
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 
-SLOT_SCAN = 12  # saved orders may hold keys that were dropped later
+SLOT_SCAN = 13  # saved orders may hold keys that were dropped later (13: the OSD pills)
 
 
 def kind_order_from(prefix, default):

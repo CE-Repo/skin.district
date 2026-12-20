@@ -5,9 +5,20 @@
 	<backgroundcolor>ff100e0c</backgroundcolor>
 	<!-- moonrise_home.py pauses TMDb Helper while Home rests: never start paused (e.g. after a crash) -->
 	<onload>ClearProperty(TMDbHelper.ServicePause,home)</onload>
-	<!-- Eclipse defaults, set once (Kodi has no default for a skin bool): the year alone in the hero's meta line -->
-	<onload condition="!Skin.HasSetting(eclipse.defaults)">Skin.SetBool(moonrise.pill.yearonly)</onload>
-	<onload condition="!Skin.HasSetting(eclipse.defaults)">Skin.SetBool(eclipse.defaults)</onload>
+	<!-- Eclipse: the full premiere date in the hero / info year chip by default. Earlier versions switched on
+	     "year only" once (eclipse.defaults); undo that once, after that the setting is the user's again -->
+	<onload condition="!Skin.HasSetting(eclipse.defaults2)">Skin.Reset(moonrise.pill.yearonly)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults2)">Skin.SetBool(eclipse.defaults2)</onload>
+	<!-- Eclipse defaults, set once: no snow; of the new genre / ends-at chips the spotlight keeps what the former
+	     switch (eclipse.hero.endchip) showed, the library panel and the OSD start without the new ones -->
+	<onload condition="!Skin.HasSetting(eclipse.defaults3)">Skin.SetBool(moonrise.nosnow)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults3) + !Skin.HasSetting(eclipse.hero.endchip)">Skin.SetBool(moonrise.hero.hide.end)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults3) + Skin.HasSetting(eclipse.hero.endchip)">Skin.SetBool(moonrise.hero.hide.genre)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults3)">Skin.SetBool(moonrise.panel.hide.genre)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults3)">Skin.SetBool(moonrise.panel.hide.end)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults3)">Skin.SetBool(moonrise.osdpill.hide.end)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults3)">Skin.Reset(eclipse.hero.endchip)</onload>
+	<onload condition="!Skin.HasSetting(eclipse.defaults3)">Skin.SetBool(eclipse.defaults3)</onload>
 	<!-- a saved main menu order from before a button was added: complete it (moonrise_slots.py, nav_order) -->
 	<onload condition="[!String.IsEmpty(Skin.String(moonrise.nav.1)) + String.IsEmpty(Skin.String(moonrise.nav.13))] | String.IsEqual(Skin.String(moonrise.nav.1),search) | String.IsEqual(Skin.String(moonrise.nav.2),search) | String.IsEqual(Skin.String(moonrise.nav.3),search) | String.IsEqual(Skin.String(moonrise.nav.4),search) | String.IsEqual(Skin.String(moonrise.nav.5),search) | String.IsEqual(Skin.String(moonrise.nav.6),search) | String.IsEqual(Skin.String(moonrise.nav.7),search) | String.IsEqual(Skin.String(moonrise.nav.8),search) | String.IsEqual(Skin.String(moonrise.nav.9),search)">RunScript(special://skin/scripts/moonrise_slots.py,menu:migrate)</onload>
 	<!-- the see-through colours' alpha (Includes_Moonrise.xml, MR_CardAlphaHex): settings made before it existed
