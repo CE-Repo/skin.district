@@ -42,6 +42,8 @@
 	<!-- PyPlexer hands an empty plot over as one punctuation space (U+2008) -->
 	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows split) -->
 	<expression name="VidView_PillsTwo">$EXP[VidPan_Tech] + $EXP[VidPan_MetaHas]</expression>
+	<!-- the spotlight view shows two chip rows (codecs, then the details; VidInfo_PillRows flat) -->
+	<expression name="VidView_SpotPillsTwo">$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]</expression>
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
 	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
 	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
@@ -2726,7 +2728,8 @@
 				<visible>$EXP[VidView_TaglineOn]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
-			<!-- 5 lines under a one-line title, 4 under a two-line title or a logo (so Regie / Genre still fit);
+			<!-- 5 lines under a one-line title, 4 under a two-line title or a logo (so Regie / Genre still fit); one line less
+			     with two rows of chips (codecs and details, VidView_SpotPillsTwo), which take that line's room;
 			     a collection has no tagline, ratings or credits: 9 / 7 lines -->
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
 			<control type="textbox">
@@ -2737,7 +2740,17 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="144">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2747,7 +2760,17 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="180">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
 			<control type="textbox">
@@ -2758,7 +2781,17 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="108">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -2768,7 +2801,17 @@
 				<textcolor>$VAR[MR_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+			</control>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>670</width>
+				<height max="144">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[MR_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
