@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xbt  # noqa: E402
 
-RADIUS = 6          # Eclipse corner radius in skin px (buttons, chips, tiles, focus rings)
+RADIUS = 6          # Eclipse corner radius in skin px (buttons, chips, rows); covers: eclipse_covers.py
 # dialogs and cards (the dialog panel, the big cards, the library's side card): rounder
 PANEL_RADIUS = int(os.environ.get('ECLIPSE_PANEL_RADIUS', '20'))
 SURFACE = re.compile(r'^moonrise/(card(_2x)?|mask_fade_card)\.png$')
