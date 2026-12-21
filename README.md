@@ -50,7 +50,7 @@ Eclipse is built on [Moonrise](https://github.com/CE-Repo/skin.moonrise) and kee
 
 ### Also
 - **Add-on listings filled in by TMDb Helper:** what an add-on leaves out in the library views – plot, tagline, directing or *created by*, studio, genre, cast, a show's status, seasons and episode counts with the progress bar (e.g. PyPlexer's Plex Watchlist and Discover rows) – comes from TMDb Helper for the focused title, matched by its TMDb id or else its title. What the item has itself always comes first.
-- Custom fonts (Archivo Expanded for titles, Inter for text, both with the capitals and letter-spacing baked in by `tools/eclipse_fonts.py`), or Arial for wider script coverage.
+- Custom fonts (Archivo Expanded for titles, Inter for text, both with the capitals and letter-spacing baked in), or Arial for wider script coverage.
 - Soft motion: every animation eases in and out gently (sine). Windows, dialogs and panels fade instead of sliding and zooming, tuned for the 24 Hz the display usually runs at during playback (where slides judder), and the film fades in slowly from black after the refresh-rate switch. In the library, the details of the focused title dim softly while the list moves.
 - Reworked dialogs, OSD, PVR/Live TV, music, search, subtitles and settings.
 - Languages: English and German.
@@ -106,7 +106,6 @@ colors/      Colour definitions
 fonts/       Fonts (Archivo/Inter, OFL)
 language/    Translations (de_de, en_gb)
 media/       Graphics, packed into Textures.xbt
-tools/       Build helpers: fonts, Eclipse's shapes (6 px, dialogs and cards 20 px), XBT list/dump/merge
 playlists/   Smart playlists for Home
 scripts/     Python helpers (one instance: moonrise_service.py with the host loop, Home, info dialog, library, OSD and search loops; menu order, shortcut browser)
 ```
