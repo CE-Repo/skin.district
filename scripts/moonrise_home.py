@@ -41,7 +41,8 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_common import HOME, TMDBH, flag, info_labels, logger, open_image, read_items, window_labels, write_items  # noqa: E402,F401
+from moonrise_common import (HOME, TMDBH, flag, info_label, info_labels, logger, open_image, read_items,  # noqa: E402,F401
+                             window_labels, write_items)
 
 
 HERO = 9101
@@ -199,7 +200,7 @@ class DarkArt(object):
         """Call while the hero's window is in front: one label read (none when the caller has read
         the label already and passes it as path), PIL only for new art."""
         if path is None:
-            path = xbmc.getInfoLabel(self.label)
+            path = info_label(self.label)
         if not path or path == self.shown:
             return
         if path not in self.cache:
@@ -748,7 +749,7 @@ def home_main():
             home.setProperty(ROWS, '1')
             rows_at = None
         elif rows_at is None and rows_lost:
-            rescue = xbmc.getInfoLabel('$VAR[Home_RowsRescue]')
+            rescue = info_label('$VAR[Home_RowsRescue]')
             xbmc.executebuiltin(rescue if rescue.startswith('SetFocus(') else 'SetFocus(9000)')
 
         # awards (local database): written together with the ratings, so both switch at the same time

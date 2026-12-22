@@ -24,6 +24,7 @@ import os
 from urllib.parse import quote
 
 import xbmc
+import xbmcgui
 import xbmcvfs
 
 HOME = 10000
@@ -41,6 +42,28 @@ def logger(name):
     return log
 
 
+_home = None
+
+
+def wait_for_skin():
+    """Waits while Kodi loads the skin (ReloadSkin). To be called right before a label with $VAR[...] is read.
+
+    getInfoLabel looks a variable up in the skin's includes without taking Kodi's GUI lock. LoadSkin fills those
+    same tables under the lock, so a loop reading one meanwhile damaged Kodi's memory: "$VAR[...] is not defined"
+    in the log, and a crash moments later. getProperty takes the lock and so returns only when the skin is there.
+    A load that starts right after it unloads the old skin first, which takes longer than the label read."""
+    global _home
+    if _home is None:
+        _home = xbmcgui.Window(HOME)
+    _home.getProperty('moonrise.host.token')
+
+
+def info_label(label):
+    """One info label that is or may hold a skin variable ($VAR[...])."""
+    wait_for_skin()
+    return xbmc.getInfoLabel(label)
+
+
 def info_labels(*labels):
     """The values of the given info labels, in their order, from one getInfoLabel call.
 
@@ -50,16 +73,18 @@ def info_labels(*labels):
     true (the MRPy_* variables in Includes_Moonrise.xml), so it costs no getCondVisibility call of its own."""
     if not labels:
         return []
+    if any(label.startswith('$') for label in labels):
+        wait_for_skin()
     values = xbmc.getInfoLabel(SEP.join(label if label.startswith('$') else '$INFO[%s]' % label
                                         for label in labels)).split(SEP)
     if len(values) != len(labels):  # a value held the separator itself: read them one by one
-        values = [xbmc.getInfoLabel(label) for label in labels]
+        values = [info_label(label) for label in labels]
     return values
 
 
 def flag(name):
     """A condition of the scripts (a MRPy_* variable, see info_labels) on its own: True while it holds."""
-    return xbmc.getInfoLabel('$VAR[%s]' % name) == '1'
+    return info_label('$VAR[%s]' % name) == '1'
 
 
 def window_labels(*names):
