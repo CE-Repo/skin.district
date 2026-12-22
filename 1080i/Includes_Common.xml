@@ -2607,4 +2607,327 @@
 		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,2)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,2) | [Integer.IsEqual(VideoPlayer.Rating,1) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/2.png</value>
 		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,1)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,1) | [Integer.IsEqual(VideoPlayer.Rating,0) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">moonrise/stars/1.png</value>
 	</variable>
+	<!-- short plots filled up (Home's spotlight / focused card, info page): under the plot a line each for director, cast, writer,
+	     genre, studio, country, as many as fit (Plot_FillLines in a grouplist as high as the plot's room: a line that
+	     starts below its end is not drawn). Plot_Has_*: there is such a line, Plot_X_*: "x" for the counter label,
+	     Plot_Total_*: the plot with a line for each, for the invisible textboxes that measure how much room is taken.
+	     Sets: Hero, HeroLI (Home), Info. Kodi gives no cast for library lists, so on Home that line is mostly missing -->
+	<expression name="Plot_Svc_Hero">$EXP[MR_TMDbH] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))</expression>
+	<expression name="Plot_Has_dir_Hero">!String.IsEmpty(Container(9101).ListItem.Director) | [$EXP[Plot_Svc_Hero] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
+	<variable name="Plot_Line_dir_Hero">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Director)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[Container(9101).ListItem.Director]</value>
+		<value condition="$EXP[Plot_Svc_Hero]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.director)]</value>
+	</variable>
+	<variable name="Plot_X_dir_Hero">
+		<value condition="$EXP[Plot_Has_dir_Hero]">x</value>
+	</variable>
+	<variable name="Plot_R_dir_Hero">
+		<value condition="$EXP[Plot_Has_dir_Hero]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_cast_Hero">!String.IsEmpty(Container(9101).ListItem.Cast(comma))</expression>
+	<variable name="Plot_Line_cast_Hero">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Cast(comma))">[COLOR $VAR[MR_Ink]]$LOCALIZE[31714]:[/COLOR] $INFO[Container(9101).ListItem.Cast(comma)]</value>
+	</variable>
+	<variable name="Plot_X_cast_Hero">
+		<value condition="$EXP[Plot_Has_cast_Hero]">x</value>
+	</variable>
+	<variable name="Plot_R_cast_Hero">
+		<value condition="$EXP[Plot_Has_cast_Hero]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_wri_Hero">[!String.IsEmpty(Container(9101).ListItem.Writer) | [$EXP[Plot_Svc_Hero] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer))]] + [String.IsEmpty(Container(9101).ListItem.Writer) | !String.IsEqual(Container(9101).ListItem.Writer,Container(9101).ListItem.Director)]</expression>
+	<variable name="Plot_Line_wri_Hero">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Writer)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[Container(9101).ListItem.Writer]</value>
+		<value condition="$EXP[Plot_Svc_Hero]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.writer)]</value>
+	</variable>
+	<variable name="Plot_X_wri_Hero">
+		<value condition="$EXP[Plot_Has_wri_Hero]">x</value>
+	</variable>
+	<variable name="Plot_R_wri_Hero">
+		<value condition="$EXP[Plot_Has_wri_Hero]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_genre_Hero">[!String.IsEmpty(Container(9101).ListItem.Genre) | [$EXP[Plot_Svc_Hero] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]] + Skin.HasSetting(moonrise.hero.hide.genre)</expression>
+	<variable name="Plot_Line_genre_Hero">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Genre)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[Container(9101).ListItem.Genre]</value>
+		<value condition="$EXP[Plot_Svc_Hero]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.genre)]</value>
+	</variable>
+	<variable name="Plot_X_genre_Hero">
+		<value condition="$EXP[Plot_Has_genre_Hero]">x</value>
+	</variable>
+	<variable name="Plot_R_genre_Hero">
+		<value condition="$EXP[Plot_Has_genre_Hero]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_studio_Hero">!String.IsEmpty(Container(9101).ListItem.Studio) | [$EXP[Plot_Svc_Hero] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]</expression>
+	<variable name="Plot_Line_studio_Hero">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Studio)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[Container(9101).ListItem.Studio]</value>
+		<value condition="$EXP[Plot_Svc_Hero]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.studio)]</value>
+	</variable>
+	<variable name="Plot_X_studio_Hero">
+		<value condition="$EXP[Plot_Has_studio_Hero]">x</value>
+	</variable>
+	<variable name="Plot_R_studio_Hero">
+		<value condition="$EXP[Plot_Has_studio_Hero]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_country_Hero">!String.IsEmpty(Container(9101).ListItem.Country) | [$EXP[Plot_Svc_Hero] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]</expression>
+	<variable name="Plot_Line_country_Hero">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Country)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[Container(9101).ListItem.Country]</value>
+		<value condition="$EXP[Plot_Svc_Hero]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.country)]</value>
+	</variable>
+	<variable name="Plot_X_country_Hero">
+		<value condition="$EXP[Plot_Has_country_Hero]">x</value>
+	</variable>
+	<variable name="Plot_R_country_Hero">
+		<value condition="$EXP[Plot_Has_country_Hero]">[CR]x</value>
+	</variable>
+	<variable name="Plot_Total_Hero">
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Plot)">$INFO[Container(9101).ListItem.Plot]$VAR[Plot_R_dir_Hero]$VAR[Plot_R_cast_Hero]$VAR[Plot_R_wri_Hero]$VAR[Plot_R_genre_Hero]$VAR[Plot_R_studio_Hero]$VAR[Plot_R_country_Hero]</value>
+		<value condition="String.IsEqual(Control.GetLabel(7820),xxxxxx)">x[CR]x[CR]x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7820),xxxxx)">x[CR]x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7820),xxxx)">x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7820),xxx)">x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7820),xx)">x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7820),x)">x</value>
+	</variable>
+	<expression name="Plot_Svc_HeroLI">$EXP[MR_TMDbH] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))</expression>
+	<expression name="Plot_Has_dir_HeroLI">!String.IsEmpty(ListItem.Director) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
+	<variable name="Plot_Line_dir_HeroLI">
+		<value condition="!String.IsEmpty(ListItem.Director)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[ListItem.Director]</value>
+		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.director)]</value>
+	</variable>
+	<variable name="Plot_X_dir_HeroLI">
+		<value condition="$EXP[Plot_Has_dir_HeroLI]">x</value>
+	</variable>
+	<variable name="Plot_R_dir_HeroLI">
+		<value condition="$EXP[Plot_Has_dir_HeroLI]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_cast_HeroLI">!String.IsEmpty(ListItem.Cast(comma))</expression>
+	<variable name="Plot_Line_cast_HeroLI">
+		<value condition="!String.IsEmpty(ListItem.Cast(comma))">[COLOR $VAR[MR_Ink]]$LOCALIZE[31714]:[/COLOR] $INFO[ListItem.Cast(comma)]</value>
+	</variable>
+	<variable name="Plot_X_cast_HeroLI">
+		<value condition="$EXP[Plot_Has_cast_HeroLI]">x</value>
+	</variable>
+	<variable name="Plot_R_cast_HeroLI">
+		<value condition="$EXP[Plot_Has_cast_HeroLI]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_wri_HeroLI">[!String.IsEmpty(ListItem.Writer) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer))]] + [String.IsEmpty(ListItem.Writer) | !String.IsEqual(ListItem.Writer,ListItem.Director)]</expression>
+	<variable name="Plot_Line_wri_HeroLI">
+		<value condition="!String.IsEmpty(ListItem.Writer)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[ListItem.Writer]</value>
+		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.writer)]</value>
+	</variable>
+	<variable name="Plot_X_wri_HeroLI">
+		<value condition="$EXP[Plot_Has_wri_HeroLI]">x</value>
+	</variable>
+	<variable name="Plot_R_wri_HeroLI">
+		<value condition="$EXP[Plot_Has_wri_HeroLI]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_genre_HeroLI">[!String.IsEmpty(ListItem.Genre) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]] + Skin.HasSetting(moonrise.hero.hide.genre)</expression>
+	<variable name="Plot_Line_genre_HeroLI">
+		<value condition="!String.IsEmpty(ListItem.Genre)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[ListItem.Genre]</value>
+		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.genre)]</value>
+	</variable>
+	<variable name="Plot_X_genre_HeroLI">
+		<value condition="$EXP[Plot_Has_genre_HeroLI]">x</value>
+	</variable>
+	<variable name="Plot_R_genre_HeroLI">
+		<value condition="$EXP[Plot_Has_genre_HeroLI]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_studio_HeroLI">!String.IsEmpty(ListItem.Studio) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]</expression>
+	<variable name="Plot_Line_studio_HeroLI">
+		<value condition="!String.IsEmpty(ListItem.Studio)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[ListItem.Studio]</value>
+		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.studio)]</value>
+	</variable>
+	<variable name="Plot_X_studio_HeroLI">
+		<value condition="$EXP[Plot_Has_studio_HeroLI]">x</value>
+	</variable>
+	<variable name="Plot_R_studio_HeroLI">
+		<value condition="$EXP[Plot_Has_studio_HeroLI]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_country_HeroLI">!String.IsEmpty(ListItem.Country) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]</expression>
+	<variable name="Plot_Line_country_HeroLI">
+		<value condition="!String.IsEmpty(ListItem.Country)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[ListItem.Country]</value>
+		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.country)]</value>
+	</variable>
+	<variable name="Plot_X_country_HeroLI">
+		<value condition="$EXP[Plot_Has_country_HeroLI]">x</value>
+	</variable>
+	<variable name="Plot_R_country_HeroLI">
+		<value condition="$EXP[Plot_Has_country_HeroLI]">[CR]x</value>
+	</variable>
+	<variable name="Plot_Total_HeroLI">
+		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]$VAR[Plot_R_dir_HeroLI]$VAR[Plot_R_cast_HeroLI]$VAR[Plot_R_wri_HeroLI]$VAR[Plot_R_genre_HeroLI]$VAR[Plot_R_studio_HeroLI]$VAR[Plot_R_country_HeroLI]</value>
+		<value condition="String.IsEqual(Control.GetLabel(7821),xxxxxx)">x[CR]x[CR]x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7821),xxxxx)">x[CR]x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7821),xxxx)">x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7821),xxx)">x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7821),xx)">x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7821),x)">x</value>
+	</variable>
+	<expression name="Plot_Svc_Info">$EXP[MR_TMDbH] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))</expression>
+	<expression name="Plot_Has_dir_Info">!String.IsEmpty(ListItem.Director) | [$EXP[Plot_Svc_Info] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))] | $EXP[VidInfo_Fact_dir]</expression>
+	<variable name="Plot_Line_dir_Info">
+		<value condition="!String.IsEmpty(ListItem.Director)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[ListItem.Director]</value>
+		<value condition="$EXP[VidInfo_Fact_dir]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31371]:[/COLOR] $VAR[VidInfo_FactDirector]</value>
+		<value condition="$EXP[Plot_Svc_Info]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.director)]</value>
+	</variable>
+	<variable name="Plot_X_dir_Info">
+		<value condition="$EXP[Plot_Has_dir_Info]">x</value>
+	</variable>
+	<variable name="Plot_R_dir_Info">
+		<value condition="$EXP[Plot_Has_dir_Info]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_cast_Info">!String.IsEmpty(ListItem.Cast(comma)) | !String.IsEmpty(Container(9405).ListItemAbsolute(0).Label) | !String.IsEmpty(Container(50).ListItemAbsolute(0).Label)</expression>
+	<variable name="Plot_Line_cast_Info">
+		<value condition="!String.IsEmpty(ListItem.Cast(comma))">[COLOR $VAR[MR_Ink]]$LOCALIZE[31714]:[/COLOR] $INFO[ListItem.Cast(comma)]</value>
+		<value condition="!String.IsEmpty(Container(9405).ListItemAbsolute(0).Label)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31714]:[/COLOR] $INFO[Container(9405).ListItemAbsolute(0).Label]$INFO[Container(9405).ListItemAbsolute(1).Label,$COMMA ,]$INFO[Container(9405).ListItemAbsolute(2).Label,$COMMA ,]</value>
+		<value>[COLOR $VAR[MR_Ink]]$LOCALIZE[31714]:[/COLOR] $INFO[Container(50).ListItemAbsolute(0).Label]$INFO[Container(50).ListItemAbsolute(1).Label,$COMMA ,]$INFO[Container(50).ListItemAbsolute(2).Label,$COMMA ,]</value>
+	</variable>
+	<variable name="Plot_X_cast_Info">
+		<value condition="$EXP[Plot_Has_cast_Info]">x</value>
+	</variable>
+	<variable name="Plot_R_cast_Info">
+		<value condition="$EXP[Plot_Has_cast_Info]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_wri_Info">[!String.IsEmpty(ListItem.Writer) | [$EXP[Plot_Svc_Info] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer))] | $EXP[VidInfo_Fact_wri]] + [String.IsEmpty(ListItem.Writer) | !String.IsEqual(ListItem.Writer,ListItem.Director)]</expression>
+	<variable name="Plot_Line_wri_Info">
+		<value condition="!String.IsEmpty(ListItem.Writer)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[ListItem.Writer]</value>
+		<value condition="$EXP[VidInfo_Fact_wri]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31962]:[/COLOR] $VAR[VidInfo_FactWriter]</value>
+		<value condition="$EXP[Plot_Svc_Info]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.writer)]</value>
+	</variable>
+	<variable name="Plot_X_wri_Info">
+		<value condition="$EXP[Plot_Has_wri_Info]">x</value>
+	</variable>
+	<variable name="Plot_R_wri_Info">
+		<value condition="$EXP[Plot_Has_wri_Info]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_genre_Info">[!String.IsEmpty(ListItem.Genre) | [$EXP[Plot_Svc_Info] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]] + Skin.HasSetting(moonrise.hero.hide.genre)</expression>
+	<variable name="Plot_Line_genre_Info">
+		<value condition="!String.IsEmpty(ListItem.Genre)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[ListItem.Genre]</value>
+		<value condition="$EXP[Plot_Svc_Info]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.genre)]</value>
+	</variable>
+	<variable name="Plot_X_genre_Info">
+		<value condition="$EXP[Plot_Has_genre_Info]">x</value>
+	</variable>
+	<variable name="Plot_R_genre_Info">
+		<value condition="$EXP[Plot_Has_genre_Info]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_studio_Info">!String.IsEmpty(ListItem.Studio) | [$EXP[Plot_Svc_Info] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]</expression>
+	<variable name="Plot_Line_studio_Info">
+		<value condition="!String.IsEmpty(ListItem.Studio)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[ListItem.Studio]</value>
+		<value condition="$EXP[Plot_Svc_Info]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.studio)]</value>
+	</variable>
+	<variable name="Plot_X_studio_Info">
+		<value condition="$EXP[Plot_Has_studio_Info]">x</value>
+	</variable>
+	<variable name="Plot_R_studio_Info">
+		<value condition="$EXP[Plot_Has_studio_Info]">[CR]x</value>
+	</variable>
+	<expression name="Plot_Has_country_Info">!String.IsEmpty(ListItem.Country) | [$EXP[Plot_Svc_Info] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]</expression>
+	<variable name="Plot_Line_country_Info">
+		<value condition="!String.IsEmpty(ListItem.Country)">[COLOR $VAR[MR_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[ListItem.Country]</value>
+		<value condition="$EXP[Plot_Svc_Info]">[COLOR $VAR[MR_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.country)]</value>
+	</variable>
+	<variable name="Plot_X_country_Info">
+		<value condition="$EXP[Plot_Has_country_Info]">x</value>
+	</variable>
+	<variable name="Plot_R_country_Info">
+		<value condition="$EXP[Plot_Has_country_Info]">[CR]x</value>
+	</variable>
+	<variable name="Plot_Total_Info">
+		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]$VAR[Plot_R_dir_Info]$VAR[Plot_R_cast_Info]$VAR[Plot_R_wri_Info]$VAR[Plot_R_genre_Info]$VAR[Plot_R_studio_Info]$VAR[Plot_R_country_Info]</value>
+		<value condition="String.IsEqual(Control.GetLabel(7822),xxxxxx)">x[CR]x[CR]x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7822),xxxxx)">x[CR]x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7822),xxxx)">x[CR]x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7822),xxx)">x[CR]x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7822),xx)">x[CR]x</value>
+		<value condition="String.IsEqual(Control.GetLabel(7822),x)">x</value>
+	</variable>
+	<include name="Plot_Counter">
+		<definition>
+			<control type="label" id="$PARAM[id]">
+				<left>-3000</left>
+				<top>-200</top>
+				<width>200</width>
+				<height>30</height>
+				<font>ui_22</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$VAR[Plot_X_dir_$PARAM[set]]$VAR[Plot_X_cast_$PARAM[set]]$VAR[Plot_X_wri_$PARAM[set]]$VAR[Plot_X_genre_$PARAM[set]]$VAR[Plot_X_studio_$PARAM[set]]$VAR[Plot_X_country_$PARAM[set]]</label>
+			</control>
+		</definition>
+	</include>
+	<include name="Plot_FillLine">
+		<definition>
+			<control type="label">
+				<width>640</width>
+				<height>36</height>
+				<font>eclipse_plot</font>
+				<textcolor>D1FFFFFF</textcolor>
+				<label>$VAR[Plot_Line_$PARAM[key]_$PARAM[set]]</label>
+				<visible>$EXP[Plot_Has_$PARAM[key]_$PARAM[set]]</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="Plot_FillLines">
+		<definition>
+			<!-- no plot: the 6 a plot is higher than its lines, so the last line that does not fit stays out completely -->
+			<control type="image">
+				<width>10</width>
+				<height>6</height>
+				<texture/>
+				<visible>String.IsEmpty($PARAM[li].Plot)</visible>
+			</control>
+			<include content="Plot_FillLine">
+				<param name="key" value="dir"/>
+				<param name="set" value="$PARAM[set]"/>
+			</include>
+			<include content="Plot_FillLine">
+				<param name="key" value="cast"/>
+				<param name="set" value="$PARAM[set]"/>
+			</include>
+			<include content="Plot_FillLine">
+				<param name="key" value="wri"/>
+				<param name="set" value="$PARAM[set]"/>
+			</include>
+			<include content="Plot_FillLine">
+				<param name="key" value="genre"/>
+				<param name="set" value="$PARAM[set]"/>
+			</include>
+			<include content="Plot_FillLine">
+				<param name="key" value="studio"/>
+				<param name="set" value="$PARAM[set]"/>
+			</include>
+			<include content="Plot_FillLine">
+				<param name="key" value="country"/>
+				<param name="set" value="$PARAM[set]"/>
+			</include>
+		</definition>
+	</include>
+	<!-- the lines alone, below a plot drawn elsewhere (Home): an unseen copy of the plot keeps its place. height: of the room -->
+	<include name="Plot_FillBox">
+		<definition>
+			<control type="grouplist">
+				<left>0</left>
+				<top>416</top>
+				<width>640</width>
+				<height>$PARAM[height]</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
+				<visible>$PARAM[visible]</visible>
+				<control type="textbox">
+					<width>640</width>
+					<height max="$PARAM[height]">auto</height>
+					<font>eclipse_plot</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$INFO[$PARAM[li].Plot]</label>
+					<visible>!String.IsEmpty($PARAM[li].Plot)</visible>
+				</control>
+				<include content="Plot_FillLines">
+					<param name="li" value="$PARAM[li]"/>
+					<param name="set" value="$PARAM[set]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
 </includes>
