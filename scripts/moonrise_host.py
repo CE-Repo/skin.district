@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '15'
+REV = '17'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -223,6 +223,7 @@ class Ambient(object):
     RADIUS = 40
     QUALITY = 88
     KEEP = 300  # tiles kept in the cache
+    DARK = 180   # how dark: lower is darker; bright pictures lose far more than dark ones (darken)
     FOLDER = 'ambient'
 
     def __init__(self, home):
@@ -234,9 +235,9 @@ class Ambient(object):
         self.failed = 0
         self.clear()
 
-    @staticmethod
-    def name(source):
-        return hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest() + '.jpg'
+    @classmethod
+    def name(cls, source):  # with what changes the picture: Kodi caches it by its path
+        return 'd%d_%s.jpg' % (cls.DARK, hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest())
 
     def clear(self):
         self.home.clearProperty(self.PROP)
@@ -296,7 +297,7 @@ class Ambient(object):
             img.thumbnail((self.SIZE // 4, self.SIZE // 4))  # blurred at a quarter of the size, then scaled up
             img = img.convert('RGB').filter(ImageFilter.GaussianBlur(self.RADIUS / 4))
             img = img.resize((img.width * 4, img.height * 4), Image.BILINEAR)
-            tile = self.layout(Image, img)
+            tile = self.layout(Image, self.darken(img))
             temp = '%s.%d.tmp' % (path, id(self))  # Home and the video info may make the same one at once
             tile.save(temp, 'JPEG', quality=self.QUALITY)
             os.replace(temp, path)
@@ -311,6 +312,19 @@ class Ambient(object):
                 log('ambient off for this session: TMDb Helper\'s tile instead', xbmc.LOGWARNING)
                 self.broken = True
             return ''
+
+    @classmethod
+    def darken(cls, img):
+        """The text stands on it, whatever the fanart: a level of 20 becomes 18, 100 becomes 64, 200 becomes 95 (DARK 180)."""
+        counts = img.convert('L').histogram()
+        total = sum(counts)
+        mean = sum(value * count for value, count in enumerate(counts)) / total
+        seen = bright = 0
+        while seen < total * 0.95:  # the level of the brightest parts
+            seen += counts[bright]
+            bright += 1
+        gain = 1 / (1 + max(mean, bright * 0.7) / cls.DARK)
+        return img.point(lambda value: int(value * gain + 0.5))
 
     @staticmethod
     def layout(Image, img):
@@ -361,10 +375,11 @@ class InfoBlur(InfoTile):
     QUALITY = 95
     KEEP = 100
     FOLDER = 'infoblur'
+    DARK = 450  # DialogVideoInfo.xml dims it as well
 
     @classmethod
     def name(cls, source):  # with the radius: another one makes new pictures (Kodi caches them by path too)
-        return '%d_%s' % (cls.RADIUS, Ambient.name(source))
+        return '%d_%s' % (cls.RADIUS, super(InfoBlur, cls).name(source))
 
     @staticmethod
     def layout(Image, img):
