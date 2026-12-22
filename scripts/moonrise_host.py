@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '17'
+REV = '19'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -223,7 +223,7 @@ class Ambient(object):
     RADIUS = 40
     QUALITY = 88
     KEEP = 300  # tiles kept in the cache
-    DARK = 180   # how dark: lower is darker; bright pictures lose far more than dark ones (darken)
+    DARK = 360   # how dark: lower is darker; bright pictures lose far more than dark ones (darken)
     FOLDER = 'ambient'
 
     def __init__(self, home):
@@ -315,7 +315,7 @@ class Ambient(object):
 
     @classmethod
     def darken(cls, img):
-        """The text stands on it, whatever the fanart: a level of 20 becomes 18, 100 becomes 64, 200 becomes 95 (DARK 180)."""
+        """The text stands on it, whatever the fanart: a level of 20 becomes 19, 100 becomes 78, 200 becomes 129 (DARK 360)."""
         counts = img.convert('L').histogram()
         total = sum(counts)
         mean = sum(value * count for value, count in enumerate(counts)) / total
