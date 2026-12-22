@@ -1626,6 +1626,28 @@
 			</control>
 		</definition>
 	</include>
+	<!-- a condition worked out once per frame: an image without a size whose visibility others ask for with Control.IsVisible(id) -->
+	<include name="EC_Flag">
+		<definition>
+			<control type="image" id="$PARAM[id]">
+				<width>0</width>
+				<height>0</height>
+				<texture/>
+				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- room of h px in a vertical grouplist while the condition holds -->
+	<include name="EC_GapIf">
+		<definition>
+			<control type="image">
+				<width>10</width>
+				<height>$PARAM[h]</height>
+				<texture/>
+				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
 	<!-- action buttons -->
 	<include name="EC_ButtonSecondary">
 		<param name="visible">true</param>
@@ -2467,12 +2489,7 @@
 	<include name="Plot_FillLines">
 		<definition>
 			<!-- no plot: the 6 a plot is higher than its lines, so the last line that does not fit stays out completely -->
-			<control type="image">
-				<width>10</width>
-				<height>6</height>
-				<texture/>
-				<visible>String.IsEmpty($PARAM[li].Plot)</visible>
-			</control>
+			<include content="EC_GapIf"><param name="h" value="6"/><param name="when" value="String.IsEmpty($PARAM[li].Plot)"/></include>
 			<include content="Plot_FillLine">
 				<param name="key" value="dir"/>
 				<param name="set" value="$PARAM[set]"/>
