@@ -15,28 +15,6 @@
 		<value condition="!String.IsEmpty(ListItem.Set)">$LOCALIZE[31657]  ·  $INFO[ListItem.Set]</value>
 		<value>$VAR[VidView_Status]</value>
 	</variable>
-	<!-- show status in the kicker (TV shows, starts with its own separator): the next episode's air date, else whether the show runs on. From TMDb Helper's
-	     service while it holds this show (same TMDb id or title), or from the item itself (TMDb Helper lists) -->
-	<expression name="VidInfo_StatusSvc">String.IsEqual(ListItem.DBType,tvshow) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
-	<expression name="VidInfo_StatusIs">String.IsEqual(ListItem.DBType,tvshow)</expression>
-	<variable name="VidInfo_ShowStatus">
-		<value condition="$EXP[VidInfo_StatusIs] + String.IsEqual(ListItem.Property(next_aired.days_until_aired),0)">  ·  $LOCALIZE[31050]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + String.IsEqual(ListItem.Property(next_aired.days_until_aired),1)">  ·  $LOCALIZE[31051]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + !String.IsEmpty(ListItem.Property(next_aired.days_until_aired)) + !String.IsEmpty(ListItem.Property(next_aired))">  ·  $LOCALIZE[31052] $INFO[ListItem.Property(next_aired)]</value>
-		<value condition="$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)">  ·  $LOCALIZE[31050]</value>
-		<value condition="$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)">  ·  $LOCALIZE[31051]</value>
-		<value condition="$EXP[VidInfo_StatusSvc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))">  ·  $LOCALIZE[31052] $INFO[Window(Home).Property(TMDbHelper.ListItem.next_aired)]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + [String.IsEqual(ListItem.Status,Ended) | [$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]">  ·  $LOCALIZE[31053]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + [String.IsEqual(ListItem.Status,Canceled) | [$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]">  ·  $LOCALIZE[31056]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + [String.IsEqual(ListItem.Status,Returning Series) | [$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]">  ·  $LOCALIZE[31057]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + [String.IsEqual(ListItem.Status,Continuing) | [$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]">  ·  $LOCALIZE[31057]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + [String.IsEqual(ListItem.Status,In Production) | [$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]">  ·  $LOCALIZE[31060]</value>
-		<value condition="$EXP[VidInfo_StatusIs] + [String.IsEqual(ListItem.Status,Planned) | [$EXP[VidInfo_StatusSvc] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">  ·  $LOCALIZE[31061]</value>
-	</variable>
-	<variable name="VidInfo_Studio">
-		<value condition="String.IsEqual(Window(Home).Property(eclipse.studio.src),ListItem.Studio) + !String.IsEmpty(Window(Home).Property(eclipse.studio.first))">$INFO[Window(Home).Property(eclipse.studio.first)]</value>
-		<value>$INFO[ListItem.Studio]</value>
-	</variable>
 	<variable name="VidInfo_Title">
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
@@ -143,21 +121,9 @@
 		</definition>
 	</include>
 	<expression name="VidInfo_HasBlur">$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(eclipse.infoblur)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))]]</expression>
-	<variable name="VidInfo_WhenSentence">
-		<value condition="$EXP[EC_LIResumable]">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
-		<value>$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
-	</variable>
-	<variable name="VidInfo_PlayLine2">
-		<value condition="$EXP[EC_LIResumable]">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
-		<value>$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
-	</variable>
 	<variable name="VidInfo_CastHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
 		<value>$LOCALIZE[31372]</value>
-	</variable>
-	<variable name="VidInfo_CastCount">
-		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Container_50_NumItems_Film]</value>
-		<value>$VAR[PL_Container_50_NumItems_Person]</value>
 	</variable>
 	<variable name="VidInfo_CastArt">
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Art(poster)]</value>
@@ -176,11 +142,6 @@
 	<variable name="VidInfo_TitlePlaceholderIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">eclipse/icons/tv_l.png</value>
 		<value>eclipse/icons/film_l.png</value>
-	</variable>
-	<variable name="VidInfo_PosterPlaceholderIcon">
-		<value condition="$EXP[VidInfo_IsPerson]">eclipse/icons/person_l.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">eclipse/icons/tv_l.png</value>
-		<value>$VAR[VidInfo_TitlePlaceholderIcon]</value>
 	</variable>
 	<expression name="VidInfo_HasTmdb">String.IsEqual(Window(Home).Property(eclipse.info.kind),movie) | String.IsEqual(Window(Home).Property(eclipse.info.kind),tvshow) | String.IsEqual(Window(Home).Property(eclipse.info.kind),season) | String.IsEqual(Window(Home).Property(eclipse.info.kind),episode) | [String.IsEmpty(Window(Home).Property(eclipse.info.kind)) + String.IsEmpty(Window(Home).Property(eclipse.info.type)) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]]</expression>
 	<variable name="VidInfo_TmdbIdent">
@@ -555,11 +516,6 @@
 	<!-- person hero: "60 Jahre  ·  Schauspiel" (either part alone when the other is missing) -->
 	<expression name="VidInfo_PersonHasAge">!String.IsEmpty(ListItem.Property(age)) | !String.IsEmpty(ListItem.Property(deathday))</expression>
 	<expression name="VidInfo_PersonHasDept">!String.IsEmpty(ListItem.Property(department)) + !String.IsEqual(ListItem.Property(department),Acting)</expression>
-	<variable name="VidInfo_PersonLine">
-		<value condition="!String.IsEmpty(ListItem.Property(age)) + !String.IsEmpty(ListItem.Property(department))">$VAR[VidView_WhenBig]  ·  $VAR[VidInfo_PersonDept]</value>
-		<value condition="!String.IsEmpty(ListItem.Property(age)) | !String.IsEmpty(ListItem.Property(deathday))">$VAR[VidView_WhenBig]</value>
-		<value>$VAR[VidInfo_PersonDept]</value>
-	</variable>
 	<variable name="VidInfo_PersonDept">
 		<value condition="String.IsEqual(ListItem.Property(department),Acting)">$LOCALIZE[31840]</value>
 		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31841]</value>
@@ -567,16 +523,12 @@
 		<value condition="String.IsEqual(ListItem.Property(department),Production)">$LOCALIZE[31843]</value>
 		<value>$INFO[ListItem.Property(department)]</value>
 	</variable>
-	<variable name="VidInfo_TCastCount">
-		<value condition="Integer.IsEqual(Container(9405).NumItems,1)">$LOCALIZE[31626]</value>
-		<value>$INFO[Container(9405).NumItems,, $LOCALIZE[31627]]</value>
-	</variable>
 	<!-- online ratings + awards -->
 	<!-- IsVisible, not IsActive: during the close animation the OSD is no longer active, the ratings would drop out
 	     and the Kodi star rating (ECOSD_SegStar) flash up for the length of the fade -->
 	<expression name="VidInfo_ROSD">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)</expression>
 	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
-	<!-- Home hero showing a focused film / show / season / episode card (9120, 9140): its ratings come from eclipse_home.py's cache
+	<!-- Home hero showing a focused film / show / season / episode card (9140, the own rows): its ratings come from eclipse_home.py's cache
 	     like the spotlight's, so the previous ones stay while the new ones load (no Kodi rating in between) -->
 	<expression name="VidInfo_RCard">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + $EXP[Home_CardHero] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
 	<!-- the focused film, show, season or episode in the video library: its ratings come from eclipse_studio.py (src "lib", item = its path, else label), the previous title's stay until they are there -->
@@ -635,7 +587,6 @@
 	<expression name="VidInfo_ROSDList">Control.IsVisible(69903)</expression>
 	<expression name="VidInfo_RHeroFresh">$EXP[VidInfo_RHeroList] + [[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem]] | [$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(eclipse.rt.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_RItem] + $EXP[VidInfo_RCardIs]]]</expression>
 	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(eclipse.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(eclipse.heroaw.tmdb_id),Window(Home).Property(eclipse.rt.tmdb_id))]]] | [$EXP[VidInfo_RItem] + [String.IsEqual(Window(Home).Property(eclipse.heroaw.tmdb_id),ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(eclipse.heroaw.tmdb_id),Window(Home).Property(eclipse.rt.tmdb_id))]]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
-	<!-- TMDb Helper's service has data for exactly this item -->
 	<!-- TMDb Helper's ratings of the focused item. Not for the Home spotlight: TMDb Helper names the new
 	     title before its ratings are there, so the row dropped the previous ratings and showed only the
 	     Kodi rating for a moment. The spotlight reads eclipse_home.py's cache only (VidInfo_RHeroList),
@@ -678,7 +629,6 @@
 	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
 	<!-- the Kodi (library) rating is there for this context -->
 	<expression name="VidInfo_KodiHasValue">[[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
-	<!-- TMDb has not answered yet for this item: the Kodi fallback waits instead of popping up for a moment -->
 	<!-- Kodi knows it is connected to the internet -->
 	<expression name="VidInfo_Online">System.InternetState</expression>
 	<!-- TMDb has not answered yet for this item: the Kodi fallback waits instead of popping up for a moment.
@@ -731,22 +681,6 @@
 		<value condition="Integer.IsLess(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),60)">popcorn_spilt.png</value>
 		<value>popcorn.png</value>
 	</variable>
-	<expression name="VidInfo_IsFSK">[[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,18)] | String.IsEqual(ListItem.Mpaa,18)] | [[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,16)] | String.IsEqual(ListItem.Mpaa,16)] | [[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,12)] | String.IsEqual(ListItem.Mpaa,12)] | [[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,6)] | String.IsEqual(ListItem.Mpaa,6)] | [[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,0)] | String.IsEqual(ListItem.Mpaa,0)]</expression>
-	<expression name="VidInfo_IsMPA">[String.IsEqual(ListItem.Mpaa,NC-17) | String.IsEqual(ListItem.Mpaa,Rated NC-17)] | [String.IsEqual(ListItem.Mpaa,PG-13) | String.IsEqual(ListItem.Mpaa,Rated PG-13)] | [String.IsEqual(ListItem.Mpaa,PG) | String.IsEqual(ListItem.Mpaa,Rated PG)] | [String.IsEqual(ListItem.Mpaa,R) | String.IsEqual(ListItem.Mpaa,Rated R)] | [String.IsEqual(ListItem.Mpaa,G) | String.IsEqual(ListItem.Mpaa,Rated G)]</expression>
-	<variable name="VidInfo_FSKLevel">
-		<value condition="[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,18)] | String.IsEqual(ListItem.Mpaa,18)">18</value>
-		<value condition="[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,16)] | String.IsEqual(ListItem.Mpaa,16)">16</value>
-		<value condition="[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,12)] | String.IsEqual(ListItem.Mpaa,12)">12</value>
-		<value condition="[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,6)] | String.IsEqual(ListItem.Mpaa,6)">6</value>
-		<value condition="[String.Contains(ListItem.Mpaa,FSK) + String.Contains(ListItem.Mpaa,0)] | String.IsEqual(ListItem.Mpaa,0)">0</value>
-	</variable>
-	<variable name="VidInfo_MPALevel">
-		<value condition="String.IsEqual(ListItem.Mpaa,NC-17) | String.IsEqual(ListItem.Mpaa,Rated NC-17)">NC-17</value>
-		<value condition="String.IsEqual(ListItem.Mpaa,PG-13) | String.IsEqual(ListItem.Mpaa,Rated PG-13)">PG-13</value>
-		<value condition="String.IsEqual(ListItem.Mpaa,PG) | String.IsEqual(ListItem.Mpaa,Rated PG)">PG</value>
-		<value condition="String.IsEqual(ListItem.Mpaa,R) | String.IsEqual(ListItem.Mpaa,Rated R)">R</value>
-		<value condition="String.IsEqual(ListItem.Mpaa,G) | String.IsEqual(ListItem.Mpaa,Rated G)">G</value>
-	</variable>
 	<expression name="VidInfo_Won_oscar_Def">[[$EXP[VidInfo_RatingsCurrent] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0)] | [$EXP[VidInfo_RHeroAw] + Integer.IsGreater(Window(Home).Property(eclipse.heroaw.academy_awards_won),0)]]</expression>
 	<expression name="VidInfo_Won_oscar">Control.IsVisible(69918)</expression>
 	<expression name="VidInfo_Has_oscar_Def">!Skin.HasSetting(eclipse.rating.hide.oscar) + $EXP[VidInfo_Won_oscar]</expression>
@@ -791,43 +725,6 @@
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">!$EXP[VidInfo_IsPerson] + [$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<expression name="VidInfo_AwTotals">Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)</expression>
-	<expression name="VidInfo_AwOmdb">!$EXP[VidInfo_AwTotals] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_nominations),0)]</expression>
-	<expression name="VidInfo_AwOscar">!$EXP[VidInfo_AwTotals] + !$EXP[VidInfo_AwOmdb] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_nominations),0)]</expression>
-	<expression name="VidInfo_AwEmmy">!$EXP[VidInfo_AwTotals] + !$EXP[VidInfo_AwOmdb] + !$EXP[VidInfo_AwOscar] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_nominations),0)]</expression>
-	<expression name="VidInfo_HasAwards">$EXP[VidInfo_RatingsCurrent] + [$EXP[VidInfo_AwTotals] | $EXP[VidInfo_AwOmdb] | $EXP[VidInfo_AwOscar] | $EXP[VidInfo_AwEmmy]]</expression>
-	<variable name="VidInfo_AwWins">
-		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),1)">1 $LOCALIZE[31875]</value>
-		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.total_awards_won)] $LOCALIZE[31876]</value>
-		<value condition="$EXP[VidInfo_AwOmdb] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.award_wins),1)">1 $LOCALIZE[31875]</value>
-		<value condition="$EXP[VidInfo_AwOmdb] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_wins),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.award_wins)] $LOCALIZE[31876]</value>
-	</variable>
-	<variable name="VidInfo_AwNoms">
-		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),1)">1 $LOCALIZE[31877]</value>
-		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated)] $LOCALIZE[31878]</value>
-		<value condition="$EXP[VidInfo_AwOmdb] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.award_nominations),1)">1 $LOCALIZE[31877]</value>
-		<value condition="$EXP[VidInfo_AwOmdb] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_nominations),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.award_nominations)] $LOCALIZE[31878]</value>
-	</variable>
-	<variable name="VidInfo_Awards">
-		<value condition="$EXP[VidInfo_AwTotals] | $EXP[VidInfo_AwOmdb]">$VAR[VidInfo_AwWins]$VAR[VidInfo_AwSep]$VAR[VidInfo_AwNoms]</value>
-		<value condition="$EXP[VidInfo_AwOscar] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_nominations),0)">Oscars: $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_wins)] $LOCALIZE[31893]  ·  $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_nominations)] $LOCALIZE[31894]</value>
-		<value condition="$EXP[VidInfo_AwOscar] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0)">Oscars: $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_wins)] $LOCALIZE[31893]</value>
-		<value condition="$EXP[VidInfo_AwOscar]">Oscars: $INFO[Window(Home).Property(TMDbHelper.ListItem.oscar_nominations)] $LOCALIZE[31894]</value>
-		<value condition="$EXP[VidInfo_AwEmmy] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_wins),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_nominations),0)">Emmys: $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_wins)] $LOCALIZE[31893]  ·  $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_nominations)] $LOCALIZE[31894]</value>
-		<value condition="$EXP[VidInfo_AwEmmy] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_wins),0)">Emmys: $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_wins)] $LOCALIZE[31893]</value>
-		<value condition="$EXP[VidInfo_AwEmmy]">Emmys: $INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_nominations)] $LOCALIZE[31894]</value>
-	</variable>
-	<variable name="VidInfo_AwSep">
-		<value condition="$EXP[VidInfo_AwTotals] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)">  ·  </value>
-		<value condition="$EXP[VidInfo_AwOmdb] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_wins),0) + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_nominations),0)">  ·  </value>
-	</variable>
-	<variable name="VidInfo_FlagRes">
-		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K Ultra HD</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">Full HD</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
-		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
-	</variable>
 	<expression name="VidInfo_HasRes">!Skin.HasSetting(eclipse.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
 	<expression name="VidInfo_HasHdr">!Skin.HasSetting(eclipse.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
 	<expression name="VidInfo_HasAud">!Skin.HasSetting(eclipse.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
@@ -845,24 +742,6 @@
 	<expression name="VidInfo_Chip_stars">Skin.HasSetting(eclipse.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]</expression>
 	<expression name="VidInfo_HasChips1">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_Chip_atmos]</expression>
 	<expression name="VidInfo_HasChips2">$EXP[VidInfo_Chip_runtime] | $EXP[VidInfo_Chip_age] | $EXP[VidInfo_Chip_year] | $EXP[VidInfo_Chip_genre] | $EXP[VidInfo_Chip_end] | $EXP[VidInfo_Chip_stars]</expression>
-	<!-- chips of the info page: Dolby Vision without a known profile is spelled out -->
-	<variable name="VidInfo_TechHDR">
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision) + String.IsEmpty(ListItem.HdrDetail)">Dolby Vision</value>
-		<value>$VAR[Home_HeroHDRLongLI]</value>
-	</variable>
-	<variable name="VidInfo_HDRName">
-		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,FEL)">DV P7 FEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,MEL)">DV P7 MEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + !String.IsEmpty(ListItem.HdrDetail)">DV P$INFO[ListItem.HdrDetail]</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
-		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
-		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
-	</variable>
 	<!-- media + meta pills -->
 	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(eclipse.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
@@ -1072,59 +951,6 @@
 			</control>
 		</definition>
 	</include>
-	<variable name="VidInfo_AudioCodec">
-		<value condition="String.IsEqual(ListItem.AudioCodec,aac) | String.IsEqual(ListItem.AudioCodec,aac_latm)">AAC</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,aac_lc)">AAC-LC</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,he_aac)">HE-AAC</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,he_aac_v2)">HE-AAC v2</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,aac_ssr)">AAC-SSR</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,aac_ltp)">AAC-LTP</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,ac3) | String.IsEqual(ListItem.AudioCodec,dolbydigital)">Dolby Digital</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">Dolby Digital Plus</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">Dolby Digital Plus</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">Dolby TrueHD</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos)">Dolby TrueHD</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dca) | String.IsEqual(ListItem.AudioCodec,dts)">DTS</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dts_96_24)">DTS 96/24</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dts_es)">DTS-ES</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dts_express)">DTS Express</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd)">DTS-HD</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">DTS-HD MA</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra)">DTS-HD HRA</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma_x) | String.IsEqual(ListItem.AudioCodec,dtshd_ma_x_imax)">DTS:X</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,alac)">ALAC</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,flac)">FLAC</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,pcm) | String.IsEqual(ListItem.AudioCodec,pcm_s16le) | String.IsEqual(ListItem.AudioCodec,pcm_s24le)">PCM</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,pcm_bluray)">LPCM</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,wav)">WAV</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,wavpack)">WavPack</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,ape)">Monkey's Audio (APE)</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,mp1)">MP1</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,mp2)">MP2</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,mp3) | String.IsEqual(ListItem.AudioCodec,mp3float)">MP3</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,ogg)">Ogg Vorbis</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,opus)">Opus</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,vorbis)">Vorbis</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,wmapro)">WMA Pro</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,wmav2)">WMA</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,aif) | String.IsEqual(ListItem.AudioCodec,aiff)">AIFF</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,aifc)">AIFF-C</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,avc)">AVC</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,cdda)">CD Audio</value>
-		<value>$INFO[ListItem.AudioCodec]</value>
-	</variable>
-	<variable name="VidInfo_AudioChannels">
-		<value condition="String.IsEqual(ListItem.AudioChannels,1)"> 1.0</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,2)"> 2.0</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,3)"> 2.1</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,4)"> 4.0</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,5)"> 5.0</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,6)"> 5.1</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,7)"> 6.1</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,8)"> 7.1</value>
-		<value condition="String.IsEqual(ListItem.AudioChannels,10)"> 9.1</value>
-		<value condition="!String.IsEmpty(ListItem.AudioChannels)">$INFO[ListItem.AudioChannels, , ch]</value>
-	</variable>
 	<!-- buttons -->
 	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowPlay">!Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
@@ -1148,7 +974,6 @@
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
 		<param name="down1">9001</param>
-		<param name="down2">9400</param>
 		<definition>
 			<onleft condition="$PARAM[left1_if]">$PARAM[left1]</onleft>
 			<onleft condition="$PARAM[left2_if]">$PARAM[left2]</onleft>
@@ -1191,7 +1016,6 @@
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
 		<param name="down1">9001</param>
-		<param name="down2">9400</param>
 		<param name="onclick2">noop</param>
 		<definition>
 			<control type="group">
@@ -1233,7 +1057,6 @@
 						<param name="right2" value="$PARAM[right2]"/>
 						<param name="right2_if" value="$PARAM[right2_if]"/>
 						<param name="down1" value="$PARAM[down1]"/>
-						<param name="down2" value="$PARAM[down2]"/>
 					</include>
 				</control>
 				<control type="image">
@@ -1280,10 +1103,6 @@
 	</include>
 	<include name="VidInfo_PlayBlock">
 		<param name="width">292</param>
-		<param name="line2"/>
-		<param name="line2_visible">false</param>
-		<param name="progress">ListItem.PercentPlayed</param>
-		<param name="progress_visible">false</param>
 		<param name="onclick">noop</param>
 		<param name="onclick2">noop</param>
 		<param name="visible">true</param>
@@ -1300,11 +1119,10 @@
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
 		<param name="down1">9001</param>
-		<param name="down2">9400</param>
 		<param name="onclick2">noop</param>
 		<definition>
 			<control type="group">
-				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the track (EC_SegTrack behind the grouplist) -->
+				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the bar -->
 				<left>24</left>
 				<top>30</top>
 				<width>$PARAM[width]</width>
@@ -1316,7 +1134,7 @@
 					<width>$PARAM[width]</width>
 					<height>52</height>
 					<label/>
-					<!-- face drawn by the segment include; the track behind comes from EC_SegTrack -->
+					<!-- face drawn by the segment include -->
 					<texturefocus/>
 					<texturenofocus/>
 					<onclick>$PARAM[onclick]</onclick>
@@ -1335,7 +1153,6 @@
 						<param name="right2" value="$PARAM[right2]"/>
 						<param name="right2_if" value="$PARAM[right2_if]"/>
 						<param name="down1" value="$PARAM[down1]"/>
-						<param name="down2" value="$PARAM[down2]"/>
 					</include>
 				</control>
 				<control type="image">
@@ -1398,10 +1215,9 @@
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
 		<param name="down1">9001</param>
-		<param name="down2">9400</param>
 		<definition>
 			<control type="group">
-				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the track (EC_SegTrack behind the grouplist) -->
+				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the bar -->
 				<left>14</left>
 				<top>30</top>
 				<width>$PARAM[w]</width>
@@ -1413,7 +1229,7 @@
 					<width>$PARAM[w]</width>
 					<height>52</height>
 					<label/>
-					<!-- face drawn by the segment include; the track behind comes from EC_SegTrack -->
+					<!-- face drawn by the segment include -->
 					<texturefocus/>
 					<texturenofocus/>
 					<onclick>$PARAM[onclick]</onclick>
@@ -1432,7 +1248,6 @@
 						<param name="right2" value="$PARAM[right2]"/>
 						<param name="right2_if" value="$PARAM[right2_if]"/>
 						<param name="down1" value="$PARAM[down1]"/>
-						<param name="down2" value="$PARAM[down2]"/>
 					</include>
 				</control>
 				<control type="image">
@@ -1502,275 +1317,7 @@
 		</definition>
 	</include>
 	<!-- page sections -->
-	<!-- bottom-right chip while the focus is below the hero; director already in the facts card when that is on -->
-	<variable name="VidInfo_HeroChip">
-		<value condition="$EXP[VidInfo_FactsOn]">$INFO[ListItem.Genre]</value>
-		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
-		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
-	</variable>
 	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus()</expression>
-	<!-- hero plot height: what the text column above it takes (title 80/116/148, pill rows 32 + 8 between,
-	     spacers 12 + 10, tagline 38) against the room above the ratings
-	     (296 with the buttons; once they fade the ratings sit level with the poster bottom and the plot is centred above them); small_20 = 24 px per line -->
-	<!-- a clearlogo (EC_LogoInfo) takes the height of a two-line title -->
-	<expression name="VidInfo_HP_c1">!$EXP[EC_LogoInfo] + !Integer.IsGreater(Container(7701).NumPages,1)</expression>
-	<expression name="VidInfo_HP_c2">$EXP[EC_LogoInfo] | [Integer.IsGreater(Container(7701).NumPages,1) + !Integer.IsGreater(Container(7702).NumPages,1)]</expression>
-	<expression name="VidInfo_HP_c3">!$EXP[EC_LogoInfo] + Integer.IsGreater(Container(7701).NumPages,1) + Integer.IsGreater(Container(7702).NumPages,1)</expression>
-	<expression name="VidInfo_HP_p1">$EXP[VidMeta_Has] | [$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_Has_kodi]]</expression>
-	<expression name="VidInfo_HP_p2">$EXP[VidInfo_HasMedia]</expression>
-	<expression name="VidInfo_HP_t">!String.IsEmpty(ListItem.Tagline)</expression>
-	<expression name="VidInfo_HP_6">[$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]]</expression>
-	<expression name="VidInfo_HP_7">[$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]]</expression>
-	<expression name="VidInfo_HP_9">[$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c3] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]]</expression>
-	<expression name="VidInfo_HP_10">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c2] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c3] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]]</expression>
-	<expression name="VidInfo_HP_12">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + $EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + $EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c1] + $EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]] | [$EXP[VidInfo_HP_c2] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]]</expression>
-	<expression name="VidInfo_HP_13">[$EXP[VidInfo_HP_c1] + !$EXP[VidInfo_HP_p1] + !$EXP[VidInfo_HP_p2] + !$EXP[VidInfo_HP_t]]</expression>
-	<!-- person pages: under the title and the films / series chips the profile (age · department, born)
-	     and the biography, in whole lines down to the poster bottom (449), by title size (VidInfo_HP_c*) -->
-	<include name="VidInfo_PersonText">
-		<control type="grouplist">
-			<left>0</left>
-			<top>17</top>
-			<width>1319</width>
-			<height>470</height>
-			<visible>$EXP[VidInfo_IsPerson]</visible>
-			<orientation>vertical</orientation>
-			<itemgap>0</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<include content="T_VidInfo_Measure">
-				<param name="label" value="$VAR[VidInfo_Title]"/>
-				<param name="logo" value="$EXP[EC_LogoInfo]"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>16</height>
-				<texture/>
-			</control>
-			<include content="VidInfo_PillRows">
-				<param name="width" value="700"/>
-				<param name="rating" value="false"/>
-				<param name="studio" value="false"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>18</height>
-				<texture/>
-			</control>
-			<control type="label">
-				<width>1319</width>
-				<height>30</height>
-				<aligny>center</aligny>
-				<font>small_20_bold</font>
-				<textcolor>$VAR[EC_AccentText]</textcolor>
-				<label>$VAR[VidInfo_PersonLine]</label>
-			</control>
-			<control type="label">
-				<width>1319</width>
-				<height>30</height>
-				<aligny>center</aligny>
-				<font>small_20</font>
-				<textcolor>$VAR[EC_Ink2]</textcolor>
-				<label>$VAR[VidView_WhenSmall]</label>
-			</control>
-			<control type="image">
-				<width>10</width>
-				<height>16</height>
-				<texture/>
-			</control>
-				<control type="textbox">
-					<width>1319</width>
-					<height>243</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<autoscroll delay="8000" time="3000" repeat="10000">!Control.HasFocus(9002)</autoscroll>
-					<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_c1]</visible>
-				</control>
-				<control type="textbox">
-					<width>1319</width>
-					<height>195</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<autoscroll delay="8000" time="3000" repeat="10000">!Control.HasFocus(9002)</autoscroll>
-					<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_c2]</visible>
-				</control>
-				<control type="textbox">
-					<width>1319</width>
-					<height>171</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<autoscroll delay="8000" time="3000" repeat="10000">!Control.HasFocus(9002)</autoscroll>
-					<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_c3]</visible>
-				</control>
-		</control>
-	</include>
-	<include name="VidInfo_HeroText">
-		<definition>
-			<control type="grouplist">
-				<left>0</left>
-				<top>17</top>
-				<width>700</width>
-				<height>$PARAM[height]</height>
-				<visible>$PARAM[visible]</visible>
-				<orientation>vertical</orientation>
-				<itemgap>0</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="T_VidInfo_Measure">
-					<param name="label" value="$VAR[VidInfo_Title]"/>
-					<param name="logo" value="$EXP[EC_LogoInfo]"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>16</height>
-					<texture/>
-				</control>
-				<include content="VidInfo_PillRows">
-					<param name="width" value="700"/>
-					<!-- Eclipse: not while the ratings row shows the Kodi rating (online ratings off) -->
-					<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_Has_kodi]"/>
-					<param name="studio" value="false"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>14</height>
-					<texture/>
-					<visible>$EXP[VidInfo_FactsOn] + !$EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<!-- tagline + short plot: the lower left card shows the facts instead. The grouplist only draws
-				     what fits whole, so with a long title / more pills the plot (then the tagline) drops out;
-				     OK on the facts card opens the full plot. -->
-				<control type="image">
-					<width>10</width>
-					<height>8</height>
-					<texture/>
-					<visible>$EXP[VidInfo_FactsOn]</visible>
-				</control>
-				<!-- tagline like the home hero: the plot's font and colour, only bold, the plot right under it.
-				     It takes 36 px in the plot table (VidInfo_HP_*): 6 above + 30, the plot right under it. -->
-				<control type="image">
-					<width>10</width>
-					<height>6</height>
-					<texture/>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
-				</control>
-				<control type="label">
-					<width>560</width>
-					<height>30</height>
-					<aligny>center</aligny>
-					<font>small_20_bold</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Tagline]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
-				</control>
-				<control type="image">
-					<width>10</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Tagline)</visible>
-				</control>
-				<!-- the plot ends at the poster bottom (449): whole lines (small_20, Inter 19: 23 px) + 3 px for the last line's descenders, VidInfo_HP_<lines> + 1 (Eclipse: one line more, down to the ratings row) -->
-				<!-- without the ratings row the poster runs down to 487: each plot one line (24 px) taller, tagline and plot 14 px lower (spacer above) -->
-				<control type="textbox">
-					<width>560</width>
-					<height>164</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_6] + $EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>187</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_6] + !$EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>187</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_7] + $EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>210</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_7] + !$EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>233</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_9] + $EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>256</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_9] + !$EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>256</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_10] + $EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>279</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_10] + !$EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>302</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_12] + $EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>325</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_12] + !$EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>325</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_13] + $EXP[VidInfo_RatingsRow]</visible>
-				</control>
-				<control type="textbox">
-					<width>560</width>
-					<height>348</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<visible>$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_HP_13] + !$EXP[VidInfo_RatingsRow]</visible>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<include name="VidInfo_Hero">
 		<control type="group">
 			<left>page_margin</left>
@@ -2401,10 +1948,6 @@
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9"/>
 				<param name="label" value="$LOCALIZE[31668]"/>
-				<param name="icon" value="eclipse/icons/22/play.png"/>
-				<param name="line2" value="$VAR[VidInfo_PlayLine2]"/>
-				<param name="line2_visible" value="true"/>
-				<param name="progress_visible" value="true"/>
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="right1" value="9013"/>
 				<param name="right1_if" value="true"/>
@@ -2413,9 +1956,6 @@
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="8"/>
 				<param name="label" value="$LOCALIZE[31591]"/>
-				<param name="icon" value="eclipse/icons/22/play.png"/>
-				<param name="line2" value="$VAR[VidInfo_PlayLine2]"/>
-				<param name="line2_visible" value="!String.IsEmpty(ListItem.Duration)"/>
 				<param name="visible" value="$EXP[VidInfo_ShowPlay]"/>
 				<param name="right1" value="11"/>
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
@@ -2425,7 +1965,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9013"/>
-				<param name="icon" value="eclipse/icons/22/prev.png"/>
 				<param name="onclick" value="SendClick(8)"/>
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="left1" value="9"/>
@@ -2440,7 +1979,6 @@
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9012"/>
 				<param name="label" value="$LOCALIZE[31670]"/>
-				<param name="icon" value="eclipse/icons/22/chevron_right.png"/>
 				<param name="onclick" value="SendClick(8)"/>
 				<param name="visible" value="$EXP[VidView_IsFolderType]"/>
 				<param name="right1" value="11"/>
@@ -2451,7 +1989,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="11"/>
-				<param name="icon" value="eclipse/icons/22/film.png"/>
 				<param name="visible" value="$EXP[VidInfo_ShowTrailer]"/>
 				<param name="left1" value="9013"/>
 				<param name="left1_if" value="!$EXP[VidInfo_ShowTmdbTrailer] + $EXP[VidInfo_ShowResume]"/>
@@ -2470,7 +2007,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9016"/>
-				<param name="icon" value="eclipse/icons/22/film.png"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9455).ListItemAbsolute(0).FileNameAndPath])"/>
 				<param name="visible" value="$EXP[EC_TMDbH] + [$EXP[VidInfo_ShowTmdbTrailer]]"/>
 				<param name="left1" value="9013"/>
@@ -2486,7 +2022,6 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9010"/>
-				<param name="icon" value="eclipse/icons/22/dots.png"/>
 				<param name="onclick" value="SetFocus(9100)"/>
 				<param name="visible" value="!$EXP[VidInfo_IsPerson]"/>
 				<param name="left1" value="11"/>
@@ -2688,124 +2223,6 @@
 			</control>
 		</control>
 	</include>
-	<variable name="VidInfo_StoryTitle">
-		<value condition="$EXP[VidInfo_IsPerson]">$LOCALIZE[31848]</value>
-		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
-		<value>$LOCALIZE[31666]</value>
-	</variable>
-	<variable name="VidInfo_Story">
-		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
-		<value>$LOCALIZE[31667].</value>
-	</variable>
-	<!-- facts card (lower left) -->
-	<expression name="VidInfo_Fact_orig">!String.IsEmpty(ListItem.OriginalTitle) + !String.IsEqual(ListItem.OriginalTitle,ListItem.Title)</expression>
-	<expression name="VidInfo_Fact_aired">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Premiered)</expression>
-	<expression name="VidInfo_Fact_budget">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.budget))</expression>
-	<expression name="VidInfo_Fact_revenue">$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.revenue))</expression>
-	<expression name="VidInfo_FactsOn">!$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set) + [$EXP[VidInfo_Fact_orig] | !String.IsEmpty(ListItem.Country) | !String.IsEmpty(ListItem.Studio) | $EXP[VidInfo_Fact_wri] | $EXP[VidInfo_Fact_dir] | $EXP[VidInfo_Fact_audio] | $EXP[VidInfo_Fact_aired] | $EXP[VidInfo_Fact_budget] | $EXP[VidInfo_Fact_revenue]]</expression>
-	<!-- audio tracks: names for the common codes, repeated languages (several tracks in English) once -->
-	<expression name="VidInfo_ALangProps">!String.IsEmpty(ListItem.Property(AudioLanguage.1))</expression>
-	<!-- "und" (no language tagged) is never shown: a track without a language adds nothing to the row -->
-	<expression name="VidInfo_ALangOk1">!String.IsEmpty(ListItem.Property(AudioLanguage.1)) + !String.IsEqual(ListItem.Property(AudioLanguage.1),und)</expression>
-	<expression name="VidInfo_Fact_audio">[$EXP[VidInfo_ALangProps] + [$EXP[VidInfo_ALangOk1] | $EXP[VidInfo_ALangNew2] | $EXP[VidInfo_ALangNew3] | $EXP[VidInfo_ALangNew4]]] | [!$EXP[VidInfo_ALangProps] + !String.IsEmpty(ListItem.AudioLanguage) + !String.IsEqual(ListItem.AudioLanguage,und)]</expression>
-	<variable name="VidInfo_ALang0">
-		<value condition="String.IsEqual(ListItem.AudioLanguage,ger) | String.IsEqual(ListItem.AudioLanguage,deu) | String.IsEqual(ListItem.AudioLanguage,de)">$LOCALIZE[31968]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,eng) | String.IsEqual(ListItem.AudioLanguage,en)">$LOCALIZE[31969]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,fre) | String.IsEqual(ListItem.AudioLanguage,fra) | String.IsEqual(ListItem.AudioLanguage,fr)">$LOCALIZE[31970]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,spa) | String.IsEqual(ListItem.AudioLanguage,es)">$LOCALIZE[31971]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,ita) | String.IsEqual(ListItem.AudioLanguage,it)">$LOCALIZE[31972]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,jpn) | String.IsEqual(ListItem.AudioLanguage,ja)">$LOCALIZE[31973]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,kor) | String.IsEqual(ListItem.AudioLanguage,ko)">$LOCALIZE[31974]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,chi) | String.IsEqual(ListItem.AudioLanguage,zho) | String.IsEqual(ListItem.AudioLanguage,zh)">$LOCALIZE[31975]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,rus) | String.IsEqual(ListItem.AudioLanguage,ru)">$LOCALIZE[31976]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,por) | String.IsEqual(ListItem.AudioLanguage,pt)">$LOCALIZE[31977]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,dut) | String.IsEqual(ListItem.AudioLanguage,nld) | String.IsEqual(ListItem.AudioLanguage,nl)">$LOCALIZE[31978]</value>
-		<value condition="String.IsEqual(ListItem.AudioLanguage,tur) | String.IsEqual(ListItem.AudioLanguage,tr)">$LOCALIZE[31979]</value>
-		<value>$INFO[ListItem.AudioLanguage]</value>
-	</variable>
-	<variable name="VidInfo_ALang1">
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),ger) | String.IsEqual(ListItem.Property(AudioLanguage.1),deu) | String.IsEqual(ListItem.Property(AudioLanguage.1),de)">$LOCALIZE[31968]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),eng) | String.IsEqual(ListItem.Property(AudioLanguage.1),en)">$LOCALIZE[31969]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),fre) | String.IsEqual(ListItem.Property(AudioLanguage.1),fra) | String.IsEqual(ListItem.Property(AudioLanguage.1),fr)">$LOCALIZE[31970]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),spa) | String.IsEqual(ListItem.Property(AudioLanguage.1),es)">$LOCALIZE[31971]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),ita) | String.IsEqual(ListItem.Property(AudioLanguage.1),it)">$LOCALIZE[31972]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.1),ja)">$LOCALIZE[31973]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),kor) | String.IsEqual(ListItem.Property(AudioLanguage.1),ko)">$LOCALIZE[31974]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),chi) | String.IsEqual(ListItem.Property(AudioLanguage.1),zho) | String.IsEqual(ListItem.Property(AudioLanguage.1),zh)">$LOCALIZE[31975]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),rus) | String.IsEqual(ListItem.Property(AudioLanguage.1),ru)">$LOCALIZE[31976]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),por) | String.IsEqual(ListItem.Property(AudioLanguage.1),pt)">$LOCALIZE[31977]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),dut) | String.IsEqual(ListItem.Property(AudioLanguage.1),nld) | String.IsEqual(ListItem.Property(AudioLanguage.1),nl)">$LOCALIZE[31978]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.1),tur) | String.IsEqual(ListItem.Property(AudioLanguage.1),tr)">$LOCALIZE[31979]</value>
-		<value>$INFO[ListItem.Property(AudioLanguage.1)]</value>
-	</variable>
-	<variable name="VidInfo_ALang2">
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),ger) | String.IsEqual(ListItem.Property(AudioLanguage.2),deu) | String.IsEqual(ListItem.Property(AudioLanguage.2),de)">$LOCALIZE[31968]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),eng) | String.IsEqual(ListItem.Property(AudioLanguage.2),en)">$LOCALIZE[31969]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),fre) | String.IsEqual(ListItem.Property(AudioLanguage.2),fra) | String.IsEqual(ListItem.Property(AudioLanguage.2),fr)">$LOCALIZE[31970]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),spa) | String.IsEqual(ListItem.Property(AudioLanguage.2),es)">$LOCALIZE[31971]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),ita) | String.IsEqual(ListItem.Property(AudioLanguage.2),it)">$LOCALIZE[31972]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.2),ja)">$LOCALIZE[31973]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),kor) | String.IsEqual(ListItem.Property(AudioLanguage.2),ko)">$LOCALIZE[31974]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),chi) | String.IsEqual(ListItem.Property(AudioLanguage.2),zho) | String.IsEqual(ListItem.Property(AudioLanguage.2),zh)">$LOCALIZE[31975]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),rus) | String.IsEqual(ListItem.Property(AudioLanguage.2),ru)">$LOCALIZE[31976]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),por) | String.IsEqual(ListItem.Property(AudioLanguage.2),pt)">$LOCALIZE[31977]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),dut) | String.IsEqual(ListItem.Property(AudioLanguage.2),nld) | String.IsEqual(ListItem.Property(AudioLanguage.2),nl)">$LOCALIZE[31978]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.2),tur) | String.IsEqual(ListItem.Property(AudioLanguage.2),tr)">$LOCALIZE[31979]</value>
-		<value>$INFO[ListItem.Property(AudioLanguage.2)]</value>
-	</variable>
-	<variable name="VidInfo_ALang3">
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),ger) | String.IsEqual(ListItem.Property(AudioLanguage.3),deu) | String.IsEqual(ListItem.Property(AudioLanguage.3),de)">$LOCALIZE[31968]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),eng) | String.IsEqual(ListItem.Property(AudioLanguage.3),en)">$LOCALIZE[31969]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),fre) | String.IsEqual(ListItem.Property(AudioLanguage.3),fra) | String.IsEqual(ListItem.Property(AudioLanguage.3),fr)">$LOCALIZE[31970]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),spa) | String.IsEqual(ListItem.Property(AudioLanguage.3),es)">$LOCALIZE[31971]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),ita) | String.IsEqual(ListItem.Property(AudioLanguage.3),it)">$LOCALIZE[31972]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.3),ja)">$LOCALIZE[31973]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),kor) | String.IsEqual(ListItem.Property(AudioLanguage.3),ko)">$LOCALIZE[31974]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),chi) | String.IsEqual(ListItem.Property(AudioLanguage.3),zho) | String.IsEqual(ListItem.Property(AudioLanguage.3),zh)">$LOCALIZE[31975]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),rus) | String.IsEqual(ListItem.Property(AudioLanguage.3),ru)">$LOCALIZE[31976]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),por) | String.IsEqual(ListItem.Property(AudioLanguage.3),pt)">$LOCALIZE[31977]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),dut) | String.IsEqual(ListItem.Property(AudioLanguage.3),nld) | String.IsEqual(ListItem.Property(AudioLanguage.3),nl)">$LOCALIZE[31978]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.3),tur) | String.IsEqual(ListItem.Property(AudioLanguage.3),tr)">$LOCALIZE[31979]</value>
-		<value>$INFO[ListItem.Property(AudioLanguage.3)]</value>
-	</variable>
-	<variable name="VidInfo_ALang4">
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),ger) | String.IsEqual(ListItem.Property(AudioLanguage.4),deu) | String.IsEqual(ListItem.Property(AudioLanguage.4),de)">$LOCALIZE[31968]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),eng) | String.IsEqual(ListItem.Property(AudioLanguage.4),en)">$LOCALIZE[31969]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),fre) | String.IsEqual(ListItem.Property(AudioLanguage.4),fra) | String.IsEqual(ListItem.Property(AudioLanguage.4),fr)">$LOCALIZE[31970]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),spa) | String.IsEqual(ListItem.Property(AudioLanguage.4),es)">$LOCALIZE[31971]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),ita) | String.IsEqual(ListItem.Property(AudioLanguage.4),it)">$LOCALIZE[31972]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),jpn) | String.IsEqual(ListItem.Property(AudioLanguage.4),ja)">$LOCALIZE[31973]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),kor) | String.IsEqual(ListItem.Property(AudioLanguage.4),ko)">$LOCALIZE[31974]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),chi) | String.IsEqual(ListItem.Property(AudioLanguage.4),zho) | String.IsEqual(ListItem.Property(AudioLanguage.4),zh)">$LOCALIZE[31975]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),rus) | String.IsEqual(ListItem.Property(AudioLanguage.4),ru)">$LOCALIZE[31976]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),por) | String.IsEqual(ListItem.Property(AudioLanguage.4),pt)">$LOCALIZE[31977]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),dut) | String.IsEqual(ListItem.Property(AudioLanguage.4),nld) | String.IsEqual(ListItem.Property(AudioLanguage.4),nl)">$LOCALIZE[31978]</value>
-		<value condition="String.IsEqual(ListItem.Property(AudioLanguage.4),tur) | String.IsEqual(ListItem.Property(AudioLanguage.4),tr)">$LOCALIZE[31979]</value>
-		<value>$INFO[ListItem.Property(AudioLanguage.4)]</value>
-	</variable>
-	<expression name="VidInfo_ALangNew2">!String.IsEmpty(ListItem.Property(AudioLanguage.2)) + !String.IsEqual(ListItem.Property(AudioLanguage.2),und) + !String.IsEqual(ListItem.Property(AudioLanguage.2),ListItem.Property(AudioLanguage.1))</expression>
-	<expression name="VidInfo_ALangNew3">!String.IsEmpty(ListItem.Property(AudioLanguage.3)) + !String.IsEqual(ListItem.Property(AudioLanguage.3),und) + !String.IsEqual(ListItem.Property(AudioLanguage.3),ListItem.Property(AudioLanguage.1)) + !String.IsEqual(ListItem.Property(AudioLanguage.3),ListItem.Property(AudioLanguage.2))</expression>
-	<expression name="VidInfo_ALangNew4">!String.IsEmpty(ListItem.Property(AudioLanguage.4)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),und) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.1)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.2)) + !String.IsEqual(ListItem.Property(AudioLanguage.4),ListItem.Property(AudioLanguage.3))</expression>
-	<variable name="VidInfo_AudioLangs">
-		<value condition="!$EXP[VidInfo_ALangProps]">$VAR[VidInfo_ALang0]</value>
-		<value>$VAR[VidInfo_ALangFirst]$VAR[VidInfo_ALangSep2]$VAR[VidInfo_ALangSep3]$VAR[VidInfo_ALangSep4]</value>
-	</variable>
-	<variable name="VidInfo_ALangFirst">
-		<value condition="$EXP[VidInfo_ALangOk1]">$VAR[VidInfo_ALang1]</value>
-	</variable>
-	<!-- the comma only after a language that is shown (track 1 may be "und") -->
-	<variable name="VidInfo_ALangSep2">
-		<value condition="$EXP[VidInfo_ALangNew2] + $EXP[VidInfo_ALangOk1]">, $VAR[VidInfo_ALang2]</value>
-		<value condition="$EXP[VidInfo_ALangNew2]">$VAR[VidInfo_ALang2]</value>
-	</variable>
-	<variable name="VidInfo_ALangSep3">
-		<value condition="$EXP[VidInfo_ALangNew3] + [$EXP[VidInfo_ALangOk1] | $EXP[VidInfo_ALangNew2]]">, $VAR[VidInfo_ALang3]</value>
-		<value condition="$EXP[VidInfo_ALangNew3]">$VAR[VidInfo_ALang3]</value>
-	</variable>
-	<variable name="VidInfo_ALangSep4">
-		<value condition="$EXP[VidInfo_ALangNew4] + [$EXP[VidInfo_ALangOk1] | $EXP[VidInfo_ALangNew2] | $EXP[VidInfo_ALangNew3]]">, $VAR[VidInfo_ALang4]</value>
-		<value condition="$EXP[VidInfo_ALangNew4]">$VAR[VidInfo_ALang4]</value>
-	</variable>
 	<!-- TMDb credits (items outside the library): the department lists, filtered by job (Label2);
 	     writers without the source credits (characters, comic book, novel), every name once: compared
 	     with the hidden labels of VidInfo_CrNames, as Kodi takes the focused item of a list as the second value -->
@@ -2911,238 +2328,6 @@
 		<value condition="!String.IsEmpty(ListItem.Writer) + String.IsEqual(Window(Home).Property(eclipse.writer.src),ListItem.Writer) + !String.IsEmpty(Window(Home).Property(eclipse.writer.first))">$INFO[Window(Home).Property(eclipse.writer.first)]</value>
 		<value condition="!String.IsEmpty(ListItem.Writer)">$INFO[ListItem.Writer]</value>
 		<value>$VAR[VidInfo_CrWri_v0]$VAR[VidInfo_CrWri_v1]$VAR[VidInfo_CrWri_v2]$VAR[VidInfo_CrWri_v3]$VAR[VidInfo_CrWri_v4]$VAR[VidInfo_CrWri_v5]$VAR[VidInfo_CrWri_v6]$VAR[VidInfo_CrWri_v7]$VAR[VidInfo_CrWri_v8]$VAR[VidInfo_CrWri_v9]</value>
-	</variable>
-	<!-- details card grid: 2 rows x 3 columns, filled column by column with the first six available facts
-	     of the list below (priority order). Fact i lands in slot k when k-1 facts before it are available:
-	     the counter labels 7801+ hold one "x" per available fact before i (Control.GetLabel). -->
-	<expression name="VidInfo_FA_1">$EXP[VidInfo_Fact_dir]</expression>
-	<variable name="VidInfo_FB_1">
-		<value condition="$EXP[VidInfo_FA_1]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_2">$EXP[VidInfo_Fact_wri]</expression>
-	<variable name="VidInfo_FB_2">
-		<value condition="$EXP[VidInfo_FA_2]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_3">$EXP[VidInfo_Fact_orig]</expression>
-	<variable name="VidInfo_FB_3">
-		<value condition="$EXP[VidInfo_FA_3]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_4">!String.IsEmpty(ListItem.Country)</expression>
-	<variable name="VidInfo_FB_4">
-		<value condition="$EXP[VidInfo_FA_4]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_5">!String.IsEmpty(ListItem.Studio)</expression>
-	<variable name="VidInfo_FB_5">
-		<value condition="$EXP[VidInfo_FA_5]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_6">$EXP[VidInfo_Fact_aired]</expression>
-	<variable name="VidInfo_FB_6">
-		<value condition="$EXP[VidInfo_FA_6]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_7">$EXP[VidInfo_Fact_budget]</expression>
-	<variable name="VidInfo_FB_7">
-		<value condition="$EXP[VidInfo_FA_7]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_8">$EXP[VidInfo_Fact_revenue]</expression>
-	<variable name="VidInfo_FB_8">
-		<value condition="$EXP[VidInfo_FA_8]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_9">$EXP[VidInfo_Fact_audio]</expression>
-	<variable name="VidInfo_FB_9">
-		<value condition="$EXP[VidInfo_FA_9]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_10">!String.IsEmpty(ListItem.Genre)</expression>
-	<variable name="VidInfo_FB_10">
-		<value condition="$EXP[VidInfo_FA_10]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_11">!String.IsEmpty(ListItem.Set)</expression>
-	<variable name="VidInfo_FB_11">
-		<value condition="$EXP[VidInfo_FA_11]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_12">String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Premiered)</expression>
-	<variable name="VidInfo_FB_12">
-		<value condition="$EXP[VidInfo_FA_12]">x</value>
-	</variable>
-	<expression name="VidInfo_FA_13">!String.IsEmpty(ListItem.Votes)</expression>
-	<variable name="VidInfo_FS_1_name">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEmpty(Control.GetLabel(7801))">$LOCALIZE[31966]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEmpty(Control.GetLabel(7802))">$LOCALIZE[31962]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEmpty(Control.GetLabel(7803))">$LOCALIZE[31959]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEmpty(Control.GetLabel(7804))">$LOCALIZE[31960]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEmpty(Control.GetLabel(7805))">$LOCALIZE[31961]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEmpty(Control.GetLabel(7806))">$LOCALIZE[31965]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEmpty(Control.GetLabel(7807))">$LOCALIZE[31963]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEmpty(Control.GetLabel(7808))">$LOCALIZE[31964]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEmpty(Control.GetLabel(7809))">$LOCALIZE[31967]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEmpty(Control.GetLabel(7810))">$LOCALIZE[515]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEmpty(Control.GetLabel(7811))">$LOCALIZE[31941]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEmpty(Control.GetLabel(7812))">$LOCALIZE[31942]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEmpty(Control.GetLabel(7813))">$LOCALIZE[31943]</value>
-	</variable>
-	<variable name="VidInfo_FS_1_val">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEmpty(Control.GetLabel(7801))">$VAR[VidInfo_FactDirector]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEmpty(Control.GetLabel(7802))">$VAR[VidInfo_FactWriter]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEmpty(Control.GetLabel(7803))">$INFO[ListItem.OriginalTitle]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEmpty(Control.GetLabel(7804))">$INFO[ListItem.Country]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEmpty(Control.GetLabel(7805))">$VAR[VidInfo_Studio]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEmpty(Control.GetLabel(7806))">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEmpty(Control.GetLabel(7807))">$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEmpty(Control.GetLabel(7808))">$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEmpty(Control.GetLabel(7809))">$VAR[VidInfo_AudioLangs]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEmpty(Control.GetLabel(7810))">$INFO[ListItem.Genre]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEmpty(Control.GetLabel(7811))">$INFO[ListItem.Set]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEmpty(Control.GetLabel(7812))">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEmpty(Control.GetLabel(7813))">$INFO[ListItem.Votes]</value>
-	</variable>
-	<variable name="VidInfo_FS_2_name">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),x)">$LOCALIZE[31966]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),x)">$LOCALIZE[31962]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),x)">$LOCALIZE[31959]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),x)">$LOCALIZE[31960]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),x)">$LOCALIZE[31961]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),x)">$LOCALIZE[31965]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),x)">$LOCALIZE[31963]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),x)">$LOCALIZE[31964]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),x)">$LOCALIZE[31967]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),x)">$LOCALIZE[515]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),x)">$LOCALIZE[31941]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),x)">$LOCALIZE[31942]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),x)">$LOCALIZE[31943]</value>
-	</variable>
-	<variable name="VidInfo_FS_2_val">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),x)">$VAR[VidInfo_FactDirector]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),x)">$VAR[VidInfo_FactWriter]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),x)">$INFO[ListItem.OriginalTitle]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),x)">$INFO[ListItem.Country]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),x)">$VAR[VidInfo_Studio]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),x)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),x)">$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),x)">$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),x)">$VAR[VidInfo_AudioLangs]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),x)">$INFO[ListItem.Genre]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),x)">$INFO[ListItem.Set]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),x)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),x)">$INFO[ListItem.Votes]</value>
-	</variable>
-	<variable name="VidInfo_FS_3_name">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xx)">$LOCALIZE[31966]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xx)">$LOCALIZE[31962]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xx)">$LOCALIZE[31959]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xx)">$LOCALIZE[31960]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xx)">$LOCALIZE[31961]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xx)">$LOCALIZE[31965]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xx)">$LOCALIZE[31963]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xx)">$LOCALIZE[31964]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xx)">$LOCALIZE[31967]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xx)">$LOCALIZE[515]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xx)">$LOCALIZE[31941]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xx)">$LOCALIZE[31942]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xx)">$LOCALIZE[31943]</value>
-	</variable>
-	<variable name="VidInfo_FS_3_val">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xx)">$VAR[VidInfo_FactDirector]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xx)">$VAR[VidInfo_FactWriter]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xx)">$INFO[ListItem.OriginalTitle]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xx)">$INFO[ListItem.Country]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xx)">$VAR[VidInfo_Studio]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xx)">$VAR[VidInfo_AudioLangs]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xx)">$INFO[ListItem.Genre]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xx)">$INFO[ListItem.Set]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xx)">$INFO[ListItem.Votes]</value>
-	</variable>
-	<variable name="VidInfo_FS_4_name">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xxx)">$LOCALIZE[31966]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xxx)">$LOCALIZE[31962]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xxx)">$LOCALIZE[31959]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xxx)">$LOCALIZE[31960]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xxx)">$LOCALIZE[31961]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xxx)">$LOCALIZE[31965]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xxx)">$LOCALIZE[31963]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xxx)">$LOCALIZE[31964]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xxx)">$LOCALIZE[31967]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xxx)">$LOCALIZE[515]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xxx)">$LOCALIZE[31941]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xxx)">$LOCALIZE[31942]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xxx)">$LOCALIZE[31943]</value>
-	</variable>
-	<variable name="VidInfo_FS_4_val">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xxx)">$VAR[VidInfo_FactDirector]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xxx)">$VAR[VidInfo_FactWriter]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xxx)">$INFO[ListItem.OriginalTitle]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xxx)">$INFO[ListItem.Country]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xxx)">$VAR[VidInfo_Studio]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xxx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xxx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xxx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xxx)">$VAR[VidInfo_AudioLangs]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xxx)">$INFO[ListItem.Genre]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xxx)">$INFO[ListItem.Set]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xxx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xxx)">$INFO[ListItem.Votes]</value>
-	</variable>
-	<variable name="VidInfo_FS_5_name">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xxxx)">$LOCALIZE[31966]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xxxx)">$LOCALIZE[31962]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xxxx)">$LOCALIZE[31959]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xxxx)">$LOCALIZE[31960]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xxxx)">$LOCALIZE[31961]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xxxx)">$LOCALIZE[31965]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xxxx)">$LOCALIZE[31963]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xxxx)">$LOCALIZE[31964]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xxxx)">$LOCALIZE[31967]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xxxx)">$LOCALIZE[515]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xxxx)">$LOCALIZE[31941]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xxxx)">$LOCALIZE[31942]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xxxx)">$LOCALIZE[31943]</value>
-	</variable>
-	<variable name="VidInfo_FS_5_val">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xxxx)">$VAR[VidInfo_FactDirector]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xxxx)">$VAR[VidInfo_FactWriter]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xxxx)">$INFO[ListItem.OriginalTitle]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xxxx)">$INFO[ListItem.Country]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xxxx)">$VAR[VidInfo_Studio]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xxxx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xxxx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xxxx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xxxx)">$VAR[VidInfo_AudioLangs]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xxxx)">$INFO[ListItem.Genre]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xxxx)">$INFO[ListItem.Set]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xxxx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xxxx)">$INFO[ListItem.Votes]</value>
-	</variable>
-	<variable name="VidInfo_FS_6_name">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xxxxx)">$LOCALIZE[31966]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xxxxx)">$LOCALIZE[31962]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xxxxx)">$LOCALIZE[31959]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xxxxx)">$LOCALIZE[31960]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xxxxx)">$LOCALIZE[31961]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xxxxx)">$LOCALIZE[31965]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xxxxx)">$LOCALIZE[31963]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xxxxx)">$LOCALIZE[31964]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xxxxx)">$LOCALIZE[31967]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xxxxx)">$LOCALIZE[515]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xxxxx)">$LOCALIZE[31941]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xxxxx)">$LOCALIZE[31942]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xxxxx)">$LOCALIZE[31943]</value>
-	</variable>
-	<variable name="VidInfo_FS_6_val">
-		<value condition="$EXP[VidInfo_FA_1] + String.IsEqual(Control.GetLabel(7801),xxxxx)">$VAR[VidInfo_FactDirector]</value>
-		<value condition="$EXP[VidInfo_FA_2] + String.IsEqual(Control.GetLabel(7802),xxxxx)">$VAR[VidInfo_FactWriter]</value>
-		<value condition="$EXP[VidInfo_FA_3] + String.IsEqual(Control.GetLabel(7803),xxxxx)">$INFO[ListItem.OriginalTitle]</value>
-		<value condition="$EXP[VidInfo_FA_4] + String.IsEqual(Control.GetLabel(7804),xxxxx)">$INFO[ListItem.Country]</value>
-		<value condition="$EXP[VidInfo_FA_5] + String.IsEqual(Control.GetLabel(7805),xxxxx)">$VAR[VidInfo_Studio]</value>
-		<value condition="$EXP[VidInfo_FA_6] + String.IsEqual(Control.GetLabel(7806),xxxxx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_7] + String.IsEqual(Control.GetLabel(7807),xxxxx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.budget)]</value>
-		<value condition="$EXP[VidInfo_FA_8] + String.IsEqual(Control.GetLabel(7808),xxxxx)">$INFO[Window(Home).Property(TMDbHelper.ListItem.revenue)]</value>
-		<value condition="$EXP[VidInfo_FA_9] + String.IsEqual(Control.GetLabel(7809),xxxxx)">$VAR[VidInfo_AudioLangs]</value>
-		<value condition="$EXP[VidInfo_FA_10] + String.IsEqual(Control.GetLabel(7810),xxxxx)">$INFO[ListItem.Genre]</value>
-		<value condition="$EXP[VidInfo_FA_11] + String.IsEqual(Control.GetLabel(7811),xxxxx)">$INFO[ListItem.Set]</value>
-		<value condition="$EXP[VidInfo_FA_12] + String.IsEqual(Control.GetLabel(7812),xxxxx)">$INFO[ListItem.Premiered]</value>
-		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xxxxx)">$INFO[ListItem.Votes]</value>
 	</variable>
 	<include name="VidInfo_MoreRow">
 		<control type="grouplist" id="9100">
@@ -6875,11 +6060,6 @@
 		<value condition="Control.HasFocus(9490) + !String.IsEmpty(Container(9480).ListItem.Art(fanart))">$INFO[Container(9480).ListItem.Art(fanart)]</value>
 		<value>$VAR[VidInfo_PersonFanart]</value>
 	</variable>
-	<!-- the shared short name is "TrueHD" (narrow panels); here there is room for the full one -->
-	<variable name="VidInfo_Sound">
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)">Dolby TrueHD$VAR[Home_HeroAudioChannelsLI, ,]</value>
-		<value>$VAR[Home_HeroAudioLI]</value>
-	</variable>
 	<variable name="VidInfo_Age">
 		<value condition="String.IsEqual(ListItem.Mpaa,Rated)"/>
 		<value condition="[[String.IsEqual(System.Locale(iso),DE) | String.IsEqual(System.Locale(iso),AT) | String.IsEqual(System.Locale(iso),CH) | String.IsEqual(System.Locale(iso),LI)] + [String.IsEqual(ListItem.Mpaa,18) | String.IsEqual(ListItem.Mpaa,Rated 18)]] | [[String.StartsWith(ListItem.Mpaa,FSK) | String.StartsWith(ListItem.Mpaa,Rated FSK) | String.StartsWith(ListItem.Mpaa,DE:) | String.StartsWith(ListItem.Mpaa,Germany:)] + String.EndsWith(ListItem.Mpaa,18)]">FSK 18</value>
@@ -6948,10 +6128,6 @@
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
-	<variable name="VidInfo_End">
-		<value condition="$EXP[EC_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
-		<value>$INFO[ListItem.EndTime]</value>
-	</variable>
 	<expression name="VidInfo_HasTag">!String.IsEmpty(ListItem.Tagline) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.TVShowTitle)]</expression>
 	<variable name="VidInfo_Tag">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season,  ·  $LOCALIZE[20373] ,]$INFO[ListItem.Episode,  ·  $LOCALIZE[20359] ,]</value>

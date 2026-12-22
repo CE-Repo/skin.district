@@ -59,11 +59,10 @@
 	<!-- a folder without DBID ("See all" of a plugin) or the tile a card adds at its end (Home_PosterCard, eclipse_more) -->
 	<expression name="Home_IsMoreItem">[ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] | !String.IsEmpty(ListItem.Property(eclipse_more))</expression>
 	<!-- variables -->
-	<!-- own sources for the spotlight and the two cards (Skin settings > Custom rows: Spotlight, Left card,
-	     Right card): an add-on folder / widget, a playlist, a library node or a favourite, picked like a custom row
-	     and kept in Skin.String(CustomRow.Hero / CardA / CardC.*). Not set: the skin's own contextual choice -->
+	<!-- own sources for the spotlight and the fixed row (Skin settings > Custom rows: Spotlight, Fixed widget): an
+	     add-on folder / widget, a playlist, a library node or a favourite, picked like a custom row and kept in
+	     Skin.String(CustomRow.Hero / CardC.*). Not set: the skin's own contextual choice -->
 	<expression name="Home_CustomHero">!String.IsEmpty(Skin.String(CustomRow.Hero.Path))</expression>
-	<expression name="Home_CustomA">!String.IsEmpty(Skin.String(CustomRow.CardA.Path))</expression>
 	<expression name="Home_CustomC">!String.IsEmpty(Skin.String(CustomRow.CardC.Path))</expression>
 	<variable name="Home_SrcPathHero">
 		<value condition="String.StartsWith(Skin.String(CustomRow.Hero.Path),plugin://plugin.video.themoviedb.helper/) + String.Contains(Skin.String(CustomRow.Hero.Path),?)">$INFO[Skin.String(CustomRow.Hero.Path)]&amp;labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
@@ -111,10 +110,6 @@
 		<value condition="$EXP[Home_CustomC]">$LOCALIZE[31164]</value>
 		<value>$VAR[EC_RowC_Title]</value>
 	</variable>
-	<variable name="Home_CardIconC">
-		<value condition="$EXP[Home_CustomC]">eclipse/icons/28/home.png</value>
-		<value>$VAR[EC_RowC_Icon]</value>
-	</variable>
 	<variable name="Home_CardPathC">
 		<value condition="$EXP[Home_CustomC]">$VAR[Home_SrcPathC]</value>
 		<value>$VAR[EC_RowC_Path]</value>
@@ -140,7 +135,6 @@
 		<value>$VAR[Home_LandArt]</value>
 	</variable>
 	<!-- folders of an add-on (TMDb Helper's shows, ...) are real items there, not a "See all" tile -->
-	<expression name="Home_CardIsMoreA">!String.IsEmpty(ListItem.Property(eclipse_more)) | [!$EXP[Home_CustomA] + $EXP[Home_IsMoreItem]]</expression>
 	<expression name="Home_CardIsMoreC">!String.IsEmpty(ListItem.Property(eclipse_more)) | [!$EXP[Home_CustomC] + $EXP[Home_IsMoreItem]]</expression>
 	<!-- settings: what the spotlight / a card shows -->
 	<variable name="Home_SrcValueHero">
@@ -236,9 +230,6 @@
 		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,10)">9.1</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioChannels)">$INFO[Container(9101).ListItem.AudioChannels,, ch]</value>
 	</variable>
-	<variable name="Home_HeroAudio">
-		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioCodec)">$VAR[Home_HeroAudioCodec]$VAR[Home_HeroAudioChannels, ,]</value>
-	</variable>
 	<!-- hero genre chip: only the first genre ("Horror / Thriller" -> "Horror"). Kodi cannot split the list,
 	     so the known TMDb names are matched at its start; anything else shows as it is -->
 	<variable name="Home_HeroGenre">
@@ -329,13 +320,6 @@
 		<value condition="String.StartsWith(ListItem.Genre,War / )">War</value>
 		<value>$INFO[ListItem.Genre]</value>
 	</variable>
-	<variable name="Home_HeroRes">
-		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,8K)">8K</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,4K) | String.IsEqual(Container(9101).ListItem.VideoResolution,2160)">4K Ultra HD</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,1080)">Full HD</value>
-		<value condition="String.IsEqual(Container(9101).ListItem.VideoResolution,720)">HD</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.VideoResolution)">SD</value>
-	</variable>
 	<!-- show status for TV shows in the corner chip: next episode / runs on / ended (TMDb Helper's service while it holds this show) -->
 	<expression name="Home_HeroStatusSvcLI">String.IsEqual(ListItem.DBType,tvshow) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
 	<expression name="Home_HeroHasStatusLI">[$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)] | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)] | [$EXP[Home_HeroStatusSvcLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Ended) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Canceled) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Returning Series) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Continuing) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]] | [String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]]</expression>
@@ -350,12 +334,9 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]">$LOCALIZE[31060]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
 	</variable>
-	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
-	<!-- Eclipse: the hero always has its buttons (the former setting eclipse.hero.nobuttons is gone) -->
 	<!-- hero: only one of the two info lines (technology or film) is shown: tagline and plot move up a row, the plot gets a line more -->
 	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(eclipse.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(eclipse.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(eclipse.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(eclipse.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(eclipse.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(eclipse.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(eclipse.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(eclipse.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(eclipse.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(eclipse.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(eclipse.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(eclipse.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(eclipse.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(eclipse.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(eclipse.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]] | [!Skin.HasSetting(eclipse.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)] | [!Skin.HasSetting(eclipse.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)] | [!Skin.HasSetting(eclipse.hero.hide.year) + !String.IsEmpty(ListItem.Year)] | [!Skin.HasSetting(eclipse.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)] | [!Skin.HasSetting(eclipse.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]]]</expression>
-	<expression name="Home_HeroPlain">false</expression>
 	<!-- Eclipse: the row under the hero shows landscape tiles without text (eclipse.home.hidelandtext; it is 50 lower):
 	     the plot one line longer -->
 	<expression name="Home_HeroLandExtra">Skin.HasSetting(eclipse.home.hidelandtext) + [[!$EXP[Home_RowsFocus] + $EXP[Home_LandC]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]]</expression>
@@ -365,22 +346,19 @@
 	<variable name="Home_EmptyHero">
 		<value>$LOCALIZE[31541].</value>
 	</variable>
-	<!-- caption below the posters of the two cards: title (default) or runtime / date (eclipse.caption.A / .C = info) -->
-	<expression name="Home_CaptionTitleA">!String.IsEqual(Skin.String(eclipse.caption.A),info)</expression>
+	<!-- caption below the posters of the fixed row: title (default) or runtime / date (eclipse.caption.C = info) -->
 	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(eclipse.caption.C),info)</expression>
 	<variable name="Home_PosterCaptionC">
 		<value condition="!String.IsEmpty(ListItem.Property(eclipse_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(ListItem.Duration)">$VAR[EC_DurItem]</value>
 		<value condition="$EXP[Home_CustomC]">$INFO[ListItem.Year]</value>
-		<value condition="$EXP[EC_RowC_IsAdded]">$INFO[ListItem.DateAdded]</value>
-		<value>$VAR[EC_DurItem]</value>
+		<value>$INFO[ListItem.DateAdded]</value>
 	</variable>
 	<variable name="Home_NowPlayingLine">
 		<value>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 	</variable>
 
-	<!-- Eclipse hero: the line above the title (time of day, then when it ends: before or after midnight) -->
 	<!-- "Ends at" chip of the info lines (kind "end", eclipse.pill2; the resume point when started) -->
 	<variable name="Home_EndChip">
 		<value condition="Container(9101).ListItem.IsResumable">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
@@ -399,9 +377,7 @@
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[EC_DurItem]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- hero buttons (Home_HeroButtons): play is always filled white, the others are outlined until they have the
-	     focus; the focused one wears the corona (a ring in the accent with a soft glow) -->
-	<!-- Eclipse: Play is filled only while focused, like Trailer and Info; the fill is the accent colour (Skin settings >
+	<!-- hero buttons (Home_HeroButtons): Play is filled only while focused, like Trailer and Info; the fill is the accent colour (Skin settings >
 	     Colours), the text on it EC_OnAccent (dark or white, whichever reads better on the accent) -->
 	<!-- top line -->
 	<!-- Eclipse: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
@@ -516,7 +492,7 @@
 			<content target="$VAR[Home_HeroTarget]" limit="10" sortby="$VAR[Home_HeroSort]" browse="never">$VAR[Home_HeroPath]</content>
 		</control>
 	</include>
-	<!-- hero: the rotating spotlight (9101) normally, the focused tile while a shelf below (9120/9140) has focus.
+	<!-- hero: the rotating spotlight (9101) normally, the focused tile while a shelf below (9140, the own rows) has focus.
 	     Eclipse: no card; the fanart fills the screen behind it (Home_Backdrop), the text stands on the left -->
 	<include name="Home_Hero">
 		<control type="group">
@@ -546,7 +522,7 @@
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
 				<param name="cid" value="7820"/>
-				<param name="nobtn" value="[$EXP[Home_HeroPlain] | !$EXP[Home_BtnsShown]]"/>
+				<param name="nobtn" value="[!$EXP[Home_BtnsShown]]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
@@ -560,7 +536,7 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="cid" value="7821"/>
-				<param name="nobtn" value="[$EXP[Home_HeroPlain] | Skin.HasSetting(eclipse.hero.hidebuttons)]"/>
+				<param name="nobtn" value="Skin.HasSetting(eclipse.hero.hidebuttons)"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
@@ -916,7 +892,6 @@
 						<param name="li" value="$PARAM[li]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="150"/>
-						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="visible" value="[![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
@@ -925,7 +900,6 @@
 						<param name="li" value="$PARAM[li]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="186"/>
-						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="visible" value="[![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
@@ -934,7 +908,6 @@
 						<param name="li" value="$PARAM[li]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="222"/>
-						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="visible" value="[![$PARAM[nobtn]] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
@@ -943,7 +916,6 @@
 						<param name="li" value="$PARAM[li]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="258"/>
-						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="visible" value="[![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]]"/>
@@ -952,7 +924,6 @@
 						<param name="li" value="$PARAM[li]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="294"/>
-						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="visible" value="[$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
@@ -961,7 +932,6 @@
 						<param name="li" value="$PARAM[li]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="330"/>
-						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="visible" value="[$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]]"/>
@@ -970,7 +940,6 @@
 						<param name="li" value="$PARAM[li]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="366"/>
-						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="visible" value="[$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]]"/>
@@ -1246,15 +1215,13 @@
 	</include>
 	<!-- hero buttons: Play (filled), Trailer, Info; as wide as their words, so each is one auto-width button per
 	     layer: the coloured glass, the glass and the texts are drawn by disabled twins with the same label (the
-	     same width), the focusable buttons (9110, 9112, 9111) lie on top with nothing drawn. Without buttons
-	     (eclipse.hero.nobuttons) 9110 alone stands for the whole hero -->
+	     same width), the focusable buttons (9110, 9112, 9111) lie on top with nothing drawn -->
 	<include name="Home_HeroButtons">
 		<control type="group">
 			<!-- Eclipse: all layers lower under the plot when it takes the extra line (Home_HeroLandExtra; 7737 / 7736, the focused card 7797 / 7796:
 			     does it fit without) -->
 			<animation effect="slide" start="0,0" end="0,36" time="320" tween="sine" easing="inout" condition="$EXP[Home_HeroLandExtra] + [[!$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]] | [$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7797).NumPages,1)] | [[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7796).NumPages,1)]]]]">Conditional</animation>
 			<control type="group">
-				<visible>!$EXP[Home_HeroPlain]</visible>
 				<!-- Eclipse: always there, also while a row or the menu bar has the focus (plain glass then); they work for the
 				     spotlight: up from the rows brings it back. Or only with the focus on the spotlight (Home_BtnsShown) -->
 				<include content="Anim_HeroFaceSwap">
@@ -1296,7 +1263,7 @@
 						<disabledcolor>00000000</disabledcolor>
 						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_TrailerOn]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1311,7 +1278,7 @@
 						<disabledcolor>00000000</disabledcolor>
 						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_HasHero]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
 					</control>
 				</control>
@@ -1350,7 +1317,7 @@
 						<disabledcolor>00000000</disabledcolor>
 						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_TrailerOn]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9112)">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1365,7 +1332,7 @@
 						<disabledcolor>00000000</disabledcolor>
 						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_HasHero]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9111)">Conditional</animation>
 					</control>
 				</control>
@@ -1404,7 +1371,7 @@
 						<disabledcolor>$VAR[EC_BtnInk]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
-						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_TrailerOn]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9112)">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1419,7 +1386,7 @@
 						<disabledcolor>$VAR[EC_BtnInk]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
-						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_HasHero]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9111)">Conditional</animation>
 					</control>
 				</control>
@@ -1458,7 +1425,7 @@
 						<disabledcolor>$VAR[EC_BtnText]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
-						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_TrailerOn]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1473,7 +1440,7 @@
 						<disabledcolor>$VAR[EC_BtnText]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
-						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<visible>$EXP[Home_HasHero]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
 					</control>
 				</control>
@@ -1506,10 +1473,7 @@
 					<focusedcolor>00000000</focusedcolor>
 					<texturefocus/>
 					<texturenofocus/>
-					<onclick condition="!$EXP[Home_HeroPlain]">$VAR[Home_PlayAction]</onclick>
-					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">SetFocus(9101)</onclick>
-					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">Action(Info)</onclick>
-					<onclick condition="$EXP[Home_HeroPlain] + $EXP[Home_HasHero]">SetFocus(9110)</onclick>
+					<onclick>$VAR[Home_PlayAction]</onclick>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<onup>9000</onup>
 					<ondown>$VAR[Home_DownFromHero]</ondown>
@@ -1532,7 +1496,7 @@
 					<onup>9000</onup>
 					<ondown>$VAR[Home_DownFromHero]</ondown>
 					<onback>9000</onback>
-					<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+					<visible>$EXP[Home_TrailerOn]</visible>
 				</control>
 				<control type="button" id="9111">
 					<width>auto</width>
@@ -1552,12 +1516,11 @@
 					<onup>9000</onup>
 					<ondown>$VAR[Home_DownFromHero]</ondown>
 					<onback>9000</onback>
-					<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+					<visible>$EXP[Home_HasHero]</visible>
 				</control>
 			</control>
 		</control>
 	</include>
-	<!-- Eclipse: ambient fill (Home_Backdrop): TMDb Helper's main colour of the fanart (Home.xml switches it on) -->
 	<!-- the mirrored blur tile behind the fanart: the skin's own of exactly the picture on show (eclipse_host.py, Ambient),
 	     else TMDb Helper's (its -tiled.jpg) while the skin's is not there -->
 	<variable name="Home_AmbientTile">
@@ -1679,9 +1642,9 @@
 		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroArtLI]</value>
 		<value>$VAR[Home_HeroArt]</value>
 	</variable>
-	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container 9120/9140).
+	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container: 9140 or an own row).
 	     Unless eclipse.hero.stay (Look, "Follows the cards" off; on by default): then the hero keeps the spotlight -->
-	<expression name="Home_CardHero">[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9120) + !$EXP[Home_CardIsMoreA]] | [Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(eclipse_more))]] + !Skin.HasSetting(eclipse.hero.stay)</expression>
+	<expression name="Home_CardHero">[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(eclipse_more))]] + !Skin.HasSetting(eclipse.hero.stay)</expression>
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[EC_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
@@ -1704,19 +1667,6 @@
 		<value condition="String.IsEqual(ListItem.Mpaa,R) | String.IsEqual(ListItem.Mpaa,Rated R)">R</value>
 		<value condition="String.IsEqual(ListItem.Mpaa,G) | String.IsEqual(ListItem.Mpaa,Rated G)">G</value>
 		<value>$INFO[ListItem.Mpaa]</value>
-	</variable>
-	<variable name="Home_HeroHDRLI">
-		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,FEL)">DV P7 FEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,MEL)">DV P7 MEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + !String.IsEmpty(ListItem.HdrDetail)">DV P$INFO[ListItem.HdrDetail]</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
-		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
-		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
 	<variable name="Home_HeroHDRLongLI">
 		<!-- hero (card face); Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
@@ -1771,29 +1721,6 @@
 		<value condition="String.IsEqual(ListItem.AudioChannels,10)">9.1</value>
 		<value condition="!String.IsEmpty(ListItem.AudioChannels)">$INFO[ListItem.AudioChannels,, ch]</value>
 	</variable>
-	<variable name="Home_HeroAudioLI">
-		<value condition="!String.IsEmpty(ListItem.AudioCodec)">$VAR[Home_HeroAudioCodecLI]$VAR[Home_HeroAudioChannelsLI, ,]</value>
-	</variable>
-	<!-- narrow library panel (500 wide): Dolby Digital Plus as DD+ (Dolby Digital stays spelled out), so 4K · Dolby Vision · audio · Atmos fit in one row -->
-	<variable name="Home_HeroAudioShortLI">
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">DD+$VAR[Home_HeroAudioChannelsLI, ,]</value>
-		<value condition="!String.IsEmpty(ListItem.AudioCodec)">$VAR[Home_HeroAudioCodecLI]$VAR[Home_HeroAudioChannelsLI, ,]</value>
-	</variable>
-	<variable name="Home_HeroResLI">
-		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">Full HD</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
-		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
-	</variable>
-	<!-- hero (card face): 4K spelled out as "4K Ultra HD" -->
-	<variable name="Home_HeroResLongLI">
-		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K Ultra HD</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">Full HD</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
-		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
-	</variable>
 	<variable name="Home_HeroRuntimeLI">
 		<value>$VAR[EC_DurFocus]</value>
 	</variable>
@@ -1805,9 +1732,7 @@
 	</variable>
 	<!-- cards -->
 	<include name="Home_CardHeader">
-		<param name="hasnext">false</param>
 		<param name="titlew">400</param>
-		<param name="chevx">484</param>
 		<definition>
 			<control type="label">
 				<left>28</left>
@@ -2324,12 +2249,8 @@
 				<!-- Eclipse: landscape tiles without text under them (eclipse.home.hidelandtext): header and tiles 50 lower -->
 				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(eclipse.home.hidelandtext) + $PARAM[land]">Conditional</animation>
 				<include content="Home_CardHeader">
-					<param name="icon" value="$PARAM[icon]"/>
 					<param name="title" value="$PARAM[title]"/>
-					<param name="id" value="$PARAM[id]"/>
-					<param name="hasnext" value="$PARAM[hasnext]"/>
 					<param name="titlew" value="694"/>
-					<param name="chevx" value="770"/>
 				</include>
 				<control type="label">
 					<left>28</left>
@@ -2385,7 +2306,6 @@
 					<itemlayout width="388" height="296" condition="$PARAM[land]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
-							<param name="caption" value="$PARAM[caption]"/>
 							<param name="art" value="$PARAM[landart]"/>
 							<param name="ismore" value="$PARAM[ismore]"/>
 						</include>
@@ -2393,7 +2313,6 @@
 					<focusedlayout width="388" height="296" condition="$PARAM[land]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
-							<param name="caption" value="$PARAM[caption]"/>
 							<param name="art" value="$PARAM[landart]"/>
 							<param name="ismore" value="$PARAM[ismore]"/>
 							<param name="focused" value="true"/>
@@ -2513,7 +2432,6 @@
 			<include content="Home_PosterCard">
 				<param name="id" value="9140"/>
 				<param name="title" value="$VAR[Home_CardTitleC]"/>
-				<param name="icon" value="$VAR[Home_CardIconC]"/>
 				<param name="target" value="$VAR[Home_CardTargetC]"/>
 				<param name="content" value="$VAR[Home_CardPathC]"/>
 				<param name="sortby2" value="random"/>
@@ -2527,7 +2445,6 @@
 				<param name="ismore" value="$EXP[Home_CardIsMoreC]"/>
 				<param name="onup" value="SetFocus(9110)"/>
 				<param name="ondown" value="$VAR[Home_DownFromC]"/>
-				<param name="hasnext" value="Integer.IsGreater(Container(9930).NumItems,0)"/>
 			</include>
 		</control>
 	</include>
@@ -2557,7 +2474,6 @@
 	<include name="Home_CustomRow">
 		<param name="w">page_width</param>
 		<param name="listw">1854</param>
-		<param name="chevx">770</param>
 		<param name="listvis">true</param>
 		<param name="listfade">false</param>
 		<definition>
@@ -2573,11 +2489,7 @@
 				<control type="group">
 					<visible>$PARAM[deco]</visible>
 					<include content="Home_CardHeader">
-						<param name="icon" value="eclipse/icons/28/home.png"/>
 						<param name="title" value="$VAR[CustomRow_Title$PARAM[n]]"/>
-						<param name="id" value="$PARAM[id]"/>
-						<param name="hasnext" value="$EXP[Home_GHasNext$PARAM[g]]"/>
-						<param name="chevx" value="$PARAM[chevx]"/>
 					</include>
 				</control>
 				<!-- Eclipse: loading placeholder in the row's format (poster / landscape), like the fixed row -->
@@ -2607,7 +2519,6 @@
 					<itemlayout width="388" height="296" condition="$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
-							<param name="caption" value="$INFO[ListItem.Label]"/>
 							<param name="art" value="$VAR[Home_LandArtCustom]"/>
 							<param name="ismore" value="false"/>
 						</include>
@@ -2615,7 +2526,6 @@
 					<focusedlayout width="388" height="296" condition="$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
-							<param name="caption" value="$INFO[ListItem.Label]"/>
 							<param name="art" value="$VAR[Home_LandArtCustom]"/>
 							<param name="ismore" value="false"/>
 							<param name="focused" value="true"/>

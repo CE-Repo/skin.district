@@ -167,18 +167,13 @@ SETTINGS_ITEM = '''		<item>
 			<visible>$EXP[CustomRow{n}Used]</visible>
 		</item>'''
 
+
 def rows_part():
     """per-row variables and settings items: always all MAX_ROWS rows"""
     rows = MAX_ROWS
     out = []
     for n in range(1, rows + 1):
         out += ROW.format(n=n, id=9740 + n).split('\n')
-    # "+ Add row" puts the new row into the first free slot
-    out.append('\t<variable name="CustomRows_Next">')
-    for n in range(1, rows):
-        out.append('\t\t<value condition="!$EXP[CustomRow%dUsed]">%d</value>' % (n, n))
-    out.append('\t\t<value>%d</value>' % rows)
-    out.append('\t</variable>')
     out += expression('CustomRows_Full', '$EXP[CustomRow%dUsed]' % rows)
     out += expression('CustomRows_ProbeStale', ' | '.join('$EXP[CustomRow%d_ProbeStale]' % n for n in range(1, rows + 1)))
     out.append('\t<include name="CustomRows_SettingsItems">')
@@ -218,7 +213,6 @@ def pills_part():
         last = '$EXP[CustomMenu%dUsed]' % n + (' + !$EXP[CustomMenu%dUsed]' % (n + 1) if n < pills else '')
         out += expression('CustomMenu%dLast' % n, last)
     out += expression('CustomMenu_Has', '$EXP[CustomMenu1Used]')
-    out += expression('CustomMenu_Full', '$EXP[CustomMenu%dUsed]' % pills)
     out.append('\t<!-- own main-menu items: pill n is control %d + n - 1, inside the bar\'s grouplist -->' % (PILL_BASE - 1))
     out += ['\t<include name="EC_CustomMenuPills">', '\t\t<definition>']
     for n in range(1, pills + 1):
@@ -229,16 +223,6 @@ def pills_part():
     for n in range(1, pills + 1):
         out.append('\t\t<value condition="$EXP[CustomMenu%dLast]">SetFocus(%d)</value>' % (n, PILL_BASE + n - 1))
     out.append('\t</variable>')
-    # the last item's pill meets the clock: its focus pill is rounded on the left only. A button texture takes
-    # no $VAR, so its own focus pill turns transparent and EC_NavPills draws the left-capped one
-    # (the pills stay direct children of the grouplist: it only links its direct children for left/right)
-    for n in range(1, pills + 1):
-        out.append('\t<variable name="CustomMenu_PillInk%d">' % n)
-        out.append('\t\t<value condition="$EXP[CustomMenu%dLast]">00FFFFFF</value>' % n)
-        out.append('\t\t<value>$VAR[EC_Ink]</value>')
-        out.append('\t</variable>')
-    last = ' | '.join('[$EXP[CustomMenu%dLast] + Control.HasFocus(%d)]' % (n, PILL_BASE + n - 1) for n in range(1, pills + 1))
-    out.append('\t<expression name="CustomMenu_LastFocused">%s</expression>' % last)
     # skin settings: the items in their order
     out.append('\t<include name="CustomMenu_SettingsItems">')
     for n in range(1, pills + 1):

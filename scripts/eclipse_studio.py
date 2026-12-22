@@ -18,8 +18,6 @@
   empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
   (or the buttons).
 
-- Info dialog hero: is the art dark under the button bar (eclipse_home.DarkArt, Window(Home).Property(eclipse.dark.info)).
-
 - Reviews: fetched in a thread of their own next to this loop, see Reviews below.
 
 - Video library: the view remembered per add-on (ViewMemory below; the view picker saves it), and the ratings of the focused
@@ -57,7 +55,7 @@ import xbmcvfs
 
 # the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
-import eclipse_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties, dark art)
+import eclipse_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
 from eclipse_common import HOME, TMDBH, flag, info_labels  # noqa: E402  (several info labels in one call)
 
 LIBRARY = 10025
@@ -225,7 +223,6 @@ def first_studio(studio):
         if separator in studio:
             return studio.split(separator)[0].strip()
     return studio.strip()
-
 
 
 # ==============================================================================================
@@ -492,7 +489,6 @@ def main():
     away = 0.0
     focus_state = {}
     lazy_state = {}
-    dark = mh.DarkArt(home, mh.INFO_PROP, mh.INFO_ASPECT, mh.ART_INFO)
     tick_at = activity = time.time()
     token_at = full_at = 0.0
     focused_last = None
@@ -529,7 +525,6 @@ def main():
                     tmdb_type, uid, *labels = info_labels(*ITEM_LABELS)
                     labels = tuple(labels)
                     ratings_on = xbmc.getCondVisibility(RATINGS_ON)
-                    dark.update()  # one label read, PIL only for new art
                     if (tmdb_type, uid) + labels != item:
                         item, activity = (tmdb_type, uid) + labels, now
                         changed.set()
