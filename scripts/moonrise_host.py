@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '13'
+REV = '14'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -471,42 +471,115 @@ class NextInfoFanart(object):
             self.busy = False
 
 
+PERSON_PICTURES = 12     # so many of a person's best known films and shows
+PERSON_ENOUGH = 3        # with fewer leading parts than this, smaller ones count too
+IMAGE_URL = 'https://image.tmdb.org/t/p/w1280'
+NOT_FILMS = {99, 10763, 10764, 10767}  # TMDb genres: documentary, news, reality, talk
+
+
+def known_for(credits, department=''):
+    """The backdrops of what a person is best known for (the most votes on TMDb), best known first. credits: TMDb's
+    person/<id>/combined_credits. Leading parts in films and shows (or, for a director, a writer ..., the work of that
+    department); no documentaries, talk shows or appearances as oneself. Small parts only when there is little else."""
+    leading, small = [], []
+    acting = department in ('', 'Acting')
+    for kind in ('cast', 'crew'):
+        for entry in credits.get(kind) or ():
+            if not entry.get('backdrop_path') or entry.get('adult') or NOT_FILMS & set(entry.get('genre_ids') or ()):
+                continue
+            show = entry.get('media_type') == 'tv'
+            if kind == 'cast':
+                part = (entry.get('character') or '').lower()
+                if any(word in part for word in ('self', 'archive', 'uncredited')):
+                    continue
+                order = entry.get('order')
+                lead = acting and ((entry.get('episode_count') or 0) >= 5 if show else order is not None and order < 8)
+            else:
+                lead = not acting and entry.get('department') == department
+            (leading if lead else small).append(entry)
+    found = []
+    for entries in (leading, small):
+        if len(found) >= PERSON_ENOUGH:
+            break
+        for entry in sorted(entries, key=lambda e: e.get('vote_count') or 0, reverse=True):
+            picture = IMAGE_URL + entry['backdrop_path']
+            if picture not in found and len(found) < PERSON_PICTURES:
+                found.append(picture)
+    return found
+
+
 class PersonFanart(object):
-    """The picture behind a person page: a random one of the fanart of their films (the page's film row), drawn once per
-    opening as soon as that row has loaded, in Window(Home).Property(eclipse.personfanart) until the dialog closes
-    (DialogVideoInfo.xml clears it). All of a person's pictures come once before one comes again."""
+    """The picture behind a person page: a random one of the films and shows they are best known for (known_for, one TMDb
+    request per person), drawn once per opening, in Window(Home).Property(eclipse.personfanart) until the dialog closes
+    (DialogVideoInfo.xml clears it). All of a person's pictures come once before one comes again. Without an answer
+    from TMDb: the fanart of the page's film row, as soon as that has loaded."""
     PROP = 'eclipse.personfanart'
-    LABELS = (window_labels('moonrise.origin.tmdb_id')
-              + tuple('Container(9480).ListItemAbsolute(%d).Art(fanart)' % i for i in range(20)))
-    SETTLE = 0.3      # the row stands still this long
+    IDENT = window_labels('moonrise.origin.tmdb_id') + ('ListItem.Property(department)',)
+    ROW = tuple('Container(9480).ListItemAbsolute(%d).Art(fanart)' % i for i in range(20))
+    SETTLE = 0.3      # the page (without TMDb: the row) stands still this long
     STALE_MAX = 3.0   # how long the last person's pictures are taken for a row not refreshed yet
+    API_WAIT = 5.0    # how long TMDb's answer is awaited
 
     def __init__(self, home):
         self.home = home
         self.since = None
-        self.read = None   # (person, pictures) last drawn from
+        self.read = None   # (person, pictures) last drawn from the row
+        self.known = {}    # person: their pictures; None while TMDb is asked, [] without an answer
         self.decks = {}
         self.last = {}
 
-    def update(self, waiting, now):
-        """waiting: a person page is open, its film row is loaded and no picture is set ($VAR[MRPy_PersonArtWait])."""
-        if not waiting:
-            self.since = None
+    def update(self, state, now):
+        """state ($VAR[MRPy_PersonArtWait]): 'open' while a person page is open and has no picture yet, 'rows' when its film
+        row has loaded as well, else ''."""
+        if not state:
+            if self.since is not None:
+                self.since = None
+                self.known = {person: pictures for person, pictures in self.known.items() if pictures != []}  # ask again
             return
         if self.since is None:
             self.since = now
         if now - self.since < self.SETTLE:
             return
-        values = info_labels(*self.LABELS)
-        person, pictures = values[0], list(dict.fromkeys(v for v in values[1:] if v))
-        if not person or not pictures:
+        person, department = info_labels(*self.IDENT)
+        if not person:
             return
+        if person not in self.known:
+            if len(self.known) > KNOWN_MAX:
+                self.known.clear()
+                self.decks.clear()
+                self.last.clear()
+            self.known[person] = None
+            threading.Thread(target=self.ask, args=(person, department)).start()
+            return
+        pictures = self.known[person]
+        if pictures is None and now - self.since < self.API_WAIT:
+            return
+        if not pictures:
+            pictures = self.row(person, now) if state == 'rows' else []
+        if pictures:
+            self.draw(person, pictures)
+
+    def ask(self, person, department):
+        pictures = []
+        try:
+            from moonrise_studio import reviews_api_key, reviews_get
+            key = reviews_api_key()
+            if key and person.isdigit():
+                pictures = known_for(reviews_get(key, 'person/%s/combined_credits' % person), department)
+        except Exception as exc:
+            log('person fanart: %s' % exc, xbmc.LOGWARNING)
+        finally:
+            self.known[person] = pictures
+
+    def row(self, person, now):
+        pictures = list(dict.fromkeys(v for v in info_labels(*self.ROW) if v))
         if self.read and self.read[0] != person and self.read[1] == pictures and now - self.since < self.STALE_MAX:
-            return
-        self.read = (person, pictures)
-        if len(self.decks) > KNOWN_MAX:
-            self.decks.clear()
-            self.last.clear()
+            return []
+        if pictures:
+            self.read = (person, pictures)
+        return pictures
+
+    def draw(self, person, pictures):
         deck = [p for p in self.decks.get(person, ()) if p in pictures] or pictures
         picture = random.choice([p for p in deck if p != self.last.get(person)] or deck)
         self.decks[person] = [p for p in deck if p != picture]
@@ -542,7 +615,7 @@ def run(home, token, tasks=None):
         on_person = info_art and home.getProperty(PersonFanart.PROP) == info_art  # their backdrop has no tile
         info_tile.follow('' if on_person else info_art, info_open)
         info_blur.follow(info_art, info_open)
-        person.update(person_wait == '1', now)
+        person.update(person_wait, now)
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)
         on_home = widget.isdigit()
