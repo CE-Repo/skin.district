@@ -1,6 +1,6 @@
 """Order of the main menu, the ratings row and the custom rows / menu items.
 
-RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
+RunScript(special://skin/scripts/eclipse_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
   menu:migrate                complete a saved order from before a button was added (Home's onload)
   rating:<n>                  move / show / hide rating source n
@@ -28,7 +28,7 @@ import xbmcgui
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_browse import browse  # noqa: E402
+from eclipse_browse import browse  # noqa: E402
 
 NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 'musicvideos', 'pictures', 'games',
                'programs', 'favourites', 'files']
@@ -41,7 +41,7 @@ NAV_BOOL = {
     'games': ('ShowMenu.Games', False), 'programs': ('ShowMenu.Programs', False),
 }
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
-KIND_SLOTS = {'CustomRow': 10}  # scripts/moonrise_rowsgen.py, MAX_ROWS
+KIND_SLOTS = {'CustomRow': 10}  # scripts/eclipse_rowsgen.py, MAX_ROWS
 ROWS_LIST = 9580  # settings: spotlight and the two cards, then one item per used row, packed from slot 1
 ROWS_LIST_FIRST = 2  # items above the rows in ROWS_LIST (spotlight, the fixed row)
 SOURCES = ('Hero', 'CardA', 'CardC')  # own sources of the Home spotlight and cards (Skin.String(CustomRow.<name>.*))
@@ -57,10 +57,10 @@ RATING_LIST = 9576
 RATING_LIST_FIRST = 4
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
 ORDER_KINDS = {
-    'pill': ('moonrise.pill', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.hero.hide', 9577, 31152),
-    'pill2': ('moonrise.pill2', ['runtime', 'age', 'year', 'genre', 'end'], 'moonrise.hero.hide', 9574, 31153, 1),
-    'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
-                                      'year', 'rating', 'genre', 'end'], 'moonrise.osdpill.hide', 9579, 31145),
+    'pill': ('eclipse.pill', ['res', 'hdr', 'audio', 'atmos'], 'eclipse.hero.hide', 9577, 31152),
+    'pill2': ('eclipse.pill2', ['runtime', 'age', 'year', 'genre', 'end'], 'eclipse.hero.hide', 9574, 31153, 1),
+    'osdpill': ('eclipse.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
+                                      'year', 'rating', 'genre', 'end'], 'eclipse.osdpill.hide', 9579, 31145),
 }
 
 
@@ -85,7 +85,7 @@ def loc(num):
 
 
 def nav_stored():
-    return [skin_string('moonrise.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
+    return [skin_string('eclipse.nav.%d' % i) for i in range(1, len(NAV_DEFAULT) + 1)]
 
 
 def nav_order():
@@ -112,7 +112,7 @@ def nav_migrate():
 
 def save_nav(order):
     for i, key in enumerate(order, 1):
-        builtin('Skin.SetString(moonrise.nav.%d,%s)' % (i, key))
+        builtin('Skin.SetString(eclipse.nav.%d,%s)' % (i, key))
 
 
 def nav_shown(key):
@@ -215,8 +215,8 @@ def probe():
     for n in range(1, KIND_SLOTS['CustomRow'] + 1):
         addon = skin_string('CustomRow.%d.Addon' % n)
         ok = bool(addon) and xbmc.getCondVisibility('System.HasAddon(%s) + System.AddonIsEnabled(%s)' % (addon, addon))
-        home.setProperty('moonrise.customrow.%d.addon' % n, addon if ok else '')
-        home.setProperty('moonrise.customrow.%d.probed' % n, addon)
+        home.setProperty('eclipse.customrow.%d.addon' % n, addon if ok else '')
+        home.setProperty('eclipse.customrow.%d.probed' % n, addon)
 
 
 # what a custom row (CustomRow.<n>.*) or the Home spotlight / a card (CustomRow.<Hero|CardA|CardC>.*) shows
@@ -342,8 +342,8 @@ def source_options(name):
         options.append(loc(31947))
         actions.append('rename')
     if name in CARD_KEYS:
-        format_option('moonrise.rowart.' + CARD_KEYS[name], options, actions)
-        caption = 'moonrise.caption.' + CARD_KEYS[name]
+        format_option('eclipse.rowart.' + CARD_KEYS[name], options, actions)
+        caption = 'eclipse.caption.' + CARD_KEYS[name]
         options.append(loc(31161) if skin_string(caption) == 'info' else loc(31171))
         actions.append('caption:' + caption)
     if has:
@@ -370,7 +370,7 @@ def row_add():
 
 # own main menu items: up to CMENU_SLOTS, packed from 1, in Skin.String(CustomMenu.<n>.Path / Label / ...).
 # Home holds a pill for every slot (Includes_CustomRowsGenerated.xml), so nothing here needs a skin reload.
-CMENU_SLOTS = 10  # scripts/moonrise_rowsgen.py, MAX_PILLS
+CMENU_SLOTS = 10  # scripts/eclipse_rowsgen.py, MAX_PILLS
 CMENU_LIST = 9591  # settings list of the items
 CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
 
@@ -552,7 +552,7 @@ def cmenu_edit(num):
 
 def rating_order():
     # the own Kodi rating is no source of its own any more (TMDb / Kodi covers it): drop it from saved orders
-    order = [skin_string('moonrise.rating.%d' % i) for i in range(1, RATING_SLOTS + 1)]
+    order = [skin_string('eclipse.rating.%d' % i) for i in range(1, RATING_SLOTS + 1)]
     order = [key for key in order if key and key != 'kodi']
     if sorted(order) == sorted(RATING_DEFAULT):
         return order
@@ -562,8 +562,8 @@ def rating_order():
 def rating_bool(key):
     """(skin bool, True = the bool hides the source)"""
     if key in RATING_OFF:
-        return 'moonrise.rating.show.%s' % key, False
-    return 'moonrise.rating.hide.%s' % key, True
+        return 'eclipse.rating.show.%s' % key, False
+    return 'eclipse.rating.hide.%s' % key, True
 
 
 def rating(pos):
@@ -594,7 +594,7 @@ def rating(pos):
     other = pos - 1 if action == 'up' else pos + 1
     order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
     for i, k in enumerate(order, 1):
-        builtin('Skin.SetString(moonrise.rating.%d,%s)' % (i, k))
+        builtin('Skin.SetString(eclipse.rating.%d,%s)' % (i, k))
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 

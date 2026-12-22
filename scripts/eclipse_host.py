@@ -1,10 +1,10 @@
-"""Eclipse's background loop: the main thread of the one Python instance (moonrise_service.py).
+"""Eclipse's background loop: the main thread of the one Python instance (eclipse_service.py).
 
-It holds the instance's token (Window(Home).Property(moonrise.host.token), with the skin version and REV next to
-it: $EXP[MR_PyHostDown] in Includes_Moonrise.xml starts a new instance only while none runs or the running one is
-outdated), hands the windows' task requests to moonrise_service.Tasks, and runs Cycle fanart for items with a
+It holds the instance's token (Window(Home).Property(eclipse.host.token), with the skin version and REV next to
+it: $EXP[EC_PyHostDown] in Includes_Eclipse.xml starts a new instance only while none runs or the running one is
+outdated), hands the windows' task requests to eclipse_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
-one, in Window(Home).Property(moonrise.fanart.tmdb)) and the film colour (eclipse_filmcolour.FilmColour: the accent
+one, in Window(Home).Property(eclipse.fanart.tmdb)) and the film colour (eclipse_filmcolour.FilmColour: the accent
 follows the focused film while Interface colour is Film colour) and the playing video's Dolby Vision layer (PlayerLayer). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
 """
@@ -23,44 +23,44 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
-from moonrise_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
+from eclipse_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
+from eclipse_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 import eclipse_filmcolour  # noqa: E402
 
-log = logger('moonrise_host')
+log = logger('eclipse_host')
 
-TOKEN = 'moonrise.host.token'
-VERSION = 'moonrise.host.version'
-# raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
-# $EXP[MR_PyHostDown] with it
-REV = '34'
-REV_PROP = 'moonrise.host.rev'
+TOKEN = 'eclipse.host.token'
+VERSION = 'eclipse.host.version'
+# raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
+# $EXP[EC_PyHostDown] with it
+REV = '35'
+REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
 WIDGET = 'TMDbHelper.WidgetContainer'
 # set while a video or music info dialog is open: then its own item counts (ListItem)
-INFO_OPEN = 'moonrise.art.info'
+INFO_OPEN = 'eclipse.art.info'
 CYCLE_SECS = 10.0
 KNOWN_MAX = 300   # items whose online fanart is remembered
 FIRST_WAIT = 5.0  # how long a new item's online fanart is awaited for its random first picture
-CYCLE_PICTURE = 'moonrise.fanart.tmdb'
-CYCLE_ID = 'moonrise.fanart.tmdb.id'
-CYCLE_SHOW = 'moonrise.fanart.tmdb.show'
+CYCLE_PICTURE = 'eclipse.fanart.tmdb'
+CYCLE_ID = 'eclipse.fanart.tmdb.id'
+CYCLE_SHOW = 'eclipse.fanart.tmdb.show'
 # poll fast while the focus moves, slower when it rests, slowest without Cycle fanart
 TICK = 0.1
 IDLE_AFTER = 3.0
 IDLE_TICK = 0.25
 REST_TICK = 0.5
 # Cycle fanart on: read every SLOW_EVERY seconds
-CYCLE_LABEL = '$VAR[MRPy_FanartCycle]'
+CYCLE_LABEL = '$VAR[ECPy_FanartCycle]'
 SLOW_EVERY = 5.0
 # Home's ambient background (Ambient): the fanart Home shows now, while Home is up and the background is on
-AMBIENT_LABEL = '$VAR[MRPy_AmbientArt]'
+AMBIENT_LABEL = '$VAR[ECPy_AmbientArt]'
 # the fanart the video info shows now (InfoBlur)
-INFO_ART_LABEL = '$VAR[MRPy_InfoArt]'
+INFO_ART_LABEL = '$VAR[ECPy_InfoArt]'
 # a person page waits for its picture (PersonFanart)
-PERSON_WAIT_LABEL = '$VAR[MRPy_PersonArtWait]'
-HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
+PERSON_WAIT_LABEL = '$VAR[ECPy_PersonArtWait]'
+HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[ECPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
                                                            PERSON_WAIT_LABEL)
                + eclipse_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
@@ -387,7 +387,7 @@ class InfoBlur(InfoTile):
 
 
 class Events(xbmc.Monitor):
-    """Hands the windows' task requests (NotifyAll(moonrise.run,...)) to moonrise_service.Tasks at once."""
+    """Hands the windows' task requests (NotifyAll(eclipse.run,...)) to eclipse_service.Tasks at once."""
 
     def __init__(self, tasks=None):
         super(Events, self).__init__()
@@ -399,7 +399,7 @@ class Events(xbmc.Monitor):
 
 
 def main(tasks=None):
-    """tasks: moonrise_service.Tasks, whose requests this loop looks at with every tick."""
+    """tasks: eclipse_service.Tasks, whose requests this loop looks at with every tick."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
@@ -530,7 +530,7 @@ class PersonFanart(object):
     (DialogVideoInfo.xml clears it). All of a person's pictures come once before one comes again. Without an answer
     from TMDb: the fanart of the page's film row, as soon as that has loaded."""
     PROP = 'eclipse.personfanart'
-    IDENT = window_labels('moonrise.origin.tmdb_id') + ('ListItem.Property(department)',)
+    IDENT = window_labels('eclipse.origin.tmdb_id') + ('ListItem.Property(department)',)
     ROW = tuple('Container(9480).ListItemAbsolute(%d).Art(fanart)' % i for i in range(20))
     SETTLE = 0.3      # the page (without TMDb: the row) stands still this long
     STALE_MAX = 3.0   # how long the last person's pictures are taken for a row not refreshed yet
@@ -545,7 +545,7 @@ class PersonFanart(object):
         self.last = {}
 
     def update(self, state, now):
-        """state ($VAR[MRPy_PersonArtWait]): 'open' while a person page is open and has no picture yet, 'rows' when its film
+        """state ($VAR[ECPy_PersonArtWait]): 'open' while a person page is open and has no picture yet, 'rows' when its film
         row has loaded as well, else ''."""
         if not state:
             if self.since is not None:
@@ -578,7 +578,7 @@ class PersonFanart(object):
     def ask(self, person, department):
         pictures = []
         try:
-            from moonrise_studio import reviews_api_key, reviews_get
+            from eclipse_studio import reviews_api_key, reviews_get
             key = reviews_api_key()
             if key and person.isdigit():
                 pictures = known_for(reviews_get(key, 'person/%s/combined_credits' % person), department)
@@ -605,9 +605,9 @@ class PersonFanart(object):
 
 class PlayerLayer(object):
     """The playing video's Dolby Vision enhancement layer, '7FEL' or '7MEL', for the Video OSD's badge
-    (Window(Home).Property(moonrise.player.dv), $EXP[MROSD_DvFEL] / $EXP[MROSD_DvMEL]): during playback Kodi reports the
+    (Window(Home).Property(eclipse.player.dv), $EXP[ECOSD_DvFEL] / $EXP[ECOSD_DvMEL]): during playback Kodi reports the
     profile alone (VideoPlayer.HdrDetail: 7), its library knows the layer as well. Read once per video."""
-    PROP = 'moonrise.player.dv'
+    PROP = 'eclipse.player.dv'
     TRIES = (0.0, 2.0, 5.0)  # seconds after the start: the playing item may not have its details at once
 
     def __init__(self, home):
@@ -721,5 +721,5 @@ def run(home, token, tasks=None):
 
 
 if __name__ == '__main__':  # started on its own, it is the one instance all the same
-    import moonrise_service
-    moonrise_service.main()
+    import eclipse_service
+    eclipse_service.main()

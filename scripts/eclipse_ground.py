@@ -7,7 +7,7 @@ home:   the page behind Home's artwork (backdrop and its fades). Default black (
 global: every other window. Default Eclipse's #100E0C (stores nothing). The panels, cards, lines and chips are
         derived from it with the same steps the default palette has (colors/defaults.xml), so a tinted ground gets
         tinted surfaces; stored as Skin.String(eclipse.bg.<token>) (AARRGGBB) and eclipse.bg.<surface|raised>.rgb.
-        Includes_Moonrise.xml picks them up while $EXP[MR_BgPalette] is true (eclipse.bg.colour set, last).
+        Includes_Eclipse.xml picks them up while $EXP[EC_BgPalette] is true (eclipse.bg.colour set, last).
         A fixed accent colour is derived again afterwards: its readability and its dark text follow the ground.
 A colour too light for white text is darkened (lightness only) until it reads.
 """
@@ -127,12 +127,12 @@ def current(mode):
 def rederive_accent():
     """the fixed accent reads against the ground and uses it for its dark text: derive it again (the film colour,
     eclipse_filmcolour.py, too: at once)"""
-    xbmcgui.Window(10000).setProperty('moonrise.art.recheck', '1')
-    accent = clean(skin_string('moonrise.fix.colour'))
+    xbmcgui.Window(10000).setProperty('eclipse.art.recheck', '1')
+    accent = clean(skin_string('eclipse.fix.colour'))
     if not accent:
         return
-    import moonrise_accent
-    moonrise_accent.apply(accent, skin_string('moonrise.fix.name'))
+    import eclipse_accent
+    eclipse_accent.apply(accent, skin_string('eclipse.fix.name'))
 
 
 def reset(mode):

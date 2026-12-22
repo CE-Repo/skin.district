@@ -1,11 +1,11 @@
 """Christmas snow (Skin settings > Snow): the days it snows.
 
-RunScript(special://skin/scripts/moonrise_snow.py,pick)
+RunScript(special://skin/scripts/eclipse_snow.py,pick)
 
 A short menu: first day, last day, or back to the default (1 December to 6 January). Kodi's date entry picks the day;
-its year is ignored, the range comes back every year. The days are stored as MMDD in Skin.String(moonrise.snow.start)
-and Skin.String(moonrise.snow.end) (both days included, a range may run over New Year, see MR_SnowSeason in
-Includes_Moonrise.xml), and the range as text for the settings row in Skin.String(moonrise.snow.range).
+its year is ignored, the range comes back every year. The days are stored as MMDD in Skin.String(eclipse.snow.start)
+and Skin.String(eclipse.snow.end) (both days included, a range may run over New Year, see EC_SnowSeason in
+Includes_Eclipse.xml), and the range as text for the settings row in Skin.String(eclipse.snow.range).
 Nothing stored: the default range.
 """
 import re
@@ -15,9 +15,9 @@ import time
 import xbmc
 import xbmcgui
 
-START = 'moonrise.snow.start'
-END = 'moonrise.snow.end'
-RANGE = 'moonrise.snow.range'
+START = 'eclipse.snow.start'
+END = 'eclipse.snow.end'
+RANGE = 'eclipse.snow.range'
 DEFAULT_START = '1201'
 DEFAULT_END = '0106'
 # skin strings (language/*/strings.po)

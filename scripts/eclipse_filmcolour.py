@@ -1,25 +1,25 @@
 """Film colour (Skin settings > Colours > Interface colour: Film colour): the accent follows the focused film.
 
-Ported from Moonrise (moonrise_artcolour.py), cut down to what Eclipse colours: only the accent tokens. Backgrounds,
+It colours only the accent tokens. Backgrounds,
 cards and text stay black and white; the accent (buttons, the active menu item, progress lines, focus ring, halo)
 takes the film's hue.
 
 Where the colour comes from
-    First the clearlogo the video info or Home's spotlight (while its buttons show) shows ($VAR[MRPy_Logo],
+    First the clearlogo the video info or Home's spotlight (while its buttons show) shows ($VAR[ECPy_Logo],
     logo_colour); the pictures below only without a logo or when that is white, grey or black.
-    On Home ($VAR[MRPy_HomeFanart]): while the spotlight's buttons show, the fanart behind them; without buttons the
+    On Home ($VAR[ECPy_HomeFanart]): while the spotlight's buttons show, the fanart behind them; without buttons the
     cover, the focused card's or (menu bar) the spotlight's. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
     artists: their thumb first). On Home the item is the one of Container(TMDbHelper.WidgetContainer) (the spotlight
-    or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(moonrise.art.info))
+    or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(eclipse.art.info))
     it is the info's own item. During video playback it is the playing video's: the clearlogo the Video OSD shows
-    ($VAR[MRPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
+    ($VAR[ECPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
     picture the chosen accent; taken once at the start of the video. A cover is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the
     coloured clusters grouped by hue, the group with the largest share x colourfulness wins) and its colour is kept
     in memory and in special://profile/addon_data/skin.eclipse/filmcolour.json.
 
 The buttons of Home's spotlight and of the video info have a colour of their own (ButtonColour, Window(Home).Property(eclipse.btn.*)): that
-of the clearlogo shown, on Home the spotlight's or the focused card's ($VAR[MRPy_BtnLogo]), without a usable one the
-fanart's ($VAR[MRPy_BtnFanart]), while the rest of Home takes the focused card's cover. Only the
+of the clearlogo shown, on Home the spotlight's or the focused card's ($VAR[ECPy_BtnLogo]), without a usable one the
+fanart's ($VAR[ECPy_BtnFanart]), while the rest of Home takes the focused card's cover. Only the
 focused button shows it.
 
 How the accent is built (palette)
@@ -34,15 +34,15 @@ How the accent is built (palette)
 
 The chosen accent colour is the default: it shows until the first cover gives a colour (and for colourless ones).
 It also shows for a title without any usable picture (TITLE_TYPES). Otherwise the last film's colour stays
-everywhere (settings, menus and other items without artwork) until another cover brings a new one; it is saved in Skin.String(moonrise.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
+everywhere (settings, menus and other items without artwork) until another cover brings a new one; it is saved in Skin.String(eclipse.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
 
-While Interface colour is Fixed (Skin.String(moonrise.colour.mode) = fixed, $VAR[MRPy_Fixed]) nothing is read or
-computed and the properties are cleared, so the skin shows the fixed colour (moonrise_accent.py).
+While Interface colour is Fixed (Skin.String(eclipse.colour.mode) = fixed, $VAR[ECPy_Fixed]) nothing is read or
+computed and the properties are cleared, so the skin shows the fixed colour (eclipse_accent.py).
 
-The result: Window(Home).Property(moonrise.art.<accent|accenttext|btntext|onaccent|halo>) and moonrise.art.accent.rgb (the
-see-through focus ring). Includes_Moonrise.xml picks them up while $EXP[MR_ArtPalette] is true. It runs in the host
-loop of Eclipse's one Python instance (moonrise_host.py), which reads FilmColour.labels() in its one info label call
+The result: Window(Home).Property(eclipse.art.<accent|accenttext|btntext|onaccent|halo>) and eclipse.art.accent.rgb (the
+see-through focus ring). Includes_Eclipse.xml picks them up while $EXP[EC_ArtPalette] is true. It runs in the host
+loop of Eclipse's one Python instance (eclipse_host.py), which reads FilmColour.labels() in its one info label call
 per tick and hands the values to FilmColour.update().
 """
 import colorsys
@@ -52,17 +52,17 @@ import time
 import xbmc
 import xbmcvfs
 
-from moonrise_common import first_label, info_labels, logger, open_image, read_items, window_labels, write_items
+from eclipse_common import first_label, info_labels, logger, open_image, read_items, window_labels, write_items
 
 log = logger('eclipse_filmcolour')
 
-PREFIX = 'moonrise.art.'
+PREFIX = 'eclipse.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
 BUTTONS = 'eclipse.btn.'  # the same tokens for the buttons of Home's spotlight (ButtonColour)
-# set by the settings (and moonrise_accent.py / eclipse_ground.py): look at the settings at once
-RECHECK = 'moonrise.art.recheck'
-LAST = 'moonrise.art.last'
+# set by the settings (and eclipse_accent.py / eclipse_ground.py): look at the settings at once
+RECHECK = 'eclipse.art.recheck'
+LAST = 'eclipse.art.last'
 SAVE_AFTER = 3.0
 # the chosen accent's default (colors/defaults.xml e_accent)
 GOLD = 'f2c57c'
@@ -76,17 +76,17 @@ DEFAULT_INTENSITY = 1.0
 # stays, above GREY_TO the film's hue shows fully, in between they are blended
 GREY_FROM = 0.02
 GREY_TO = 0.07
-# contrast of the accent against the backgrounds (as moonrise_accent.NEED)
+# contrast of the accent against the backgrounds (as eclipse_accent.NEED)
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
 BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
-HOME_FANART = '$VAR[MRPy_HomeFanart]'
-LOGO = '$VAR[MRPy_Logo]'
+HOME_FANART = '$VAR[ECPy_HomeFanart]'
+LOGO = '$VAR[ECPy_Logo]'
 # ButtonColour: Home or the video info shows a title ('1'), its clearlogo, its fanart
-BUTTON_LABELS = ('$VAR[MRPy_BtnOn]', '$VAR[MRPy_BtnLogo]', '$VAR[MRPy_BtnFanart]')
+BUTTON_LABELS = ('$VAR[ECPy_BtnOn]', '$VAR[ECPy_BtnLogo]', '$VAR[ECPy_BtnFanart]')
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
@@ -96,7 +96,7 @@ TITLE_TYPES = MUSIC_TYPES + ('movie', 'tvshow', 'season', 'episode', 'set', 'mus
 NEUTRAL = '808080'       # a grey: palette() gives exactly the chosen accent for it
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-PLAYER_LOGO = '$VAR[MRPy_PlayerLogo]'
+PLAYER_LOGO = '$VAR[ECPy_PlayerLogo]'
 PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once: read again for this long
 # the clearlogo TMDb Helper found for a video without one of its own comes later; right after the start it can still be
 # the last video's, so it counts only after this long
@@ -111,13 +111,13 @@ FADE = 0.3
 FRAME = 0.075
 
 # the settings, read every few seconds in one call: Interface colour Fixed, the chosen accent, the global background
-SETTINGS_LABELS = ('$VAR[MRPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(moonrise.fix.colour)', 'Skin.String(eclipse.bg.colour)',
+SETTINGS_LABELS = ('$VAR[ECPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(eclipse.fix.colour)', 'Skin.String(eclipse.bg.colour)',
                    'Skin.String(eclipse.bg.ground)', 'Skin.String(eclipse.bg.surface)', 'Skin.String(eclipse.bg.raised)')
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
 
 CACHE_FILE = 'special://profile/addon_data/skin.eclipse/filmcolour.json'
-CACHE_VERSION = 2        # as Moonrise's (same image_colour)
+CACHE_VERSION = 2
 CACHE_MAX = 4000
 CACHE_SAVE_AFTER = 5.0
 BROKEN_AFTER = 5
@@ -137,7 +137,7 @@ NO_COLOUR = '-'          # in the cache: a logo without colour
 
 
 # ==============================================================================================
-# colour maths: sRGB <-> OKLab / OKLCH (Bjoern Ottosson), WCAG contrast (as moonrise_artcolour.py)
+# colour maths: sRGB <-> OKLab / OKLCH (Bjoern Ottosson), WCAG contrast
 # ==============================================================================================
 def _to_linear(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
@@ -249,7 +249,7 @@ def warp(hue):
 
 
 def film_hue(rgb):
-    """The film colour's OKLCH hue after warp() (as moonrise_artcolour._film_hue)."""
+    """The film colour's OKLCH hue after warp()."""
     h, l, s = _hls(rgb)
     return lch(lab(_hex(warp(h), l, s)))[2]
 
@@ -289,7 +289,7 @@ def intensity(value):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[MR_BtnText]): the accent mixed with white (as moonrise_accent.button_text)."""
+    """The text on a focused glass button ($VAR[EC_BtnText]): the accent mixed with white (as eclipse_accent.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
@@ -321,7 +321,7 @@ def clean(value):
 
 
 # ==============================================================================================
-# the colour of a picture (as moonrise_artcolour.py)
+# the colour of a picture
 # ==============================================================================================
 def hue_groups(clusters):
     """The coloured ones of clusters [(count, lab, rgb)] by hue: [hue, score, count, sum L, sum a, sum b]."""

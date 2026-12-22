@@ -1,4 +1,4 @@
-"""Helpers shared by Moonrise's scripts (imported, never run).
+"""Helpers shared by Eclipse's scripts (imported, never run).
 
 info_labels
     Several info labels from one xbmc.getInfoLabel call. Every getInfoLabel / getProperty takes Kodi's
@@ -13,7 +13,7 @@ read_items / write_items
 
 HOME, TMDBH, logger
     What every script needs: Window(Home)'s id, the condition "TMDb Helper there and not switched off"
-    ($EXP[MR_TMDbH]) and a log function with the script's name.
+    ($EXP[EC_TMDbH]) and a log function with the script's name.
 
 The scripts import this after putting the skin's scripts folder on sys.path themselves (Kodi does not
 always add it).
@@ -28,8 +28,8 @@ import xbmcgui
 import xbmcvfs
 
 HOME = 10000
-# TMDb Helper there and not switched off in Skin settings > Online data (as $EXP[MR_TMDbH] in Includes_Moonrise.xml)
-TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(moonrise.tmdbh.off)'
+# TMDb Helper there and not switched off in Skin settings > Online data (as $EXP[EC_TMDbH] in Includes_Eclipse.xml)
+TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(eclipse.tmdbh.off)'
 
 # between the values of one info_labels call: a control character no title, path or rating holds
 SEP = '\x1f'
@@ -55,7 +55,7 @@ def wait_for_skin():
     global _home
     if _home is None:
         _home = xbmcgui.Window(HOME)
-    _home.getProperty('moonrise.host.token')
+    _home.getProperty('eclipse.host.token')
 
 
 def info_label(label):
@@ -70,7 +70,7 @@ def info_labels(*labels):
     The labels are plain info labels (e.g. ListItem.Art(poster), Window(Home).Property(name)), with no
     commas or square brackets, which $INFO[...] would read as its own syntax; or a skin variable as
     $VAR[name], taken as it is. A condition is read this way through a variable that holds 1 while it is
-    true (the MRPy_* variables in Includes_Moonrise.xml), so it costs no getCondVisibility call of its own."""
+    true (the ECPy_* variables in Includes_Eclipse.xml), so it costs no getCondVisibility call of its own."""
     if not labels:
         return []
     if any(label.startswith('$') for label in labels):
@@ -83,7 +83,7 @@ def info_labels(*labels):
 
 
 def flag(name):
-    """A condition of the scripts (a MRPy_* variable, see info_labels) on its own: True while it holds."""
+    """A condition of the scripts (a ECPy_* variable, see info_labels) on its own: True while it holds."""
     return info_label('$VAR[%s]' % name) == '1'
 
 

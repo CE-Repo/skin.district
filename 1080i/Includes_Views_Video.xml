@@ -38,7 +38,7 @@
 	<!-- TMDb Helper's service holds the focused item: the same TMDb id or, without one, the same title. What an
 	     add-on leaves out (PyPlexer's Watchlist and Discover rows, plugin folders) is filled in from there; what the
 	     item has itself always comes first -->
-	<expression name="VidView_Svc">$EXP[MR_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]</expression>
+	<expression name="VidView_Svc">$EXP[EC_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]</expression>
 	<!-- PyPlexer hands an empty plot over as one punctuation space (U+2008) -->
 	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows) -->
 	<expression name="VidView_PillsTwo">[$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]] | $EXP[VidMeta_ShowRow2]</expression>
@@ -175,14 +175,14 @@
 		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.totalseasons),1)">$INFO[Window(Home).Property(TMDbHelper.ListItem.totalseasons),  ·  , $LOCALIZE[31695]]</value>
 	</variable>
 	<variable name="VidView_RuntimeMeta">
-		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[MR_DurItem]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[EC_DurItem]</value>
 	</variable>
 	<variable name="VidView_Credits">
-		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[ListItem.Director][/COLOR]</value>
-		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))">$LOCALIZE[31697] [COLOR $VAR[MR_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.director)][/COLOR]</value>
-		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator))">$LOCALIZE[31003] [COLOR $VAR[MR_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)][/COLOR]</value>
-		<value condition="!String.IsEmpty(ListItem.Studio)">$LOCALIZE[572]: [COLOR $VAR[MR_Ink]]$INFO[ListItem.Studio][/COLOR]</value>
-		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))">$LOCALIZE[572]: [COLOR $VAR[MR_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.studio)][/COLOR]</value>
+		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] [COLOR $VAR[EC_Ink]]$INFO[ListItem.Director][/COLOR]</value>
+		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))">$LOCALIZE[31697] [COLOR $VAR[EC_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.director)][/COLOR]</value>
+		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator))">$LOCALIZE[31003] [COLOR $VAR[EC_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)][/COLOR]</value>
+		<value condition="!String.IsEmpty(ListItem.Studio)">$LOCALIZE[572]: [COLOR $VAR[EC_Ink]]$INFO[ListItem.Studio][/COLOR]</value>
+		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))">$LOCALIZE[572]: [COLOR $VAR[EC_Ink]]$INFO[Window(Home).Property(TMDbHelper.ListItem.studio)][/COLOR]</value>
 	</variable>
 	<include name="VidView_RatingsCount">
 		<param name="base">61</param>
@@ -1139,14 +1139,14 @@
 		</definition>
 	</include>
 	<variable name="VidView_WhenTitle">
-		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31074]</value>
+		<value condition="$EXP[EC_LIResumable]">$LOCALIZE[31074]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),30)">$LOCALIZE[31078]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),95)">$LOCALIZE[31079]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),125)">$LOCALIZE[31083]</value>
 		<value condition="Integer.IsLessOrEqual(ListItem.Duration(mins),150)">$LOCALIZE[31084]</value>
 		<value>$LOCALIZE[31088]</value>
 	</variable>
-	<variable name="MR_DurItem">
+	<variable name="EC_DurItem">
 		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
 		<value condition="Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<!-- string checks, not Integer.IsGreater: in the info dialog that flipped between true and false for the
@@ -1155,18 +1155,18 @@
 		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
-	<!-- MR_DurItem outside a list (info dialog, panel, card hero): the same text, but conditions of their own.
+	<!-- EC_DurItem outside a list (info dialog, panel, card hero): the same text, but conditions of their own.
 	     Kodi keeps one value per condition text: a list that checks ListItem.Duration(h) for each of its cards
 	     overwrites it, and a label outside the list then reads the value of some card in the same frame - the
 	     chip jumped between "2 Std. 9 Min." and "129 Min.". hh/mm are not used in any list. -->
-	<variable name="MR_DurFocus">
+	<variable name="EC_DurFocus">
 		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
 		<value condition="Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + !String.IsEqual(ListItem.Duration(mm),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
-	<variable name="MR_DurHero">
+	<variable name="EC_DurHero">
 		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
 		<value condition="Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<!-- string checks, not Integer.IsGreater: in the info dialog that flipped between true and false for the
@@ -1195,7 +1195,7 @@
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Genre,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Genre,  ·  ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[MR_DurItem]$INFO[ListItem.Premiered,  ·  $LOCALIZE[31711] ,]$INFO[ListItem.Rating,  ·  $LOCALIZE[31712] ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[EC_DurItem]$INFO[ListItem.Premiered,  ·  $LOCALIZE[31711] ,]$INFO[ListItem.Rating,  ·  $LOCALIZE[31712] ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
@@ -1217,11 +1217,11 @@
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
 	<!-- palette colours of the card pieces on the control (<colordiffuse>), not on the texture: refreshed every frame,
-	     so the cards need no fast infoupdate for them (see MR_Artwork, Includes_Common.xml) -->
+	     so the cards need no fast infoupdate for them (see EC_Artwork, Includes_Common.xml) -->
 	<!-- art pieces -->
 	<include name="VidView_ParentTile">
 		<param name="icon">40</param>
-		<param name="icon_tex">moonrise/icons/40/back.png</param>
+		<param name="icon_tex">eclipse/icons/40/back.png</param>
 		<param name="caption_visible">false</param>
 		<definition>
 			<control type="group">
@@ -1235,15 +1235,15 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<colordiffuse>$VAR[MR_Raised]</colordiffuse>
-					<texture border="20">moonrise/card_cover.png</texture>
+					<colordiffuse>$VAR[EC_Raised]</colordiffuse>
+					<texture border="20">eclipse/card_cover.png</texture>
 				</control>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>46%</centertop>
 					<width>$PARAM[icon]</width>
 					<height>$PARAM[icon]</height>
-					<colordiffuse>$VAR[MR_Ink2]</colordiffuse>
+					<colordiffuse>$VAR[EC_Ink2]</colordiffuse>
 					<texture>$PARAM[icon_tex]</texture>
 				</control>
 				<control type="label">
@@ -1253,7 +1253,7 @@
 					<height>26</height>
 					<align>center</align>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$LOCALIZE[31245]</label>
 					<visible>$PARAM[caption_visible]</visible>
 				</control>
@@ -1267,10 +1267,10 @@
 		<param name="icon_visible">false</param>
 		<param name="icon_size">64</param>
 		<param name="parent_icon">40</param>
-		<param name="parent_tex">moonrise/icons/40/back.png</param>
+		<param name="parent_tex">eclipse/icons/40/back.png</param>
 		<param name="parent_caption">true</param>
-		<param name="type_icon">$VAR[MR_TypeIcon]</param>
-		<param name="tile">$VAR[MR_Raised]</param>
+		<param name="type_icon">$VAR[EC_TypeIcon]</param>
+		<param name="tile">$VAR[EC_Raised]</param>
 		<definition>
 			<include content="VidView_ParentTile">
 				<param name="icon" value="$PARAM[parent_icon]"/>
@@ -1297,18 +1297,18 @@
 					<top>14</top>
 					<height>78</height>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
-					<visible>$PARAM[label_visible] + ![$PARAM[icon_visible] + $EXP[MR_HasTypeIcon]]</visible>
+					<visible>$PARAM[label_visible] + ![$PARAM[icon_visible] + $EXP[EC_HasTypeIcon]]</visible>
 				</control>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
 					<width>$PARAM[icon_size]</width>
 					<height>$PARAM[icon_size]</height>
-					<colordiffuse>$VAR[MR_Ink3]</colordiffuse>
+					<colordiffuse>$VAR[EC_Ink3]</colordiffuse>
 					<texture>$PARAM[type_icon]</texture>
-					<visible>$PARAM[icon_visible] + $EXP[MR_HasTypeIcon]</visible>
+					<visible>$PARAM[icon_visible] + $EXP[EC_HasTypeIcon]</visible>
 				</control>
 			</control>
 		</definition>
@@ -1316,7 +1316,7 @@
 	<include name="VidView_ArtImage">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="mask">masks/poster_round8.png</param>
-		<param name="color">$VAR[MR_ArtDim]</param>
+		<param name="color">$VAR[EC_ArtDim]</param>
 		<param name="visible">true</param>
 		<param name="aspect">scale</param>
 		<param name="fade">0</param>
@@ -1344,8 +1344,8 @@
 			<width>30</width>
 			<height>30</height>
 			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)</visible>
-			<include>MR_RingBase</include>
-			<include content="MR_RingArcs">
+			<include>EC_RingBase</include>
+			<include content="EC_RingArcs">
 				<param name="value" value="ListItem.Property(WatchedEpisodePercent)"/>
 			</include>
 			<control type="label">
@@ -1356,12 +1356,12 @@
 				<align>center</align>
 				<aligny>center</aligny>
 				<font>num_12_bold</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
+				<textcolor>$VAR[EC_Ink]</textcolor>
+				<selectedcolor>$VAR[EC_Ink]</selectedcolor>
 				<label>$VAR[VidView_RingCount]</label>
 			</control>
 		</control>
-		<include content="MR_RingDone">
+		<include content="EC_RingDone">
 			<param name="visible" value="$EXP[ShowWatchedMarkers] + [[$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]] | $EXP[VidView_SetDone]]"/>
 		</include>
 	</include>
@@ -1393,7 +1393,7 @@
 					<top>20</top>
 					<bottom>20</bottom>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
+					<textcolor>$VAR[EC_Ink]</textcolor>
 					<align>center</align>
 					<aligny>center</aligny>
 					<label>$INFO[ListItem.Label]</label>
@@ -1405,10 +1405,10 @@
 				</include>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>MR_WatchedMarkers</include>
+					<include>EC_WatchedMarkers</include>
 					<include>VidView_TVMarkers</include>
 				</control>
-				<include content="MR_FocusRing" condition="$PARAM[focused]">
+				<include content="EC_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
@@ -1423,7 +1423,7 @@
 			<width>vv_card_w</width>
 			<height>vv_card_h</height>
 			<visible>!$EXP[VidView_Wide]</visible>
-			<include content="MR_Card">
+			<include content="EC_Card">
 				<param name="page" value="true"/>
 			</include>
 		</control>
@@ -1433,7 +1433,7 @@
 			<width>page_width</width>
 			<height>vv_card_h</height>
 			<visible>$EXP[VidView_Wide]</visible>
-			<include content="MR_Card">
+			<include content="EC_Card">
 				<param name="page" value="true"/>
 			</include>
 		</control>
@@ -1459,7 +1459,7 @@
 					<height>48</height>
 					<font>serif_34</font>
 					<aligny>center</aligny>
-					<textcolor>$VAR[MR_Ink]</textcolor>
+					<textcolor>$VAR[EC_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
 				</control>
 				<!-- the caption may run across the card while the buttons are faded out or there are none -->
@@ -1468,7 +1468,7 @@
 					<height>48</height>
 					<font>small_20_semibold</font>
 					<aligny>center</aligny>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
 					<visible>![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 					<include>Anim_FadeVisible</include>
@@ -1478,7 +1478,7 @@
 					<height>48</height>
 					<font>small_20_semibold</font>
 					<aligny>center</aligny>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
 					<visible>$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]</visible>
 				</control>
@@ -1500,7 +1500,7 @@
 				<height>48</height>
 				<font>serif_34</font>
 				<aligny>center</aligny>
-				<textcolor>$VAR[MR_Ink]</textcolor>
+				<textcolor>$VAR[EC_Ink]</textcolor>
 				<label>$VAR[VidView_Title]</label>
 			</control>
 			<control type="label">
@@ -1508,7 +1508,7 @@
 				<height>48</height>
 				<font>small_20_semibold</font>
 				<aligny>center</aligny>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<textcolor>$VAR[EC_Ink2]</textcolor>
 				<label>$VAR[VidView_WideCaption]</label>
 				<visible>![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
 				<include>Anim_FadeVisible</include>
@@ -1518,7 +1518,7 @@
 				<height>48</height>
 				<font>small_20_semibold</font>
 				<aligny>center</aligny>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<textcolor>$VAR[EC_Ink2]</textcolor>
 				<label>$VAR[VidView_WideCaption]</label>
 				<visible>$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]</visible>
 			</control>
@@ -1593,11 +1593,11 @@
 		</control>
 		<control type="button" id="3">
 			<description>Sort by (Kodi)</description>
-			<include>MR_Hidden</include>
+			<include>EC_Hidden</include>
 		</control>
 		<control type="button" id="4">
 			<description>Sort order (Kodi)</description>
-			<include>MR_Hidden</include>
+			<include>EC_Hidden</include>
 		</control>
 	</include>
 	<variable name="VidView_WideCaption">
@@ -1614,30 +1614,30 @@
 			<width>$PARAM[w]</width>
 			<height>40</height>
 			<font>small_20_semibold</font>
-			<textcolor>$VAR[MR_Ink]</textcolor>
-			<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+			<textcolor>$VAR[EC_Ink]</textcolor>
+			<focusedcolor>$VAR[EC_OnAccent]</focusedcolor>
 			<align>center</align>
 			<textoffsetx>12</textoffsetx>
-			<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
-			<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_40.png</texturenofocus>
+			<texturefocus border="20,0,20,0" colordiffuse="$VAR[EC_Accent]">eclipse/pill_40.png</texturefocus>
+			<texturenofocus border="20,0,20,0" colordiffuse="$VAR[EC_Ground]">eclipse/pill_40.png</texturenofocus>
 		</definition>
 	</include>
 	<include name="VidView_PillLook">
 		<width>auto</width>
 		<height>40</height>
 		<font>small_20_semibold</font>
-		<textcolor>$VAR[MR_Ink]</textcolor>
-		<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+		<textcolor>$VAR[EC_Ink]</textcolor>
+		<focusedcolor>$VAR[EC_OnAccent]</focusedcolor>
 		<textoffsetx>18</textoffsetx>
-		<texturefocus border="20,0,20,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_40.png</texturefocus>
-		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_40.png</texturenofocus>
+		<texturefocus border="20,0,20,0" colordiffuse="$VAR[EC_Accent]">eclipse/pill_40.png</texturefocus>
+		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[EC_Ground]">eclipse/pill_40.png</texturenofocus>
 	</include>
 	<!-- detail panel: title room, pills, plot and ratings (ghost = an invisible twin with the same layout) -->
 	<include name="VidView_DetailFlow">
 		<param name="ghost">false</param>
 		<definition>
 			<include content="T_VidView_Measure">
-				<param name="logo" value="$EXP[MR_LogoView]"/>
+				<param name="logo" value="$EXP[EC_LogoView]"/>
 				<param name="label" value="$VAR[VidView_ItemTitle]"/>
 			</include>
 			<control type="image">
@@ -1672,7 +1672,7 @@
 				<width>vv_panel_w</width>
 				<height>32</height>
 				<font>ui_24_bold</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Tagline]</label>
 				<visible>$EXP[VidView_TaglineOn]</visible>
 			</control>
@@ -1689,7 +1689,7 @@
 				<width>vv_panel_w</width>
 				<height max="216">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1699,7 +1699,7 @@
 				<width>vv_panel_w</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1709,7 +1709,7 @@
 				<width>vv_panel_w</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1719,7 +1719,7 @@
 				<width>vv_panel_w</width>
 				<height max="288">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1729,7 +1729,7 @@
 				<width>vv_panel_w</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1739,7 +1739,7 @@
 				<width>vv_panel_w</width>
 				<height max="288">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1749,7 +1749,7 @@
 				<width>vv_panel_w</width>
 				<height max="288">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1759,7 +1759,7 @@
 				<width>vv_panel_w</width>
 				<height max="324">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1771,80 +1771,80 @@
 				<width>vv_panel_w</width>
 				<height max="468">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
 				<height max="396">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
 				<height max="360">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
 				<height max="324">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
 				<height max="396">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
 				<height max="324">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
 				<height max="288">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
+				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
 			</control>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
 			<control type="textbox">
@@ -1852,7 +1852,7 @@
 				<width>vv_panel_w</width>
 				<height max="180">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1862,7 +1862,7 @@
 				<width>vv_panel_w</width>
 				<height max="216">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1872,7 +1872,7 @@
 				<width>vv_panel_w</width>
 				<height max="216">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1882,7 +1882,7 @@
 				<width>vv_panel_w</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1892,7 +1892,7 @@
 				<width>vv_panel_w</width>
 				<height max="216">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1902,7 +1902,7 @@
 				<width>vv_panel_w</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1912,7 +1912,7 @@
 				<width>vv_panel_w</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
@@ -1922,7 +1922,7 @@
 				<width>vv_panel_w</width>
 				<height max="288">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
@@ -1969,7 +1969,7 @@
 					<width>vv_panel_w</width>
 					<height>32</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_Credits]</label>
 					<visible>$EXP[VidView_CreditsOn]</visible>
 					<include>Anim_FadeVisible</include>
@@ -1978,15 +1978,15 @@
 					<width>vv_panel_w</width>
 					<height>30</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$VAR[VidView_Genre][/COLOR]</label>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<label>$LOCALIZE[515]: [COLOR $VAR[EC_Ink]]$VAR[VidView_Genre][/COLOR]</label>
 					<visible>$EXP[VidView_GenreOn]</visible>
 				</control>
 				<control type="textbox">
 					<width>vv_panel_w</width>
 					<height>32</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_Cast]</label>
 					<visible>$EXP[VidView_CastOn]</visible>
 				</control>
@@ -2024,7 +2024,7 @@
 					<top>9</top>
 					<width>10</width>
 					<height>10</height>
-					<texture colordiffuse="$VAR[MR_Accent]">moonrise/circle_10.png</texture>
+					<texture colordiffuse="$VAR[EC_Accent]">eclipse/circle_10.png</texture>
 				</control>
 				<control type="label">
 					<left>20</left>
@@ -2032,7 +2032,7 @@
 					<width>480</width>
 					<height>28</height>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<textcolor>$VAR[EC_AccentText]</textcolor>
 					<label>$VAR[VidView_Kicker]</label>
 				</control>
 			</control>
@@ -2069,12 +2069,12 @@
 				<top>0</top>
 				<width>vv_panel_w</width>
 				<include content="T_VidView_Title">
-					<param name="logo" value="$EXP[MR_LogoView]"/>
-					<param name="logoimg" value="$VAR[MR_LogoImgView]"/>
-					<param name="sub" value="$EXP[MR_LogoSub]"/>
-					<param name="sublabel" value="$VAR[MR_LogoSubLabel]"/>
+					<param name="logo" value="$EXP[EC_LogoView]"/>
+					<param name="logoimg" value="$VAR[EC_LogoImgView]"/>
+					<param name="sub" value="$EXP[EC_LogoSub]"/>
+					<param name="sublabel" value="$VAR[EC_LogoSubLabel]"/>
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
-					<param name="color" value="$VAR[MR_Ink]"/>
+					<param name="color" value="$VAR[EC_Ink]"/>
 				</include>
 			</control>
 			<control type="group">
@@ -2083,7 +2083,7 @@
 				<width>vv_panel_w</width>
 				<height>236</height>
 				<visible>[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</visible>
-				<include content="MR_Card">
+				<include content="EC_Card">
 					<param name="page" value="true"/>
 				</include>
 				<!-- "Wann passt es?" in columns, a caption over a value: a film or episode Ende / Länge / Gesehen, a show
@@ -2094,7 +2094,7 @@
 					<top>28</top>
 					<width>24</width>
 					<height>24</height>
-					<texture colordiffuse="$VAR[MR_Ink]">$VAR[VidView_WhenIcon]</texture>
+					<texture colordiffuse="$VAR[EC_Ink]">$VAR[VidView_WhenIcon]</texture>
 				</control>
 				<control type="label">
 					<left>64</left>
@@ -2102,7 +2102,7 @@
 					<width>186</width>
 					<height>36</height>
 					<font>serif_28</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
+					<textcolor>$VAR[EC_Ink]</textcolor>
 					<label>$VAR[VidView_WhenHeading]</label>
 				</control>
 				<control type="label">
@@ -2112,7 +2112,7 @@
 					<height>32</height>
 					<font>small_20_semibold</font>
 					<align>right</align>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_CardTag]</label>
 				</control>
 				<!-- the first column flush left, the last flush right, the one between centred (the card's middle: 250).
@@ -2166,7 +2166,7 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
 					<visible>$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]</visible>
 				</control>
 				<control type="image">
@@ -2174,7 +2174,7 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
 					<visible>$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]</visible>
 				</control>
 				<control type="image">
@@ -2182,7 +2182,7 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
 					<visible>$EXP[VidView_IsPlayable]</visible>
 				</control>
 				<!-- a show or season: three equal columns -->
@@ -2217,7 +2217,7 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
 					<visible>$EXP[VidView_CardThree]</visible>
 				</control>
 				<control type="image">
@@ -2225,7 +2225,7 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
 					<visible>$EXP[VidView_CardThree]</visible>
 				</control>
 				<!-- a collection (or a show without its number of seasons): two equal columns -->
@@ -2251,7 +2251,7 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[MR_Line]">common/white.png</texture>
+					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
 					<visible>$EXP[VidView_CardTwo]</visible>
 				</control>
 				<include content="VidView_CardColumn">
@@ -2268,29 +2268,29 @@
 					<top>152</top>
 					<width>176</width>
 					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
-					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
+					<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texturebg>
+					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
 					<info>ListItem.PercentPlayed</info>
-					<visible>$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable]</visible>
-					<include>MR_Half</include>
+					<visible>$EXP[VidView_IsPlayable] + $EXP[EC_LIResumable]</visible>
+					<include>EC_Half</include>
 				</control>
 				<control type="image">
 					<left>382</left>
 					<top>152</top>
 					<width>176</width>
 					<height>16</height>
-					<texture border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texture>
-					<visible>$EXP[VidView_IsPlayable] + !$EXP[MR_LIResumable] + !$EXP[ListItemWatched]</visible>
-					<include>MR_Half</include>
+					<texture border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texture>
+					<visible>$EXP[VidView_IsPlayable] + !$EXP[EC_LIResumable] + !$EXP[ListItemWatched]</visible>
+					<include>EC_Half</include>
 				</control>
 				<control type="image">
 					<left>382</left>
 					<top>152</top>
 					<width>176</width>
 					<height>16</height>
-					<texture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</texture>
-					<visible>$EXP[VidView_IsPlayable] + !$EXP[MR_LIResumable] + $EXP[ListItemWatched]</visible>
-					<include>MR_Half</include>
+					<texture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</texture>
+					<visible>$EXP[VidView_IsPlayable] + !$EXP[EC_LIResumable] + $EXP[ListItemWatched]</visible>
+					<include>EC_Half</include>
 				</control>
 				<control type="label">
 					<left>30</left>
@@ -2298,7 +2298,7 @@
 					<width>440</width>
 					<height>24</height>
 					<font>small_18_semibold</font>
-					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<textcolor>$VAR[EC_Ink3]</textcolor>
 					<label>$INFO[ListItem.DateAdded,$LOCALIZE[31178] ,]</label>
 					<visible>$EXP[VidView_IsPlayable]</visible>
 				</control>
@@ -2307,11 +2307,11 @@
 					<top>196</top>
 					<width>880</width>
 					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
-					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
+					<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texturebg>
+					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_EpSvc]</visible>
-					<include>MR_Half</include>
+					<include>EC_Half</include>
 				</control>
 				<!-- the same from TMDb Helper's count, for a show the add-on gives no count of its own -->
 				<control type="progress">
@@ -2319,11 +2319,11 @@
 					<top>196</top>
 					<width>880</width>
 					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
-					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
+					<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texturebg>
+					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
 					<info>Window(Home).Property(TMDbHelper.ListItem.watchedprogress)</info>
 					<visible>$EXP[VidView_EpSvc]</visible>
-					<include>MR_Half</include>
+					<include>EC_Half</include>
 				</control>
 			</control>
 		</control>
@@ -2346,7 +2346,7 @@
 					<height>20</height>
 					<align>$PARAM[align]</align>
 					<font>cap_15_bold</font>
-					<textcolor>$VAR[MR_Ink3]</textcolor>
+					<textcolor>$VAR[EC_Ink3]</textcolor>
 					<label>[UPPERCASE]$PARAM[caption][/UPPERCASE]</label>
 				</control>
 				<control type="label">
@@ -2356,7 +2356,7 @@
 					<height>46</height>
 					<align>$PARAM[align]</align>
 					<font>serif_34</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
+					<textcolor>$VAR[EC_Ink]</textcolor>
 					<label>$PARAM[value]</label>
 				</control>
 				<control type="label">
@@ -2366,7 +2366,7 @@
 					<height>24</height>
 					<align>$PARAM[align]</align>
 					<font>small_18_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$PARAM[sub]</label>
 				</control>
 			</control>
@@ -2387,7 +2387,7 @@
 		<value>$LOCALIZE[31301]</value>
 	</variable>
 	<variable name="VidView_CardVal1">
-		<value condition="$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
+		<value condition="$EXP[VidView_IsPlayable] + $EXP[EC_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
 		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.EndTime]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched)]$INFO[ListItem.Property(Total), / ]</value>
 		<value condition="$EXP[VidView_EpTotalBig]">$VAR[VidView_EpWatched]</value>
@@ -2407,7 +2407,7 @@
 		<value>$LOCALIZE[31710]</value>
 	</variable>
 	<variable name="VidView_CardVal2">
-		<value condition="$EXP[VidView_IsPlayable]">$VAR[MR_DurFocus]</value>
+		<value condition="$EXP[VidView_IsPlayable]">$VAR[EC_DurFocus]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
 		<value condition="$EXP[VidView_EpKnown]">$VAR[VidView_EpUnwatched]</value>
 	</variable>
@@ -2424,16 +2424,16 @@
 		<value>$LOCALIZE[31063]</value>
 	</variable>
 	<variable name="VidView_CardVal3">
-		<value condition="$EXP[VidView_IsPlayable] + $EXP[MR_LIResumable]">$INFO[ListItem.PercentPlayed,,%]</value>
+		<value condition="$EXP[VidView_IsPlayable] + $EXP[EC_LIResumable]">$INFO[ListItem.PercentPlayed,,%]</value>
 		<value condition="$EXP[VidView_IsPlayable] + $EXP[ListItemWatched]">100%</value>
 		<value condition="$EXP[VidView_IsPlayable]">0%</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Season]</value>
 		<value>$VAR[VidView_Seasons]</value>
 	</variable>
 	<variable name="VidView_WhenIcon">
-		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">moonrise/icons/person.png</value>
-		<value condition="$EXP[VidView_IsPlayable]">moonrise/icons/28/clock.png</value>
-		<value>moonrise/icons/nextup.png</value>
+		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">eclipse/icons/person.png</value>
+		<value condition="$EXP[VidView_IsPlayable]">eclipse/icons/28/clock.png</value>
+		<value>eclipse/icons/nextup.png</value>
 	</variable>
 	<variable name="VidView_WhenHeading">
 		<value condition="String.IsEqual(ListItem.Property(tmdb_type),person)">$LOCALIZE[31844]</value>
@@ -2469,7 +2469,7 @@
 				<width>1040</width>
 				<height>48</height>
 				<font>serif_34</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
+				<textcolor>$VAR[EC_Ink]</textcolor>
 				<label>$LOCALIZE[31230]</label>
 			</control>
 			<control type="label">
@@ -2478,7 +2478,7 @@
 				<width>1040</width>
 				<height>34</height>
 				<font>ui_24</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<textcolor>$VAR[EC_Ink2]</textcolor>
 				<label>$LOCALIZE[31246]</label>
 				<visible>System.Setting(hidewatched)</visible>
 			</control>
@@ -2570,13 +2570,13 @@
 		<param name="id">503</param>
 		<param name="wide">false</param>
 		<definition>
-			<include content="MR_Nest" condition="$PARAM[focused]">
+			<include content="EC_Nest" condition="$PARAM[focused]">
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
 					<width>1068</width>
 					<height>142</height>
-					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[EC_Raised]">eclipse/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
@@ -2586,25 +2586,25 @@
 				<width>188</width>
 				<height>106</height>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
+					<param name="mask" value="eclipse/mask_thumb_224x126.png"/>
 					<param name="label_visible" value="false"/>
 					<param name="icon_visible" value="!$PARAM[wide]"/>
 					<param name="icon_size" value="44"/>
-					<param name="type_icon" value="$VAR[MR_TypeIcon44]"/>
+					<param name="type_icon" value="$VAR[EC_TypeIcon44]"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage" condition="!$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_ThumbArt]"/>
-					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
+					<param name="mask" value="eclipse/mask_thumb_224x126.png"/>
 				</include>
 				<include content="VidView_ArtImage" condition="$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_WideArt]"/>
-					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
+					<param name="mask" value="eclipse/mask_thumb_224x126.png"/>
 					<param name="visible" value="$EXP[VidView_WideHasArt]"/>
 				</include>
 				<include content="VidView_ArtImage" condition="$PARAM[wide]">
 					<param name="art" value="$VAR[VidView_WideIcon]"/>
-					<param name="mask" value="moonrise/mask_thumb_224x126.png"/>
+					<param name="mask" value="eclipse/mask_thumb_224x126.png"/>
 					<param name="aspect" value="keep"/>
 					<param name="visible" value="!$EXP[VidView_WideHasArt] + $EXP[VidView_WideHasIcon]"/>
 				</include>
@@ -2613,13 +2613,13 @@
 					<centertop>50%</centertop>
 					<width>40</width>
 					<height>40</height>
-					<colordiffuse>$VAR[MR_Ink3]</colordiffuse>
+					<colordiffuse>$VAR[EC_Ink3]</colordiffuse>
 					<texture>$VAR[VidView_WideGlyph40]</texture>
 					<visible>$PARAM[wide] + !ListItem.IsParentFolder + !$EXP[VidView_WideHasArt] + !$EXP[VidView_WideHasIcon]</visible>
 				</control>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>MR_WatchedMarkers</include>
+					<include>EC_WatchedMarkers</include>
 				</control>
 			</control>
 			<control type="label">
@@ -2628,7 +2628,7 @@
 				<width>816</width>
 				<height>26</height>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[MR_AccentText]</textcolor>
+				<textcolor>$VAR[EC_AccentText]</textcolor>
 				<label>$VAR[VidView_EpKicker]</label>
 			</control>
 			<control type="label">
@@ -2637,7 +2637,7 @@
 				<width>816</width>
 				<height>34</height>
 				<font>ui_26_semibold</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
+				<textcolor>$VAR[EC_Ink]</textcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
 			</control>
 			<control type="label">
@@ -2646,7 +2646,7 @@
 				<width>816</width>
 				<height>26</height>
 				<font>small_20</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
+				<textcolor>$VAR[EC_Ink2]</textcolor>
 				<label>$VAR[VidView_EpLine]</label>
 			</control>
 			<control type="textbox">
@@ -2655,7 +2655,7 @@
 				<width>816</width>
 				<height>30</height>
 				<font>ui_22_reg</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
 			</control>
 		</definition>
@@ -2742,10 +2742,10 @@
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
 				<itemlayout width="1076" height="75">
-					<include>MR_LibListRow</include>
+					<include>EC_LibListRow</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="75" infoupdate="100">
-					<include content="MR_LibListRow">
+					<include content="EC_LibListRow">
 						<param name="focused" value="true"/>
 						<param name="id" value="50"/>
 					</include>
@@ -2756,11 +2756,11 @@
 	<!-- Spotlight (502) -->
 	<expression name="VidView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
 	<variable name="VidView_SpotFanart">
-		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb))">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="$EXP[EC_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb))">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
+		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(tvshow.fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb))">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="$EXP[EC_FanartCycleOn] + String.IsEmpty(ListItem.Art(tvshow.fanart1)) + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb))">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
+		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
@@ -2781,7 +2781,7 @@
 	</variable>
 	<variable name="VidView_SpotEnd">
 		<value condition="$EXP[VidView_IsTVType] | String.IsEqual(ListItem.DBType,set)">$VAR[VidView_ProgressTitle]</value>
-		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
+		<value condition="$EXP[EC_LIResumable]">$LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
 		<value>$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
 	</variable>
 	<variable name="VidView_SpotState">
@@ -2794,7 +2794,7 @@
 		<definition>
 			<include content="T_Spot_Measure">
 				<param name="w" value="670"/>
-				<param name="logo" value="$EXP[MR_LogoView]"/>
+				<param name="logo" value="$EXP[EC_LogoView]"/>
 				<param name="label" value="$VAR[VidView_ItemTitle]"/>
 			</include>
 			<control type="image">
@@ -2819,7 +2819,7 @@
 				<width>670</width>
 				<height>32</height>
 				<font>ui_24_bold</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Tagline]</label>
 				<visible>$EXP[VidView_TaglineOn]</visible>
 			</control>
@@ -2839,40 +2839,40 @@
 				<width>670</width>
 				<height max="180">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="144">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="216">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="180">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
 			<control type="textbox">
@@ -2880,60 +2880,60 @@
 				<width>670</width>
 				<height max="144">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="108">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="180">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="144">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="324">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
+				<visible>$EXP[VidView_PlotOn] + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
 				<height max="252">auto</height>
 				<font>body_24</font>
-				<textcolor>$VAR[MR_Body]</textcolor>
+				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[MR_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
+				<visible>$EXP[VidView_PlotOn] + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set)</visible>
 			</control>
 			<include content="VidView_RatingsBar">
 				<param name="ghost" value="$PARAM[ghost]"/>
@@ -2957,7 +2957,7 @@
 				<height>580</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<fadetime>340</fadetime>
-				<texture background="true" diffuse="moonrise/mask_spot_580.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidView_SpotFanart]</texture>
+				<texture background="true" diffuse="eclipse/mask_spot_580.png" colordiffuse="$VAR[EC_ArtDim]">$VAR[VidView_SpotFanart]</texture>
 				<visible>$EXP[VidView_SpotHasFanart]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
@@ -2972,11 +2972,11 @@
 					<top>-90</top>
 					<right>-120</right>
 					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
+					<texture border="120" colordiffuse="$VAR[EC_Shadow]">eclipse/card_shadow.png</texture>
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="moonrise/mask_poster_info_220x330.png"/>
+					<param name="mask" value="eclipse/mask_poster_info_220x330.png"/>
 					<param name="fade" value="200"/>
 				</include>
 			</control>
@@ -3012,7 +3012,7 @@
 					<width>760</width>
 					<height>32</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_Credits]</label>
 					<visible>$EXP[VidView_CreditsOn]</visible>
 				</control>
@@ -3020,8 +3020,8 @@
 					<width>760</width>
 					<height>30</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$LOCALIZE[515]: [COLOR $VAR[MR_Ink]]$VAR[VidView_Genre][/COLOR]</label>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<label>$LOCALIZE[515]: [COLOR $VAR[EC_Ink]]$VAR[VidView_Genre][/COLOR]</label>
 					<visible>$EXP[VidView_GenreOn]</visible>
 				</control>
 			</control>
@@ -3067,14 +3067,14 @@
 					<width>760</width>
 					<height>26</height>
 					<font>small_18_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_SpotHead]</label>
 				</control>
 				<control type="label">
 					<width>760</width>
 					<height>26</height>
 					<font>small_18_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_SpotState]</label>
 					<visible>!ListItem.IsParentFolder</visible>
 				</control>
@@ -3096,12 +3096,12 @@
 				<width>670</width>
 				<include content="T_Spot_Title">
 					<param name="w" value="670"/>
-					<param name="logo" value="$EXP[MR_LogoView]"/>
-					<param name="logoimg" value="$VAR[MR_LogoImgView]"/>
-					<param name="sub" value="$EXP[MR_LogoSub]"/>
-					<param name="sublabel" value="$VAR[MR_LogoSubLabel]"/>
+					<param name="logo" value="$EXP[EC_LogoView]"/>
+					<param name="logoimg" value="$VAR[EC_LogoImgView]"/>
+					<param name="sub" value="$EXP[EC_LogoSub]"/>
+					<param name="sublabel" value="$VAR[EC_LogoSubLabel]"/>
 					<param name="label" value="$VAR[VidView_ItemTitle]"/>
-					<param name="color" value="$VAR[MR_Ink]"/>
+					<param name="color" value="$VAR[EC_Ink]"/>
 				</include>
 			</control>
 		</control>
@@ -3118,24 +3118,24 @@
 					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_poster_140x210.png"/>
+					<param name="mask" value="eclipse/mask_poster_140x210.png"/>
 					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))"/>
 					<param name="icon_visible" value="true"/>
 					<param name="icon_size" value="56"/>
 					<param name="parent_icon" value="36"/>
-					<param name="parent_tex" value="moonrise/icons/36/back.png"/>
+					<param name="parent_tex" value="eclipse/icons/36/back.png"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_PosterArt]"/>
-					<param name="mask" value="moonrise/mask_poster_140x210.png"/>
+					<param name="mask" value="eclipse/mask_poster_140x210.png"/>
 				</include>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>MR_WatchedMarkers</include>
+					<include>EC_WatchedMarkers</include>
 					<include>VidView_TVMarkers</include>
 				</control>
-				<include content="MR_FocusRing" condition="$PARAM[focused]">
+				<include content="EC_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus(502)"/>
 				</include>
@@ -3147,12 +3147,12 @@
 				<height>28</height>
 				<align>center</align>
 				<font>small_20_semibold</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
+				<textcolor>$VAR[EC_Ink2]</textcolor>
+				<selectedcolor>$VAR[EC_Ink2]</selectedcolor>
 				<label>$VAR[VidView_StripCaption]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus(502)</visible>
 			</control>
-			<include content="MR_Nest" condition="$PARAM[focused]">
+			<include content="EC_Nest" condition="$PARAM[focused]">
 				<control type="label">
 					<left>14</left>
 					<top>242</top>
@@ -3160,8 +3160,8 @@
 					<height>28</height>
 					<align>center</align>
 					<font>small_20_bold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
-					<selectedcolor>$VAR[MR_AccentText]</selectedcolor>
+					<textcolor>$VAR[EC_AccentText]</textcolor>
+					<selectedcolor>$VAR[EC_AccentText]</selectedcolor>
 					<label>$VAR[VidView_StripCaption]</label>
 					<visible>Control.HasFocus(502)</visible>
 				</control>
@@ -3218,16 +3218,16 @@
 		<value>$INFO[ListItem.Art(icon)]</value>
 	</variable>
 	<variable name="VidView_WideGlyph">
-		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/film_l.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv_l.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/music_l.png</value>
-		<value>moonrise/icons/sparkle_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">eclipse/icons/film_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">eclipse/icons/tv_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">eclipse/icons/music_l.png</value>
+		<value>eclipse/icons/sparkle_l.png</value>
 	</variable>
 	<variable name="VidView_WideGlyph40">
-		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">moonrise/icons/40/film.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">moonrise/icons/40/tv.png</value>
-		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">moonrise/icons/40/music.png</value>
-		<value>moonrise/icons/40/sparkle.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">eclipse/icons/40/film.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">eclipse/icons/40/tv.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">eclipse/icons/40/music.png</value>
+		<value>eclipse/icons/40/sparkle.png</value>
 	</variable>
 	<variable name="VidView_WideSub">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
@@ -3250,10 +3250,10 @@
 					<effect type="zoom" start="100" end="104" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
 				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_land_290x163.png"/>
+					<param name="mask" value="eclipse/mask_land_290x163.png"/>
 					<param name="label_visible" value="false"/>
 					<param name="parent_icon" value="44"/>
-					<param name="parent_tex" value="moonrise/icons/44/back.png"/>
+					<param name="parent_tex" value="eclipse/icons/44/back.png"/>
 					<param name="parent_caption" value="false"/>
 				</include>
 				<control type="image">
@@ -3261,13 +3261,13 @@
 					<centertop>50%</centertop>
 					<width>48</width>
 					<height>48</height>
-					<colordiffuse>$VAR[MR_Ink3]</colordiffuse>
+					<colordiffuse>$VAR[EC_Ink3]</colordiffuse>
 					<texture>$VAR[VidView_WideGlyph]</texture>
 					<visible>!$EXP[VidView_WideHasArt] + !$EXP[VidView_WideHasIcon] + !ListItem.IsParentFolder</visible>
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidView_WideArt]"/>
-					<param name="mask" value="moonrise/mask_land_290x163.png"/>
+					<param name="mask" value="eclipse/mask_land_290x163.png"/>
 					<param name="visible" value="$EXP[VidView_WideHasArt]"/>
 				</include>
 				<control type="image">
@@ -3276,16 +3276,16 @@
 					<right>20</right>
 					<bottom>14</bottom>
 					<aspectratio>keep</aspectratio>
-					<colordiffuse>$VAR[MR_ArtDim]</colordiffuse>
+					<colordiffuse>$VAR[EC_ArtDim]</colordiffuse>
 					<texture background="true">$VAR[VidView_WideIcon]</texture>
 					<visible>!$EXP[VidView_WideHasArt] + $EXP[VidView_WideHasIcon]</visible>
 				</control>
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
-					<include>MR_WatchedMarkers</include>
+					<include>EC_WatchedMarkers</include>
 					<include>VidView_TVMarkers</include>
 				</control>
-				<include content="MR_FocusRing" condition="$PARAM[focused]">
+				<include content="EC_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus(505)"/>
 				</include>
@@ -3296,8 +3296,8 @@
 				<width>290</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<selectedcolor>$VAR[MR_Ink]</selectedcolor>
+				<textcolor>$VAR[EC_Ink]</textcolor>
+				<selectedcolor>$VAR[EC_Ink]</selectedcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
 			</control>
 			<control type="label">
@@ -3306,8 +3306,8 @@
 				<width>290</width>
 				<height>24</height>
 				<font>small_20</font>
-				<textcolor>$VAR[MR_Ink2]</textcolor>
-				<selectedcolor>$VAR[MR_Ink2]</selectedcolor>
+				<textcolor>$VAR[EC_Ink2]</textcolor>
+				<selectedcolor>$VAR[EC_Ink2]</selectedcolor>
 				<label>$VAR[VidView_WideSub]</label>
 			</control>
 		</definition>
@@ -3342,7 +3342,7 @@
 	</include>
 	<!-- window composition -->
 	<include name="VidView_Window">
-		<include>MR_Background</include>
+		<include>EC_Background</include>
 		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
@@ -3357,7 +3357,7 @@
 			<include>VidView_50_List</include>
 			<include>VidView_Empty</include>
 			<include>VidView_CardHeader</include>
-			<include content="MR_LibraryTopLine">
+			<include content="EC_LibraryTopLine">
 				<param name="gid" value="9400"/>
 				<param name="p" value="940"/>
 				<param name="ondown" value="50"/>

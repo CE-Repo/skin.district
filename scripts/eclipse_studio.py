@@ -1,14 +1,14 @@
 """Info dialog helper loop.
 
-- Writes the first studio of the info dialog's item to Window(Home).Property(moonrise.studio.first),
-  the first writer / director to Window(Home).Property(moonrise.writer.first / moonrise.director.first) (each with a .src property: the full label).
+- Writes the first studio of the info dialog's item to Window(Home).Property(eclipse.studio.first),
+  the first writer / director to Window(Home).Property(eclipse.writer.first / eclipse.director.first) (each with a .src property: the full label).
 - Lazy loading on person pages: the rows "films", "TV shows" and "behind the camera" load page 1
-  (20 titles) at once; the next page is only asked for (Window(Home).Property(moonrise.lazy.<row>))
+  (20 titles) at once; the next page is only asked for (Window(Home).Property(eclipse.lazy.<row>))
   once the focus comes within PREFETCH titles of the end of what is loaded. Includes_VideoInfo.xml
-  loads page N only while that property is >= N, for the person in Window(Home).Property(moonrise.lazy.id).
+  loads page N only while that property is >= N, for the person in Window(Home).Property(eclipse.lazy.id).
 
 - TMDb timeout: when TMDb Helper has not answered for the focused item after TMDB_TIMEOUT seconds (error,
-  slow connection), Window(Home).Property(moonrise.tmdb.timeout) gets its TMDb id; the skin then stops
+  slow connection), Window(Home).Property(eclipse.tmdb.timeout) gets its TMDb id; the skin then stops
   waiting and shows the Kodi rating (VidInfo_TmdbPending).
 
 - Person pages have no buttons to start on: the focus goes to the first person row that is shown
@@ -18,12 +18,12 @@
   empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
   (or the buttons).
 
-- Info dialog hero: is the art dark under the button bar (moonrise_home.DarkArt, Window(Home).Property(moonrise.dark.info)).
+- Info dialog hero: is the art dark under the button bar (eclipse_home.DarkArt, Window(Home).Property(eclipse.dark.info)).
 
-- Reviews (formerly moonrise_reviews.py): fetched in a thread of their own next to this loop, see Reviews below.
+- Reviews: fetched in a thread of their own next to this loop, see Reviews below.
 
 - Video library: the view remembered per add-on (ViewMemory below; the view picker saves it), and the ratings of the focused
-  film, show, season or episode from moonrise_home.py's TMDb cache (Window(Home).Property(moonrise.rt.*),
+  film, show, season or episode from eclipse_home.py's TMDb cache (Window(Home).Property(eclipse.rt.*),
   src "lib"): a title in the cache shows at once, a new one is taken from TMDb Helper's service (which
   looks the focused item up anyway; no plugin call of our own) once it has finished it. Until then the
   previous title's stay, so the row never drops to the Kodi rating while switching titles. Other items
@@ -39,9 +39,9 @@ lock and so competes with drawing, so the loops read as little as they can while
   only once the focus has rested on an item for one tick (not for every item scrolled past).
 - the token property (a newer run takes over) is looked at once every TOKEN_EVERY seconds.
 
-main      info dialog: a task of moonrise_service.py (DialogVideoInfo.xml, MR_PyRun task "info")
+main      info dialog: a task of eclipse_service.py (DialogVideoInfo.xml, EC_PyRun task "info")
 videos    video library: task "videos" (MyVideoNav.xml)
-On their own, as before: RunScript(special://skin/scripts/moonrise_studio.py[,videos])
+On their own, as before: RunScript(special://skin/scripts/eclipse_studio.py[,videos])
 """
 import json
 import re
@@ -57,12 +57,12 @@ import xbmcvfs
 
 # the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
-import moonrise_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties, dark art)
-from moonrise_common import HOME, TMDBH, flag, info_labels  # noqa: E402  (several info labels in one call)
+import eclipse_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties, dark art)
+from eclipse_common import HOME, TMDBH, flag, info_labels  # noqa: E402  (several info labels in one call)
 
 LIBRARY = 10025
-TOKEN = 'moonrise.studio.token'
-VIDEOS_TOKEN = 'moonrise.studio.videos.token'
+TOKEN = 'eclipse.studio.token'
+VIDEOS_TOKEN = 'eclipse.studio.videos.token'
 TICK = 0.33           # while something changes
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
 IDLE_TICK = 1.0
@@ -73,25 +73,25 @@ SEPARATORS = (' / ', '/')
 PAGE = 20
 PAGES = 15
 PREFETCH = 8
-LAZY = 'moonrise.lazy.'
+LAZY = 'eclipse.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
-RATINGS_ON = TMDBH + ' + !Skin.HasSetting(moonrise.info.hide.ratings)'  # TMDb Helper is optional
-# who wrote Window(Home).Property(moonrise.rt.*): "lib" = this loop
-RT_SRC = 'moonrise.rt.src'
+RATINGS_ON = TMDBH + ' + !Skin.HasSetting(eclipse.info.hide.ratings)'  # TMDb Helper is optional
+# who wrote Window(Home).Property(eclipse.rt.*): "lib" = this loop
+RT_SRC = 'eclipse.rt.src'
 # TmdbWatch: the item TMDb Helper's service has answered for, and the one marked as timed out
-WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Home).Property(moonrise.tmdb.timeout)')
-# video library: what each tick reads (one info label call): the library in front ($VAR[MRPy_LibFront],
-# Includes_Moonrise.xml), the focused item's identity (its path, else its label), who wrote the ratings last
-LIB_TICK = ('$VAR[MRPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.Label',
+WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Home).Property(eclipse.tmdb.timeout)')
+# video library: what each tick reads (one info label call): the library in front ($VAR[ECPy_LibFront],
+# Includes_Eclipse.xml), the focused item's identity (its path, else its label), who wrote the ratings last
+LIB_TICK = ('$VAR[ECPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.Label',
             'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS
-# info dialog: what each tick reads: the dialog on top ($VAR[MRPy_InfoTop]), the focused control, the
-# focused row's card hidden ($VAR[MRPy_InfoRowGone]: it loaded empty, rescue_focus moves the focus on)
-INFO_TICK = ('$VAR[MRPy_InfoTop]', 'System.CurrentControlId', '$VAR[MRPy_InfoRowGone]') + WATCH_LABELS
+# info dialog: what each tick reads: the dialog on top ($VAR[ECPy_InfoTop]), the focused control, the
+# focused row's card hidden ($VAR[ECPy_InfoRowGone]: it loaded empty, rescue_focus moves the focus on)
+INFO_TICK = ('$VAR[ECPy_InfoTop]', 'System.CurrentControlId', '$VAR[ECPy_InfoRowGone]') + WATCH_LABELS
 # info dialog: the item's labels read when the focus rests (one info label call)
 ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
                'ListItem.Director')
-# the video library in front (MRPy_LibFront): Window.IsTopMost only knows dialogs (always false for the library
+# the video library in front (ECPy_LibFront): Window.IsTopMost only knows dialogs (always false for the library
 # window), so Window.IsActive(videos) without a modal dialog
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
@@ -114,7 +114,7 @@ class TmdbWatch(object):
         self.settled = None  # uid the service answered for, or marked as timed out: nothing more to read
 
     def tick(self, uid, helper_id, timeout_id):
-        """helper_id, timeout_id: TMDbHelper.ListItem.tmdb_id and moonrise.tmdb.timeout, read with the
+        """helper_id, timeout_id: TMDbHelper.ListItem.tmdb_id and eclipse.tmdb.timeout, read with the
         loop's tick (WATCH_LABELS)."""
         if not uid or uid == self.settled:
             self.uid = None
@@ -128,7 +128,7 @@ class TmdbWatch(object):
             return
         if now - self.since >= TMDB_TIMEOUT:
             if timeout_id != uid:
-                self.home.setProperty('moonrise.tmdb.timeout', uid)
+                self.home.setProperty('eclipse.tmdb.timeout', uid)
             self.uid, self.settled = None, uid
 
 
@@ -229,11 +229,11 @@ def first_studio(studio):
 
 
 # ==============================================================================================
-# view per add-on (formerly moonrise_viewmem.py)
+# view per add-on
 # ==============================================================================================
 # Kodi stores the view per folder path, and every page or sub folder of a plugin has a path of its
 # own, so each new page fell back to the default view. The view picker (Custom_1161_ViewPicker.xml)
-# saves the picked view per plugin and content type in Skin.String(moonrise.view.<plugin id>.<content
+# saves the picked view per plugin and content type in Skin.String(eclipse.view.<plugin id>.<content
 # type or "none">); the video library loop below applies it to each new plugin folder.
 
 
@@ -258,7 +258,7 @@ class ViewMemory(object):
         self.plugin = xbmc.getInfoLabel('Container.PluginName')  # only on a new folder
         if self.plugin:
             content = xbmc.getInfoLabel('Container.Content') or 'none'
-            view = xbmc.getInfoLabel('Skin.String(moonrise.view.%s.%s)' % (self.plugin, content))
+            view = xbmc.getInfoLabel('Skin.String(eclipse.view.%s.%s)' % (self.plugin, content))
             if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):
                 xbmc.executebuiltin('Container.SetViewMode(%s)' % view)
         skip_parent()
@@ -278,7 +278,7 @@ def skip_parent():
 
 
 # ==============================================================================================
-# reviews (formerly moonrise_reviews.py; runs in a thread next to the info dialog loop)
+# reviews (runs in a thread next to the info dialog loop)
 # ==============================================================================================
 # Reviews for the info dialog, in every language that is there (Kodi's language first, then English).
 #
@@ -286,26 +286,26 @@ def skip_parent():
 # so most titles showed one review or none (nearly all reviews on TMDb are English). This loop fetches
 # them itself, while the info dialog is open, and writes them to Window(Home):
 #
-#     moonrise.reviews.count        number of reviews (0 while none / loading)
-#     moonrise.reviews.loading      '1' while they are fetched
-#     moonrise.review.<n>.author    n = 1 .. MAX
-#     moonrise.review.<n>.text
-#     moonrise.review.<n>.rating    "8.0" or empty
-#     moonrise.review.<n>.date      "24.12.2023" or empty
+#     eclipse.reviews.count        number of reviews (0 while none / loading)
+#     eclipse.reviews.loading      '1' while they are fetched
+#     eclipse.review.<n>.author    n = 1 .. MAX
+#     eclipse.review.<n>.text
+#     eclipse.review.<n>.rating    "8.0" or empty
+#     eclipse.review.<n>.date      "24.12.2023" or empty
 #
 # The static list 9470 in Includes_VideoInfo.xml (VidInfo_ReviewItems) shows them. TMDb Helper's own
 # API key is read from its add-on folder, so nothing has to be set up.
 #
-# Found reviews are also kept in Window(Home).Property(moonrise.reviews.cache) (JSON, the last CACHE_ITEMS
+# Found reviews are also kept in Window(Home).Property(eclipse.reviews.cache) (JSON, the last CACHE_ITEMS
 # titles), so opening the same title again in this Kodi session asks TMDb nothing. Titles without reviews
 # (or a failed request) are not kept there and are asked for again next time, as before.
-REVIEWS_TOKEN = 'moonrise.reviews.token'
+REVIEWS_TOKEN = 'eclipse.reviews.token'
 REVIEWS_MAX = 20
 REVIEWS_TIMEOUT = 10
 API = 'https://api.themoviedb.org/3/'
 KEY_FILE = 'special://home/addons/plugin.video.themoviedb.helper/resources/tmdbhelper/lib/api/api_keys/tmdb.py'
 REVIEW_FIELDS = ('author', 'text', 'rating', 'date')
-REVIEWS_CACHE = 'moonrise.reviews.cache'
+REVIEWS_CACHE = 'eclipse.reviews.cache'
 REVIEWS_CACHE_ITEMS = 12  # review texts are long: keep the property small
 
 
@@ -325,7 +325,7 @@ def reviews_get(key, path, **params):
         with urlopen(API + path + '?' + urlencode(params), timeout=REVIEWS_TIMEOUT) as response:
             return json.loads(response.read().decode('utf-8'))
     except Exception as exc:
-        xbmc.log('moonrise_studio (reviews): %s failed (%s)' % (path, exc), xbmc.LOGDEBUG)
+        xbmc.log('eclipse_studio (reviews): %s failed (%s)' % (path, exc), xbmc.LOGDEBUG)
         return {}
 
 
@@ -415,11 +415,11 @@ def reviews_save_cache(home, cache):
 
 def reviews_show(home, reviews, written):
     """Write the review properties; `written` remembers what is set, so unchanged ones are not written again."""
-    values = {'moonrise.reviews.count': str(len(reviews))}
+    values = {'eclipse.reviews.count': str(len(reviews))}
     for n in range(1, REVIEWS_MAX + 1):
         review = reviews[n - 1] if n <= len(reviews) else {}
         for field in REVIEW_FIELDS:
-            values['moonrise.review.%d.%s' % (n, field)] = review.get(field, '')
+            values['eclipse.review.%d.%s' % (n, field)] = review.get(field, '')
     for name, value in values.items():
         if written.get(name) != value:
             written[name] = value
@@ -454,15 +454,15 @@ def reviews_main(stop, changed):
         if item == shown:
             continue
         shown = item
-        wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(moonrise.info.hide.reviews)')
+        wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(eclipse.info.hide.reviews)')
         if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
             reviews_show(home, [], written)
         if wanted:
             if item not in cache:
-                home.setProperty('moonrise.reviews.loading', '1')
+                home.setProperty('eclipse.reviews.loading', '1')
                 tmdb_id = reviews_resolve(key, item)
                 cache[item] = reviews_fetch(key, item[0], tmdb_id) if tmdb_id else []
-                home.clearProperty('moonrise.reviews.loading')
+                home.clearProperty('eclipse.reviews.loading')
                 if cache[item]:
                     reviews_save_cache(home, cache)
             if stop.is_set() or home.getProperty(REVIEWS_TOKEN) != token:
@@ -474,7 +474,7 @@ def reviews_main(stop, changed):
                 changed.set()
     if home.getProperty(REVIEWS_TOKEN) == token:
         home.clearProperty(REVIEWS_TOKEN)
-        home.clearProperty('moonrise.reviews.loading')
+        home.clearProperty('eclipse.reviews.loading')
         reviews_show(home, [], written)
 
 
@@ -484,7 +484,7 @@ def main():
     home.setProperty(TOKEN, token)
     # the reviews have a loop of their own (a TMDb request can take seconds): a thread, not a second script
     stop, changed = threading.Event(), threading.Event()
-    reviews = threading.Thread(target=reviews_main, args=(stop, changed), name='moonrise_reviews')
+    reviews = threading.Thread(target=reviews_main, args=(stop, changed), name='eclipse_reviews')
     reviews.start()
     monitor = xbmc.Monitor()
     watch = TmdbWatch(home)
@@ -535,11 +535,11 @@ def main():
                         changed.set()
                         for key, value in zip(('studio', 'writer', 'director'), labels):
                             if value:
-                                home.setProperty('moonrise.%s.first' % key, first_studio(value))
-                                home.setProperty('moonrise.%s.src' % key, value)
+                                home.setProperty('eclipse.%s.first' % key, first_studio(value))
+                                home.setProperty('eclipse.%s.src' % key, value)
                             else:
-                                home.clearProperty('moonrise.%s.first' % key)
-                                home.clearProperty('moonrise.%s.src' % key)
+                                home.clearProperty('eclipse.%s.first' % key)
+                                home.clearProperty('eclipse.%s.src' % key)
                 if item is not None:
                     lazy_pages(home, lazy_state, tmdb_type, uid, focused)
                     if person_focus(focus_state, tmdb_type, uid, focused):
@@ -658,7 +658,7 @@ def videos():
     # rest (as on Home): one label per tick, TMDb Helper paused on this window
     library = xbmcgui.Window(LIBRARY)
     resting = False
-    # its condition: $VAR[MRPy_LibRest] (Includes_Moonrise.xml)
+    # its condition: $VAR[ECPy_LibRest] (Includes_Eclipse.xml)
     timeout_id = ''
     try:
         while not monitor.abortRequested():
@@ -669,7 +669,7 @@ def videos():
                     break
             dt, tick_at = now - tick_at, now
             if resting:
-                if flag('MRPy_LibRest'):
+                if flag('ECPy_LibRest'):
                     if monitor.waitForAbort(mh.IDLE_TICK):
                         break
                     continue
@@ -712,7 +712,7 @@ def videos():
                 if views_hot or lib_wait:
                     activity = now
             if (now - activity >= IDLE_AFTER and (watch.uid is None or timeout_id == watch.uid)
-                    and flag('MRPy_LibRest')):
+                    and flag('ECPy_LibRest')):
                 resting = True
                 if not xbmc.getCondVisibility(mh.FANART_CYCLE):
                     library.setProperty(mh.PAUSE, 'True')

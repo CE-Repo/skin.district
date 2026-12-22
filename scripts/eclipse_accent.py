@@ -3,14 +3,14 @@
 With Interface colour: Fixed colour it is the accent always; with Film colour it is only the default, shown until a
 cover gives a colour (and for colourless covers; eclipse_filmcolour.py blends it in there).
 
-RunScript(special://skin/scripts/moonrise_accent.py,<pick|input|reset|refresh|RRGGBB>)
+RunScript(special://skin/scripts/eclipse_accent.py,<pick|input|reset|refresh|RRGGBB>)
 
 The script runs only when a colour is chosen (and once at start-up after PALETTE_VERSION changed). Eclipse keeps its
 black, white and grey palette whatever the colour: only the accent tokens are stored, as
-Skin.String(moonrise.fix.e.<accent|accenttext|onaccent|halo>) and moonrise.fix.e.accent.rgb (for the see-through
+Skin.String(eclipse.fix.e.<accent|accenttext|onaccent|halo>) and eclipse.fix.e.accent.rgb (for the see-through
 focus ring). The accent is the chosen colour, lightened only where it would be hard to read on the page;
-onaccent is black or white, whichever reads better on it. Includes_Moonrise.xml picks them up while
-$EXP[MR_FixPalette] is true. Gold (the skin's own colour) stores nothing.
+onaccent is black or white, whichever reads better on it. Includes_Eclipse.xml picks them up while
+$EXP[EC_FixPalette] is true. Gold (the skin's own colour) stores nothing.
 """
 import colorsys
 import re
@@ -22,10 +22,10 @@ import xbmcgui
 GOLD = 'f2c57c'
 # bump when the derivation changes: Startup.xml then derives a stored colour again
 PALETTE_VERSION = '7'
-COLOUR = 'moonrise.fix.colour'
-NAME = 'moonrise.fix.name'
-VERSION = 'moonrise.fix.version'
-PREFIX = 'moonrise.fix.e.'
+COLOUR = 'eclipse.fix.colour'
+NAME = 'eclipse.fix.name'
+VERSION = 'eclipse.fix.version'
+PREFIX = 'eclipse.fix.e.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml); see backs()
 INK = 'ffffff'
@@ -110,7 +110,7 @@ def readable(rgb, grounds=BACKS):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[MR_BtnText]): the accent mixed with white (as eclipse_filmcolour.button_text)."""
+    """The text on a focused glass button ($VAR[EC_BtnText]): the accent mixed with white (as eclipse_filmcolour.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
@@ -125,7 +125,7 @@ def palette(accent):
 
 def recheck():
     """the film colour (eclipse_filmcolour.py in the host loop) takes the new default at once"""
-    xbmcgui.Window(10000).setProperty('moonrise.art.recheck', '1')
+    xbmcgui.Window(10000).setProperty('eclipse.art.recheck', '1')
 
 
 def reset():
@@ -142,7 +142,7 @@ def apply(accent, label=''):
     if accent == GOLD:
         reset()
         return
-    # the colour key last: the skin uses the palette only once it is set (MR_FixPalette)
+    # the colour key last: the skin uses the palette only once it is set (EC_FixPalette)
     builtin('Skin.Reset(%s)' % COLOUR)
     colours = palette(accent)
     for name, value in colours.items():

@@ -1,19 +1,19 @@
-"""Subtitle and audio streams of the playing video for the OSD's pop-ups (Includes_OSD_Moonrise.xml).
+"""Subtitle and audio streams of the playing video for the OSD's pop-ups (Includes_OSD_Eclipse.xml).
 
-Tasks of Moonrise's one Python instance (moonrise_service.py), so opening the OSD or choosing a stream
+Tasks of Eclipse's one Python instance (eclipse_service.py), so opening the OSD or choosing a stream
 starts no Python interpreter of its own:
 
-    watch()           task "streams"     -- VideoOSD.xml <onload> (MR_PyRun)
-    pick('audio:<i>') task "streampick"  -- play audio stream i (MR_PyRunClick)
+    watch()           task "streams"     -- VideoOSD.xml <onload> (EC_PyRun)
+    pick('audio:<i>') task "streampick"  -- play audio stream i (EC_PyRunClick)
     pick('sub:<i>')   task "streampick"  -- show subtitle i
 
-Run on its own it works as before: RunScript(special://skin/scripts/moonrise_streams.py[,audio:<i>|sub:<i>]).
+Run on its own it works as before: RunScript(special://skin/scripts/eclipse_streams.py[,audio:<i>|sub:<i>]).
 
 watch runs while the video OSD is open: a second after it opened (the cast's moment,
-moonrise.osd.cast) and whenever the streams may have changed it stores them in Window(Home) properties
+eclipse.osd.cast) and whenever the streams may have changed it stores them in Window(Home) properties
 
-  moonrise.osd.<audio|sub>.<n>.index / language / name / codec / channels / iscurrent   n = 1..MAX
-  moonrise.osd.<audio|sub>.count
+  eclipse.osd.<audio|sub>.<n>.index / language / name / codec / channels / iscurrent   n = 1..MAX
+  eclipse.osd.<audio|sub>.count
 
 The pop-ups hold MAX fixed items each that show those properties and hide when index is empty.
 """
@@ -28,21 +28,21 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from moonrise_common import info_labels  # noqa: E402
+from eclipse_common import info_labels  # noqa: E402
 
-MAX = {'audio': 20, 'sub': 30}  # fixed items per pop-up (Includes_OSD_Moonrise.xml, MROSD_StreamSlots)
+MAX = {'audio': 20, 'sub': 30}  # fixed items per pop-up (Includes_OSD_Eclipse.xml, ECOSD_StreamSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
 FIELDS = ('index', 'language', 'name', 'codec', 'channels', 'iscurrent')
-LOCK = 'moonrise.osd.streams.running'
-FILE = 'moonrise.osd.streams.file'  # the video the stored streams belong to
+LOCK = 'eclipse.osd.streams.running'
+FILE = 'eclipse.osd.streams.file'  # the video the stored streams belong to
 POLL = 0.5
 # what changes when the streams or the current one change (as the plugin paths' reload did)
-SIGNATURE = ('$INFO[Player.Filenameandpath]$INFO[Window(home).Property(moonrise.streams)]'
+SIGNATURE = ('$INFO[Player.Filenameandpath]$INFO[Window(home).Property(eclipse.streams)]'
              '$INFO[VideoPlayer.AudioLanguage]$INFO[VideoPlayer.AudioCodec]$INFO[VideoPlayer.AudioChannels]'
              '$INFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]')
 # what a tick reads, in one info label call (each call takes Kodi's GUI lock): the OSD still open
-# ($VAR[MRPy_OsdOpen], Includes_Moonrise.xml), the cast's moment, the signature
-TICK_LABELS = ('$VAR[MRPy_OsdOpen]', 'Window(Home).Property(moonrise.osd.cast)', SIGNATURE)
+# ($VAR[ECPy_OsdOpen], Includes_Eclipse.xml), the cast's moment, the signature
+TICK_LABELS = ('$VAR[ECPy_OsdOpen]', 'Window(Home).Property(eclipse.osd.cast)', SIGNATURE)
 
 
 def rpc(method, params):
@@ -61,7 +61,7 @@ def player_id():
 
 
 def store(home, kind, streams, current):
-    old = home.getProperty('moonrise.osd.%s.count' % kind)
+    old = home.getProperty('eclipse.osd.%s.count' % kind)
     old = int(old) if old.isdigit() else MAX[kind]
     streams = streams[:MAX[kind]]
     for n, stream in enumerate(streams, 1):
@@ -74,11 +74,11 @@ def store(home, kind, streams, current):
             'iscurrent': 'true' if current is not None and stream.get('index') == current else '',
         }
         for f in FIELDS:
-            home.setProperty('moonrise.osd.%s.%d.%s' % (kind, n, f), values[f])
+            home.setProperty('eclipse.osd.%s.%d.%s' % (kind, n, f), values[f])
     for n in range(len(streams) + 1, old + 1):
         for f in FIELDS:
-            home.clearProperty('moonrise.osd.%s.%d.%s' % (kind, n, f))
-    home.setProperty('moonrise.osd.%s.count' % kind, str(len(streams)))
+            home.clearProperty('eclipse.osd.%s.%d.%s' % (kind, n, f))
+    home.setProperty('eclipse.osd.%s.count' % kind, str(len(streams)))
 
 
 def load(home):
