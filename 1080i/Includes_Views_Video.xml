@@ -40,9 +40,9 @@
 	     item has itself always comes first -->
 	<expression name="VidView_Svc">$EXP[MR_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]</expression>
 	<!-- PyPlexer hands an empty plot over as one punctuation space (U+2008) -->
-	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows split) -->
-	<expression name="VidView_PillsTwo">$EXP[VidPan_Tech] + $EXP[VidPan_MetaHas]</expression>
-	<!-- the spotlight view shows two chip rows (codecs, then the details; VidInfo_PillRows flat) -->
+	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows) -->
+	<expression name="VidView_PillsTwo">$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]</expression>
+	<!-- the spotlight view shows two chip rows (codecs, then the details; VidInfo_PillRows) -->
 	<expression name="VidView_SpotPillsTwo">$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]</expression>
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
 	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
@@ -1147,6 +1147,8 @@
 		<value>$LOCALIZE[31088]</value>
 	</variable>
 	<variable name="MR_DurItem">
+		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
+		<value condition="Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<!-- string checks, not Integer.IsGreater: in the info dialog that flipped between true and false for the
 		     same item, so the label switched between "1 Std. 59 Min." and "120 Min." -->
 		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0) + !String.IsEmpty(ListItem.Duration(m)) + !String.IsEqual(ListItem.Duration(m),0) + !String.IsEqual(ListItem.Duration(m),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
@@ -1158,11 +1160,15 @@
 	     overwrites it, and a label outside the list then reads the value of some card in the same frame - the
 	     chip jumped between "2 Std. 9 Min." and "129 Min.". hh/mm are not used in any list. -->
 	<variable name="MR_DurFocus">
+		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
+		<value condition="Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + !String.IsEqual(ListItem.Duration(mm),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<variable name="MR_DurHero">
+		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
+		<value condition="Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<!-- string checks, not Integer.IsGreater: in the info dialog that flipped between true and false for the
 		     same item, so the label switched between "1 Std. 59 Min." and "120 Min." -->
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0) + !String.IsEmpty(Container(9101).ListItem.Duration(m)) + !String.IsEqual(Container(9101).ListItem.Duration(m),0) + !String.IsEqual(Container(9101).ListItem.Duration(m),00)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[Container(9101).ListItem.Duration(m),, $LOCALIZE[31090]]</value>
@@ -1641,23 +1647,13 @@
 			</control>
 			<include content="VidInfo_PillRows">
 				<param name="ghost" value="$PARAM[ghost]"/>
-				<param name="width" value="vv_panel_w"/>
+				<param name="width" value="556"/>
 				<param name="visible" value="!ListItem.IsParentFolder"/>
-				<param name="gap" value="8"/>
-				<param name="split" value="true"/>
-				<param name="flat" value="true"/>
-				<param name="uo" value="[UPPERCASE]"/>
-				<param name="uc" value="[/UPPERCASE]"/>
-				<param name="tex" value="moonrise/chip_28_line.png"/>
-				<param name="texborder" value="10"/>
-				<param name="texcol" value="$VAR[MR_ChipLine]"/>
-				<param name="font" value="eclipse_caps_16"/>
-				<param name="txtcol" value="$VAR[MR_ChipInk]"/>
-				<param name="pad" value="10"/>
+				<param name="gap" value="12"/>
 			</include>
 			<control type="image">
 				<width>10</width>
-				<height>6</height>
+				<height>10</height>
 				<texture/>
 			</control>
 			<control type="image">
@@ -2295,13 +2291,14 @@
 		<value>$LOCALIZE[31710]</value>
 	</variable>
 	<variable name="VidView_CardVal2">
+		<value condition="$EXP[VidView_IsPlayable] + !Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
 		<value condition="$EXP[VidView_EpKnown]">$VAR[VidView_EpUnwatched]</value>
 	</variable>
-	<!-- under the minutes the same length in hours (string checks as in MR_DurItem) -->
+	<!-- the column is too narrow for "2 Std. 40 Min." in a line: the hours, the minutes under them (string checks as in MR_DurFocus) -->
 	<variable name="VidView_CardSub2">
-		<value condition="$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$VAR[MR_DurItem]</value>
+		<value condition="$EXP[VidView_IsPlayable] + !Skin.HasSetting(eclipse.runtime.minutes) + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + !String.IsEqual(ListItem.Duration(mm),00)">$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="$EXP[VidView_IsPlayable]"/>
 		<value condition="String.IsEqual(ListItem.DBType,set) + Integer.IsEqual(ListItem.Property(UnWatched),1)">$LOCALIZE[31657]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31331]</value>
@@ -2696,20 +2693,11 @@
 				<param name="ghost" value="$PARAM[ghost]"/>
 				<param name="width" value="760"/>
 				<param name="visible" value="!ListItem.IsParentFolder"/>
-				<param name="gap" value="6"/>
-				<param name="flat" value="true"/>
-				<param name="uo" value="[UPPERCASE]"/>
-				<param name="uc" value="[/UPPERCASE]"/>
-				<param name="tex" value="moonrise/chip_28_line.png"/>
-				<param name="texborder" value="10"/>
-				<param name="texcol" value="$VAR[MR_ChipLine]"/>
-				<param name="font" value="eclipse_caps_16"/>
-				<param name="txtcol" value="$VAR[MR_ChipInk]"/>
-				<param name="pad" value="10"/>
+				<param name="gap" value="10"/>
 			</include>
 			<control type="image">
 				<width>10</width>
-				<height>10</height>
+				<height>14</height>
 				<texture/>
 			</control>
 			<!-- tagline above the plot (plot font, bold, like the home hero) -->

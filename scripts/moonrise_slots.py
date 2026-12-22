@@ -14,7 +14,6 @@ RunScript(special://skin/scripts/moonrise_slots.py,<arg>)
   cmenu:edit:<n>              options of own menu item n (1-based)
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
   osdpill:<n>                 move / show / hide pill n of the video OSD
-  panelC:<n> / panelT:<n>     move / show / hide chip n of row 1 / row 2 in the grid / list panel
   probe                       check which plugin custom rows have their add-on installed
 """
 import json
@@ -62,9 +61,6 @@ ORDER_KINDS = {
     'pill2': ('moonrise.pill2', ['runtime', 'age', 'year', 'genre', 'end'], 'moonrise.hero.hide', 9574, 31153, 1),
     'osdpill': ('moonrise.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
                                       'year', 'rating', 'genre', 'end'], 'moonrise.osdpill.hide', 9579, 31145),
-    # grid / list panel: own order and switches; row 1 after the fixed stars, row 2 the technical chips
-    'panelC': ('moonrise.panelC', ['runtime', 'age', 'year', 'genre', 'end'], 'moonrise.panel.hide', 9573, 31159, 1),
-    'panelT': ('moonrise.panelT', ['res', 'hdr', 'audio', 'atmos'], 'moonrise.panel.hide', 9571, 31160),
 }
 
 

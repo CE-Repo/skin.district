@@ -863,20 +863,6 @@
 		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
 		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
 	</variable>
-	<!-- grid / list panel -->
-	<variable name="VidInfo_HDRShort">
-		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
-		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,FEL)">DV P7 FEL</value>
-		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,MEL)">DV P7 MEL</value>
-		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + !String.IsEmpty(ListItem.HdrDetail)">DV P$INFO[ListItem.HdrDetail]</value>
-		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
-		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
-		<value condition="!String.IsEmpty(ListItem.HdrType)">$INFO[ListItem.HdrType]</value>
-		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SDR</value>
-	</variable>
 	<!-- media + meta pills -->
 	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(moonrise.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
@@ -889,10 +875,6 @@
 	<variable name="VidMeta_YearLabel">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$VAR[MR_YearLI]</value>
-	</variable>
-	<variable name="VidPan_YearLabel">
-		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
-		<value>$VAR[MR_YearPanel]</value>
 	</variable>
 	<expression name="VidMeta_Premiered">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)</expression>
 	<expression name="VidMeta_Year">!Skin.HasSetting(moonrise.hero.hide.year) + !$EXP[VidMeta_IsPerson] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
@@ -909,19 +891,6 @@
 		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31628]</value>
 		<value>$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31629]]</value>
 	</variable>
-	<!-- grid / list panel: own switches (moonrise.panel.hide.*) -->
-	<expression name="VidPan_Res">!Skin.HasSetting(moonrise.panel.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
-	<expression name="VidPan_Hdr">!Skin.HasSetting(moonrise.panel.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
-	<expression name="VidPan_Aud">!Skin.HasSetting(moonrise.panel.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
-	<expression name="VidPan_Atmos">!Skin.HasSetting(moonrise.panel.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
-	<expression name="VidPan_Stars">Skin.HasSetting(moonrise.panel.show.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
-	<expression name="VidPan_Runtime">!Skin.HasSetting(moonrise.panel.hide.runtime) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
-	<expression name="VidPan_Age">!Skin.HasSetting(moonrise.panel.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
-	<expression name="VidPan_Year">!Skin.HasSetting(moonrise.panel.hide.year) + !$EXP[VidMeta_IsPerson] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
-	<expression name="VidPan_Genre">!Skin.HasSetting(moonrise.panel.hide.genre) + !$EXP[VidMeta_IsPerson] + !String.IsEmpty(ListItem.Genre)</expression>
-	<expression name="VidPan_End">!Skin.HasSetting(moonrise.panel.hide.end) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]</expression>
-	<expression name="VidPan_Tech">$EXP[VidPan_Res] | $EXP[VidPan_Hdr] | $EXP[VidPan_Aud] | $EXP[VidPan_Atmos]</expression>
-	<expression name="VidPan_MetaHas">$EXP[VidPan_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidPan_Year] | $EXP[VidPan_Age] | $EXP[VidPan_Runtime] | $EXP[VidPan_Genre] | $EXP[VidPan_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
 	<!-- loading placeholder of a poster row: nine cards with two text bars, as one static list (one layout
 	     of three images instead of 27 separate controls). Disabled: it never takes the focus -->
 	<include name="VidInfo_SkeletonPosters">
@@ -995,67 +964,30 @@
 	<include name="VidInfo_PillRows">
 		<param name="ghost">false</param>
 		<param name="rating">false</param>
-		<param name="split">false</param>
 		<param name="visible">true</param>
 		<param name="studio">true</param>
 		<param name="gap">8</param>
-		<param name="flat">false</param>
-		<param name="uo"/>
-		<param name="uc"/>
-		<param name="tex">moonrise/chip_28_line.png</param>
-		<param name="texborder">10</param>
-		<param name="texcol">$VAR[MR_ChipLine]</param>
-		<param name="font">small_20_semibold</param>
-		<param name="txtcol">$VAR[MR_ChipInk]</param>
-		<param name="pad">11</param>
 		<definition>
-			<!-- flat (library views): codecs on top in short capitals, the other pills below, all as soft badges (like the home hero) -->
+			<!-- the library's info lines: the badges of Home and the info page in the same order and with the same switches
+			     (moonrise.pill.*, moonrise.pill2.*, moonrise.hero.hide.*), technology on top; only the sound names are short -->
 			<control type="grouplist">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
-				<height>32</height>
+				<height>28</height>
 				<orientation>horizontal</orientation>
 				<itemgap>6</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[flat] + $PARAM[split] + $EXP[VidPan_Tech]</visible>
-				<include content="MR_PanelSlotsT">
-					<param name="set" value="PanLI"/>
-					<param name="uo" value="[UPPERCASE]"/>
-					<param name="uc" value="[/UPPERCASE]"/>
-					<param name="vis_res" value="$EXP[VidPan_Res]"/>
-					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
-					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
-					<param name="vis_atmos" value="$EXP[VidPan_Atmos]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-			</control>
-			<control type="grouplist">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>$PARAM[width]</width>
-				<height>32</height>
-				<orientation>horizontal</orientation>
-				<itemgap>6</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[flat] + !$PARAM[split] + $EXP[VidInfo_HasMedia]</visible>
-				<include content="MR_PillSlots">
-					<param name="set" value="HeroLI"/>
-					<param name="uo" value="[UPPERCASE]"/>
-					<param name="uc" value="[/UPPERCASE]"/>
+				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia]</visible>
+				<include content="MR_BadgeLine">
+					<param name="sfx" value="HLI"/>
+					<param name="snd" value="SndS"/>
+					<param name="two_res" value="$EXP[MR_BadgeRes2HLI]"/>
+					<param name="two_hdr" value="$EXP[MR_BadgeHdr2HLI]"/>
+					<param name="two_snd" value="$EXP[MR_BadgeSnd2HLI]"/>
 					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
 					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
 					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
 					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
 			</control>
 			<control type="image">
@@ -1063,240 +995,51 @@
 				<width>10</width>
 				<height>$PARAM[gap]</height>
 				<texture/>
-				<visible>[$PARAM[visible]] + $PARAM[flat] + [[$PARAM[split] + $EXP[VidPan_Tech] + $EXP[VidPan_MetaHas]] | [!$PARAM[split] + $EXP[VidInfo_HasMedia] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]]]</visible>
+				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
 			</control>
-			<!-- split = narrow panels (grid / list): two rows of small outlined chips, own order and switches
-			     (settings "Pills in grid & list"): row 1 stars / runtime / age / year, row 2 picture and sound -->
 			<control type="grouplist">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
-				<height>32</height>
+				<height>28</height>
 				<orientation>horizontal</orientation>
 				<itemgap>6</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[split] + $EXP[VidPan_MetaHas]</visible>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]$PARAM[uc]"/>
+				<visible>[$PARAM[visible]] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]][/UPPERCASE]"/>
 					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]$PARAM[uc]"/>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]][/UPPERCASE]"/>
 					<param name="visible" value="$EXP[VidMeta_PShows]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]$PARAM[uc]"/>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]][/UPPERCASE]"/>
 					<param name="visible" value="$EXP[VidMeta_PCrew]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-				<include content="MR_PanelSlotsC">
-					<param name="set" value="VidPan"/>
-					<param name="uo" value="$PARAM[uo]"/>
-					<param name="uc" value="$PARAM[uc]"/>
-					<param name="vis_stars" value="$EXP[VidPan_Stars]"/>
-					<param name="vis_runtime" value="$EXP[VidPan_Runtime]"/>
-					<param name="vis_age" value="$EXP[VidPan_Age]"/>
-					<param name="vis_year" value="$EXP[VidPan_Year]"/>
-					<param name="vis_genre" value="$EXP[VidPan_Genre]"/>
-					<param name="vis_end" value="$EXP[VidPan_End]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$VAR[VidMeta_EpisodeCount]$PARAM[uc]"/>
-					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]]$PARAM[uc]"/>
-					<param name="visible" value="$EXP[VidMeta_Watched]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Studio]$PARAM[uc]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio]"/>
-					<param name="max" value="300"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-			</control>
-			<control type="image">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>10</width>
-				<height>8</height>
-				<texture/>
-				<visible>[$PARAM[visible]] + $PARAM[split] + ![$PARAM[flat]] + $EXP[VidPan_MetaHas] + $EXP[VidPan_Tech]</visible>
-			</control>
-			<control type="grouplist">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>$PARAM[width]</width>
-				<height>32</height>
-				<orientation>horizontal</orientation>
-				<itemgap>6</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + $PARAM[split] + ![$PARAM[flat]] + $EXP[VidPan_Tech]</visible>
-				<include content="MR_PanelSlotsT">
-					<param name="set" value="VidS"/>
-					<param name="vis_res" value="$EXP[VidPan_Res]"/>
-					<param name="vis_hdr" value="$EXP[VidPan_Hdr]"/>
-					<param name="vis_audio" value="$EXP[VidPan_Aud]"/>
-					<param name="vis_atmos" value="$EXP[VidPan_Atmos]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-			</control>
-			<control type="grouplist">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>$PARAM[width]</width>
-				<height>32</height>
-				<orientation>horizontal</orientation>
-				<itemgap>6</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + !$PARAM[split] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]]$PARAM[uc]"/>
-					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]]$PARAM[uc]"/>
-					<param name="visible" value="$EXP[VidMeta_PShows]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]]$PARAM[uc]"/>
-					<param name="visible" value="$EXP[VidMeta_PCrew]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
 				<include content="MR_PillSlotsB">
 					<param name="set" value="VidMeta"/>
-					<param name="uo" value="$PARAM[uo]"/>
-					<param name="uc" value="$PARAM[uc]"/>
+					<param name="uo" value="[UPPERCASE]"/>
+					<param name="uc" value="[/UPPERCASE]"/>
 					<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
 					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
 					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
 					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
 					<param name="vis_genre" value="$EXP[VidMeta_Genre]"/>
 					<param name="vis_end" value="$EXP[VidMeta_End]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$VAR[VidMeta_EpisodeCount]$PARAM[uc]"/>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$VAR[VidMeta_EpisodeCount][/UPPERCASE]"/>
 					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]]$PARAM[uc]"/>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
 					<param name="visible" value="$EXP[VidMeta_Watched]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
-				<include content="MR_Chip">
-					<param name="label" value="$PARAM[uo]$INFO[ListItem.Studio]$PARAM[uc]"/>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
 					<param name="visible" value="$EXP[VidMeta_Studio] + $PARAM[studio]"/>
 					<param name="max" value="320"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
-				</include>
-			</control>
-			<control type="image">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>10</width>
-				<height>$PARAM[gap]</height>
-				<texture/>
-				<visible>[$PARAM[visible]] + !$PARAM[split] + ![$PARAM[flat]] + $EXP[VidInfo_HasMedia] + [$EXP[VidMeta_Has] | [$PARAM[rating]]]</visible>
-			</control>
-			<control type="grouplist">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>$PARAM[width]</width>
-				<height>32</height>
-				<orientation>horizontal</orientation>
-				<itemgap>6</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>[$PARAM[visible]] + !$PARAM[split] + ![$PARAM[flat]] + $EXP[VidInfo_HasMedia]</visible>
-				<include content="MR_PillSlots">
-					<param name="set" value="VidN"/>
-					<param name="vis_res" value="$EXP[VidInfo_HasRes]"/>
-					<param name="vis_hdr" value="$EXP[VidInfo_HasHdr]"/>
-					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
-					<param name="vis_audio" value="$EXP[VidInfo_HasAud]"/>
-					<param name="tex" value="$PARAM[tex]"/>
-					<param name="texborder" value="$PARAM[texborder]"/>
-					<param name="texcol" value="$PARAM[texcol]"/>
-					<param name="font" value="$PARAM[font]"/>
-					<param name="txtcol" value="$PARAM[txtcol]"/>
-					<param name="pad" value="$PARAM[pad]"/>
 				</include>
 			</control>
 		</definition>
@@ -1795,15 +1538,6 @@
 				<param name="width" value="700"/>
 				<param name="rating" value="false"/>
 				<param name="studio" value="false"/>
-				<param name="flat" value="true"/>
-				<param name="uo" value="[UPPERCASE]"/>
-				<param name="uc" value="[/UPPERCASE]"/>
-				<param name="tex" value="moonrise/chip_32_soft.png"/>
-				<param name="texborder" value="8"/>
-				<param name="texcol" value="$VAR[MR_Ink]"/>
-				<param name="font" value="small_20_bold"/>
-				<param name="txtcol" value="$VAR[MR_Ink]"/>
-				<param name="pad" value="12"/>
 			</include>
 			<control type="image">
 				<width>10</width>
@@ -1885,15 +1619,6 @@
 					<!-- Eclipse: not while the ratings row shows the Kodi rating (online ratings off) -->
 					<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_Has_kodi]"/>
 					<param name="studio" value="false"/>
-					<param name="flat" value="true"/>
-					<param name="uo" value="[UPPERCASE]"/>
-					<param name="uc" value="[/UPPERCASE]"/>
-					<param name="tex" value="moonrise/chip_32_soft.png"/>
-					<param name="texborder" value="8"/>
-					<param name="texcol" value="$VAR[MR_Ink]"/>
-					<param name="font" value="small_20_bold"/>
-					<param name="txtcol" value="$VAR[MR_Ink]"/>
-					<param name="pad" value="12"/>
 				</include>
 				<control type="image">
 					<width>10</width>
@@ -2314,7 +2039,7 @@
 						<width>900</width>
 						<height>28</height>
 						<orientation>horizontal</orientation>
-						<itemgap>0</itemgap>
+						<itemgap>10</itemgap>
 						<visible>$EXP[VidInfo_HasChips1]</visible>
 						<include content="MR_BadgeLine">
 							<param name="sfx" value="HLI"/>
@@ -2337,7 +2062,7 @@
 						<width>900</width>
 						<height>28</height>
 						<orientation>horizontal</orientation>
-						<itemgap>0</itemgap>
+						<itemgap>10</itemgap>
 						<visible>$EXP[VidInfo_HasChips2]</visible>
 						<include content="MR_FilmLine">
 							<param name="sfx" value="HLI"/>
