@@ -5,9 +5,10 @@ cards and text stay black and white; the accent (buttons, the active menu item, 
 takes the film's hue.
 
 Where the colour comes from
-    On Home: the fanart Home shows ($VAR[Home_HeroArtNow], read as $VAR[MRPy_HomeFanart]: the spotlight's or the
-    focused card's, the picture of Cycle fanart included), so the buttons take the colour of the picture behind
-    them. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
+    First the clearlogo the video info or Home's spotlight (while its buttons show) shows ($VAR[MRPy_Logo],
+    logo_colour); the pictures below only without a logo or when that is white, grey or black.
+    On Home ($VAR[MRPy_HomeFanart]): while the spotlight's buttons show, the fanart behind them; without buttons the
+    cover, the focused card's or (menu bar) the spotlight's. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
     artists: their thumb first). On Home the item is the one of Container(TMDbHelper.WidgetContainer) (the spotlight
     or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(moonrise.art.info))
     it is the info's own item. During video playback it is the playing video's own poster (else fanart), taken once
@@ -26,8 +27,8 @@ How the accent is built (palette)
     reads better.
 
 The chosen accent colour is the default: it shows until the first cover gives a colour (and for colourless ones).
-The last film's colour then stays everywhere (settings, menus and items without artwork) until another cover brings
-a new one; it is saved in Skin.String(moonrise.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
+It also shows for a title without any usable picture (TITLE_TYPES). Otherwise the last film's colour stays
+everywhere (settings, menus and other items without artwork) until another cover brings a new one; it is saved in Skin.String(moonrise.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
 
 While Interface colour is Fixed (Skin.String(moonrise.colour.mode) = fixed, $VAR[MRPy_Fixed]) nothing is read or
@@ -76,9 +77,14 @@ BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defau
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 HOME_FANART = '$VAR[MRPy_HomeFanart]'
+LOGO = '$VAR[MRPy_Logo]'
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
+# a title of these types without a logo and picture to take a colour from shows the chosen accent; anything else without
+# artwork (menus, settings, a list still loading) keeps the last film's colour
+TITLE_TYPES = MUSIC_TYPES + ('movie', 'tvshow', 'season', 'episode', 'set', 'musicvideo', 'video')
+NEUTRAL = '808080'       # a grey: palette() gives exactly the chosen accent for it
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
 PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once: read again for this long
@@ -109,6 +115,11 @@ LIGHT_L = 0.95
 COLOURFUL_C = 0.025
 HUE_GROUP = math.radians(32)
 CHROMA_BIAS = 0.03
+# clearlogos: only what is not see-through counts, and so much of it must be coloured (else white, grey or black)
+LOGO_SIZE = 160
+LOGO_COLOURED = 0.12
+LOGO_GREY = 0.05         # chroma below which a logo's colour counts as grey
+NO_COLOUR = '-'          # in the cache: a logo without colour
 
 
 # ==============================================================================================
@@ -293,6 +304,55 @@ def clean(value):
 # ==============================================================================================
 # the colour of a picture (as moonrise_artcolour.py)
 # ==============================================================================================
+def hue_groups(clusters):
+    """The coloured ones of clusters [(count, lab, rgb)] by hue: [hue, score, count, sum L, sum a, sum b]."""
+    groups = []
+    for count, value, _rgb in sorted(clusters, key=lambda c: -c[0]):
+        L, C, h = lch(value)
+        if L < DARK_L or L > LIGHT_L or C < COLOURFUL_C:
+            continue
+        for group in groups:
+            if abs(math.atan2(math.sin(h - group[0]), math.cos(h - group[0]))) <= HUE_GROUP:
+                break
+        else:
+            group = [h, 0.0, 0, 0.0, 0.0, 0.0]
+            groups.append(group)
+        group[1] += count * (C + CHROMA_BIAS)
+        group[2] += count
+        group[3] += count * value[0]
+        group[4] += count * value[1]
+        group[5] += count * value[2]
+    return groups
+
+
+def group_colour(groups):
+    best = max(groups, key=lambda g: g[1])
+    return lab_hex((best[3] / best[2], best[4] / best[2], best[5] / best[2]))
+
+
+def logo_colour(img):
+    """The main colour of a clearlogo (a PIL image) as rrggbb, NO_COLOUR when it is (nearly) all white, grey or black."""
+    from PIL import Image
+    img = img.convert('RGBA')
+    if max(img.size) > LOGO_SIZE:
+        img.thumbnail((LOGO_SIZE, LOGO_SIZE), getattr(Image, 'BOX', 4))
+    raw = img.tobytes()
+    solid = [raw[i:i + 3] for i in range(0, len(raw), 4) if raw[i + 3] > 160]
+    if not solid:
+        return NO_COLOUR
+    quant = Image.frombytes('RGB', (len(solid), 1), b''.join(solid)).quantize(colors=QUANT_COLOURS, method=2)
+    pal = quant.getpalette()
+    clusters = []
+    for count, index in quant.getcolors(256) or ():
+        rgb = '%02x%02x%02x' % tuple(pal[index * 3:index * 3 + 3])
+        clusters.append((count, lab(rgb), rgb))
+    quant.close()
+    groups = [g for g in hue_groups(clusters) if math.hypot(g[4], g[5]) / g[2] >= LOGO_GREY]
+    if not groups or max(groups, key=lambda g: g[1])[2] < LOGO_COLOURED * len(solid):
+        return NO_COLOUR
+    return group_colour(groups)
+
+
 def main_colour(img):
     """The main colour of a PIL image as rrggbb."""
     from PIL import Image
@@ -313,25 +373,9 @@ def main_colour(img):
     quant.close()
     if not clusters:
         return None
-    groups = []  # [hue, score, weight, sum L, sum a, sum b]
-    for count, value, _rgb in sorted(clusters, key=lambda c: -c[0]):
-        L, C, h = lch(value)
-        if L < DARK_L or L > LIGHT_L or C < COLOURFUL_C:
-            continue
-        for group in groups:
-            if abs(math.atan2(math.sin(h - group[0]), math.cos(h - group[0]))) <= HUE_GROUP:
-                break
-        else:
-            group = [h, 0.0, 0, 0.0, 0.0, 0.0]
-            groups.append(group)
-        group[1] += count * (C + CHROMA_BIAS)
-        group[2] += count
-        group[3] += count * value[0]
-        group[4] += count * value[1]
-        group[5] += count * value[2]
+    groups = hue_groups(clusters)
     if groups:
-        best = max(groups, key=lambda g: g[1])
-        return lab_hex((best[3] / best[2], best[4] / best[2], best[5] / best[2]))
+        return group_colour(groups)
     # no colour at all (black and white): the average in linear light, a grey
     total = float(sum(c[0] for c in clusters))
     mean = [0.0, 0.0, 0.0]
@@ -341,12 +385,12 @@ def main_colour(img):
     return lab_hex(_lab_linear(*mean))
 
 
-def image_colour(path):
+def image_colour(path, logo=False):
     try:
         img = open_image(path)
         img.draft('RGB', (ANALYSE_SIZE, ANALYSE_SIZE))
         try:
-            return main_colour(img)
+            return logo_colour(img) if logo else main_colour(img)
         finally:
             img.close()
     except Exception as exc:  # no PIL, unreadable picture, ...
@@ -373,10 +417,22 @@ class ColourCache(object):
             self.data[key] = value
         return value
 
-    def colour(self, key):
+    def known(self, logo, art):
+        """The colour of a logo, else (none, or a colourless one) of the artwork art; None when not in the cache."""
+        value = self.get('logo:' + logo) if logo else NO_COLOUR
+        return self.get(art) if value == NO_COLOUR and art else value if value != NO_COLOUR else None
+
+    def pick(self, logo, art):
+        value = self.colour('logo:' + logo, logo) if logo else NO_COLOUR
+        if value and value != NO_COLOUR:
+            return value
+        return self.colour(art) if art else None
+
+    def colour(self, key, logo=''):
+        """The colour of the picture key (logo: the path of a clearlogo, kept under key)."""
         value = self.get(key)
         if value is None and not self.broken:
-            value = image_colour(key)
+            value = image_colour(logo or key, bool(logo))
             if not value:
                 self.failed += 1
                 if self.failed >= BROKEN_AFTER:
@@ -489,6 +545,7 @@ class FilmColour(object):
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
         self.changed = 0.0
         self.prefix = 'ListItem.'
+        self.title = False  # the focused item is a film, show, album ... (art)
         # the focused cover, since when it stands, its colour, and whether it is done (nothing more read for it)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
         self.played_file, self.played_art, self.player_rgb, self.art_until = '', '', None, 0.0
@@ -516,7 +573,7 @@ class FilmColour(object):
             return ()
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
-        return ((HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)'),) + tuple(
+        return (LOGO, HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)') + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
 
     def settings(self, recheck=False):
@@ -539,15 +596,17 @@ class FilmColour(object):
             self.show(instant=True)
 
     def art(self, values):
-        if values[0]:  # Home: the fanart it shows
-            return values[0]
-        values = values[1:]
+        """(clearlogo shown or '', artwork) to take the colour from, None without any."""
+        logo, fanart, values = values[0], values[1], values[2:]
+        self.title = values[-1] in TITLE_TYPES
+        if fanart:  # Home: the fanart it shows
+            return logo, fanart
         n = len(SOURCE)
         video, music, dbtype = values[:n], values[n:n + len(MUSIC_SOURCE)], values[-1]
         for value in (music if dbtype in MUSIC_TYPES else video):
             if value:
-                return value
-        return ''
+                return logo, value
+        return (logo, '') if logo or self.title else None
 
     def update(self, values, now):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
@@ -572,9 +631,11 @@ class FilmColour(object):
             if value != self.seen:
                 self.seen, self.since, self.seen_rgb, self.done = value, now, None, not value
             if not self.done:
-                known = self.cache.get(self.seen)
+                known = self.cache.known(*self.seen)
                 if now - self.since >= (SETTLE if known else DECODE_SETTLE):
-                    self.seen_rgb, self.done = known or self.cache.colour(self.seen), True
+                    self.seen_rgb, self.done = known or self.cache.pick(*self.seen), True
+                    if not self.seen_rgb and self.title and not self.cache.broken:
+                        self.seen_rgb = NEUTRAL
                 else:
                     pending = True
             rgb = self.seen_rgb
