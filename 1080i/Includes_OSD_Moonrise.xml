@@ -525,9 +525,6 @@
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<expression name="MROSD_NoPoster">String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster)) + String.IsEmpty(Player.Art(thumb))</expression>
-	<variable name="MROSD_EndLine">
-		<value condition="!String.IsEmpty(Player.FinishTime)">$LOCALIZE[31775] $INFO[Player.FinishTime]</value>
-	</variable>
 	<variable name="MROSD_SleepLabel">
 		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.sleepafter))">$LOCALIZE[31608]</value>
 		<value>$LOCALIZE[31609]</value>
@@ -595,7 +592,6 @@
 	</include>
 	<include name="MROSD_TitleRow">
 		<param name="top">722</param>
-		<param name="weather">false</param>
 		<param name="poster_w">72</param>
 		<param name="poster_h">108</param>
 		<param name="poster_mask">moonrise/mask_poster_72x108.png</param>
@@ -604,11 +600,14 @@
 		<param name="ph_size">32</param>
 		<param name="ph_icon">moonrise/icons/32/film.png</param>
 		<param name="text_x">100</param>
+		<param name="logo_top">4</param>
+		<param name="logo_w">480</param>
+		<param name="logo_h">64</param>
+		<param name="pills_top">78</param>
 		<param name="text_w">900</param>
 		<param name="sub_w">900</param>
-		<!-- split: codec pills left, the rest right-aligned at the right edge; clock: time (and weather) top right -->
+		<!-- split: codec pills left, the rest right-aligned at the right edge -->
 		<param name="split">false</param>
-		<param name="clock">true</param>
 		<definition>
 			<control type="group">
 				<left>128</left>
@@ -650,12 +649,15 @@
 						<param name="label" value="$VAR[OSD_Title]"/>
 						<param name="logo" value="$EXP[MR_LogoOSD]"/>
 						<param name="logoimg" value="$VAR[MR_LogoImgOSD]"/>
+						<param name="logo_top" value="$PARAM[logo_top]"/>
+						<param name="logo_w" value="$PARAM[logo_w]"/>
+						<param name="logo_h" value="$PARAM[logo_h]"/>
 						<param name="color" value="$VAR[MR_Ink]"/>
 					</include>
 				</control>
 				<control type="grouplist">
 					<left>$PARAM[text_x]</left>
-					<top>78</top>
+					<top>$PARAM[pills_top]</top>
 					<width>$PARAM[sub_w]</width>
 					<height>28</height>
 					<orientation>horizontal</orientation>
@@ -667,7 +669,7 @@
 				<!-- split: codecs on the left ... -->
 				<control type="grouplist">
 					<left>$PARAM[text_x]</left>
-					<top>78</top>
+					<top>$PARAM[pills_top]</top>
 					<width>$PARAM[sub_w]</width>
 					<height>28</height>
 					<orientation>horizontal</orientation>
@@ -681,7 +683,7 @@
 				<!-- ... everything from the stars on right-aligned at the right edge (1664) -->
 				<control type="grouplist">
 					<left>$PARAM[text_x]</left>
-					<top>78</top>
+					<top>$PARAM[pills_top]</top>
 					<right>0</right>
 					<height>28</height>
 					<orientation>horizontal</orientation>
@@ -693,6 +695,7 @@
 						<param name="codec" value="false"/>
 					</include>
 				</control>
+				<!-- top right: time · when it ends (chequered flag) -->
 				<control type="grouplist">
 					<left>980</left>
 					<top>16</top>
@@ -700,70 +703,47 @@
 					<height>40</height>
 					<orientation>horizontal</orientation>
 					<align>right</align>
-					<itemgap>10</itemgap>
+					<itemgap>12</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<control type="image">
 						<top>7</top>
 						<width>26</width>
 						<height>26</height>
-						<texture colordiffuse="$VAR[MR_AccentText]">$VAR[MR_MoodIcon26]</texture>
+						<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/28/clock.png</texture>
 					</control>
 					<control type="label">
-						<width max="640">auto</width>
-						<height>40</height>
-						<font>ui_26_semibold</font>
-						<textcolor>$VAR[MR_AccentText]</textcolor>
-						<label>$VAR[MROSD_EndLine]</label>
-					</control>
-				</control>
-				<control type="grouplist">
-					<left>980</left>
-					<top>76</top>
-					<width>684</width>
-					<height>32</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<itemgap>4</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$PARAM[clock]</visible>
-					<control type="image">
-						<top>5</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/22/clock.png</texture>
-						<visible>$PARAM[weather]</visible>
-					</control>
-					<control type="label">
+						<left>-8</left>
 						<width max="560">auto</width>
-						<height>32</height>
-						<font>ui_24</font>
+						<height>40</height>
+						<font>ui_28</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>$VAR[MROSD_BedtimeNote]</label>
 					</control>
 					<control type="label">
-						<left>6</left>
+						<left>-6</left>
 						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
+						<height>40</height>
+						<font>ui_28</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
 						<label>·</label>
-						<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
+						<visible>!String.IsEmpty(Player.FinishTime)</visible>
 					</control>
 					<control type="image">
-						<left>6</left>
-						<top>5</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon22]</texture>
-						<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
+						<left>-6</left>
+						<top>7</top>
+						<width>26</width>
+						<height>26</height>
+						<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/28/finish.png</texture>
+						<visible>!String.IsEmpty(Player.FinishTime)</visible>
 					</control>
 					<control type="label">
+						<left>-8</left>
 						<width>auto</width>
-						<height>32</height>
-						<font>ui_24</font>
+						<height>40</height>
+						<font>ui_28</font>
 						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MR_WeatherShort]</label>
-						<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
+						<label>$INFO[Player.FinishTime]</label>
+						<visible>!String.IsEmpty(Player.FinishTime)</visible>
 					</control>
 				</control>
 			</control>
@@ -1061,7 +1041,6 @@
 	</include>
 	<include name="MROSD_InfoRow">
 		<param name="slide">false</param>
-		<param name="clock">false</param>
 		<param name="weather">true</param>
 		<definition>
 			<control type="group">
@@ -1100,7 +1079,7 @@
 				<align>right</align>
 				<itemgap>12</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>$EXP[OSD_HasNext] | $PARAM[clock]</visible>
+				<visible>$EXP[OSD_HasNext] | [$PARAM[weather] + $EXP[MR_HasWeather]]</visible>
 				<control type="image">
 					<top>8</top>
 					<width>24</width>
@@ -1115,39 +1094,13 @@
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
 					<visible>$EXP[OSD_HasNext]</visible>
 				</control>
-				<!-- clock (moved down from the pill row): time · weather, right-aligned at the end of the ratings row -->
+				<!-- weather, right-aligned at the end of the ratings row -->
 				<control type="image">
-					<top>9</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/22/clock.png</texture>
-					<visible>$PARAM[clock]</visible>
-				</control>
-				<control type="label">
-					<left>-8</left>
-					<width max="560">auto</width>
-					<height>40</height>
-					<font>ui_24</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[MROSD_BedtimeNote]</label>
-					<visible>$PARAM[clock]</visible>
-				</control>
-				<control type="label">
-					<left>-6</left>
-					<width>auto</width>
-					<height>40</height>
-					<font>ui_24</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>·</label>
-					<visible>$PARAM[clock] + $PARAM[weather] + $EXP[MR_HasWeather]</visible>
-				</control>
-				<control type="image">
-					<left>-6</left>
 					<top>9</top>
 					<width>22</width>
 					<height>22</height>
 					<texture colordiffuse="$VAR[MR_Ink2]">$VAR[MR_WeatherIcon22]</texture>
-					<visible>$PARAM[clock] + $PARAM[weather] + $EXP[MR_HasWeather]</visible>
+					<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
 				</control>
 				<control type="label">
 					<left>-8</left>
@@ -1156,7 +1109,7 @@
 					<font>ui_24</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[MR_WeatherShort]</label>
-					<visible>$PARAM[clock] + $PARAM[weather] + $EXP[MR_HasWeather]</visible>
+					<visible>$PARAM[weather] + $EXP[MR_HasWeather]</visible>
 				</control>
 			</control>
 		</definition>
