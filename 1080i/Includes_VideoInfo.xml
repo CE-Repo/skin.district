@@ -530,7 +530,7 @@
 	<expression name="VidInfo_RatingsCurrent">Control.IsVisible(69905)</expression>
 	<expression name="VidInfo_Has_imdb_Def">!Skin.HasSetting(moonrise.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.imdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]]</expression>
 	<expression name="VidInfo_Has_imdb">Control.IsVisible(69912)</expression>
-	<expression name="VidInfo_Has_tmdb_Def">!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]]</expression>
+	<expression name="VidInfo_Has_tmdb_Def">[!Skin.HasSetting(moonrise.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.tmdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]]] + !$EXP[VidInfo_NoVotes]</expression>
 	<expression name="VidInfo_Has_tmdb">Control.IsVisible(69923)</expression>
 	<expression name="VidInfo_Has_metacritic_Def">!Skin.HasSetting(moonrise.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(moonrise.rt.metacritic_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]]</expression>
 	<expression name="VidInfo_Has_metacritic">Control.IsVisible(69915)</expression>
@@ -673,11 +673,6 @@
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
 	<expression name="VidInfo_RatingsRow">!$EXP[VidInfo_IsPerson] + [$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<variable name="VidInfo_Age">
-		<value condition="$EXP[VidInfo_IsFSK]">FSK $VAR[VidInfo_FSKLevel]</value>
-		<value condition="$EXP[VidInfo_IsMPA]">$VAR[VidInfo_MPALevel]</value>
-		<value condition="!String.IsEmpty(ListItem.MPAA)">$VAR[VidView_MPAA]</value>
-	</variable>
 	<expression name="VidInfo_AwTotals">Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_won),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.total_awards_nominated),0)</expression>
 	<expression name="VidInfo_AwOmdb">!$EXP[VidInfo_AwTotals] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.award_nominations),0)]</expression>
 	<expression name="VidInfo_AwOscar">!$EXP[VidInfo_AwTotals] + !$EXP[VidInfo_AwOmdb] + [Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_wins),0) | Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.oscar_nominations),0)]</expression>
@@ -869,8 +864,8 @@
 		<param name="studio">true</param>
 		<param name="gap">8</param>
 		<param name="flat">false</param>
-		<param name="uo"></param>
-		<param name="uc"></param>
+		<param name="uo"/>
+		<param name="uc"/>
 		<param name="tex">moonrise/chip_28_line.png</param>
 		<param name="texborder">10</param>
 		<param name="texcol">$VAR[MR_ChipLine]</param>
@@ -1256,7 +1251,18 @@
 			<onright condition="$PARAM[right2_if]">$PARAM[right2]</onright>
 			<onup>noop</onup>
 			<ondown condition="Control.IsVisible($PARAM[down1])">$PARAM[down1]</ondown>
-			<ondown condition="!Control.IsVisible($PARAM[down1]) + Control.IsVisible($PARAM[down2])">$PARAM[down2]</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + $EXP[VidInfo_Nav_tcast]">9405</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + $EXP[VidInfo_Nav_cast]">50</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_crew]">9410</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_set]">9420</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+			<ondown condition="!Control.IsVisible($PARAM[down1]) + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Button">
@@ -1392,7 +1398,7 @@
 		<definition>
 			<control type="group">
 				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the track (MR_SegTrack behind the grouplist) -->
-				<left>4</left>
+				<left>24</left>
 				<top>30</top>
 				<width>$PARAM[width]</width>
 				<height>52</height>
@@ -1425,15 +1431,62 @@
 						<param name="down2" value="$PARAM[down2]"/>
 					</include>
 				</control>
-				<include content="MR_SegFace">
-					<param name="id" value="$PARAM[id]"/>
-					<param name="icon" value="$PARAM[icon]"/>
-					<param name="label" value="$PARAM[label]"/>
-					<param name="line2" value="$PARAM[line2]"/>
-					<param name="line2_visible" value="$PARAM[line2_visible]"/>
-					<param name="progress" value="$PARAM[progress]"/>
-					<param name="progress_visible" value="$PARAM[progress_visible]"/>
-				</include>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="$VAR[MR_Accent]" border="28">eclipse/btn_corona.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="$VAR[MR_Accent]" border="28">eclipse/btn_fill.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="66FFFFFF" border="28">eclipse/btn_line.png</texture>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="0FFFFFFF" border="28">eclipse/btn_fill.png</texture>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<height>52</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>eclipse_button</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<height>52</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>eclipse_button</font>
+					<textcolor>FFFFFFFF</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1458,15 +1511,15 @@
 		<definition>
 			<control type="group">
 				<!-- one segment of the bar: 4 px gap to the previous one, 6 px inside the track (MR_SegTrack behind the grouplist) -->
-				<left>4</left>
+				<left>14</left>
 				<top>30</top>
-				<width>52</width>
+				<width>$PARAM[w]</width>
 				<height>52</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
-					<width>52</width>
+					<width>$PARAM[w]</width>
 					<height>52</height>
 					<label/>
 					<!-- face drawn by the segment include; the track behind comes from MR_SegTrack -->
@@ -1491,10 +1544,62 @@
 						<param name="down2" value="$PARAM[down2]"/>
 					</include>
 				</control>
-				<include content="MR_SegIconFace">
-					<param name="id" value="$PARAM[id]"/>
-					<param name="icon" value="$PARAM[icon]"/>
-				</include>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="$VAR[MR_Accent]" border="28">eclipse/btn_corona.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="$VAR[MR_Accent]" border="28">eclipse/btn_fill.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="66FFFFFF" border="28">eclipse/btn_line.png</texture>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="0FFFFFFF" border="28">eclipse/btn_fill.png</texture>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<height>52</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>eclipse_button</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<height>52</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>eclipse_button</font>
+					<textcolor>FFFFFFFF</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1504,13 +1609,17 @@
 		<param name="visible">true</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<include>VidView_PillLook</include>
-				<height>64</height>
-				<font>ui_26_semibold</font>
-				<textoffsetx>28</textoffsetx>
-				<texturefocus border="32,0,32,0" colordiffuse="$VAR[MR_Accent]">moonrise/pill_64.png</texturefocus>
-				<texturenofocus border="32,0,32,0" colordiffuse="$VAR[MR_Ground]">moonrise/pill_64.png</texturenofocus>
-				<label>$PARAM[label]</label>
+				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+				<textcolor>FFFFFFFF</textcolor>
+				<aligny>center</aligny>
+				<align>center</align>
+				<width>auto</width>
+				<height>76</height>
+				<font>eclipse_button</font>
+				<textoffsetx>40</textoffsetx>
+				<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_fill.png</texturefocus>
+				<texturenofocus border="28" colordiffuse="66FFFFFF">eclipse/btn_line.png</texturenofocus>
+				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>$PARAM[onclick2]</onclick>
 				<visible>$PARAM[visible]</visible>
@@ -1808,96 +1917,14 @@
 	<include name="VidInfo_Hero">
 		<control type="group">
 			<left>page_margin</left>
-			<top>168</top>
+			<top>0</top>
 			<width>page_width</width>
 			<height>520</height>
-			<include content="MR_Card">
-				<param name="page" value="true"/>
-			</include>
-			<include content="MR_FocusRing">
-				<param name="r" value="28"/>
-				<param name="visible" value="Control.HasFocus(9002)"/>
-			</include>
-			<!-- the art fades in from the left by itself (mask *_fade.png: the old hero_fade.png baked into the mask), so
-			     a see-through card shows evenly through the fade; no overlay in the card's colour, whose edge showed -->
-			<control type="image">
-				<left>700</left>
-				<top>0</top>
-				<width>980</width>
-				<height>520</height>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="moonrise/mask_hero_fade_980x520.png" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidInfo_Fanart]</texture>
-				<visible>!$EXP[VidInfo_IsPerson]</visible>
-			</control>
-			<!-- poster 277x416 (like the home hero: it ends 18 above the ratings) -->
 			<control type="group">
-				<left>28</left>
-				<top>33</top>
-				<width>277</width>
-				<height>416</height>
-				<visible>!$EXP[VidInfo_IsPerson] + $EXP[VidInfo_RatingsRow]</visible>
-				<control type="image">
-					<left>-120</left>
-					<top>-90</top>
-					<right>-120</right>
-					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
-				</control>
-				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
-					<param name="label_visible" value="false"/>
-				</include>
-				<control type="image">
-					<left>78</left>
-					<top>148</top>
-					<width>120</width>
-					<height>120</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
-				</control>
-				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[VidInfo_Poster]"/>
-					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
-					<param name="fade" value="160"/>
-				</include>
-			</control>
-			<!-- without the ratings row: 303x454, down to 33 above the card bottom (as at the top), the text 26 px right -->
-			<control type="group">
-				<left>28</left>
-				<top>33</top>
-				<width>303</width>
-				<height>454</height>
-				<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_RatingsRow]</visible>
-				<control type="image">
-					<left>-120</left>
-					<top>-90</top>
-					<right>-120</right>
-					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
-				</control>
-				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
-					<param name="label_visible" value="false"/>
-				</include>
-				<control type="image">
-					<left>91</left>
-					<top>167</top>
-					<width>120</width>
-					<height>120</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
-				</control>
-				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[VidInfo_Poster]"/>
-					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
-					<param name="fade" value="160"/>
-				</include>
-			</control>
-			<!-- person pages: no ratings under it, so the photo runs down to 33 above the card bottom (same gap as at the top) -->
-			<control type="group">
-				<left>28</left>
-				<top>33</top>
-				<width>277</width>
-				<height>454</height>
+				<left>-40</left>
+				<top>88</top>
+				<width>324</width>
+				<height>486</height>
 				<visible>$EXP[VidInfo_IsPerson]</visible>
 				<control type="image">
 					<left>-120</left>
@@ -1906,59 +1933,257 @@
 					<bottom>-150</bottom>
 					<texture border="120" colordiffuse="$VAR[MR_Shadow]">moonrise/card_shadow.png</texture>
 				</control>
-				<include content="VidView_ArtFallback">
-					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
-					<param name="label_visible" value="false"/>
-				</include>
-				<control type="image">
-					<left>78</left>
-					<top>167</top>
-					<width>120</width>
-					<height>120</height>
-					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_PosterPlaceholderIcon]</texture>
-				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$VAR[VidInfo_Poster]"/>
-					<param name="mask" value="moonrise/mask_poster_info_277x440.png"/>
-					<param name="fade" value="160"/>
+					<param name="mask" value="moonrise/mask_poster_info_316x474.png"/>
 				</include>
 			</control>
 			<control type="group">
-				<left>333</left>
-				<top>0</top>
-				<width>700</width>
-				<height>449</height>
-				<!-- the bigger poster without the ratings row: 26 px further right -->
-				<animation effect="slide" start="0,0" end="26,0" time="0" condition="!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_RatingsRow]">Conditional</animation>
-				<!-- text column: the plot takes as many whole lines as fit above the ratings (VidInfo_HP_*);
-				     once the focus is further down the buttons fade, the ratings move into their place and the
-				     plot grows (heights are exact multiples of the line, so no line peeks) -->
-				<include content="VidInfo_HeroText">
-					<param name="height" value="464"/>
-					<param name="visible" value="!$EXP[VidInfo_IsPerson] + $EXP[VidInfo_RatingsRow]"/>
-				</include>
-				<!-- without the ratings row: 38 px more, down to the bigger poster's bottom (487) -->
-				<include content="VidInfo_HeroText">
-					<param name="height" value="502"/>
-					<param name="visible" value="!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_RatingsRow]"/>
-				</include>
-				<include>VidInfo_PersonText</include>
-				<control type="group">
+				<left>-40</left>
+				<top>52</top>
+				<width>900</width>
+				<height>700</height>
+				<animation effect="slide" start="0,0" end="372,28" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
+				<control type="textbox" id="7793">
 					<left>0</left>
-					<top>17</top>
-					<width>700</width>
+					<top>0</top>
+					<width>680</width>
+					<height>144</height>
+					<font>body_24</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+				</control>
+				<control type="textbox" id="7792">
+					<left>0</left>
+					<top>0</top>
+					<width>690</width>
+					<height>135</height>
+					<font>title_info_50</font>
+					<textcolor>00ffffff</textcolor>
+					<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+				</control>
+				<control type="textbox" id="7794">
+					<left>0</left>
+					<top>0</top>
+					<width>690</width>
+					<height>150</height>
+					<font>title_info_42</font>
+					<textcolor>00ffffff</textcolor>
+					<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+				</control>
+				<control type="textbox" id="7791">
+					<left>0</left>
+					<top>0</top>
+					<width>690</width>
+					<height>133</height>
+					<font>title_info_92</font>
+					<textcolor>00ffffff</textcolor>
+					<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+				</control>
+				<control type="textbox" id="7795">
+					<left>0</left>
+					<top>0</top>
+					<width>690</width>
+					<height>98</height>
+					<font>title_info_68</font>
+					<textcolor>00ffffff</textcolor>
+					<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+				</control>
+				<control type="group">
+					<visible>true</visible>
 					<include content="T_VidInfo_Title">
 						<param name="label" value="$VAR[VidInfo_Title]"/>
-						<param name="logo" value="$EXP[MR_LogoInfo]"/>
-						<param name="logoimg" value="$VAR[MR_LogoImgInfo]"/>
-						<param name="color" value="$VAR[MR_Ink]"/>
+						<param name="logo" value="!$EXP[VidInfo_IsPerson]"/>
+						<param name="logoimg" value=""/>
 					</include>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>126</top>
+					<width>900</width>
+					<height>80</height>
+					<orientation>vertical</orientation>
+					<include content="VidInfo_PillRows">
+					<param name="width" value="700"/>
+						<!-- Eclipse: not while the ratings row shows the Kodi rating (online ratings off) -->
+						<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_Has_kodi]"/>
+						<param name="studio" value="false"/>
+						<param name="flat" value="true"/>
+						<param name="uo" value="[UPPERCASE]"/>
+						<param name="uc" value="[/UPPERCASE]"/>
+					</include>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>170</top>
+					<width>680</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20_bold</font>
+					<textcolor>$VAR[MR_AccentText]</textcolor>
+					<label>$VAR[VidInfo_PersonLine]</label>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>244</top>
+					<width>680</width>
+					<height>179</height>
+					<font>body_24</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>200</top>
+					<width>800</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>small_20</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$VAR[VidView_WhenSmall]</label>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>-20</top>
+					<width>700</width>
+					<height>600</height>
+					<orientation>vertical</orientation>
+					<align>top</align>
+					<itemgap>0</itemgap>
+					<visible>!$EXP[VidInfo_IsPerson]</visible>
+					<control type="image">
+						<width>640</width>
+						<height>204</height>
+						<aspectratio align="left" aligny="center">keep</aspectratio>
+						<fadetime>280</fadetime>
+						<texture background="true">$VAR[MR_LogoImgInfo]</texture>
+						<visible>$EXP[MR_LogoInfo]</visible>
+					</control>
+					<control type="group">
+						<width>690</width>
+						<height>204</height>
+						<visible>!$EXP[MR_LogoInfo]</visible>
+						<control type="textbox">
+							<left>0</left>
+							<top>80</top>
+							<width>690</width>
+							<height>120</height>
+							<font>title_info_92</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+							<visible>!$EXP[MR_LogoInfo] + !Integer.IsGreater(Container(7791).NumPages,1)</visible>
+						</control>
+						<control type="textbox">
+							<left>0</left>
+							<top>100</top>
+							<width>690</width>
+							<height>170</height>
+							<font>title_info_68</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+							<visible>!$EXP[MR_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + !Integer.IsGreater(Container(7795).NumPages,1)</visible>
+						</control>
+						<control type="textbox">
+							<left>0</left>
+							<top>74</top>
+							<width>690</width>
+							<height>170</height>
+							<font>title_info_50</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+							<visible>!$EXP[MR_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + !Integer.IsGreater(Container(7792).NumPages,1)</visible>
+						</control>
+						<control type="textbox">
+							<left>0</left>
+							<top>44</top>
+							<width>690</width>
+							<height>206</height>
+							<font>title_info_42</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+							<visible>!$EXP[MR_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + Integer.IsGreater(Container(7792).NumPages,1) + !Integer.IsGreater(Container(7794).NumPages,1)</visible>
+						</control>
+						<control type="textbox">
+							<left>0</left>
+							<top>24</top>
+							<width>690</width>
+							<height>206</height>
+							<font>title_info_36</font>
+							<textcolor>$VAR[MR_Ink]</textcolor>
+							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
+							<visible>!$EXP[MR_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + Integer.IsGreater(Container(7792).NumPages,1) + Integer.IsGreater(Container(7794).NumPages,1)</visible>
+						</control>
+					</control>
+					<control type="image">
+						<width>10</width>
+						<height>24</height>
+						<texture/>
+						<visible>true</visible>
+					</control>
+					<control type="label">
+						<width>680</width>
+						<height>32</height>
+						<aligny>center</aligny>
+						<font>small_20_bold</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$VAR[VidInfo_Tag]</label>
+						<visible>$EXP[VidInfo_HasTag]</visible>
+					</control>
+					<control type="textbox">
+						<width>680</width>
+						<height max="144">auto</height>
+						<font>body_24</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Plot]</label>
+						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]]</visible>
+					</control>
+					<control type="textbox">
+						<width>680</width>
+						<height max="216">auto</height>
+						<font>body_24</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Plot]</label>
+						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
+						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
+					</control>
+					<control type="textbox">
+						<width>680</width>
+						<height max="252">auto</height>
+						<font>body_24</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Plot]</label>
+						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
+						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
+					</control>
+					<control type="textbox">
+						<width>680</width>
+						<height max="288">auto</height>
+						<font>body_24</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Plot]</label>
+						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
+						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
+					</control>
+					<control type="textbox">
+						<width>680</width>
+						<height max="324">auto</height>
+						<font>body_24</font>
+						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<label>$INFO[ListItem.Plot]</label>
+						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
+						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
+					</control>
 				</control>
 			</control>
 			<!-- ratings bottom left, under the poster (like the home hero) -->
 			<control type="grouplist">
-				<left>28</left>
-				<top>467</top>
+				<animation effect="slide" start="0,0" end="0,80" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]">Conditional</animation>
+				<left>-40</left>
+				<top>450</top>
 				<width>1000</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -2008,80 +2233,15 @@
 					<param name="n" value="14"/>
 				</include>
 			</control>
-			<!-- where the buttons sit (right edge 1659, bottom 499): Regie · Genre while the buttons are faded out -->
-			<control type="group">
-				<visible>!$EXP[VidInfo_ButtonsShown] + [!String.IsEmpty(ListItem.Genre) | [!$EXP[VidInfo_FactsOn] + !String.IsEmpty(ListItem.Director)]]</visible>
-				<include>Anim_FadeVisible</include>
-				<!-- chip in three layers with the same label (so the same auto width): solid fill, the ground tone on dark art (MR_SegLift), then the text -->
-				<control type="grouplist">
-					<left>719</left>
-					<top>459</top>
-					<width>940</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<control type="button">
-						<width>auto</width>
-						<height>40</height>
-						<label>$VAR[VidInfo_HeroChip]</label>
-						<font>small_20</font>
-						<textoffsetx>18</textoffsetx>
-						<disabledcolor>00000000</disabledcolor>
-						<texturenofocus border="18" colordiffuse="$VAR[MR_ChipSolid]">moonrise/rr16_fill.png</texturenofocus>
-						<texturefocus border="18" colordiffuse="$VAR[MR_ChipSolid]">moonrise/rr16_fill.png</texturefocus>
-						<enable>false</enable>
-					</control>
-				</control>
-				<control type="grouplist">
-					<left>719</left>
-					<top>459</top>
-					<width>940</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<visible>$EXP[MR_SegDarkInfo]</visible>
-					<include>MR_SegLift</include>
-					<align>right</align>
-					<control type="button">
-						<width>auto</width>
-						<height>40</height>
-						<label>$VAR[VidInfo_HeroChip]</label>
-						<font>small_20</font>
-						<textoffsetx>18</textoffsetx>
-						<disabledcolor>00000000</disabledcolor>
-						<texturenofocus border="18" colordiffuse="$VAR[MR_Ground]">moonrise/rr16_fill.png</texturenofocus>
-						<texturefocus border="18" colordiffuse="$VAR[MR_Ground]">moonrise/rr16_fill.png</texturefocus>
-						<enable>false</enable>
-					</control>
-				</control>
-				<control type="grouplist">
-					<left>719</left>
-					<top>459</top>
-					<width>940</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<control type="button">
-						<width>auto</width>
-						<height>40</height>
-						<label>$VAR[VidInfo_HeroChip]</label>
-						<font>small_20</font>
-						<textoffsetx>18</textoffsetx>
-						<disabledcolor>$VAR[MR_ChipText]</disabledcolor>
-						<texturenofocus/>
-						<texturefocus/>
-						<enable>false</enable>
-					</control>
-				</control>
-			</control>
 			<!-- person pages: the whole card takes the focus, OK opens the biography (full text viewer) -->
 			<control type="button" id="9002">
-				<left>0</left>
-				<top>0</top>
-				<width>page_width</width>
-				<height>520</height>
-				<label/>
-				<texturefocus/>
-				<texturenofocus/>
+				<left>332</left>
+				<top>519</top>
+				<width>190</width>
+				<height>56</height>
+				<label>$LOCALIZE[31848]</label>
+				<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">moonrise/pill_56.png</texturefocus>
+				<texturenofocus border="28">moonrise/pill_56_line.png</texturenofocus>
 				<onup>9000</onup>
 				<ondown condition="$EXP[VidInfo_Nav_tcast]">9405</ondown>
 				<ondown condition="!$EXP[VidInfo_Nav_tcast] + $EXP[VidInfo_Nav_cast]">50</ondown>
@@ -2099,61 +2259,25 @@
 				<onright>noop</onright>
 				<onclick>SetFocus(61)</onclick>
 				<visible>$EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.Plot)</visible>
+				<font>ui_22_semibold</font>
+				<align>center</align>
+				<aligny>center</aligny>
+				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
+				<textcolor>$VAR[MR_Ink]</textcolor>
 			</control>
 			<include>VidInfo_Buttons</include>
 		</control>
 	</include>
 	<include name="VidInfo_Buttons">
-		<!-- track of the segmented bar, one width per button set: segments (resume 292 / play, folder, person 232; icons 52) + 4 per gap + 6 padding each side -->
-		<control type="group">
-			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
-			<include content="MR_SegTrack">
-				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
-				<param name="left" value="1187"/>
-				<param name="top" value="435"/>
-				<param name="width" value="472"/>
-				<param name="visible" value="$EXP[VidInfo_ShowResume] + $EXP[VidInfo_AnyTrailer]"/>
-			</include>
-			<include content="MR_SegTrack">
-				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
-				<param name="left" value="1243"/>
-				<param name="top" value="435"/>
-				<param name="width" value="416"/>
-				<param name="visible" value="$EXP[VidInfo_ShowResume] + !$EXP[VidInfo_AnyTrailer]"/>
-			</include>
-			<include content="MR_SegTrack">
-				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
-				<param name="left" value="1303"/>
-				<param name="top" value="435"/>
-				<param name="width" value="356"/>
-				<param name="visible" value="[$EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]] + $EXP[VidInfo_AnyTrailer]"/>
-			</include>
-			<include content="MR_SegTrack">
-				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
-				<param name="left" value="1359"/>
-				<param name="top" value="435"/>
-				<param name="width" value="300"/>
-				<param name="visible" value="[$EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]] + !$EXP[VidInfo_AnyTrailer]"/>
-			</include>
-			<include content="MR_SegTrack">
-				<param name="lift" value="$EXP[MR_SegDarkInfo]"/>
-				<param name="left" value="1595"/>
-				<param name="top" value="435"/>
-				<param name="width" value="64"/>
-				<param name="visible" value="$EXP[VidInfo_IsPerson] + $EXP[VidInfo_AnyTrailer]"/>
-			</include>
-		</control>
 		<control type="grouplist" id="9000">
 			<!-- fade (not hide) while the focus is further down: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
-			<!-- bottom right like the home hero: one segmented bar, track 435-499 with right edge 1659 (MR_SegTrack above);
-				     the segments end 6 px inside it (1653) and each sits 4 px after the previous one -->
-			<left>359</left>
-			<top>411</top>
+			<left>-64</left>
+			<top>492</top>
 			<width>1294</width>
 			<height>104</height>
 			<orientation>horizontal</orientation>
-			<align>right</align>
+			<align>left</align>
 			<usecontrolcoords>true</usecontrolcoords>
 			<itemgap>0</itemgap>
 			<onup>noop</onup>
@@ -2182,10 +2306,10 @@
 				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="right1" value="9013"/>
 				<param name="right1_if" value="true"/>
+				<param name="width" value="204"/>
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="8"/>
-				<param name="width" value="232"/>
 				<param name="label" value="$LOCALIZE[31591]"/>
 				<param name="icon" value="moonrise/icons/22/play.png"/>
 				<param name="line2" value="$VAR[VidInfo_PlayLine2]"/>
@@ -2195,6 +2319,7 @@
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
 				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
+				<param name="width" value="204"/>
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9013"/>
@@ -2207,10 +2332,11 @@
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
 				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
+				<param name="w" value="170"/>
+				<param name="label" value="$LOCALIZE[31413]"/>
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9012"/>
-				<param name="width" value="232"/>
 				<param name="label" value="$LOCALIZE[31670]"/>
 				<param name="icon" value="moonrise/icons/22/chevron_right.png"/>
 				<param name="onclick" value="SendClick(8)"/>
@@ -2219,6 +2345,7 @@
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
 				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
+				<param name="width" value="204"/>
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="11"/>
@@ -2236,6 +2363,8 @@
 				<param name="right1_if" value="!$EXP[VidInfo_ShowTmdbTrailer]"/>
 				<param name="right2" value="9016"/>
 				<param name="right2_if" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
+				<param name="w" value="160"/>
+				<param name="label" value="$LOCALIZE[31229]"/>
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9016"/>
@@ -2250,6 +2379,8 @@
 				<param name="left3_if" value="$EXP[VidView_IsFolderType]"/>
 				<param name="right1" value="9010"/>
 				<param name="right1_if" value="true"/>
+				<param name="w" value="160"/>
+				<param name="label" value="$LOCALIZE[31229]"/>
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9010"/>
@@ -2264,6 +2395,8 @@
 				<param name="left3_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidInfo_ShowPlay]"/>
 				<param name="left4" value="9012"/>
 				<param name="left4_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidView_IsFolderType]"/>
+				<param name="w" value="130"/>
+				<param name="label" value="$LOCALIZE[31206]"/>
 			</include>
 		</control>
 	</include>
@@ -2273,335 +2406,276 @@
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<left>page_margin</left>
-				<top>724</top>
-				<width>1040</width>
+				<top>620</top>
+				<width>1680</width>
 				<height>292</height>
-				<include content="MR_Card">
-					<param name="page" value="true"/>
-				</include>
-				<include content="MR_FocusRing">
-					<param name="r" value="28"/>
-					<param name="visible" value="Control.HasFocus(9001)"/>
-				</include>
-				<control type="label">
-					<left>40</left>
-					<top>28</top>
-					<width>960</width>
-					<height>36</height>
-					<font>serif_28</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidInfo_StoryTitle]</label>
-					<visible>!$EXP[VidInfo_FactsOn]</visible>
-				</control>
-				<control type="textbox">
-					<left>40</left>
-					<top>80</top>
-					<width>960</width>
-					<height>180</height>
-					<font>body_24</font>
-					<textcolor>$VAR[MR_Body]</textcolor>
-					<label>$VAR[VidInfo_Story]</label>
-					<autoscroll delay="8000" time="3000" repeat="10000">!Control.HasFocus(9001)</autoscroll>
-					<visible>!$EXP[VidInfo_FactsOn]</visible>
-				</control>
 				<!-- facts (tagline + plot sit in the hero then); persons and items without facts keep the story -->
-				<control type="group">
-					<visible>$EXP[VidInfo_FactsOn]</visible>
-					<!-- title like the other cards (cast, crew, ...): serif, text colour, no icon -->
-					<control type="label">
-						<left>40</left>
-						<top>28</top>
-						<width>460</width>
-						<height>36</height>
-						<font>serif_28</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$LOCALIZE[31957]</label>
-					</control>
-					<control type="grouplist">
-						<left>500</left>
-						<top>30</top>
-						<width>500</width>
-						<height>32</height>
-						<orientation>horizontal</orientation>
-						<align>right</align>
-						<itemgap>6</itemgap>
-						<usecontrolcoords>true</usecontrolcoords>
-						<visible>!String.IsEmpty(ListItem.Plot)</visible>
-						<control type="label">
-							<width max="460">auto</width>
-							<height>32</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31958]</label>
-						</control>
+				<control type="grouplist">
+					<left>-40</left>
+					<top>0</top>
+					<width>1760</width>
+					<height>60</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="group">
+						<width>18</width>
+						<height>56</height>
+						<visible>$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr]</visible>
 						<control type="image">
-							<top>6</top>
-							<width>20</width>
-							<height>20</height>
-							<texture colordiffuse="$VAR[MR_Ink2]">moonrise/icons/20/chevron_right.png</texture>
-						</control>
-					</control>
-					<!-- 2 x 3 facts, see VidInfo_FS_* -->
-					<control type="label" id="7801">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label></label>
-					</control>
-					<control type="label" id="7802">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]</label>
-					</control>
-					<control type="label" id="7803">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]</label>
-					</control>
-					<control type="label" id="7804">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]</label>
-					</control>
-					<control type="label" id="7805">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]</label>
-					</control>
-					<control type="label" id="7806">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]</label>
-					</control>
-					<control type="label" id="7807">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]$VAR[VidInfo_FB_6]</label>
-					</control>
-					<control type="label" id="7808">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]$VAR[VidInfo_FB_6]$VAR[VidInfo_FB_7]</label>
-					</control>
-					<control type="label" id="7809">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]$VAR[VidInfo_FB_6]$VAR[VidInfo_FB_7]$VAR[VidInfo_FB_8]</label>
-					</control>
-					<control type="label" id="7810">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]$VAR[VidInfo_FB_6]$VAR[VidInfo_FB_7]$VAR[VidInfo_FB_8]$VAR[VidInfo_FB_9]</label>
-					</control>
-					<control type="label" id="7811">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]$VAR[VidInfo_FB_6]$VAR[VidInfo_FB_7]$VAR[VidInfo_FB_8]$VAR[VidInfo_FB_9]$VAR[VidInfo_FB_10]</label>
-					</control>
-					<control type="label" id="7812">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]$VAR[VidInfo_FB_6]$VAR[VidInfo_FB_7]$VAR[VidInfo_FB_8]$VAR[VidInfo_FB_9]$VAR[VidInfo_FB_10]$VAR[VidInfo_FB_11]</label>
-					</control>
-					<control type="label" id="7813">
-						<left>0</left>
-						<top>0</top>
-						<width>1</width>
-						<height>1</height>
-						<font>small_20</font>
-						<textcolor>00ffffff</textcolor>
-						<label>$VAR[VidInfo_FB_1]$VAR[VidInfo_FB_2]$VAR[VidInfo_FB_3]$VAR[VidInfo_FB_4]$VAR[VidInfo_FB_5]$VAR[VidInfo_FB_6]$VAR[VidInfo_FB_7]$VAR[VidInfo_FB_8]$VAR[VidInfo_FB_9]$VAR[VidInfo_FB_10]$VAR[VidInfo_FB_11]$VAR[VidInfo_FB_12]</label>
-					</control>
-					<control type="group">
-						<left>40</left>
-						<top>100</top>
-						<width>300</width>
-						<height>56</height>
-						<control type="label">
 							<left>0</left>
+							<top>2</top>
+							<width>2</width>
+							<height>52</height>
+							<texture colordiffuse="47ffffff">common/white.png</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
 							<top>0</top>
 							<width>300</width>
 							<height>24</height>
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[VidInfo_FS_1_name]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<top>26</top>
-							<width>300</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_Ink]</textcolor>
-							<label>$VAR[VidInfo_FS_1_val]</label>
+							<label>$LOCALIZE[31409]</label>
 						</control>
 					</control>
-					<control type="group">
-						<left>40</left>
-						<top>196</top>
-						<width>300</width>
+					<control type="label">
+						<left>0</left>
+						<top>26</top>
+						<width min="96" max="420">auto</width>
+						<height>30</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[VidInfo_Picture]</label>
+						<visible>$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr]</visible>
+					</control>
+					<control type="image">
+						<width>48</width>
 						<height>56</height>
-						<control type="label">
+						<texture/>
+						<visible>$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr]</visible>
+					</control>
+					<control type="group">
+						<width>18</width>
+						<height>56</height>
+						<visible>$EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</visible>
+						<control type="image">
 							<left>0</left>
+							<top>2</top>
+							<width>2</width>
+							<height>52</height>
+							<texture colordiffuse="47ffffff">common/white.png</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
 							<top>0</top>
 							<width>300</width>
 							<height>24</height>
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[VidInfo_FS_2_name]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<top>26</top>
-							<width>300</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_Ink]</textcolor>
-							<label>$VAR[VidInfo_FS_2_val]</label>
+							<label>$LOCALIZE[31410]</label>
 						</control>
 					</control>
-					<control type="group">
-						<left>370</left>
-						<top>100</top>
-						<width>300</width>
+					<control type="label">
+						<left>0</left>
+						<top>26</top>
+						<width min="96" max="420">auto</width>
+						<height>30</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[VidInfo_Sound]</label>
+						<visible>$EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</visible>
+					</control>
+					<control type="image">
+						<width>48</width>
 						<height>56</height>
-						<control type="label">
+						<texture/>
+						<visible>$EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</visible>
+					</control>
+					<control type="group">
+						<width>18</width>
+						<height>56</height>
+						<visible>$EXP[VidMeta_Runtime]</visible>
+						<control type="image">
 							<left>0</left>
+							<top>2</top>
+							<width>2</width>
+							<height>52</height>
+							<texture colordiffuse="47ffffff">common/white.png</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
 							<top>0</top>
 							<width>300</width>
 							<height>24</height>
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[VidInfo_FS_3_name]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<top>26</top>
-							<width>300</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_Ink]</textcolor>
-							<label>$VAR[VidInfo_FS_3_val]</label>
+							<label>$LOCALIZE[31715]</label>
 						</control>
 					</control>
-					<control type="group">
-						<left>370</left>
-						<top>196</top>
-						<width>300</width>
+					<control type="label">
+						<left>0</left>
+						<top>26</top>
+						<width min="96" max="420">auto</width>
+						<height>30</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[MR_DurFocus]</label>
+						<visible>$EXP[VidMeta_Runtime]</visible>
+					</control>
+					<control type="image">
+						<width>48</width>
 						<height>56</height>
-						<control type="label">
+						<texture/>
+						<visible>$EXP[VidMeta_Runtime]</visible>
+					</control>
+					<control type="group">
+						<width>18</width>
+						<height>56</height>
+						<visible>!String.IsEmpty(ListItem.Duration) + !$EXP[VidView_IsFolderType]</visible>
+						<control type="image">
 							<left>0</left>
+							<top>2</top>
+							<width>2</width>
+							<height>52</height>
+							<texture colordiffuse="47ffffff">common/white.png</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
 							<top>0</top>
 							<width>300</width>
 							<height>24</height>
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[VidInfo_FS_4_name]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<top>26</top>
-							<width>300</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_Ink]</textcolor>
-							<label>$VAR[VidInfo_FS_4_val]</label>
+							<label>$LOCALIZE[31659]</label>
 						</control>
 					</control>
-					<control type="group">
-						<left>700</left>
-						<top>100</top>
-						<width>300</width>
+					<control type="label">
+						<left>0</left>
+						<top>26</top>
+						<width min="96" max="420">auto</width>
+						<height>30</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[VidInfo_End]</label>
+						<visible>!String.IsEmpty(ListItem.Duration) + !$EXP[VidView_IsFolderType]</visible>
+					</control>
+					<control type="image">
+						<width>48</width>
 						<height>56</height>
-						<control type="label">
+						<texture/>
+						<visible>!String.IsEmpty(ListItem.Duration) + !$EXP[VidView_IsFolderType]</visible>
+					</control>
+					<control type="group">
+						<width>18</width>
+						<height>56</height>
+						<visible>$EXP[VidMeta_Age]</visible>
+						<control type="image">
 							<left>0</left>
+							<top>2</top>
+							<width>2</width>
+							<height>52</height>
+							<texture colordiffuse="47ffffff">common/white.png</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
 							<top>0</top>
 							<width>300</width>
 							<height>24</height>
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[VidInfo_FS_5_name]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<top>26</top>
-							<width>300</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_Ink]</textcolor>
-							<label>$VAR[VidInfo_FS_5_val]</label>
+							<label>$LOCALIZE[31411]</label>
 						</control>
 					</control>
-					<control type="group">
-						<left>700</left>
-						<top>196</top>
-						<width>300</width>
+					<control type="label">
+						<left>0</left>
+						<top>26</top>
+						<width min="96" max="420">auto</width>
+						<height>30</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[VidInfo_Age]</label>
+						<visible>$EXP[VidMeta_Age]</visible>
+					</control>
+					<control type="image">
+						<width>48</width>
 						<height>56</height>
-						<control type="label">
+						<texture/>
+						<visible>$EXP[VidMeta_Age]</visible>
+					</control>
+					<control type="group">
+						<width>18</width>
+						<height>56</height>
+						<visible>$EXP[VidMeta_Year]</visible>
+						<control type="image">
 							<left>0</left>
+							<top>2</top>
+							<width>2</width>
+							<height>52</height>
+							<texture colordiffuse="47ffffff">common/white.png</texture>
+						</control>
+						<control type="label">
+							<left>18</left>
 							<top>0</top>
 							<width>300</width>
 							<height>24</height>
 							<font>small_20</font>
 							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$VAR[VidInfo_FS_6_name]</label>
+							<label>$LOCALIZE[31412]</label>
+						</control>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>26</top>
+						<width min="96" max="420">auto</width>
+						<height>30</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[VidMeta_YearLabel]</label>
+						<visible>$EXP[VidMeta_Year]</visible>
+					</control>
+					<control type="image">
+						<width>48</width>
+						<height>56</height>
+						<texture/>
+						<visible>$EXP[VidMeta_Year]</visible>
+					</control>
+					<control type="group">
+						<width>18</width>
+						<height>56</height>
+						<visible>$EXP[VidMeta_Genre]</visible>
+						<control type="image">
+							<left>0</left>
+							<top>2</top>
+							<width>2</width>
+							<height>52</height>
+							<texture colordiffuse="47ffffff">common/white.png</texture>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>26</top>
+							<left>18</left>
+							<top>0</top>
 							<width>300</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[MR_Ink]</textcolor>
-							<label>$VAR[VidInfo_FS_6_val]</label>
+							<height>24</height>
+							<font>small_20</font>
+							<textcolor>$VAR[MR_Ink2]</textcolor>
+							<label>$LOCALIZE[31140]</label>
 						</control>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>26</top>
+						<width min="96" max="420">auto</width>
+						<height>30</height>
+						<font>ui_22_semibold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
+						<label>$VAR[Home_HeroGenreLI]</label>
+						<visible>$EXP[VidMeta_Genre]</visible>
+					</control>
+					<control type="image">
+						<width>48</width>
+						<height>56</height>
+						<texture/>
+						<visible>$EXP[VidMeta_Genre]</visible>
 					</control>
 				</control>
 				<control type="button" id="9001">
@@ -2630,133 +2704,7 @@
 					<onright>noop</onright>
 					<onclick>SetFocus(61)</onclick>
 					<!-- own condition, not only the hidden card around it: Control.IsVisible(9001) in the navigation only sees this one -->
-					<visible>!String.IsEmpty(ListItem.Plot) + !$EXP[VidInfo_IsPerson]</visible>
-				</control>
-			</control>
-			<control type="group">
-				<left>1196</left>
-				<top>724</top>
-				<width>604</width>
-				<height>292</height>
-				<include content="MR_Card">
-					<param name="page" value="true"/>
-				</include>
-				<control type="image">
-					<left>36</left>
-					<top>32</top>
-					<width>24</width>
-					<height>24</height>
-					<texture colordiffuse="$VAR[MR_Ink]">$VAR[VidView_WhenIcon]</texture>
-				</control>
-				<control type="label">
-					<left>70</left>
-					<top>28</top>
-					<width>500</width>
-					<height>36</height>
-					<font>serif_28</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidView_WhenHeading]</label>
-				</control>
-				<control type="label">
-					<left>36</left>
-					<top>70</top>
-					<width>540</width>
-					<height>42</height>
-					<font>serif_28</font>
-					<textcolor>$VAR[MR_Ink]</textcolor>
-					<label>$VAR[VidView_WhenBig]</label>
-				</control>
-				<!-- running time + "Jetzt starten ..." as one block, centred between the big line (ends 112) and the awards (218) or the status line (244) -->
-				<control type="grouplist">
-					<left>36</left>
-					<top>112</top>
-					<width>540</width>
-					<height>106</height>
-					<orientation>vertical</orientation>
-					<align>center</align>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[VidView_IsPlayable] + $EXP[VidInfo_HasAwards]</visible>
-					<control type="label">
-						<width>540</width>
-						<height>30</height>
-						<font>ui_22_reg</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MR_DurFocus]</label>
-					</control>
-					<control type="textbox">
-						<width>540</width>
-						<height max="58">auto</height>
-						<font>ui_22_reg</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[VidInfo_WhenSentence]</label>
-					</control>
-				</control>
-				<control type="grouplist">
-					<left>36</left>
-					<top>112</top>
-					<width>540</width>
-					<height>132</height>
-					<orientation>vertical</orientation>
-					<align>center</align>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[VidView_IsPlayable] + !$EXP[VidInfo_HasAwards]</visible>
-					<control type="label">
-						<width>540</width>
-						<height>30</height>
-						<font>ui_22_reg</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[MR_DurFocus]</label>
-					</control>
-					<control type="textbox">
-						<width>540</width>
-						<height max="58">auto</height>
-						<font>ui_22_reg</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
-						<label>$VAR[VidInfo_WhenSentence]</label>
-					</control>
-				</control>
-				<control type="textbox">
-					<left>36</left>
-					<top>118</top>
-					<width>540</width>
-					<height>90</height>
-					<font>ui_22_reg</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[VidView_WhenSmall]</label>
-					<visible>!$EXP[VidView_IsPlayable]</visible>
-				</control>
-				<control type="progress">
-					<left>36</left>
-					<top>162</top>
-					<width>1064</width>
-					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="$VAR[MR_Line]">moonrise/track_8_2x.png</texturebg>
-					<midtexture border="8,0,8,0" colordiffuse="$VAR[MR_Accent]">moonrise/track_8_2x.png</midtexture>
-					<info>ListItem.Property(WatchedEpisodePercent)</info>
-					<visible>$EXP[VidView_IsTVType]</visible>
-					<include>MR_Half</include>
-				</control>
-				<control type="label">
-					<left>36</left>
-					<top>218</top>
-					<width>540</width>
-					<height>30</height>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[VidInfo_Awards]</label>
-					<visible>$EXP[VidInfo_HasAwards]</visible>
-				</control>
-				<!-- kind / status (was the kicker above the hero title): bottom line, like the awards -->
-				<control type="label">
-					<left>36</left>
-					<top>244</top>
-					<width>540</width>
-					<height>30</height>
-					<font>small_20</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[VidInfo_Kicker]$VAR[VidInfo_ShowStatus]</label>
+					<visible>false</visible>
 				</control>
 			</control>
 		</control>
@@ -3217,34 +3165,14 @@
 		<value condition="$EXP[VidInfo_FA_13] + String.IsEqual(Control.GetLabel(7813),xxxxx)">$INFO[ListItem.Votes]</value>
 	</variable>
 	<include name="VidInfo_MoreRow">
-		<control type="group">
-			<left>page_margin</left>
-			<top>724</top>
-			<width>page_width</width>
-			<height>292</height>
-			<visible>ControlGroup(9100).HasFocus()</visible>
-			<include>Anim_FadeVisible</include>
-			<include content="MR_Card">
-				<param name="page" value="true"/>
-			</include>
-			<control type="label">
-				<left>40</left>
-				<top>28</top>
-				<width>800</width>
-				<height>36</height>
-				<font>serif_28</font>
-				<textcolor>$VAR[MR_Ink]</textcolor>
-				<label>$LOCALIZE[31244]</label>
-			</control>
-		</control>
 		<control type="grouplist" id="9100">
-			<left>144</left>
-			<top>870</top>
-			<width>1632</width>
-			<height>64</height>
+			<left>66</left>
+			<top>612</top>
+			<width>1786</width>
+			<height>76</height>
 			<orientation>horizontal</orientation>
-			<align>center</align>
-			<itemgap>16</itemgap>
+			<align>left</align>
+			<itemgap>-14</itemgap>
 			<onup>9010</onup>
 			<ondown>9010</ondown>
 			<onleft>noop</onleft>
@@ -3370,7 +3298,7 @@
 			<description>full screen wide, so the card shadows are not clipped at the sides; each row sits 50 px down
 			     in its slot (top offset, usecontrolcoords), so a row scrolled to the top edge keeps a gap to the screen edge</description>
 			<left>0</left>
-			<top>1010</top>
+			<top>634</top>
 			<width>screen_w</width>
 			<height>6000</height>
 			<orientation>vertical</orientation>
@@ -3380,19 +3308,15 @@
 			<!-- row itemlayouts carry no infoupdate: their items do not change on their own, and a refresh of every
 			     item of every row each 100 ms made the page stutter while it slides (only 9470 keeps it: window properties) -->
 			<!-- person pages have no lower cards: the rows start right under the hero -->
-			<animation effect="slide" start="0,0" end="0,-312" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,-46" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
 			<control type="group" id="9406">
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_tcast]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -3400,21 +3324,11 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$LOCALIZE[31372]</label>
 				</control>
-				<control type="label">
-					<left>900</left>
-					<top>28</top>
-					<width>740</width>
-					<height>32</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[VidInfo_TCastCount]</label>
-				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
@@ -3432,9 +3346,9 @@
 					</include>
 				</control>
 				<control type="list" id="9405">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -3479,12 +3393,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -3492,20 +3402,10 @@
 					<textcolor>$VAR[MR_Ink]</textcolor>
 					<label>$VAR[VidInfo_CastHeader]</label>
 				</control>
-				<control type="label">
-					<left>900</left>
-					<top>28</top>
-					<width>740</width>
-					<height>32</height>
-					<align>right</align>
-					<font>small_20_semibold</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
-					<label>$VAR[VidInfo_CastCount]</label>
-				</control>
 				<control type="list" id="50">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -3547,12 +3447,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_crew]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -3562,9 +3458,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + [Container(9410).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
@@ -3582,9 +3478,9 @@
 					</include>
 				</control>
 				<control type="list" id="9410">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -3638,12 +3534,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_set]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -3653,9 +3545,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9420).NumItems,0) + Container(9420).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
@@ -3673,9 +3565,9 @@
 					</include>
 				</control>
 				<control type="list" id="9420">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -3728,12 +3620,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_recs]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -3743,9 +3631,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + [Container(9430).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
@@ -3763,9 +3651,9 @@
 					</include>
 				</control>
 				<control type="list" id="9430">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -3818,12 +3706,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_similar]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -3833,9 +3717,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + [Container(9440).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
@@ -3853,9 +3737,9 @@
 					</include>
 				</control>
 				<control type="list" id="9440">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -3908,12 +3792,8 @@
 				<width>page_width</width>
 				<height>347</height>
 				<visible>$EXP[VidInfo_Show_videos]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -3923,9 +3803,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9450).NumItems,0) + [Container(9450).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
@@ -4013,9 +3893,9 @@
 				</control>
 				<control type="list" id="9450">
 					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>271</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -4058,12 +3938,8 @@
 				<width>page_width</width>
 				<height>292</height>
 				<visible>$EXP[VidInfo_Show_images]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -4073,9 +3949,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9460).NumItems,0) + [Container(9460).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
@@ -4128,9 +4004,9 @@
 				</control>
 				<control type="list" id="9460">
 					<!-- 5 whole 304 x 171 tiles every 324 px (20 gap): 40-1640 in the card, the 6th would start at the list edge -->
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>216</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -4173,12 +4049,8 @@
 				<width>page_width</width>
 				<height>326</height>
 				<visible>$EXP[VidInfo_Show_reviews]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -4188,9 +4060,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Window(Home).Property(moonrise.reviews.count),0) + !String.IsEmpty(Window(Home).Property(moonrise.reviews.loading))</visible>
 					<include>Anim_FadeVisible</include>
@@ -4228,9 +4100,9 @@
 					</include>
 				</control>
 				<control type="list" id="9470">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>250</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -4273,12 +4145,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_pmovies]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -4288,9 +4156,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9480).NumItems,0) + Container(9480).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
@@ -4308,9 +4176,9 @@
 					</include>
 				</control>
 				<control type="list" id="9480">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -4395,12 +4263,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_ptv]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -4410,9 +4274,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9485).NumItems,0) + Container(9485).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
@@ -4430,9 +4294,9 @@
 					</include>
 				</control>
 				<control type="list" id="9485">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -4517,12 +4381,8 @@
 				<width>page_width</width>
 				<height>396</height>
 				<visible>$EXP[VidInfo_Show_pcrew]</visible>
-				<include content="MR_Card">
-					<param name="inlist" value="true"/>
-					<param name="page" value="true"/>
-				</include>
 				<control type="label">
-					<left>40</left>
+					<left>-40</left>
 					<top>26</top>
 					<width>900</width>
 					<height>36</height>
@@ -4532,9 +4392,9 @@
 				</control>
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<visible>!Integer.IsGreater(Container(9490).NumItems,0) + Container(9490).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
@@ -4552,9 +4412,9 @@
 					</include>
 				</control>
 				<control type="list" id="9490">
-					<left>22</left>
+					<left>-58</left>
 					<top>66</top>
-					<width>1636</width>
+					<width>1858</width>
 					<height>320</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
@@ -6985,4 +6845,91 @@
 			</control>
 		</control>
 	</include>
+	<variable name="VidInfo_PersonFanart">
+		<value condition="!String.IsEmpty(Container(9480).ListItemAbsolute(1).Art(fanart))">$INFO[Container(9480).ListItemAbsolute(1).Art(fanart)]</value>
+		<value>$INFO[Container(9480).ListItemAbsolute(2).Art(fanart)]</value>
+	</variable>
+	<variable name="VidInfo_Picture">
+<value condition="$EXP[VidInfo_HasRes] + $EXP[VidInfo_HasHdr]">$VAR[Home_HeroResLongLI]  ·  $VAR[Home_HeroHDRLongLI]</value>
+		<value condition="$EXP[VidInfo_HasRes]">$VAR[Home_HeroResLongLI]</value>
+		<value>$VAR[Home_HeroHDRLongLI]</value>
+	</variable>
+	<variable name="VidInfo_Sound">
+<value condition="$EXP[VidInfo_HasAud] + $EXP[VidInfo_HasAtmos]">$VAR[Home_HeroAudioLI]  ·  Atmos</value>
+		<value condition="$EXP[VidInfo_HasAtmos]">Atmos</value>
+		<value>$VAR[Home_HeroAudioLI]</value>
+	</variable>
+	<variable name="VidInfo_Age">
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated)"/>
+		<value condition="[[String.IsEqual(System.Locale(iso),DE) | String.IsEqual(System.Locale(iso),AT) | String.IsEqual(System.Locale(iso),CH) | String.IsEqual(System.Locale(iso),LI)] + [String.IsEqual(ListItem.Mpaa,18) | String.IsEqual(ListItem.Mpaa,Rated 18)]] | [[String.StartsWith(ListItem.Mpaa,FSK) | String.StartsWith(ListItem.Mpaa,Rated FSK) | String.StartsWith(ListItem.Mpaa,DE:) | String.StartsWith(ListItem.Mpaa,Germany:)] + String.EndsWith(ListItem.Mpaa,18)]">FSK 18</value>
+		<value condition="[[String.IsEqual(System.Locale(iso),DE) | String.IsEqual(System.Locale(iso),AT) | String.IsEqual(System.Locale(iso),CH) | String.IsEqual(System.Locale(iso),LI)] + [String.IsEqual(ListItem.Mpaa,16) | String.IsEqual(ListItem.Mpaa,Rated 16)]] | [[String.StartsWith(ListItem.Mpaa,FSK) | String.StartsWith(ListItem.Mpaa,Rated FSK) | String.StartsWith(ListItem.Mpaa,DE:) | String.StartsWith(ListItem.Mpaa,Germany:)] + String.EndsWith(ListItem.Mpaa,16)]">FSK 16</value>
+		<value condition="[[String.IsEqual(System.Locale(iso),DE) | String.IsEqual(System.Locale(iso),AT) | String.IsEqual(System.Locale(iso),CH) | String.IsEqual(System.Locale(iso),LI)] + [String.IsEqual(ListItem.Mpaa,12) | String.IsEqual(ListItem.Mpaa,Rated 12)]] | [[String.StartsWith(ListItem.Mpaa,FSK) | String.StartsWith(ListItem.Mpaa,Rated FSK) | String.StartsWith(ListItem.Mpaa,DE:) | String.StartsWith(ListItem.Mpaa,Germany:)] + String.EndsWith(ListItem.Mpaa,12)]">FSK 12</value>
+		<value condition="[[String.IsEqual(System.Locale(iso),DE) | String.IsEqual(System.Locale(iso),AT) | String.IsEqual(System.Locale(iso),CH) | String.IsEqual(System.Locale(iso),LI)] + [String.IsEqual(ListItem.Mpaa,6) | String.IsEqual(ListItem.Mpaa,Rated 6)]] | [[String.StartsWith(ListItem.Mpaa,FSK) | String.StartsWith(ListItem.Mpaa,Rated FSK) | String.StartsWith(ListItem.Mpaa,DE:) | String.StartsWith(ListItem.Mpaa,Germany:)] + String.EndsWith(ListItem.Mpaa,6)]">FSK 6</value>
+		<value condition="[[String.IsEqual(System.Locale(iso),DE) | String.IsEqual(System.Locale(iso),AT) | String.IsEqual(System.Locale(iso),CH) | String.IsEqual(System.Locale(iso),LI)] + [String.IsEqual(ListItem.Mpaa,0) | String.IsEqual(ListItem.Mpaa,Rated 0)]] | [[String.StartsWith(ListItem.Mpaa,FSK) | String.StartsWith(ListItem.Mpaa,Rated FSK) | String.StartsWith(ListItem.Mpaa,DE:) | String.StartsWith(ListItem.Mpaa,Germany:)] + String.EndsWith(ListItem.Mpaa,0)]">FSK 0</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 0)">0</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 3)">3</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 5)">5</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 6)">6</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 7)">7</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 8)">8</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 9)">9</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 10)">10</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 11)">11</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 12)">12</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 12A)">12A</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 13)">13</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 14)">14</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 14A)">14A</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 15)">15</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 16)">16</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 17)">17</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 18)">18</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated 18A)">18A</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated R18)">R18</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated U)">U</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated A)">A</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated B)">B</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated C)">C</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated T)">T</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated TP)">TP</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated AL)">AL</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated L)">L</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated M)">M</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated G)">G</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated PG)">PG</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated PG-13)">PG-13</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated PG12)">PG12</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated R)">R</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated NC-17)">NC-17</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated NR)">NR</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated TV-Y)">TV-Y</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated TV-Y7)">TV-Y7</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated TV-G)">TV-G</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated TV-PG)">TV-PG</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated TV-14)">TV-14</value>
+		<value condition="String.IsEqual(ListItem.Mpaa,Rated TV-MA)">TV-MA</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated MA15)">MA15+</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated R15)">R15+</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated R18)">R18+</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated 18)">18+</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated 16)">16+</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated 15)">15+</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated 14)">14+</value>
+		<value condition="String.StartsWith(ListItem.Mpaa,Rated 12)">12+</value>
+		<value>$INFO[ListItem.Mpaa]</value>
+	</variable>
+	<expression name="VidInfo_NoVotes">[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0) | String.IsEqual(Window(Home).Property(moonrise.rt.tmdb_rating),0) | String.IsEqual(Window(Home).Property(moonrise.rt.tmdb_rating),0.0)]</expression>
+	<expression name="VidInfo_InRows">!$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</expression>
+	<expression name="VidInfo_FirstRow">!$EXP[VidInfo_IsPerson] + [Control.HasFocus(9405) | [Control.HasFocus(50) + !Control.IsVisible(9406)] | [Control.HasFocus(9410) + !Control.IsVisible(9406) + !Control.IsVisible(9401)]]</expression>
+	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
+	<variable name="VidInfo_End">
+		<value condition="$EXP[MR_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
+		<value>$INFO[ListItem.EndTime]</value>
+	</variable>
+	<expression name="VidInfo_HasTag">!String.IsEmpty(ListItem.Tagline) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.TVShowTitle)]</expression>
+	<variable name="VidInfo_Tag">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season,  ·  $LOCALIZE[20373] ,]$INFO[ListItem.Episode,  ·  $LOCALIZE[20359] ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
+		<value>$INFO[ListItem.Tagline]</value>
+	</variable>
 </includes>
