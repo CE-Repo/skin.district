@@ -43,7 +43,7 @@ Eclipse is built on [Moonrise](https://github.com/CE-Repo/skin.moonrise) and kee
 - **Keyboard suggestions** while you type, with the optional AutoCompletion add-on (*Skin settings → Search*; never for passwords).
 
 ### Artwork (TMDb Helper image functions)
-- **Titles as text or clearlogo** (*Skin settings → Display*, clearlogo by default): Home spotlight, info page and the video library views show the logo, trimmed to its visible edges by TMDb Helper – which also finds one online when the library has none.
+- **Titles as text or clearlogo** (*Skin settings → Display*, clearlogo by default): Home spotlight, info page and the video library views show the logo, trimmed to its visible edges by TMDb Helper – which also finds one online when the library has none. A black logo, unreadable on the dark ground, is shown as a light copy.
 - **Title in the player** – its own switch for the Video OSD and the info during playback: text (default) or the playing title's clearlogo.
 - **Progress rings:** posters and cards show a small ring at the top right once started, filling with the resume point or the share of episodes watched (with the number of unwatched episodes inside), and a full disc with a check once watched.
 - **Watched in greyscale:** watched titles in the Home spotlight lose their colour (off by default).

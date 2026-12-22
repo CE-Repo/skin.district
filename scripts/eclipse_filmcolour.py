@@ -133,6 +133,9 @@ CHROMA_BIAS = 0.03
 LOGO_SIZE = 160
 LOGO_COLOURED = 0.12
 LOGO_GREY = 0.05         # chroma below which a logo's colour counts as grey
+# a logo is dark (logo_dark) when less than LOGO_READ of it has at least this lightness
+LOGO_READ_L = 0.36
+LOGO_READ = 0.15
 NO_COLOUR = '-'          # in the cache: a logo without colour
 
 
@@ -349,8 +352,8 @@ def group_colour(groups):
     return lab_hex((best[3] / best[2], best[4] / best[2], best[5] / best[2]))
 
 
-def logo_colour(img):
-    """The main colour of a clearlogo (a PIL image) as rrggbb, NO_COLOUR when it is (nearly) all white, grey or black."""
+def logo_clusters(img):
+    """The colours of a clearlogo (a PIL image), of what is not see-through: [(count, lab, rrggbb)]."""
     from PIL import Image
     img = img.convert('RGBA')
     if max(img.size) > LOGO_SIZE:
@@ -358,7 +361,7 @@ def logo_colour(img):
     raw = img.tobytes()
     solid = [raw[i:i + 3] for i in range(0, len(raw), 4) if raw[i + 3] > 160]
     if not solid:
-        return NO_COLOUR
+        return []
     quant = Image.frombytes('RGB', (len(solid), 1), b''.join(solid)).quantize(colors=QUANT_COLOURS, method=2)
     pal = quant.getpalette()
     clusters = []
@@ -366,8 +369,21 @@ def logo_colour(img):
         rgb = '%02x%02x%02x' % tuple(pal[index * 3:index * 3 + 3])
         clusters.append((count, lab(rgb), rgb))
     quant.close()
+    return clusters
+
+
+def logo_dark(img):
+    """Is a clearlogo (a PIL image) too dark to read on the skin's ground?"""
+    clusters = logo_clusters(img)
+    total = sum(c[0] for c in clusters)
+    return bool(total) and sum(c[0] for c in clusters if c[1][0] >= LOGO_READ_L) < LOGO_READ * total
+
+
+def logo_colour(img):
+    """The main colour of a clearlogo (a PIL image) as rrggbb, NO_COLOUR when it is (nearly) all white, grey or black."""
+    clusters = logo_clusters(img)
     groups = [g for g in hue_groups(clusters) if math.hypot(g[4], g[5]) / g[2] >= LOGO_GREY]
-    if not groups or max(groups, key=lambda g: g[1])[2] < LOGO_COLOURED * len(solid):
+    if not groups or max(groups, key=lambda g: g[1])[2] < LOGO_COLOURED * sum(c[0] for c in clusters):
         return NO_COLOUR
     return group_colour(groups)
 
@@ -420,8 +436,8 @@ def image_colour(path, logo=False):
 class ColourCache(object):
     """{artwork path: rrggbb} in memory and on disk; the least recently used entries are dropped first."""
 
-    def __init__(self):
-        self.path = xbmcvfs.translatePath(CACHE_FILE)
+    def __init__(self, path=CACHE_FILE):
+        self.path = xbmcvfs.translatePath(path)
         self.data = read_items(self.path, CACHE_VERSION)
         self.dirty = False
         self.touched = 0.0
@@ -459,12 +475,15 @@ class ColourCache(object):
                     self.broken = True
             if value:
                 self.failed = 0
-                self.data[key] = value
-                self.dirty = True
-                self.touched = time.time()
-                while len(self.data) > CACHE_MAX:
-                    del self.data[next(iter(self.data))]
+                self.put(key, value)
         return value
+
+    def put(self, key, value):
+        self.data[key] = value
+        self.dirty = True
+        self.touched = time.time()
+        while len(self.data) > CACHE_MAX:
+            del self.data[next(iter(self.data))]
 
     def save(self):
         if not self.dirty:
@@ -717,7 +736,7 @@ class FilmColour(object):
             value = self.art(values)
             if value != self.seen:
                 self.seen, self.since, self.seen_rgb, self.done = value, now, None, not value
-            if not self.done:
+            if self.seen and not self.done:  # nothing seen yet: no item since the start (an empty library)
                 known = self.cache.known(*self.seen)
                 if now - self.since >= (SETTLE if known else DECODE_SETTLE):
                     self.seen_rgb, self.done = known or self.cache.pick(*self.seen), True

@@ -29,7 +29,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     EC_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the 3 is
 	     eclipse_host.REV) -->
-	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),36)</expression>
+	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),37)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -100,9 +100,9 @@
 	     colour (eclipse_filmcolour.py). The original first, the cropped one of TMDb Helper comes later -->
 	<variable name="ECPy_Logo">
 		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$VAR[EC_LogoImgInfo]</value>
+		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[EC_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[EC_LogoHero]">$VAR[EC_LogoImgHero]</value>
+		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[EC_LogoHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<!-- the clearlogo the Video OSD shows, for the colour during playback (eclipse_filmcolour.py, player_colour): the video's
 	     own first, as TMDb Helper's cropped copy (EC_LogoImgOSD) comes later -->
@@ -118,11 +118,20 @@
 	<variable name="ECPy_BtnOn"><value condition="Window.IsActive(movieinformation) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.personfanart))">1</value><value condition="Window.IsActive(movieinformation) + !$EXP[VidInfo_IsPerson]">1</value><value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value></variable>
 	<variable name="ECPy_BtnLogo">
 		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$VAR[EC_LogoImgInfo]</value>
+		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_CardHero] + $EXP[EC_LogoHeroLI] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_CardHero] + $EXP[EC_LogoHeroLI]">$VAR[EC_LogoImgHeroLI]</value>
+		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_CardHero] + $EXP[EC_LogoHeroLI]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + !$EXP[Home_CardHero] + $EXP[EC_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + !$EXP[Home_CardHero] + $EXP[EC_LogoHero]">$VAR[EC_LogoImgHero]</value>
+		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + !$EXP[Home_CardHero] + $EXP[EC_LogoHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+	</variable>
+	<!-- the clearlogo on screen, as it is (eclipse_host.py, LightLogo: a black one gets a light copy, EC_LogoImg*): the
+	     Video OSD's, the info page's or Home's, the library's -->
+	<variable name="ECPy_ShownLogo">
+		<value condition="Window.IsActive(fullscreenvideo) + !Window.IsActive(movieinformation)">$VAR[ECPy_PlayerLogo]</value>
+		<value condition="Window.IsActive(movieinformation) | Window.IsActive(home)">$VAR[ECPy_BtnLogo]</value>
+		<value condition="$EXP[ECPyE_LibFront] + $EXP[EC_LogoSub]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="$EXP[ECPyE_LibFront] + $EXP[EC_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+		<value condition="$EXP[ECPyE_LibFront] + $EXP[EC_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<variable name="ECPy_BtnFanart"><value condition="Window.IsActive(movieinformation) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.personfanart))">$VAR[VidInfo_PersonArtNow]</value><value condition="Window.IsActive(movieinformation) + !$EXP[VidInfo_IsPerson]">$VAR[VidInfo_Fanart]</value><value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value></variable>
 	<!-- a person page is open and has no picture yet; "rows": its film row has loaded as well (eclipse_host.py, PersonFanart) -->
