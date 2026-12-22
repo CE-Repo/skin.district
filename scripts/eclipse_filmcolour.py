@@ -16,6 +16,11 @@ Where the colour comes from
     coloured clusters grouped by hue, the group with the largest share x colourfulness wins) and its colour is kept
     in memory and in special://profile/addon_data/skin.eclipse/filmcolour.json.
 
+The buttons of Home's spotlight and of the video info have a colour of their own (ButtonColour, Window(Home).Property(eclipse.btn.*)): that
+of the clearlogo shown, on Home the spotlight's or the focused card's ($VAR[MRPy_BtnLogo]), without a usable one the
+fanart's ($VAR[MRPy_BtnFanart]), while the rest of Home takes the focused card's cover. That is the focused button; the
+unfocused ones have a hint of the fanart's colour (eclipse.btnrest.*).
+
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
     with a chroma of Skin.String(eclipse.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
@@ -52,7 +57,11 @@ log = logger('eclipse_filmcolour')
 
 PREFIX = 'moonrise.art.'
 TOKENS = ('accent', 'accenttext', 'onaccent', 'halo')
-RGB_KEY = PREFIX + 'accent.rgb'
+RGB = 'accent.rgb'
+BUTTONS = 'eclipse.btn.'  # the same tokens for the buttons of Home's spotlight (ButtonColour)
+BUTTONS_REST = 'eclipse.btnrest.'  # the fanart's, for the unfocused buttons
+SOFT = 'soft.rgb'        # of BUTTONS_REST only: white with a hint (SOFT_SHARE) of the accent
+SOFT_SHARE = 0.2
 # set by the settings (and moonrise_accent.py / eclipse_ground.py): look at the settings at once
 RECHECK = 'moonrise.art.recheck'
 LAST = 'moonrise.art.last'
@@ -78,6 +87,8 @@ BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defau
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 HOME_FANART = '$VAR[MRPy_HomeFanart]'
 LOGO = '$VAR[MRPy_Logo]'
+# ButtonColour: Home or the video info shows a title ('1'), its clearlogo, its fanart
+BUTTON_LABELS = ('$VAR[MRPy_BtnOn]', '$VAR[MRPy_BtnLogo]', '$VAR[MRPy_BtnFanart]')
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
@@ -474,8 +485,9 @@ def _mix(a, b, t):
 class Fader(object):
     """Eases the accent properties from what is shown to a new target (sine in-out)."""
 
-    def __init__(self, home):
+    def __init__(self, home, prefix=PREFIX):
         self.home = home
+        self.prefix = prefix
         self.shown = {}
         self.start = {}
         self.target = {}
@@ -486,9 +498,11 @@ class Fader(object):
         return bool(self.target)
 
     def _write(self, name, value):
-        self.home.setProperty(PREFIX + name, value)
+        self.home.setProperty(self.prefix + name, value)
         if name == 'accent':
-            self.home.setProperty(RGB_KEY, value[2:])
+            self.home.setProperty(self.prefix + RGB, value[2:])
+            if self.prefix == BUTTONS_REST:
+                self.home.setProperty(BUTTONS_REST + SOFT, _mix(_argb('ffffffff'), _argb(value), SOFT_SHARE)[2:])
 
     def go(self, colours, instant=False):
         if not self.shown or instant:
@@ -522,8 +536,9 @@ class Fader(object):
     def clear(self):
         self.shown, self.target = {}, {}
         for name in TOKENS:
-            self.home.clearProperty(PREFIX + name)
-        self.home.clearProperty(RGB_KEY)
+            self.home.clearProperty(self.prefix + name)
+        self.home.clearProperty(self.prefix + RGB)
+        self.home.clearProperty(self.prefix + SOFT)
 
 
 def playing_file(player):
@@ -533,6 +548,47 @@ def playing_file(player):
         return ''
 
 
+class ButtonColour(object):
+    """The colour of the spotlight's buttons on Home: the clearlogo's, else the fanart's, else the default."""
+
+    def __init__(self, home, cache, prefix=BUTTONS, logo=True):
+        """logo: False takes the fanart's colour only."""
+        self.cache = cache
+        self.logo = logo
+        self.fader = Fader(home, prefix)
+        self.fader.clear()
+        self.last = ''
+        self.seen, self.since, self.done = None, 0.0, False
+
+    def clear(self):
+        self.fader.clear()
+        self.last, self.seen = '', None
+
+    def update(self, values, now, look):
+        """values: of BUTTON_LABELS; look: palette()'s settings. True while something moves."""
+        pending = False
+        if values[0]:  # else another window or dialog is in front: the colour stays
+            value = (values[1] if self.logo else '', values[2])
+            if value != self.seen:
+                self.seen, self.since, self.done = value, now, False
+            if not self.done:
+                known = self.cache.known(*value)
+                if now - self.since >= (SETTLE if known else DECODE_SETTLE):
+                    self.done = True
+                    rgb = known or self.cache.pick(*value) or ('' if self.cache.broken else NEUTRAL)
+                    if rgb and rgb != self.last:
+                        self.last = rgb
+                        self.show(look)
+                else:
+                    pending = True
+        self.fader.step()
+        return pending or self.fader.busy
+
+    def show(self, look):
+        if self.last:
+            self.fader.go(palette(self.last, *look))
+
+
 class FilmColour(object):
     """The film colour in the host loop: labels() before the tick's info label call, update() with its values."""
 
@@ -540,6 +596,7 @@ class FilmColour(object):
         self.home = home
         self.cache = ColourCache()
         self.fader = Fader(home)
+        self.buttons = (ButtonColour(home, self.cache), ButtonColour(home, self.cache, BUTTONS_REST, False))
         self.player = xbmc.Player()
         self.fixed, self.level, self.fallback, self.backs = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
@@ -564,8 +621,11 @@ class FilmColour(object):
                 backs = stored
         return fixed == '1', intensity(level), clean(colour) or GOLD, backs
 
+    def look(self):
+        return self.fallback, self.backs, self.level
+
     def show(self, instant=False):
-        self.fader.go(palette(self.last, self.fallback, self.backs, self.level), instant)
+        self.fader.go(palette(self.last, *self.look()), instant)
 
     def labels(self, widget, info_open):
         """The info labels this tick needs: the focused item's artwork and type (none while Fixed)."""
@@ -574,7 +634,7 @@ class FilmColour(object):
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
         return (LOGO, HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)') + tuple(
-            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
+            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + BUTTON_LABELS
 
     def settings(self, recheck=False):
         """Read the settings again (every few seconds, and at once on recheck)."""
@@ -585,6 +645,8 @@ class FilmColour(object):
             self.fixed = fixed
             if fixed:
                 self.fader.clear()
+                for button in self.buttons:
+                    button.clear()
                 self.seen, self.done = None, False
                 return
         self.fixed = fixed
@@ -592,6 +654,9 @@ class FilmColour(object):
             self.level, self.fallback, self.backs = level, fallback, backs
             if self.last and not fixed:
                 self.show()
+            if not fixed:
+                for button in self.buttons:
+                    button.show(self.look())
         elif not fixed and self.last and not self.fader.shown:  # back from Fixed: the last film's colour at once
             self.show(instant=True)
 
@@ -612,6 +677,10 @@ class FilmColour(object):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
         if self.fixed:
             return False
+        moving = False
+        if values:
+            values, buttons = values[:-len(BUTTON_LABELS)], values[-len(BUTTON_LABELS):]
+            moving = any([button.update(buttons, now, self.look()) for button in self.buttons])  # both, always
         rgb = None
         current = playing_file(self.player)
         if current:
@@ -648,9 +717,11 @@ class FilmColour(object):
         if self.cache.dirty and now - self.cache.touched > CACHE_SAVE_AFTER:
             self.cache.save()
         self.fader.step()
-        return pending or self.fader.busy or (current and not self.played_art and now < self.art_until)
+        return moving or pending or self.fader.busy or (current and not self.played_art and now < self.art_until)
 
     def close(self, quitting):
         self.cache.save()
         if quitting:
             self.fader.clear()
+            for button in self.buttons:
+                button.clear()
