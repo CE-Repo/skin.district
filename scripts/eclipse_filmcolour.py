@@ -282,6 +282,11 @@ def intensity(value):
         return DEFAULT_INTENSITY
 
 
+def button_text(rgb, white=0.45):
+    """The text on a focused glass button ($VAR[MR_BtnText]): the accent mixed with white (as moonrise_accent.button_text)."""
+    return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
+
+
 def palette(film, fallback=GOLD, backs=BACKS, level=DEFAULT_INTENSITY):
     """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
     backgrounds backs (ground, surface, raised), at the colour intensity level (0.0-1.0)."""
@@ -578,7 +583,9 @@ class ButtonColour(object):
 
     def show(self, look):
         if self.last:
-            self.fader.go(palette(self.last, *look))
+            colours = palette(self.last, *look)
+            colours['accenttext'] = button_text(colours['accent'][2:])
+            self.fader.go(colours)
 
 
 class FilmColour(object):

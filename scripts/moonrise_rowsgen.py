@@ -190,7 +190,7 @@ def rows_part():
 
 PILL = '''			<control type="button" id="{id}">
 				<include>MR_NavPillLook</include>
-				<texturefocus colordiffuse="$VAR[MR_Accent]">eclipse/nav_line.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[MR_NavLine]">eclipse/nav_line.png</texturefocus>
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
 				<textcolor>$VAR[MR_Ink3]</textcolor>
 				<onclick>SetProperty(moonrise.custommenu,{id},home)</onclick>

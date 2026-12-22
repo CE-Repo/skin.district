@@ -21,12 +21,12 @@ import xbmcgui
 
 GOLD = 'f2c57c'
 # bump when the derivation changes: Startup.xml then derives a stored colour again
-PALETTE_VERSION = '5'
+PALETTE_VERSION = '7'
 COLOUR = 'moonrise.fix.colour'
 NAME = 'moonrise.fix.name'
 VERSION = 'moonrise.fix.version'
 PREFIX = 'moonrise.fix.e.'
-TOKENS = ('accent', 'accenttext', 'onaccent', 'halo')
+TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml); see backs()
 INK = 'ffffff'
 NEED = 3.0          # contrast of the accent against those backgrounds
@@ -109,12 +109,18 @@ def readable(rgb, grounds=BACKS):
     return best
 
 
+def button_text(rgb, white=0.45):
+    """The text on a focused glass button ($VAR[MR_BtnText]): the accent mixed with white (as eclipse_filmcolour.button_text)."""
+    return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
+
+
 def palette(accent):
     grounds = backs()
     rgb = readable(accent, grounds)
     dark = grounds[0]
     on = dark if contrast(rgb, dark) >= contrast(rgb, INK) else INK
-    return {'accent': 'ff' + rgb, 'accenttext': 'ff' + rgb, 'onaccent': 'ff' + on, 'halo': HALO_ALPHA + rgb}
+    return {'accent': 'ff' + rgb, 'accenttext': 'ff' + rgb, 'btntext': button_text(rgb), 'onaccent': 'ff' + on,
+            'halo': HALO_ALPHA + rgb}
 
 
 def recheck():

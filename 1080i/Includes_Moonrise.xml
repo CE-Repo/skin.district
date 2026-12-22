@@ -29,7 +29,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     MR_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the 3 is
 	     moonrise_host.REV) -->
-	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.host.token)) | !String.IsEqual(Window(Home).Property(moonrise.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(moonrise.host.rev),29)</expression>
+	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.host.token)) | !String.IsEqual(Window(Home).Property(moonrise.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(moonrise.host.rev),31)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -250,13 +250,6 @@
 	<variable name="MR_Chip">
 		<value condition="$EXP[MR_BgPalette]">$INFO[Skin.String(eclipse.bg.chip)]</value>
 		<value>e_chip</value>
-	</variable>
-	<!-- Eclipse: the outlined chips (moonrise/chip_28_line.png: 4K, HDR, runtime, genre ...): outline 60 %, text 80 % white -->
-	<variable name="MR_ChipLine">
-		<value>99ffffff</value>
-	</variable>
-	<variable name="MR_ChipInk">
-		<value>ccffffff</value>
 	</variable>
 	<!-- the chip, nearly opaque: hero buttons over bright art -->
 	<variable name="MR_ChipSolid">
@@ -502,9 +495,38 @@
 		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(eclipse.btn.accent))">$INFO[Window(Home).Property(eclipse.btn.accent)]</value>
 		<value>$VAR[MR_Accent]</value>
 	</variable>
-	<variable name="MR_BtnOnAccent">
-		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(eclipse.btn.accent))">$INFO[Window(Home).Property(eclipse.btn.onaccent)]</value>
-		<value>$VAR[MR_OnAccent]</value>
+	<variable name="MR_BtnText">
+		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(eclipse.btn.accenttext))">$INFO[Window(Home).Property(eclipse.btn.accenttext)]</value>
+		<value condition="$EXP[MR_FixPalette] + !String.IsEmpty(Skin.String(moonrise.fix.e.btntext))">$INFO[Skin.String(moonrise.fix.e.btntext)]</value>
+		<value condition="$EXP[MR_ArtPalette] | $EXP[MR_FixPalette]">$VAR[MR_Accent]</value>
+		<value>fff8dfb7</value>
+	</variable>
+	<!-- the buttons of Home, the info page and person pages: glass like the badges (MR_BadgeGlass); with the focus the glass
+	     is the accent colour, see-through as its slider says (eclipse.btn.alpha,
+	     25-50 %, empty = 40; the alpha byte as .hex next to it), the text a lighter shade of it (MR_BtnText; button_text() in the colour scripts) -->
+	<variable name="MR_BtnGlass">
+		<value>15ffffff</value>
+	</variable>
+	<variable name="MR_BtnInk">
+		<value>e6ffffff</value>
+	</variable>
+	<variable name="MR_BtnAlphaHex">
+		<value condition="!String.IsEmpty(Skin.String(eclipse.btn.alpha.hex))">$INFO[Skin.String(eclipse.btn.alpha.hex)]</value>
+		<value>65</value>
+	</variable>
+	<variable name="MR_BtnAlphaLabel">
+		<value condition="String.IsEmpty(Skin.String(eclipse.btn.alpha))">40 %</value>
+		<value>$INFO[Skin.String(eclipse.btn.alpha)] %</value>
+	</variable>
+	<variable name="MR_BtnAlphaFill">
+		<value condition="Control.HasFocus(9561)">$VAR[MR_Accent]</value>
+		<value>$VAR[MR_Ink2]</value>
+	</variable>
+	<variable name="MR_BtnGlassFocus">
+		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(eclipse.btn.accent.rgb))">$VAR[MR_BtnAlphaHex]$INFO[Window(Home).Property(eclipse.btn.accent.rgb)]</value>
+		<value condition="$EXP[MR_ArtPalette]">$VAR[MR_BtnAlphaHex]$INFO[Window(Home).Property(moonrise.art.accent.rgb)]</value>
+		<value condition="$EXP[MR_FixPalette]">$VAR[MR_BtnAlphaHex]$INFO[Skin.String(moonrise.fix.e.accent.rgb)]</value>
+		<value>$VAR[MR_BtnAlphaHex]f2c57c</value>
 	</variable>
 	<variable name="MR_AccentRing">
 		<value condition="$EXP[MR_ArtPalette]">$VAR[MR_RingAlphaHex]$INFO[Window(Home).Property(moonrise.art.accent.rgb)]</value>
