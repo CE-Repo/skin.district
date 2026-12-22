@@ -2040,6 +2040,7 @@
 					<top>126</top>
 					<width>900</width>
 					<height>80</height>
+					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<orientation>vertical</orientation>
 					<include content="VidInfo_PillRows">
 					<param name="width" value="700"/>
@@ -2061,24 +2062,38 @@
 					<font>small_20_bold</font>
 					<textcolor>$VAR[MR_AccentText]</textcolor>
 					<label>$VAR[VidInfo_PersonLine]</label>
+					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
+				</control>
+				<!-- biography: 7 lines under a name of one line, 5 when the name takes two -->
+				<control type="textbox">
+					<left>0</left>
+					<top>176</top>
+					<width>680</width>
+					<height>243</height>
+					<font>body_24</font>
+					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+					<visible>$EXP[VidInfo_IsPerson] + $EXP[VidInfo_PersonNameShort]</visible>
 				</control>
 				<control type="textbox">
 					<left>0</left>
-					<top>244</top>
+					<top>238</top>
 					<width>680</width>
 					<height>179</height>
 					<font>body_24</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-					<visible>$EXP[VidInfo_IsPerson]</visible>
+					<visible>$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_PersonNameShort]</visible>
 				</control>
 				<control type="label">
 					<left>0</left>
 					<top>200</top>
 					<width>800</width>
 					<height>30</height>
+					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<aligny>center</aligny>
 					<font>small_20</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
@@ -7188,6 +7203,8 @@
 	<expression name="VidInfo_FirstRow">!$EXP[VidInfo_IsPerson] + [Control.HasFocus(9405) | [Control.HasFocus(50) + !Control.IsVisible(9406)] | [Control.HasFocus(9410) + !Control.IsVisible(9406) + !Control.IsVisible(9401)] | [Control.HasFocus(9420) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411)] | [Control.HasFocus(9430) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421)] | [Control.HasFocus(9440) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431)] | [Control.HasFocus(9450) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441)] | [Control.HasFocus(9460) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441) + !Control.IsVisible(9451)] | [Control.HasFocus(9470) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441) + !Control.IsVisible(9451) + !Control.IsVisible(9461)]]</expression>
 	<!-- focus below the topmost row (person pages: films, series, crew work): the page's art gives way to its blur -->
 	<expression name="VidInfo_BelowFirst">[$EXP[VidInfo_InRows] + !$EXP[VidInfo_FirstRow]] | [$EXP[VidInfo_IsPerson] + [[Control.HasFocus(9485) + Control.IsVisible(9481)] | [Control.HasFocus(9490) + [Control.IsVisible(9481) | Control.IsVisible(9486)]]]]</expression>
+	<!-- person pages: the name fits on one line, so the chips and lines below it move up (7701: the measure in T_VidInfo_Title) -->
+	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
 	<variable name="VidInfo_End">
 		<value condition="$EXP[MR_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
