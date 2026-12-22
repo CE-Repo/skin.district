@@ -179,10 +179,11 @@
 	<expression name="MROSD_P13_rating">String.IsEqual(Skin.String(moonrise.osdpill.13),rating)</expression>
 	<expression name="MROSD_P13_genre">String.IsEqual(Skin.String(moonrise.osdpill.13),genre)</expression>
 	<expression name="MROSD_P13_end">String.IsEqual(Skin.String(moonrise.osdpill.13),end) | String.IsEmpty(Skin.String(moonrise.osdpill.13))</expression>
-	<!-- short codec labels like the home hero pills -->
+	<!-- the badges' texts: the same as on Home and in the library (MR_BadgeRes..., MR_MarkCodec..., Home_HeroGenre,
+	     Home_HeroAge); which ones show, and in which order, has settings of its own (moonrise.osdpill.*) -->
 	<variable name="MROSD_Res">
-		<value condition="String.IsEqual(VideoPlayer.VideoResolution,8K)">8K</value>
-		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,2160)">4K</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,8K)">8K Ultra HD</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,2160)">4K Ultra HD</value>
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,1080)">Full HD</value>
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,720)">HD</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">SD</value>
@@ -196,7 +197,6 @@
 		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [$EXP[MROSD_DvFEL]]">DV P7 FEL</value>
 		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [$EXP[MROSD_DvMEL]]">DV P7 MEL</value>
 		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)">DV P$INFO[VideoPlayer.HdrDetail]</value>
-		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)">DV</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">Dolby Vision</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10plus)">HDR10+</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10)">HDR10</value>
@@ -204,10 +204,67 @@
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$INFO[VideoPlayer.HdrType]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">SDR</value>
 	</variable>
+	<variable name="MROSD_Age">
+		<value condition="String.IsEqual(VideoPlayer.mpaa,Rated)"></value>
+		<value condition="[String.Contains(VideoPlayer.mpaa,FSK) + String.Contains(VideoPlayer.mpaa,18)] | String.IsEqual(VideoPlayer.mpaa,18)">FSK 18</value>
+		<value condition="[String.Contains(VideoPlayer.mpaa,FSK) + String.Contains(VideoPlayer.mpaa,16)] | String.IsEqual(VideoPlayer.mpaa,16)">FSK 16</value>
+		<value condition="[String.Contains(VideoPlayer.mpaa,FSK) + String.Contains(VideoPlayer.mpaa,12)] | String.IsEqual(VideoPlayer.mpaa,12)">FSK 12</value>
+		<value condition="[String.Contains(VideoPlayer.mpaa,FSK) + String.Contains(VideoPlayer.mpaa,6)] | String.IsEqual(VideoPlayer.mpaa,6)">FSK 6</value>
+		<value condition="[String.Contains(VideoPlayer.mpaa,FSK) + String.Contains(VideoPlayer.mpaa,0)] | String.IsEqual(VideoPlayer.mpaa,0)">FSK 0</value>
+		<value condition="String.IsEqual(VideoPlayer.mpaa,NC-17) | String.IsEqual(VideoPlayer.mpaa,Rated NC-17)">NC-17</value>
+		<value condition="String.IsEqual(VideoPlayer.mpaa,PG-13) | String.IsEqual(VideoPlayer.mpaa,Rated PG-13)">PG-13</value>
+		<value condition="String.IsEqual(VideoPlayer.mpaa,PG) | String.IsEqual(VideoPlayer.mpaa,Rated PG)">PG</value>
+		<value condition="String.IsEqual(VideoPlayer.mpaa,R) | String.IsEqual(VideoPlayer.mpaa,Rated R)">R</value>
+		<value condition="String.IsEqual(VideoPlayer.mpaa,G) | String.IsEqual(VideoPlayer.mpaa,Rated G)">G</value>
+		<value>$VAR[OSD_MPAA]</value>
+	</variable>
+	<variable name="MROSD_Genre">
+		<value condition="String.StartsWith(VideoPlayer.Genre,Action &amp; Adventure / )">Action &amp; Adventure</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Sci-Fi &amp; Fantasy / )">Sci-Fi &amp; Fantasy</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,War &amp; Politics / )">War &amp; Politics</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Science Fiction / )">Science Fiction</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Science-Fiction / )">Science-Fiction</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Dokumentarfilm / )">Dokumentarfilm</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Documentary / )">Documentary</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Liebesfilm / )">Liebesfilm</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Kriegsfilm / )">Kriegsfilm</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Abenteuer / )">Abenteuer</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Adventure / )">Adventure</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Animation / )">Animation</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Thriller / )">Thriller</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Komödie / )">Komödie</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Comedy / )">Comedy</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Familie / )">Familie</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Family / )">Family</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Fantasy / )">Fantasy</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Historie / )">Historie</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,History / )">History</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Mystery / )">Mystery</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Musical / )">Musical</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Musik / )">Musik</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Music / )">Music</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Romance / )">Romance</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Western / )">Western</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,TV-Film / )">TV-Film</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,TV Movie / )">TV Movie</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Reality / )">Reality</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Action / )">Action</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Horror / )">Horror</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Drama / )">Drama</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Krimi / )">Krimi</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Crime / )">Crime</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Kids / )">Kids</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,News / )">News</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Soap / )">Soap</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Talk / )">Talk</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Sport / )">Sport</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,War / )">War</value>
+		<value>$INFO[VideoPlayer.Genre]</value>
+	</variable>
 	<variable name="MROSD_AudioCodec">
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,ac3) | String.IsEqual(VideoPlayer.AudioCodec,dolbydigital)">Dolby Digital</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,eac3) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)">Dolby Digital Plus</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd) | String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos)">TrueHD</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd) | String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos)">Dolby TrueHD</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dca) | String.IsEqual(VideoPlayer.AudioCodec,dts)">DTS</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dts_96_24)">DTS 96/24</value>
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dts_es)">DTS-ES</value>
@@ -315,7 +372,7 @@
 		<value condition="$EXP[MROSD_P1_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P1_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P1_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P1_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P1_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P1_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P1_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -330,7 +387,7 @@
 		<value condition="$EXP[MROSD_P2_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P2_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P2_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P2_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P2_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P2_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P2_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -345,7 +402,7 @@
 		<value condition="$EXP[MROSD_P3_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P3_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P3_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P3_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P3_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P3_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P3_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -360,7 +417,7 @@
 		<value condition="$EXP[MROSD_P4_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P4_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P4_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P4_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P4_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P4_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P4_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -375,7 +432,7 @@
 		<value condition="$EXP[MROSD_P5_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P5_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P5_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P5_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P5_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P5_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P5_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -390,7 +447,7 @@
 		<value condition="$EXP[MROSD_P6_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P6_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P6_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P6_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P6_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P6_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P6_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -405,7 +462,7 @@
 		<value condition="$EXP[MROSD_P7_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P7_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P7_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P7_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P7_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P7_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P7_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -420,7 +477,7 @@
 		<value condition="$EXP[MROSD_P8_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P8_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P8_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P8_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P8_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P8_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P8_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -435,7 +492,7 @@
 		<value condition="$EXP[MROSD_P9_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P9_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P9_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P9_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P9_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P9_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P9_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -450,7 +507,7 @@
 		<value condition="$EXP[MROSD_P10_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P10_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P10_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P10_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P10_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P10_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P10_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -465,7 +522,7 @@
 		<value condition="$EXP[MROSD_P11_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P11_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P11_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P11_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P11_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P11_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P11_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -480,7 +537,7 @@
 		<value condition="$EXP[MROSD_P12_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P12_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P12_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P12_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P12_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P12_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P12_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -495,7 +552,7 @@
 		<value condition="$EXP[MROSD_P13_eptitle]">[UPPERCASE]$INFO[VideoPlayer.Title][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P13_artist]">[UPPERCASE]$INFO[VideoPlayer.Artist][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P13_album]">[UPPERCASE]$INFO[VideoPlayer.Album][/UPPERCASE]</value>
-		<value condition="$EXP[MROSD_P13_age]">[UPPERCASE]$VAR[OSD_MPAA][/UPPERCASE]</value>
+		<value condition="$EXP[MROSD_P13_age]">[UPPERCASE]$VAR[MROSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P13_year]">[UPPERCASE]$VAR[MR_YearPlayer][/UPPERCASE]</value>
 		<value condition="$EXP[MROSD_P13_end]">[UPPERCASE]$LOCALIZE[31659] $INFO[Player.FinishTime][/UPPERCASE]</value>
 	</variable>
@@ -516,7 +573,7 @@
 			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_rating] + !Skin.HasSetting(moonrise.osdpill.hide.rating) + $EXP[MROSD_SegStar] + $PARAM[meta]"/>
 		</include>
 		<include content="MR_BadgeGlass">
-			<param name="label" value="[UPPERCASE]$INFO[VideoPlayer.Genre][/UPPERCASE]"/>
+			<param name="label" value="[UPPERCASE]$VAR[MROSD_Genre][/UPPERCASE]"/>
 			<param name="visible" value="$EXP[MROSD_P$PARAM[p]_genre] + !Skin.HasSetting(moonrise.osdpill.hide.genre) + $EXP[MROSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre) + $PARAM[meta]"/>
 			<param name="max" value="420"/>
 		</include>
