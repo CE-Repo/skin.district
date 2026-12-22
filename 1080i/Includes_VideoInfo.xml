@@ -824,7 +824,20 @@
 	<expression name="VidInfo_HasHdr">!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
 	<expression name="VidInfo_HasAud">!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
 	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</expression>
-	<!-- technical line of the info page: Dolby Vision without a known profile is spelled out -->
+	<!-- the chips of the info page: shown under exactly the conditions of Home's spotlight (Includes_Home.xml, Home_HeroFace) -->
+	<expression name="VidInfo_Chip_res">!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
+	<expression name="VidInfo_Chip_hdr">!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
+	<expression name="VidInfo_Chip_audio">!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
+	<expression name="VidInfo_Chip_atmos">!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]</expression>
+	<expression name="VidInfo_Chip_runtime">!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)</expression>
+	<expression name="VidInfo_Chip_age">!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)</expression>
+	<expression name="VidInfo_Chip_year">!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(ListItem.Year)</expression>
+	<expression name="VidInfo_Chip_genre">!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)</expression>
+	<expression name="VidInfo_Chip_end">!Skin.HasSetting(moonrise.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]</expression>
+	<expression name="VidInfo_Chip_stars">Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]</expression>
+	<expression name="VidInfo_HasChips1">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_Chip_atmos]</expression>
+	<expression name="VidInfo_HasChips2">$EXP[VidInfo_Chip_runtime] | $EXP[VidInfo_Chip_age] | $EXP[VidInfo_Chip_year] | $EXP[VidInfo_Chip_genre] | $EXP[VidInfo_Chip_end] | $EXP[VidInfo_Chip_stars]</expression>
+	<!-- chips of the info page: Dolby Vision without a known profile is spelled out -->
 	<variable name="VidInfo_TechHDR">
 		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision) + String.IsEmpty(ListItem.HdrDetail)">Dolby Vision</value>
 		<value>$VAR[Home_HeroHDRLongLI]</value>
@@ -2052,6 +2065,34 @@
 					<textcolor>00ffffff</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 				</control>
+				<!-- more than 5, 6, 7 lines (7793: more than 4) -->
+				<control type="textbox" id="7796">
+					<left>0</left>
+					<top>0</top>
+					<width>640</width>
+					<height>186</height>
+					<font>eclipse_plot</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+				</control>
+				<control type="textbox" id="7797">
+					<left>0</left>
+					<top>0</top>
+					<width>640</width>
+					<height>222</height>
+					<font>eclipse_plot</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+				</control>
+				<control type="textbox" id="7798">
+					<left>0</left>
+					<top>0</top>
+					<width>640</width>
+					<height>258</height>
+					<font>eclipse_plot</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+				</control>
 				<control type="textbox" id="7792">
 					<left>0</left>
 					<top>0</top>
@@ -2164,17 +2205,26 @@
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
 				<control type="grouplist">
+					<!-- title down to the buttons: up again while the row behind "More" is open, which needs the room under the buttons -->
+					<animation effect="slide" start="0,0" end="0,-30" time="250" tween="sine" easing="out" condition="ControlGroup(9100).HasFocus()">Conditional</animation>
 					<left>0</left>
 					<top>-20</top>
-					<width>700</width>
-					<height>600</height>
+					<width>900</width>
+					<height>640</height>
 					<orientation>vertical</orientation>
 					<align>top</align>
 					<itemgap>0</itemgap>
 					<visible>!$EXP[VidInfo_IsPerson]</visible>
+					<!-- clearlogo as high as Home's (150), its bottom at 180; a title without one uses the room above as well -->
 					<control type="image">
 						<width>640</width>
-						<height>204</height>
+						<height>30</height>
+						<texture/>
+						<visible>$EXP[MR_LogoInfo]</visible>
+					</control>
+					<control type="image">
+						<width>640</width>
+						<height>150</height>
 						<aspectratio align="left" aligny="center">keep</aspectratio>
 						<fadetime>280</fadetime>
 						<texture background="true">$VAR[MR_LogoImgInfo]</texture>
@@ -2182,11 +2232,11 @@
 					</control>
 					<control type="group">
 						<width>690</width>
-						<height>204</height>
+						<height>180</height>
 						<visible>!$EXP[MR_LogoInfo]</visible>
 						<control type="textbox">
 							<left>0</left>
-							<top>80</top>
+							<top>56</top>
 							<width>690</width>
 							<height>120</height>
 							<font>title_info_92</font>
@@ -2196,7 +2246,7 @@
 						</control>
 						<control type="textbox">
 							<left>0</left>
-							<top>100</top>
+							<top>76</top>
 							<width>690</width>
 							<height>170</height>
 							<font>title_info_68</font>
@@ -2206,7 +2256,7 @@
 						</control>
 						<control type="textbox">
 							<left>0</left>
-							<top>74</top>
+							<top>50</top>
 							<width>690</width>
 							<height>170</height>
 							<font>title_info_50</font>
@@ -2216,7 +2266,7 @@
 						</control>
 						<control type="textbox">
 							<left>0</left>
-							<top>44</top>
+							<top>20</top>
 							<width>690</width>
 							<height>206</height>
 							<font>title_info_42</font>
@@ -2226,7 +2276,7 @@
 						</control>
 						<control type="textbox">
 							<left>0</left>
-							<top>24</top>
+							<top>0</top>
 							<width>690</width>
 							<height>206</height>
 							<font>title_info_36</font>
@@ -2237,9 +2287,69 @@
 					</control>
 					<control type="image">
 						<width>10</width>
-						<height>24</height>
+						<height>20</height>
 						<texture/>
 						<visible>true</visible>
+					</control>
+					<!-- two rows of chips as in Home's spotlight (Home_HeroFace), same order, switches and conditions -->
+					<control type="grouplist">
+						<width>900</width>
+						<height>32</height>
+						<orientation>horizontal</orientation>
+						<itemgap>8</itemgap>
+						<visible>$EXP[VidInfo_HasChips1]</visible>
+						<include content="MR_PillSlots">
+							<param name="uo" value="[UPPERCASE]"/>
+							<param name="uc" value="[/UPPERCASE]"/>
+							<param name="set" value="Info"/>
+							<param name="vis_res" value="$EXP[VidInfo_Chip_res]"/>
+							<param name="vis_hdr" value="$EXP[VidInfo_Chip_hdr]"/>
+							<param name="vis_audio" value="$EXP[VidInfo_Chip_audio]"/>
+							<param name="vis_atmos" value="$EXP[VidInfo_Chip_atmos]"/>
+							<param name="tex" value="moonrise/chip_28_line.png"/>
+							<param name="texborder" value="10"/>
+							<param name="texcol" value="$VAR[MR_ChipLine]"/>
+							<param name="font" value="eclipse_caps_16"/>
+							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
+							<param name="pad" value="10"/>
+						</include>
+					</control>
+					<control type="image">
+						<width>10</width>
+						<height>10</height>
+						<texture/>
+						<visible>$EXP[VidInfo_HasChips1] + $EXP[VidInfo_HasChips2]</visible>
+					</control>
+					<control type="grouplist">
+						<width>900</width>
+						<height>32</height>
+						<orientation>horizontal</orientation>
+						<itemgap>8</itemgap>
+						<visible>$EXP[VidInfo_HasChips2]</visible>
+						<include content="MR_PillSlotsB">
+							<param name="uo" value="[UPPERCASE]"/>
+							<param name="uc" value="[/UPPERCASE]"/>
+							<param name="set" value="HeroLI"/>
+							<param name="vis_runtime" value="$EXP[VidInfo_Chip_runtime]"/>
+							<param name="vis_age" value="$EXP[VidInfo_Chip_age]"/>
+							<param name="vis_year" value="$EXP[VidInfo_Chip_year]"/>
+							<param name="vis_genre" value="$EXP[VidInfo_Chip_genre]"/>
+							<param name="vis_end" value="$EXP[VidInfo_Chip_end]"/>
+							<param name="sk_stars" value="HLI"/>
+							<param name="vis_stars" value="$EXP[VidInfo_Chip_stars]"/>
+							<param name="tex" value="moonrise/chip_28_line.png"/>
+							<param name="texborder" value="10"/>
+							<param name="texcol" value="$VAR[MR_ChipLine]"/>
+							<param name="font" value="eclipse_caps_16"/>
+							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
+							<param name="pad" value="10"/>
+						</include>
+					</control>
+					<control type="image">
+						<width>10</width>
+						<height>16</height>
+						<texture/>
+						<visible>[$EXP[VidInfo_HasChips1]] | [$EXP[VidInfo_HasChips2]]</visible>
 					</control>
 					<!-- slogan and plot: font and colour of Home's spotlight (Home_HeroFace); 36 px a line + 6 -->
 					<control type="label">
@@ -2257,11 +2367,19 @@
 						<font>eclipse_plot</font>
 						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
-						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]]</visible>
+						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]</visible>
 					</control>
 					<control type="textbox">
 						<width>640</width>
-						<height max="222">auto</height>
+						<height max="186">auto</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
+						<label>$INFO[ListItem.Plot]</label>
+						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
+					</control>
+					<control type="textbox">
+						<width>640</width>
+						<height max="258">auto</height>
 						<font>eclipse_plot</font>
 						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
@@ -2270,7 +2388,7 @@
 					</control>
 					<control type="textbox">
 						<width>640</width>
-						<height max="258">auto</height>
+						<height max="294">auto</height>
 						<font>eclipse_plot</font>
 						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
@@ -2299,9 +2417,13 @@
 			</control>
 			<!-- ratings bottom left, under the poster (like the home hero) -->
 			<control type="grouplist">
-				<animation effect="slide" start="0,0" end="0,80" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]">Conditional</animation>
+				<!-- under the longer plot: 36 lower for each line it really takes, three at most -->
+				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7793).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-30" time="250" tween="sine" easing="out" condition="ControlGroup(9100).HasFocus()">Conditional</animation>
 				<left>-40</left>
-				<top>450</top>
+				<top>512</top>
 				<width>1000</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -2440,8 +2562,9 @@
 		<control type="grouplist" id="9000">
 			<!-- fade (not hide) while the focus is further down: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,-30" time="250" tween="sine" easing="out" condition="ControlGroup(9100).HasFocus()">Conditional</animation>
 			<left>-64</left>
-			<top>492</top>
+			<top>554</top>
 			<width>1294</width>
 			<height>104</height>
 			<orientation>horizontal</orientation>
@@ -2723,349 +2846,6 @@
 				<top>600</top>
 				<width>1680</width>
 				<height>292</height>
-				<!-- facts (tagline + plot sit in the hero then); persons and items without facts keep the story -->
-				<control type="grouplist">
-					<left>-40</left>
-					<top>0</top>
-					<width>1760</width>
-					<height>60</height>
-					<orientation>horizontal</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidInfo_HasRes]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31131]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[Home_HeroResLongLI]</label>
-						<visible>$EXP[VidInfo_HasRes]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidInfo_HasRes]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidInfo_HasHdr]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31409]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[VidInfo_TechHDR]</label>
-						<visible>$EXP[VidInfo_HasHdr]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidInfo_HasHdr]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidInfo_HasAud]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31410]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[VidInfo_Sound]</label>
-						<visible>$EXP[VidInfo_HasAud]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidInfo_HasAud]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidInfo_HasAtmos]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31414]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>Atmos</label>
-						<visible>$EXP[VidInfo_HasAtmos]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidInfo_HasAtmos]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidMeta_Runtime]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31715]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[MR_DurFocus]</label>
-						<visible>$EXP[VidMeta_Runtime]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidMeta_Runtime]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>!String.IsEmpty(ListItem.Duration) + !$EXP[VidView_IsFolderType]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31659]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[VidInfo_End]</label>
-						<visible>!String.IsEmpty(ListItem.Duration) + !$EXP[VidView_IsFolderType]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>!String.IsEmpty(ListItem.Duration) + !$EXP[VidView_IsFolderType]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidMeta_Age]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31411]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[VidInfo_Age]</label>
-						<visible>$EXP[VidMeta_Age]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidMeta_Age]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidMeta_Year]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31412]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[VidMeta_YearLabel]</label>
-						<visible>$EXP[VidMeta_Year]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidMeta_Year]</visible>
-					</control>
-					<control type="group">
-						<width>18</width>
-						<height>56</height>
-						<visible>$EXP[VidMeta_Genre]</visible>
-						<control type="image">
-							<left>0</left>
-							<top>2</top>
-							<width>2</width>
-							<height>52</height>
-							<texture colordiffuse="47ffffff">common/white.png</texture>
-						</control>
-						<control type="label">
-							<left>18</left>
-							<top>0</top>
-							<width>300</width>
-							<height>24</height>
-							<font>small_20</font>
-							<textcolor>$VAR[MR_Ink2]</textcolor>
-							<label>$LOCALIZE[31140]</label>
-						</control>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>26</top>
-						<width min="96" max="420">auto</width>
-						<height>30</height>
-						<font>ui_22_semibold</font>
-						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[Home_HeroGenreLI]</label>
-						<visible>$EXP[VidMeta_Genre]</visible>
-					</control>
-					<control type="image">
-						<width>48</width>
-						<height>56</height>
-						<texture/>
-						<visible>$EXP[VidMeta_Genre]</visible>
-					</control>
-				</control>
 				<control type="button" id="9001">
 					<description>story: OK opens the full plot</description>
 					<left>0</left>
@@ -3558,7 +3338,7 @@
 			<!-- as wide as the screen, so a long row runs over its edge instead of being cut off before it; the empty images
 			     at both ends are the page margin (66 px after the item gap) -->
 			<left>0</left>
-			<top>592</top>
+			<top>604</top>
 			<width>screen_w</width>
 			<height>76</height>
 			<orientation>horizontal</orientation>
