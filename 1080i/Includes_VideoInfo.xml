@@ -1745,7 +1745,7 @@
 		<value condition="!String.IsEmpty(ListItem.Director) + !String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Director]  ·  $INFO[ListItem.Genre]</value>
 		<value>$INFO[ListItem.Director]$INFO[ListItem.Genre]</value>
 	</variable>
-	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | ControlGroup(9100).HasFocus()</expression>
+	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus()</expression>
 	<!-- hero plot height: what the text column above it takes (title 80/116/148, pill rows 32 + 8 between,
 	     spacers 12 + 10, tagline 38) against the room above the ratings
 	     (296 with the buttons; once they fade the ratings sit level with the poster bottom and the plot is centred above them); small_20 = 24 px per line -->
@@ -2205,8 +2205,6 @@
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
 				<control type="grouplist">
-					<!-- title down to the buttons: up again while the row behind "More" is open, which needs the room under the buttons -->
-					<animation effect="slide" start="0,0" end="0,-30" time="250" tween="sine" easing="out" condition="ControlGroup(9100).HasFocus()">Conditional</animation>
 					<left>0</left>
 					<top>-20</top>
 					<width>900</width>
@@ -2421,7 +2419,6 @@
 				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7793).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-30" time="250" tween="sine" easing="out" condition="ControlGroup(9100).HasFocus()">Conditional</animation>
 				<left>-40</left>
 				<top>512</top>
 				<width>1000</width>
@@ -2560,9 +2557,8 @@
 	</include>
 	<include name="VidInfo_Buttons">
 		<control type="grouplist" id="9000">
-			<!-- fade (not hide) while the focus is further down: a hidden group could not take the focus back -->
+			<!-- fade (not hide) while the focus is further down or in the row behind "More" (9100), which takes their place: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="0,-30" time="250" tween="sine" easing="out" condition="ControlGroup(9100).HasFocus()">Conditional</animation>
 			<left>-64</left>
 			<top>554</top>
 			<width>1294</width>
@@ -3338,7 +3334,7 @@
 			<!-- as wide as the screen, so a long row runs over its edge instead of being cut off before it; the empty images
 			     at both ends are the page margin (66 px after the item gap) -->
 			<left>0</left>
-			<top>604</top>
+			<top>572</top>
 			<width>screen_w</width>
 			<height>76</height>
 			<orientation>horizontal</orientation>
