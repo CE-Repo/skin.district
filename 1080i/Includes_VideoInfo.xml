@@ -2206,19 +2206,26 @@
 				</control>
 				<control type="grouplist">
 					<left>0</left>
-					<top>-20</top>
+					<top>-16</top>
 					<width>900</width>
 					<height>640</height>
 					<orientation>vertical</orientation>
 					<align>top</align>
 					<itemgap>0</itemgap>
 					<visible>!$EXP[VidInfo_IsPerson]</visible>
-					<!-- clearlogo as high as Home's (150), its bottom at 180; a title without one uses the room above as well -->
+					<!-- clearlogo where Home's is (640 x 150, 66 from the top edge of the screen; Home_HeroTitle), also 42 lower without
+					     chips in row 1; a title without a logo uses the room above as well -->
 					<control type="image">
 						<width>640</width>
 						<height>30</height>
 						<texture/>
 						<visible>$EXP[MR_LogoInfo]</visible>
+					</control>
+					<control type="image">
+						<width>640</width>
+						<height>42</height>
+						<texture/>
+						<visible>$EXP[MR_LogoInfo] + ![$EXP[VidInfo_HasChips1]]</visible>
 					</control>
 					<control type="image">
 						<width>640</width>
@@ -2365,7 +2372,7 @@
 						<font>eclipse_plot</font>
 						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
-						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]</visible>
+						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips2]] + [$EXP[VidInfo_HasChips1] | $EXP[MR_LogoInfo]]</visible>
 					</control>
 					<control type="textbox">
 						<width>640</width>
@@ -2373,7 +2380,7 @@
 						<font>eclipse_plot</font>
 						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
-						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
+						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips2]] + [$EXP[VidInfo_HasChips1] | $EXP[MR_LogoInfo]]]</visible>
 					</control>
 					<control type="textbox">
 						<width>640</width>
@@ -2420,7 +2427,7 @@
 				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
 				<left>-40</left>
-				<top>512</top>
+				<top>516</top>
 				<width>1000</width>
 				<height>32</height>
 				<orientation>horizontal</orientation>
@@ -2559,8 +2566,10 @@
 		<control type="grouplist" id="9000">
 			<!-- fade (not hide) while the focus is further down or in the row behind "More" (9100), which takes their place: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
+			<!-- person pages: right under the biography -->
+			<animation effect="slide" start="0,0" end="0,-66" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
 			<left>-64</left>
-			<top>554</top>
+			<top>558</top>
 			<width>1294</width>
 			<height>104</height>
 			<orientation>horizontal</orientation>
@@ -3334,7 +3343,7 @@
 			<!-- as wide as the screen, so a long row runs over its edge instead of being cut off before it; the empty images
 			     at both ends are the page margin (66 px after the item gap) -->
 			<left>0</left>
-			<top>572</top>
+			<top>576</top>
 			<width>screen_w</width>
 			<height>76</height>
 			<orientation>horizontal</orientation>

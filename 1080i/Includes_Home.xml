@@ -352,6 +352,9 @@
 	</variable>
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
 	<!-- Eclipse: the hero always has its buttons (the former setting moonrise.hero.nobuttons is gone) -->
+	<!-- hero: no chips in row 1: row 2 stands alone, the clearlogo comes down to it (Home_HeroTitle, logodown) -->
+	<expression name="Home_HeroNoMedia">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]]</expression>
+	<expression name="Home_HeroNoMediaLI">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]]</expression>
 	<!-- hero: only one row of chips (none of row 1 or none of row 2 is shown): row 2, tagline and plot move up a row, the plot gets a line more -->
 	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]]]</expression>
@@ -583,7 +586,7 @@
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
-				<param name="single" value="$EXP[Home_HeroOneRow]"/>
+				<param name="single" value="$EXP[Home_HeroNoMedia]"/>
 				<param name="ratings" value="$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include content="Home_HeroFace">
@@ -596,7 +599,7 @@
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
-				<param name="single" value="$EXP[Home_HeroOneRowLI]"/>
+				<param name="single" value="$EXP[Home_HeroNoMediaLI]"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include>Home_HeroButtons</include>
@@ -1193,12 +1196,12 @@
 					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
 				</control>
 			</control>
-			<!-- clearlogo: 600 x 110; while the menu bar is hidden (Home_SpotFocus) taller (600 x 150, higher up in the menu bar's
-			     place), no wider than the plot - the two crossfade -->
+			<!-- clearlogo: 640 x 110; while the menu bar is hidden (Home_SpotFocus) taller (640 x 150, higher up in the menu bar's
+			     place), as wide as the plot - the two crossfade. Always 20 above the chips, as on the info page (VidInfo_Hero) -->
 			<control type="image">
 				<left>0</left>
-				<top>139</top>
-				<width>600</width>
+				<top>158</top>
+				<width>640</width>
 				<height>110</height>
 				<aspectratio align="left" aligny="center">keep</aspectratio>
 				<fadetime>280</fadetime>
@@ -1208,15 +1211,15 @@
 			</control>
 			<control type="image">
 				<left>0</left>
-				<top>62</top>
-				<width>600</width>
+				<top>66</top>
+				<width>640</width>
 				<height>150</height>
 				<aspectratio align="left" aligny="center">keep</aspectratio>
 				<fadetime>280</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
 				<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 				<!-- a single row of chips: lower by that row, the same gap to the chips -->
-				<animation effect="slide" start="0,0" end="0,24" time="0" condition="$PARAM[logodown]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,42" time="0" condition="$PARAM[logodown]">Conditional</animation>
 				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
