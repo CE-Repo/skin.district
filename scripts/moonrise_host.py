@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '11'
+REV = '13'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -72,13 +72,17 @@ class OnlineFanart(object):
     """Cycle fanart for items with a single fanart in Kodi: TMDb Helper's online fanart, shuffled, no repeats.
     Movies and shows are known by Kodi's own tmdb id at once, seasons and episodes by their show's (looked up
     once per show in the library), and the fanart TMDb Helper had for them is remembered (KNOWN_MAX items):
-    back on one, a random picture of it is shown without waiting for TMDb Helper."""
+    back on one, a random picture of it is shown without waiting for TMDb Helper.
+    On Home (hold) the picture stays as long as its item has the focus, and coming back to the item brings another one;
+    elsewhere it changes every CYCLE_SECS."""
 
     def __init__(self, home):
         self.home = home
         self.id = None
         self.since = 0.0
-        self.order = []
+        self.decks = {}       # id: its pictures still to come
+        self.last = {}        # id: the picture it showed last
+        self.before = None    # (ident, picture) from before the item was gone for a moment
         self.shown = None
         self.waiting = False  # a new item: its first picture is taken as soon as its fanart is known
         self.shown_key = None  # the item key the shown picture belongs to
@@ -107,10 +111,10 @@ class OnlineFanart(object):
             self.shows[dbid] = tmdb_id
         return self.shows[dbid]
 
-    def update(self, values, item_id, dbtype, show_dbid, extras, now):
+    def update(self, values, item_id, dbtype, show_dbid, extras, now, hold=False):
         """values: what the loop read for FANART_LABELS this tick; item_id, dbtype, show_dbid: the focused
         item's UniqueID(tmdb), DBType and TvShowDBID in Kodi; extras: whether Kodi has extra fanart for it
-        (Art(fanart1) or Art(tvshow.fanart1)), which TMDb Helper's own cycle goes through."""
+        (Art(fanart1) or Art(tvshow.fanart1)), which TMDb Helper's own cycle goes through; hold: on Home."""
         helper_id = values[0]
         show = show_dbid if dbtype in ('season', 'episode') and show_dbid.isdigit() else ''
         self.show = show
@@ -136,7 +140,17 @@ class OnlineFanart(object):
             # a new item (or back on an earlier one). As Arctic Fuse 3 with TMDb Helper's cycle: the picture
             # shown stays until the new item's random one is there. Without an id, or with extra fanart in
             # Kodi (TMDb Helper's own cycle shows those), it goes at once
-            self.id, self.since, self.order, self.waiting = ident, now, [], bool(key) and not extras
+            if not item_id and not dbtype:  # no item: its list is loading again, maybe with the same one
+                if self.shown and self.id and self.shown_key == self.id[0]:
+                    self.before = (self.id, self.shown)
+            elif self.before:
+                back, picture = self.before
+                self.before = None
+                if hold and back == ident and not extras:  # the same one: the same picture
+                    self.id, self.since, self.waiting = ident, now, False
+                    self.show_picture(picture, key, show if own else '')
+                    return
+            self.id, self.since, self.waiting = ident, now, bool(key) and not extras
             if not self.waiting:
                 self.drop()
         if not self.waiting and (not key or extras):
@@ -145,7 +159,7 @@ class OnlineFanart(object):
             if now - self.since >= FIRST_WAIT:  # nothing coming for it: its own fanart
                 self.waiting = False
                 self.drop()
-        elif now - self.since < CYCLE_SECS:
+        elif hold or now - self.since < CYCLE_SECS:
             return
         if len(found) < 2:
             found = self.known.get(key) or []
@@ -153,16 +167,22 @@ class OnlineFanart(object):
                 return
         self.waiting = False
         self.since = now
-        self.order = [p for p in self.order if p in found]
-        if not self.order:
-            self.order = [p for p in found if p != self.shown]
-            random.shuffle(self.order)
-        self.shown = self.order.pop()
-        self.shown_key = key
-        # the picture with the item it belongs to (the fanart variables of Home's hero check it)
-        self.home.setProperty(CYCLE_PICTURE, self.shown)
+        if len(self.decks) > KNOWN_MAX:
+            self.decks.clear()
+            self.last.clear()
+        # all of them once before one comes again, never the same one twice in a row
+        deck = [p for p in self.decks.get(key, ()) if p in found] or list(found)
+        picture = random.choice([p for p in deck if p != self.last.get(key)] or deck)
+        self.decks[key] = [p for p in deck if p != picture]
+        self.last[key] = picture
+        self.show_picture(picture, key, show if own else '')
+
+    def show_picture(self, picture, key, show):
+        """The picture with the item it belongs to (the fanart variables of Home's hero check it)."""
+        self.shown, self.shown_key = picture, key
+        self.home.setProperty(CYCLE_PICTURE, picture)
         self.home.setProperty(CYCLE_ID, key)
-        if show and own:
+        if show:
             self.home.setProperty(CYCLE_SHOW, show)
         else:
             self.home.clearProperty(CYCLE_SHOW)
@@ -277,12 +297,14 @@ class Ambient(object):
             img = img.convert('RGB').filter(ImageFilter.GaussianBlur(self.RADIUS / 4))
             img = img.resize((img.width * 4, img.height * 4), Image.BILINEAR)
             tile = self.layout(Image, img)
-            temp = path + '.tmp'
+            temp = '%s.%d.tmp' % (path, id(self))  # Home and the video info may make the same one at once
             tile.save(temp, 'JPEG', quality=self.QUALITY)
             os.replace(temp, path)
             self.prune()
             return path
         except Exception as exc:  # unreadable picture, or PIL broken in this interpreter
+            if os.path.exists(path):  # made by the other one meanwhile
+                return path
             log('ambient: %s (%s)' % (exc, source), xbmc.LOGWARNING)
             self.failed += 1
             if self.failed >= 5:  # five pictures in a row: PIL itself does not work here
@@ -313,9 +335,26 @@ class Ambient(object):
             pass
 
 
-class InfoBlur(Ambient):
-    """The video info's blurred art (Includes_VideoInfo.xml, VidInfo_Blur): as Ambient, of the fanart the dialog shows,
-    not mirrored. Dropped when the dialog closes, so the next film does not open over the last one's."""
+class InfoTile(Ambient):
+    """The video info's background beside its fanart (Includes_VideoInfo.xml, VidInfo_Backdrop): Home's mirrored tile, of
+    the fanart the dialog shows. The same files as Home's, so a picture Home has shown is there at once. Dropped when the
+    dialog closes, so the next film does not open over the last one's."""
+    PROP = 'eclipse.infotile'
+    SRC = 'eclipse.infotile.src'
+
+    def follow(self, source, info_open):
+        if info_open:  # no source for a moment (another dialog on top): the picture stays
+            self.update(source)
+        elif self.wanted:
+            self.wanted = ''
+            self.clear()
+
+    def tile(self, source):
+        return super(InfoTile, self).tile(source) if source else ''  # closed while the last one was made
+
+
+class InfoBlur(InfoTile):
+    """The video info's blurred art (Includes_VideoInfo.xml, VidInfo_Blur): as InfoTile, softer and not mirrored."""
     PROP = 'eclipse.infoblur'
     SRC = 'eclipse.infoblur.src'
     RADIUS = 80  # twice Home's: only the colours are left, no shapes behind the rows' texts
@@ -326,16 +365,6 @@ class InfoBlur(Ambient):
     @classmethod
     def name(cls, source):  # with the radius: another one makes new pictures (Kodi caches them by path too)
         return '%d_%s' % (cls.RADIUS, Ambient.name(source))
-
-    def follow(self, source, info_open):
-        if info_open:  # no source for a moment (another dialog on top): the picture stays
-            self.update(source)
-        elif self.wanted:
-            self.wanted = ''
-            self.clear()
-
-    def tile(self, source):
-        return super(InfoBlur, self).tile(source) if source else ''  # closed while the last one was made
 
     @staticmethod
     def layout(Image, img):
@@ -492,6 +521,7 @@ def run(home, token, tasks=None):
     person = PersonFanart(home)
     ambient = Ambient(home)
     info_blur = InfoBlur(home)
+    info_tile = InfoTile(home)
     film = eclipse_filmcolour.FilmColour(home)
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
@@ -509,8 +539,14 @@ def run(home, token, tasks=None):
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
         run_token, info_open, widget, idle, ambient_art, info_art, person_wait, recheck = values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
+        on_person = info_art and home.getProperty(PersonFanart.PROP) == info_art  # their backdrop has no tile
+        info_tile.follow('' if on_person else info_art, info_open)
         info_blur.follow(info_art, info_open)
         person.update(person_wait == '1', now)
+        # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
+        # Home just opened)
+        on_home = widget.isdigit()
+        settled = not on_home or not (info_open or last_info or not last_widget)
         last_widget, last_info = widget, info_open
         if tasks:
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
@@ -532,7 +568,8 @@ def run(home, token, tasks=None):
             key = fanart[-6:]
             if key != last_key:
                 last_key, moved = key, now
-            online.update(fanart[:-6], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now)
+            if settled:
+                online.update(fanart[:-6], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now, on_home)
             next_info.update(online, fanart[-1], info_open, now - moved)
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:

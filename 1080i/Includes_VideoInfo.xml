@@ -71,6 +71,70 @@
 		<value condition="$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur))]">$INFO[Window(Home).Property(eclipse.infoblur)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
 	</variable>
+	<!-- the backdrop of films and shows (not of person pages), as Home's (Includes_Home.xml, Home_Backdrop): the fanart top right (left, w, h),
+	     fading out to the left into its own blurred, mirrored picture (the tile: twice the fanart's size, the blur right behind
+	     the fanart), a little darker under the text, darker at the top, and at the bottom fading into the ground.
+	     tile_*: left - w, 2 w, 2 h; dim_w: (left + 0.32 w) / 0.62; bottom_*: from 0.257 h down to h -->
+	<expression name="VidInfo_NoArt">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(eclipse.infofanart)) + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)</expression>
+	<!-- the tile of the picture on show (moonrise_host.py, InfoTile), never the last page's -->
+	<expression name="VidInfo_OwnTile">!String.IsEmpty(Window(Home).Property(eclipse.infotile)) + !$EXP[VidInfo_IsPerson] + [String.IsEmpty(Window(Home).Property(eclipse.infofanart)) | String.IsEqual(Window(Home).Property(eclipse.infotile.src),Window(Home).Property(eclipse.infofanart))]</expression>
+	<expression name="VidInfo_HelperTile">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(eclipse.infotile)) + $EXP[MR_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</expression>
+	<expression name="VidInfo_HasTile">$EXP[VidInfo_OwnTile] | $EXP[VidInfo_HelperTile]</expression>
+	<variable name="VidInfo_Tile">
+		<value condition="$EXP[VidInfo_OwnTile]">$INFO[Window(Home).Property(eclipse.infotile)]</value>
+		<value condition="$EXP[VidInfo_HelperTile]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage),,-tiled.jpg]</value>
+	</variable>
+	<include name="VidInfo_Backdrop">
+		<definition>
+			<control type="image">
+				<left>$PARAM[tile_left]</left>
+				<top>0</top>
+				<width>$PARAM[tile_w]</width>
+				<height>$PARAM[tile_h]</height>
+				<aspectratio>stretch</aspectratio>
+				<fadetime>400</fadetime>
+				<texture background="true" colordiffuse="$VAR[MR_ArtDim]">$VAR[VidInfo_Tile]</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>$PARAM[dim_w]</width>
+				<height>1080</height>
+				<texture colordiffuse="$VAR[MR_HomeGroundLeft]">eclipse/fade_left.png</texture>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>0</top>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<aspectratio>scale</aspectratio>
+				<include>Anim_BackgroundCrossfade</include>
+				<texture background="true" diffuse="eclipse/fanart_mask_left.png" colordiffuse="$VAR[MR_ArtDim]">$PARAM[art]</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>180</height>
+				<texture colordiffuse="$VAR[MR_HomeGround]">eclipse/fade_top.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>$PARAM[bottom_top]</top>
+				<width>1920</width>
+				<height>$PARAM[bottom_h]</height>
+				<aspectratio>stretch</aspectratio>
+				<texture colordiffuse="$VAR[MR_HomeGround]">eclipse/fade_bottom.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>$PARAM[floor]</top>
+				<width>1920</width>
+				<height>700</height>
+				<texture colordiffuse="$VAR[MR_HomeGround]">common/white.png</texture>
+			</control>
+		</definition>
+	</include>
 	<expression name="VidInfo_HasBlur">$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(eclipse.infoblur)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))]]</expression>
 	<variable name="VidInfo_WhenSentence">
 		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
@@ -1970,9 +2034,9 @@
 				<control type="textbox" id="7793">
 					<left>0</left>
 					<top>0</top>
-					<width>680</width>
-					<height>144</height>
-					<font>body_24</font>
+					<width>640</width>
+					<height>150</height>
+					<font>eclipse_plot</font>
 					<textcolor>00ffffff</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 				</control>
@@ -2051,14 +2115,14 @@
 						<param name="visible" value="$EXP[VidMeta_PCrew]"/>
 					</include>
 				</control>
-				<!-- biography: 8 lines under a name of one line, 6 when the name takes two -->
+				<!-- biography, as the plot of the title pages (36 px a line + 6): 7 lines under a name of one line, 6 when it takes two -->
 				<control type="textbox">
 					<left>0</left>
-					<top>146</top>
-					<width>680</width>
-					<height>277</height>
-					<font>body_24</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<top>156</top>
+					<width>640</width>
+					<height>258</height>
+					<font>eclipse_plot</font>
+					<textcolor>D1FFFFFF</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 					<visible>$EXP[VidInfo_IsPerson] + $EXP[VidInfo_PersonNameShort]</visible>
@@ -2066,10 +2130,10 @@
 				<control type="textbox">
 					<left>0</left>
 					<top>208</top>
-					<width>680</width>
-					<height>213</height>
-					<font>body_24</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<width>640</width>
+					<height>222</height>
+					<font>eclipse_plot</font>
+					<textcolor>D1FFFFFF</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 					<visible>$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_PersonNameShort]</visible>
@@ -2077,12 +2141,13 @@
 				<control type="label">
 					<left>0</left>
 					<top>166</top>
-					<width>800</width>
+					<width>640</width>
 					<height>34</height>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<aligny>center</aligny>
-					<font>body_24</font>
-					<textcolor>$VAR[MR_Ink2]</textcolor>
+					<font>eclipse_plot</font>
+					<textcolor>D1FFFFFF</textcolor>
+					<scroll>true</scroll>
 					<label>$VAR[VidView_WhenSmall]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
@@ -2164,55 +2229,56 @@
 						<texture/>
 						<visible>true</visible>
 					</control>
+					<!-- slogan and plot: font and colour of Home's spotlight (Home_HeroFace); 36 px a line + 6 -->
 					<control type="label">
-						<width>680</width>
+						<width>640</width>
 						<height>32</height>
 						<aligny>center</aligny>
-						<font>small_20_bold</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<font>ui_22_bold</font>
+						<textcolor>$VAR[MR_Ink]</textcolor>
 						<label>$VAR[VidInfo_Tag]</label>
 						<visible>$EXP[VidInfo_HasTag]</visible>
 					</control>
 					<control type="textbox">
-						<width>680</width>
-						<height max="144">auto</height>
-						<font>body_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<width>640</width>
+						<height max="150">auto</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
 						<visible>!String.IsEmpty(ListItem.Plot) + ![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]]</visible>
 					</control>
 					<control type="textbox">
-						<width>680</width>
-						<height max="216">auto</height>
-						<font>body_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<width>640</width>
+						<height max="222">auto</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
 						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
 						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
 					</control>
 					<control type="textbox">
-						<width>680</width>
-						<height max="252">auto</height>
-						<font>body_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<width>640</width>
+						<height max="258">auto</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
 						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
 						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
 					</control>
 					<control type="textbox">
-						<width>680</width>
-						<height max="288">auto</height>
-						<font>body_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<width>640</width>
+						<height max="294">auto</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
 						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
 						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
 					</control>
 					<control type="textbox">
-						<width>680</width>
-						<height max="324">auto</height>
-						<font>body_24</font>
-						<textcolor>$VAR[MR_Ink2]</textcolor>
+						<width>640</width>
+						<height max="330">auto</height>
+						<font>eclipse_plot</font>
+						<textcolor>D1FFFFFF</textcolor>
 						<label>$INFO[ListItem.Plot]</label>
 						<visible>!String.IsEmpty(ListItem.Plot) + $EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
 						<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>

@@ -100,6 +100,8 @@ LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DB
 ROWS = ((9405, 9406), (50, 9401), (9410, 9411), (9420, 9421), (9430, 9431), (9440, 9441), (9450, 9451),
         (9460, 9461), (9470, 9471), (9480, 9481), (9485, 9486), (9490, 9491))
 PERSON_ROWS = ((9480, 9481), (9485, 9486), (9490, 9491))
+BIO_BUTTON = 9002  # person pages: Biography
+BIO_WAIT = 1.5     # seconds a biography is awaited before the focus goes to the rows
 
 
 class TmdbWatch(object):
@@ -194,19 +196,25 @@ def rescue_focus(focused):
 
 
 def person_focus(state, tmdb_type, person, focused):
-    """Person page: put the focus into the first person row that is shown, once per person.
-    True when it moved the focus."""
+    """Person page: put the focus on the Biography button, once per person; without a biography (none after BIO_WAIT)
+    into the first person row that is shown. True when it moved the focus."""
     if tmdb_type != 'person':
-        state['person'] = None
+        state['person'] = state['opened'] = None
         return False
     if state.get('person') == person:
         return False
-    if focused in [list_id for list_id, _group in PERSON_ROWS]:
+    if focused == BIO_BUTTON or focused in [list_id for list_id, _group in PERSON_ROWS]:
         state['person'] = person
         return False
-    for list_id, group_id in PERSON_ROWS:
-        if xbmc.getCondVisibility('Control.IsVisible(%d)' % group_id):
-            xbmc.executebuiltin('SetFocus(%d)' % list_id)
+    now = time.time()
+    if not state.get('opened') or state['opened'][0] != person:
+        state['opened'] = (person, now)
+    targets = [(BIO_BUTTON, BIO_BUTTON)]
+    if now - state['opened'][1] >= BIO_WAIT:
+        targets += PERSON_ROWS
+    for control_id, shown_id in targets:
+        if xbmc.getCondVisibility('Control.IsVisible(%d)' % shown_id):
+            xbmc.executebuiltin('SetFocus(%d)' % control_id)
             state['person'] = person
             return True
     return False

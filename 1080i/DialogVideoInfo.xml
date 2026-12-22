@@ -119,45 +119,55 @@
 				<texture colordiffuse="ff000000">common/white.png</texture>
 			</control>
 			<control type="group">
-				<control type="image">
-					<left>-120</left>
-					<top>-120</top>
-					<width>2160</width>
-					<height>1320</height>
-					<aspectratio>scale</aspectratio>
-					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="ff5a5a5a" background="true">$VAR[VidInfo_Blur]</texture>
+				<!-- the blurred art over the whole screen: person pages, and films without art or while the tile of VidInfo_Backdrop is not there -->
+				<visible>$EXP[VidInfo_IsPerson] | $EXP[VidInfo_NoArt] | !$EXP[VidInfo_HasTile]</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="group">
+					<control type="image">
+						<left>-120</left>
+						<top>-120</top>
+						<width>2160</width>
+						<height>1320</height>
+						<aspectratio>scale</aspectratio>
+						<include>Anim_BackgroundCrossfade</include>
+						<texture colordiffuse="ff5a5a5a" background="true">$VAR[VidInfo_Blur]</texture>
+					</control>
 				</control>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>1920</width>
-				<height>1080</height>
-				<texture colordiffuse="70000000">common/white.png</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>430</top>
-				<width>1920</width>
-				<height>650</height>
-				<texture colordiffuse="ff000000">eclipse/fade_bottom.png</texture>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<texture colordiffuse="70000000">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>430</top>
+					<width>1920</width>
+					<height>650</height>
+					<texture colordiffuse="ff000000">eclipse/fade_bottom.png</texture>
+				</control>
 			</control>
 			<control type="group">
-				<visible>!$EXP[VidInfo_IsPerson]</visible>
-				<control type="image">
-					<left>688</left>
-					<top>0</top>
-					<width>1232</width>
-					<height>693</height>
-					<aspectratio>scale</aspectratio>
-					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="$VAR[MR_ArtDim]" background="true" diffuse="eclipse/art_corner.png">$VAR[VidInfo_Fanart]</texture>
-				</control>
+				<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_NoArt]</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="VidInfo_Backdrop">
+					<param name="art" value="$VAR[VidInfo_Fanart]"/>
+					<param name="left" value="688"/>
+					<param name="w" value="1232"/>
+					<param name="h" value="693"/>
+					<param name="tile_left" value="-544"/>
+					<param name="tile_w" value="2464"/>
+					<param name="tile_h" value="1386"/>
+					<param name="dim_w" value="1746"/>
+					<param name="bottom_top" value="178"/>
+					<param name="bottom_h" value="515"/>
+					<param name="floor" value="691"/>
+				</include>
 			</control>
 			<control type="group">
 				<!-- person pages: the tint has the colour of the portrait, so only until the blur of the film art is there -->
-				<visible>[$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_HasPersonBlur]] | [!$EXP[VidInfo_IsPerson] + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)]</visible>
+				<visible>[$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_HasPersonBlur]] | [$EXP[VidInfo_NoArt]]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="image">
 					<left>0</left>
@@ -175,7 +185,7 @@
 				</control>
 			</control>
 			<control type="group">
-				<visible>!$EXP[VidInfo_IsPerson] + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)</visible>
+				<visible>$EXP[VidInfo_NoArt]</visible>
 				<control type="image">
 					<left>1200</left>
 					<top>0</top>
