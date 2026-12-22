@@ -15,6 +15,9 @@ eclipse.osd.cast) and whenever the streams may have changed it stores them in Wi
   eclipse.osd.<audio|sub>.<n>.index / language / name / codec / channels / iscurrent   n = 1..MAX
   eclipse.osd.<audio|sub>.count
 
+It also keeps the OSD's rows Besetzung and Regie & Crew on their first item until the user moves in them
+(RowStarts in eclipse_common.py).
+
 The pop-ups hold MAX fixed items each that show those properties and hide when index is empty.
 """
 import json
@@ -28,7 +31,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from eclipse_common import info_labels  # noqa: E402
+from eclipse_common import RowStarts, info_labels  # noqa: E402
 
 MAX = {'audio': 20, 'sub': 30}  # fixed items per pop-up (Includes_OSD_Eclipse.xml, ECOSD_StreamSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
@@ -42,7 +45,9 @@ SIGNATURE = ('$INFO[Player.Filenameandpath]$INFO[Window(home).Property(eclipse.s
              '$INFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]')
 # what a tick reads, in one info label call (each call takes Kodi's GUI lock): the OSD still open
 # ($VAR[ECPy_OsdOpen], Includes_Eclipse.xml), the cast's moment, the signature
-TICK_LABELS = ('$VAR[ECPy_OsdOpen]', 'Window(Home).Property(eclipse.osd.cast)', SIGNATURE)
+TICK_LABELS = ('$VAR[ECPy_OsdOpen]', 'Window(Home).Property(eclipse.osd.cast)', SIGNATURE, 'System.CurrentControlId')
+ROWS = (7100, 7110)  # Besetzung, Regie & Crew
+_rows = {}  # 'file': the video the rows belong to, 'starts': its RowStarts, kept while the OSD opens and closes
 
 
 def rpc(method, params):
@@ -108,10 +113,15 @@ def watch():
             home.setProperty(FILE, playing)
             for kind in MAX:
                 store(home, kind, [], None)
+        if _rows.get('file') != playing:  # another video: its rows start at their first item
+            _rows.update(file=playing, starts=RowStarts(ROWS))
+        rows = _rows['starts']
         while not monitor.abortRequested():
-            osd_open, cast, signature = info_labels(*TICK_LABELS)
+            osd_open, cast, signature, focused, *places = info_labels(*TICK_LABELS + rows.labels)
             if osd_open != '1':
                 break
+            if places:
+                rows.tick(places, focused)
             if cast and signature != seen:
                 seen = signature
                 load(home)

@@ -18,6 +18,9 @@
   empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
   (or the buttons).
 
+- The rows start at their first item: a new title's would otherwise start where the user left the last one's,
+  and Regie & Crew (eleven sources) at whichever source answered first (RowStarts in eclipse_common.py).
+
 - Reviews: fetched in a thread of their own next to this loop, see Reviews below.
 
 - Video library: the view remembered per add-on (ViewMemory below; the view picker saves it), and the ratings of the focused
@@ -30,7 +33,8 @@
 Like the other loops it looks every TICK seconds while something changes and only every IDLE_TICK
 seconds once nothing has for IDLE_AFTER seconds. Every getInfoLabel / getCondVisibility takes Kodi's GUI
 lock and so competes with drawing, so the loops read as little as they can while the user moves:
-- info dialog: per tick only Window.IsTopMost and the focused control; the item's labels (studio, writer,
+- info dialog: per tick only Window.IsTopMost, the focused control and (ROWS_SECS long) the rows' places, in one
+  call; the item's labels (studio, writer,
   director, TMDb id, art) only when the focus rests, at most every FULL_EVERY (idle: FULL_IDLE) seconds. The review thread
   polls nothing: it waits until the main loop reports a new item.
 - video library: per tick only the focused item's identity; ratings, TMDb timeout and the view per add-on
@@ -56,7 +60,7 @@ import xbmcvfs
 # the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
 import eclipse_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
-from eclipse_common import HOME, TMDBH, flag, info_labels  # noqa: E402  (several info labels in one call)
+from eclipse_common import HOME, TMDBH, RowStarts, flag, info_labels, window_labels  # noqa: E402
 
 LIBRARY = 10025
 TOKEN = 'eclipse.studio.token'
@@ -98,6 +102,12 @@ LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DB
 ROWS = ((9405, 9406), (50, 9401), (9410, 9411), (9420, 9421), (9430, 9431), (9440, 9441), (9450, 9451),
         (9460, 9461), (9470, 9471), (9480, 9481), (9485, 9486), (9490, 9491))
 PERSON_ROWS = ((9480, 9481), (9485, 9486), (9490, 9491))
+ROWS_SECS = 20.0   # the rows are kept on their first item this long after opening (they load in steps, until 5 s)
+# which title the dialog shows (DialogVideoInfo.xml sets them once when it opens). Not its IMDb number or the show's
+# name: TMDb Helper leaves them out when it opens the title again on the way back from a person
+OPENED = window_labels('eclipse.info.type', 'eclipse.origin.tmdb_id', 'eclipse.info.title', 'eclipse.info.year',
+                       'eclipse.origin.season', 'eclipse.origin.episode')
+_opened = {}  # row_starts: the title shown last, and the title and the person whose rows were loaded last
 BIO_BUTTON = 9002  # person pages: Biography
 BIO_WAIT = 1.5     # seconds a biography is awaited before the focus goes to the rows
 
@@ -191,6 +201,19 @@ def rescue_focus(focused):
                 return
         xbmc.executebuiltin('SetFocus(9000)')
         return
+
+
+def row_starts():
+    """The rows that start at their first item in the dialog just opened: all of them, but none on the way back
+    (from a cast member to the film): they still hold this title's content and the place the user left."""
+    tmdb_type, tmdb_id, *title = info_labels(*OPENED)
+    kind = 'person' if tmdb_type == 'person' else 'title'
+    if kind == 'person':
+        title = [tmdb_id]
+    back = _opened.get(kind) == title and _opened.get('last') != title
+    _opened[kind] = _opened['last'] = title
+    rows = PERSON_ROWS if kind == 'person' else [row for row in ROWS if row not in PERSON_ROWS]
+    return RowStarts(() if back else [list_id for list_id, _group in rows])
 
 
 def person_focus(state, tmdb_type, person, focused):
@@ -495,15 +518,18 @@ def main():
     item = None          # (tmdb type, TMDb id, studio, writer, director) of the last full read
     tmdb_type = uid = ''
     ratings_on = False
+    rows, rows_until = row_starts(), tick_at + ROWS_SECS
     try:
         while not monitor.abortRequested():
             now = time.time()
+            if now > rows_until:
+                rows.labels = ()
             if now - token_at >= TOKEN_EVERY:
                 token_at = now
                 if home.getProperty(TOKEN) != token:
                     break
             dt, tick_at = now - tick_at, now
-            topmost, focused, row_gone, helper_id, timeout_id = info_labels(*INFO_TICK)
+            topmost, focused, row_gone, helper_id, timeout_id, *places = info_labels(*INFO_TICK + rows.labels)
             topmost = topmost == '1'
             # Window.IsTopMost implies Window.IsActive: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
@@ -514,6 +540,8 @@ def main():
                     break
             # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
             if topmost:
+                if places:
+                    rows.tick(places, focused)
                 focused = _int(focused)
                 moving = focused_last is not None and focused != focused_last  # first tick: read at once
                 focused_last = focused
@@ -543,7 +571,8 @@ def main():
                         rescue_focus(focused)
                     if ratings_on:
                         watch.tick(uid, helper_id, timeout_id)
-            if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
+            loading = rows.labels and focused_last in rows.rows  # the focused row can still move along
+            if monitor.waitForAbort(TICK if loading or now - activity < IDLE_AFTER else IDLE_TICK):
                 break
     finally:
         stop.set()
