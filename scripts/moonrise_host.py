@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '9'
+REV = '10'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -79,6 +79,7 @@ class OnlineFanart(object):
         self.shown = None
         self.waiting = False  # a new item: its first picture is taken as soon as its fanart is known
         self.shown_key = None  # the item key the shown picture belongs to
+        self.show = ''        # the focused season's or episode's show (its library id)
         self.known = {}       # id: its online fanart, oldest first
         self.shows = {}       # a show's library id: its tmdb id ('' when it has none)
         self.clear()
@@ -109,6 +110,7 @@ class OnlineFanart(object):
         (Art(fanart1) or Art(tvshow.fanart1)), which TMDb Helper's own cycle goes through."""
         helper_id = values[0]
         show = show_dbid if dbtype in ('season', 'episode') and show_dbid.isdigit() else ''
+        self.show = show
         if show:  # TMDb Helper's id of a season or an episode is its show's
             own = self.show_id(show)
         else:
@@ -364,9 +366,84 @@ def main(tasks=None):
                 home.clearProperty(key)
 
 
+class NextInfoFanart(object):
+    """The picture the video info will open with: a random one of the focused item's online fanart (OnlineFanart.known),
+    drawn before the dialog opens, all of them once before one comes again, and loaded into Kodi's cache once the focus
+    rests. DialogVideoInfo.xml copies it to eclipse.infofanart when it opens and shows that until it closes."""
+    PROP = 'eclipse.infofanart.next'
+    ID = 'eclipse.infofanart.next.id'        # whose it is: tmdb id (a season's or an episode's that of its show),
+    SHOW = 'eclipse.infofanart.next.show'    # the show's library id,
+    LABEL = 'eclipse.infofanart.next.label'  # and the item's label, for items without a tmdb id in Kodi
+    LOAD_AFTER = 1.0
+
+    def __init__(self, home):
+        self.home = home
+        self.decks = {}   # key: its pictures still to come
+        self.last = {}    # key: the picture its info showed last
+        self.busy = False
+        self.clear()
+
+    def clear(self):
+        self.ident = None
+        self.picture = self.loaded = ''
+        for prop in (self.PROP, self.ID, self.SHOW, self.LABEL):
+            self.home.clearProperty(prop)
+
+    def update(self, online, label, info_open, rested):
+        if info_open:  # it has its picture: the next opening gets another one
+            if self.ident:
+                self.last[self.ident[0]] = self.picture
+                self.clear()
+            return
+        key, show = online.key, online.show
+        pictures = online.known.get(key) or []
+        if not key or len(pictures) < 2:
+            if self.ident:
+                self.clear()
+            return
+        if (key, show, label) != self.ident:
+            if self.ident and self.ident[0] == key and self.picture in pictures:
+                pass  # another episode of the show: the drawn picture is still unseen
+            else:
+                if self.ident:  # not opened: back into its deck
+                    self.decks.setdefault(self.ident[0], []).append(self.picture)
+                self.picture = self.draw(key, pictures, online.shown)
+                self.loaded = ''
+            self.ident = (key, show, label)
+            for prop, value in ((self.PROP, self.picture), (self.ID, key), (self.SHOW, show), (self.LABEL, label)):
+                self.home.setProperty(prop, value) if value else self.home.clearProperty(prop)
+        if rested >= self.LOAD_AFTER and self.loaded != self.picture and not self.busy:
+            self.loaded = self.picture
+            self.busy = True
+            threading.Thread(target=self.load, args=(self.picture,)).start()
+
+    def draw(self, key, pictures, on_home):
+        if len(self.decks) > KNOWN_MAX:
+            self.decks.clear()
+            self.last.clear()
+        deck = [p for p in self.decks.get(key, ()) if p in pictures]
+        if not deck:
+            deck = [p for p in pictures if p != self.last.get(key)]
+        random.shuffle(deck)
+        # rather not the one on Home right now
+        picture = next((p for p in deck if p != on_home), deck[0])
+        deck.remove(picture)
+        self.decks[key] = deck
+        return picture
+
+    def load(self, picture):
+        try:
+            open_image(picture)
+        except Exception as exc:  # the dialog loads it itself then
+            log('info fanart not preloaded: %s' % exc)
+        finally:
+            self.busy = False
+
+
 def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
+    next_info = NextInfoFanart(home)
     ambient = Ambient(home)
     info_blur = InfoBlur(home)
     film = eclipse_filmcolour.FilmColour(home)
@@ -400,6 +477,7 @@ def run(home, token, tasks=None):
                 cycle_on = cycle
                 if not cycle_on:
                     online.clear()
+                    next_info.clear()
         # the film colour, with the labels read this tick (none when the settings above just left Fixed)
         film_busy = film.update(values[TICK_BASE + len(extra):] if film_labels else (), now)
         if cycle_on and extra:
@@ -408,6 +486,7 @@ def run(home, token, tasks=None):
             if key != last_key:
                 last_key, moved = key, now
             online.update(fanart[:-6], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now)
+            next_info.update(online, fanart[-1], info_open, now - moved)
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK
@@ -421,6 +500,7 @@ def run(home, token, tasks=None):
     film.close(quitting)
     if quitting:
         online.clear()
+        next_info.clear()
 
 
 if __name__ == '__main__':  # started on its own, it is the one instance all the same

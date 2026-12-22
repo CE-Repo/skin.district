@@ -48,24 +48,31 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
+	<!-- one picture per opening: DialogVideoInfo.xml keeps VidInfo_FanartPick in eclipse.infofanart when it opens -->
 	<variable name="VidInfo_Fanart">
-		<!-- episodes: their still, but the (cycling) fanart while Cycle fanart is on -->
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.infofanart))">$INFO[Window(Home).Property(eclipse.infofanart)]</value>
+		<value>$VAR[VidInfo_FanartPick]</value>
+	</variable>
+	<!-- with Cycle fanart: the random picture drawn for this item (moonrise_host.py, NextInfoFanart), else the one Home
+	     shows of it; both only when they are this item's. Then its own fanart; episodes without Cycle fanart: their still -->
+	<variable name="VidInfo_FanartPick">
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(eclipse.infofanart.next)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.show),ListItem.TvShowDBID)] | [String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(ListItem.Label) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.label),ListItem.Label)]]">$INFO[Window(Home).Property(eclipse.infofanart.next)]</value>
+		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(moonrise.fanart.tmdb.show),ListItem.TvShowDBID)]]">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !$EXP[MR_FanartCycleOn]">$INFO[ListItem.Art(thumb)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb))">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + String.IsEmpty(ListItem.Art(tvshow.fanart1)) + !String.IsEmpty(Window(Home).Property(moonrise.fanart.tmdb))">$INFO[Window(Home).Property(moonrise.fanart.tmdb)]</value>
-		<value condition="$EXP[MR_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
 	<!-- the page's blurred art: of exactly the picture shown top right (moonrise_host.py, InfoBlur), as TMDb Helper never
-	     blurs the online fanart of Cycle fanart; its own blur until ours is there, without PIL and on person pages -->
+	     blurs the online fanart of Cycle fanart; its own blur until ours is there and without PIL. Person pages: of the
+	     film art shown there, once it is that one's (never the last title's). The list item
+	     has to come first: as the second value Kodi takes the focused item of the list instead -->
+	<expression name="VidInfo_HasPersonBlur">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur)) + !String.IsEmpty(Window(Home).Property(eclipse.infoblur.src)) + [String.IsEqual(Container(9480).ListItemAbsolute(1).Art(fanart),Window(Home).Property(eclipse.infoblur.src)) | String.IsEqual(Container(9480).ListItemAbsolute(2).Art(fanart),Window(Home).Property(eclipse.infoblur.src))]</expression>
 	<variable name="VidInfo_Blur">
-		<value condition="!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur))">$INFO[Window(Home).Property(eclipse.infoblur)]</value>
+		<value condition="$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur))]">$INFO[Window(Home).Property(eclipse.infoblur)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
 	</variable>
-	<expression name="VidInfo_HasBlur">[!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur))] | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</expression>
+	<expression name="VidInfo_HasBlur">$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(eclipse.infoblur)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))]]</expression>
 	<variable name="VidInfo_WhenSentence">
 		<value condition="$EXP[MR_LIResumable]">$LOCALIZE[31703] $INFO[ListItem.EndTimeResume].</value>
 		<value>$LOCALIZE[31706] $INFO[ListItem.EndTime].</value>
@@ -823,52 +830,52 @@
 		<control type="list">
 			<left>0</left>
 			<top>0</top>
-			<width>1636</width>
-			<height>320</height>
+			<width>1858</width>
+			<height>353</height>
 			<orientation>horizontal</orientation>
 			<scrolltime>0</scrolltime>
 			<enable>false</enable>
-			<itemlayout width="182" height="320">
+			<itemlayout width="194" height="353">
 				<control type="image">
 					<left>18</left>
 					<top>18</top>
-					<width>146</width>
-					<height>219</height>
+					<width>168</width>
+					<height>252</height>
 					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card_cover.png</texture>
 				</control>
 				<control type="image">
-					<left>41</left>
-					<top>254</top>
+					<left>18</left>
+					<top>287</top>
 					<width>100</width>
 					<height>16</height>
 					<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/rr6_fill.png</texture>
 				</control>
 				<control type="image">
-					<left>61</left>
-					<top>284</top>
+					<left>18</left>
+					<top>317</top>
 					<width>60</width>
 					<height>14</height>
 					<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/rr6_fill.png</texture>
 				</control>
 			</itemlayout>
-			<focusedlayout width="182" height="320">
+			<focusedlayout width="194" height="353">
 				<control type="image">
 					<left>18</left>
 					<top>18</top>
-					<width>146</width>
-					<height>219</height>
+					<width>168</width>
+					<height>252</height>
 					<texture border="20" colordiffuse="$VAR[MR_Raised]">moonrise/card_cover.png</texture>
 				</control>
 				<control type="image">
-					<left>41</left>
-					<top>254</top>
+					<left>18</left>
+					<top>287</top>
 					<width>100</width>
 					<height>16</height>
 					<texture border="8" colordiffuse="$VAR[MR_Raised]">moonrise/rr6_fill.png</texture>
 				</control>
 				<control type="image">
-					<left>61</left>
-					<top>284</top>
+					<left>18</left>
+					<top>317</top>
 					<width>60</width>
 					<height>14</height>
 					<texture border="7" colordiffuse="$VAR[MR_Raised]">moonrise/rr6_fill.png</texture>
@@ -2064,6 +2071,7 @@
 					<font>body_24</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
+					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
 				<control type="label">
@@ -2431,13 +2439,159 @@
 			</include>
 		</control>
 	</include>
+	<include name="VidInfo_CrNames">
+		<control type="label" id="7870">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9457).ListItemAbsolute(0).Label]</label>
+		</control>
+		<control type="label" id="7871">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9457).ListItemAbsolute(1).Label]</label>
+		</control>
+		<control type="label" id="7872">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9457).ListItemAbsolute(2).Label]</label>
+		</control>
+		<control type="label" id="7873">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9457).ListItemAbsolute(3).Label]</label>
+		</control>
+		<control type="label" id="7874">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9457).ListItemAbsolute(4).Label]</label>
+		</control>
+		<control type="label" id="7875">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9457).ListItemAbsolute(5).Label]</label>
+		</control>
+		<control type="label" id="7876">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9457).ListItemAbsolute(6).Label]</label>
+		</control>
+		<control type="label" id="7880">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(0).Label]</label>
+		</control>
+		<control type="label" id="7881">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(1).Label]</label>
+		</control>
+		<control type="label" id="7882">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(2).Label]</label>
+		</control>
+		<control type="label" id="7883">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(3).Label]</label>
+		</control>
+		<control type="label" id="7884">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(4).Label]</label>
+		</control>
+		<control type="label" id="7885">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(5).Label]</label>
+		</control>
+		<control type="label" id="7886">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(6).Label]</label>
+		</control>
+		<control type="label" id="7887">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(7).Label]</label>
+		</control>
+		<control type="label" id="7888">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<font>small_20</font>
+			<textcolor>00ffffff</textcolor>
+			<label>$INFO[Container(9458).ListItemAbsolute(8).Label]</label>
+		</control>
+	</include>
 	<include name="VidInfo_LowerCards">
 		<control type="group">
 			<visible>!ControlGroup(9100).HasFocus() + !$EXP[VidInfo_IsPerson]</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<left>page_margin</left>
-				<top>620</top>
+				<top>600</top>
 				<width>1680</width>
 				<height>292</height>
 				<!-- facts (tagline + plot sit in the hero then); persons and items without facts keep the story -->
@@ -2933,43 +3087,44 @@
 		<value condition="$EXP[VidInfo_ALangNew4]">$VAR[VidInfo_ALang4]</value>
 	</variable>
 	<!-- TMDb credits (items outside the library): the department lists, filtered by job (Label2);
-	     writers without the source credits (characters, comic book, novel), every name once -->
+	     writers without the source credits (characters, comic book, novel), every name once: compared
+	     with the hidden labels of VidInfo_CrNames, as Kodi takes the focused item of a list as the second value -->
 	<expression name="VidInfo_CrDir_any">[!String.IsEmpty(Container(9457).ListItemAbsolute(0).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(1).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(2).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(3).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(4).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(5).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(6).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(6).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(7).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(7).Label2,Director)]]</expression>
 	<expression name="VidInfo_CrDir_0">!String.IsEmpty(Container(9457).ListItemAbsolute(0).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)]</expression>
 	<variable name="VidInfo_CrDir_v0">
 		<value condition="$EXP[VidInfo_CrDir_0]">$INFO[Container(9457).ListItemAbsolute(0).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrDir_1">!String.IsEmpty(Container(9457).ListItemAbsolute(1).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(1).Label,Container(9457).ListItemAbsolute(0).Label)]</expression>
+	<expression name="VidInfo_CrDir_1">!String.IsEmpty(Container(9457).ListItemAbsolute(1).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(1).Label,Control.GetLabel(7870))]</expression>
 	<expression name="VidInfo_CrDir_before1">$EXP[VidInfo_CrDir_0]</expression>
 	<variable name="VidInfo_CrDir_v1">
 		<value condition="$EXP[VidInfo_CrDir_1] + !$EXP[VidInfo_CrDir_before1]">$INFO[Container(9457).ListItemAbsolute(1).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrDir_2">!String.IsEmpty(Container(9457).ListItemAbsolute(2).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(2).Label,Container(9457).ListItemAbsolute(0).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(2).Label,Container(9457).ListItemAbsolute(1).Label)]</expression>
+	<expression name="VidInfo_CrDir_2">!String.IsEmpty(Container(9457).ListItemAbsolute(2).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(2).Label,Control.GetLabel(7870))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(2).Label,Control.GetLabel(7871))]</expression>
 	<expression name="VidInfo_CrDir_before2">$EXP[VidInfo_CrDir_0] | $EXP[VidInfo_CrDir_1]</expression>
 	<variable name="VidInfo_CrDir_v2">
 		<value condition="$EXP[VidInfo_CrDir_2] + !$EXP[VidInfo_CrDir_before2]">$INFO[Container(9457).ListItemAbsolute(2).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrDir_3">!String.IsEmpty(Container(9457).ListItemAbsolute(3).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(3).Label,Container(9457).ListItemAbsolute(0).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(3).Label,Container(9457).ListItemAbsolute(1).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(3).Label,Container(9457).ListItemAbsolute(2).Label)]</expression>
+	<expression name="VidInfo_CrDir_3">!String.IsEmpty(Container(9457).ListItemAbsolute(3).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(3).Label,Control.GetLabel(7870))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(3).Label,Control.GetLabel(7871))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(3).Label,Control.GetLabel(7872))]</expression>
 	<expression name="VidInfo_CrDir_before3">$EXP[VidInfo_CrDir_0] | $EXP[VidInfo_CrDir_1] | $EXP[VidInfo_CrDir_2]</expression>
 	<variable name="VidInfo_CrDir_v3">
 		<value condition="$EXP[VidInfo_CrDir_3] + !$EXP[VidInfo_CrDir_before3]">$INFO[Container(9457).ListItemAbsolute(3).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrDir_4">!String.IsEmpty(Container(9457).ListItemAbsolute(4).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Container(9457).ListItemAbsolute(0).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Container(9457).ListItemAbsolute(1).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Container(9457).ListItemAbsolute(2).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Container(9457).ListItemAbsolute(3).Label)]</expression>
+	<expression name="VidInfo_CrDir_4">!String.IsEmpty(Container(9457).ListItemAbsolute(4).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Control.GetLabel(7870))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Control.GetLabel(7871))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Control.GetLabel(7872))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(4).Label,Control.GetLabel(7873))]</expression>
 	<expression name="VidInfo_CrDir_before4">$EXP[VidInfo_CrDir_0] | $EXP[VidInfo_CrDir_1] | $EXP[VidInfo_CrDir_2] | $EXP[VidInfo_CrDir_3]</expression>
 	<variable name="VidInfo_CrDir_v4">
 		<value condition="$EXP[VidInfo_CrDir_4] + !$EXP[VidInfo_CrDir_before4]">$INFO[Container(9457).ListItemAbsolute(4).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrDir_5">!String.IsEmpty(Container(9457).ListItemAbsolute(5).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Container(9457).ListItemAbsolute(0).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Container(9457).ListItemAbsolute(1).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Container(9457).ListItemAbsolute(2).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Container(9457).ListItemAbsolute(3).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Container(9457).ListItemAbsolute(4).Label)]</expression>
+	<expression name="VidInfo_CrDir_5">!String.IsEmpty(Container(9457).ListItemAbsolute(5).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Control.GetLabel(7870))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Control.GetLabel(7871))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Control.GetLabel(7872))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Control.GetLabel(7873))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(5).Label,Control.GetLabel(7874))]</expression>
 	<expression name="VidInfo_CrDir_before5">$EXP[VidInfo_CrDir_0] | $EXP[VidInfo_CrDir_1] | $EXP[VidInfo_CrDir_2] | $EXP[VidInfo_CrDir_3] | $EXP[VidInfo_CrDir_4]</expression>
 	<variable name="VidInfo_CrDir_v5">
 		<value condition="$EXP[VidInfo_CrDir_5] + !$EXP[VidInfo_CrDir_before5]">$INFO[Container(9457).ListItemAbsolute(5).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrDir_6">!String.IsEmpty(Container(9457).ListItemAbsolute(6).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(6).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Container(9457).ListItemAbsolute(0).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Container(9457).ListItemAbsolute(1).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Container(9457).ListItemAbsolute(2).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Container(9457).ListItemAbsolute(3).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Container(9457).ListItemAbsolute(4).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Container(9457).ListItemAbsolute(5).Label)]</expression>
+	<expression name="VidInfo_CrDir_6">!String.IsEmpty(Container(9457).ListItemAbsolute(6).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(6).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Control.GetLabel(7870))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Control.GetLabel(7871))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Control.GetLabel(7872))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Control.GetLabel(7873))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Control.GetLabel(7874))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(6).Label,Control.GetLabel(7875))]</expression>
 	<expression name="VidInfo_CrDir_before6">$EXP[VidInfo_CrDir_0] | $EXP[VidInfo_CrDir_1] | $EXP[VidInfo_CrDir_2] | $EXP[VidInfo_CrDir_3] | $EXP[VidInfo_CrDir_4] | $EXP[VidInfo_CrDir_5]</expression>
 	<variable name="VidInfo_CrDir_v6">
 		<value condition="$EXP[VidInfo_CrDir_6] + !$EXP[VidInfo_CrDir_before6]">$INFO[Container(9457).ListItemAbsolute(6).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrDir_7">!String.IsEmpty(Container(9457).ListItemAbsolute(7).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(7).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Container(9457).ListItemAbsolute(0).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Container(9457).ListItemAbsolute(1).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Container(9457).ListItemAbsolute(2).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Container(9457).ListItemAbsolute(3).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Container(9457).ListItemAbsolute(4).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Container(9457).ListItemAbsolute(5).Label)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(6).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Container(9457).ListItemAbsolute(6).Label)]</expression>
+	<expression name="VidInfo_CrDir_7">!String.IsEmpty(Container(9457).ListItemAbsolute(7).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(7).Label2,Director)] + ![[String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Control.GetLabel(7870))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Control.GetLabel(7871))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Control.GetLabel(7872))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Control.GetLabel(7873))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Control.GetLabel(7874))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Control.GetLabel(7875))] + ![[String.StartsWith(Container(9457).ListItemAbsolute(6).Label2,Director)] + String.IsEqual(Container(9457).ListItemAbsolute(7).Label,Control.GetLabel(7876))]</expression>
 	<expression name="VidInfo_CrDir_before7">$EXP[VidInfo_CrDir_0] | $EXP[VidInfo_CrDir_1] | $EXP[VidInfo_CrDir_2] | $EXP[VidInfo_CrDir_3] | $EXP[VidInfo_CrDir_4] | $EXP[VidInfo_CrDir_5] | $EXP[VidInfo_CrDir_6]</expression>
 	<variable name="VidInfo_CrDir_v7">
 		<value condition="$EXP[VidInfo_CrDir_7] + !$EXP[VidInfo_CrDir_before7]">$INFO[Container(9457).ListItemAbsolute(7).Label]</value>
@@ -2979,47 +3134,47 @@
 	<variable name="VidInfo_CrWri_v0">
 		<value condition="$EXP[VidInfo_CrWri_0]">$INFO[Container(9458).ListItemAbsolute(0).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_1">!String.IsEmpty(Container(9458).ListItemAbsolute(1).Label) + [String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(1).Label,Container(9458).ListItemAbsolute(0).Label)]</expression>
+	<expression name="VidInfo_CrWri_1">!String.IsEmpty(Container(9458).ListItemAbsolute(1).Label) + [String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(1).Label,Control.GetLabel(7880))]</expression>
 	<expression name="VidInfo_CrWri_before1">$EXP[VidInfo_CrWri_0]</expression>
 	<variable name="VidInfo_CrWri_v1">
 		<value condition="$EXP[VidInfo_CrWri_1] + !$EXP[VidInfo_CrWri_before1]">$INFO[Container(9458).ListItemAbsolute(1).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_2">!String.IsEmpty(Container(9458).ListItemAbsolute(2).Label) + [String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(2).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(2).Label,Container(9458).ListItemAbsolute(1).Label)]</expression>
+	<expression name="VidInfo_CrWri_2">!String.IsEmpty(Container(9458).ListItemAbsolute(2).Label) + [String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(2).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(2).Label,Control.GetLabel(7881))]</expression>
 	<expression name="VidInfo_CrWri_before2">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1]</expression>
 	<variable name="VidInfo_CrWri_v2">
 		<value condition="$EXP[VidInfo_CrWri_2] + !$EXP[VidInfo_CrWri_before2]">$INFO[Container(9458).ListItemAbsolute(2).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_3">!String.IsEmpty(Container(9458).ListItemAbsolute(3).Label) + [String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(3).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(3).Label,Container(9458).ListItemAbsolute(1).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(3).Label,Container(9458).ListItemAbsolute(2).Label)]</expression>
+	<expression name="VidInfo_CrWri_3">!String.IsEmpty(Container(9458).ListItemAbsolute(3).Label) + [String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(3).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(3).Label,Control.GetLabel(7881))] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(3).Label,Control.GetLabel(7882))]</expression>
 	<expression name="VidInfo_CrWri_before3">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1] | $EXP[VidInfo_CrWri_2]</expression>
 	<variable name="VidInfo_CrWri_v3">
 		<value condition="$EXP[VidInfo_CrWri_3] + !$EXP[VidInfo_CrWri_before3]">$INFO[Container(9458).ListItemAbsolute(3).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_4">!String.IsEmpty(Container(9458).ListItemAbsolute(4).Label) + [String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Container(9458).ListItemAbsolute(1).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Container(9458).ListItemAbsolute(2).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Container(9458).ListItemAbsolute(3).Label)]</expression>
+	<expression name="VidInfo_CrWri_4">!String.IsEmpty(Container(9458).ListItemAbsolute(4).Label) + [String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Control.GetLabel(7881))] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Control.GetLabel(7882))] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(4).Label,Control.GetLabel(7883))]</expression>
 	<expression name="VidInfo_CrWri_before4">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1] | $EXP[VidInfo_CrWri_2] | $EXP[VidInfo_CrWri_3]</expression>
 	<variable name="VidInfo_CrWri_v4">
 		<value condition="$EXP[VidInfo_CrWri_4] + !$EXP[VidInfo_CrWri_before4]">$INFO[Container(9458).ListItemAbsolute(4).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_5">!String.IsEmpty(Container(9458).ListItemAbsolute(5).Label) + [String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Container(9458).ListItemAbsolute(1).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Container(9458).ListItemAbsolute(2).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Container(9458).ListItemAbsolute(3).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Container(9458).ListItemAbsolute(4).Label)]</expression>
+	<expression name="VidInfo_CrWri_5">!String.IsEmpty(Container(9458).ListItemAbsolute(5).Label) + [String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Control.GetLabel(7881))] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Control.GetLabel(7882))] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Control.GetLabel(7883))] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(5).Label,Control.GetLabel(7884))]</expression>
 	<expression name="VidInfo_CrWri_before5">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1] | $EXP[VidInfo_CrWri_2] | $EXP[VidInfo_CrWri_3] | $EXP[VidInfo_CrWri_4]</expression>
 	<variable name="VidInfo_CrWri_v5">
 		<value condition="$EXP[VidInfo_CrWri_5] + !$EXP[VidInfo_CrWri_before5]">$INFO[Container(9458).ListItemAbsolute(5).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_6">!String.IsEmpty(Container(9458).ListItemAbsolute(6).Label) + [String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Container(9458).ListItemAbsolute(1).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Container(9458).ListItemAbsolute(2).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Container(9458).ListItemAbsolute(3).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Container(9458).ListItemAbsolute(4).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Container(9458).ListItemAbsolute(5).Label)]</expression>
+	<expression name="VidInfo_CrWri_6">!String.IsEmpty(Container(9458).ListItemAbsolute(6).Label) + [String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Control.GetLabel(7881))] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Control.GetLabel(7882))] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Control.GetLabel(7883))] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Control.GetLabel(7884))] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(6).Label,Control.GetLabel(7885))]</expression>
 	<expression name="VidInfo_CrWri_before6">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1] | $EXP[VidInfo_CrWri_2] | $EXP[VidInfo_CrWri_3] | $EXP[VidInfo_CrWri_4] | $EXP[VidInfo_CrWri_5]</expression>
 	<variable name="VidInfo_CrWri_v6">
 		<value condition="$EXP[VidInfo_CrWri_6] + !$EXP[VidInfo_CrWri_before6]">$INFO[Container(9458).ListItemAbsolute(6).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_7">!String.IsEmpty(Container(9458).ListItemAbsolute(7).Label) + [String.Contains(Container(9458).ListItemAbsolute(7).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Container(9458).ListItemAbsolute(1).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Container(9458).ListItemAbsolute(2).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Container(9458).ListItemAbsolute(3).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Container(9458).ListItemAbsolute(4).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Container(9458).ListItemAbsolute(5).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Container(9458).ListItemAbsolute(6).Label)]</expression>
+	<expression name="VidInfo_CrWri_7">!String.IsEmpty(Container(9458).ListItemAbsolute(7).Label) + [String.Contains(Container(9458).ListItemAbsolute(7).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Control.GetLabel(7881))] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Control.GetLabel(7882))] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Control.GetLabel(7883))] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Control.GetLabel(7884))] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Control.GetLabel(7885))] + ![[String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(7).Label,Control.GetLabel(7886))]</expression>
 	<expression name="VidInfo_CrWri_before7">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1] | $EXP[VidInfo_CrWri_2] | $EXP[VidInfo_CrWri_3] | $EXP[VidInfo_CrWri_4] | $EXP[VidInfo_CrWri_5] | $EXP[VidInfo_CrWri_6]</expression>
 	<variable name="VidInfo_CrWri_v7">
 		<value condition="$EXP[VidInfo_CrWri_7] + !$EXP[VidInfo_CrWri_before7]">$INFO[Container(9458).ListItemAbsolute(7).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_8">!String.IsEmpty(Container(9458).ListItemAbsolute(8).Label) + [String.Contains(Container(9458).ListItemAbsolute(8).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(1).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(2).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(3).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(4).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(5).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(6).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(7).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Container(9458).ListItemAbsolute(7).Label)]</expression>
+	<expression name="VidInfo_CrWri_8">!String.IsEmpty(Container(9458).ListItemAbsolute(8).Label) + [String.Contains(Container(9458).ListItemAbsolute(8).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7881))] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7882))] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7883))] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7884))] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7885))] + ![[String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7886))] + ![[String.Contains(Container(9458).ListItemAbsolute(7).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(8).Label,Control.GetLabel(7887))]</expression>
 	<expression name="VidInfo_CrWri_before8">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1] | $EXP[VidInfo_CrWri_2] | $EXP[VidInfo_CrWri_3] | $EXP[VidInfo_CrWri_4] | $EXP[VidInfo_CrWri_5] | $EXP[VidInfo_CrWri_6] | $EXP[VidInfo_CrWri_7]</expression>
 	<variable name="VidInfo_CrWri_v8">
 		<value condition="$EXP[VidInfo_CrWri_8] + !$EXP[VidInfo_CrWri_before8]">$INFO[Container(9458).ListItemAbsolute(8).Label]</value>
 	</variable>
-	<expression name="VidInfo_CrWri_9">!String.IsEmpty(Container(9458).ListItemAbsolute(9).Label) + [String.Contains(Container(9458).ListItemAbsolute(9).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(9).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(9).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(9).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(0).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(1).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(2).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(3).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(4).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(5).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(6).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(7).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(7).Label)] + ![[String.Contains(Container(9458).ListItemAbsolute(8).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Container(9458).ListItemAbsolute(8).Label)]</expression>
+	<expression name="VidInfo_CrWri_9">!String.IsEmpty(Container(9458).ListItemAbsolute(9).Label) + [String.Contains(Container(9458).ListItemAbsolute(9).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(9).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(9).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(9).Label2,Teleplay)] + ![[String.Contains(Container(9458).ListItemAbsolute(0).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(0).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7880))] + ![[String.Contains(Container(9458).ListItemAbsolute(1).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(1).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7881))] + ![[String.Contains(Container(9458).ListItemAbsolute(2).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(2).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7882))] + ![[String.Contains(Container(9458).ListItemAbsolute(3).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(3).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7883))] + ![[String.Contains(Container(9458).ListItemAbsolute(4).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(4).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7884))] + ![[String.Contains(Container(9458).ListItemAbsolute(5).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(5).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7885))] + ![[String.Contains(Container(9458).ListItemAbsolute(6).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(6).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7886))] + ![[String.Contains(Container(9458).ListItemAbsolute(7).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(7).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7887))] + ![[String.Contains(Container(9458).ListItemAbsolute(8).Label2,Screenplay) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Writer) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Story) | String.Contains(Container(9458).ListItemAbsolute(8).Label2,Teleplay)] + String.IsEqual(Container(9458).ListItemAbsolute(9).Label,Control.GetLabel(7888))]</expression>
 	<expression name="VidInfo_CrWri_before9">$EXP[VidInfo_CrWri_0] | $EXP[VidInfo_CrWri_1] | $EXP[VidInfo_CrWri_2] | $EXP[VidInfo_CrWri_3] | $EXP[VidInfo_CrWri_4] | $EXP[VidInfo_CrWri_5] | $EXP[VidInfo_CrWri_6] | $EXP[VidInfo_CrWri_7] | $EXP[VidInfo_CrWri_8]</expression>
 	<variable name="VidInfo_CrWri_v9">
 		<value condition="$EXP[VidInfo_CrWri_9] + !$EXP[VidInfo_CrWri_before9]">$INFO[Container(9458).ListItemAbsolute(9).Label]</value>
@@ -3365,37 +3520,37 @@
 	</include>
 	<include name="VidInfo_RowsScroll">
 		<animation type="Conditional" condition="Control.IsVisible(9406) + [Control.HasFocus(50) | Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9401) + [Control.HasFocus(9410) | Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9411) + [Control.HasFocus(9420) | Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9421) + [Control.HasFocus(9430) | Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9431) + [Control.HasFocus(9440) | Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9441) + [Control.HasFocus(9450) | Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9451) + [Control.HasFocus(9460) | ControlGroup(9300).HasFocus() | Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-387" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-357" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9461) + [Control.HasFocus(9470) | ControlGroup(9310).HasFocus() | Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-332" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-302" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9471) + [Control.HasFocus(9480) | Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-366" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-336" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9481) + [Control.HasFocus(9485) | Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 		<animation type="Conditional" condition="Control.IsVisible(9486) + [Control.HasFocus(9490)]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-436" time="320" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-431" time="320" tween="sine" easing="out"/>
 		</animation>
 	</include>
 	<include name="VidInfo_Rows">
@@ -3403,22 +3558,22 @@
 			<description>full screen wide, so the card shadows are not clipped at the sides; each row sits 50 px down
 			     in its slot (top offset, usecontrolcoords), so a row scrolled to the top edge keeps a gap to the screen edge</description>
 			<left>0</left>
-			<top>634</top>
+			<top>606</top>
 			<width>screen_w</width>
 			<height>6000</height>
 			<orientation>vertical</orientation>
-			<itemgap>-10</itemgap>
+			<itemgap>-40</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
 			<scrolltime tween="sine" easing="out">280</scrolltime>
 			<!-- row itemlayouts carry no infoupdate: their items do not change on their own, and a refresh of every
 			     item of every row each 100 ms made the page stutter while it slides (only 9470 keeps it: window properties) -->
 			<!-- person pages have no lower cards: the rows start right under the hero -->
-			<animation effect="slide" start="0,0" end="0,-46" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,-18" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
 			<control type="group" id="9406">
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_tcast]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3432,9 +3587,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -3444,17 +3599,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9405)"/>
 					</include>
 				</control>
 				<control type="list" id="9405">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3478,12 +3633,12 @@
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9405).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9405"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9405"/>
 							<param name="focused" value="true"/>
@@ -3496,7 +3651,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3509,9 +3664,9 @@
 				</control>
 				<control type="list" id="50">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3533,12 +3688,12 @@
 					<ondown condition="!$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + !$EXP[VidInfo_Nav_pcrew]">noop</ondown>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="50"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="50"/>
 							<param name="focused" value="true"/>
@@ -3550,7 +3705,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_crew]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3564,9 +3719,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9410).NumItems,0) + [Container(9410).IsUpdating | $EXP[VidInfo_Wake]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -3576,17 +3731,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9410)"/>
 					</include>
 				</control>
 				<control type="list" id="9410">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3609,12 +3764,12 @@
 					<onright>noop</onright>
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9410).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9410"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9410"/>
 							<param name="focused" value="true"/>
@@ -3637,7 +3792,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_set]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3651,9 +3806,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9420).NumItems,0) + Container(9420).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -3663,17 +3818,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9420)"/>
 					</include>
 				</control>
 				<control type="list" id="9420">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3697,7 +3852,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [String.IsEqual(Container(9420).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [!String.IsEqual(Container(9420).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9420"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -3706,7 +3861,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9420"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -3723,7 +3878,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_recs]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3737,9 +3892,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9430).NumItems,0) + [Container(9430).IsUpdating | $EXP[VidInfo_Wake2]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -3749,17 +3904,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9430)"/>
 					</include>
 				</control>
 				<control type="list" id="9430">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3783,7 +3938,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [String.IsEqual(Container(9430).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [!String.IsEqual(Container(9430).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9430"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -3792,7 +3947,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9430"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -3809,7 +3964,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_similar]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3823,9 +3978,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9440).NumItems,0) + [Container(9440).IsUpdating | $EXP[VidInfo_Wake2]]</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -3835,17 +3990,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9440)"/>
 					</include>
 				</control>
 				<control type="list" id="9440">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3869,7 +4024,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [String.IsEqual(Container(9440).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [!String.IsEqual(Container(9440).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9440"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -3878,7 +4033,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9440"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4248,7 +4403,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_pmovies]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4262,9 +4417,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9480).NumItems,0) + Container(9480).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -4274,17 +4429,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9480)"/>
 					</include>
 				</control>
 				<control type="list" id="9480">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -4326,7 +4481,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [String.IsEqual(Container(9480).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [!String.IsEqual(Container(9480).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9480"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4335,7 +4490,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9480"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4366,7 +4521,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_ptv]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4380,9 +4535,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9485).NumItems,0) + Container(9485).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -4392,17 +4547,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9485)"/>
 					</include>
 				</control>
 				<control type="list" id="9485">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -4444,7 +4599,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [String.IsEqual(Container(9485).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [!String.IsEqual(Container(9485).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9485"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4453,7 +4608,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9485"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4484,7 +4639,7 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>396</height>
+				<height>421</height>
 				<visible>$EXP[VidInfo_Show_pcrew]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4498,9 +4653,9 @@
 				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<visible>!Integer.IsGreater(Container(9490).NumItems,0) + Container(9490).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
 					<include content="Anim_SkeletonPulse">
@@ -4510,17 +4665,17 @@
 					<include content="MR_FocusRingAt">
 						<param name="left" value="18"/>
 						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
+						<param name="width" value="168"/>
+						<param name="height" value="252"/>
 						<param name="r" value="16"/>
 						<param name="visible" value="Control.HasFocus(9490)"/>
 					</include>
 				</control>
 				<control type="list" id="9490">
 					<left>-58</left>
-					<top>66</top>
+					<top>58</top>
 					<width>1858</width>
-					<height>320</height>
+					<height>353</height>
 					<orientation>horizontal</orientation>
 					<preloaditems>1</preloaditems>
 					<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -4562,7 +4717,7 @@
 					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [String.IsEqual(Container(9490).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 					<onclick condition="$EXP[MR_TMDbH] + [!String.IsEqual(Container(9490).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="182" height="320">
+					<itemlayout width="194" height="353">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9490"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -4571,7 +4726,7 @@
 							<param name="fallback_label" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="182" height="320" infoupdate="100">
+					<focusedlayout width="194" height="353" infoupdate="100">
 						<include content="VidInfo_CastItem">
 							<param name="listid" value="9490"/>
 							<param name="art" value="$INFO[ListItem.Art(poster)]"/>
@@ -6126,21 +6281,27 @@
 		<param name="art">$VAR[VidInfo_CastArt]</param>
 		<param name="placeholder">!String.IsEqual(ListItem.DBType,movie) + String.IsEmpty(ListItem.Art(thumb))</param>
 		<param name="fallback_label">false</param>
+		<!-- the card and where its two lines sit; the player's rows (Includes_OSD_Moonrise.xml) keep 146 x 219 -->
+		<param name="w">168</param>
+		<param name="h">252</param>
+		<param name="mask">moonrise/mask_poster_176x264.png</param>
+		<param name="line1_top">283</param>
+		<param name="line2_top">311</param>
 		<definition>
 			<control type="group">
 				<left>18</left>
 				<top>18</top>
-				<width>146</width>
-				<height>219</height>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
 				<include condition="$PARAM[focused]">Anim_FocusZoom</include>
 				<include content="VidView_ArtFallback">
 					<param name="label_visible" value="$PARAM[fallback_label]"/>
-					<param name="mask" value="moonrise/mask_poster_146x219.png"/>
+					<param name="mask" value="$PARAM[mask]"/>
 					<param name="tile" value="14ffffff"/>
 				</include>
 				<control type="image">
-					<left>37</left>
-					<top>74</top>
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
 					<width>72</width>
 					<height>72</height>
 					<texture colordiffuse="$VAR[MR_Ink3]">$VAR[VidInfo_TitlePlaceholderIcon]</texture>
@@ -6148,13 +6309,13 @@
 				</control>
 				<include content="VidView_ArtImage">
 					<param name="art" value="$PARAM[art]"/>
-					<param name="mask" value="moonrise/mask_poster_146x219.png"/>
+					<param name="mask" value="$PARAM[mask]"/>
 				</include>
 				<!-- a person without a photo: only a faint outline on the see-through tile, so a row of them stays in the
 				     background (the film icon above is left out, it lay under the person icon) -->
 				<control type="image">
-					<left>49</left>
-					<top>85</top>
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
 					<width>48</width>
 					<height>48</height>
 					<texture colordiffuse="59ffffff">moonrise/icons/person_l.png</texture>
@@ -6168,8 +6329,8 @@
 			</control>
 			<control type="label">
 				<left>18</left>
-				<top>250</top>
-				<width>146</width>
+				<top>$PARAM[line1_top]</top>
+				<width>$PARAM[w]</width>
 				<height>28</height>
 				<font>small_20_semibold</font>
 				<textcolor>$VAR[MR_Ink]</textcolor>
@@ -6177,8 +6338,8 @@
 			</control>
 			<control type="label">
 				<left>18</left>
-				<top>278</top>
-				<width>146</width>
+				<top>$PARAM[line2_top]</top>
+				<width>$PARAM[w]</width>
 				<height>26</height>
 				<font>small_20</font>
 				<textcolor>$VAR[MR_Ink2]</textcolor>
@@ -7013,6 +7174,8 @@
 	<expression name="VidInfo_InRows">!$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</expression>
 	<!-- focus in the topmost row the title has (cast, or the first one below it when there is none) -->
 	<expression name="VidInfo_FirstRow">!$EXP[VidInfo_IsPerson] + [Control.HasFocus(9405) | [Control.HasFocus(50) + !Control.IsVisible(9406)] | [Control.HasFocus(9410) + !Control.IsVisible(9406) + !Control.IsVisible(9401)] | [Control.HasFocus(9420) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411)] | [Control.HasFocus(9430) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421)] | [Control.HasFocus(9440) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431)] | [Control.HasFocus(9450) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441)] | [Control.HasFocus(9460) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441) + !Control.IsVisible(9451)] | [Control.HasFocus(9470) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441) + !Control.IsVisible(9451) + !Control.IsVisible(9461)]]</expression>
+	<!-- focus below the topmost row (person pages: films, series, crew work): the page's art gives way to its blur -->
+	<expression name="VidInfo_BelowFirst">[$EXP[VidInfo_InRows] + !$EXP[VidInfo_FirstRow]] | [$EXP[VidInfo_IsPerson] + [[Control.HasFocus(9485) + Control.IsVisible(9481)] | [Control.HasFocus(9490) + [Control.IsVisible(9481) | Control.IsVisible(9486)]]]]</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
 	<variable name="VidInfo_End">
 		<value condition="$EXP[MR_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
