@@ -74,7 +74,7 @@
 	<!-- the backdrop of films and shows (not of person pages), as Home's (Includes_Home.xml, Home_Backdrop): the fanart top right (left, w, h),
 	     fading out to the left into its own blurred, mirrored picture (the tile: twice the fanart's size, the blur right behind
 	     the fanart), a little darker under the text, darker at the top, and at the bottom fading into the ground.
-	     tile_*: left - w, 2 w, 2 h; dim_w: (left + 0.32 w) / 0.62; bottom_*: from 0.257 h down to h -->
+	     tile_*: left - w, 2 w, 2 h; dim_w: (left + 0.32 w) / 0.62; bottom_*: from 0.255 h down to h -->
 	<expression name="VidInfo_NoArt">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(eclipse.infofanart)) + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)</expression>
 	<!-- the tile of the picture on show (moonrise_host.py, InfoTile), never the last page's -->
 	<expression name="VidInfo_OwnTile">!String.IsEmpty(Window(Home).Property(eclipse.infotile)) + !$EXP[VidInfo_IsPerson] + [String.IsEmpty(Window(Home).Property(eclipse.infofanart)) | String.IsEqual(Window(Home).Property(eclipse.infotile.src),Window(Home).Property(eclipse.infofanart))]</expression>
@@ -111,7 +111,8 @@
 				<top>0</top>
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
-				<aspectratio>scale</aspectratio>
+				<!-- the mask fits the frame, not the cropped picture: else it starts partly visible, a line at the left edge -->
+				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
 				<texture background="true" diffuse="eclipse/fanart_mask_left.png" colordiffuse="$VAR[MR_ArtDim]">$PARAM[art]</texture>
 			</control>
