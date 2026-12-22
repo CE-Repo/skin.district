@@ -352,10 +352,7 @@
 	</variable>
 	<!-- focus on the hero (its buttons or the spotlight list): buttons bottom right, otherwise the Regie/Genre chip -->
 	<!-- Eclipse: the hero always has its buttons (the former setting moonrise.hero.nobuttons is gone) -->
-	<!-- hero: no chips in row 1: row 2 stands alone, the clearlogo comes down to it (Home_HeroTitle, logodown) -->
-	<expression name="Home_HeroNoMedia">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]]</expression>
-	<expression name="Home_HeroNoMediaLI">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]]</expression>
-	<!-- hero: only one row of chips (none of row 1 or none of row 2 is shown): row 2, tagline and plot move up a row, the plot gets a line more -->
+	<!-- hero: only one of the two info lines (technology or film) is shown: tagline and plot move up a row, the plot gets a line more -->
 	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]] | [!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)] | [!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)] | [!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty(ListItem.Year)] | [!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)] | [!Skin.HasSetting(moonrise.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroPlain">false</expression>
@@ -540,7 +537,7 @@
 				<include content="Home_HeroLogo">
 					<param name="logo" value="[[$EXP[Home_CardHero] + $EXP[MR_LogoHeroLI]] | [!$EXP[Home_CardHero] + $EXP[MR_LogoHero]]]"/>
 					<param name="logoimg" value="$VAR[Home_LogoImgNow]"/>
-					<param name="logodown" value="$EXP[Home_SpotFocus] + [[$EXP[Home_CardHero] + $EXP[Home_HeroNoMediaLI]] | [!$EXP[Home_CardHero] + $EXP[Home_HeroNoMedia]]]"/>
+					<param name="logodown" value="$EXP[Home_SpotFocus] + [[$EXP[Home_CardHero] + [$EXP[Home_HeroOneRowLI]]] | [!$EXP[Home_CardHero] + [$EXP[Home_HeroOneRow]]]]"/>
 				</include>
 			</control>
 			<include content="Home_HeroFace">
@@ -553,13 +550,12 @@
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
-				<param name="single" value="$EXP[Home_HeroNoMedia]"/>
+				<param name="single" value="[$EXP[Home_HeroOneRow]]"/>
 				<param name="ratings" value="$EXP[Home_HasHero] + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include content="Home_HeroFace">
 				<param name="li" value="ListItem"/>
 				<param name="v" value="LI"/>
-				<param name="set1" value="Info"/>
 				<param name="on" value="$EXP[Home_CardHero]"/>
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
@@ -568,7 +564,7 @@
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
-				<param name="single" value="$EXP[Home_HeroNoMediaLI]"/>
+				<param name="single" value="[$EXP[Home_HeroOneRowLI]]"/>
 				<param name="ratings" value="!Skin.HasSetting(moonrise.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include>Home_HeroButtons</include>
@@ -601,12 +597,10 @@
 		</control>
 	</include>
 	<!-- hero face. li: info source (Container(9101).ListItem or ListItem), v: variable suffix (none or LI).
-	     Title, two rows of outlined chips (the codecs, then runtime · age · year · genre),
+	     Title, two lines of badges (the technology, then runtime · age · date · genre · stars),
 	     tagline, plot and the ratings right under it; the buttons are Home_HeroButtons -->
 	<include name="Home_HeroFace">
 		<param name="v"/>
-		<!-- labels of chip row 1 (MR_LPill1..4_*): the focused card has the info page's (Dolby TrueHD, Dolby Vision spelled out) -->
-		<param name="set1">Hero</param>
 		<param name="nobtn">false</param>
 		<param name="extra">false</param>
 		<param name="onerow">false</param>
@@ -630,62 +624,49 @@
 						<param name="logo" value="$EXP[MR_LogoHero$PARAM[v]]"/>
 						<param name="logodown" value="$PARAM[spot] + $PARAM[single]"/>
 					</include>
-					<!-- chips, row 1: resolution, HDR, audio, Atmos -->
+					<!-- badges, line 1: resolution, HDR, sound. 52 higher without the menu bar (spot); alone there: lower, next to the tagline,
+					     the clearlogo comes down with it -->
 					<control type="grouplist">
 						<left>0</left>
 						<top>288</top>
-						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[spot]">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-52" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,42" time="0" condition="$PARAM[spot] + $PARAM[single]">Conditional</animation>
 						<width>1100</width>
-						<height>32</height>
+						<height>28</height>
 						<orientation>horizontal</orientation>
-						<itemgap>8</itemgap>
+						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<include content="MR_PillSlots">
-							<param name="set" value="$PARAM[set1]"/>
-							<param name="uo" value="[UPPERCASE]"/>
-							<param name="uc" value="[/UPPERCASE]"/>
+						<include content="MR_BadgeLine">
+							<param name="sfx" value="H$PARAM[v]"/>
+							<param name="two_res" value="$EXP[MR_BadgeRes2H$PARAM[v]]"/>
+							<param name="two_hdr" value="$EXP[MR_BadgeHdr2H$PARAM[v]]"/>
+							<param name="two_snd" value="$EXP[MR_BadgeSnd2H$PARAM[v]]"/>
 							<param name="vis_res" value="!Skin.HasSetting(moonrise.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)"/>
 							<param name="vis_hdr" value="!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]"/>
 							<param name="vis_audio" value="!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)"/>
 							<param name="vis_atmos" value="!Skin.HasSetting(moonrise.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
-							<param name="tex" value="moonrise/chip_28_line.png"/>
-							<param name="texborder" value="10"/>
-							<param name="texcol" value="$VAR[MR_ChipLine]"/>
-							<param name="font" value="eclipse_caps_16"/>
-							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
-							<param name="pad" value="10"/>
 						</include>
 					</control>
-					<!-- chips, row 2: runtime, age rating, year, genre, ends at (order and on / off from "Info line: Home & info":
-					     moonrise.pill2.*, moonrise.hero.hide.*; stars when moonrise.hero.show.stars) -->
+					<!-- badges, line 2: runtime, age rating, date, genre, ends at, stars (order and on / off from "Info line: Home & info":
+					     moonrise.pill2.*, moonrise.hero.hide.*, moonrise.hero.show.stars); alone (not spot) in the place of line 1 -->
 					<control type="grouplist">
 						<left>0</left>
-						<top>330</top>
-						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$PARAM[onerow]">Conditional</animation>
+						<top>328</top>
+						<animation effect="slide" start="0,0" end="0,-52" time="0" condition="$PARAM[spot]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-40" time="0" condition="![$PARAM[spot]] + $PARAM[onerow]">Conditional</animation>
 						<width>1100</width>
-						<height>32</height>
+						<height>28</height>
 						<orientation>horizontal</orientation>
-						<itemgap>8</itemgap>
+						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<include content="MR_PillSlotsB">
-							<param name="set" value="Hero$PARAM[v]"/>
-							<param name="uo" value="[UPPERCASE]"/>
-							<param name="uc" value="[/UPPERCASE]"/>
+						<include content="MR_FilmLine">
+							<param name="sfx" value="H$PARAM[v]"/>
 							<param name="vis_runtime" value="!Skin.HasSetting(moonrise.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)"/>
 							<param name="vis_age" value="!Skin.HasSetting(moonrise.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)"/>
 							<param name="vis_year" value="!Skin.HasSetting(moonrise.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)"/>
 							<param name="vis_genre" value="!Skin.HasSetting(moonrise.hero.hide.genre) + !String.IsEmpty($PARAM[li].Genre)"/>
 							<param name="vis_end" value="!Skin.HasSetting(moonrise.hero.hide.end) + [$PARAM[li].IsResumable | Integer.IsGreater($PARAM[li].Duration(mins),0)]"/>
-							<param name="sk_stars" value="H$PARAM[v]"/>
 							<param name="vis_stars" value="Skin.HasSetting(moonrise.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
-							<param name="tex" value="moonrise/chip_28_line.png"/>
-							<param name="texborder" value="10"/>
-							<param name="texcol" value="$VAR[MR_ChipLine]"/>
-							<param name="font" value="eclipse_caps_16"/>
-							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
-							<param name="pad" value="10"/>
 						</include>
 					</control>
 					<!-- tagline (slogan) above the plot, one line -->

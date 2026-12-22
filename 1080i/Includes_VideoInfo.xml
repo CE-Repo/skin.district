@@ -2226,8 +2226,8 @@
 					<align>top</align>
 					<itemgap>0</itemgap>
 					<visible>!$EXP[VidInfo_IsPerson]</visible>
-					<!-- clearlogo where Home's is (640 x 150, 66 from the top edge of the screen; Home_HeroTitle), also 42 lower without
-					     chips in row 1; a title without a logo uses the room above as well -->
+					<!-- clearlogo where Home's is (640 x 150, 66 from the top edge of the screen; Home_HeroTitle), also 42 lower with
+					     only one info line; a title without a logo uses the room above as well -->
 					<control type="image">
 						<width>640</width>
 						<height>30</height>
@@ -2238,7 +2238,7 @@
 						<width>640</width>
 						<height>42</height>
 						<texture/>
-						<visible>$EXP[MR_LogoInfo] + ![$EXP[VidInfo_HasChips1]]</visible>
+						<visible>$EXP[MR_LogoInfo] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
 					</control>
 					<control type="image">
 						<width>640</width>
@@ -2309,65 +2309,57 @@
 						<texture/>
 						<visible>true</visible>
 					</control>
-					<!-- two rows of chips as in Home's spotlight (Home_HeroFace), same order, switches and conditions -->
+					<!-- the two info lines of Home's spotlight (Home_HeroFace), same order, switches, conditions and measures (90 in all) -->
 					<control type="grouplist">
 						<width>900</width>
-						<height>32</height>
+						<height>28</height>
 						<orientation>horizontal</orientation>
-						<itemgap>8</itemgap>
+						<itemgap>0</itemgap>
 						<visible>$EXP[VidInfo_HasChips1]</visible>
-						<include content="MR_PillSlots">
-							<param name="uo" value="[UPPERCASE]"/>
-							<param name="uc" value="[/UPPERCASE]"/>
-							<param name="set" value="Info"/>
+						<include content="MR_BadgeLine">
+							<param name="sfx" value="HLI"/>
+							<param name="two_res" value="$EXP[MR_BadgeRes2HLI]"/>
+							<param name="two_hdr" value="$EXP[MR_BadgeHdr2HLI]"/>
+							<param name="two_snd" value="$EXP[MR_BadgeSnd2HLI]"/>
 							<param name="vis_res" value="$EXP[VidInfo_Chip_res]"/>
 							<param name="vis_hdr" value="$EXP[VidInfo_Chip_hdr]"/>
 							<param name="vis_audio" value="$EXP[VidInfo_Chip_audio]"/>
 							<param name="vis_atmos" value="$EXP[VidInfo_Chip_atmos]"/>
-							<param name="tex" value="moonrise/chip_28_line.png"/>
-							<param name="texborder" value="10"/>
-							<param name="texcol" value="$VAR[MR_ChipLine]"/>
-							<param name="font" value="eclipse_caps_16"/>
-							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
-							<param name="pad" value="10"/>
 						</include>
 					</control>
 					<control type="image">
 						<width>10</width>
-						<height>10</height>
+						<height>12</height>
 						<texture/>
-						<visible>$EXP[VidInfo_HasChips1] + $EXP[VidInfo_HasChips2]</visible>
+						<visible>[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]</visible>
 					</control>
 					<control type="grouplist">
 						<width>900</width>
-						<height>32</height>
+						<height>28</height>
 						<orientation>horizontal</orientation>
-						<itemgap>8</itemgap>
+						<itemgap>0</itemgap>
 						<visible>$EXP[VidInfo_HasChips2]</visible>
-						<include content="MR_PillSlotsB">
-							<param name="uo" value="[UPPERCASE]"/>
-							<param name="uc" value="[/UPPERCASE]"/>
-							<param name="set" value="HeroLI"/>
+						<include content="MR_FilmLine">
+							<param name="sfx" value="HLI"/>
 							<param name="vis_runtime" value="$EXP[VidInfo_Chip_runtime]"/>
 							<param name="vis_age" value="$EXP[VidInfo_Chip_age]"/>
 							<param name="vis_year" value="$EXP[VidInfo_Chip_year]"/>
 							<param name="vis_genre" value="$EXP[VidInfo_Chip_genre]"/>
 							<param name="vis_end" value="$EXP[VidInfo_Chip_end]"/>
-							<param name="sk_stars" value="HLI"/>
 							<param name="vis_stars" value="$EXP[VidInfo_Chip_stars]"/>
-							<param name="tex" value="moonrise/chip_28_line.png"/>
-							<param name="texborder" value="10"/>
-							<param name="texcol" value="$VAR[MR_ChipLine]"/>
-							<param name="font" value="eclipse_caps_16"/>
-							<param name="txtcol" value="$VAR[MR_ChipInk]"/>
-							<param name="pad" value="10"/>
 						</include>
 					</control>
 					<control type="image">
 						<width>10</width>
-						<height>16</height>
+						<height>22</height>
 						<texture/>
-						<visible>[$EXP[VidInfo_HasChips1]] | [$EXP[VidInfo_HasChips2]]</visible>
+						<visible>$EXP[VidInfo_HasChips1]</visible>
+					</control>
+					<control type="image">
+						<width>10</width>
+						<height>22</height>
+						<texture/>
+						<visible>![$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]</visible>
 					</control>
 					<!-- slogan and plot: font and colour of Home's spotlight (Home_HeroFace); 36 px a line + 6 -->
 					<control type="label">
@@ -2390,7 +2382,7 @@
 						<height>150</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips2]] + [$EXP[VidInfo_HasChips1] | $EXP[MR_LogoInfo]]</visible>
+						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[MR_LogoInfo]]</visible>
 						<control type="textbox">
 							<width>640</width>
 							<height max="150">auto</height>
@@ -2409,7 +2401,7 @@
 						<height>186</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips2]] + [$EXP[VidInfo_HasChips1] | $EXP[MR_LogoInfo]]]</visible>
+						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[MR_LogoInfo]]]</visible>
 						<control type="textbox">
 							<width>640</width>
 							<height max="186">auto</height>
