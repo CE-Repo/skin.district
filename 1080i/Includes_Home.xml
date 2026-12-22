@@ -406,54 +406,6 @@
 	     focus; the focused one wears the corona (a ring in the accent with a soft glow) -->
 	<!-- Eclipse: Play is filled only while focused, like Trailer and Info; the fill is the accent colour (Skin settings >
 	     Colours), the text on it MR_OnAccent (dark or white, whichever reads better on the accent) -->
-	<variable name="Home_BtnFillP">
-		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">$VAR[MR_Accent]</value>
-		<value>00FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnLineP">
-		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">00FFFFFF</value>
-		<value>66FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnInkP">
-		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">$VAR[MR_OnAccent]</value>
-		<value>FFFFFFFF</value>
-	</variable>
-	<variable name="Home_BtnFillT">
-		<value condition="Control.HasFocus(9112)">$VAR[MR_Accent]</value>
-		<value>00FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnFillI">
-		<value condition="Control.HasFocus(9111)">$VAR[MR_Accent]</value>
-		<value>00FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnLineT">
-		<value condition="Control.HasFocus(9112)">00FFFFFF</value>
-		<value>66FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnLineI">
-		<value condition="Control.HasFocus(9111)">00FFFFFF</value>
-		<value>66FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnInkT">
-		<value condition="Control.HasFocus(9112)">$VAR[MR_OnAccent]</value>
-		<value>FFFFFFFF</value>
-	</variable>
-	<variable name="Home_BtnInkI">
-		<value condition="Control.HasFocus(9111)">$VAR[MR_OnAccent]</value>
-		<value>FFFFFFFF</value>
-	</variable>
-	<variable name="Home_BtnCoronaP">
-		<value condition="Control.HasFocus(9110) | Control.HasFocus(9101)">$VAR[MR_Accent]</value>
-		<value>00FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnCoronaT">
-		<value condition="Control.HasFocus(9112)">$VAR[MR_Accent]</value>
-		<value>00FFFFFF</value>
-	</variable>
-	<variable name="Home_BtnCoronaI">
-		<value condition="Control.HasFocus(9111)">$VAR[MR_Accent]</value>
-		<value>00FFFFFF</value>
-	</variable>
 	<!-- top line -->
 	<!-- Eclipse: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
 	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]</expression>
@@ -579,6 +531,18 @@
 				<param name="delay" value="40"/>
 			</include>
 			<include>Home_SkeletonHero</include>
+			<!-- the clearlogo of the spotlight and of the focused card: one image, so it crossfades between them (its fadetime) as
+			     from one spotlight item to the next -->
+			<control type="group">
+				<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
+				<animation effect="slide" start="0,0" end="0,20" time="0" condition="!$EXP[Home_SpotFocus] + Skin.HasSetting(eclipse.hero.hidebuttons)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-16" time="0" condition="!$EXP[Home_SpotFocus] + !Skin.HasSetting(eclipse.hero.hidebuttons)">Conditional</animation>
+				<include content="Home_HeroLogo">
+					<param name="logo" value="[[$EXP[Home_CardHero] + $EXP[MR_LogoHeroLI]] | [!$EXP[Home_CardHero] + $EXP[MR_LogoHero]]]"/>
+					<param name="logoimg" value="$VAR[Home_LogoImgNow]"/>
+					<param name="logodown" value="$EXP[Home_SpotFocus] + [[$EXP[Home_CardHero] + $EXP[Home_HeroNoMediaLI]] | [!$EXP[Home_CardHero] + $EXP[Home_HeroNoMedia]]]"/>
+				</include>
+			</control>
 			<include content="Home_HeroFace">
 				<param name="li" value="Container(9101).ListItem"/>
 				<param name="on" value="!$EXP[Home_CardHero]"/>
@@ -651,10 +615,9 @@
 		<param name="single">false</param>
 		<definition>
 			<control type="group">
-				<!-- both faces stay "visible"; the conditional fades show the one that is on (Anim_HeroFaceSwap) -->
-				<include content="Anim_HeroFaceSwap">
-					<param name="on" value="$PARAM[on]"/>
-				</include>
+				<!-- both faces stay "visible" (their textboxes measure); the one that is off is faded out. At once, as the text
+				     when the spotlight goes on to its next item; the clearlogo of both is Home_HeroLogo -->
+				<animation effect="fade" start="100" end="0" time="0" condition="![$PARAM[on]]">Conditional</animation>
 				<control type="group">
 					<visible>$PARAM[has]</visible>
 					<!-- Eclipse: with the menu bar shown (not Home_SpotFocus) title / clearlogo down to the ratings 20 lower; not
@@ -665,7 +628,6 @@
 						<param name="tid" value="$PARAM[tid]"/>
 						<param name="label" value="$INFO[$PARAM[li].Label]"/>
 						<param name="logo" value="$EXP[MR_LogoHero$PARAM[v]]"/>
-						<param name="logoimg" value="$VAR[MR_LogoImgHero$PARAM[v]]"/>
 						<param name="logodown" value="$PARAM[spot] + $PARAM[single]"/>
 					</include>
 					<!-- chips, row 1: resolution, HDR, audio, Atmos -->
@@ -1204,7 +1166,6 @@
 	     when "Titles: Clearlogo" is on -->
 	<include name="Home_HeroTitle">
 		<param name="logo">false</param>
-		<param name="logoimg"></param>
 		<param name="logodown">false</param>
 		<definition>
 			<!-- Eclipse: the title as text (no clearlogo) in the clearlogo's place and width (640, the plot's): one line in
@@ -1267,6 +1228,13 @@
 					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
 				</control>
 			</control>
+		</definition>
+	</include>
+	<include name="Home_HeroLogo">
+		<param name="logo">false</param>
+		<param name="logoimg"></param>
+		<param name="logodown">false</param>
+		<definition>
 			<!-- clearlogo: 640 x 110; while the menu bar is hidden (Home_SpotFocus) taller (640 x 150, higher up in the menu bar's
 			     place), as wide as the plot - the two crossfade. Always 20 above the chips, as on the info page (VidInfo_Hero) -->
 			<control type="image">
@@ -1303,8 +1271,7 @@
 		<control type="group">
 			<!-- Eclipse: all layers lower under the plot when it takes the extra line (Home_HeroLandExtra; 7737 / 7736, the focused card 7797 / 7796:
 			     does it fit without) -->
-			<animation effect="slide" start="0,0" end="0,36" time="0" condition="$EXP[Home_HeroLandExtra] + !$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="0,36" time="0" condition="$EXP[Home_HeroLandExtra] + $EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7797).NumPages,1)] | [[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7796).NumPages,1)]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,36" time="280" tween="sine" easing="inout" condition="$EXP[Home_HeroLandExtra] + [[!$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]] | [$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7797).NumPages,1)] | [[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7796).NumPages,1)]]]]">Conditional</animation>
 			<control type="group">
 				<visible>!$EXP[Home_HeroPlain]</visible>
 				<!-- Eclipse: always there, also while a row or the menu bar has the focus (outlined then); they work for the
@@ -1312,6 +1279,7 @@
 				<include content="Anim_HeroFaceSwap">
 					<param name="on" value="$EXP[Home_BtnsShown]"/>
 				</include>
+				<!-- the highlight (corona, fill, dark text) and the outline with white text fade over when the focus comes or goes -->
 				<control type="grouplist">
 					<left>-14</left>
 					<top>626</top>
@@ -1330,9 +1298,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnCoronaP]">eclipse/btn_corona.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnCoronaP]">eclipse/btn_corona.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_corona.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_corona.png</texturenofocus>
 						<visible>true</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9110) | Control.HasFocus(9101)]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1344,9 +1313,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnCoronaT]">eclipse/btn_corona.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnCoronaT]">eclipse/btn_corona.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_corona.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_corona.png</texturenofocus>
 						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1358,9 +1328,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnCoronaI]">eclipse/btn_corona.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnCoronaI]">eclipse/btn_corona.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_corona.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_corona.png</texturenofocus>
 						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
 					</control>
 				</control>
 				<control type="grouplist">
@@ -1381,9 +1352,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnFillP]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnFillP]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_fill.png</texturenofocus>
 						<visible>true</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9110) | Control.HasFocus(9101)]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1395,9 +1367,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnFillT]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnFillT]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1409,9 +1382,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnFillI]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnFillI]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[MR_Accent]">eclipse/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
 					</control>
 				</control>
 				<control type="grouplist">
@@ -1432,9 +1406,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnLineP]">eclipse/btn_line.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnLineP]">eclipse/btn_line.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="66FFFFFF">eclipse/btn_line.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="66FFFFFF">eclipse/btn_line.png</texturenofocus>
 						<visible>true</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9110) | Control.HasFocus(9101)">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1446,9 +1421,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnLineT]">eclipse/btn_line.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnLineT]">eclipse/btn_line.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="66FFFFFF">eclipse/btn_line.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="66FFFFFF">eclipse/btn_line.png</texturenofocus>
 						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9112)">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1460,9 +1436,10 @@
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[Home_BtnLineI]">eclipse/btn_line.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[Home_BtnLineI]">eclipse/btn_line.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="66FFFFFF">eclipse/btn_line.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="66FFFFFF">eclipse/btn_line.png</texturenofocus>
 						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9111)">Conditional</animation>
 					</control>
 				</control>
 				<control type="grouplist">
@@ -1481,11 +1458,12 @@
 						<aligny>center</aligny>
 						<label>$VAR[Home_PlayLabel]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[Home_BtnInkP]</textcolor>
-						<disabledcolor>$VAR[Home_BtnInkP]</disabledcolor>
+						<textcolor>FFFFFFFF</textcolor>
+						<disabledcolor>FFFFFFFF</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>true</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9110) | Control.HasFocus(9101)">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1495,11 +1473,12 @@
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31229]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[Home_BtnInkT]</textcolor>
-						<disabledcolor>$VAR[Home_BtnInkT]</disabledcolor>
+						<textcolor>FFFFFFFF</textcolor>
+						<disabledcolor>FFFFFFFF</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9112)">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1509,11 +1488,66 @@
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31524]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[Home_BtnInkI]</textcolor>
-						<disabledcolor>$VAR[Home_BtnInkI]</disabledcolor>
+						<textcolor>FFFFFFFF</textcolor>
+						<disabledcolor>FFFFFFFF</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9111)">Conditional</animation>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>-14</left>
+					<top>626</top>
+					<width>1100</width>
+					<height>76</height>
+					<orientation>horizontal</orientation>
+					<itemgap>-12</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="button">
+						<width>auto</width>
+						<height>76</height>
+						<font>eclipse_button</font>
+						<textoffsetx>48</textoffsetx>
+						<aligny>center</aligny>
+						<label>$VAR[Home_PlayLabel]</label>
+						<enable>false</enable>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
+						<disabledcolor>$VAR[MR_OnAccent]</disabledcolor>
+						<texturefocus/>
+						<texturenofocus/>
+						<visible>true</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9110) | Control.HasFocus(9101)]">Conditional</animation>
+					</control>
+					<control type="button">
+						<width>auto</width>
+						<height>76</height>
+						<font>eclipse_button</font>
+						<textoffsetx>48</textoffsetx>
+						<aligny>center</aligny>
+						<label>$LOCALIZE[31229]</label>
+						<enable>false</enable>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
+						<disabledcolor>$VAR[MR_OnAccent]</disabledcolor>
+						<texturefocus/>
+						<texturenofocus/>
+						<visible>$EXP[Home_TrailerOn] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
+					</control>
+					<control type="button">
+						<width>auto</width>
+						<height>76</height>
+						<font>eclipse_button</font>
+						<textoffsetx>48</textoffsetx>
+						<aligny>center</aligny>
+						<label>$LOCALIZE[31524]</label>
+						<enable>false</enable>
+						<textcolor>$VAR[MR_OnAccent]</textcolor>
+						<disabledcolor>$VAR[MR_OnAccent]</disabledcolor>
+						<texturefocus/>
+						<texturenofocus/>
+						<visible>$EXP[Home_HasHero] + !$EXP[Home_HeroPlain]</visible>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
 					</control>
 				</control>
 			</control>
@@ -1694,10 +1728,7 @@
 		</control>
 	</include>
 	<variable name="Home_PlayLabel">
-		<!-- on a row: the label the focused card would have -->
-		<value condition="$EXP[Home_CardHero] + !Skin.HasSetting(eclipse.hero.hidebuttons) + ListItem.IsFolder">$LOCALIZE[31170]</value>
-		<value condition="$EXP[Home_CardHero] + !Skin.HasSetting(eclipse.hero.hidebuttons) + ListItem.IsResumable">$LOCALIZE[31668]</value>
-		<value condition="$EXP[Home_CardHero] + !Skin.HasSetting(eclipse.hero.hidebuttons)">$LOCALIZE[208]</value>
+		<!-- also while a row has the focus: the buttons stand still and are the spotlight's -->
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">$LOCALIZE[31170]</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">$LOCALIZE[31668]</value>
 		<value condition="$EXP[Home_HasHero]">$LOCALIZE[208]</value>
@@ -1712,6 +1743,10 @@
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath],resume)</value>
 		<value condition="$EXP[Home_HasHero]">PlayMedia($ESCINFO[Container(9101).ListItem.FilenameAndPath])</value>
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
+	</variable>
+	<variable name="Home_LogoImgNow">
+		<value condition="$EXP[Home_CardHero]">$VAR[MR_LogoImgHeroLI]</value>
+		<value>$VAR[MR_LogoImgHero]</value>
 	</variable>
 	<variable name="Home_HeroArtNow">
 		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroArtLI]</value>
