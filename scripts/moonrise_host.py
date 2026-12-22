@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '8'
+REV = '9'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -196,6 +196,7 @@ class Ambient(object):
     SRC = 'eclipse.ambient.src'
     SIZE = 480
     RADIUS = 40
+    QUALITY = 88
     KEEP = 300  # tiles kept in the cache
     FOLDER = 'ambient'
 
@@ -272,7 +273,7 @@ class Ambient(object):
             img = img.resize((img.width * 4, img.height * 4), Image.BILINEAR)
             tile = self.layout(Image, img)
             temp = path + '.tmp'
-            tile.save(temp, 'JPEG', quality=88)
+            tile.save(temp, 'JPEG', quality=self.QUALITY)
             os.replace(temp, path)
             self.prune()
             return path
@@ -312,8 +313,14 @@ class InfoBlur(Ambient):
     not mirrored. Dropped when the dialog closes, so the next film does not open over the last one's."""
     PROP = 'eclipse.infoblur'
     SRC = 'eclipse.infoblur.src'
+    RADIUS = 80  # twice Home's: only the colours are left, no shapes behind the rows' texts
+    QUALITY = 95
     KEEP = 100
     FOLDER = 'infoblur'
+
+    @classmethod
+    def name(cls, source):  # with the radius: another one makes new pictures (Kodi caches them by path too)
+        return '%d_%s' % (cls.RADIUS, Ambient.name(source))
 
     def follow(self, source, info_open):
         if info_open:  # no source for a moment (another dialog on top): the picture stays
