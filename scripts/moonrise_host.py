@@ -5,7 +5,7 @@ it: $EXP[MR_PyHostDown] in Includes_Moonrise.xml starts a new instance only whil
 outdated), hands the windows' task requests to moonrise_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
 one, in Window(Home).Property(moonrise.fanart.tmdb)) and the film colour (eclipse_filmcolour.FilmColour: the accent
-follows the focused film while Interface colour is Film colour). A run that ends for any reason clears the token; should two
+follows the focused film while Interface colour is Film colour) and the playing video's Dolby Vision layer (PlayerLayer). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
 """
 import hashlib
@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '33'
+REV = '34'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -603,6 +603,45 @@ class PersonFanart(object):
         self.home.setProperty(self.PROP, picture)
 
 
+class PlayerLayer(object):
+    """The playing video's Dolby Vision enhancement layer, '7FEL' or '7MEL', for the Video OSD's badge
+    (Window(Home).Property(moonrise.player.dv), $EXP[MROSD_DvFEL] / $EXP[MROSD_DvMEL]): during playback Kodi reports the
+    profile alone (VideoPlayer.HdrDetail: 7), its library knows the layer as well. Read once per video."""
+    PROP = 'moonrise.player.dv'
+    TRIES = (0.0, 2.0, 5.0)  # seconds after the start: the playing item may not have its details at once
+
+    def __init__(self, home):
+        self.home = home
+        self.player = xbmc.Player()
+        self.file, self.since, self.tries = '', 0.0, 0
+        home.clearProperty(self.PROP)
+
+    def update(self, now):
+        current = eclipse_filmcolour.playing_file(self.player)
+        if current != self.file:
+            self.file, self.since, self.tries = current, now, 0
+            self.home.clearProperty(self.PROP)
+        if not current or self.tries >= len(self.TRIES) or now - self.since < self.TRIES[self.tries]:
+            return
+        self.tries += 1
+        detail = self.detail()
+        if detail is not None:
+            self.tries = len(self.TRIES)
+            if detail in ('7FEL', '7MEL'):
+                self.home.setProperty(self.PROP, detail)
+
+    @staticmethod
+    def detail():
+        """hdrdetail of the playing item's video stream ('' without one), None while it has no stream details."""
+        try:
+            reply = json.loads(xbmc.executeJSONRPC(json.dumps({
+                'jsonrpc': '2.0', 'id': 1, 'method': 'Player.GetItem',
+                'params': {'playerid': 1, 'properties': ['streamdetails']}})))
+            return reply['result']['item']['streamdetails']['video'][0].get('hdrdetail', '').upper()
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            return None
+
+
 def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
@@ -612,6 +651,7 @@ def run(home, token, tasks=None):
     info_blur = InfoBlur(home)
     info_tile = InfoTile(home)
     film = eclipse_filmcolour.FilmColour(home)
+    layer = PlayerLayer(home)
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
     last_widget = last_info = ''
@@ -628,6 +668,7 @@ def run(home, token, tasks=None):
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
         run_token, info_open, widget, idle, ambient_art, info_art, person_wait, recheck = values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
+        layer.update(now)
         person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open; its backdrop has no tile
         info_tile.follow('' if person_art else info_art, info_open)
         info_blur.follow(info_art, info_open)
