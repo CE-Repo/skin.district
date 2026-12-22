@@ -74,13 +74,13 @@ def grid(rows):
         for j in range(1, g):
             out.append('\t\t<animation effect="slide" start="0,0" end="0,%d" time="0" condition="Integer.IsEqual(Container(%d).NumItems,%d)">Conditional</animation>'
                        % (LINE * j, 9900 + g, j))
-        # a row the focus has gone below fades out (it slides up behind the spotlight)
+        # a row the focus has gone below fades out, almost in its place (Anim_HomeRowGone, Includes_Animations.xml)
         fades = ['[Integer.IsEqual(Container(%d).NumItems,%d) + $EXP[Home_GLineFrom%d]]' % (9900 + g, j, j + 1)
                  if g > 1 else '$EXP[Home_GLineFrom%d]' % (j + 1)
                  for j in range(0, g) if j + 1 < cells]
         if fades:
-            out.append('\t\t<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="%s">Conditional</animation>'
-                       % ' | '.join(fades))
+            out += ['\t\t<include content="Anim_HomeRowGone">',
+                    '\t\t\t<param name="gone" value="%s"/>' % ' | '.join(fades), '\t\t</include>']
         out.append('\t</include>')
     out += variable('Home_DownFromHero', ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>']
                     + focus_values(range(1, cells + 1)) + noop)

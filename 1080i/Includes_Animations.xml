@@ -134,6 +134,17 @@
 	     at alpha 0 (an empty hero) when the condition flickered, e.g. while a row reloads after playback.
 	     A conditional fade follows its condition on every frame and cannot get stuck; on window open
 	     Kodi applies it at once (no fade). Not reversible: each direction has its own timing. -->
+	<!-- a row on Home the focus has gone below (gone): fades out almost in its place, only 24 up, instead of going up into the
+	     spotlight with the page (Home_RowsPageAnim, -384: the same time and tween, so 360 of it are taken back); on the way
+	     up it fades in once the lower row has made room -->
+	<include name="Anim_HomeRowGone">
+		<param name="gone">false</param>
+		<definition>
+			<animation effect="slide" start="0,0" end="0,360" time="340" tween="sine" easing="out" condition="$PARAM[gone]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="140" tween="sine" easing="inout" reversible="false" condition="$PARAM[gone]">Conditional</animation>
+			<animation effect="fade" start="0" end="100" time="200" delay="140" tween="sine" easing="inout" reversible="false" condition="![$PARAM[gone]]">Conditional</animation>
+		</definition>
+	</include>
 	<include name="Anim_HeroFaceSwap">
 		<param name="on">true</param>
 		<definition>
