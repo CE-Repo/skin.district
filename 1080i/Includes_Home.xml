@@ -362,6 +362,8 @@
 	<!-- Eclipse: the row under the hero shows landscape tiles without text (eclipse.home.hidelandtext; it is 50 lower):
 	     the plot one line longer -->
 	<expression name="Home_HeroLandExtra">Skin.HasSetting(eclipse.home.hidelandtext) + [[!$EXP[Home_RowsFocus] + $EXP[Home_LandC]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]]</expression>
+	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, eclipse.hero.hidebuttons) only while the spotlight has the focus -->
+	<expression name="Home_BtnsShown">!Skin.HasSetting(eclipse.hero.hidebuttons) | $EXP[Home_HeroFocused]</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
 		<value>$LOCALIZE[31541].</value>
@@ -583,7 +585,7 @@
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
 				<param name="cid" value="7820"/>
-				<param name="nobtn" value="[$EXP[Home_HeroPlain] | !$EXP[Home_HeroFocused]]"/>
+				<param name="nobtn" value="[$EXP[Home_HeroPlain] | !$EXP[Home_BtnsShown]]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
@@ -598,7 +600,7 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="cid" value="7821"/>
-				<param name="nobtn" value="true"/>
+				<param name="nobtn" value="[$EXP[Home_HeroPlain] | Skin.HasSetting(eclipse.hero.hidebuttons)]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
@@ -1297,14 +1299,16 @@
 	     (moonrise.hero.nobuttons) 9110 alone stands for the whole hero -->
 	<include name="Home_HeroButtons">
 		<control type="group">
-			<!-- Eclipse: all layers lower under the plot when it takes the extra line (Home_HeroLandExtra; 7737 / 7736:
+			<!-- Eclipse: all layers lower under the plot when it takes the extra line (Home_HeroLandExtra; 7737 / 7736, the focused card 7797 / 7796:
 			     does it fit without) -->
-			<animation effect="slide" start="0,0" end="0,36" time="0" condition="$EXP[Home_HeroLandExtra] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,36" time="0" condition="$EXP[Home_HeroLandExtra] + !$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,36" time="0" condition="$EXP[Home_HeroLandExtra] + $EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7797).NumPages,1)] | [[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7796).NumPages,1)]]">Conditional</animation>
 			<control type="group">
 				<visible>!$EXP[Home_HeroPlain]</visible>
-				<!-- Eclipse: only while the spotlight has the focus (its buttons or 9101), not from the menu bar -->
+				<!-- Eclipse: always there, also while a row or the menu bar has the focus (outlined then); they work for the
+				     spotlight: up from the rows brings it back. Or only with the focus on the spotlight (Home_BtnsShown) -->
 				<include content="Anim_HeroFaceSwap">
-					<param name="on" value="!$EXP[Home_CardHero] + $EXP[Home_HeroFocused]"/>
+					<param name="on" value="$EXP[Home_BtnsShown]"/>
 				</include>
 				<control type="grouplist">
 					<left>-14</left>
@@ -1688,6 +1692,10 @@
 		</control>
 	</include>
 	<variable name="Home_PlayLabel">
+		<!-- on a row: the label the focused card would have -->
+		<value condition="$EXP[Home_CardHero] + !Skin.HasSetting(eclipse.hero.hidebuttons) + ListItem.IsFolder">$LOCALIZE[31170]</value>
+		<value condition="$EXP[Home_CardHero] + !Skin.HasSetting(eclipse.hero.hidebuttons) + ListItem.IsResumable">$LOCALIZE[31668]</value>
+		<value condition="$EXP[Home_CardHero] + !Skin.HasSetting(eclipse.hero.hidebuttons)">$LOCALIZE[208]</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">$LOCALIZE[31170]</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">$LOCALIZE[31668]</value>
 		<value condition="$EXP[Home_HasHero]">$LOCALIZE[208]</value>
