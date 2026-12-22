@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '6'
+REV = '7'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -56,7 +56,9 @@ CYCLE_LABEL = '$VAR[MRPy_FanartCycle]'
 SLOW_EVERY = 5.0
 # Home's ambient background (Ambient): the fanart Home shows now, while Home is up and the background is on
 AMBIENT_LABEL = '$VAR[MRPy_AmbientArt]'
-HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL)
+# the fanart the video info shows now (InfoBlur)
+INFO_ART_LABEL = '$VAR[MRPy_InfoArt]'
+HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL)
                + eclipse_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
@@ -195,12 +197,13 @@ class Ambient(object):
     SIZE = 480
     RADIUS = 40
     KEEP = 300  # tiles kept in the cache
+    FOLDER = 'ambient'
 
     def __init__(self, home):
         self.home = home
         self.wanted = ''
         self.busy = False
-        self.dir = xbmcvfs.translatePath('special://profile/addon_data/skin.eclipse/ambient/')
+        self.dir = xbmcvfs.translatePath('special://profile/addon_data/skin.eclipse/%s/' % self.FOLDER)
         self.broken = False
         self.failed = 0
         self.clear()
@@ -267,13 +270,7 @@ class Ambient(object):
             img.thumbnail((self.SIZE // 4, self.SIZE // 4))  # blurred at a quarter of the size, then scaled up
             img = img.convert('RGB').filter(ImageFilter.GaussianBlur(self.RADIUS / 4))
             img = img.resize((img.width * 4, img.height * 4), Image.BILINEAR)
-            w, h = img.size
-            tile = Image.new('RGB', (w * 2, h * 2))
-            flip = img.transpose(Image.FLIP_LEFT_RIGHT)
-            tile.paste(img, (w, 0))
-            tile.paste(flip, (0, 0))
-            tile.paste(img.transpose(Image.FLIP_TOP_BOTTOM), (w, h))
-            tile.paste(flip.transpose(Image.FLIP_TOP_BOTTOM), (0, h))
+            tile = self.layout(Image, img)
             temp = path + '.tmp'
             tile.save(temp, 'JPEG', quality=88)
             os.replace(temp, path)
@@ -287,6 +284,18 @@ class Ambient(object):
                 self.broken = True
             return ''
 
+    @staticmethod
+    def layout(Image, img):
+        """The blurred picture as the mirrored 2 x 2 tile."""
+        w, h = img.size
+        tile = Image.new('RGB', (w * 2, h * 2))
+        flip = img.transpose(Image.FLIP_LEFT_RIGHT)
+        tile.paste(img, (w, 0))
+        tile.paste(flip, (0, 0))
+        tile.paste(img.transpose(Image.FLIP_TOP_BOTTOM), (w, h))
+        tile.paste(flip.transpose(Image.FLIP_TOP_BOTTOM), (0, h))
+        return tile
+
     def prune(self):
         try:
             files = [os.path.join(self.dir, f) for f in os.listdir(self.dir) if f.endswith('.jpg')]
@@ -296,6 +305,29 @@ class Ambient(object):
                     os.remove(f)
         except OSError:
             pass
+
+
+class InfoBlur(Ambient):
+    """The video info's blurred art (Includes_VideoInfo.xml, VidInfo_Blur): as Ambient, of the fanart the dialog shows,
+    not mirrored. Dropped when the dialog closes, so the next film does not open over the last one's."""
+    PROP = 'eclipse.infoblur'
+    SRC = 'eclipse.infoblur.src'
+    KEEP = 100
+    FOLDER = 'infoblur'
+
+    def follow(self, source, info_open):
+        if info_open:  # no source for a moment (another dialog on top): the picture stays
+            self.update(source)
+        elif self.wanted:
+            self.wanted = ''
+            self.clear()
+
+    def tile(self, source):
+        return super(InfoBlur, self).tile(source) if source else ''  # closed while the last one was made
+
+    @staticmethod
+    def layout(Image, img):
+        return img
 
 
 class Events(xbmc.Monitor):
@@ -329,6 +361,7 @@ def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
     ambient = Ambient(home)
+    info_blur = InfoBlur(home)
     film = eclipse_filmcolour.FilmColour(home)
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
@@ -344,8 +377,9 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, ambient_art, recheck = values[:len(HOME_LABELS)]
+        run_token, info_open, widget, idle, ambient_art, info_art, recheck = values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
+        info_blur.follow(info_art, info_open)
         last_widget, last_info = widget, info_open
         if tasks:
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
