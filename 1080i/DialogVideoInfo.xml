@@ -75,22 +75,143 @@
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="10">$VAR[VidInfo_Path_fact_wri]</content>
 		</control>
-		<include>MR_Background</include>
+		<control type="group">
+			<!-- backdrop: the blurred art dimmed over the whole screen, the sharp art top right fading out to the left and the bottom; without art the poster over a tint of its colour, on person pages the art of one of their films. In the rows a veil, from the second row on the blurred art fades in on top (no blur without TMDb Helper: the veil stays) -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="ff000000">common/white.png</texture>
+			</control>
+			<control type="group">
+				<control type="image">
+					<left>-120</left>
+					<top>-120</top>
+					<width>2160</width>
+					<height>1320</height>
+					<aspectratio>scale</aspectratio>
+					<include>Anim_BackgroundCrossfade</include>
+					<texture colordiffuse="ff5a5a5a" background="true">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</texture>
+				</control>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="70000000">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>430</top>
+				<width>1920</width>
+				<height>650</height>
+				<texture colordiffuse="ff000000">eclipse/fade_bottom.png</texture>
+			</control>
+			<control type="group">
+				<visible>!$EXP[VidInfo_IsPerson]</visible>
+				<control type="image">
+					<left>560</left>
+					<top>0</top>
+					<width>1360</width>
+					<height>765</height>
+					<aspectratio>scale</aspectratio>
+					<include>Anim_BackgroundCrossfade</include>
+					<texture colordiffuse="$VAR[MR_ArtDim]" background="true" diffuse="eclipse/art_corner.png">$VAR[VidInfo_Fanart]</texture>
+				</control>
+			</control>
+			<control type="group">
+				<visible>$EXP[VidInfo_IsPerson] | [!$EXP[VidInfo_IsPerson] + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<texture colordiffuse="$VAR[MR_Accent]">eclipse/tint_20.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>300</top>
+					<width>1920</width>
+					<height>780</height>
+					<texture colordiffuse="a0000000">eclipse/fade_bottom.png</texture>
+				</control>
+			</control>
+			<control type="group">
+				<visible>!$EXP[VidInfo_IsPerson] + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)</visible>
+				<control type="image">
+					<left>1200</left>
+					<top>0</top>
+					<width>720</width>
+					<height>1080</height>
+					<aspectratio>scale</aspectratio>
+					<include>Anim_BackgroundCrossfade</include>
+					<texture colordiffuse="$VAR[MR_ArtDim]" background="true" diffuse="eclipse/art_corner.png">$VAR[VidInfo_Poster]</texture>
+				</control>
+			</control>
+			<control type="group">
+				<visible>$EXP[VidInfo_IsPerson]</visible>
+				<control type="image">
+					<left>700</left>
+					<top>0</top>
+					<width>1220</width>
+					<height>686</height>
+					<aspectratio>scale</aspectratio>
+					<include>Anim_BackgroundCrossfade</include>
+					<texture colordiffuse="$VAR[MR_ArtDim]" background="true" diffuse="eclipse/art_corner.png">$VAR[VidInfo_PersonFanart]</texture>
+				</control>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<visible>$EXP[VidInfo_InRows]</visible>
+				<include>Anim_FadeVisible</include>
+				<texture colordiffuse="b0000000">common/white.png</texture>
+			</control>
+			<control type="group">
+				<visible>$EXP[VidInfo_InRows] + !$EXP[VidInfo_FirstRow] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</visible>
+				<animation type="Visible">
+					<effect type="fade" start="0" end="100" time="800" tween="sine" easing="inout"/>
+				</animation>
+				<animation type="Hidden">
+					<effect type="fade" start="100" end="0" time="600" tween="sine" easing="inout"/>
+				</animation>
+				<control type="image">
+					<left>-60</left>
+					<top>-60</top>
+					<width>2040</width>
+					<height>1200</height>
+					<aspectratio>scale</aspectratio>
+					<include>Anim_BackgroundCrossfade</include>
+					<texture colordiffuse="ff9a9a9a" background="true">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>1080</height>
+					<texture colordiffuse="38000000">common/white.png</texture>
+				</control>
+			</control>
+		</control>
 		<control type="group">
 			<description>top line (hidden while the rows have focus: the page then runs up to the screen edge)</description>
-			<visible>![ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</visible>
+			<visible>![ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] | $EXP[VidInfo_FirstRow]</visible>
 			<include>Anim_FadeVisible</include>
 			<include>MR_MoodLine</include>
 			<include>MR_ClockOnly</include>
 		</control>
 		<control type="group">
 			<description>page (slides up while the cast row has focus)</description>
-			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_IsPerson]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-440" time="320" tween="sine" easing="out"/>
+			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + !$EXP[VidInfo_FirstRow] + !$EXP[VidInfo_IsPerson]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-640" time="320" tween="sine" easing="out"/>
 			</animation>
 			<!-- person pages: the rows sit 312 higher (no lower cards), so the page goes up less: hero above the first row -->
 			<animation type="Conditional" condition="[ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()] + $EXP[VidInfo_IsPerson]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-128" time="320" tween="sine" easing="out"/>
+				<effect type="slide" start="0,0" end="0,0" time="320" tween="sine" easing="out"/>
 			</animation>
 			<include>VidInfo_RowsScroll</include>
 			<include>VidInfo_Hero</include>
