@@ -11,8 +11,9 @@ Where the colour comes from
     cover, the focused card's or (menu bar) the spotlight's. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
     artists: their thumb first). On Home the item is the one of Container(TMDbHelper.WidgetContainer) (the spotlight
     or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(moonrise.art.info))
-    it is the info's own item. During video playback it is the playing video's own poster (else fanart), taken once
-    at the start of the video. A cover is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the
+    it is the info's own item. During video playback it is the playing video's: the clearlogo the Video OSD shows
+    ($VAR[MRPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
+    picture the chosen accent; taken once at the start of the video. A cover is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the
     coloured clusters grouped by hue, the group with the largest share x colourfulness wins) and its colour is kept
     in memory and in special://profile/addon_data/skin.eclipse/filmcolour.json.
 
@@ -39,7 +40,7 @@ once after a restart.
 While Interface colour is Fixed (Skin.String(moonrise.colour.mode) = fixed, $VAR[MRPy_Fixed]) nothing is read or
 computed and the properties are cleared, so the skin shows the fixed colour (moonrise_accent.py).
 
-The result: Window(Home).Property(moonrise.art.<accent|accenttext|onaccent|halo>) and moonrise.art.accent.rgb (the
+The result: Window(Home).Property(moonrise.art.<accent|accenttext|btntext|onaccent|halo>) and moonrise.art.accent.rgb (the
 see-through focus ring). Includes_Moonrise.xml picks them up while $EXP[MR_ArtPalette] is true. It runs in the host
 loop of Eclipse's one Python instance (moonrise_host.py), which reads FilmColour.labels() in its one info label call
 per tick and hands the values to FilmColour.update().
@@ -56,7 +57,7 @@ from moonrise_common import first_label, info_labels, logger, open_image, read_i
 log = logger('eclipse_filmcolour')
 
 PREFIX = 'moonrise.art.'
-TOKENS = ('accent', 'accenttext', 'onaccent', 'halo')
+TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
 BUTTONS = 'eclipse.btn.'  # the same tokens for the buttons of Home's spotlight (ButtonColour)
 # set by the settings (and moonrise_accent.py / eclipse_ground.py): look at the settings at once
@@ -95,7 +96,12 @@ TITLE_TYPES = MUSIC_TYPES + ('movie', 'tvshow', 'season', 'episode', 'set', 'mus
 NEUTRAL = '808080'       # a grey: palette() gives exactly the chosen accent for it
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
+PLAYER_LOGO = '$VAR[MRPy_PlayerLogo]'
 PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once: read again for this long
+# the clearlogo TMDb Helper found for a video without one of its own comes later; right after the start it can still be
+# the last video's, so it counts only after this long
+PLAYER_CROP = 'Window(Home).Property(TMDbHelper.Player.CropImage)'
+PLAYER_CROP_AFTER = 4.0
 # a focused cover must stand this long before the accent follows it (one recolouring when scrolling stops); a cover
 # not in the cache a little longer, so no picture is decoded for a film only passed over
 SETTLE = 0.08
@@ -604,7 +610,7 @@ class FilmColour(object):
         self.title = False  # the focused item is a film, show, album ... (art)
         # the focused cover, since when it stands, its colour, and whether it is done (nothing more read for it)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
-        self.played_file, self.played_art, self.player_rgb, self.art_until = '', '', None, 0.0
+        self.played_file, self.played_logo, self.played_art, self.player_rgb, self.art_until = '', '', '', None, 0.0
         home.clearProperty(RECHECK)
         if self.fixed or not self.last:
             self.fader.clear()
@@ -624,7 +630,9 @@ class FilmColour(object):
         return self.fallback, self.backs, self.level
 
     def show(self, instant=False):
-        self.fader.go(palette(self.last, *self.look()), instant)
+        colours = palette(self.last, *self.look())
+        colours['btntext'] = button_text(colours['accent'][2:])  # the Video OSD's glass buttons
+        self.fader.go(colours, instant)
 
     def labels(self, widget, info_open):
         """The info labels this tick needs: the focused item's artwork and type (none while Fixed)."""
@@ -670,6 +678,22 @@ class FilmColour(object):
                 return logo, value
         return (logo, '') if logo or self.title else None
 
+    def player_colour(self, now):
+        """The playing video's colour (player_rgb): its clearlogo's, else its poster's or fanart's, else the default."""
+        if self.played_logo:
+            return
+        if now >= self.art_until:
+            if not self.player_rgb and not self.cache.broken:
+                self.player_rgb = NEUTRAL
+            return
+        logo = first_label(PLAYER_LOGO)
+        if logo and logo == first_label(PLAYER_CROP) and self.art_until - now > PLAYER_ART_WAIT - PLAYER_CROP_AFTER:
+            logo = ''
+        art = self.played_art or first_label(*PLAYER_ART)
+        if logo or art != self.played_art:
+            self.played_logo, self.played_art = logo, art
+            self.player_rgb = self.cache.pick(logo, art)
+
     def update(self, values, now):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
         if self.fixed:
@@ -682,15 +706,12 @@ class FilmColour(object):
         current = playing_file(self.player)
         if current:
             if current != self.played_file:
-                self.played_file, self.played_art, self.player_rgb = current, '', None
+                self.played_file, self.played_logo, self.played_art, self.player_rgb = current, '', '', None
                 self.art_until = now + PLAYER_ART_WAIT
-            if not self.played_art and now < self.art_until:
-                self.played_art = first_label(*PLAYER_ART)
-                if self.played_art:
-                    self.player_rgb = self.cache.colour(self.played_art)
+            self.player_colour(now)
             rgb = self.player_rgb
         else:
-            self.played_file, self.played_art, self.player_rgb = '', '', None
+            self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
         pending = False
         if not rgb and values:
             value = self.art(values)
@@ -714,7 +735,7 @@ class FilmColour(object):
         if self.cache.dirty and now - self.cache.touched > CACHE_SAVE_AFTER:
             self.cache.save()
         self.fader.step()
-        return moving or pending or self.fader.busy or (current and not self.played_art and now < self.art_until)
+        return moving or pending or self.fader.busy or (current and not self.played_logo and not self.played_art and now < self.art_until)
 
     def close(self, quitting):
         self.cache.save()

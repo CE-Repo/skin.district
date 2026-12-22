@@ -29,7 +29,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     MR_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the 3 is
 	     moonrise_host.REV) -->
-	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.host.token)) | !String.IsEqual(Window(Home).Property(moonrise.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(moonrise.host.rev),31)</expression>
+	<expression name="MR_PyHostDown">String.IsEmpty(Window(Home).Property(moonrise.host.token)) | !String.IsEqual(Window(Home).Property(moonrise.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(moonrise.host.rev),33)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -95,6 +95,13 @@
 		<value condition="Window.IsActive(movieinformation) + $EXP[MR_LogoInfo]">$VAR[MR_LogoImgInfo]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[MR_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[MR_LogoHero]">$VAR[MR_LogoImgHero]</value>
+	</variable>
+	<!-- the clearlogo the Video OSD shows, for the colour during playback (eclipse_filmcolour.py, player_colour): the video's
+	     own first, as TMDb Helper's cropped copy (MR_LogoImgOSD) comes later -->
+	<variable name="MRPy_PlayerLogo">
+		<value condition="$EXP[MR_OsdLogoOn] + Player.HasVideo + !$EXP[MROSD_IsPVR] + !String.IsEmpty(Player.Art(tvshow.clearlogo))">$INFO[Player.Art(tvshow.clearlogo)]</value>
+		<value condition="$EXP[MR_OsdLogoOn] + Player.HasVideo + !$EXP[MROSD_IsPVR] + !String.IsEmpty(Player.Art(clearlogo))">$INFO[Player.Art(clearlogo)]</value>
+		<value condition="$EXP[MR_OsdLogoOn] + Player.HasVideo + !$EXP[MROSD_IsPVR] + !String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage))">$INFO[Window(Home).Property(TMDbHelper.Player.CropImage)]</value>
 	</variable>
 	<!-- the buttons of Home's spotlight and of the video info: the clearlogo and the fanart shown beside them (on Home the
 	     spotlight's or the focused card's), for their own colour: the clearlogo's, the fanart's only without a logo or
@@ -525,6 +532,19 @@
 		<value condition="$EXP[MR_ArtPalette]">$VAR[MR_BtnAlphaHex]$INFO[Window(Home).Property(moonrise.art.accent.rgb)]</value>
 		<value condition="$EXP[MR_FixPalette]">$VAR[MR_BtnAlphaHex]$INFO[Skin.String(moonrise.fix.e.accent.rgb)]</value>
 		<value>$VAR[MR_BtnAlphaHex]f2c57c</value>
+	</variable>
+	<!-- the button rows of the Video and Music OSD, the player controls and the bookmarks: the same glass, with the focus in the seek bar's colour (MR_Accent, the playing video's
+	     clearlogo), not in that of the buttons of Home -->
+	<variable name="MR_OsdGlassFocus">
+		<value condition="$EXP[MR_ArtPalette]">$VAR[MR_BtnAlphaHex]$INFO[Window(Home).Property(moonrise.art.accent.rgb)]</value>
+		<value condition="$EXP[MR_FixPalette]">$VAR[MR_BtnAlphaHex]$INFO[Skin.String(moonrise.fix.e.accent.rgb)]</value>
+		<value>$VAR[MR_BtnAlphaHex]f2c57c</value>
+	</variable>
+	<variable name="MR_OsdGlassText">
+		<value condition="$EXP[MR_ArtPalette] + !String.IsEmpty(Window(Home).Property(moonrise.art.btntext))">$INFO[Window(Home).Property(moonrise.art.btntext)]</value>
+		<value condition="$EXP[MR_FixPalette] + !String.IsEmpty(Skin.String(moonrise.fix.e.btntext))">$INFO[Skin.String(moonrise.fix.e.btntext)]</value>
+		<value condition="$EXP[MR_ArtPalette] | $EXP[MR_FixPalette]">$VAR[MR_Accent]</value>
+		<value>fff8dfb7</value>
 	</variable>
 	<variable name="MR_AccentRing">
 		<value condition="$EXP[MR_ArtPalette]">$VAR[MR_RingAlphaHex]$INFO[Window(Home).Property(moonrise.art.accent.rgb)]</value>
