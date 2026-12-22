@@ -53,6 +53,8 @@ def grid(rows):
     up_top = ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>',
               '\t\t<value>SetFocus(9110)</value>']
     noop = ['\t\t<value>noop</value>']
+    # down on the last row: back up to the first one, the fixed row C or the first custom row
+    first = ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>']
     out = ['\t<!-- rows under C: cells 1-%d = custom rows 1-%d, one per line -->' % (cells, rows)]
     out += expression('Home_RowsFocus', ' | '.join('Control.HasFocus(%d)' % nid(g) for g in range(1, cells + 1)))
     for g in range(1, cells + 1):
@@ -85,7 +87,7 @@ def grid(rows):
     out += variable('Home_DownFromC', focus_values(range(1, cells + 1)) + noop)
     for g in range(1, cells + 1):
         out += variable('Home_GUp%d' % g, focus_values(range(g - 1, 0, -1)) + up_top)
-        out += variable('Home_GDown%d' % g, focus_values(range(g + 1, cells + 1)) + noop)
+        out += variable('Home_GDown%d' % g, focus_values(range(g + 1, cells + 1)) + first + focus_values(range(1, g)) + noop)
         later = ' | '.join('$EXP[Home_GOn%d]' % k for k in range(g + 1, cells + 1))
         out += expression('Home_GHasNext%d' % g, later or 'false')
     # a focused row that finished empty is gone: on to the next row, else up (scripts/moonrise_home.py)
