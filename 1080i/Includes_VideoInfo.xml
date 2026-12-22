@@ -91,7 +91,11 @@
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
 	<!-- TMDb Helper rows -->
-	<expression name="VidInfo_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
+	<!-- what the info dialog shows, kept in moonrise.info.kind, .type ... while it is open (DialogVideoInfo.xml), live before.
+	     Kodi keeps the result of a condition for the whole frame, also the one it got for an item of a list: while a cast or
+	     film card was drawn, String.IsEqual(ListItem.DBType,movie) could turn false for the dialog too. The rows' paths then
+	     changed for a frame (tmdb_type=tv, query empty) and every row loaded twice with each key press -->
+	<expression name="VidInfo_IsPerson">String.IsEqual(Window(Home).Property(moonrise.info.type),person) | [String.IsEmpty(Window(Home).Property(moonrise.info.kind)) + String.IsEmpty(Window(Home).Property(moonrise.info.type)) + [String.IsEqual(ListItem.Property(tmdb_type),person)]]</expression>
 	<variable name="VidInfo_TitlePlaceholderIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">moonrise/icons/tv_l.png</value>
 		<value>moonrise/icons/film_l.png</value>
@@ -101,8 +105,17 @@
 		<value condition="String.IsEqual(ListItem.DBType,episode)">moonrise/icons/tv_l.png</value>
 		<value>$VAR[VidInfo_TitlePlaceholderIcon]</value>
 	</variable>
-	<expression name="VidInfo_HasTmdb">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
+	<expression name="VidInfo_HasTmdb">String.IsEqual(Window(Home).Property(moonrise.info.kind),movie) | String.IsEqual(Window(Home).Property(moonrise.info.kind),tvshow) | String.IsEqual(Window(Home).Property(moonrise.info.kind),season) | String.IsEqual(Window(Home).Property(moonrise.info.kind),episode) | [String.IsEmpty(Window(Home).Property(moonrise.info.kind)) + String.IsEmpty(Window(Home).Property(moonrise.info.type)) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]]</expression>
 	<variable name="VidInfo_TmdbIdent">
+		<!-- from the kept values; the live ones below only until they are set -->
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.info.kind),set) + !String.IsEmpty(Container(50).ListItemAbsolute(0).UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[Container(50).ListItemAbsolute(0).UniqueID(tmdb)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.info.kind),set)">tmdb_type=collection&amp;query=$ESCINFO[Window(Home).Property(moonrise.info.title)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.info.kind),movie) + !String.IsEmpty(Window(Home).Property(moonrise.origin.tmdb_id))">tmdb_type=movie&amp;tmdb_id=$INFO[Window(Home).Property(moonrise.origin.tmdb_id)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.info.kind),movie) + String.StartsWith(Window(Home).Property(moonrise.info.imdb),tt)">tmdb_type=movie&amp;imdb_id=$INFO[Window(Home).Property(moonrise.info.imdb)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.info.kind),movie)">tmdb_type=movie&amp;query=$ESCINFO[Window(Home).Property(moonrise.info.title)]&amp;year=$INFO[Window(Home).Property(moonrise.info.year)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.info.kind),tvshow) + !String.IsEmpty(Window(Home).Property(moonrise.origin.tmdb_id))">tmdb_type=tv&amp;tmdb_id=$INFO[Window(Home).Property(moonrise.origin.tmdb_id)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(moonrise.info.kind),tvshow)">tmdb_type=tv&amp;query=$ESCINFO[Window(Home).Property(moonrise.info.title)]&amp;year=$INFO[Window(Home).Property(moonrise.info.year)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(moonrise.info.kind))">tmdb_type=tv&amp;query=$ESCINFO[Window(Home).Property(moonrise.info.show)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(Container(50).ListItemAbsolute(0).UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[Container(50).ListItemAbsolute(0).UniqueID(tmdb)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">tmdb_type=collection&amp;query=$ESCINFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
@@ -198,7 +211,7 @@
 	     an empty one hides again. While waking they show the loading shapes. Before VidInfo_Late they stay hidden:
 	     Kodi keeps the items of the last opening until the new path has loaded -->
 	<expression name="VidInfo_Wake">$EXP[VidInfo_Late] + String.IsEmpty(Window(Home).Property(moonrise.info.settled))</expression>
-	<expression name="VidInfo_On_set">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]</expression>
+	<expression name="VidInfo_On_set">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.set) + [String.IsEqual(Window(Home).Property(moonrise.info.kind),movie) | String.IsEqual(Window(Home).Property(moonrise.info.kind),set) | [String.IsEmpty(Window(Home).Property(moonrise.info.kind)) + String.IsEmpty(Window(Home).Property(moonrise.info.type)) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]]]</expression>
 	<variable name="VidInfo_Path_set">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_set] + $EXP[VidInfo_Late]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
@@ -264,7 +277,8 @@
 	<expression name="VidInfo_Lazy_pcrew_13">$EXP[VidInfo_LazyThis] + Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.lazy.pcrew),13)</expression>
 	<expression name="VidInfo_Lazy_pcrew_14">$EXP[VidInfo_LazyThis] + Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.lazy.pcrew),14)</expression>
 	<expression name="VidInfo_Lazy_pcrew_15">$EXP[VidInfo_LazyThis] + Integer.IsGreaterOrEqual(Window(Home).Property(moonrise.lazy.pcrew),15)</expression>
-	<expression name="VidInfo_On_pmovies">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.pmovies) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
+	<expression name="VidInfo_HasPersonId">[String.IsEqual(Window(Home).Property(moonrise.info.type),person) + !String.IsEmpty(Window(Home).Property(moonrise.origin.tmdb_id))] | [String.IsEmpty(Window(Home).Property(moonrise.info.kind)) + String.IsEmpty(Window(Home).Property(moonrise.info.type)) + [String.IsEqual(ListItem.Property(tmdb_type),person) + !String.IsEmpty(ListItem.UniqueID(tmdb))]]</expression>
+	<expression name="VidInfo_On_pmovies">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.pmovies) + $EXP[VidInfo_HasPersonId]</expression>
 	<variable name="VidInfo_Path_pmovies_1">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_pmovies]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
 	</variable>
@@ -310,7 +324,7 @@
 	<variable name="VidInfo_Path_pmovies_15">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_pmovies] + $EXP[VidInfo_Lazy_pmovies_15] + Integer.IsGreater(Container(9480).NumItems,279)]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=stars_in_movies&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
-	<expression name="VidInfo_On_ptv">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.ptv) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
+	<expression name="VidInfo_On_ptv">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.ptv) + $EXP[VidInfo_HasPersonId]</expression>
 	<variable name="VidInfo_Path_ptv_1">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_ptv]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
 	</variable>
@@ -356,7 +370,7 @@
 	<variable name="VidInfo_Path_ptv_15">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_ptv] + $EXP[VidInfo_Lazy_ptv_15] + Integer.IsGreater(Container(9485).NumItems,279)]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=stars_in_tvshows&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=15</value>
 	</variable>
-	<expression name="VidInfo_On_pcrew">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.pcrew) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.UniqueID(tmdb))</expression>
+	<expression name="VidInfo_On_pcrew">$EXP[MR_TMDbH] + !Skin.HasSetting(moonrise.info.hide.pcrew) + $EXP[VidInfo_HasPersonId]</expression>
 	<variable name="VidInfo_Path_pcrew_1">
 		<value condition="$EXP[MR_TMDbH] + [$EXP[VidInfo_On_pcrew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew_in_both&amp;nextpage=false&amp;sort_by=premiered&amp;sort_how=desc&amp;tmdb_type=person&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&amp;page=1</value>
 	</variable>
@@ -406,7 +420,7 @@
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
 	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Late] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating | $EXP[VidInfo_Wake]]</expression>
 	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating | Integer.IsGreater(Container(9456).NumItems,0)]</expression>
-	<expression name="VidInfo_SetFromTmdb">String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_Show_set]</expression>
+	<expression name="VidInfo_SetFromTmdb">[String.IsEqual(Window(Home).Property(moonrise.info.kind),set) | [String.IsEmpty(Window(Home).Property(moonrise.info.kind)) + String.IsEmpty(Window(Home).Property(moonrise.info.type)) + [String.IsEqual(ListItem.DBType,set)]]] + $EXP[VidInfo_Show_set]</expression>
 	<variable name="VidInfo_SetRowHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
 		<value>$LOCALIZE[31821]</value>
