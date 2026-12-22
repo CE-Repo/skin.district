@@ -65,9 +65,8 @@
 	</variable>
 	<!-- the page's blurred art: of exactly the picture shown top right (moonrise_host.py, InfoBlur), as TMDb Helper never
 	     blurs the online fanart of Cycle fanart; its own blur until ours is there and without PIL. Person pages: of the
-	     film art shown there, once it is that one's (never the last title's). The list item
-	     has to come first: as the second value Kodi takes the focused item of the list instead -->
-	<expression name="VidInfo_HasPersonBlur">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur)) + !String.IsEmpty(Window(Home).Property(eclipse.infoblur.src)) + [String.IsEqual(Container(9480).ListItemAbsolute(1).Art(fanart),Window(Home).Property(eclipse.infoblur.src)) | String.IsEqual(Container(9480).ListItemAbsolute(2).Art(fanart),Window(Home).Property(eclipse.infoblur.src))]</expression>
+	     film art shown there, once it is that one's (never the last title's). -->
+	<expression name="VidInfo_HasPersonBlur">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur)) + !String.IsEmpty(Window(Home).Property(eclipse.infoblur.src)) + String.IsEqual(Window(Home).Property(eclipse.infoblur.src),Window(Home).Property(eclipse.personfanart))</expression>
 	<variable name="VidInfo_Blur">
 		<value condition="$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur))]">$INFO[Window(Home).Property(eclipse.infoblur)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
@@ -475,6 +474,8 @@
 	</variable>
 	<!-- person page (TMDb Helper person item) -->
 	<!-- person hero: "60 Jahre  ·  Schauspiel" (either part alone when the other is missing) -->
+	<expression name="VidInfo_PersonHasAge">!String.IsEmpty(ListItem.Property(age)) | !String.IsEmpty(ListItem.Property(deathday))</expression>
+	<expression name="VidInfo_PersonHasDept">!String.IsEmpty(ListItem.Property(department)) + !String.IsEqual(ListItem.Property(department),Acting)</expression>
 	<variable name="VidInfo_PersonLine">
 		<value condition="!String.IsEmpty(ListItem.Property(age)) + !String.IsEmpty(ListItem.Property(department))">$VAR[VidView_WhenBig]  ·  $VAR[VidInfo_PersonDept]</value>
 		<value condition="!String.IsEmpty(ListItem.Property(age)) | !String.IsEmpty(ListItem.Property(deathday))">$VAR[VidView_WhenBig]</value>
@@ -1493,14 +1494,6 @@
 					<texture colordiffuse="66FFFFFF" border="28">eclipse/btn_line.png</texture>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 				</control>
-				<control type="image">
-					<left>-14</left>
-					<top>-12</top>
-					<right>-14</right>
-					<height>76</height>
-					<texture colordiffuse="0FFFFFFF" border="28">eclipse/btn_fill.png</texture>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
@@ -1604,14 +1597,6 @@
 					<right>-14</right>
 					<height>76</height>
 					<texture colordiffuse="66FFFFFF" border="28">eclipse/btn_line.png</texture>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="image">
-					<left>-14</left>
-					<top>-12</top>
-					<right>-14</right>
-					<height>76</height>
-					<texture colordiffuse="0FFFFFFF" border="28">eclipse/btn_fill.png</texture>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 				</control>
 				<control type="label">
@@ -2035,42 +2020,43 @@
 						<param name="logoimg" value=""/>
 					</include>
 				</control>
+				<!-- a chip each: age, films, series (and the department TMDb knows the person for, when it is not acting) -->
 				<control type="grouplist">
 					<left>0</left>
-					<top>126</top>
-					<width>900</width>
-					<height>80</height>
+					<top>128</top>
+					<width>700</width>
+					<height>32</height>
+					<orientation>horizontal</orientation>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
-					<orientation>vertical</orientation>
-					<include content="VidInfo_PillRows">
-					<param name="width" value="700"/>
-						<!-- Eclipse: not while the ratings row shows the Kodi rating (online ratings off) -->
-						<param name="rating" value="$EXP[VidView_HasRating] + !$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_Has_kodi]"/>
-						<param name="studio" value="false"/>
-						<param name="flat" value="true"/>
-						<param name="uo" value="[UPPERCASE]"/>
-						<param name="uc" value="[/UPPERCASE]"/>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+					<itemgap>6</itemgap>
+					<include content="MR_Chip">
+						<param name="label" value="[UPPERCASE]$VAR[VidView_WhenBig][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidInfo_PersonHasAge]"/>
 					</include>
-					<visible>$EXP[VidInfo_IsPerson]</visible>
+					<include content="MR_Chip">
+						<param name="label" value="[UPPERCASE]$VAR[VidInfo_PersonDept][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidInfo_PersonHasDept]"/>
+					</include>
+					<include content="MR_Chip">
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_PMovies]"/>
+					</include>
+					<include content="MR_Chip">
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_PShows]"/>
+					</include>
+					<include content="MR_Chip">
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_PCrew]"/>
+					</include>
 				</control>
-				<control type="label">
-					<left>0</left>
-					<top>170</top>
-					<width>680</width>
-					<height>30</height>
-					<aligny>center</aligny>
-					<font>small_20_bold</font>
-					<textcolor>$VAR[MR_AccentText]</textcolor>
-					<label>$VAR[VidInfo_PersonLine]</label>
-					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
-					<visible>$EXP[VidInfo_IsPerson]</visible>
-				</control>
-				<!-- biography: 7 lines under a name of one line, 5 when the name takes two -->
+				<!-- biography: 8 lines under a name of one line, 6 when the name takes two -->
 				<control type="textbox">
 					<left>0</left>
-					<top>176</top>
+					<top>146</top>
 					<width>680</width>
-					<height>243</height>
+					<height>277</height>
 					<font>body_24</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
@@ -2079,9 +2065,9 @@
 				</control>
 				<control type="textbox">
 					<left>0</left>
-					<top>238</top>
+					<top>208</top>
 					<width>680</width>
-					<height>179</height>
+					<height>213</height>
 					<font>body_24</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
@@ -2090,12 +2076,12 @@
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>200</top>
+					<top>166</top>
 					<width>800</width>
-					<height>30</height>
+					<height>34</height>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<aligny>center</aligny>
-					<font>small_20</font>
+					<font>body_24</font>
 					<textcolor>$VAR[MR_Ink2]</textcolor>
 					<label>$VAR[VidView_WhenSmall]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
@@ -2288,36 +2274,86 @@
 				</include>
 			</control>
 			<!-- person pages: the whole card takes the focus, OK opens the biography (full text viewer) -->
-			<control type="button" id="9002">
+			<control type="group">
+				<!-- same face as the buttons of the title pages (VidInfo_IconButton) -->
 				<left>332</left>
-				<top>519</top>
+				<top>521</top>
 				<width>190</width>
-				<height>56</height>
-				<label>$LOCALIZE[31848]</label>
-				<texturefocus border="28" colordiffuse="$VAR[MR_Accent]">moonrise/pill_56.png</texturefocus>
-				<texturenofocus border="28">moonrise/pill_56_line.png</texturenofocus>
-				<onup>9000</onup>
-				<ondown condition="$EXP[VidInfo_Nav_tcast]">9405</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + $EXP[VidInfo_Nav_cast]">50</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_crew]">9410</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_set]">9420</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
-				<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
-				<onleft>noop</onleft>
-				<onright>noop</onright>
-				<onclick>SetFocus(61)</onclick>
+				<height>52</height>
 				<visible>$EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.Plot)</visible>
-				<font>ui_22_semibold</font>
-				<align>center</align>
-				<aligny>center</aligny>
-				<focusedcolor>$VAR[MR_OnAccent]</focusedcolor>
-				<textcolor>$VAR[MR_Ink]</textcolor>
+				<control type="button" id="9002">
+					<left>0</left>
+					<top>0</top>
+					<width>190</width>
+					<height>52</height>
+					<label/>
+					<texturefocus/>
+					<texturenofocus/>
+					<onup>9000</onup>
+					<ondown condition="$EXP[VidInfo_Nav_tcast]">9405</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + $EXP[VidInfo_Nav_cast]">50</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_crew]">9410</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + $EXP[VidInfo_Nav_set]">9420</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + $EXP[VidInfo_Nav_recs]">9430</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + $EXP[VidInfo_Nav_similar]">9440</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + $EXP[VidInfo_Nav_videos]">9450</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + $EXP[VidInfo_Nav_images]">9460</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + $EXP[VidInfo_Nav_reviews]">9470</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + $EXP[VidInfo_Nav_pmovies]">9480</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + $EXP[VidInfo_Nav_ptv]">9485</ondown>
+					<ondown condition="!$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_crew] + !$EXP[VidInfo_Nav_set] + !$EXP[VidInfo_Nav_recs] + !$EXP[VidInfo_Nav_similar] + !$EXP[VidInfo_Nav_videos] + !$EXP[VidInfo_Nav_images] + !$EXP[VidInfo_Nav_reviews] + !$EXP[VidInfo_Nav_pmovies] + !$EXP[VidInfo_Nav_ptv] + $EXP[VidInfo_Nav_pcrew]">9490</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick>SetFocus(61)</onclick>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="$VAR[MR_Accent]" border="28">eclipse/btn_corona.png</texture>
+					<visible>Control.HasFocus(9002)</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="$VAR[MR_Accent]" border="28">eclipse/btn_fill.png</texture>
+					<visible>Control.HasFocus(9002)</visible>
+				</control>
+				<control type="image">
+					<left>-14</left>
+					<top>-12</top>
+					<right>-14</right>
+					<height>76</height>
+					<texture colordiffuse="66FFFFFF" border="28">eclipse/btn_line.png</texture>
+					<visible>!Control.HasFocus(9002)</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<height>52</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>eclipse_button</font>
+					<textcolor>$VAR[MR_OnAccent]</textcolor>
+					<label>[UPPERCASE]$LOCALIZE[31848][/UPPERCASE]</label>
+					<visible>Control.HasFocus(9002)</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<height>52</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>eclipse_button</font>
+					<textcolor>FFFFFFFF</textcolor>
+					<label>[UPPERCASE]$LOCALIZE[31848][/UPPERCASE]</label>
+					<visible>!Control.HasFocus(9002)</visible>
+				</control>
 			</control>
 			<include>VidInfo_Buttons</include>
 		</control>
@@ -7129,9 +7165,12 @@
 			</control>
 		</control>
 	</include>
+	<!-- one random picture per opening, of the person's films (moonrise_host.py, PersonFanart); nothing until it is drawn, so
+	     it never changes. Without the host: a fixed one -->
 	<variable name="VidInfo_PersonFanart">
-		<value condition="!String.IsEmpty(Container(9480).ListItemAbsolute(1).Art(fanart))">$INFO[Container(9480).ListItemAbsolute(1).Art(fanart)]</value>
-		<value>$INFO[Container(9480).ListItemAbsolute(2).Art(fanart)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.personfanart))">$INFO[Window(Home).Property(eclipse.personfanart)]</value>
+		<value condition="$EXP[MR_PyHostDown] + !String.IsEmpty(Container(9480).ListItemAbsolute(1).Art(fanart))">$INFO[Container(9480).ListItemAbsolute(1).Art(fanart)]</value>
+		<value condition="$EXP[MR_PyHostDown]">$INFO[Container(9480).ListItemAbsolute(2).Art(fanart)]</value>
 	</variable>
 	<!-- the shared short name is "TrueHD" (narrow panels); here there is room for the full one -->
 	<variable name="VidInfo_Sound">
@@ -7203,7 +7242,7 @@
 	<expression name="VidInfo_FirstRow">!$EXP[VidInfo_IsPerson] + [Control.HasFocus(9405) | [Control.HasFocus(50) + !Control.IsVisible(9406)] | [Control.HasFocus(9410) + !Control.IsVisible(9406) + !Control.IsVisible(9401)] | [Control.HasFocus(9420) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411)] | [Control.HasFocus(9430) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421)] | [Control.HasFocus(9440) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431)] | [Control.HasFocus(9450) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441)] | [Control.HasFocus(9460) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441) + !Control.IsVisible(9451)] | [Control.HasFocus(9470) + !Control.IsVisible(9406) + !Control.IsVisible(9401) + !Control.IsVisible(9411) + !Control.IsVisible(9421) + !Control.IsVisible(9431) + !Control.IsVisible(9441) + !Control.IsVisible(9451) + !Control.IsVisible(9461)]]</expression>
 	<!-- focus below the topmost row (person pages: films, series, crew work): the page's art gives way to its blur -->
 	<expression name="VidInfo_BelowFirst">[$EXP[VidInfo_InRows] + !$EXP[VidInfo_FirstRow]] | [$EXP[VidInfo_IsPerson] + [[Control.HasFocus(9485) + Control.IsVisible(9481)] | [Control.HasFocus(9490) + [Control.IsVisible(9481) | Control.IsVisible(9486)]]]]</expression>
-	<!-- person pages: the name fits on one line, so the chips and lines below it move up (7701: the measure in T_VidInfo_Title) -->
+	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
 	<variable name="VidInfo_End">

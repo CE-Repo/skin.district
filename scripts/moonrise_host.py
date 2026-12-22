@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '10'
+REV = '11'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -58,7 +58,10 @@ SLOW_EVERY = 5.0
 AMBIENT_LABEL = '$VAR[MRPy_AmbientArt]'
 # the fanart the video info shows now (InfoBlur)
 INFO_ART_LABEL = '$VAR[MRPy_InfoArt]'
-HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL)
+# a person page waits for its picture (PersonFanart)
+PERSON_WAIT_LABEL = '$VAR[MRPy_PersonArtWait]'
+HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[MRPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
+                                                           PERSON_WAIT_LABEL)
                + eclipse_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
@@ -421,12 +424,11 @@ class NextInfoFanart(object):
         if len(self.decks) > KNOWN_MAX:
             self.decks.clear()
             self.last.clear()
-        deck = [p for p in self.decks.get(key, ()) if p in pictures]
-        if not deck:
-            deck = [p for p in pictures if p != self.last.get(key)]
+        deck = [p for p in self.decks.get(key, ()) if p in pictures] or list(pictures)
         random.shuffle(deck)
-        # rather not the one on Home right now
-        picture = next((p for p in deck if p != on_home), deck[0])
+        # never the last one again, and rather not the one on Home right now
+        fresh = [p for p in deck if p != self.last.get(key)] or deck
+        picture = next((p for p in fresh if p != on_home), fresh[0])
         deck.remove(picture)
         self.decks[key] = deck
         return picture
@@ -440,10 +442,54 @@ class NextInfoFanart(object):
             self.busy = False
 
 
+class PersonFanart(object):
+    """The picture behind a person page: a random one of the fanart of their films (the page's film row), drawn once per
+    opening as soon as that row has loaded, in Window(Home).Property(eclipse.personfanart) until the dialog closes
+    (DialogVideoInfo.xml clears it). All of a person's pictures come once before one comes again."""
+    PROP = 'eclipse.personfanart'
+    LABELS = (window_labels('moonrise.origin.tmdb_id')
+              + tuple('Container(9480).ListItemAbsolute(%d).Art(fanart)' % i for i in range(20)))
+    SETTLE = 0.3      # the row stands still this long
+    STALE_MAX = 3.0   # how long the last person's pictures are taken for a row not refreshed yet
+
+    def __init__(self, home):
+        self.home = home
+        self.since = None
+        self.read = None   # (person, pictures) last drawn from
+        self.decks = {}
+        self.last = {}
+
+    def update(self, waiting, now):
+        """waiting: a person page is open, its film row is loaded and no picture is set ($VAR[MRPy_PersonArtWait])."""
+        if not waiting:
+            self.since = None
+            return
+        if self.since is None:
+            self.since = now
+        if now - self.since < self.SETTLE:
+            return
+        values = info_labels(*self.LABELS)
+        person, pictures = values[0], list(dict.fromkeys(v for v in values[1:] if v))
+        if not person or not pictures:
+            return
+        if self.read and self.read[0] != person and self.read[1] == pictures and now - self.since < self.STALE_MAX:
+            return
+        self.read = (person, pictures)
+        if len(self.decks) > KNOWN_MAX:
+            self.decks.clear()
+            self.last.clear()
+        deck = [p for p in self.decks.get(person, ()) if p in pictures] or pictures
+        picture = random.choice([p for p in deck if p != self.last.get(person)] or deck)
+        self.decks[person] = [p for p in deck if p != picture]
+        self.last[person] = picture
+        self.home.setProperty(self.PROP, picture)
+
+
 def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
     next_info = NextInfoFanart(home)
+    person = PersonFanart(home)
     ambient = Ambient(home)
     info_blur = InfoBlur(home)
     film = eclipse_filmcolour.FilmColour(home)
@@ -461,9 +507,10 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, ambient_art, info_art, recheck = values[:len(HOME_LABELS)]
+        run_token, info_open, widget, idle, ambient_art, info_art, person_wait, recheck = values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
         info_blur.follow(info_art, info_open)
+        person.update(person_wait == '1', now)
         last_widget, last_info = widget, info_open
         if tasks:
             tasks.poll(values[len(HOME_LABELS):TICK_BASE])
