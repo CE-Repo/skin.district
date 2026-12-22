@@ -887,6 +887,8 @@
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidMeta_Stars">Skin.HasSetting(moonrise.hero.show.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
 	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
+	<!-- a show in the narrow panel: its episodes and studio in a row of their own (it has no technology row) -->
+	<expression name="VidMeta_ShowRow2">[$EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio]] + [$EXP[VidMeta_Stars] | $EXP[VidMeta_Year] | $EXP[VidMeta_Genre]] + !$EXP[VidInfo_HasMedia]</expression>
 	<variable name="VidMeta_EpisodeCount">
 		<value condition="Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31628]</value>
 		<value>$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[31629]]</value>
@@ -967,6 +969,7 @@
 		<param name="visible">true</param>
 		<param name="studio">true</param>
 		<param name="gap">8</param>
+		<param name="showrow2">false</param>
 		<definition>
 			<!-- the library's info lines: the badges of Home and the info page in the same order and with the same switches
 			     (moonrise.pill.*, moonrise.pill2.*, moonrise.hero.hide.*), technology on top; only the sound names are short -->
@@ -1030,7 +1033,7 @@
 				</include>
 				<include content="MR_BadgeGlass">
 					<param name="label" value="[UPPERCASE]$VAR[VidMeta_EpisodeCount][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
+					<param name="visible" value="$EXP[VidMeta_Episodes] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2]]"/>
 				</include>
 				<include content="MR_BadgeGlass">
 					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
@@ -1038,7 +1041,32 @@
 				</include>
 				<include content="MR_BadgeGlass">
 					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio] + $PARAM[studio]"/>
+					<param name="visible" value="$EXP[VidMeta_Studio] + $PARAM[studio] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2]]"/>
+					<param name="max" value="320"/>
+				</include>
+			</control>
+			<control type="image">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>10</width>
+				<height>$PARAM[gap]</height>
+				<texture/>
+				<visible>[$PARAM[visible]] + $PARAM[showrow2] + $EXP[VidMeta_ShowRow2]</visible>
+			</control>
+			<control type="grouplist">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>$PARAM[width]</width>
+				<height>28</height>
+				<orientation>horizontal</orientation>
+				<itemgap>6</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>[$PARAM[visible]] + $PARAM[showrow2] + $EXP[VidMeta_ShowRow2]</visible>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$VAR[VidMeta_EpisodeCount][/UPPERCASE]"/>
+					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
+				</include>
+				<include content="MR_BadgeGlass">
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
+					<param name="visible" value="$EXP[VidMeta_Studio]"/>
 					<param name="max" value="320"/>
 				</include>
 			</control>
@@ -1875,33 +1903,33 @@
 						<param name="logoimg" value=""/>
 					</include>
 				</control>
-				<!-- a chip each: age, films, series (and the department TMDb knows the person for, when it is not acting) -->
+				<!-- a glass badge each: age, films, series (and the department TMDb knows the person for, when it is not acting) -->
 				<control type="grouplist">
 					<left>0</left>
-					<top>128</top>
+					<top>130</top>
 					<width>700</width>
-					<height>32</height>
+					<height>28</height>
 					<orientation>horizontal</orientation>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
-					<itemgap>6</itemgap>
-					<include content="MR_Chip">
+					<itemgap>10</itemgap>
+					<include content="MR_BadgeGlass">
 						<param name="label" value="[UPPERCASE]$VAR[VidView_WhenBig][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidInfo_PersonHasAge]"/>
 					</include>
-					<include content="MR_Chip">
+					<include content="MR_BadgeGlass">
 						<param name="label" value="[UPPERCASE]$VAR[VidInfo_PersonDept][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidInfo_PersonHasDept]"/>
 					</include>
-					<include content="MR_Chip">
+					<include content="MR_BadgeGlass">
 						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidMeta_PMovies]"/>
 					</include>
-					<include content="MR_Chip">
+					<include content="MR_BadgeGlass">
 						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidMeta_PShows]"/>
 					</include>
-					<include content="MR_Chip">
+					<include content="MR_BadgeGlass">
 						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidMeta_PCrew]"/>
 					</include>
