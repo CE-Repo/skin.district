@@ -33,7 +33,7 @@ TOKEN = 'moonrise.host.token'
 VERSION = 'moonrise.host.version'
 # raise with every change to the instance's code (this file, moonrise_service.py) and change the number in
 # $EXP[MR_PyHostDown] with it
-REV = '14'
+REV = '15'
 REV_PROP = 'moonrise.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -471,6 +471,7 @@ class NextInfoFanart(object):
             self.busy = False
 
 
+PERSON_BLUR = 'eclipse.personblur'
 PERSON_PICTURES = 12     # so many of a person's best known films and shows
 PERSON_ENOUGH = 3        # with fewer leading parts than this, smaller ones count too
 IMAGE_URL = 'https://image.tmdb.org/t/p/w1280'
@@ -612,9 +613,12 @@ def run(home, token, tasks=None):
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
         run_token, info_open, widget, idle, ambient_art, info_art, person_wait, recheck = values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
-        on_person = info_art and home.getProperty(PersonFanart.PROP) == info_art  # their backdrop has no tile
-        info_tile.follow('' if on_person else info_art, info_open)
+        person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open; its backdrop has no tile
+        info_tile.follow('' if person_art else info_art, info_open)
         info_blur.follow(info_art, info_open)
+        if (person_art and info_art and home.getProperty(InfoBlur.SRC) == info_art
+                and home.getProperty(PERSON_BLUR) != person_art):
+            home.setProperty(PERSON_BLUR, person_art)  # the blur is one of this page now, not the last title's
         person.update(person_wait, now)
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)

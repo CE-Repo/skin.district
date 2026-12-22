@@ -65,8 +65,8 @@
 	</variable>
 	<!-- the page's blurred art: of exactly the picture shown top right (moonrise_host.py, InfoBlur), as TMDb Helper never
 	     blurs the online fanart of Cycle fanart; its own blur until ours is there and without PIL. Person pages: of the
-	     film art shown there, once it is that one's (never the last title's). -->
-	<expression name="VidInfo_HasPersonBlur">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur)) + !String.IsEmpty(Window(Home).Property(eclipse.infoblur.src)) + String.IsEqual(Window(Home).Property(eclipse.infoblur.src),Window(Home).Property(eclipse.personfanart))</expression>
+	     art shown there (VidInfo_PersonArtNow), once there is one of this page (eclipse.personblur; never the last title's). -->
+	<expression name="VidInfo_HasPersonBlur">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur)) + !String.IsEmpty(Window(Home).Property(eclipse.personblur)) + String.IsEqual(Window(Home).Property(eclipse.personblur),Window(Home).Property(eclipse.personfanart))</expression>
 	<variable name="VidInfo_Blur">
 		<value condition="$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.infoblur))]">$INFO[Window(Home).Property(eclipse.infoblur)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
@@ -817,6 +817,11 @@
 	<expression name="VidInfo_HasHdr">!Skin.HasSetting(moonrise.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
 	<expression name="VidInfo_HasAud">!Skin.HasSetting(moonrise.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
 	<expression name="VidInfo_HasMedia">$EXP[VidInfo_HasRes] | $EXP[VidInfo_HasHdr] | $EXP[VidInfo_HasAud] | $EXP[VidInfo_HasAtmos]</expression>
+	<!-- technical line of the info page: Dolby Vision without a known profile is spelled out -->
+	<variable name="VidInfo_TechHDR">
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision) + String.IsEmpty(ListItem.HdrDetail)">Dolby Vision</value>
+		<value>$VAR[Home_HeroHDRLongLI]</value>
+	</variable>
 	<variable name="VidInfo_HDRName">
 		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
 		<value condition="!Skin.HasSetting(moonrise.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,FEL)">DV P7 FEL</value>
@@ -2785,7 +2790,7 @@
 						<height>30</height>
 						<font>ui_22_semibold</font>
 						<textcolor>$VAR[MR_Ink]</textcolor>
-						<label>$VAR[Home_HeroHDRLongLI]</label>
+						<label>$VAR[VidInfo_TechHDR]</label>
 						<visible>$EXP[VidInfo_HasHdr]</visible>
 					</control>
 					<control type="image">
@@ -7237,6 +7242,14 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.personfanart))">$INFO[Window(Home).Property(eclipse.personfanart)]</value>
 		<value condition="$EXP[MR_PyHostDown] + !String.IsEmpty(Container(9480).ListItemAbsolute(1).Art(fanart))">$INFO[Container(9480).ListItemAbsolute(1).Art(fanart)]</value>
 		<value condition="$EXP[MR_PyHostDown]">$INFO[Container(9480).ListItemAbsolute(2).Art(fanart)]</value>
+	</variable>
+	<!-- what a person page shows: the fanart of the title in focus in its rows (films, shows, behind the camera), else the
+	     picture of this opening -->
+	<variable name="VidInfo_PersonArtNow">
+		<value condition="Control.HasFocus(9480) + !String.IsEmpty(Container(9480).ListItem.Art(fanart))">$INFO[Container(9480).ListItem.Art(fanart)]</value>
+		<value condition="Control.HasFocus(9485) + !String.IsEmpty(Container(9485).ListItem.Art(fanart))">$INFO[Container(9485).ListItem.Art(fanart)]</value>
+		<value condition="Control.HasFocus(9490) + !String.IsEmpty(Container(9490).ListItem.Art(fanart))">$INFO[Container(9490).ListItem.Art(fanart)]</value>
+		<value>$VAR[VidInfo_PersonFanart]</value>
 	</variable>
 	<!-- the shared short name is "TrueHD" (narrow panels); here there is room for the full one -->
 	<variable name="VidInfo_Sound">
