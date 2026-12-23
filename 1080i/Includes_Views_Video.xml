@@ -39,12 +39,10 @@
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
 	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
 	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
-	<!-- Eclipse: how many credit rows (Regie / Genre / cast, VidView_DetailCredits) a collection shows under its plot -->
-	<expression name="VidView_SetRows0">!$EXP[VidView_CreditsOn] + !$EXP[VidView_GenreOn] + !$EXP[VidView_CastOn]</expression>
-	<expression name="VidView_SetRows3">$EXP[VidView_CreditsOn] + $EXP[VidView_GenreOn] + $EXP[VidView_CastOn]</expression>
-	<expression name="VidView_SetRows2">[$EXP[VidView_CreditsOn] + $EXP[VidView_GenreOn] + !$EXP[VidView_CastOn]] | [$EXP[VidView_CreditsOn] + !$EXP[VidView_GenreOn] + $EXP[VidView_CastOn]] | [!$EXP[VidView_CreditsOn] + $EXP[VidView_GenreOn] + $EXP[VidView_CastOn]]</expression>
-	<expression name="VidView_SetRows1">!$EXP[VidView_SetRows0] + !$EXP[VidView_SetRows2] + !$EXP[VidView_SetRows3]</expression>
-	<expression name="VidView_GenreOn">!String.IsEmpty(ListItem.Genre) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]</expression>
+	<!-- Eclipse: how many credit rows (Regie / cast, VidView_DetailCredits) a collection shows under its plot -->
+	<expression name="VidView_SetRows0">!$EXP[VidView_CreditsOn] + !$EXP[VidView_CastOn]</expression>
+	<expression name="VidView_SetRows2">$EXP[VidView_CreditsOn] + $EXP[VidView_CastOn]</expression>
+	<expression name="VidView_SetRows1">!$EXP[VidView_SetRows0] + !$EXP[VidView_SetRows2]</expression>
 	<expression name="VidView_CastOn">!String.IsEmpty(ListItem.Cast) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.cast))]</expression>
 	<expression name="VidView_CreditsOn">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio) | [$EXP[VidView_Svc] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]]</expression>
 	<!-- episode counts of a show or season: its own (Kodi's library, PyPlexer's Plex library) or else TMDb Helper's,
@@ -65,10 +63,6 @@
 	<variable name="VidView_Tagline">
 		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
 		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tagline)]</value>
-	</variable>
-	<variable name="VidView_Genre">
-		<value condition="!String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Genre]</value>
-		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.genre)]</value>
 	</variable>
 	<variable name="VidView_Cast">
 		<value condition="!String.IsEmpty(ListItem.Cast)">$INFO[ListItem.Cast,$LOCALIZE[31714] ,]</value>
@@ -921,15 +915,13 @@
 			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<!-- the plots' heights: 35 per line (body_24) and up to 5 to spare; with more the next line shows cut off.
 			     A collection (no ratings): 13 lines under a one-line title, 11 under a two-line title or a logo; Eclipse: per row of
-			     credits under it (Regie / Genre / cast) the lines that take: 1 row 2 lines, 2 rows 3, 3 rows 4 -->
+			     credits under it (Regie / cast) the lines that take: 1 row 2 lines, 2 rows 3 -->
 			<include content="VidView_PlotBox"><param name="max" value="459"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
 			<include content="VidView_PlotBox"><param name="max" value="180"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="214"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
@@ -952,7 +944,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- Regie / Genre / cast, docked right above the bottom card (or the panel's bottom line): a bottom-aligned
+	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
 	     grouplist holding [invisible twin of everything above + credits]; when the panel is too full the twin
 	     keeps the credits below the ratings instead of on top of them -->
 	<include name="VidView_DetailCredits">
@@ -986,14 +978,6 @@
 					<visible>$EXP[VidView_CreditsOn]</visible>
 					<include>Anim_FadeVisible</include>
 				</control>
-				<control type="label">
-					<width>vv_panel_w</width>
-					<height>30</height>
-					<font>ui_22_reg</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$LOCALIZE[515]: [COLOR $VAR[EC_Ink]]$VAR[VidView_Genre][/COLOR]</label>
-					<visible>$EXP[VidView_GenreOn]</visible>
-				</control>
 				<control type="textbox">
 					<width>vv_panel_w</width>
 					<height>32</height>
@@ -1010,7 +994,22 @@
 			</control>
 		</definition>
 	</include>
+	<!-- the focused item has the "Wann passt es?" card -->
+	<expression name="VidView_FactsOn">[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<include name="VidView_Detail">
+		<!-- the glass card behind "Wann passt es?"; beside the panel, not in it, so that it does not dim while the list moves.
+		     40 px to the list's card, like the cards of the other windows -->
+		<control type="group">
+			<left>page_margin</left>
+			<top>788</top>
+			<width>520</width>
+			<height>228</height>
+			<visible>$EXP[VidView_DetailOn] + $EXP[VidView_FactsOn]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+		</control>
 		<control type="group">
 			<include>Anim_ScrollDim</include>
 			<left>page_margin</left>
@@ -1029,7 +1028,7 @@
 				<top>820</top>
 				<width>vv_panel_w</width>
 				<height>28</height>
-				<visible>![[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)]</visible>
+				<visible>!$EXP[VidView_FactsOn]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="image">
 					<left>0</left>
@@ -1060,11 +1059,11 @@
 			</control>
 			<include content="VidView_DetailCredits">
 				<param name="h" value="612"/>
-				<param name="visible" value="[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)"/>
+				<param name="visible" value="$EXP[VidView_FactsOn]"/>
 			</include>
 			<include content="VidView_DetailCredits">
 				<param name="h" value="820"/>
-				<param name="visible" value="![[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)]"/>
+				<param name="visible" value="!$EXP[VidView_FactsOn]"/>
 			</include>
 			<!-- one line of the title font: more than one page = the title wraps -->
 			<control type="textbox" id="7743">
@@ -1094,245 +1093,249 @@
 				<top>612</top>
 				<width>vv_panel_w</width>
 				<height>236</height>
-				<visible>[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</visible>
-				<!-- "Wann passt es?" in columns, a caption over a value: a film or episode Ende / Länge / Gesehen, a show
-				     or season Gesehen / noch offen / Staffeln, a collection Gesehen / noch offen. Top right what kind of
-				     evening it makes (a show: its status); the bottom line the date added, or the episode progress -->
-				<control type="image">
-					<left>0</left>
-					<top>28</top>
-					<width>24</width>
-					<height>24</height>
-					<texture colordiffuse="$VAR[EC_Ink]">$VAR[VidView_WhenIcon]</texture>
-				</control>
-				<control type="label">
-					<left>34</left>
-					<top>24</top>
-					<width>186</width>
-					<height>36</height>
-					<font>serif_28</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
-					<label>$VAR[VidView_WhenHeading]</label>
-				</control>
-				<control type="label">
-					<left>288</left>
-					<top>24</top>
-					<width>212</width>
-					<height>32</height>
-					<font>small_20_semibold</font>
-					<align>right</align>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$VAR[VidView_CardTag]</label>
-				</control>
-				<!-- the first column flush left, the last flush right, the one between centred (the panel's middle: 250).
-				     A film or episode: the outer columns equally narrow, so "2 Std. 40 Min." fits in one line; with a 12-hour clock
-				     ("10:48 PM") the first gets more -->
-				<include content="VidView_CardColumn">
-					<param name="left" value="0"/>
-					<param name="width" value="92"/>
-					<param name="caption" value="$VAR[VidView_CardCap1]"/>
-					<param name="value" value="$VAR[VidView_CardVal1]"/>
-					<param name="sub" value="$VAR[VidView_CardSub1]"/>
-					<param name="visible" value="$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]"/>
-				</include>
-				<include content="VidView_CardColumn">
-					<param name="left" value="128"/>
-					<param name="width" value="244"/>
-					<param name="align" value="center"/>
-					<param name="caption" value="$VAR[VidView_CardCap2]"/>
-					<param name="value" value="$VAR[VidView_CardVal2]"/>
-					<param name="sub" value="$VAR[VidView_CardSub2]"/>
-					<param name="visible" value="$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]"/>
-				</include>
-				<include content="VidView_CardColumn">
-					<param name="left" value="0"/>
-					<param name="width" value="138"/>
-					<param name="caption" value="$VAR[VidView_CardCap1]"/>
-					<param name="value" value="$VAR[VidView_CardVal1]"/>
-					<param name="sub" value="$VAR[VidView_CardSub1]"/>
-					<param name="visible" value="$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]"/>
-				</include>
-				<include content="VidView_CardColumn">
-					<param name="left" value="180"/>
-					<param name="width" value="192"/>
-					<param name="align" value="center"/>
-					<param name="caption" value="$VAR[VidView_CardCap2]"/>
-					<param name="value" value="$VAR[VidView_CardVal2]"/>
-					<param name="sub" value="$VAR[VidView_CardSub2]"/>
-					<param name="visible" value="$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]"/>
-				</include>
-				<include content="VidView_CardColumn">
-					<param name="left" value="412"/>
-					<param name="width" value="88"/>
-					<param name="align" value="right"/>
-					<param name="caption" value="$VAR[VidView_CardCap3]"/>
-					<param name="value" value="$VAR[VidView_CardVal3]"/>
-					<param name="sub" value=""/>
-					<param name="visible" value="$EXP[VidView_IsPlayable]"/>
-				</include>
-				<control type="image">
-					<left>110</left>
-					<top>80</top>
-					<width>2</width>
-					<height>86</height>
-					<texture colordiffuse="e_line_over">common/white.png</texture>
-					<visible>$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]</visible>
-				</control>
-				<control type="image">
-					<left>178</left>
-					<top>80</top>
-					<width>2</width>
-					<height>86</height>
-					<texture colordiffuse="e_line_over">common/white.png</texture>
-					<visible>$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]</visible>
-				</control>
-				<control type="image">
-					<left>390</left>
-					<top>80</top>
-					<width>2</width>
-					<height>86</height>
-					<texture colordiffuse="e_line_over">common/white.png</texture>
-					<visible>$EXP[VidView_IsPlayable]</visible>
-				</control>
-				<!-- a show or season: three equal columns -->
-				<include content="VidView_CardColumn">
-					<param name="left" value="0"/>
-					<param name="width" value="140"/>
-					<param name="caption" value="$VAR[VidView_CardCap1]"/>
-					<param name="value" value="$VAR[VidView_CardVal1]"/>
-					<param name="sub" value="$VAR[VidView_CardSub1]"/>
-					<param name="visible" value="$EXP[VidView_CardThree]"/>
-				</include>
-				<include content="VidView_CardColumn">
-					<param name="left" value="178"/>
-					<param name="width" value="144"/>
-					<param name="align" value="center"/>
-					<param name="caption" value="$VAR[VidView_CardCap2]"/>
-					<param name="value" value="$VAR[VidView_CardVal2]"/>
-					<param name="sub" value="$VAR[VidView_CardSub2]"/>
-					<param name="visible" value="$EXP[VidView_CardThree]"/>
-				</include>
-				<include content="VidView_CardColumn">
-					<param name="left" value="360"/>
-					<param name="width" value="140"/>
-					<param name="align" value="right"/>
-					<param name="caption" value="$VAR[VidView_CardCap3]"/>
-					<param name="value" value="$VAR[VidView_CardVal3]"/>
-					<param name="sub" value=""/>
-					<param name="visible" value="$EXP[VidView_CardThree]"/>
-				</include>
-				<control type="image">
-					<left>176</left>
-					<top>80</top>
-					<width>2</width>
-					<height>86</height>
-					<texture colordiffuse="e_line_over">common/white.png</texture>
-					<visible>$EXP[VidView_CardThree]</visible>
-				</control>
-				<control type="image">
-					<left>322</left>
-					<top>80</top>
-					<width>2</width>
-					<height>86</height>
-					<texture colordiffuse="e_line_over">common/white.png</texture>
-					<visible>$EXP[VidView_CardThree]</visible>
-				</control>
-				<!-- a collection (or a show without its number of seasons): two equal columns -->
-				<include content="VidView_CardColumn">
-					<param name="left" value="0"/>
-					<param name="width" value="210"/>
-					<param name="caption" value="$VAR[VidView_CardCap1]"/>
-					<param name="value" value="$VAR[VidView_CardVal1]"/>
-					<param name="sub" value="$VAR[VidView_CardSub1]"/>
-					<param name="visible" value="$EXP[VidView_CardTwo]"/>
-				</include>
-				<include content="VidView_CardColumn">
-					<param name="left" value="290"/>
-					<param name="width" value="210"/>
-					<param name="align" value="right"/>
-					<param name="caption" value="$VAR[VidView_CardCap2]"/>
-					<param name="value" value="$VAR[VidView_CardVal2]"/>
-					<param name="sub" value="$VAR[VidView_CardSub2]"/>
-					<param name="visible" value="$EXP[VidView_CardTwo]"/>
-				</include>
-				<control type="image">
-					<left>249</left>
-					<top>80</top>
-					<width>2</width>
-					<height>86</height>
-					<texture colordiffuse="e_line_over">common/white.png</texture>
-					<visible>$EXP[VidView_CardTwo]</visible>
-				</control>
-				<include content="VidView_CardColumn">
-					<param name="left" value="0"/>
-					<param name="width" value="440"/>
-					<param name="caption" value="$VAR[VidView_CardCap1]"/>
-					<param name="value" value="$VAR[VidView_CardVal1]"/>
-					<param name="sub" value="$VAR[VidView_CardSub1]"/>
-					<param name="visible" value="!$EXP[VidView_IsPlayable] + !$EXP[VidView_CardCol2] + !$EXP[VidView_CardCol3]"/>
-				</include>
-				<!-- how much of a film is seen, under its percentage: part of it (resume point), none or all -->
-				<control type="progress">
-					<left>412</left>
-					<top>152</top>
-					<width>176</width>
-					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
-					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
-					<info>ListItem.PercentPlayed</info>
-					<visible>$EXP[VidView_IsPlayable] + $EXP[EC_LIResumable]</visible>
-					<include>EC_Half</include>
-				</control>
-				<control type="image">
-					<left>412</left>
-					<top>152</top>
-					<width>176</width>
-					<height>16</height>
-					<texture border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texture>
-					<visible>$EXP[VidView_IsPlayable] + !$EXP[EC_LIResumable] + !$EXP[ListItemWatched]</visible>
-					<include>EC_Half</include>
-				</control>
-				<control type="image">
-					<left>412</left>
-					<top>152</top>
-					<width>176</width>
-					<height>16</height>
-					<texture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</texture>
-					<visible>$EXP[VidView_IsPlayable] + !$EXP[EC_LIResumable] + $EXP[ListItemWatched]</visible>
-					<include>EC_Half</include>
-				</control>
-				<control type="label">
-					<left>0</left>
-					<top>194</top>
-					<width>440</width>
-					<height>24</height>
-					<font>small_18_semibold</font>
-					<textcolor>$VAR[EC_Ink3]</textcolor>
-					<label>$INFO[ListItem.DateAdded,$LOCALIZE[31178] ,]</label>
-					<visible>$EXP[VidView_IsPlayable]</visible>
-				</control>
-				<control type="progress">
-					<left>0</left>
-					<top>196</top>
-					<width>1000</width>
-					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
-					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
-					<info>ListItem.Property(WatchedEpisodePercent)</info>
-					<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_EpSvc]</visible>
-					<include>EC_Half</include>
-				</control>
-				<!-- the same from TMDb Helper's count, for a show the add-on gives no count of its own -->
-				<control type="progress">
-					<left>0</left>
-					<top>196</top>
-					<width>1000</width>
-					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
-					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
-					<info>Window(Home).Property(TMDbHelper.ListItem.watchedprogress)</info>
-					<visible>$EXP[VidView_EpSvc]</visible>
-					<include>EC_Half</include>
+				<visible>$EXP[VidView_FactsOn]</visible>
+				<!-- 94.5 % (500 becomes 473): 24 px inside the card on every side -->
+				<control type="group">
+					<animation effect="zoom" start="94.545" end="94.545" center="433,134" time="0" condition="true">Conditional</animation>
+					<!-- "Wann passt es?" in columns, a caption over a value: a film or episode Ende / Länge / Gesehen, a show
+					     or season Gesehen / noch offen / Staffeln, a collection Gesehen / noch offen. Top right what kind of
+					     evening it makes (a show: its status); the bottom line the date added, or the episode progress -->
+					<control type="image">
+						<left>0</left>
+						<top>28</top>
+						<width>24</width>
+						<height>24</height>
+						<texture colordiffuse="$VAR[EC_Ink]">$VAR[VidView_WhenIcon]</texture>
+					</control>
+					<control type="label">
+						<left>34</left>
+						<top>24</top>
+						<width>186</width>
+						<height>36</height>
+						<font>serif_28</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$VAR[VidView_WhenHeading]</label>
+					</control>
+					<control type="label">
+						<left>288</left>
+						<top>24</top>
+						<width>212</width>
+						<height>32</height>
+						<font>small_20_semibold</font>
+						<align>right</align>
+						<textcolor>$VAR[EC_Ink2]</textcolor>
+						<label>$VAR[VidView_CardTag]</label>
+					</control>
+					<!-- the first column flush left, the last flush right, the one between centred (the panel's middle: 250).
+					     A film or episode: the outer columns equally narrow, so "2 Std. 40 Min." fits in one line; with a 12-hour clock
+					     ("10:48 PM") the first gets more -->
+					<include content="VidView_CardColumn">
+						<param name="left" value="0"/>
+						<param name="width" value="92"/>
+						<param name="caption" value="$VAR[VidView_CardCap1]"/>
+						<param name="value" value="$VAR[VidView_CardVal1]"/>
+						<param name="sub" value="$VAR[VidView_CardSub1]"/>
+						<param name="visible" value="$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]"/>
+					</include>
+					<include content="VidView_CardColumn">
+						<param name="left" value="128"/>
+						<param name="width" value="244"/>
+						<param name="align" value="center"/>
+						<param name="caption" value="$VAR[VidView_CardCap2]"/>
+						<param name="value" value="$VAR[VidView_CardVal2]"/>
+						<param name="sub" value="$VAR[VidView_CardSub2]"/>
+						<param name="visible" value="$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]"/>
+					</include>
+					<include content="VidView_CardColumn">
+						<param name="left" value="0"/>
+						<param name="width" value="138"/>
+						<param name="caption" value="$VAR[VidView_CardCap1]"/>
+						<param name="value" value="$VAR[VidView_CardVal1]"/>
+						<param name="sub" value="$VAR[VidView_CardSub1]"/>
+						<param name="visible" value="$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]"/>
+					</include>
+					<include content="VidView_CardColumn">
+						<param name="left" value="180"/>
+						<param name="width" value="192"/>
+						<param name="align" value="center"/>
+						<param name="caption" value="$VAR[VidView_CardCap2]"/>
+						<param name="value" value="$VAR[VidView_CardVal2]"/>
+						<param name="sub" value="$VAR[VidView_CardSub2]"/>
+						<param name="visible" value="$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]"/>
+					</include>
+					<include content="VidView_CardColumn">
+						<param name="left" value="412"/>
+						<param name="width" value="88"/>
+						<param name="align" value="right"/>
+						<param name="caption" value="$VAR[VidView_CardCap3]"/>
+						<param name="value" value="$VAR[VidView_CardVal3]"/>
+						<param name="sub" value=""/>
+						<param name="visible" value="$EXP[VidView_IsPlayable]"/>
+					</include>
+					<control type="image">
+						<left>110</left>
+						<top>80</top>
+						<width>2</width>
+						<height>86</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+						<visible>$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]</visible>
+					</control>
+					<control type="image">
+						<left>178</left>
+						<top>80</top>
+						<width>2</width>
+						<height>86</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+						<visible>$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]</visible>
+					</control>
+					<control type="image">
+						<left>390</left>
+						<top>80</top>
+						<width>2</width>
+						<height>86</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+						<visible>$EXP[VidView_IsPlayable]</visible>
+					</control>
+					<!-- a show or season: three equal columns -->
+					<include content="VidView_CardColumn">
+						<param name="left" value="0"/>
+						<param name="width" value="140"/>
+						<param name="caption" value="$VAR[VidView_CardCap1]"/>
+						<param name="value" value="$VAR[VidView_CardVal1]"/>
+						<param name="sub" value="$VAR[VidView_CardSub1]"/>
+						<param name="visible" value="$EXP[VidView_CardThree]"/>
+					</include>
+					<include content="VidView_CardColumn">
+						<param name="left" value="178"/>
+						<param name="width" value="144"/>
+						<param name="align" value="center"/>
+						<param name="caption" value="$VAR[VidView_CardCap2]"/>
+						<param name="value" value="$VAR[VidView_CardVal2]"/>
+						<param name="sub" value="$VAR[VidView_CardSub2]"/>
+						<param name="visible" value="$EXP[VidView_CardThree]"/>
+					</include>
+					<include content="VidView_CardColumn">
+						<param name="left" value="360"/>
+						<param name="width" value="140"/>
+						<param name="align" value="right"/>
+						<param name="caption" value="$VAR[VidView_CardCap3]"/>
+						<param name="value" value="$VAR[VidView_CardVal3]"/>
+						<param name="sub" value=""/>
+						<param name="visible" value="$EXP[VidView_CardThree]"/>
+					</include>
+					<control type="image">
+						<left>176</left>
+						<top>80</top>
+						<width>2</width>
+						<height>86</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+						<visible>$EXP[VidView_CardThree]</visible>
+					</control>
+					<control type="image">
+						<left>322</left>
+						<top>80</top>
+						<width>2</width>
+						<height>86</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+						<visible>$EXP[VidView_CardThree]</visible>
+					</control>
+					<!-- a collection (or a show without its number of seasons): two equal columns -->
+					<include content="VidView_CardColumn">
+						<param name="left" value="0"/>
+						<param name="width" value="210"/>
+						<param name="caption" value="$VAR[VidView_CardCap1]"/>
+						<param name="value" value="$VAR[VidView_CardVal1]"/>
+						<param name="sub" value="$VAR[VidView_CardSub1]"/>
+						<param name="visible" value="$EXP[VidView_CardTwo]"/>
+					</include>
+					<include content="VidView_CardColumn">
+						<param name="left" value="290"/>
+						<param name="width" value="210"/>
+						<param name="align" value="right"/>
+						<param name="caption" value="$VAR[VidView_CardCap2]"/>
+						<param name="value" value="$VAR[VidView_CardVal2]"/>
+						<param name="sub" value="$VAR[VidView_CardSub2]"/>
+						<param name="visible" value="$EXP[VidView_CardTwo]"/>
+					</include>
+					<control type="image">
+						<left>249</left>
+						<top>80</top>
+						<width>2</width>
+						<height>86</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+						<visible>$EXP[VidView_CardTwo]</visible>
+					</control>
+					<include content="VidView_CardColumn">
+						<param name="left" value="0"/>
+						<param name="width" value="440"/>
+						<param name="caption" value="$VAR[VidView_CardCap1]"/>
+						<param name="value" value="$VAR[VidView_CardVal1]"/>
+						<param name="sub" value="$VAR[VidView_CardSub1]"/>
+						<param name="visible" value="!$EXP[VidView_IsPlayable] + !$EXP[VidView_CardCol2] + !$EXP[VidView_CardCol3]"/>
+					</include>
+					<!-- how much of a film is seen, under its percentage: part of it (resume point), none or all -->
+					<control type="progress">
+						<left>412</left>
+						<top>152</top>
+						<width>176</width>
+						<height>16</height>
+						<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
+						<info>ListItem.PercentPlayed</info>
+						<visible>$EXP[VidView_IsPlayable] + $EXP[EC_LIResumable]</visible>
+						<include>EC_Half</include>
+					</control>
+					<control type="image">
+						<left>412</left>
+						<top>152</top>
+						<width>176</width>
+						<height>16</height>
+						<texture border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texture>
+						<visible>$EXP[VidView_IsPlayable] + !$EXP[EC_LIResumable] + !$EXP[ListItemWatched]</visible>
+						<include>EC_Half</include>
+					</control>
+					<control type="image">
+						<left>412</left>
+						<top>152</top>
+						<width>176</width>
+						<height>16</height>
+						<texture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</texture>
+						<visible>$EXP[VidView_IsPlayable] + !$EXP[EC_LIResumable] + $EXP[ListItemWatched]</visible>
+						<include>EC_Half</include>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>194</top>
+						<width>440</width>
+						<height>24</height>
+						<font>small_18_semibold</font>
+						<textcolor>$VAR[EC_Ink3]</textcolor>
+						<label>$INFO[ListItem.DateAdded,$LOCALIZE[31178] ,]</label>
+						<visible>$EXP[VidView_IsPlayable]</visible>
+					</control>
+					<control type="progress">
+						<left>0</left>
+						<top>196</top>
+						<width>1000</width>
+						<height>16</height>
+						<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
+						<info>ListItem.Property(WatchedEpisodePercent)</info>
+						<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_EpSvc]</visible>
+						<include>EC_Half</include>
+					</control>
+					<!-- the same from TMDb Helper's count, for a show the add-on gives no count of its own -->
+					<control type="progress">
+						<left>0</left>
+						<top>196</top>
+						<width>1000</width>
+						<height>16</height>
+						<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
+						<info>Window(Home).Property(TMDbHelper.ListItem.watchedprogress)</info>
+						<visible>$EXP[VidView_EpSvc]</visible>
+						<include>EC_Half</include>
+					</control>
 				</control>
 			</control>
 		</control>
@@ -1804,7 +1807,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Total_Film3]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- Spotlight, two small lines under Genre: "5 von 55  ·  53 ungesehen  ·  Ende um 18:10, vor Mitternacht" /
+	<!-- Spotlight, two small lines under Regie: "5 von 55  ·  53 ungesehen  ·  Ende um 18:10, vor Mitternacht" /
 	     "Gesehen  ·  Hinzugefügt am 01.07.2026" -->
 	<variable name="VidView_SpotHead">
 		<value condition="!ListItem.IsParentFolder + [[$EXP[VidView_IsPlayable] + Integer.IsGreater(ListItem.Duration(mins),0)] | $EXP[VidView_IsTVType] | String.IsEqual(ListItem.DBType,set)]">$VAR[VidView_Caption]  ·  $VAR[VidView_SpotEnd]</value>
@@ -1861,7 +1864,7 @@
 				<visible>$EXP[VidView_TaglineOn]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
-			<!-- 5 lines under a one-line title, 4 under a two-line title or a logo (so Regie / Genre still fit); one line less
+			<!-- 5 lines under a one-line title, 4 under a two-line title or a logo (so Regie still fit); one line less
 			     with two rows of chips (codecs and details, VidView_SpotPillsTwo), which take that line's room;
 			     a collection has no tagline, ratings or credits: 9 / 7 lines -->
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
@@ -2029,7 +2032,7 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<include content="VidView_SpotFlow"/>
 			</control>
-			<!-- Regie / Genre centred in the room between the block above (its ratings) and the two status lines: a centred
+			<!-- Regie centred in the room between the block above (its ratings) and the two status lines: a centred
 			     grouplist of [invisible twin of the block above + credits], ending above the status lines (32 + 460 = 492 = their
 			     top, 520 - 2 x 26 - 8). Centring twin + credits puts the credits exactly in the middle of what the block leaves
 			     free; when it leaves too little, Kodi aligns to the top and the credits follow right under the block -->
@@ -2054,14 +2057,6 @@
 					<label>$VAR[VidView_Credits]</label>
 					<visible>$EXP[VidView_CreditsOn]</visible>
 				</control>
-				<control type="label">
-					<width>760</width>
-					<height>30</height>
-					<font>ui_22_reg</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$LOCALIZE[515]: [COLOR $VAR[EC_Ink]]$VAR[VidView_Genre][/COLOR]</label>
-					<visible>$EXP[VidView_GenreOn]</visible>
-				</control>
 			</control>
 			<!-- the status lines docked right above the posters: bottom-aligned twin of the block above + the lines -->
 			<control type="grouplist">
@@ -2083,9 +2078,8 @@
 					<height>10</height>
 					<texture/>
 				</control>
-				<!-- invisible room of Regie / Genre: with a full block the status lines still go below them -->
+				<!-- invisible room of Regie: with a full block the status lines still go below them -->
 				<include content="EC_GapIf"><param name="h" value="32"/><param name="when" value="$EXP[VidView_CreditsOn]"/></include>
-				<include content="EC_GapIf"><param name="h" value="30"/><param name="when" value="$EXP[VidView_GenreOn]"/></include>
 				<control type="image">
 					<width>10</width>
 					<height>8</height>
