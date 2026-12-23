@@ -405,18 +405,26 @@
 		<value condition="$EXP[MusicView_IsArtist]">$INFO[ListItem.Property(Artist_Description)]</value>
 		<value>$INFO[ListItem.Property(Album_Description)]</value>
 	</variable>
+	<!-- Eclipse: a flat card of its own under the text, two columns, as Regie to Land in the video library (VidView_PartsOn): genre,
+	     style, year, length ...; the card above then ends 140 px higher, its text has 4, 3 and 2 lines. Not while music plays (that
+	     card needs the room), and for an artist only when something is known -->
+	<expression name="MusicView_PartsOn">!$EXP[Music_IsPlaying] + [String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song) | [$EXP[MusicView_IsArtist] + [!String.IsEmpty(ListItem.Genre) | !String.IsEmpty(ListItem.Property(Artist_Genre)) | !String.IsEmpty(ListItem.Property(Artist_Style)) | !String.IsEmpty(ListItem.Property(Artist_Formed)) | !String.IsEmpty(ListItem.Property(Artist_Born)) | !String.IsEmpty(ListItem.Property(Artist_YearsActive))]]]</expression>
+	<variable name="MusicView_DetailSub">
+		<value condition="String.IsEqual(ListItem.DBType,song) + $EXP[MusicView_PartsOn]">$INFO[ListItem.Artist]</value>
+		<value>$VAR[MusicView_Sub]</value>
+	</variable>
 	<!-- Eclipse: a short text leaves room in the card: under it a line each, as many as fit, as in the video library
 	     (VidView_FillLine): an album's style and mood, an artist's founding year or birthday, style and active years.
 	     Hidden textboxes 7755-7757 of 7 lines -->
-	<expression name="MusicView_HasFill_a">[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))] | [$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Born))] | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style))]</expression>
+	<expression name="MusicView_HasFill_a">!$EXP[MusicView_PartsOn] + [[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))] | [$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Born))] | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style))]]</expression>
 	<variable name="MusicView_FillR_a">
 		<value condition="$EXP[MusicView_HasFill_a]">[CR]x</value>
 	</variable>
-	<expression name="MusicView_HasFill_b">[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Style))] | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Mood))]</expression>
+	<expression name="MusicView_HasFill_b">!$EXP[MusicView_PartsOn] + [[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Style))] | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Mood))]]</expression>
 	<variable name="MusicView_FillR_b">
 		<value condition="$EXP[MusicView_HasFill_b]">[CR]x</value>
 	</variable>
-	<expression name="MusicView_HasFill_c">[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))]</expression>
+	<expression name="MusicView_HasFill_c">!$EXP[MusicView_PartsOn] + [[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))]]</expression>
 	<variable name="MusicView_FillR_c">
 		<value condition="$EXP[MusicView_HasFill_c]">[CR]x</value>
 	</variable>
@@ -425,7 +433,7 @@
 		<value condition="Integer.IsGreater(Container(7753).NumPages,1)">[CR]x</value>
 	</variable>
 	<variable name="MusicView_FillR_play">
-		<value condition="$EXP[Music_IsPlaying]">[CR]x[CR]x[CR]x</value>
+		<value condition="$EXP[Music_IsPlaying] | $EXP[MusicView_PartsOn]">[CR]x[CR]x[CR]x</value>
 	</variable>
 	<variable name="MusicView_FillUsed">
 		<value>$VAR[MusicView_SpotText]$VAR[MusicView_FillR_title]$VAR[MusicView_FillR_play]</value>
@@ -768,7 +776,7 @@
 			<top>168</top>
 			<width>520</width>
 			<height>848</height>
-			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide] + !$EXP[Music_IsPlaying]</visible>
+			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide] + !$EXP[Music_IsPlaying] + !$EXP[MusicView_PartsOn]</visible>
 			<include>Anim_FadeVisible</include>
 			<include content="EC_Card">
 				<param name="page" value="true"/>
@@ -784,6 +792,71 @@
 			<include content="EC_Card">
 				<param name="page" value="true"/>
 			</include>
+		</control>
+		<control type="group">
+			<left>page_margin</left>
+			<top>168</top>
+			<width>520</width>
+			<height>708</height>
+			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide] + $EXP[MusicView_PartsOn]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+		</control>
+		<!-- genre, style, year, length ... on their own card, 94.5 % like the rest (video library: "Regie to Land") -->
+		<control type="group">
+			<left>page_margin</left>
+			<top>916</top>
+			<width>520</width>
+			<height>100</height>
+			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide] + $EXP[MusicView_PartsOn]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+			<control type="group">
+				<control type="group">
+					<animation effect="zoom" start="94.545" end="94.545" center="433,50" time="0" condition="true">Conditional</animation>
+					<control type="grouplist">
+						<left>0</left>
+						<top>15</top>
+						<width>246</width>
+						<height>74</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31140]:"/><param name="value" value="$INFO[ListItem.Genre]"/><param name="w_de" value="175"/><param name="w_en" value="175"/><param name="when" value="!$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Genre)"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31150]:"/><param name="value" value="$INFO[ListItem.Album]"/><param name="w_de" value="172"/><param name="w_en" value="172"/><param name="when" value="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Album)"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31389]:"/><param name="value" value="$INFO[ListItem.Property(Album_Style)]"/><param name="w_de" value="205"/><param name="w_en" value="186"/><param name="when" value="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31597]:"/><param name="value" value="$INFO[ListItem.Property(Album_Label)]"/><param name="w_de" value="178"/><param name="w_en" value="178"/><param name="when" value="String.IsEqual(ListItem.DBType,album) + String.IsEmpty(ListItem.Property(Album_Style)) + !String.IsEmpty(ListItem.Property(Album_Label))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31598]:"/><param name="value" value="$INFO[ListItem.Property(Album_Mood)]"/><param name="w_de" value="130"/><param name="w_en" value="176"/><param name="when" value="String.IsEqual(ListItem.DBType,album) + String.IsEmpty(ListItem.Property(Album_Style)) + String.IsEmpty(ListItem.Property(Album_Label)) + !String.IsEmpty(ListItem.Property(Album_Mood))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31679]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Formed)]"/><param name="w_de" value="130"/><param name="w_en" value="159"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31681]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Born)]"/><param name="w_de" value="150"/><param name="w_en" value="189"/><param name="when" value="$EXP[MusicView_IsArtist] + String.IsEmpty(ListItem.Property(Artist_Formed)) + !String.IsEmpty(ListItem.Property(Artist_Born))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31683]:"/><param name="value" value="$INFO[ListItem.Property(Artist_YearsActive)]"/><param name="w_de" value="185"/><param name="w_en" value="173"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))"/></include>
+					</control>
+					<control type="image">
+						<left>249</left>
+						<top>20</top>
+						<width>2</width>
+						<height>60</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+						<visible>!$EXP[MusicView_IsArtist] | [[!String.IsEmpty(ListItem.Property(Artist_Formed)) | !String.IsEmpty(ListItem.Property(Artist_Born)) | !String.IsEmpty(ListItem.Property(Artist_YearsActive))] + [!String.IsEmpty(ListItem.Genre) | !String.IsEmpty(ListItem.Property(Artist_Genre)) | !String.IsEmpty(ListItem.Property(Artist_Style))]]</visible>
+					</control>
+					<control type="grouplist">
+						<left>262</left>
+						<top>15</top>
+						<width>238</width>
+						<height>74</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31136]:"/><param name="value" value="$INFO[ListItem.Year]"/><param name="w_de" value="183"/><param name="w_en" value="181"/><param name="when" value="!$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Year)"/></include>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31176]:"/><param name="value" value="$INFO[ListItem.Duration]"/><param name="w_de" value="167"/><param name="w_en" value="159"/><param name="when" value="!$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Duration)"/></include>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31140]:"/><param name="value" value="$INFO[ListItem.Genre]"/><param name="w_de" value="167"/><param name="w_en" value="167"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Genre) + String.IsEmpty(ListItem.Property(Artist_Genre))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31140]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Genre)]"/><param name="w_de" value="167"/><param name="w_en" value="167"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Genre))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31389]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Style)]"/><param name="w_de" value="197"/><param name="w_en" value="178"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Style))"/></include>
+					</control>
+				</control>
+			</control>
 		</control>
 		<control type="group">
 			<left>page_margin</left>
@@ -871,7 +944,8 @@
 						<font>ui_26</font>
 						<align>center</align>
 						<textcolor>$VAR[EC_Ink]</textcolor>
-						<label>$VAR[MusicView_Sub]</label>
+						<label>$VAR[MusicView_DetailSub]</label>
+						<visible>![$EXP[MusicView_PartsOn] + $EXP[MusicView_IsArtist]]</visible>
 					</control>
 					<control type="label">
 						<width>500</width>
@@ -880,6 +954,7 @@
 						<align>center</align>
 						<textcolor>$VAR[EC_Ink2]</textcolor>
 						<label>$VAR[MusicView_Meta]</label>
+						<visible>!$EXP[MusicView_PartsOn]</visible>
 					</control>
 					<control type="image">
 						<width>10</width>
@@ -895,7 +970,7 @@
 						<textcolor>$VAR[EC_Body]</textcolor>
 						<label>$VAR[MusicView_SpotText]</label>
 						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
-						<visible>!$EXP[Music_IsPlaying] + !Integer.IsGreater(Container(7751).NumPages,1) + !Integer.IsGreater(Container(7753).NumPages,1)</visible>
+						<visible>!$EXP[Music_IsPlaying] + !$EXP[MusicView_PartsOn] + !Integer.IsGreater(Container(7751).NumPages,1) + !Integer.IsGreater(Container(7753).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
@@ -904,7 +979,7 @@
 						<textcolor>$VAR[EC_Body]</textcolor>
 						<label>$VAR[MusicView_SpotText]</label>
 						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
-						<visible>!$EXP[Music_IsPlaying] + !Integer.IsGreater(Container(7751).NumPages,1) + Integer.IsGreater(Container(7753).NumPages,1)</visible>
+						<visible>!$EXP[Music_IsPlaying] + !$EXP[MusicView_PartsOn] + !Integer.IsGreater(Container(7751).NumPages,1) + Integer.IsGreater(Container(7753).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
@@ -913,7 +988,7 @@
 						<textcolor>$VAR[EC_Body]</textcolor>
 						<label>$VAR[MusicView_SpotText]</label>
 						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
-						<visible>!$EXP[Music_IsPlaying] + Integer.IsGreater(Container(7751).NumPages,1)</visible>
+						<visible>!$EXP[Music_IsPlaying] + !$EXP[MusicView_PartsOn] + Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
@@ -922,7 +997,7 @@
 						<textcolor>$VAR[EC_Body]</textcolor>
 						<label>$VAR[MusicView_SpotText]</label>
 						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
-						<visible>$EXP[Music_IsPlaying] + !Integer.IsGreater(Container(7753).NumPages,1) + !Integer.IsGreater(Container(7751).NumPages,1)</visible>
+						<visible>[$EXP[Music_IsPlaying] | $EXP[MusicView_PartsOn]] + !Integer.IsGreater(Container(7753).NumPages,1) + !Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
@@ -931,7 +1006,7 @@
 						<textcolor>$VAR[EC_Body]</textcolor>
 						<label>$VAR[MusicView_SpotText]</label>
 						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
-						<visible>$EXP[Music_IsPlaying] + Integer.IsGreater(Container(7753).NumPages,1) + !Integer.IsGreater(Container(7751).NumPages,1)</visible>
+						<visible>[$EXP[Music_IsPlaying] | $EXP[MusicView_PartsOn]] + Integer.IsGreater(Container(7753).NumPages,1) + !Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
@@ -940,15 +1015,15 @@
 						<textcolor>$VAR[EC_Body]</textcolor>
 						<label>$VAR[MusicView_SpotText]</label>
 						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
-						<visible>$EXP[Music_IsPlaying] + Integer.IsGreater(Container(7751).NumPages,1)</visible>
+						<visible>[$EXP[Music_IsPlaying] | $EXP[MusicView_PartsOn]] + Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
 					<include content="EC_GapIf"><param name="h" value="14"/><param name="when" value="[$EXP[MusicView_HasFill_a] + !Integer.IsGreater(Container(7755).NumPages,1)] | [$EXP[MusicView_HasFill_b] + !Integer.IsGreater(Container(7756).NumPages,1)] | [$EXP[MusicView_HasFill_c] + !Integer.IsGreater(Container(7757).NumPages,1)]"/></include>
-					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31679]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Formed)]"/><param name="w_de" value="372"/><param name="w_en" value="403"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed)) + !Integer.IsGreater(Container(7755).NumPages,1)"/></include>
-					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31681]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Born)]"/><param name="w_de" value="393"/><param name="w_en" value="435"/><param name="when" value="$EXP[MusicView_IsArtist] + String.IsEmpty(ListItem.Property(Artist_Formed)) + !String.IsEmpty(ListItem.Property(Artist_Born)) + !Integer.IsGreater(Container(7755).NumPages,1)"/></include>
-					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31389]:"/><param name="value" value="$INFO[ListItem.Property(Album_Style)]"/><param name="w_de" value="453"/><param name="w_en" value="432"/><param name="when" value="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style)) + !Integer.IsGreater(Container(7755).NumPages,1)"/></include>
-					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31389]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Style)]"/><param name="w_de" value="453"/><param name="w_en" value="432"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Style)) + !Integer.IsGreater(Container(7756).NumPages,1)"/></include>
-					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31598]:"/><param name="value" value="$INFO[ListItem.Property(Album_Mood)]"/><param name="w_de" value="378"/><param name="w_en" value="424"/><param name="when" value="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Mood)) + !Integer.IsGreater(Container(7756).NumPages,1)"/></include>
-					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31683]:"/><param name="value" value="$INFO[ListItem.Property(Artist_YearsActive)]"/><param name="w_de" value="432"/><param name="w_en" value="418"/><param name="when" value="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive)) + !Integer.IsGreater(Container(7757).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31679]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Formed)]"/><param name="w_de" value="372"/><param name="w_en" value="403"/><param name="when" value="!$EXP[MusicView_PartsOn] + $EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed)) + !Integer.IsGreater(Container(7755).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31681]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Born)]"/><param name="w_de" value="393"/><param name="w_en" value="435"/><param name="when" value="!$EXP[MusicView_PartsOn] + $EXP[MusicView_IsArtist] + String.IsEmpty(ListItem.Property(Artist_Formed)) + !String.IsEmpty(ListItem.Property(Artist_Born)) + !Integer.IsGreater(Container(7755).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31389]:"/><param name="value" value="$INFO[ListItem.Property(Album_Style)]"/><param name="w_de" value="453"/><param name="w_en" value="432"/><param name="when" value="!$EXP[MusicView_PartsOn] + String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style)) + !Integer.IsGreater(Container(7755).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31389]:"/><param name="value" value="$INFO[ListItem.Property(Artist_Style)]"/><param name="w_de" value="453"/><param name="w_en" value="432"/><param name="when" value="!$EXP[MusicView_PartsOn] + $EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Style)) + !Integer.IsGreater(Container(7756).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31598]:"/><param name="value" value="$INFO[ListItem.Property(Album_Mood)]"/><param name="w_de" value="378"/><param name="w_en" value="424"/><param name="when" value="!$EXP[MusicView_PartsOn] + String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Mood)) + !Integer.IsGreater(Container(7756).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31683]:"/><param name="value" value="$INFO[ListItem.Property(Artist_YearsActive)]"/><param name="w_de" value="432"/><param name="w_en" value="418"/><param name="when" value="!$EXP[MusicView_PartsOn] + $EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive)) + !Integer.IsGreater(Container(7757).NumPages,1)"/></include>
 				</control>
 				<!-- what still fits under the text (VidView_FillLine); 7758: the text is longer than its box, only then it scrolls -->
 				<include content="VidView_FillMeasure"><param name="id" value="7758"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]"/></include>

@@ -1,7 +1,9 @@
 """Director, cast, writers and country of the focused item for the video library's cards. Kodi's lists carry no cast, and a show
 has no directors or writers of its own: those of most of its episodes are taken.
 
-    Facts.check()   called by eclipse_studio.videos when the focus rests: sets Window(Home).Property(eclipse.facts.*):
+    Facts.wait()    the pause between two ticks of eclipse_studio.videos: looks at the focused item every LOOK seconds, so its
+                    names do not wait for the tick (0.5 s when nothing moved for a while)
+    Facts.check()   a new item has the focus: sets Window(Home).Property(eclipse.facts.*):
                     cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
                     flat card, VidView_PartsOn) and .id, .type (the item they belong to; the skin compares both)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
@@ -14,13 +16,16 @@ from collections import Counter
 import xbmc
 
 import eclipse_next
+from eclipse_common import info_labels
 
-LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season')
+LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Country')
 SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
           'episode': ('VideoLibrary.GetEpisodeDetails', 'episodeid', 'episodedetails')}
 NAMES = 4        # names in the cast line (one line, cut at the card's edge)
 WRITERS = 3      # a show's or season's most frequent writers
 KEEP = 300
+LOOK = 0.08      # seconds between two looks at the focused item
+SCROLL = 0.25    # focus changes closer than this are scrolling: an item not read yet waits until it rests
 WAIT = 6.0       # seconds the service is waited for
 # $VAR[VidView_SvcOn]: the service holds this item
 SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
@@ -97,10 +102,33 @@ class Facts(object):
         self.cache = {}
         self.until = 0.0    # the service is waited for until then
         self.missing = []
+        self.item = None    # the item looked at last
+        self.moved = 0.0    # when the focus came to it
+        self.due = False    # it is not written yet
+
+    def wait(self, monitor, seconds):
+        """monitor.waitForAbort(seconds), writing a newly focused item meanwhile."""
+        end = time.time() + seconds
+        while True:
+            self.check()
+            left = end - time.time()
+            if left <= 0:
+                return monitor.abortRequested()
+            if monitor.waitForAbort(min(LOOK, left)):
+                return True
 
     def check(self):
-        self.until = 0.0
-        item = tuple(xbmc.getInfoLabel(label) for label in LABELS)
+        *item, country = info_labels(*LABELS)
+        item, now = tuple(item), time.time()
+        if item != self.item:
+            scrolling = now - self.moved < SCROLL
+            self.item, self.moved, self.due = item, now, True
+            self.until = 0.0
+            if scrolling and item not in self.cache:
+                return
+        if not self.due or (item not in self.cache and now - self.moved < LOOK and self.moved != now):
+            return
+        self.due = False
         if item[0] not in ('movie', 'set', 'tvshow', 'season', 'episode'):
             return
         if item not in self.cache:
@@ -108,7 +136,7 @@ class Facts(object):
                 self.cache.clear()
             self.cache[item] = read(*item)
             if not self.cache[item].get('country1'):
-                self.cache[item]['country1'] = first(xbmc.getInfoLabel('ListItem.Country'))
+                self.cache[item]['country1'] = first(country)
         facts = self.cache[item]
         # no item while the lines change
         self.home.clearProperty('eclipse.facts.type')
@@ -130,6 +158,7 @@ class Facts(object):
                 name = first(xbmc.getInfoLabel(SERVICE[key]))
                 if name:
                     self.home.setProperty('eclipse.facts.%s1' % key, name)
+                    self.cache.get(self.item, {})[key + '1'] = name
                     self.missing.remove(key)
             if not self.missing:
                 self.until = 0.0

@@ -738,7 +738,7 @@ def videos():
             dt, tick_at = now - tick_at, now
             if resting:
                 if flag('ECPy_LibRest'):
-                    if monitor.waitForAbort(mh.IDLE_TICK):
+                    if facts.wait(monitor, mh.IDLE_TICK):
                         break
                     continue
                 resting = False
@@ -763,7 +763,6 @@ def videos():
                     next_episode(home)
                     bar_folder = season_bar(home, bar_folder)
                     stills.check()
-                    facts.check()
                     if views.check():  # a new folder: its saved view
                         activity = now
                     views_hot = views.loading or bool(views.plugin)
@@ -791,7 +790,7 @@ def videos():
                 if not xbmc.getCondVisibility(mh.FANART_CYCLE):
                     library.setProperty(mh.PAUSE, 'True')
                 lib.cache.save()
-            if monitor.waitForAbort(mh.TICK if now - activity < IDLE_AFTER else mh.IDLE_TICK):
+            if facts.wait(monitor, mh.TICK if now - activity < IDLE_AFTER else mh.IDLE_TICK):
                 break
     finally:
         lib.close()
