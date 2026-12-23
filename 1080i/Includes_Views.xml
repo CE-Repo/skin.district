@@ -51,8 +51,50 @@
 			<include>EC_RainOverlay</include>
 		</definition>
 	</include>
+	<!-- live TV's page: the focused programme's fanart (EC_TvArt); without one the last picture stays, also that of
+	     another window (eclipse.libblur.last), and until there is one that of Home:
+	     eclipse.ambient is a mirrored 2 x 2 tile with the picture top right (eclipse_host.py, Ambient), so twice the
+	     screen's size and moved left by one screen it shows just the picture -->
+	<include name="EC_LastBackground">
+		<param name="empty">false</param>
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>-1920</left>
+				<top>0</top>
+				<width>3840</width>
+				<height>2160</height>
+				<aspectratio>scale</aspectratio>
+				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + String.IsEmpty(Window(Home).Property(eclipse.libblur)) + String.IsEmpty(Window(Home).Property(eclipse.libblur.last)) + !String.IsEmpty(Window(Home).Property(eclipse.ambient))</visible>
+				<include>Anim_BackgroundCrossfade</include>
+				<texture background="true" colordiffuse="e_backdropdim">$INFO[Window(Home).Property(eclipse.ambient)]</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<aspectratio>scale</aspectratio>
+				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + [!String.IsEmpty(Window(Home).Property(eclipse.libblur)) | !String.IsEmpty(Window(Home).Property(eclipse.libblur.last))]</visible>
+				<include>Anim_BackgroundCrossfade</include>
+				<texture background="true" colordiffuse="e_backdropdim">$VAR[EC_LastBlur]</texture>
+			</control>
+			<include>EC_RainOverlay</include>
+		</definition>
+	</include>
+	<variable name="EC_LastBlur">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.libblur))">$INFO[Window(Home).Property(eclipse.libblur)]</value>
+		<value>$INFO[Window(Home).Property(eclipse.libblur.last)]</value>
+	</variable>
 	<variable name="EC_PageArt">
 		<value condition="ListItem.IsParentFolder"/>
+		<value condition="$EXP[EC_TvArt] + String.IsEmpty(ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.fanart)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
 	</variable>
 	<!-- the card behind a list of the library's windows, as Favourites, Programs ...

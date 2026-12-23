@@ -33,7 +33,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '42'
+REV = '43'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -400,6 +400,7 @@ class LibBlur(InfoBlur):
     PROP = 'eclipse.libblur'
     SRC = 'eclipse.libblur.src'
     WIN = 'eclipse.libblur.win'
+    LAST = 'eclipse.libblur.last'  # the last picture dropped: live TV goes on showing it
     SETTLE = 0.25
 
     def __init__(self, home):
@@ -410,6 +411,9 @@ class LibBlur(InfoBlur):
 
     def drop(self):
         self.wanted = ''
+        shown = self.home.getProperty(self.PROP)
+        if shown:
+            self.home.setProperty(self.LAST, shown)
         self.clear()
 
     def rest(self, source, win, now):

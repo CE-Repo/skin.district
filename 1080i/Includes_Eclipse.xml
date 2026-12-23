@@ -29,7 +29,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     EC_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     eclipse_host.REV) -->
-	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),42)</expression>
+	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),43)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -90,9 +90,12 @@
 		<value condition="![Window.IsActive(videos) | Window.IsActive(music)]">$VAR[EC_PageArt]</value>
 	</variable>
 	<!-- the window that picture belongs to: only there it is shown (EC_PageBackground); none while its list loads or a dialog is up -->
+	<!-- live TV has a fanart for the focused programme: Kodi's own, else the one TMDb Helper finds by its title -->
+	<expression name="EC_TvArt">[Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch)] + !ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | [$EXP[EC_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.fanart))]]</expression>
 	<variable name="ECPy_LibWin">
 		<value condition="Container.IsUpdating | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
 		<value condition="Window.IsActive(videos)">videos</value>
+		<value condition="$EXP[EC_TvArt]">pvr</value>
 		<value condition="Window.IsActive(music)">music</value>
 		<value condition="Window.IsActive(favouritesbrowser)">favourites</value>
 		<value condition="Window.IsActive(games)">games</value>
@@ -100,15 +103,16 @@
 		<value condition="Window.IsActive(programs)">programs</value>
 		<value condition="Window.IsActive(addonbrowser)">addons</value>
 		<value condition="Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)">playlist</value>
-		<value condition="Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)">pvr</value>
 	</variable>
 	<!-- the page has the plain ground, no fanart (as ECPy_LibArt and EC_PageBackground, whether or not the blurred background
 	     is on): the accent is the chosen one there, not the last film's (eclipse_filmcolour.py, plain). film: the slider
 	     Colour intensity shows what it does to the last film's colour -->
-	<expression name="ECPyE_PageWin">Window.IsActive(favouritesbrowser) | Window.IsActive(games) | Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor) | Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)</expression>
+	<expression name="ECPyE_PageWin">Window.IsActive(favouritesbrowser) | Window.IsActive(games) | Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)</expression>
 	<variable name="ECPy_Plain">
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow) | Window.IsActive(1170)"/>
 		<value condition="Window.IsActive(skinsettings) + Control.HasFocus(9526)">film</value>
+		<!-- live TV without a fanart keeps the last picture (EC_LastBackground) and the last colour -->
+		<value condition="Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)">film</value>
 		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[ECPyE_PageWin]] + Container.IsUpdating"/>
 		<value condition="Window.IsActive(videos) + [$EXP[EC_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
 		<value condition="Window.IsActive(music) + [$EXP[EC_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(artist.fanart)) | String.StartsWith(ListItem.Art(artist.fanart),Default)] + [String.IsEmpty(ListItem.Art(albumartist.fanart)) | String.StartsWith(ListItem.Art(albumartist.fanart),Default)] + [String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)]]]">1</value>
@@ -600,6 +604,8 @@
 	     fanart behind them; without buttons the cover - on a row the focused card's (empty here: the script reads it
 	     itself), else (menu bar) the spotlight's -->
 	<variable name="ECPy_HomeFanart">
+		<!-- live TV: the programme's fanart; without one the channel's logo gives the colour -->
+		<value condition="$EXP[EC_TvArt] + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation)">$VAR[EC_PageArt]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused]">$VAR[Home_HeroArtNow]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + !$EXP[Home_CardHero]">$INFO[Container(9101).ListItem.Art(poster)]</value>
 	</variable>

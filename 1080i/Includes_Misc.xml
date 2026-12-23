@@ -1085,75 +1085,309 @@
 			</control>
 		</definition>
 	</include>
+	<!-- beside the list (its card: 120-1200, 230-1016): a card with the channel's logo, below it one with the text -->
+	<variable name="Misc_PVRSymbol">
+		<value condition="ListItem.IsParentFolder">eclipse/icons/back_xl.png</value>
+		<value condition="ListItem.IsFolder">eclipse/icons/folder_xl.png</value>
+		<value>eclipse/icons/tv_l.png</value>
+	</variable>
+	<expression name="Misc_PVRPlotOnline">[Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch)] + $EXP[EC_TMDbH] + !ListItem.IsParentFolder + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Plot))</expression>
+	<expression name="Misc_PVRHasPlot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.PlotOutline) | $EXP[Misc_PVRPlotOnline]</expression>
+	<!-- recordings and timers have the disk space or the next timer in this place (their window files) -->
+	<expression name="Misc_PVRHasNext">!String.IsEmpty(ListItem.NextTitle) + !Window.IsActive(tvrecordings) + !Window.IsActive(tvtimers) + !Window.IsActive(tvtimerrules) + !Window.IsActive(radiorecordings) + !Window.IsActive(radiotimers) + !Window.IsActive(radiotimerrules)</expression>
+	<expression name="Misc_PVRFacts">!String.IsEmpty(ListItem.StartTime) + !String.IsEmpty(ListItem.EndTime)</expression>
+	<!-- the station's description, else the one TMDb Helper finds by the title -->
+	<variable name="Misc_PVRPlot">
+		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
+		<value condition="!String.IsEmpty(ListItem.PlotOutline)">$INFO[ListItem.PlotOutline]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.Plot)]</value>
+	</variable>
 	<include name="Misc_PVRInfoPanel">
 		<control type="group">
-			<left>list_panel_x</left>
-			<top>misc_pvr_top</top>
-			<width>list_panel_w</width>
+			<left>1240</left>
+			<top>230</top>
+			<width>560</width>
+			<height>786</height>
 			<visible>Integer.IsGreater(Container.NumItems,0)</visible>
-			<control type="image">
+			<control type="group">
 				<left>0</left>
 				<top>0</top>
-				<width>list_panel_w</width>
-				<height>300</height>
-				<aspectratio align="left" aligny="top">keep</aspectratio>
-				<fadetime>170</fadetime>
-				<texture background="true">$INFO[ListItem.Icon]</texture>
+				<width>560</width>
+				<height>270</height>
+				<include content="EC_Card">
+					<param name="page" value="true"/>
+				</include>
+				<control type="image">
+					<left>24</left>
+					<top>24</top>
+					<width>512</width>
+					<height>222</height>
+					<aspectratio>keep</aspectratio>
+					<fadetime>170</fadetime>
+					<texture background="true">$INFO[ListItem.Icon]</texture>
+					<visible>![String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</visible>
+				</control>
+				<!-- no logo (a folder of recordings ...): a symbol -->
+				<control type="image">
+					<left>232</left>
+					<top>87</top>
+					<width>96</width>
+					<height>96</height>
+					<texture colordiffuse="$VAR[EC_BtnInk]">$VAR[Misc_PVRSymbol]</texture>
+					<visible>[String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</visible>
+				</control>
 			</control>
-			<control type="label">
+			<control type="group">
 				<left>0</left>
-				<top>320</top>
-				<width>list_panel_w</width>
-				<height>28</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[EC_Accent]</textcolor>
-				<label>$INFO[ListItem.ChannelNumberLabel,,  ·  ]$INFO[ListItem.ChannelName]</label>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>352</top>
-				<width>list_panel_w</width>
-				<height>40</height>
-				<font>ui_22_bold</font>
-				<textcolor>$VAR[EC_Ink]</textcolor>
-				<label>$VAR[Misc_PVRTitle]$INFO[ListItem.EpisodeName,  ·  ,]</label>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>396</top>
-				<width>list_panel_w</width>
-				<height>28</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[EC_Ink3]</textcolor>
-				<label>$VAR[Misc_PVRMeta]</label>
-			</control>
-			<control type="progress">
-				<left>0</left>
-				<top>436</top>
-				<width>list_panel_w</width>
-				<height>2</height>
-				<info>ListItem.Progress</info>
-				<visible>ListItem.HasEpg</visible>
-			</control>
-			<control type="textbox">
-				<left>0</left>
-				<top>456</top>
-				<width>list_panel_w</width>
-				<height>230</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
-				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>700</top>
-				<width>list_panel_w</width>
-				<height>28</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[EC_Ink3]</textcolor>
-				<label>$INFO[ListItem.NextStartTime,$LOCALIZE[31126]  ,  ·  ]$INFO[ListItem.NextTitle]</label>
-				<visible>!String.IsEmpty(ListItem.NextTitle)</visible>
+				<top>310</top>
+				<width>560</width>
+				<height>476</height>
+				<include content="EC_Card">
+					<param name="page" value="true"/>
+				</include>
+				<control type="grouplist">
+					<left>24</left>
+					<top>24</top>
+					<width>512</width>
+					<height>428</height>
+					<orientation>vertical</orientation>
+					<itemgap>6</itemgap>
+					<control type="label">
+						<width>512</width>
+						<height>26</height>
+						<font>cap_20</font>
+						<textcolor>$VAR[EC_Accent]</textcolor>
+						<label>$INFO[ListItem.ChannelNumberLabel,,  ·  ]$INFO[ListItem.ChannelName]</label>
+						<visible>!String.IsEmpty(ListItem.ChannelName)</visible>
+					</control>
+					<control type="label">
+						<width>512</width>
+						<height>36</height>
+						<scroll>true</scroll>
+						<font>ui_26_bold</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$VAR[Misc_PVRTitle]</label>
+					</control>
+					<control type="label">
+						<width>512</width>
+						<height>28</height>
+						<scroll>true</scroll>
+						<font>ui_22</font>
+						<textcolor>$VAR[EC_Ink2]</textcolor>
+						<label>$INFO[ListItem.EpisodeName]</label>
+						<visible>!String.IsEmpty(ListItem.EpisodeName)</visible>
+					</control>
+					<control type="label">
+						<width>512</width>
+						<height>26</height>
+						<font>cap_20</font>
+						<textcolor>$VAR[EC_Ink3]</textcolor>
+						<label>$VAR[Misc_PVRMeta]</label>
+					</control>
+					<control type="progress">
+						<width>512</width>
+						<height>2</height>
+						<info>ListItem.Progress</info>
+						<visible>ListItem.HasEpg</visible>
+					</control>
+					<control type="group">
+						<width>512</width>
+						<height>4</height>
+					</control>
+					<!-- as many lines of 35 as fit above "next" -->
+					<control type="textbox">
+						<width>512</width>
+						<height>175</height>
+						<font>body_24</font>
+						<textcolor>$VAR[EC_Body]</textcolor>
+						<label>$VAR[Misc_PVRPlot]</label>
+						<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+						<visible>[$EXP[Misc_PVRHasPlot]] + $EXP[Misc_PVRHasNext] + !String.IsEmpty(ListItem.EpisodeName)</visible>
+					</control>
+					<control type="textbox">
+						<width>512</width>
+						<height>210</height>
+						<font>body_24</font>
+						<textcolor>$VAR[EC_Body]</textcolor>
+						<label>$VAR[Misc_PVRPlot]</label>
+						<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+						<visible>[$EXP[Misc_PVRHasPlot]] + [[$EXP[Misc_PVRHasNext] + String.IsEmpty(ListItem.EpisodeName)] | [![$EXP[Misc_PVRHasNext]] + !String.IsEmpty(ListItem.EpisodeName)]]</visible>
+					</control>
+					<control type="textbox">
+						<width>512</width>
+						<height>245</height>
+						<font>body_24</font>
+						<textcolor>$VAR[EC_Body]</textcolor>
+						<label>$VAR[Misc_PVRPlot]</label>
+						<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+						<visible>[$EXP[Misc_PVRHasPlot]] + ![$EXP[Misc_PVRHasNext]] + String.IsEmpty(ListItem.EpisodeName)</visible>
+					</control>
+					<control type="label">
+						<width>512</width>
+						<height>34</height>
+						<font>body_24</font>
+						<textcolor>$VAR[EC_Ink3]</textcolor>
+						<label>$LOCALIZE[19055]</label>
+						<visible>![$EXP[Misc_PVRHasPlot]] + ![$EXP[Misc_PVRFacts]]</visible>
+					</control>
+				</control>
+				<!-- no description: start, end and length in its place, and more about what comes next -->
+				<control type="group">
+					<left>24</left>
+					<top>196</top>
+					<width>512</width>
+					<height>100</height>
+					<visible>![$EXP[Misc_PVRHasPlot]] + $EXP[Misc_PVRFacts]</visible>
+					<control type="label">
+						<left>0</left>
+						<top>20</top>
+						<width>160</width>
+						<height>26</height>
+						<align>center</align>
+						<font>cap_20</font>
+						<textcolor>$VAR[EC_Ink3]</textcolor>
+						<label>$LOCALIZE[31422]</label>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>50</top>
+						<width>160</width>
+						<height>36</height>
+						<align>center</align>
+						<font>ui_26_bold</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$INFO[ListItem.StartTime]</label>
+					</control>
+					<control type="label">
+						<left>176</left>
+						<top>20</top>
+						<width>160</width>
+						<height>26</height>
+						<align>center</align>
+						<font>cap_20</font>
+						<textcolor>$VAR[EC_Ink3]</textcolor>
+						<label>$LOCALIZE[31540]</label>
+					</control>
+					<control type="label">
+						<left>176</left>
+						<top>50</top>
+						<width>160</width>
+						<height>36</height>
+						<align>center</align>
+						<font>ui_26_bold</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$INFO[ListItem.EndTime]</label>
+					</control>
+					<control type="label">
+						<left>352</left>
+						<top>20</top>
+						<width>160</width>
+						<height>26</height>
+						<align>center</align>
+						<font>cap_20</font>
+						<textcolor>$VAR[EC_Ink3]</textcolor>
+						<label>$LOCALIZE[31176]</label>
+					</control>
+					<control type="label">
+						<left>352</left>
+						<top>50</top>
+						<width>160</width>
+						<height>36</height>
+						<align>center</align>
+						<font>ui_26_bold</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</label>
+					</control>
+					<control type="image">
+						<left>168</left>
+						<top>18</top>
+						<width>1</width>
+						<height>68</height>
+						<texture colordiffuse="$VAR[EC_Line2]">common/white.png</texture>
+					</control>
+					<control type="image">
+						<left>344</left>
+						<top>18</top>
+						<width>1</width>
+						<height>68</height>
+						<texture colordiffuse="$VAR[EC_Line2]">common/white.png</texture>
+					</control>
+				</control>
+				<control type="group">
+					<left>24</left>
+					<top>368</top>
+					<width>512</width>
+					<height>90</height>
+					<visible>[$EXP[Misc_PVRHasPlot]] + $EXP[Misc_PVRHasNext]</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>512</width>
+						<height>1</height>
+						<texture colordiffuse="$VAR[EC_Line2]">common/white.png</texture>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>14</top>
+						<width>512</width>
+						<height>26</height>
+						<font>cap_20</font>
+						<textcolor>$VAR[EC_Accent]</textcolor>
+						<label>$LOCALIZE[31126]$INFO[ListItem.NextStartTime,  ·  ,]</label>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>42</top>
+						<width>512</width>
+						<height>34</height>
+						<scroll>true</scroll>
+						<font>ui_24_semibold</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$INFO[ListItem.NextTitle]</label>
+					</control>
+				</control>
+				<control type="group">
+					<left>24</left>
+					<top>320</top>
+					<width>512</width>
+					<height>90</height>
+					<visible>![$EXP[Misc_PVRHasPlot]] + $EXP[Misc_PVRHasNext]</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>512</width>
+						<height>1</height>
+						<texture colordiffuse="$VAR[EC_Line2]">common/white.png</texture>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>14</top>
+						<width>512</width>
+						<height>26</height>
+						<font>cap_20</font>
+						<textcolor>$VAR[EC_Accent]</textcolor>
+						<label>$LOCALIZE[31126]$INFO[ListItem.NextStartTime,  ·  ,]</label>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>42</top>
+						<width>512</width>
+						<height>34</height>
+						<scroll>true</scroll>
+						<font>ui_24_semibold</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$INFO[ListItem.NextTitle]</label>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>80</top>
+						<width>512</width>
+						<height>28</height>
+						<font>small_20</font>
+						<textcolor>$VAR[EC_Ink2]</textcolor>
+						<label>$INFO[ListItem.NextStartTime]$INFO[ListItem.NextEndTime, - ,]$INFO[ListItem.NextGenre,  ·  ,]</label>
+					</control>
+				</control>
 			</control>
 		</control>
 	</include>
