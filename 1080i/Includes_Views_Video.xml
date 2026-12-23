@@ -104,12 +104,27 @@
 		<value condition="$EXP[VidView_IsTVRoot]">$LOCALIZE[31332]</value>
 		<value condition="$EXP[VidView_IsInProgressTV]">$LOCALIZE[31688]</value>
 		<value condition="Container.Content(seasons) + !String.IsEmpty(Container.ListItem.TVShowTitle)">$INFO[Container.ListItem.TVShowTitle]</value>
+		<!-- TMDb Helper: the list's own name; "season 1" gets its show in front -->
+		<value condition="String.StartsWith(Container.FolderPath,plugin://plugin.video.themoviedb.helper) + !String.IsEmpty(Container.PluginCategory) + String.Contains(Container.FolderPath,info=episodes) + !String.IsEmpty(Container.ListItem.TVShowTitle)">$INFO[Container.ListItem.TVShowTitle]  ·  $INFO[Container.PluginCategory]</value>
+		<value condition="String.StartsWith(Container.FolderPath,plugin://plugin.video.themoviedb.helper) + !String.IsEmpty(Container.PluginCategory)">$INFO[Container.PluginCategory]</value>
+		<!-- other add-ons: the list's own name, but the add-on's on its first page, where the category is often a slogan. A path
+		     without "?" may be either, eclipse_facts.py tells -->
+		<value condition="$EXP[VidView_IsAddon] + !String.IsEmpty(Container.PluginCategory) + [String.Contains(Container.FolderPath,?) | [!String.IsEmpty(Window(Home).Property(eclipse.list.sub)) + String.IsEqual(Window(Home).Property(eclipse.list.sub),Container.FolderPath)]]">$INFO[Container.PluginCategory]</value>
 		<value condition="!String.IsEmpty(Container.FolderName)">$INFO[Container.FolderName]</value>
 		<value>$LOCALIZE[3]</value>
 	</variable>
 	<!-- the seasons of a library show: how many there are (eclipse_facts.py) and, from "all seasons" (first, or behind ".."), the
 	     episodes left. Kodi's own numbers count "all seasons" as one -->
 	<expression name="VidView_IsLibSeasons">Container.Content(seasons) + String.StartsWith(Container.FolderPath,videodb://)</expression>
+	<expression name="VidView_IsLibEpisodes">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://)</expression>
+	<expression name="VidView_IsLibMovies">[Container.Content(movies) | Container.Content(sets)] + String.StartsWith(Container.FolderPath,videodb://)</expression>
+	<expression name="VidView_IsLibShows">Container.Content(tvshows) + String.StartsWith(Container.FolderPath,videodb://)</expression>
+	<!-- an add-on's list: eclipse_facts.py counts it, without "next page" -->
+	<expression name="VidView_IsAddon">String.StartsWith(Container.FolderPath,plugin://)</expression>
+	<expression name="VidView_AddonCounted">$EXP[VidView_IsAddon] + !String.IsEmpty(Window(Home).Property(eclipse.list.for)) + String.IsEqual(Window(Home).Property(eclipse.list.for),Container.FolderPath) + String.IsEqual(Window(Home).Property(eclipse.list.items),Container.NumItems)</expression>
+	<expression name="VidView_HeadFull">[$EXP[VidView_IsLibSeasons]] | [$EXP[VidView_IsLibEpisodes]] | [$EXP[VidView_IsLibMovies]] | [$EXP[VidView_IsLibShows]] | [$EXP[VidView_IsAddon]]</expression>
+	<!-- one button more (9323) leaves the title less room -->
+	<expression name="VidView_HeadWide">[$EXP[VidView_HeadFull]] + ![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</expression>
 	<expression name="VidView_ShowKnown">!String.IsEmpty(Window(Home).Property(eclipse.show.title)) + String.IsEqual(Window(Home).Property(eclipse.show.title),Container.ShowTitle)</expression>
 	<variable name="VidView_ShowSeasons">
 		<value condition="$EXP[VidView_ShowKnown] + Integer.IsEqual(Window(Home).Property(eclipse.show.seasons),1)">$LOCALIZE[31694]</value>
@@ -122,8 +137,39 @@
 		<value condition="String.Contains(Container.ListItemAbsolute(1).FolderPath,/-1/) + Integer.IsEqual(Container.ListItemAbsolute(1).Property(UnWatchedEpisodes),1)">  ·  $LOCALIZE[31628] $LOCALIZE[31544]</value>
 		<value condition="String.Contains(Container.ListItemAbsolute(1).FolderPath,/-1/) + Integer.IsGreater(Container.ListItemAbsolute(1).Property(UnWatchedEpisodes),1)">  ·  $INFO[Container.ListItemAbsolute(1).Property(UnWatchedEpisodes)] $LOCALIZE[31629] $LOCALIZE[31544]</value>
 	</variable>
+	<variable name="VidView_EpisodeCount">
+		<value condition="Integer.IsEqual(Container.NumItems,1)">$LOCALIZE[31628]</value>
+		<value condition="Integer.IsGreater(Container.NumItems,1)">$INFO[Container.NumItems] $LOCALIZE[31629]</value>
+	</variable>
+	<!-- "titles", not "films": a collection counts as one -->
+	<variable name="VidView_TitleCount">
+		<value condition="Integer.IsEqual(Container.NumItems,1)">$LOCALIZE[31526]</value>
+		<value condition="Integer.IsGreater(Container.NumItems,1)">$INFO[Container.NumItems] $LOCALIZE[31527]</value>
+	</variable>
+	<variable name="VidView_ItemsLeft">
+		<value condition="Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0)">  ·  $INFO[Container.TotalUnWatched] $LOCALIZE[31544]</value>
+	</variable>
+	<variable name="VidView_AddonCount">
+		<value condition="Container.Content(seasons) + Integer.IsEqual(Window(Home).Property(eclipse.list.count),1)">$LOCALIZE[31694]</value>
+		<value condition="Container.Content(seasons) + Integer.IsGreater(Window(Home).Property(eclipse.list.count),1)">$INFO[Window(Home).Property(eclipse.list.count)] $LOCALIZE[31695]</value>
+		<value condition="Container.Content(episodes) + Integer.IsEqual(Window(Home).Property(eclipse.list.count),1)">$LOCALIZE[31628]</value>
+		<value condition="Container.Content(episodes) + Integer.IsGreater(Window(Home).Property(eclipse.list.count),1)">$INFO[Window(Home).Property(eclipse.list.count)] $LOCALIZE[31629]</value>
+		<value condition="[Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows)] + Integer.IsEqual(Window(Home).Property(eclipse.list.count),1)">$LOCALIZE[31526]</value>
+		<value condition="[Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows)] + Integer.IsGreater(Window(Home).Property(eclipse.list.count),1)">$INFO[Window(Home).Property(eclipse.list.count)] $LOCALIZE[31527]</value>
+		<value condition="Integer.IsEqual(Window(Home).Property(eclipse.list.count),1)">$LOCALIZE[31528]</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(eclipse.list.count),1)">$INFO[Window(Home).Property(eclipse.list.count)] $LOCALIZE[31529]</value>
+	</variable>
+	<variable name="VidView_AddonLeft">
+		<value condition="[Container.Content(movies) | Container.Content(episodes)] + Integer.IsGreater(Window(Home).Property(eclipse.list.left),0)">  ·  $INFO[Window(Home).Property(eclipse.list.left)] $LOCALIZE[31544]</value>
+	</variable>
 	<variable name="VidView_Caption">
+		<value condition="$EXP[VidView_AddonCounted]">$VAR[VidView_AddonCount]$VAR[VidView_AddonLeft]</value>
+		<value condition="$EXP[VidView_IsAddon]"/>
 		<value condition="$EXP[VidView_IsLibSeasons]">$VAR[VidView_ShowSeasons]$VAR[VidView_ShowLeft]</value>
+		<value condition="$EXP[VidView_IsLibEpisodes]">$VAR[VidView_EpisodeCount]$VAR[VidView_ItemsLeft]</value>
+		<value condition="$EXP[VidView_IsLibMovies]">$VAR[VidView_TitleCount]$VAR[VidView_ItemsLeft]</value>
+		<!-- without the unwatched: a show that is only begun would count as one -->
+		<value condition="$EXP[VidView_IsLibShows]">$VAR[VidView_TitleCount]</value>
 		<value condition="$EXP[VidView_IsTVRoot] + Integer.IsGreater(Container.NumItems,0)">$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]</value>
 		<value condition="Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0)">$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]  ·  $INFO[Container.TotalUnWatched,, $LOCALIZE[31544]]</value>
 		<value condition="Integer.IsGreater(Container.NumItems,0)">$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]</value>
@@ -886,7 +932,7 @@
 				<orientation>horizontal</orientation>
 				<itemgap>18</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- the title is only cut short while the buttons are there; over seasons the numbers make room for it -->
+				<!-- the title is only cut short while the buttons are there; in the library the numbers make room for it -->
 				<control type="label">
 					<width max="680">auto</width>
 					<top>-4</top>
@@ -905,7 +951,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[EC_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
-					<visible>!$EXP[VidView_IsLibSeasons] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+					<visible>![$EXP[VidView_HeadWide]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				</control>
 				<control type="label">
 					<width max="570">auto</width>
@@ -915,7 +961,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[EC_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
-					<visible>$EXP[VidView_IsLibSeasons] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+					<visible>[$EXP[VidView_HeadWide]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				</control>
 				<!-- the caption may run on while the buttons are faded out or there are none -->
 				<control type="label">
@@ -926,7 +972,7 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_Caption]</label>
-					<visible>!$EXP[VidView_IsLibSeasons] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+					<visible>![$EXP[VidView_HeadFull]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 					<include>Anim_FadeVisible</include>
 				</control>
 				<control type="label">

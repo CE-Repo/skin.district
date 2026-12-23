@@ -8,6 +8,7 @@ has no directors or writers of its own: those of most of its episodes are taken.
                     flat card, VidView_PartsOn), .tagline ("all seasons": the show's), .none (1: nothing of that is known, no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they
                     belong to; the skin compares them). An add-on's item brings its names itself (NAMED)
                     On a season also Window(Home).Property(eclipse.show.title/.seasons), for the list's header
+                    An add-on's list is counted for the header, too (count)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
 """
@@ -25,6 +26,7 @@ from eclipse_common import info_labels
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
           'ListItem.Country')
+LIST = ('Container.FolderPath', 'Container.NumItems', 'Container.TotalUnWatched')
 NAMED = ('ListItem.Director', 'ListItem.Writer', 'ListItem.Cast(comma)')
 ONE = ('director1', 'cast1', 'writer1', 'country1')
 SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
@@ -157,6 +159,7 @@ class Facts(object):
         self.item = None    # the item looked at last
         self.moved = 0.0    # when the focus came to it
         self.due = False    # it is not written yet
+        self.list = None    # the list looked at last
 
     def wait(self, monitor, seconds):
         """monitor.waitForAbort(seconds), writing a newly focused item meanwhile."""
@@ -169,8 +172,36 @@ class Facts(object):
             if monitor.waitForAbort(min(LOOK, left)):
                 return True
 
+    def count(self, folder, items, left):
+        """An add-on's list for the header: eclipse.list.count and .left (unwatched), .for and .items (the list they belong
+        to). Kodi counts "next page" behind the titles, and TMDb Helper's "Groups" behind the seasons, as unwatched titles."""
+        self.list = (folder, items, left)
+        # .sub: a list below the add-on's first page, for the header's title
+        below = folder.startswith('plugin://') and folder[len('plugin://'):].partition('/')[2]
+        self.home.setProperty('eclipse.list.sub', folder if below else '')
+        if not folder.startswith('plugin://') or not items.isdigit() or not int(items):
+            return
+        total, extra = int(items), 0
+        types = info_labels(*['Container.ListItemAbsolute(%d).DBType' % index for index in (0, total - 1, total - 2)])
+        if types[0] and total > 2:
+            for dbtype in types[1:]:
+                if dbtype and not (types[0] == 'season' and dbtype != 'season'):
+                    break
+                extra += 1
+        if not extra and total > 2:     # "next page" given as a video: the one folder behind things to play
+            first, before, last = (xbmc.getCondVisibility('Container.ListItemAbsolute(%d).IsFolder' % index)
+                                   for index in (0, total - 2, total - 1))
+            extra = int(last and not first and not before)
+        self.home.clearProperty('eclipse.list.for')
+        self.home.setProperty('eclipse.list.count', str(total - extra))
+        self.home.setProperty('eclipse.list.left', str(max(0, int(left or 0) - extra)))
+        self.home.setProperty('eclipse.list.items', items)
+        self.home.setProperty('eclipse.list.for', folder)
+
     def check(self):
-        *item, country = info_labels(*LABELS)
+        *item, country, folder, items, left = info_labels(*(LABELS + LIST))
+        if (folder, items, left) != self.list:
+            self.count(folder, items, left)
         item, now = tuple(item), time.time()
         if item != self.item:
             scrolling = now - self.moved < SCROLL
