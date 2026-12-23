@@ -31,7 +31,7 @@ if SCRIPTS_DIR not in sys.path:
 from eclipse_browse import browse  # noqa: E402
 
 NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 'musicvideos', 'pictures', 'games',
-               'programs', 'favourites', 'files']
+               'programs', 'videoaddons', 'musicaddons', 'pictureaddons', 'gameaddons', 'favourites', 'files']
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
     'music': ('ShowMenu.Music', False), 'weather': ('ShowMenu.Weather', False),
@@ -39,6 +39,8 @@ NAV_BOOL = {
     'favourites': ('ShowMenu.Favourites', False), 'files': ('ShowMenu.Files', False),
     'radio': ('ShowMenu.Radio', False), 'musicvideos': ('ShowMenu.MusicVideos', False),
     'games': ('ShowMenu.Games', False), 'programs': ('ShowMenu.Programs', False),
+    'videoaddons': ('ShowMenu.VideoAddons', False), 'musicaddons': ('ShowMenu.MusicAddons', False),
+    'pictureaddons': ('ShowMenu.PictureAddons', False), 'gameaddons': ('ShowMenu.GameAddons', False),
 }
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 10}  # scripts/eclipse_rowsgen.py, MAX_ROWS
