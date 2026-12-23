@@ -606,6 +606,114 @@
 			</control>
 		</definition>
 	</include>
+	<!-- the ratings of the hero, glide with the plot when the menu bar comes or goes. Twice in each face: short (the plot fits
+	     in four lines, measured by tid7) goes up with the plot, the other keeps its place as the plot gets a line longer. Two
+	     rows, so that only that glides and a new item has its ratings in place at once -->
+	<expression name="Home_RatingsGlide">!Skin.HasSetting(eclipse.hero.hidebuttons) + !Skin.HasSetting(eclipse.home.hidelandtext)</expression>
+	<include name="Home_HeroRatings">
+		<definition>
+			<!-- ratings: their own row right under the plot -->
+			<control type="grouplist">
+				<left>0</left>
+				<top>578</top>
+				<animation effect="slide" start="0,0" end="0,-10" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-10" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
+				<!-- the menu bar comes or goes: they glide with the plot. With the buttons hidden or the extra line their place changes
+				     in more steps (Home_RatingsGlide off), so they fade in at the new one -->
+				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsGlide] + ![$PARAM[spot]]">Conditional</animation>
+				<width>1100</width>
+				<height>32</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>[$PARAM[ratings]] + $PARAM[when]</visible>
+				<!-- right under the plot: one line (36 px) up for each line the plot does not need (measured by the
+				     invisible textboxes $PARAM[tid]3-5: one page = the plot fits in 3 / 2 / 1 lines), the gap as well
+				     without a plot -->
+				<!-- without buttons the plot may take six lines: two lines lower, one back up for each it does not need -->
+				<animation effect="slide" start="0,0" end="0,72" time="0" condition="$PARAM[nobtn]">Conditional</animation>
+				<!-- a single row of chips: a row (42) higher, the plot a line (36) longer -->
+				<animation effect="slide" start="0,0" end="0,-6" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[onerow]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[onerow]">Conditional</animation>
+				<!-- Eclipse: without buttons and with a single row of chips (or the menu bar hidden) eight lines: a line lower,
+				     back up when the plot fits in seven -->
+				<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[short] + $PARAM[onerow]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[short] + [$PARAM[nobtn] | $PARAM[onerow]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]4).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-54" time="0" condition="String.IsEmpty($PARAM[li].Plot) + String.IsEmpty(Control.GetLabel($PARAM[cid]))">Conditional</animation>
+				<!-- Eclipse: one line more (Home_HeroLandExtra): a line lower, back up when the plot fits without it -->
+				<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[extra]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="1"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="2"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="3"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="4"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="5"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="6"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="7"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="8"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="9"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="10"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="11"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="12"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="13"/>
+					<param name="gap" value="20"/>
+				</include>
+				<include content="VidInfo_RatingSlot">
+					<param name="n" value="14"/>
+					<param name="gap" value="20"/>
+				</include>
+			</control>
+		</definition>
+	</include>
 	<!-- hero face. li: info source (Container(9101).ListItem or ListItem), v: variable suffix (none or LI).
 	     Title, two lines of badges (the technology, then runtime · age · date · genre · stars),
 	     tagline, plot and the ratings right under it; the buttons are Home_HeroButtons -->
@@ -783,102 +891,31 @@
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]3"/><param name="h" value="110"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]4"/><param name="h" value="74"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]5"/><param name="h" value="38"/><param name="v" value="$PARAM[v]"/></include>
-					<!-- ratings: their own row right under the plot -->
-					<control type="grouplist">
-						<left>0</left>
-						<top>578</top>
-						<animation effect="slide" start="0,0" end="0,-10" time="0" condition="$PARAM[spot]">Conditional</animation>
-						<!-- the menu bar comes or goes: their place changes with the plot's lines too, so they fade in at the new one -->
-						<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="$PARAM[spot]">Conditional</animation>
-						<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="![$PARAM[spot]]">Conditional</animation>
-						<width>1100</width>
-						<height>32</height>
-						<orientation>horizontal</orientation>
-						<itemgap>0</itemgap>
-						<usecontrolcoords>true</usecontrolcoords>
-						<visible>$PARAM[ratings]</visible>
-						<!-- right under the plot: one line (36 px) up for each line the plot does not need (measured by the
-						     invisible textboxes $PARAM[tid]3-5: one page = the plot fits in 3 / 2 / 1 lines), the gap as well
-						     without a plot -->
-						<!-- without buttons the plot may take six lines: two lines lower, one back up for each it does not need -->
-						<animation effect="slide" start="0,0" end="0,72" time="0" condition="$PARAM[nobtn]">Conditional</animation>
-						<!-- a single row of chips: a row (42) higher, the plot a line (36) longer -->
-						<animation effect="slide" start="0,0" end="0,-6" time="0" condition="$PARAM[onerow]">Conditional</animation>
-						<!-- Eclipse: without buttons and with a single row of chips (or the menu bar hidden) eight lines: a line lower,
-						     back up when the plot fits in seven -->
-						<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow]">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="[$PARAM[nobtn] | $PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]4).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-54" time="0" condition="String.IsEmpty($PARAM[li].Plot) + String.IsEmpty(Control.GetLabel($PARAM[cid]))">Conditional</animation>
-						<!-- Eclipse: one line more (Home_HeroLandExtra): a line lower, back up when the plot fits without it -->
-						<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[extra]">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
-						<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="1"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="2"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="3"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="4"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="5"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="6"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="7"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="8"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="9"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="10"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="11"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="12"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="13"/>
-							<param name="gap" value="20"/>
-						</include>
-						<include content="VidInfo_RatingSlot">
-							<param name="n" value="14"/>
-							<param name="gap" value="20"/>
-						</include>
-					</control>
+					<!-- ratings right under the plot: one row for a plot of up to four lines, one for a longer one -->
+					<include content="Home_HeroRatings">
+						<param name="short" value="true"/>
+						<param name="when" value="!Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)"/>
+						<param name="li" value="$PARAM[li]"/>
+						<param name="tid" value="$PARAM[tid]"/>
+						<param name="cid" value="$PARAM[cid]"/>
+						<param name="spot" value="$PARAM[spot]"/>
+						<param name="onerow" value="$PARAM[onerow]"/>
+						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="extra" value="$PARAM[extra]"/>
+						<param name="ratings" value="$PARAM[ratings]"/>
+					</include>
+					<include content="Home_HeroRatings">
+						<param name="short" value="false"/>
+						<param name="when" value="Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)"/>
+						<param name="li" value="$PARAM[li]"/>
+						<param name="tid" value="$PARAM[tid]"/>
+						<param name="cid" value="$PARAM[cid]"/>
+						<param name="spot" value="$PARAM[spot]"/>
+						<param name="onerow" value="$PARAM[onerow]"/>
+						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="extra" value="$PARAM[extra]"/>
+						<param name="ratings" value="$PARAM[ratings]"/>
+					</include>
 				</control>
 			</control>
 		</definition>
