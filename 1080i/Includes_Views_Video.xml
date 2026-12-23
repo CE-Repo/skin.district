@@ -431,7 +431,15 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[VidView_SeasonsWord]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31544]]</value>
 	</variable>
+	<!-- spoiler protection (skin setting; eclipse_spoiler.py): an unwatched episode shows the show's fanart, in the episode
+	     rows its own still blurred (VidView_SpoilerArt, a file per episode) -->
+	<expression name="VidView_Spoiler">Skin.HasSetting(eclipse.spoiler.img) + String.IsEqual(ListItem.DBType,episode) + !Integer.IsGreater(ListItem.PlayCount,0)</expression>
+	<variable name="VidView_SpoilerArt">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.spoiler.ready)) + !String.IsEmpty(ListItem.DBID)">special://profile/addon_data/skin.eclipse/spoiler/$INFO[ListItem.DBID].jpg</value>
+	</variable>
 	<variable name="VidView_ThumbArt">
+		<value condition="$EXP[VidView_Spoiler] + !String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="$EXP[VidView_Spoiler]">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
@@ -1129,7 +1137,8 @@
 					<animation effect="zoom" start="94.545" end="94.545" center="433,134" time="0" condition="true">Conditional</animation>
 					<!-- on the left, large, when a film or episode ends, or how many episodes / films are still to watch, over a bar of
 					     how much is seen; on the right three rows: Länge / Gesehen / Hinzugefügt, a show or season Gesehen / Staffeln /
-					     Status, a collection Gesehen / Filme / Status -->
+					     Status, a collection Gesehen / Filme / Status. A library show or season with unwatched episodes (VidView_NextOn):
+					     its next episode instead, from the hidden list 9660 -->
 					<control type="label">
 						<left>0</left>
 						<top>87</top>
@@ -1148,7 +1157,19 @@
 						<aligny>center</aligny>
 						<textcolor>$VAR[EC_Ink]</textcolor>
 						<label>$VAR[VidView_CardBig]</label>
-						<visible>!$EXP[VidView_IsPlayable] | !$EXP[VidView_Clock12]</visible>
+						<visible>[!$EXP[VidView_IsPlayable] + !$EXP[VidView_NextOn]] | [$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]]</visible>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>113</top>
+						<width>206</width>
+						<height>70</height>
+						<font>num_44</font>
+						<aligny>center</aligny>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>S$INFO[Container(9660).ListItem.Season] · E$INFO[Container(9660).ListItem.Episode]</label>
+						<visible>$EXP[VidView_NextOn] + $EXP[VidView_NextHere]</visible>
+						<include>Anim_FadeVisible</include>
 					</control>
 					<!-- "10:48 PM" -->
 					<control type="label">
@@ -1230,6 +1251,7 @@
 						<orientation>vertical</orientation>
 						<align>center</align>
 						<itemgap>0</itemgap>
+						<visible>!$EXP[VidView_NextOn]</visible>
 						<include content="VidView_CardRow">
 							<param name="caption" value="$VAR[VidView_CardCap1]"/>
 							<param name="value" value="$VAR[VidView_CardVal1]"/>
@@ -1245,6 +1267,66 @@
 							<param name="value" value="$VAR[VidView_CardVal3]"/>
 							<param name="visible" value="!$EXP[VidView_IsPlayable] | !String.IsEmpty(ListItem.DateAdded)"/>
 						</include>
+					</control>
+					<control type="group">
+						<left>240</left>
+						<top>73</top>
+						<width>260</width>
+						<height>144</height>
+						<visible>$EXP[VidView_NextOn] + $EXP[VidView_NextHere]</visible>
+						<include>Anim_FadeVisible</include>
+						<control type="label">
+							<left>0</left>
+							<top>12</top>
+							<width>260</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>small_20_semibold</font>
+							<textcolor>$VAR[EC_Ink]</textcolor>
+							<label>$INFO[Container(9660).ListItem.Title]</label>
+							<scroll>true</scroll>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>52</top>
+							<width>260</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>small_18_semibold</font>
+							<textcolor>$VAR[EC_Ink2]</textcolor>
+							<label>$VAR[VidView_NextLine]</label>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>101</top>
+							<width>22</width>
+							<height>22</height>
+							<texture colordiffuse="$VAR[EC_Ink]">eclipse/icons/22/play.png</texture>
+							<visible>Skin.HasSetting(eclipse.playnext)</visible>
+						</control>
+						<control type="label">
+							<left>32</left>
+							<top>92</top>
+							<width>228</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>small_20_semibold</font>
+							<textcolor>$VAR[EC_Ink]</textcolor>
+							<label>$LOCALIZE[31429]</label>
+							<visible>Skin.HasSetting(eclipse.playnext)</visible>
+						</control>
+						<!-- without the Play key: how many episodes are left -->
+						<control type="label">
+							<left>0</left>
+							<top>92</top>
+							<width>260</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>small_18_semibold</font>
+							<textcolor>$VAR[EC_Ink2]</textcolor>
+							<label>$LOCALIZE[31424]: $VAR[VidView_EpUnwatched]</label>
+							<visible>!Skin.HasSetting(eclipse.playnext)</visible>
+						</control>
 					</control>
 				</control>
 			</control>
@@ -1286,7 +1368,17 @@
 	<expression name="VidView_CardMid">String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set) | $EXP[VidView_SeasonsOn]</expression>
 	<variable name="VidView_CardBigCap">
 		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31423]</value>
+		<value condition="$EXP[VidView_NextOn]">$LOCALIZE[31427]</value>
 		<value>$LOCALIZE[31424]</value>
+	</variable>
+	<!-- a show or season of Kodi's library with episodes left: the card names the next one (eclipse_studio.py, next_episode).
+	     NextFor: what the loop has found belongs to the focused item -->
+	<expression name="VidView_NextFor">!String.IsEmpty(Window(Home).Property(eclipse.next.for)) + String.IsEqual(Window(Home).Property(eclipse.next.for),ListItem.FolderPath)</expression>
+	<expression name="VidView_NextOn">$EXP[VidView_IsTVType] + String.StartsWith(ListItem.FolderPath,videodb://) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0) + ![$EXP[VidView_NextFor] + !String.IsEmpty(Window(Home).Property(eclipse.next.none))]</expression>
+	<expression name="VidView_NextHere">$EXP[VidView_NextFor] + !Container(9660).IsUpdating + Integer.IsGreater(Container(9660).NumItems,0)</expression>
+	<variable name="VidView_NextLine">
+		<value condition="Container(9660).ListItem.IsResumable">$INFO[Container(9660).ListItem.Duration(mins),, $LOCALIZE[31090]  ·  ]$LOCALIZE[31428] $INFO[Container(9660).ListItem.EndTimeResume]</value>
+		<value condition="Integer.IsGreater(Container(9660).ListItem.Duration(mins),0)">$INFO[Container(9660).ListItem.Duration(mins),, $LOCALIZE[31090]  ·  ]$LOCALIZE[31428] $INFO[Container(9660).ListItem.EndTime]</value>
 	</variable>
 	<variable name="VidView_CardBig">
 		<value condition="$EXP[VidView_IsPlayable] + $EXP[EC_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
@@ -1487,6 +1579,11 @@
 					<param name="aspect" value="keep"/>
 					<param name="visible" value="!$EXP[VidView_WideHasArt] + $EXP[VidView_WideHasIcon]"/>
 				</include>
+				<include content="VidView_ArtImage">
+					<param name="art" value="$VAR[VidView_SpoilerArt]"/>
+					<param name="mask" value="eclipse/mask_thumb_224x126.png"/>
+					<param name="visible" value="$EXP[VidView_Spoiler]"/>
+				</include>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
@@ -1562,12 +1659,15 @@
 			<visible>Control.IsVisible(503)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="503">
+				<!-- the season bar above: the rows a little smaller, so five still fit -->
+				<animation effect="zoom" start="100" end="92.8" center="678,1018" time="0" condition="$EXP[VidView_SeasonBar]">Conditional</animation>
 				<left>678</left>
 				<top>vv_list_y</top>
 				<width>1146</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
-				<onup>9400</onup>
+				<onup condition="!$EXP[VidView_SeasonBar]">9400</onup>
+				<onup condition="$EXP[VidView_SeasonBar]">SetFocus(9661,$INFO[Window(Home).Property(eclipse.seasons.pos)],absolute)</onup>
 				<ondown>Action(firstpage)</ondown>
 				<onleft>ActivateWindow(1160)</onleft>
 				<onright>9000</onright>
@@ -1586,6 +1686,192 @@
 			</control>
 		</control>
 	</include>
+	<!-- the show's seasons above its episodes: up from the first episode, OK opens one in place of the open one (Back still
+	     goes to the seasons). Moved off the screen instead of hidden, as Kodi does not load hidden containers: so the
+	     seasons are there before the episodes are -->
+	<include name="VidView_SeasonBar">
+		<control type="list" id="9661">
+			<animation effect="slide" start="0,0" end="0,-2000" time="0" condition="!$EXP[VidView_SeasonBar]">Conditional</animation>
+			<left>700</left>
+			<top>232</top>
+			<width>1096</width>
+			<height>40</height>
+			<orientation>horizontal</orientation>
+			<onup>9400</onup>
+			<ondown>503</ondown>
+			<onback>503</onback>
+			<onleft>ActivateWindow(1160)</onleft>
+			<onright>9000</onright>
+			<scrolltime tween="sine" easing="out">260</scrolltime>
+			<itemlayout width="137" height="40" infoupdate="100">
+				<include>VidView_SeasonChip</include>
+			</itemlayout>
+			<focusedlayout width="137" height="40" infoupdate="100">
+				<include content="VidView_SeasonChip">
+					<param name="focused" value="Control.HasFocus(9661)"/>
+				</include>
+			</focusedlayout>
+			<content target="videos">$VAR[VidView_SeasonsPath]</content>
+			<onclick>SetFocus(503)</onclick>
+			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">SetProperty(eclipse.seasons.path,$VAR[VidView_SeasonsPath],home)</onclick>
+			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">SetProperty(eclipse.seasons.open,$INFO[Container(9661).ListItem.Season],home)</onclick>
+			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">Container.Update($INFO[Container(9661).ListItem.FolderPath],replace)</onclick>
+		</control>
+	</include>
+	<include name="VidView_SeasonChip">
+		<param name="focused">false</param>
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>127</width>
+				<height>40</height>
+				<texture border="20,0,20,0" colordiffuse="$VAR[EC_BtnGlass]">eclipse/pill_40.png</texture>
+				<visible>![$PARAM[focused]]</visible>
+			</control>
+			<!-- the open season: glass as the others, with a line around it -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>127</width>
+				<height>40</height>
+				<texture border="20,0,20,0" colordiffuse="$VAR[EC_Ink2]">eclipse/pill_40_line.png</texture>
+				<visible>![$PARAM[focused]] + $EXP[VidView_SeasonOpen]</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>127</width>
+				<height>40</height>
+				<texture border="20,0,20,0" colordiffuse="$VAR[EC_GlassFocus]">eclipse/pill_40.png</texture>
+				<visible>$PARAM[focused]</visible>
+			</control>
+			<include content="VidView_SeasonChipText">
+				<param name="color" value="$VAR[EC_BtnInk]"/>
+				<param name="visible" value="![$PARAM[focused]] + !$EXP[VidView_SeasonOpen]"/>
+			</include>
+			<include content="VidView_SeasonChipText">
+				<param name="color" value="$VAR[EC_Ink]"/>
+				<param name="visible" value="![$PARAM[focused]] + $EXP[VidView_SeasonOpen]"/>
+			</include>
+			<include content="VidView_SeasonChipText">
+				<param name="color" value="$VAR[EC_GlassText]"/>
+				<param name="visible" value="$PARAM[focused]"/>
+			</include>
+		</definition>
+	</include>
+	<!-- the name in the middle; a season watched to the end: moved left, a check behind it -->
+	<include name="VidView_SeasonChipText">
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>4</left>
+					<top>0</top>
+					<width>119</width>
+					<height>40</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$PARAM[color]</textcolor>
+					<selectedcolor>$PARAM[color]</selectedcolor>
+					<label>$VAR[VidView_SeasonName]</label>
+					<visible>!$EXP[VidView_SeasonDone]</visible>
+				</control>
+				<control type="label">
+					<left>8</left>
+					<top>0</top>
+					<width>93</width>
+					<height>40</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$PARAM[color]</textcolor>
+					<selectedcolor>$PARAM[color]</selectedcolor>
+					<label>$VAR[VidView_SeasonName]</label>
+					<visible>$EXP[VidView_SeasonDone]</visible>
+				</control>
+				<control type="image">
+					<left>99</left>
+					<top>12</top>
+					<width>16</width>
+					<height>16</height>
+					<texture colordiffuse="$PARAM[color]">eclipse/icons/18/check.png</texture>
+					<visible>$EXP[VidView_SeasonDone]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- the episodes of a show (a season or all of them), not a list across shows such as the newest episodes.
+	     Container(503), not Container.: that is the bar itself while it has the focus -->
+	<expression name="VidView_ShowEpisodes">Container.Content(episodes) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)] + !String.IsEmpty(Container(503).ListItemAbsolute(1).TvShowDBID)</expression>
+	<!-- a show with one season has no bar (more than one: Kodi lists "all seasons" too) -->
+	<expression name="VidView_SeasonBar">Control.IsVisible(503) + $EXP[VidView_ShowEpisodes] + Integer.IsGreater(Container(9661).NumItems,1)</expression>
+	<!-- in a season's chip. The open season comes from a property (eclipse_studio.py, season_bar; a click sets it at once):
+	     in an item Kodi reads Container(503).ListItemAbsolute(1) as the item itself -->
+	<expression name="VidView_SeasonAll">String.Contains(Container.FolderPath,/-1/)</expression>
+	<expression name="VidView_SeasonOpen">[$EXP[VidView_SeasonAll] + String.IsEmpty(ListItem.Season)] | [!$EXP[VidView_SeasonAll] + !String.IsEmpty(ListItem.Season) + String.IsEqual(ListItem.Season,Window(Home).Property(eclipse.seasons.open))]</expression>
+	<expression name="VidView_SeasonOpenFocused">[$EXP[VidView_SeasonAll] + String.IsEmpty(Container(9661).ListItem.Season)] | [!$EXP[VidView_SeasonAll] + !String.IsEmpty(Container(9661).ListItem.Season) + String.IsEqual(Container(9661).ListItem.Season,Container(503).ListItemAbsolute(1).Season)]</expression>
+	<expression name="VidView_SeasonDone">Integer.IsGreater(ListItem.Property(TotalEpisodes),0) + Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),0)</expression>
+	<variable name="VidView_SeasonName">
+		<value condition="String.IsEmpty(ListItem.Season)">$LOCALIZE[593]</value>
+		<value condition="String.IsEqual(ListItem.Season,0)">$LOCALIZE[20381]</value>
+		<value>$LOCALIZE[20373] $INFO[ListItem.Season]</value>
+	</variable>
+	<!-- the show's seasons, already while its seasons are listed; last the show whose season was just picked in the bar
+	     (its episodes are being swapped) -->
+	<variable name="VidView_SeasonsPath">
+		<value condition="$EXP[VidView_ShowEpisodes]">videodb://tvshows/titles/$INFO[Container(503).ListItemAbsolute(1).TvShowDBID]/</value>
+		<value condition="Container.Content(seasons) + String.StartsWith(Container.FolderPath,videodb://) + !String.IsEmpty(Container.ListItemAbsolute(1).TvShowDBID)">videodb://tvshows/titles/$INFO[Container.ListItemAbsolute(1).TvShowDBID]/</value>
+		<value>$INFO[Window(Home).Property(eclipse.seasons.path)]</value>
+	</variable>
+	<!-- the open season's place in the bar, for eclipse_studio.py (season_bar), which keeps it in
+	     Window(Home).Property(eclipse.seasons.pos): in the action of a control this would read the wrong container -->
+	<variable name="VidView_SeasonPos">
+		<value condition="$EXP[VidView_SeasonAll]">0</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(0).Season,Container(503).ListItemAbsolute(1).Season)">0</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(1).Season,Container(503).ListItemAbsolute(1).Season)">1</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(2).Season,Container(503).ListItemAbsolute(1).Season)">2</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(3).Season,Container(503).ListItemAbsolute(1).Season)">3</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(4).Season,Container(503).ListItemAbsolute(1).Season)">4</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(5).Season,Container(503).ListItemAbsolute(1).Season)">5</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(6).Season,Container(503).ListItemAbsolute(1).Season)">6</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(7).Season,Container(503).ListItemAbsolute(1).Season)">7</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(8).Season,Container(503).ListItemAbsolute(1).Season)">8</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(9).Season,Container(503).ListItemAbsolute(1).Season)">9</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(10).Season,Container(503).ListItemAbsolute(1).Season)">10</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(11).Season,Container(503).ListItemAbsolute(1).Season)">11</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(12).Season,Container(503).ListItemAbsolute(1).Season)">12</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(13).Season,Container(503).ListItemAbsolute(1).Season)">13</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(14).Season,Container(503).ListItemAbsolute(1).Season)">14</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(15).Season,Container(503).ListItemAbsolute(1).Season)">15</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(16).Season,Container(503).ListItemAbsolute(1).Season)">16</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(17).Season,Container(503).ListItemAbsolute(1).Season)">17</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(18).Season,Container(503).ListItemAbsolute(1).Season)">18</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(19).Season,Container(503).ListItemAbsolute(1).Season)">19</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(20).Season,Container(503).ListItemAbsolute(1).Season)">20</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(21).Season,Container(503).ListItemAbsolute(1).Season)">21</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(22).Season,Container(503).ListItemAbsolute(1).Season)">22</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(23).Season,Container(503).ListItemAbsolute(1).Season)">23</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(24).Season,Container(503).ListItemAbsolute(1).Season)">24</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(25).Season,Container(503).ListItemAbsolute(1).Season)">25</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(26).Season,Container(503).ListItemAbsolute(1).Season)">26</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(27).Season,Container(503).ListItemAbsolute(1).Season)">27</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(28).Season,Container(503).ListItemAbsolute(1).Season)">28</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(29).Season,Container(503).ListItemAbsolute(1).Season)">29</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(30).Season,Container(503).ListItemAbsolute(1).Season)">30</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(31).Season,Container(503).ListItemAbsolute(1).Season)">31</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(32).Season,Container(503).ListItemAbsolute(1).Season)">32</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(33).Season,Container(503).ListItemAbsolute(1).Season)">33</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(34).Season,Container(503).ListItemAbsolute(1).Season)">34</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(35).Season,Container(503).ListItemAbsolute(1).Season)">35</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(36).Season,Container(503).ListItemAbsolute(1).Season)">36</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(37).Season,Container(503).ListItemAbsolute(1).Season)">37</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(38).Season,Container(503).ListItemAbsolute(1).Season)">38</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(39).Season,Container(503).ListItemAbsolute(1).Season)">39</value>
+		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(40).Season,Container(503).ListItemAbsolute(1).Season)">40</value>
+		<value>0</value>
+	</variable>
 	<!-- View 509 -->
 	<include name="VidView_509_Rows">
 		<control type="group">
@@ -2084,7 +2370,7 @@
 	<expression name="VidView_WideHasArt">!ListItem.IsParentFolder + [[String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),image://video@)] | [!String.IsEmpty(ListItem.DBType) + [!String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))]] | [Container.Content(addons) + !String.IsEmpty(ListItem.Art(fanart))]]</expression>
 	<expression name="VidView_WideHasIcon">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(poster)) | [!String.IsEmpty(ListItem.Art(icon)) + !String.StartsWith(ListItem.Art(icon),Default)]]</expression>
 	<variable name="VidView_WideArt">
-		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),image://video@)">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="!$EXP[VidView_Spoiler] + String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),image://video@)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.DBType) + !String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value condition="!String.IsEmpty(ListItem.DBType) + !String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.DBType) + !String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
@@ -2223,6 +2509,17 @@
 	<!-- the lists lie on a card (EC_LibCard), but not in the spotlight view (502), whose picture fills the page -->
 	<include name="VidView_Window">
 		<include>EC_LibBackground</include>
+		<!-- the next episode of the focused show or season (VidView_NextOn). Keep it "visible", Kodi does not load
+		     hidden containers -->
+		<control type="list" id="9660">
+			<left>-20</left>
+			<top>-20</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1"/>
+			<focusedlayout width="1" height="1"/>
+			<content target="videos" limit="1">$INFO[Window(Home).Property(eclipse.next.path)]</content>
+		</control>
 		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
@@ -2240,6 +2537,7 @@
 				<include>VidView_500_Grid</include>
 				<include>VidView_501_Wall</include>
 				<include>VidView_503_Episodes</include>
+				<include>VidView_SeasonBar</include>
 				<include>VidView_509_Rows</include>
 				<include>VidView_505_Wide</include>
 				<include>VidView_50_List</include>

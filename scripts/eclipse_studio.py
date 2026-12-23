@@ -60,7 +60,9 @@ import xbmcvfs
 # the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
 import eclipse_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
-from eclipse_common import HOME, TMDBH, RowStarts, flag, info_labels, window_labels  # noqa: E402
+import eclipse_next  # noqa: E402  (a show's next episode)
+import eclipse_spoiler  # noqa: E402  (blurred stills of unwatched episodes)
+from eclipse_common import HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, window_labels  # noqa: E402
 
 LIBRARY = 10025
 TOKEN = 'eclipse.studio.token'
@@ -84,8 +86,8 @@ RT_SRC = 'eclipse.rt.src'
 # TmdbWatch: the item TMDb Helper's service has answered for, and the one marked as timed out
 WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Home).Property(eclipse.tmdb.timeout)')
 # video library: what each tick reads (one info label call): the library in front ($VAR[ECPy_LibFront],
-# Includes_Eclipse.xml), the focused item's identity (its path, else its label), who wrote the ratings last
-LIB_TICK = ('$VAR[ECPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.Label',
+# Includes_Eclipse.xml), the focused item's identity (its path, else its folder and label), who wrote the ratings last
+LIB_TICK = ('$VAR[ECPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderPath', 'ListItem.Label',
             'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS
 # info dialog: what each tick reads: the dialog on top ($VAR[ECPy_InfoTop]), the focused control, the
 # focused row's card hidden ($VAR[ECPy_InfoRowGone]: it loaded empty, rescue_focus moves the focus on)
@@ -661,6 +663,44 @@ class LibRatings(object):
         self.cache.save()
 
 
+def next_episode(home):
+    """The card "Weiter mit" of the focused show or season: eclipse.next.path is what the hidden list 9660 loads (the
+    episode itself, so its title, length and end time come from Kodi), eclipse.next.none is set when there is
+    none, eclipse.next.for says which item both belong to (written last)."""
+    item = info_labels(*eclipse_next.LABELS)
+    path = eclipse_next.path_for(*item)
+    if not path:
+        return
+    if eclipse_next.episode_id(path) is None:
+        home.setProperty('eclipse.next.none', '1')
+    else:
+        home.clearProperty('eclipse.next.none')
+        home.setProperty('eclipse.next.path', path)
+    home.setProperty('eclipse.next.for', item[2])
+
+
+def season_bar(home, done):
+    """Another season opened: the bar over the episodes (list 9661) scrolls to it, unless the user is in the bar.
+    Returns the folder it has been moved for."""
+    folder, count, current, pos, season = info_labels('Container.FolderPath', 'Container(9661).NumItems',
+                                              'Container(9661).CurrentItem', '$VAR[VidView_SeasonPos]',
+                                              'Container(503).ListItemAbsolute(1).Season')
+    if folder == done:
+        return done
+    if not xbmc.getCondVisibility('Container.Content(episodes)'):
+        home.clearProperty('eclipse.seasons.open')
+        return folder
+    if _int(count) < 2:
+        return done
+    home.setProperty('eclipse.seasons.open', season)  # the chip with the line around it
+    home.setProperty('eclipse.seasons.pos', str(_int(pos)))  # where up from the episodes goes
+    if not xbmc.getCondVisibility('Control.HasFocus(9661)'):
+        step = _int(pos) + 1 - _int(current, 1)
+        if step:
+            xbmc.executebuiltin('Control.Move(9661,%d)' % step)
+    return folder
+
+
 def videos():
     """Video library: the view per add-on, the focused item's ratings, and the TMDb timeout watcher
     for other items, while the window is open."""
@@ -671,6 +711,7 @@ def videos():
     watch = TmdbWatch(home)
     views = ViewMemory()
     lib = LibRatings(home)
+    stills = eclipse_spoiler.Stills(home, open_image, logger('eclipse_spoiler'))
     info = xbmc.getInfoLabel
     away = 0.0
     tick_at = activity = time.time()
@@ -678,6 +719,7 @@ def videos():
     seen = None          # identity of the focused item
     settled = False      # the focus has rested on `seen` for a tick and it has been looked at
     views_hot = lib_wait = ratings_on = False
+    bar_folder = ''      # season_bar: the folder whose season the bar was moved to
     uid = ''
     # rest (as on Home): one label per tick, TMDb Helper paused on this window
     library = xbmcgui.Window(LIBRARY)
@@ -700,7 +742,7 @@ def videos():
                 resting = False
                 library.clearProperty(mh.PAUSE)
                 activity = now
-            topmost, file_path, label, rt_src, helper_id, timeout_id = info_labels(*LIB_TICK)
+            topmost, file_path, folder, label, rt_src, helper_id, timeout_id = info_labels(*LIB_TICK)
             topmost = topmost == '1'
             # in front implies Window.IsActive: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(videos)'):
@@ -710,12 +752,15 @@ def videos():
                 if away > 3:
                     break
             if topmost:
-                ident = file_path or label
+                ident = file_path or folder + label
                 if ident != seen:
                     # the focus moves (scrolling, a new folder): nothing more until it rests for a tick
                     seen, settled, activity = ident, False, now
                 elif not settled:
                     settled = True
+                    next_episode(home)
+                    bar_folder = season_bar(home, bar_folder)
+                    stills.check()
                     if views.check():  # a new folder: its saved view
                         activity = now
                     views_hot = views.loading or bool(views.plugin)

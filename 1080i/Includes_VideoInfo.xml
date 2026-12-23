@@ -32,11 +32,12 @@
 		<value>$VAR[VidInfo_FanartPick]</value>
 	</variable>
 	<!-- with Cycle fanart: the random picture drawn for this item (eclipse_host.py, NextInfoFanart), else the one Home
-	     shows of it; both only when they are this item's. Then its own fanart; episodes without Cycle fanart: their still -->
+	     shows of it; both only when they are this item's. Then its own fanart; episodes without Cycle fanart: their still
+	     (not an unwatched one's with spoiler protection) -->
 	<variable name="VidInfo_FanartPick">
 		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(eclipse.infofanart.next)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.show),ListItem.TvShowDBID)] | [String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(ListItem.Label) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.label),ListItem.Label)]]">$INFO[Window(Home).Property(eclipse.infofanart.next)]</value>
 		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.show),ListItem.TvShowDBID)]]">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !$EXP[EC_FanartCycleOn]">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !$EXP[EC_FanartCycleOn] + !$EXP[VidView_Spoiler]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>

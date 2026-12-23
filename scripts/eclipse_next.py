@@ -1,0 +1,101 @@
+"""The next episode of a show or season: the first unwatched one (a started one counts as unwatched).
+
+path_for   the library path that lists just this episode, for the card "Weiter mit" in the video library
+           (eclipse_studio.videos sets it as Window(Home).Property(eclipse.next.path), the hidden list 9660
+           of VidView_Window loads it)
+
+On its own, RunScript(special://skin/scripts/eclipse_next.py,<command>):
+    play        Play key in the video library: on a show or season plays its next episode (from the resume point,
+                if there is one); on anything else, and while something plays, the key does what it always does
+    playpause   the same for keys that Kodi maps to PlayPause
+    on / off    writes / removes the keymap that sends the Play keys here (userdata/keymaps/eclipse_playnext.xml;
+                skin setting eclipse.playnext)
+"""
+import json
+import re
+import sys
+from urllib.parse import quote
+
+import xbmc
+import xbmcvfs
+
+KEYMAP = 'special://profile/keymaps/eclipse_playnext.xml'
+# special://home, not special://skin: the keys work on with another skin too
+SCRIPT = 'RunScript(special://home/addons/skin.eclipse/scripts/eclipse_next.py,%s)'
+LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season')
+VIEWS = (50, 500, 501, 502, 503, 505, 509)
+
+
+def rpc(method, params):
+    query = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
+    try:
+        return json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result') or {}
+    except ValueError:
+        return {}
+
+
+def path_for(dbtype, dbid, folder, season):
+    """'' for anything but a show or season of Kodi's own library. The specials only count when they are
+    the focused season themselves."""
+    if not folder.startswith('videodb://'):
+        return ''
+    rules = [{'field': 'playcount', 'operator': 'is', 'value': ['0']}]
+    show = ''
+    if dbtype == 'tvshow':
+        show = dbid
+    elif dbtype == 'season':
+        found = re.search(r'[?&]tvshowid=(\d+)', folder)
+        show = found.group(1) if found else ''
+    if not show.isdigit():
+        return ''
+    if dbtype == 'season' and season.isdigit():
+        rules.append({'field': 'season', 'operator': 'is', 'value': [season]})
+    else:
+        rules.append({'field': 'season', 'operator': 'greaterthan', 'value': ['0']})
+    xsp = {'type': 'episodes', 'limit': 1, 'rules': {'and': rules},
+           'order': {'method': 'episode', 'direction': 'ascending'}}
+    return 'videodb://tvshows/titles/%s/-1/?xsp=%s' % (show, quote(json.dumps(xsp, separators=(',', ':')), safe=''))
+
+
+def episode_id(path):
+    """The library id of the episode at path_for's path, None without one."""
+    if not path:
+        return None
+    files = rpc('Files.GetDirectory', {'directory': path, 'media': 'video'}).get('files') or []
+    return files[0].get('id') if files else None
+
+
+def play(action):
+    focus = ' | '.join('Control.HasFocus(%d)' % view for view in VIEWS)
+    if xbmc.getCondVisibility('Window.IsActive(videos) + !System.HasActiveModalDialog + !Player.HasMedia + [%s]' % focus):
+        episode = episode_id(path_for(*[xbmc.getInfoLabel(label) for label in LABELS]))
+        if episode:
+            rpc('Player.Open', {'item': {'episodeid': episode}, 'options': {'resume': True}})
+            return
+    xbmc.executebuiltin('Action(%s)' % action)
+
+
+def keymap(on):
+    if on:
+        play_key, pause_key = SCRIPT % 'play', SCRIPT % 'playpause'
+        text = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<!-- written by the Eclipse skin (Skin settings: the Play key starts the next episode) -->\n'
+                '<keymap>\n\t<Videos>\n'
+                '\t\t<keyboard>\n\t\t\t<p>%s</p>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</keyboard>\n'
+                '\t\t<remote>\n\t\t\t<play>%s</play>\n\t\t</remote>\n'
+                '\t\t<appcommand>\n\t\t\t<play>%s</play>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</appcommand>\n'
+                '\t</Videos>\n</keymap>\n') % (play_key, pause_key, pause_key, play_key, pause_key)
+        xbmcvfs.mkdirs('special://profile/keymaps/')
+        with xbmcvfs.File(KEYMAP, 'w') as out:
+            out.write(text)
+    elif xbmcvfs.exists(KEYMAP):
+        xbmcvfs.delete(KEYMAP)
+    xbmc.executebuiltin('Action(reloadkeymaps)')
+
+
+if __name__ == '__main__':
+    command = sys.argv[1] if len(sys.argv) > 1 else ''
+    if command in ('on', 'off'):
+        keymap(command == 'on')
+    elif command:
+        play('PlayPause' if command == 'playpause' else 'Play')
