@@ -33,7 +33,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '40'
+REV = '42'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -58,14 +58,15 @@ SLOW_EVERY = 5.0
 AMBIENT_LABEL = '$VAR[ECPy_AmbientArt]'
 # the fanart the video info shows now (InfoBlur)
 INFO_ART_LABEL = '$VAR[ECPy_InfoArt]'
-# the fanart of the focused item in the video and music library (LibBlur)
+# the fanart of the focused item in the library and the other list windows, and which window that is (LibBlur)
 LIB_ART_LABEL = '$VAR[ECPy_LibArt]'
+LIB_WIN_LABEL = '$VAR[ECPy_LibWin]'
 # the clearlogo shown now, as it is (LightLogo)
 SHOWN_LOGO_LABEL = '$VAR[ECPy_ShownLogo]'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[ECPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[ECPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
-                                                           LIB_ART_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL)
+                                                           LIB_ART_LABEL, LIB_WIN_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL)
                + eclipse_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
@@ -392,24 +393,40 @@ class InfoBlur(InfoTile):
 
 
 class LibBlur(InfoBlur):
-    """The video and music library's background (Includes_Views.xml, EC_LibBackground): the info page's blur of the focused
+    """The background of the library and the other list windows (Includes_Views.xml, EC_PageBackground): the info page's blur of the focused
     item's fanart. The same files as InfoBlur's, so the info page of a title seen here has its blur at once, and the other
     way round. Made once the focus rests (SETTLE), not for every title passed while scrolling. An item without a picture
-    keeps the last one's, and so does the library while another window is up."""
+    has none, and a picture is only shown in the window it was made for (WIN, ECPy_LibWin)."""
     PROP = 'eclipse.libblur'
     SRC = 'eclipse.libblur.src'
+    WIN = 'eclipse.libblur.win'
     SETTLE = 0.25
 
     def __init__(self, home):
         super(LibBlur, self).__init__(home)
         self.seen = ''
         self.since = 0.0
+        self.win = ''
 
-    def rest(self, source, now):
-        if source != self.seen:
+    def drop(self):
+        self.wanted = ''
+        self.clear()
+
+    def rest(self, source, win, now):
+        if not win:  # another window, a dialog, or the list still loads: nothing to tell
+            return
+        if win != self.win:  # the last window's picture goes before this one may show its own
+            self.drop()
+            self.win = win
+            self.seen, self.since = source, now
+            self.home.setProperty(self.WIN, win)
+        elif source != self.seen:
             self.seen, self.since = source, now
         elif now - self.since >= self.SETTLE:
-            self.update(source)
+            if source:
+                self.update(source)
+            elif self.wanted:
+                self.drop()
 
 
 class LightLogo(Ambient):
@@ -787,14 +804,14 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, ambient_art, info_art, lib_art, logo, person_wait, recheck = \
+        run_token, info_open, widget, idle, ambient_art, info_art, lib_art, lib_win, logo, person_wait, recheck = \
             values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
         layer.update(now)
         person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open; its backdrop has no tile
         info_tile.follow('' if person_art else info_art, info_open)
         info_blur.follow(info_art, info_open)
-        lib_blur.rest(lib_art, now)
+        lib_blur.rest(lib_art, lib_win, now)
         light_logo.rest(logo, now)
         if (person_art and info_art and home.getProperty(InfoBlur.SRC) == info_art
                 and home.getProperty(PERSON_BLUR) != person_art):

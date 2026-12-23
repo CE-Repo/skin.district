@@ -29,7 +29,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     EC_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     eclipse_host.REV) -->
-	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),40)</expression>
+	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),42)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -87,6 +87,33 @@
 		<value condition="$EXP[ECPyE_LibFront]">$VAR[VidView_BackArt]</value>
 		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + Control.IsVisible(507) + $EXP[MusicView_SpotHasFanart]">$VAR[MusicView_SpotFanart]</value>
 		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog">$VAR[MusicView_BackArt]</value>
+		<value condition="![Window.IsActive(videos) | Window.IsActive(music)]">$VAR[EC_PageArt]</value>
+	</variable>
+	<!-- the window that picture belongs to: only there it is shown (EC_PageBackground); none while its list loads or a dialog is up -->
+	<variable name="ECPy_LibWin">
+		<value condition="Container.IsUpdating | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
+		<value condition="Window.IsActive(videos)">videos</value>
+		<value condition="Window.IsActive(music)">music</value>
+		<value condition="Window.IsActive(favouritesbrowser)">favourites</value>
+		<value condition="Window.IsActive(games)">games</value>
+		<value condition="Window.IsActive(pictures)">pictures</value>
+		<value condition="Window.IsActive(programs)">programs</value>
+		<value condition="Window.IsActive(addonbrowser)">addons</value>
+		<value condition="Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)">playlist</value>
+		<value condition="Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)">pvr</value>
+	</variable>
+	<!-- the page has the plain ground, no fanart (as ECPy_LibArt and EC_PageBackground, whether or not the blurred background
+	     is on): the accent is the chosen one there, not the last film's (eclipse_filmcolour.py, plain). film: the slider
+	     Colour intensity shows what it does to the last film's colour -->
+	<expression name="ECPyE_PageWin">Window.IsActive(favouritesbrowser) | Window.IsActive(games) | Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor) | Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)</expression>
+	<variable name="ECPy_Plain">
+		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow) | Window.IsActive(1170)"/>
+		<value condition="Window.IsActive(skinsettings) + Control.HasFocus(9526)">film</value>
+		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[ECPyE_PageWin]] + Container.IsUpdating"/>
+		<value condition="Window.IsActive(videos) + [$EXP[EC_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
+		<value condition="Window.IsActive(music) + [$EXP[EC_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(artist.fanart)) | String.StartsWith(ListItem.Art(artist.fanart),Default)] + [String.IsEmpty(ListItem.Art(albumartist.fanart)) | String.StartsWith(ListItem.Art(albumartist.fanart),Default)] + [String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)]]]">1</value>
+		<value condition="[$EXP[ECPyE_PageWin]] + [ListItem.IsParentFolder | [!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(fanart))]]">1</value>
+		<value condition="![Window.IsActive(videos) | Window.IsActive(music) | $EXP[ECPyE_PageWin]]">1</value>
 	</variable>
 	<!-- the clearlogo the video info or, while its buttons show, Home's spotlight shows: the accent takes its
 	     colour (eclipse_filmcolour.py). The original first, the cropped one of TMDb Helper comes later -->
@@ -567,7 +594,7 @@
 	<!-- Interface colour (Skin settings > Colours, Skin.String(eclipse.colour.mode)): empty = Film colour (the accent
 	     follows the focused film, scripts/eclipse_filmcolour.py in the host loop), fixed = Fixed colour (the accent
 	     colour below, always). With Film colour the accent colour is only the default: it shows until a cover gives
-	     a colour (and for colourless covers); after that the last film's colour stays -->
+	     a colour (and for colourless covers); after that the last film's colour stays, except where the page has no fanart (ECPy_Plain) -->
 	<expression name="EC_FixedMode">String.IsEqual(Skin.String(eclipse.colour.mode),fixed)</expression>
 	<!-- Home's picture for the film colour, next to the clearlogo (ECPy_Logo): while the spotlight's buttons show, the
 	     fanart behind them; without buttons the cover - on a row the focused card's (empty here: the script reads it

@@ -33,8 +33,9 @@ How the accent is built (palette)
     reads better.
 
 The chosen accent colour is the default: it shows until the first cover gives a colour (and for colourless ones).
-It also shows for a title without any usable picture (TITLE_TYPES). Otherwise the last film's colour stays
-everywhere (settings, menus and other items without artwork) until another cover brings a new one; it is saved in Skin.String(eclipse.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
+It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN: settings,
+weather, favourites ...) until an item with a colour has the focus again. Otherwise the last film's colour stays until
+another cover brings a new one; it is saved in Skin.String(eclipse.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
 
 While Interface colour is Fixed (Skin.String(eclipse.colour.mode) = fixed, $VAR[ECPy_Fixed]) nothing is read or
@@ -85,6 +86,8 @@ BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defau
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 HOME_FANART = '$VAR[ECPy_HomeFanart]'
 LOGO = '$VAR[ECPy_Logo]'
+# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same
+PLAIN = '$VAR[ECPy_Plain]'
 # ButtonColour: Home or the video info shows a title ('1'), its clearlogo, its fanart
 BUTTON_LABELS = ('$VAR[ECPy_BtnOn]', '$VAR[ECPy_BtnLogo]', '$VAR[ECPy_BtnFanart]')
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
@@ -106,6 +109,7 @@ PLAYER_CROP_AFTER = 4.0
 # not in the cache a little longer, so no picture is decoded for a film only passed over
 SETTLE = 0.08
 DECODE_SETTLE = 0.25
+PLAIN_SETTLE = 0.15  # a list passes through a state without items while it changes
 # the accent is eased from one colour to the next in FADE seconds, FRAME seconds per step
 FADE = 0.3
 FRAME = 0.075
@@ -625,6 +629,7 @@ class FilmColour(object):
         self.fixed, self.level, self.fallback, self.backs = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
         self.changed = 0.0
+        self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
         self.prefix = 'ListItem.'
         self.title = False  # the focused item is a film, show, album ... (art)
         # the focused cover, since when it stands, its colour, and whether it is done (nothing more read for it)
@@ -649,7 +654,7 @@ class FilmColour(object):
         return self.fallback, self.backs, self.level
 
     def show(self, instant=False):
-        colours = palette(self.last, *self.look())
+        colours = palette(NEUTRAL if self.plain else self.last, *self.look())
         colours['btntext'] = button_text(colours['accent'][2:])  # the Video OSD's glass buttons
         self.fader.go(colours, instant)
 
@@ -659,7 +664,7 @@ class FilmColour(object):
             return ()
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
-        return (LOGO, HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)') + tuple(
+        return (PLAIN, LOGO, HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)') + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + BUTTON_LABELS
 
     def settings(self, recheck=False):
@@ -718,8 +723,9 @@ class FilmColour(object):
         if self.fixed:
             return False
         moving = False
+        plain = ''
         if values:
-            values, buttons = values[:-len(BUTTON_LABELS)], values[-len(BUTTON_LABELS):]
+            plain, values, buttons = values[0], values[1:-len(BUTTON_LABELS)], values[-len(BUTTON_LABELS):]
             moving = self.buttons.update(buttons, now, self.look())
         rgb = None
         current = playing_file(self.player)
@@ -732,7 +738,13 @@ class FilmColour(object):
         else:
             self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
         pending = False
-        if not rgb and values:
+        if rgb:  # the playing video's colour, on every page
+            plain = ''
+        elif plain == '1':
+            if not self.plain_since:
+                self.plain_since = now
+            pending = not self.plain and now - self.plain_since < PLAIN_SETTLE
+        elif values:
             value = self.art(values)
             if value != self.seen:
                 self.seen, self.since, self.seen_rgb, self.done = value, now, None, not value
@@ -745,8 +757,17 @@ class FilmColour(object):
                 else:
                     pending = True
             rgb = self.seen_rgb
+        if plain != '1':
+            self.plain_since = 0.0
+        was = self.plain
+        if plain == '1':
+            self.plain = was or not pending
+        elif rgb or plain == 'film':  # not before the new item's colour is known: no flash of the last film's
+            self.plain = False
         if rgb and rgb != self.last:
             self.last, self.changed = rgb, now
+            self.show()
+        elif self.plain != was and self.last:
             self.show()
         if self.last and self.last != self.saved and now - self.changed > SAVE_AFTER:
             self.saved = self.last

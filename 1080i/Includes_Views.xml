@@ -6,20 +6,17 @@
 	<!-- the video and music library's page: the ground, over it the blurred fanart of the focused item (eclipse_host.py, LibBlur),
 	     dimmed so that the text on it stays readable -->
 	<include name="EC_LibBackground">
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
-		</control>
-		<include content="EC_LibBlurImage">
-			<param name="empty" value="$EXP[EC_ListEmpty]"/>
-		</include>
-		<include>EC_RainOverlay</include>
+		<param name="own">videos</param>
+		<definition>
+			<include content="EC_PageBackground">
+				<param name="empty" value="$EXP[EC_ListEmpty]"/>
+				<param name="own" value="$PARAM[own]"/>
+			</include>
+		</definition>
 	</include>
 	<include name="EC_LibBlurImage">
 		<param name="empty">false</param>
+		<param name="own"/>
 		<definition>
 			<control type="image">
 				<left>0</left>
@@ -28,17 +25,17 @@
 				<height>screen_h</height>
 				<aspectratio>scale</aspectratio>
 				<!-- off in Skin settings > Display (eclipse.lib.noblur) -->
-				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(eclipse.libblur))</visible>
+				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(eclipse.libblur)) + String.IsEqual(Window(Home).Property(eclipse.libblur.win),$PARAM[own])</visible>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.libblur)]</texture>
+				<texture background="true" colordiffuse="e_backdropdim">$INFO[Window(Home).Property(eclipse.libblur)]</texture>
 			</control>
 		</definition>
 	</include>
-	<!-- the other windows' page (favourites, programs, TV ...; settings and file manager keep EC_Background): the same picture, of the title last focused in the library. Until
-	     one was, that of Home: eclipse.ambient is a mirrored 2 x 2 tile with the picture top right (eclipse_host.py, Ambient),
-	     so twice the screen's size and moved left by one screen it shows just the picture -->
+	<!-- the other windows' page (favourites, programs, TV ...): the blurred fanart of the window's own focused item; without
+	     one the plain ground, never the picture of another window (own: its name in ECPy_LibWin) -->
 	<include name="EC_PageBackground">
 		<param name="empty">false</param>
+		<param name="own"/>
 		<definition>
 			<control type="image">
 				<left>0</left>
@@ -47,22 +44,17 @@
 				<height>screen_h</height>
 				<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
 			</control>
-			<control type="image">
-				<left>-1920</left>
-				<top>0</top>
-				<width>3840</width>
-				<height>2160</height>
-				<aspectratio>scale</aspectratio>
-				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + String.IsEmpty(Window(Home).Property(eclipse.libblur)) + !String.IsEmpty(Window(Home).Property(eclipse.ambient))</visible>
-				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.ambient)]</texture>
-			</control>
 			<include content="EC_LibBlurImage">
 				<param name="empty" value="$PARAM[empty]"/>
+				<param name="own" value="$PARAM[own]"/>
 			</include>
 			<include>EC_RainOverlay</include>
 		</definition>
 	</include>
+	<variable name="EC_PageArt">
+		<value condition="ListItem.IsParentFolder"/>
+		<value>$INFO[ListItem.Art(fanart)]</value>
+	</variable>
 	<!-- the card behind a list of the library's windows, as Favourites, Programs ...
 	     have it (Misc_MediaWindow): beside the detail panel (narrow), or around a view over the whole width (wide) -->
 	<include name="EC_LibCard">
