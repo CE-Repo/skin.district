@@ -716,6 +716,29 @@
 	</include>
 	<!-- detail panel -->
 	<include name="MusicView_Detail">
+		<!-- the card from the cover to the description; while music plays it ends 40 px above the playing song's card -->
+		<control type="group">
+			<left>page_margin</left>
+			<top>168</top>
+			<width>520</width>
+			<height>848</height>
+			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide] + !$EXP[Music_IsPlaying]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+		</control>
+		<control type="group">
+			<left>page_margin</left>
+			<top>168</top>
+			<width>520</width>
+			<height>728</height>
+			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide] + $EXP[Music_IsPlaying]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+		</control>
 		<control type="group">
 			<left>page_margin</left>
 			<top>168</top>
@@ -723,136 +746,147 @@
 			<height>848</height>
 			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide]</visible>
 			<include>Anim_FadeVisible</include>
+			<!-- 94.5 % (500 becomes 473): 23 px inside the card, as in the video library -->
 			<control type="group">
-				<left>0</left>
-				<top>0</top>
-				<width>340</width>
-				<height>340</height>
-				<control type="image">
-					<left>-120</left>
-					<top>-90</top>
-					<right>-120</right>
-					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[EC_Shadow]">eclipse/card_shadow.png</texture>
+				<animation effect="zoom" start="94.545" end="94.545" center="433,425" time="0" condition="true">Conditional</animation>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>340</width>
+					<height>340</height>
+					<control type="image">
+						<left>-120</left>
+						<top>-90</top>
+						<right>-120</right>
+						<bottom>-150</bottom>
+						<texture border="120" colordiffuse="$VAR[EC_Shadow]">eclipse/card_shadow.png</texture>
+					</control>
+					<include content="VidView_ArtFallback">
+						<param name="mask" value="masks/square_round8_340.png"/>
+						<param name="label_visible" value="false"/>
+						<param name="parent_icon" value="64"/>
+						<param name="parent_tex" value="eclipse/icons/back_l.png"/>
+					</include>
+					<include content="VidView_ArtImage">
+						<param name="art" value="$VAR[MusicView_Art]"/>
+						<param name="mask" value="masks/square_round8_340.png"/>
+						<param name="fade" value="160"/>
+					</include>
 				</control>
-				<include content="VidView_ArtFallback">
-					<param name="mask" value="masks/square_round8_340.png"/>
-					<param name="label_visible" value="false"/>
-					<param name="parent_icon" value="64"/>
-					<param name="parent_tex" value="eclipse/icons/back_l.png"/>
-				</include>
-				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[MusicView_Art]"/>
-					<param name="mask" value="masks/square_round8_340.png"/>
-					<param name="fade" value="160"/>
-				</include>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>381</top>
-				<width>10</width>
-				<height>10</height>
-				<texture colordiffuse="$VAR[EC_Accent]">eclipse/circle_10.png</texture>
-			</control>
-			<control type="label">
-				<left>20</left>
-				<top>372</top>
-				<width>480</width>
-				<height>28</height>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[EC_AccentText]</textcolor>
-				<label>$VAR[MusicView_Kicker]</label>
-			</control>
-			<control type="grouplist">
-				<include>Anim_ScrollDim</include>
-				<left>0</left>
-				<top>410</top>
-				<width>500</width>
-				<height>420</height>
-				<orientation>vertical</orientation>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="T_MusicView_Measure">
-					<param name="label" value="$VAR[MusicView_Title]"/>
-				</include>
 				<control type="image">
+					<left>0</left>
+					<top>381</top>
 					<width>10</width>
-					<height>12</height>
-					<texture/>
+					<height>10</height>
+					<texture colordiffuse="$VAR[EC_Accent]">eclipse/circle_10.png</texture>
 				</control>
 				<control type="label">
+					<left>20</left>
+					<top>372</top>
+					<width>480</width>
+					<height>28</height>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[EC_AccentText]</textcolor>
+					<label>$VAR[MusicView_Kicker]</label>
+				</control>
+				<control type="grouplist">
+					<include>Anim_ScrollDim</include>
+					<left>0</left>
+					<top>410</top>
 					<width>500</width>
-					<height>34</height>
-					<font>ui_26</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
-					<label>$VAR[MusicView_Sub]</label>
+					<height>420</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="T_MusicView_Measure">
+						<param name="label" value="$VAR[MusicView_Title]"/>
+					</include>
+					<control type="image">
+						<width>10</width>
+						<height>12</height>
+						<texture/>
+					</control>
+					<control type="label">
+						<width>500</width>
+						<height>34</height>
+						<font>ui_26</font>
+						<textcolor>$VAR[EC_Ink]</textcolor>
+						<label>$VAR[MusicView_Sub]</label>
+					</control>
+					<control type="label">
+						<width>500</width>
+						<height>32</height>
+						<font>ui_22</font>
+						<textcolor>$VAR[EC_Ink2]</textcolor>
+						<label>$VAR[MusicView_Meta]</label>
+					</control>
+					<control type="image">
+						<width>10</width>
+						<height>16</height>
+						<texture/>
+					</control>
+					<!-- 4 lines; 2 while music plays: the card ends higher then -->
+					<control type="textbox">
+						<width>500</width>
+						<height>144</height>
+						<font>body_24</font>
+						<textcolor>$VAR[EC_Body]</textcolor>
+						<label>$INFO[ListItem.Property(Album_Description)]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<visible>!$EXP[Music_IsPlaying]</visible>
+					</control>
+					<control type="textbox">
+						<width>500</width>
+						<height>72</height>
+						<font>body_24</font>
+						<textcolor>$VAR[EC_Body]</textcolor>
+						<label>$INFO[ListItem.Property(Album_Description)]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<visible>$EXP[Music_IsPlaying]</visible>
+					</control>
 				</control>
-				<control type="label">
+				<control type="group">
+					<left>0</left>
+					<top>410</top>
 					<width>500</width>
-					<height>32</height>
-					<font>ui_22</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$VAR[MusicView_Meta]</label>
+					<include content="T_MusicView_Title">
+						<param name="label" value="$VAR[MusicView_Title]"/>
+						<param name="color" value="$VAR[EC_Ink]"/>
+					</include>
 				</control>
-				<control type="image">
-					<width>10</width>
-					<height>16</height>
-					<texture/>
-				</control>
-				<control type="textbox">
-					<width>500</width>
-					<height>144</height>
-					<font>body_24</font>
-					<textcolor>$VAR[EC_Body]</textcolor>
-					<label>$INFO[ListItem.Property(Album_Description)]</label>
-					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				</control>
-			</control>
-			<control type="group">
-				<left>0</left>
-				<top>410</top>
-				<width>500</width>
-				<include content="T_MusicView_Title">
-					<param name="label" value="$VAR[MusicView_Title]"/>
-					<param name="color" value="$VAR[EC_Ink]"/>
-				</include>
 			</control>
 		</control>
 		<control type="group">
 			<left>page_margin</left>
-			<top>952</top>
-			<width>500</width>
-			<height>64</height>
+			<top>936</top>
+			<width>520</width>
+			<height>80</height>
 			<visible>$EXP[Music_IsPlaying] + !$EXP[MusicView_Wide]</visible>
 			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
 			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>1000</width>
-				<height>128</height>
-				<texture border="64,0,64,0" colordiffuse="$VAR[EC_Surface]">eclipse/pill_64_2x.png</texture>
-				<include>EC_Half</include>
-			</control>
-			<control type="image">
-				<left>8</left>
-				<top>8</top>
+				<left>24</left>
+				<top>16</top>
 				<width>48</width>
 				<height>48</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="eclipse/circle_48.png">$INFO[Player.Art(thumb)]</texture>
 			</control>
 			<control type="label">
-				<left>72</left>
-				<top>8</top>
-				<width>400</width>
+				<left>88</left>
+				<top>16</top>
+				<width>408</width>
 				<height>28</height>
 				<font>small_20_semibold</font>
 				<textcolor>$VAR[EC_Ink]</textcolor>
 				<label>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</label>
 			</control>
 			<control type="progress">
-				<left>72</left>
-				<top>42</top>
-				<width>792</width>
+				<left>88</left>
+				<top>50</top>
+				<width>816</width>
 				<height>16</height>
 				<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line2]">eclipse/track_8_2x.png</texturebg>
 				<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
