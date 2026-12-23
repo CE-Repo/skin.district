@@ -7,6 +7,7 @@ has no directors or writers of its own: those of most of its episodes are taken.
                     cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
                     flat card, VidView_PartsOn), .tagline ("all seasons": the show's), .none (1: nothing of that is known, no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they
                     belong to; the skin compares them). An add-on's item brings its names itself (NAMED)
+                    On a season also Window(Home).Property(eclipse.show.title/.seasons), for the list's header
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
 """
@@ -98,7 +99,7 @@ def show_tagline(show, title):
 def read(dbtype, dbid, folder, season):
     """{property: text} of a library item, {} for anything else."""
     valid = dbid.isdigit() and int(dbid) > 0
-    tagline = ''
+    tagline = title = seasons = ''
     if dbtype == 'set':
         return read_set(dbid) if valid else {}
     if dbtype in SINGLE and valid:
@@ -123,8 +124,10 @@ def read(dbtype, dbid, folder, season):
             return {}
         params['tvshowid'] = int(show)
         item = eclipse_next.rpc('VideoLibrary.GetTVShowDetails',
-                                {'tvshowid': int(show), 'properties': ['cast']}).get('tvshowdetails') or {}
+                                {'tvshowid': int(show), 'properties': ['cast', 'season']}).get('tvshowdetails') or {}
         cast = item.get('cast') or []
+        if dbtype == 'season':
+            title, seasons = item.get('label') or '', str(item.get('season') or '')
         if dbtype == 'season' and '/-1/' in folder and item.get('label'):  # "all seasons" shows the show's
             tagline = show_tagline(show, item['label'])
         episodes = eclipse_next.rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
@@ -132,7 +135,7 @@ def read(dbtype, dbid, folder, season):
             name for episode in episodes for name in dict.fromkeys(episode.get(key) or [])).most_common(WRITERS)]
             for key in ('director', 'writer')]
         several = writers
-    return {'tagline': tagline, 'cast': names(cast), 'writer': ' / '.join(several), 'director1': pick(directors),
+    return {'title': title, 'seasons': seasons, 'tagline': tagline, 'cast': names(cast), 'writer': ' / '.join(several), 'director1': pick(directors),
             'top': top(person.get('name') or '' for person in cast), 'writer1': pick(writers)}
 
 
@@ -211,6 +214,9 @@ class Facts(object):
         self.home.setProperty('eclipse.facts.id', item[1])
         self.home.setProperty('eclipse.facts.label', item[4])
         self.home.setProperty('eclipse.facts.type', item[0])
+        if facts.get('title'):  # stays while the focus moves over the seasons
+            self.home.setProperty('eclipse.show.seasons', facts.get('seasons', ''))
+            self.home.setProperty('eclipse.show.title', facts['title'])
         # a country given as a code (US) is shown until the service has its name
         self.missing = [key for key in SERVICE if item[0] != 'set'
                         and (not facts.get(key + '1') or key == 'country' and len(facts[key + '1']) == 2)]
