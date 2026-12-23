@@ -6,17 +6,17 @@ in Skin.Strings (CustomRow.<n>.*, CustomMenu.<n>.*), and an unused slot or pill 
 so adding, removing, reordering or renaming never needs a skin reload.
 
 Run it after changing it (outside Kodi):
-  python3 scripts/eclipse_rowsgen.py 1080i/Includes_CustomRowsGenerated.xml
+  python3 scripts/district_rowsgen.py 1080i/Includes_CustomRowsGenerated.xml
 """
 import sys
 
 MAX_ROWS = 10
 MAX_PILLS = 10
 FILE = 'Includes_CustomRowsGenerated.xml'
-PILL_BASE = 60001     # control id of the pill of own menu item 1 (eclipse_slots.py uses it too)
+PILL_BASE = 60001     # control id of the pill of own menu item 1 (district_slots.py uses it too)
 
 # focus ids: cell g is custom row g (9741..); 9902.. count the cells shown before cell g, 9930 counts them all.
-# Eclipse: one row per line, full width, under the one fixed row of Includes_Home.xml (C, 9140)
+# District: one row per line, full width, under the one fixed row of Includes_Home.xml (C, 9140)
 LINE = 384    # one line: header + tiles 348 + gap 36
 
 
@@ -90,14 +90,14 @@ def grid(rows):
         out += variable('Home_GDown%d' % g, focus_values(range(g + 1, cells + 1)) + first + focus_values(range(1, g)) + noop)
         later = ' | '.join('$EXP[Home_GOn%d]' % k for k in range(g + 1, cells + 1))
         out += expression('Home_GHasNext%d' % g, later or 'false')
-    # a focused row that finished empty is gone: on to the next row, else up (scripts/eclipse_home.py)
+    # a focused row that finished empty is gone: on to the next row, else up (scripts/district_home.py)
     out.append('\t<variable name="Home_RowsRescue">')
     for g in range(1, cells + 1):
         lost = 'Control.HasFocus(%d) + !$EXP[Home_GOn%d]' % (nid(g), g)
         out.append('\t\t<value condition="%s + $EXP[Home_GHasNext%d]">$VAR[Home_GDown%d]</value>' % (lost, g, g))
         out.append('\t\t<value condition="%s">$VAR[Home_GUp%d]</value>' % (lost, g))
     out.append('\t</variable>')
-    # true while such a row has the focus (eclipse_home.py reads it through $VAR[ECPy_HomeRowsLost])
+    # true while such a row has the focus (district_home.py reads it through $VAR[DSPy_HomeRowsLost])
     out += expression('Home_RowsLost', ' | '.join(
         '[Control.HasFocus(%d) + !$EXP[Home_GOn%d]]' % (nid(g), g) for g in range(1, cells + 1)))
     out.append('\t<include name="Home_CustomRows">')
@@ -121,10 +121,10 @@ def grid(rows):
 
 ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(CustomRow.{n}.Art),landscape)</expression>
 	<!-- a row is there while it has items or is still loading: it can take the focus at once and shows
-	     "Loading"; one that stays empty goes (eclipse_home.py moves the focus on, Home_RowsRescue) -->
+	     "Loading"; one that stays empty goes (district_home.py moves the focus on, Home_RowsRescue) -->
 	<expression name="CustomRow{n}On">Integer.IsGreater(Container({id}).NumItems,0) | Container({id}).IsUpdating</expression>
 	<expression name="CustomRow{n}Used">!String.IsEmpty(Skin.String(CustomRow.{n}.Path))</expression>
-	<expression name="CustomRow{n}_ProbeStale">String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) + !String.IsEqual(Window(Home).Property(eclipse.customrow.{n}.probed),Skin.String(CustomRow.{n}.Addon))</expression>
+	<expression name="CustomRow{n}_ProbeStale">String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) + !String.IsEqual(Window(Home).Property(district.customrow.{n}.probed),Skin.String(CustomRow.{n}.Addon))</expression>
 	<expression name="CustomRow{n}_IsMusic">String.StartsWith(Skin.String(CustomRow.{n}.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.{n}.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.{n}.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.{n}.Path),/playlists/music/)</expression>
 	<expression name="CustomRow{n}_IsProgram">String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://script.)</expression>
 	<variable name="CustomRow_Target{n}">
@@ -147,13 +147,13 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 	     Add-on rows reload once TMDb Helper reports a library update / finished playback; TMDb Helper rows
 	     without red / italic labels for titles not out yet -->
 	<variable name="CustomRow_Path{n}">
-		<value condition="String.IsEmpty(Window(Home).Property(eclipse.home.rows))"></value>
+		<value condition="String.IsEmpty(Window(Home).Property(district.home.rows))"></value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))"></value>
 		<value condition="String.IsEmpty(Skin.String(CustomRow.{n}.Path))"></value>
-		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(eclipse.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]] + String.Contains(Skin.String(CustomRow.{n}.Path),?) + String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.video.themoviedb.helper/)">$INFO[Skin.String(CustomRow.{n}.Path)]&amp;labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
-		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(eclipse.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]] + String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.video.themoviedb.helper/)">$INFO[Skin.String(CustomRow.{n}.Path)]?labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
-		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(eclipse.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]] + String.Contains(Skin.String(CustomRow.{n}.Path),?)">$INFO[Skin.String(CustomRow.{n}.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
-		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(eclipse.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]]">$INFO[Skin.String(CustomRow.{n}.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),?reload=,]</value>
+		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(district.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]] + String.Contains(Skin.String(CustomRow.{n}.Path),?) + String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.video.themoviedb.helper/)">$INFO[Skin.String(CustomRow.{n}.Path)]&amp;labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(district.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]] + String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.video.themoviedb.helper/)">$INFO[Skin.String(CustomRow.{n}.Path)]?labelformatting=false$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(district.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]] + String.Contains(Skin.String(CustomRow.{n}.Path),?)">$INFO[Skin.String(CustomRow.{n}.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),&amp;reload=,]</value>
+		<value condition="[String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + [String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) | String.IsEqual(Window(Home).Property(district.customrow.{n}.addon),Skin.String(CustomRow.{n}.Addon))]]">$INFO[Skin.String(CustomRow.{n}.Path)]$INFO[Window(Home).Property(TMDbHelper.Widgets.Reload),?reload=,]</value>
 		<value condition="!String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://)">$INFO[Skin.String(CustomRow.{n}.Path)]</value>
 		<value></value>
 	</variable>'''
@@ -184,11 +184,11 @@ def rows_part():
 
 
 PILL = '''			<control type="button" id="{id}">
-				<include>EC_NavPillLook</include>
-				<texturefocus colordiffuse="$VAR[EC_NavLine]">eclipse/nav_line.png</texturefocus>
+				<include>DS_NavPillLook</include>
+				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
-				<textcolor>$VAR[EC_Ink3]</textcolor>
-				<onclick>SetProperty(eclipse.custommenu,{id},home)</onclick>
+				<textcolor>$VAR[DS_Ink3]</textcolor>
+				<onclick>SetProperty(district.custommenu,{id},home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.{n}.Target)],"$INFO[Skin.String(CustomMenu.{n}.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$INFO[Skin.String(CustomMenu.{n}.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -197,7 +197,7 @@ PILL = '''			<control type="button" id="{id}">
 
 CMENU_ITEM = '''		<item>
 			<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
-			<onclick>RunScript(special://skin/scripts/eclipse_slots.py,cmenu:edit:{n})</onclick>
+			<onclick>RunScript(special://skin/scripts/district_slots.py,cmenu:edit:{n})</onclick>
 			<visible>$EXP[CustomMenu{n}Used]</visible>
 		</item>'''
 
@@ -214,7 +214,7 @@ def pills_part():
         out += expression('CustomMenu%dLast' % n, last)
     out += expression('CustomMenu_Has', '$EXP[CustomMenu1Used]')
     out.append('\t<!-- own main-menu items: pill n is control %d + n - 1, inside the bar\'s grouplist -->' % (PILL_BASE - 1))
-    out += ['\t<include name="EC_CustomMenuPills">', '\t\t<definition>']
+    out += ['\t<include name="DS_CustomMenuPills">', '\t\t<definition>']
     for n in range(1, pills + 1):
         out += PILL.format(id=PILL_BASE + n - 1, n=n).split('\n')
     out += ['\t\t</definition>', '\t</include>']
@@ -233,7 +233,7 @@ def pills_part():
 
 def build():
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<!-- Generated by scripts/eclipse_rowsgen.py: do not edit, change the script. -->',
+           '<!-- Generated by scripts/district_rowsgen.py: do not edit, change the script. -->',
            '<includes>']
     out += rows_part()
     out += grid(MAX_ROWS)

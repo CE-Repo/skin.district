@@ -5,45 +5,45 @@ cards and text stay black and white; the accent (buttons, the active menu item, 
 takes the film's hue.
 
 Where the colour comes from
-    First the clearlogo the video info or Home's spotlight (while its buttons show) shows ($VAR[ECPy_Logo],
+    First the clearlogo the video info or Home's spotlight (while its buttons show) shows ($VAR[DSPy_Logo],
     logo_colour); the pictures below only without a logo or when that is white, grey or black.
-    On Home ($VAR[ECPy_HomeFanart]): while the spotlight's buttons show, the fanart behind them; without buttons the
+    On Home ($VAR[DSPy_HomeFanart]): while the spotlight's buttons show, the fanart behind them; without buttons the
     cover, the focused card's or (menu bar) the spotlight's. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
     artists: their thumb first). On Home the item is the one of Container(TMDbHelper.WidgetContainer) (the spotlight
-    or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(eclipse.art.info))
+    or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(district.art.info))
     it is the info's own item. During video playback it is the playing video's: the clearlogo the Video OSD shows
-    ($VAR[ECPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
+    ($VAR[DSPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
     picture the chosen accent; taken once at the start of the video. A cover is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the
     coloured clusters grouped by hue, the group with the largest share x colourfulness wins) and its colour is kept
-    in memory and in special://profile/addon_data/skin.eclipse/filmcolour.json.
+    in memory and in special://profile/addon_data/skin.district/filmcolour.json.
 
-The buttons of Home's spotlight and of the video info have a colour of their own (ButtonColour, Window(Home).Property(eclipse.btn.*)): that
-of the clearlogo shown, on Home the spotlight's or the focused card's ($VAR[ECPy_BtnLogo]), without a usable one the
-fanart's ($VAR[ECPy_BtnFanart]), while the rest of Home takes the focused card's cover. Only the
+The buttons of Home's spotlight and of the video info have a colour of their own (ButtonColour, Window(Home).Property(district.btn.*)): that
+of the clearlogo shown, on Home the spotlight's or the focused card's ($VAR[DSPy_BtnLogo]), without a usable one the
+fanart's ($VAR[DSPy_BtnFanart]), while the rest of Home takes the focused card's cover. Only the
 focused button shows it.
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
-    with a chroma of Skin.String(eclipse.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
+    with a chroma of Skin.String(district.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
     empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is the clearest colour the screen can show, 0 %
     a grey. How much the film's hue shows follows its colourfulness:
-    a black and white or grey poster leaves the chosen accent colour (Skin settings > Colours > Default colour, gold
+    a black and white or grey poster leaves the chosen accent colour (Skin settings > Colours > Default colour, turquoise
     unless another is chosen). Last, the accent is lightened where it would read below 3:1 on the backgrounds
-    (also the global background colour of eclipse_ground.py); the text on it is the page colour or white, whichever
+    (also the global background colour of district_ground.py); the text on it is the page colour or white, whichever
     reads better.
 
 The chosen accent colour is the default: it shows until the first cover gives a colour (and for colourless ones).
 It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN: settings,
 weather, favourites ...) until an item with a colour has the focus again. Otherwise the last film's colour stays until
-another cover brings a new one; it is saved in Skin.String(eclipse.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
+another cover brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
 
-While Interface colour is Fixed (Skin.String(eclipse.colour.mode) = fixed, $VAR[ECPy_Fixed]) nothing is read or
-computed and the properties are cleared, so the skin shows the fixed colour (eclipse_accent.py).
+While Interface colour is Fixed (Skin.String(district.colour.mode) = fixed, $VAR[DSPy_Fixed]) nothing is read or
+computed and the properties are cleared, so the skin shows the fixed colour (district_accent.py).
 
-The result: Window(Home).Property(eclipse.art.<accent|accenttext|btntext|onaccent|halo>) and eclipse.art.accent.rgb (the
-see-through focus ring). Includes_Eclipse.xml picks them up while $EXP[EC_ArtPalette] is true. It runs in the host
-loop of Eclipse's one Python instance (eclipse_host.py), which reads FilmColour.labels() in its one info label call
+The result: Window(Home).Property(district.art.<accent|accenttext|btntext|onaccent|halo>) and district.art.accent.rgb (the
+see-through focus ring). Includes_District.xml picks them up while $EXP[DS_ArtPalette] is true. It runs in the host
+loop of District's one Python instance (district_host.py), which reads FilmColour.labels() in its one info label call
 per tick and hands the values to FilmColour.update().
 """
 import colorsys
@@ -53,43 +53,43 @@ import time
 import xbmc
 import xbmcvfs
 
-from eclipse_common import first_label, info_labels, logger, open_image, read_items, window_labels, write_items
+from district_common import first_label, info_labels, logger, open_image, read_items, window_labels, write_items
 
-log = logger('eclipse_filmcolour')
+log = logger('district_filmcolour')
 
-PREFIX = 'eclipse.art.'
+PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
-BUTTONS = 'eclipse.btn.'  # the same tokens for the buttons of Home's spotlight (ButtonColour)
-# set by the settings (and eclipse_accent.py / eclipse_ground.py): look at the settings at once
-RECHECK = 'eclipse.art.recheck'
-LAST = 'eclipse.art.last'
+BUTTONS = 'district.btn.'  # the same tokens for the buttons of Home's spotlight (ButtonColour)
+# set by the settings (and district_accent.py / district_ground.py): look at the settings at once
+RECHECK = 'district.art.recheck'
+LAST = 'district.art.last'
 SAVE_AFTER = 3.0
-# the chosen accent's default (colors/defaults.xml e_accent)
-GOLD = 'f2c57c'
+# the chosen accent's default (colors/defaults.xml d_accent)
+DEFAULT = '2fe0c0'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
 ACCENT_L = (0.64, 0.86)
 # colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue
-INTENSITY = 'eclipse.colour.intensity'
+INTENSITY = 'district.colour.intensity'
 DEFAULT_INTENSITY = 1.0
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
 # stays, above GREY_TO the film's hue shows fully, in between they are blended
 GREY_FROM = 0.02
 GREY_TO = 0.07
-# contrast of the accent against the backgrounds (as eclipse_accent.NEED)
+# contrast of the accent against the backgrounds (as district_accent.NEED)
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
 BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
-HOME_FANART = '$VAR[ECPy_HomeFanart]'
-LOGO = '$VAR[ECPy_Logo]'
+HOME_FANART = '$VAR[DSPy_HomeFanart]'
+LOGO = '$VAR[DSPy_Logo]'
 # '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same
-PLAIN = '$VAR[ECPy_Plain]'
+PLAIN = '$VAR[DSPy_Plain]'
 # ButtonColour: Home or the video info shows a title ('1'), its clearlogo, its fanart
-BUTTON_LABELS = ('$VAR[ECPy_BtnOn]', '$VAR[ECPy_BtnLogo]', '$VAR[ECPy_BtnFanart]')
+BUTTON_LABELS = ('$VAR[DSPy_BtnOn]', '$VAR[DSPy_BtnLogo]', '$VAR[DSPy_BtnFanart]')
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
@@ -99,7 +99,7 @@ TITLE_TYPES = MUSIC_TYPES + ('movie', 'tvshow', 'season', 'episode', 'set', 'mus
 NEUTRAL = '808080'       # a grey: palette() gives exactly the chosen accent for it
 PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
               'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-PLAYER_LOGO = '$VAR[ECPy_PlayerLogo]'
+PLAYER_LOGO = '$VAR[DSPy_PlayerLogo]'
 PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once: read again for this long
 # the clearlogo TMDb Helper found for a video without one of its own comes later; right after the start it can still be
 # the last video's, so it counts only after this long
@@ -115,12 +115,12 @@ FADE = 0.3
 FRAME = 0.075
 
 # the settings, read every few seconds in one call: Interface colour Fixed, the chosen accent, the global background
-SETTINGS_LABELS = ('$VAR[ECPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(eclipse.fix.colour)', 'Skin.String(eclipse.bg.colour)',
-                   'Skin.String(eclipse.bg.ground)', 'Skin.String(eclipse.bg.surface)', 'Skin.String(eclipse.bg.raised)')
+SETTINGS_LABELS = ('$VAR[DSPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
+                   'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)')
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
 
-CACHE_FILE = 'special://profile/addon_data/skin.eclipse/filmcolour.json'
+CACHE_FILE = 'special://profile/addon_data/skin.district/filmcolour.json'
 CACHE_VERSION = 2
 CACHE_MAX = 4000
 CACHE_SAVE_AFTER = 5.0
@@ -288,7 +288,7 @@ def cusp(h):
 
 
 def intensity(value):
-    """The slider's value (Skin.String(eclipse.colour.intensity)) as 0.0-1.0."""
+    """The slider's value (Skin.String(district.colour.intensity)) as 0.0-1.0."""
     try:
         return max(0.0, min(1.0, int(value) / 100.0))
     except (TypeError, ValueError):
@@ -296,11 +296,11 @@ def intensity(value):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[EC_BtnText]): the accent mixed with white (as eclipse_accent.button_text)."""
+    """The text on a focused glass button ($VAR[DS_BtnText]): the accent mixed with white (as district_accent.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
-def palette(film, fallback=GOLD, backs=BACKS, level=DEFAULT_INTENSITY):
+def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
     """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
     backgrounds backs (ground, surface, raised), at the colour intensity level (0.0-1.0)."""
     own = lab(fallback)
@@ -648,7 +648,7 @@ class FilmColour:
             stored = tuple(clean(c) for c in (ground, surface, raised))
             if all(stored):
                 backs = stored
-        return fixed == '1', intensity(level), clean(colour) or GOLD, backs
+        return fixed == '1', intensity(level), clean(colour) or DEFAULT, backs
 
     def look(self):
         return self.fallback, self.backs, self.level
@@ -664,7 +664,7 @@ class FilmColour:
             return ()
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
-        return (PLAIN, LOGO, HOME_FANART if not info_open else 'Window(Home).Property(eclipse.none)') + tuple(
+        return (PLAIN, LOGO, HOME_FANART if not info_open else 'Window(Home).Property(district.none)') + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + BUTTON_LABELS
 
     def settings(self, recheck=False):

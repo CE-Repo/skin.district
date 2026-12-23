@@ -1,14 +1,14 @@
 """Info dialog helper loop.
 
-- Writes the first studio of the info dialog's item to Window(Home).Property(eclipse.studio.first),
-  the first writer / director to Window(Home).Property(eclipse.writer.first / eclipse.director.first) (each with a .src property: the full label).
+- Writes the first studio of the info dialog's item to Window(Home).Property(district.studio.first),
+  the first writer / director to Window(Home).Property(district.writer.first / district.director.first) (each with a .src property: the full label).
 - Lazy loading on person pages: the rows "films", "TV shows" and "behind the camera" load page 1
-  (20 titles) at once; the next page is only asked for (Window(Home).Property(eclipse.lazy.<row>))
+  (20 titles) at once; the next page is only asked for (Window(Home).Property(district.lazy.<row>))
   once the focus comes within PREFETCH titles of the end of what is loaded. Includes_VideoInfo.xml
-  loads page N only while that property is >= N, for the person in Window(Home).Property(eclipse.lazy.id).
+  loads page N only while that property is >= N, for the person in Window(Home).Property(district.lazy.id).
 
 - TMDb timeout: when TMDb Helper has not answered for the focused item after TMDB_TIMEOUT seconds (error,
-  slow connection), Window(Home).Property(eclipse.tmdb.timeout) gets its TMDb id; the skin then stops
+  slow connection), Window(Home).Property(district.tmdb.timeout) gets its TMDb id; the skin then stops
   waiting and shows the Kodi rating (VidInfo_TmdbPending).
 
 - Person pages have no buttons to start on: the focus goes to the first person row that is shown
@@ -19,12 +19,12 @@
   (or the buttons).
 
 - The rows start at their first item: a new title's would otherwise start where the user left the last one's,
-  and Regie & Crew (eleven sources) at whichever source answered first (RowStarts in eclipse_common.py).
+  and Regie & Crew (eleven sources) at whichever source answered first (RowStarts in district_common.py).
 
 - Reviews: fetched in a thread of their own next to this loop, see Reviews below.
 
 - Video library: the view remembered per add-on (ViewMemory below; the view picker saves it), and the ratings of the focused
-  film, show, season or episode from eclipse_home.py's TMDb cache (Window(Home).Property(eclipse.rt.*),
+  film, show, season or episode from district_home.py's TMDb cache (Window(Home).Property(district.rt.*),
   src "lib"): a title in the cache shows at once, a new one is taken from TMDb Helper's service (which
   looks the focused item up anyway; no plugin call of our own) once it has finished it. Until then the
   previous title's stay, so the row never drops to the Kodi rating while switching titles. Other items
@@ -41,9 +41,9 @@ lock and so competes with drawing, so the loops read as little as they can while
   only once the focus has rested on an item for one tick (not for every item scrolled past).
 - the token property (a newer run takes over) is looked at once every TOKEN_EVERY seconds.
 
-main      info dialog: a task of eclipse_service.py (DialogVideoInfo.xml, EC_PyRun task "info")
+main      info dialog: a task of district_service.py (DialogVideoInfo.xml, DS_PyRun task "info")
 videos    video library: task "videos" (MyVideoNav.xml)
-On their own, as before: RunScript(special://skin/scripts/eclipse_studio.py[,videos])
+On their own, as before: RunScript(special://skin/scripts/district_studio.py[,videos])
 """
 import json
 import re
@@ -59,15 +59,15 @@ import xbmcvfs
 
 # the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
-import eclipse_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
-import eclipse_next  # noqa: E402  (a show's next episode)
-import eclipse_facts
-import eclipse_spoiler  # noqa: E402  (blurred stills of unwatched episodes)
-from eclipse_common import HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, window_labels  # noqa: E402
+import district_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
+import district_next  # noqa: E402  (a show's next episode)
+import district_facts
+import district_spoiler  # noqa: E402  (blurred stills of unwatched episodes)
+from district_common import HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, window_labels  # noqa: E402
 
 LIBRARY = 10025
-TOKEN = 'eclipse.studio.token'
-VIDEOS_TOKEN = 'eclipse.studio.videos.token'
+TOKEN = 'district.studio.token'
+VIDEOS_TOKEN = 'district.studio.videos.token'
 TICK = 0.33           # while something changes
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
 IDLE_TICK = 1.0
@@ -78,25 +78,25 @@ SEPARATORS = (' / ', '/')
 PAGE = 20
 PAGES = 15
 PREFETCH = 8
-LAZY = 'eclipse.lazy.'
+LAZY = 'district.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
-RATINGS_ON = TMDBH + ' + !Skin.HasSetting(eclipse.info.hide.ratings)'  # TMDb Helper is optional
-# who wrote Window(Home).Property(eclipse.rt.*): "lib" = this loop
-RT_SRC = 'eclipse.rt.src'
+RATINGS_ON = TMDBH + ' + !Skin.HasSetting(district.info.hide.ratings)'  # TMDb Helper is optional
+# who wrote Window(Home).Property(district.rt.*): "lib" = this loop
+RT_SRC = 'district.rt.src'
 # TmdbWatch: the item TMDb Helper's service has answered for, and the one marked as timed out
-WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Home).Property(eclipse.tmdb.timeout)')
-# video library: what each tick reads (one info label call): the library in front ($VAR[ECPy_LibFront],
-# Includes_Eclipse.xml), the focused item's identity (its path, else its folder and label), who wrote the ratings last
-LIB_TICK = ('$VAR[ECPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderPath', 'ListItem.Label',
+WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Home).Property(district.tmdb.timeout)')
+# video library: what each tick reads (one info label call): the library in front ($VAR[DSPy_LibFront],
+# Includes_District.xml), the focused item's identity (its path, else its folder and label), who wrote the ratings last
+LIB_TICK = ('$VAR[DSPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderPath', 'ListItem.Label',
             'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS
-# info dialog: what each tick reads: the dialog on top ($VAR[ECPy_InfoTop]), the focused control, the
-# focused row's card hidden ($VAR[ECPy_InfoRowGone]: it loaded empty, rescue_focus moves the focus on)
-INFO_TICK = ('$VAR[ECPy_InfoTop]', 'System.CurrentControlId', '$VAR[ECPy_InfoRowGone]') + WATCH_LABELS
+# info dialog: what each tick reads: the dialog on top ($VAR[DSPy_InfoTop]), the focused control, the
+# focused row's card hidden ($VAR[DSPy_InfoRowGone]: it loaded empty, rescue_focus moves the focus on)
+INFO_TICK = ('$VAR[DSPy_InfoTop]', 'System.CurrentControlId', '$VAR[DSPy_InfoRowGone]') + WATCH_LABELS
 # info dialog: the item's labels read when the focus rests (one info label call)
 ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
                'ListItem.Director')
-# the video library in front (ECPy_LibFront): Window.IsTopMost only knows dialogs (always false for the library
+# the video library in front (DSPy_LibFront): Window.IsTopMost only knows dialogs (always false for the library
 # window), so Window.IsActive(videos) without a modal dialog
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
@@ -110,8 +110,8 @@ PERSON_ROWS = ((9480, 9481), (9485, 9486), (9490, 9491))
 ROWS_SECS = 20.0   # the rows are kept on their first item this long after opening (they load in steps, until 5 s)
 # which title the dialog shows (DialogVideoInfo.xml sets them once when it opens). Not its IMDb number or the show's
 # name: TMDb Helper leaves them out when it opens the title again on the way back from a person
-OPENED = window_labels('eclipse.info.type', 'eclipse.origin.tmdb_id', 'eclipse.info.title', 'eclipse.info.year',
-                       'eclipse.origin.season', 'eclipse.origin.episode')
+OPENED = window_labels('district.info.type', 'district.origin.tmdb_id', 'district.info.title', 'district.info.year',
+                       'district.origin.season', 'district.origin.episode')
 _opened = {}  # row_starts: the title shown last, and the title and the person whose rows were loaded last
 BIO_BUTTON = 9002  # person pages: Biography
 BIO_WAIT = 1.5     # seconds a biography is awaited before the focus goes to the rows
@@ -127,7 +127,7 @@ class TmdbWatch:
         self.settled = None  # uid the service answered for, or marked as timed out: nothing more to read
 
     def tick(self, uid, helper_id, timeout_id):
-        """helper_id, timeout_id: TMDbHelper.ListItem.tmdb_id and eclipse.tmdb.timeout, read with the
+        """helper_id, timeout_id: TMDbHelper.ListItem.tmdb_id and district.tmdb.timeout, read with the
         loop's tick (WATCH_LABELS)."""
         if not uid or uid == self.settled:
             self.uid = None
@@ -141,7 +141,7 @@ class TmdbWatch:
             return
         if now - self.since >= TMDB_TIMEOUT:
             if timeout_id != uid:
-                self.home.setProperty('eclipse.tmdb.timeout', uid)
+                self.home.setProperty('district.tmdb.timeout', uid)
             self.uid, self.settled = None, uid
 
 
@@ -258,7 +258,7 @@ def first_studio(studio):
 # ==============================================================================================
 # Kodi stores the view per folder path, and every page or sub folder of a plugin has a path of its
 # own, so each new page fell back to the default view. The view picker (Custom_1161_ViewPicker.xml)
-# saves the picked view per plugin and content type in Skin.String(eclipse.view.<plugin id>.<content
+# saves the picked view per plugin and content type in Skin.String(district.view.<plugin id>.<content
 # type or "none">); the video library loop below applies it to each new plugin folder.
 
 
@@ -283,7 +283,7 @@ class ViewMemory:
         self.plugin = xbmc.getInfoLabel('Container.PluginName')  # only on a new folder
         if self.plugin:
             content = xbmc.getInfoLabel('Container.Content') or 'none'
-            view = xbmc.getInfoLabel('Skin.String(eclipse.view.%s.%s)' % (self.plugin, content))
+            view = xbmc.getInfoLabel('Skin.String(district.view.%s.%s)' % (self.plugin, content))
             if view.isdigit() and not xbmc.getCondVisibility('Control.IsVisible(%s)' % view):
                 xbmc.executebuiltin('Container.SetViewMode(%s)' % view)
         skip_parent()
@@ -311,26 +311,26 @@ def skip_parent():
 # so most titles showed one review or none (nearly all reviews on TMDb are English). This loop fetches
 # them itself, while the info dialog is open, and writes them to Window(Home):
 #
-#     eclipse.reviews.count        number of reviews (0 while none / loading)
-#     eclipse.reviews.loading      '1' while they are fetched
-#     eclipse.review.<n>.author    n = 1 .. MAX
-#     eclipse.review.<n>.text
-#     eclipse.review.<n>.rating    "8.0" or empty
-#     eclipse.review.<n>.date      "24.12.2023" or empty
+#     district.reviews.count        number of reviews (0 while none / loading)
+#     district.reviews.loading      '1' while they are fetched
+#     district.review.<n>.author    n = 1 .. MAX
+#     district.review.<n>.text
+#     district.review.<n>.rating    "8.0" or empty
+#     district.review.<n>.date      "24.12.2023" or empty
 #
 # The static list 9470 in Includes_VideoInfo.xml (VidInfo_ReviewItems) shows them. TMDb Helper's own
 # API key is read from its add-on folder, so nothing has to be set up.
 #
-# Found reviews are also kept in Window(Home).Property(eclipse.reviews.cache) (JSON, the last CACHE_ITEMS
+# Found reviews are also kept in Window(Home).Property(district.reviews.cache) (JSON, the last CACHE_ITEMS
 # titles), so opening the same title again in this Kodi session asks TMDb nothing. Titles without reviews
 # (or a failed request) are not kept there and are asked for again next time, as before.
-REVIEWS_TOKEN = 'eclipse.reviews.token'
+REVIEWS_TOKEN = 'district.reviews.token'
 REVIEWS_MAX = 20
 REVIEWS_TIMEOUT = 10
 API = 'https://api.themoviedb.org/3/'
 KEY_FILE = 'special://home/addons/plugin.video.themoviedb.helper/resources/tmdbhelper/lib/api/api_keys/tmdb.py'
 REVIEW_FIELDS = ('author', 'text', 'rating', 'date')
-REVIEWS_CACHE = 'eclipse.reviews.cache'
+REVIEWS_CACHE = 'district.reviews.cache'
 REVIEWS_CACHE_ITEMS = 12  # review texts are long: keep the property small
 
 
@@ -350,7 +350,7 @@ def reviews_get(key, path, **params):
         with urlopen(API + path + '?' + urlencode(params), timeout=REVIEWS_TIMEOUT) as response:
             return json.loads(response.read().decode('utf-8'))
     except Exception as exc:
-        xbmc.log('eclipse_studio (reviews): %s failed (%s)' % (path, exc), xbmc.LOGDEBUG)
+        xbmc.log('district_studio (reviews): %s failed (%s)' % (path, exc), xbmc.LOGDEBUG)
         return {}
 
 
@@ -440,11 +440,11 @@ def reviews_save_cache(home, cache):
 
 def reviews_show(home, reviews, written):
     """Write the review properties; `written` remembers what is set, so unchanged ones are not written again."""
-    values = {'eclipse.reviews.count': str(len(reviews))}
+    values = {'district.reviews.count': str(len(reviews))}
     for n in range(1, REVIEWS_MAX + 1):
         review = reviews[n - 1] if n <= len(reviews) else {}
         for field in REVIEW_FIELDS:
-            values['eclipse.review.%d.%s' % (n, field)] = review.get(field, '')
+            values['district.review.%d.%s' % (n, field)] = review.get(field, '')
     for name, value in values.items():
         if written.get(name) != value:
             written[name] = value
@@ -479,15 +479,15 @@ def reviews_main(stop, changed):
         if item == shown:
             continue
         shown = item
-        wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(eclipse.info.hide.reviews)')
+        wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(district.info.hide.reviews)')
         if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
             reviews_show(home, [], written)
         if wanted:
             if item not in cache:
-                home.setProperty('eclipse.reviews.loading', '1')
+                home.setProperty('district.reviews.loading', '1')
                 tmdb_id = reviews_resolve(key, item)
                 cache[item] = reviews_fetch(key, item[0], tmdb_id) if tmdb_id else []
-                home.clearProperty('eclipse.reviews.loading')
+                home.clearProperty('district.reviews.loading')
                 if cache[item]:
                     reviews_save_cache(home, cache)
             if stop.is_set() or home.getProperty(REVIEWS_TOKEN) != token:
@@ -499,7 +499,7 @@ def reviews_main(stop, changed):
                 changed.set()
     if home.getProperty(REVIEWS_TOKEN) == token:
         home.clearProperty(REVIEWS_TOKEN)
-        home.clearProperty('eclipse.reviews.loading')
+        home.clearProperty('district.reviews.loading')
         reviews_show(home, [], written)
 
 
@@ -509,7 +509,7 @@ def main():
     home.setProperty(TOKEN, token)
     # the reviews have a loop of their own (a TMDb request can take seconds): a thread, not a second script
     stop, changed = threading.Event(), threading.Event()
-    reviews = threading.Thread(target=reviews_main, args=(stop, changed), name='eclipse_reviews')
+    reviews = threading.Thread(target=reviews_main, args=(stop, changed), name='district_reviews')
     reviews.start()
     monitor = xbmc.Monitor()
     watch = TmdbWatch(home)
@@ -563,11 +563,11 @@ def main():
                         changed.set()
                         for key, value in zip(('studio', 'writer', 'director'), labels):
                             if value:
-                                home.setProperty('eclipse.%s.first' % key, first_studio(value))
-                                home.setProperty('eclipse.%s.src' % key, value)
+                                home.setProperty('district.%s.first' % key, first_studio(value))
+                                home.setProperty('district.%s.src' % key, value)
                             else:
-                                home.clearProperty('eclipse.%s.first' % key)
-                                home.clearProperty('eclipse.%s.src' % key)
+                                home.clearProperty('district.%s.first' % key)
+                                home.clearProperty('district.%s.src' % key)
                 if item is not None:
                     lazy_pages(home, lazy_state, tmdb_type, uid, focused)
                     if person_focus(focus_state, tmdb_type, uid, focused):
@@ -597,7 +597,7 @@ class LibRatings:
         self.cache = mh.Cache()
         self.db = mh.awards_db()
         self.service = mh.ServiceRatings(home)
-        self.fetch = mh.Fetch(home, 'eclipse.rt.setpath', SET_LIST)
+        self.fetch = mh.Fetch(home, 'district.rt.setpath', SET_LIST)
         self.is_set = False
         self.item = None          # (key, type, id)
         self.focused = False      # the focused item is a library item (self.item)
@@ -694,19 +694,19 @@ class LibRatings:
 
 
 def next_episode(home):
-    """The card "Weiter mit" of the focused show or season: eclipse.next.path is what the hidden list 9660 loads (the
-    episode itself, so its title, length and end time come from Kodi), eclipse.next.none is set when there is
-    none, eclipse.next.for says which item both belong to (written last)."""
-    item = info_labels(*eclipse_next.LABELS)
-    path = eclipse_next.path_for(*item)
+    """The card "Weiter mit" of the focused show or season: district.next.path is what the hidden list 9660 loads (the
+    episode itself, so its title, length and end time come from Kodi), district.next.none is set when there is
+    none, district.next.for says which item both belong to (written last)."""
+    item = info_labels(*district_next.LABELS)
+    path = district_next.path_for(*item)
     if not path:
         return
-    if eclipse_next.episode_id(path) is None:
-        home.setProperty('eclipse.next.none', '1')
+    if district_next.episode_id(path) is None:
+        home.setProperty('district.next.none', '1')
     else:
-        home.clearProperty('eclipse.next.none')
-        home.setProperty('eclipse.next.path', path)
-    home.setProperty('eclipse.next.for', item[2])
+        home.clearProperty('district.next.none')
+        home.setProperty('district.next.path', path)
+    home.setProperty('district.next.for', item[2])
 
 
 def season_bar(home, done):
@@ -718,12 +718,12 @@ def season_bar(home, done):
     if folder == done:
         return done
     if not xbmc.getCondVisibility('Container.Content(episodes)'):
-        home.clearProperty('eclipse.seasons.open')
+        home.clearProperty('district.seasons.open')
         return folder
     if _int(count) < 2:
         return done
-    home.setProperty('eclipse.seasons.open', season)  # the brighter chip
-    home.setProperty('eclipse.seasons.pos', str(_int(pos)))  # where up from the episodes goes
+    home.setProperty('district.seasons.open', season)  # the brighter chip
+    home.setProperty('district.seasons.pos', str(_int(pos)))  # where up from the episodes goes
     if not xbmc.getCondVisibility('Control.HasFocus(9661)'):
         step = _int(pos) + 1 - _int(current, 1)
         if step:
@@ -741,8 +741,8 @@ def videos():
     watch = TmdbWatch(home)
     views = ViewMemory()
     lib = LibRatings(home)
-    stills = eclipse_spoiler.Stills(home, open_image, logger('eclipse_spoiler'))
-    facts = eclipse_facts.Facts(home)
+    stills = district_spoiler.Stills(home, open_image, logger('district_spoiler'))
+    facts = district_facts.Facts(home)
     info = xbmc.getInfoLabel
     away = 0.0
     tick_at = activity = time.time()
@@ -756,7 +756,7 @@ def videos():
     # rest (as on Home): one label per tick, TMDb Helper paused on this window
     library = xbmcgui.Window(LIBRARY)
     resting = False
-    # its condition: $VAR[ECPy_LibRest] (Includes_Eclipse.xml)
+    # its condition: $VAR[DSPy_LibRest] (Includes_District.xml)
     timeout_id = ''
     try:
         while not monitor.abortRequested():
@@ -767,7 +767,7 @@ def videos():
                     break
             dt, tick_at = now - tick_at, now
             if resting:
-                if flag('ECPy_LibRest'):
+                if flag('DSPy_LibRest'):
                     if facts.wait(monitor, mh.IDLE_TICK):
                         break
                     continue
@@ -796,7 +796,7 @@ def videos():
                     if at != sets_folder:
                         sets_folder = at
                         if at.startswith(('videodb://movies', 'library://video')):
-                            threading.Thread(target=eclipse_next.set_ratings, args=(home, at), daemon=True).start()
+                            threading.Thread(target=district_next.set_ratings, args=(home, at), daemon=True).start()
                     stills.check()
                     if views.check():  # a new folder: its saved view
                         activity = now
@@ -820,7 +820,7 @@ def videos():
                 if views_hot or lib_wait:
                     activity = now
             if (now - activity >= IDLE_AFTER and (watch.uid is None or timeout_id == watch.uid)
-                    and flag('ECPy_LibRest')):
+                    and flag('DSPy_LibRest')):
                 resting = True
                 if not xbmc.getCondVisibility(mh.FANART_CYCLE):
                     library.setProperty(mh.PAUSE, 'True')

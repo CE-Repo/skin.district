@@ -1,10 +1,10 @@
-"""Eclipse's background loop: the main thread of the one Python instance (eclipse_service.py).
+"""District's background loop: the main thread of the one Python instance (district_service.py).
 
-It holds the instance's token (Window(Home).Property(eclipse.host.token), with the skin version and REV next to
-it: $EXP[EC_PyHostDown] in Includes_Eclipse.xml starts a new instance only while none runs or the running one is
-outdated), hands the windows' task requests to eclipse_service.Tasks, and runs Cycle fanart for items with a
+It holds the instance's token (Window(Home).Property(district.host.token), with the skin version and REV next to
+it: $EXP[DS_PyHostDown] in Includes_District.xml starts a new instance only while none runs or the running one is
+outdated), hands the windows' task requests to district_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
-one, in Window(Home).Property(eclipse.fanart.tmdb)) and the film colour (eclipse_filmcolour.FilmColour: the accent
+one, in Window(Home).Property(district.fanart.tmdb)) and the film colour (district_filmcolour.FilmColour: the accent
 follows the focused film while Interface colour is Film colour), the playing video's Dolby Vision layer (PlayerLayer) and
 the weather page's day bar (SunBar). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
@@ -25,52 +25,52 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from eclipse_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
-from eclipse_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
-import eclipse_filmcolour  # noqa: E402
-import eclipse_next  # noqa: E402
+from district_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
+from district_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
+import district_filmcolour  # noqa: E402
+import district_next  # noqa: E402
 
-log = logger('eclipse_host')
+log = logger('district_host')
 
-TOKEN = 'eclipse.host.token'
-VERSION = 'eclipse.host.version'
-# raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
-# $EXP[EC_PyHostDown] with it
-REV = '73'
-REV_PROP = 'eclipse.host.rev'
-SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
+TOKEN = 'district.host.token'
+VERSION = 'district.host.version'
+# raise with every change to the instance's code (this file, district_service.py) and change the number in
+# $EXP[DS_PyHostDown] with it
+REV = '74'
+REV_PROP = 'district.host.rev'
+SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
 WIDGET = 'TMDbHelper.WidgetContainer'
 # set while a video or music info dialog is open: then its own item counts (ListItem)
-INFO_OPEN = 'eclipse.art.info'
+INFO_OPEN = 'district.art.info'
 CYCLE_SECS = 10.0
 KNOWN_MAX = 300   # items whose online fanart is remembered
 FIRST_WAIT = 5.0  # how long a new item's online fanart is awaited for its random first picture
-CYCLE_PICTURE = 'eclipse.fanart.tmdb'
-CYCLE_ID = 'eclipse.fanart.tmdb.id'
-CYCLE_SHOW = 'eclipse.fanart.tmdb.show'
+CYCLE_PICTURE = 'district.fanart.tmdb'
+CYCLE_ID = 'district.fanart.tmdb.id'
+CYCLE_SHOW = 'district.fanart.tmdb.show'
 # poll fast while the focus moves, slower when it rests, slowest without Cycle fanart
 TICK = 0.1
 IDLE_AFTER = 3.0
 IDLE_TICK = 0.25
 REST_TICK = 0.5
 # Cycle fanart on: read every SLOW_EVERY seconds
-CYCLE_LABEL = '$VAR[ECPy_FanartCycle]'
+CYCLE_LABEL = '$VAR[DSPy_FanartCycle]'
 SLOW_EVERY = 5.0
 # Home's ambient background (Ambient): the fanart Home shows now, while Home is up and the background is on
-AMBIENT_LABEL = '$VAR[ECPy_AmbientArt]'
+AMBIENT_LABEL = '$VAR[DSPy_AmbientArt]'
 # the fanart the video info shows now (InfoBlur)
-INFO_ART_LABEL = '$VAR[ECPy_InfoArt]'
+INFO_ART_LABEL = '$VAR[DSPy_InfoArt]'
 # the fanart of the focused item in the library and the other list windows, and which window that is (LibBlur)
-LIB_ART_LABEL = '$VAR[ECPy_LibArt]'
-LIB_WIN_LABEL = '$VAR[ECPy_LibWin]'
+LIB_ART_LABEL = '$VAR[DSPy_LibArt]'
+LIB_WIN_LABEL = '$VAR[DSPy_LibWin]'
 # the clearlogo shown now, as it is (LightLogo)
-SHOWN_LOGO_LABEL = '$VAR[ECPy_ShownLogo]'
+SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
 # a person page waits for its picture (PersonFanart)
-PERSON_WAIT_LABEL = '$VAR[ECPy_PersonArtWait]'
-HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[ECPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
+PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
+HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
                                                            LIB_ART_LABEL, LIB_WIN_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL)
-               + eclipse_filmcolour.TICK_LABELS)
+               + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
@@ -217,7 +217,7 @@ class Ambient:
     """Home's background beside the fanart (Includes_Home.xml, Home_Backdrop), as Arctic Fuse 3 does with TMDb Helper's
     blur, but of exactly the picture Home shows (also the online fanart of OnlineFanart, which TMDb Helper never
     blurs): blurred (480 px, radius 40) and laid out as a mirrored 2 x 2 tile (the blur top right, mirrored to the
-    left and down), cached in addon_data. Window(Home).Property(eclipse.ambient) = the tile, eclipse.ambient.src = the
+    left and down), cached in addon_data. Window(Home).Property(district.ambient) = the tile, district.ambient.src = the
     picture it is of. Made in a thread of its own; needs PIL (script.module.pil), without it nothing is set.
 
     Whenever a tile cannot be made the property is cleared, so Home shows TMDb Helper's own tile of the same fanart
@@ -225,8 +225,8 @@ class Ambient:
     interpreter, and there PIL can fail until Kodi restarts (a C extension loaded once per process); then this stays
     out of the way for the rest of the session (broken) and TMDb Helper's tile, made in its own long running
     service, is the background. The tile of an earlier instance is dropped at the start for the same reason."""
-    PROP = 'eclipse.ambient'
-    SRC = 'eclipse.ambient.src'
+    PROP = 'district.ambient'
+    SRC = 'district.ambient.src'
     SIZE = 480
     RADIUS = 40
     QUALITY = 88
@@ -239,7 +239,7 @@ class Ambient:
         self.home = home
         self.wanted = ''
         self.busy = False
-        self.dir = xbmcvfs.translatePath('special://profile/addon_data/skin.eclipse/%s/' % self.FOLDER)
+        self.dir = xbmcvfs.translatePath('special://profile/addon_data/skin.district/%s/' % self.FOLDER)
         self.broken = False
         self.failed = 0
         self.clear()
@@ -367,8 +367,8 @@ class InfoTile(Ambient):
     """The video info's background beside its fanart (Includes_VideoInfo.xml, VidInfo_Backdrop): Home's mirrored tile, of
     the fanart the dialog shows. The same files as Home's, so a picture Home has shown is there at once. Dropped when the
     dialog closes, so the next film does not open over the last one's."""
-    PROP = 'eclipse.infotile'
-    SRC = 'eclipse.infotile.src'
+    PROP = 'district.infotile'
+    SRC = 'district.infotile.src'
 
     def follow(self, source, info_open):
         if info_open:  # no source for a moment (another dialog on top): the picture stays
@@ -383,8 +383,8 @@ class InfoTile(Ambient):
 
 class InfoBlur(InfoTile):
     """The video info's blurred art (Includes_VideoInfo.xml, VidInfo_Blur): as InfoTile, softer and not mirrored."""
-    PROP = 'eclipse.infoblur'
-    SRC = 'eclipse.infoblur.src'
+    PROP = 'district.infoblur'
+    SRC = 'district.infoblur.src'
     RADIUS = 80  # twice Home's: only the colours are left, no shapes behind the rows' texts
     QUALITY = 95
     KEEP = 300
@@ -401,12 +401,12 @@ class InfoBlur(InfoTile):
 
 
 class LibBlur(InfoBlur):
-    """The background of the library and the other list windows (Includes_Views.xml, EC_PageBackground): the info page's blur of the focused
+    """The background of the library and the other list windows (Includes_Views.xml, DS_PageBackground): the info page's blur of the focused
     item's fanart, but bright ones darker (gain), so in files of its own. Made once the focus rests (SETTLE), not for every title passed while scrolling. An item without a picture
-    has none, and a picture is only shown in the window it was made for (WIN, ECPy_LibWin)."""
-    PROP = 'eclipse.libblur'
-    SRC = 'eclipse.libblur.src'
-    WIN = 'eclipse.libblur.win'
+    has none, and a picture is only shown in the window it was made for (WIN, DSPy_LibWin)."""
+    PROP = 'district.libblur'
+    SRC = 'district.libblur.src'
+    WIN = 'district.libblur.win'
     FOLDER = 'libblur'
     SETTLE = 0.25
     CALM = 60    # up to this level (after the info page's darkening) a picture stays as it is
@@ -453,26 +453,26 @@ class LibBlur(InfoBlur):
 
 
 class LightLogo(Ambient):
-    """A light copy of the clearlogo shown (Includes_Titles.xml, EC_LogoImg*) when that is black or nearly so and could not
-    be read on the skin's dark ground: Window(Home).Property(eclipse.logo), of the logo in eclipse.logo.src. Other logos
+    """A light copy of the clearlogo shown (Includes_Titles.xml, DS_LogoImg*) when that is black or nearly so and could not
+    be read on the skin's dark ground: Window(Home).Property(district.logo), of the logo in district.logo.src. Other logos
     stay as they are, and nothing is set for them. Which are dark is remembered (LOGO_CACHE); a new one is looked at once
     the focus rests.
 
-    Also tells Home when to stop waiting for TMDb Helper's crop of the logo (EC_LogoImgHero*): eclipse.logo.raw is the logo
+    Also tells Home when to stop waiting for TMDb Helper's crop of the logo (DS_LogoImgHero*): district.logo.raw is the logo
     whose crop has not come for RAW_AFTER seconds; that one is shown as it is."""
-    PROP = 'eclipse.logo'
-    SRC = 'eclipse.logo.src'
+    PROP = 'district.logo'
+    SRC = 'district.logo.src'
     FOLDER = 'logo'
     EXT = '.png'
     SETTLE = 0.25
-    RAW = 'eclipse.logo.raw'
+    RAW = 'district.logo.raw'
     CROP_OF = 'TMDbHelper.ListItem.CropImage.Original'
     RAW_AFTER = 1.0
-    LOGO_CACHE = 'special://profile/addon_data/skin.eclipse/logos.json'
+    LOGO_CACHE = 'special://profile/addon_data/skin.district/logos.json'
 
     def __init__(self, home):
         super().__init__(home)
-        self.cache = eclipse_filmcolour.ColourCache(self.LOGO_CACHE)  # {logo: 'dark' or 'ok'}
+        self.cache = district_filmcolour.ColourCache(self.LOGO_CACHE)  # {logo: 'dark' or 'ok'}
         self.seen = ''
         self.since = 0.0
         self.raw = ''
@@ -503,7 +503,7 @@ class LightLogo(Ambient):
             self.seen, self.since = source, now
         if source and (source in self.cache.data or now - self.since >= self.SETTLE):
             self.update(source)
-        if self.cache.dirty and not self.busy and now - self.cache.touched > eclipse_filmcolour.CACHE_SAVE_AFTER:
+        if self.cache.dirty and not self.busy and now - self.cache.touched > district_filmcolour.CACHE_SAVE_AFTER:
             self.cache.save()
 
     def tile(self, source):
@@ -516,7 +516,7 @@ class LightLogo(Ambient):
             return path
         try:
             img = open_image(source).convert('RGBA')
-            dark = 'dark' if eclipse_filmcolour.logo_dark(img) else 'ok'
+            dark = 'dark' if district_filmcolour.logo_dark(img) else 'ok'
             if dark == 'dark':
                 os.makedirs(self.dir, exist_ok=True)
                 temp = '%s.%d.tmp' % (path, id(self))
@@ -546,7 +546,7 @@ class LightLogo(Ambient):
 
 
 class Events(xbmc.Monitor):
-    """Hands the windows' task requests (NotifyAll(eclipse.run,...)) to eclipse_service.Tasks at once."""
+    """Hands the windows' task requests (NotifyAll(district.run,...)) to district_service.Tasks at once."""
 
     def __init__(self, tasks=None):
         super().__init__()
@@ -558,13 +558,13 @@ class Events(xbmc.Monitor):
 
 
 def main(tasks=None):
-    """tasks: eclipse_service.Tasks, whose requests this loop looks at with every tick."""
+    """tasks: district_service.Tasks, whose requests this loop looks at with every tick."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
     home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
     home.setProperty(REV_PROP, REV)
-    threading.Thread(target=eclipse_next.set_ratings, args=(home,), daemon=True).start()
+    threading.Thread(target=district_next.set_ratings, args=(home,), daemon=True).start()
     try:
         run(home, token, tasks)
     finally:
@@ -576,11 +576,11 @@ def main(tasks=None):
 class NextInfoFanart:
     """The picture the video info will open with: a random one of the focused item's online fanart (OnlineFanart.known),
     drawn before the dialog opens, all of them once before one comes again, and loaded into Kodi's cache once the focus
-    rests. DialogVideoInfo.xml copies it to eclipse.infofanart when it opens and shows that until it closes."""
-    PROP = 'eclipse.infofanart.next'
-    ID = 'eclipse.infofanart.next.id'        # whose it is: tmdb id (a season's or an episode's that of its show),
-    SHOW = 'eclipse.infofanart.next.show'    # the show's library id,
-    LABEL = 'eclipse.infofanart.next.label'  # and the item's label, for items without a tmdb id in Kodi
+    rests. DialogVideoInfo.xml copies it to district.infofanart when it opens and shows that until it closes."""
+    PROP = 'district.infofanart.next'
+    ID = 'district.infofanart.next.id'        # whose it is: tmdb id (a season's or an episode's that of its show),
+    SHOW = 'district.infofanart.next.show'    # the show's library id,
+    LABEL = 'district.infofanart.next.label'  # and the item's label, for items without a tmdb id in Kodi
     LOAD_AFTER = 1.0
 
     def __init__(self, home):
@@ -646,7 +646,7 @@ class NextInfoFanart:
             self.busy = False
 
 
-PERSON_BLUR = 'eclipse.personblur'
+PERSON_BLUR = 'district.personblur'
 PERSON_PICTURES = 12     # so many of a person's best known films and shows
 PERSON_ENOUGH = 3        # with fewer leading parts than this, smaller ones count too
 IMAGE_URL = 'https://image.tmdb.org/t/p/w1280'
@@ -686,11 +686,11 @@ def known_for(credits, department=''):
 
 class PersonFanart:
     """The picture behind a person page: a random one of the films and shows they are best known for (known_for, one TMDb
-    request per person), drawn once per opening, in Window(Home).Property(eclipse.personfanart) until the dialog closes
+    request per person), drawn once per opening, in Window(Home).Property(district.personfanart) until the dialog closes
     (DialogVideoInfo.xml clears it). All of a person's pictures come once before one comes again. Without an answer
     from TMDb: the fanart of the page's film row, as soon as that has loaded."""
-    PROP = 'eclipse.personfanart'
-    IDENT = window_labels('eclipse.origin.tmdb_id') + ('ListItem.Property(department)',)
+    PROP = 'district.personfanart'
+    IDENT = window_labels('district.origin.tmdb_id') + ('ListItem.Property(department)',)
     ROW = tuple('Container(9480).ListItemAbsolute(%d).Art(fanart)' % i for i in range(20))
     SETTLE = 0.3      # the page (without TMDb: the row) stands still this long
     STALE_MAX = 3.0   # how long the last person's pictures are taken for a row not refreshed yet
@@ -705,7 +705,7 @@ class PersonFanart:
         self.last = {}
 
     def update(self, state, now):
-        """state ($VAR[ECPy_PersonArtWait]): 'open' while a person page is open and has no picture yet, 'rows' when its film
+        """state ($VAR[DSPy_PersonArtWait]): 'open' while a person page is open and has no picture yet, 'rows' when its film
         row has loaded as well, else ''."""
         if not state:
             if self.since is not None:
@@ -738,7 +738,7 @@ class PersonFanart:
     def ask(self, person, department):
         pictures = []
         try:
-            from eclipse_studio import reviews_api_key, reviews_get
+            from district_studio import reviews_api_key, reviews_get
             key = reviews_api_key()
             if key and person.isdigit():
                 pictures = known_for(reviews_get(key, 'person/%s/combined_credits' % person), department)
@@ -765,9 +765,9 @@ class PersonFanart:
 
 class PlayerLayer:
     """The playing video's Dolby Vision enhancement layer, '7FEL' or '7MEL', for the Video OSD's badge
-    (Window(Home).Property(eclipse.player.dv), $EXP[ECOSD_DvFEL] / $EXP[ECOSD_DvMEL]): during playback Kodi reports the
+    (Window(Home).Property(district.player.dv), $EXP[DSOSD_DvFEL] / $EXP[DSOSD_DvMEL]): during playback Kodi reports the
     profile alone (VideoPlayer.HdrDetail: 7), its library knows the layer as well. Read once per video."""
-    PROP = 'eclipse.player.dv'
+    PROP = 'district.player.dv'
     TRIES = (0.0, 2.0, 5.0)  # seconds after the start: the playing item may not have its details at once
 
     def __init__(self, home):
@@ -777,7 +777,7 @@ class PlayerLayer:
         home.clearProperty(self.PROP)
 
     def update(self, now):
-        current = eclipse_filmcolour.playing_file(self.player)
+        current = district_filmcolour.playing_file(self.player)
         if current != self.file:
             self.file, self.since, self.tries = current, now, 0
             self.home.clearProperty(self.PROP)
@@ -815,8 +815,8 @@ def day_minutes(text):
 
 class SunBar:
     """The weather page's bar from sunrise to sunset: how much of the day is over, 1-100, in Window(Home).Property(
-    eclipse.weather.sun); empty at night. By this computer's clock."""
-    PROP = 'eclipse.weather.sun'
+    district.weather.sun); empty at night. By this computer's clock."""
+    PROP = 'district.weather.sun'
     LABELS = ('Window(Weather).Property(Today.Sunrise)', 'Window(Weather).Property(Today.Sunset)')
 
     def __init__(self, home):
@@ -845,7 +845,7 @@ def run(home, token, tasks=None):
     info_tile = InfoTile(home)
     lib_blur = LibBlur(home)
     light_logo = LightLogo(home)
-    film = eclipse_filmcolour.FilmColour(home)
+    film = district_filmcolour.FilmColour(home)
     layer = PlayerLayer(home)
     sun = SunBar(home)
     sun.update()
@@ -909,7 +909,7 @@ def run(home, token, tasks=None):
         else:
             wait = REST_TICK
         if film_busy:
-            wait = eclipse_filmcolour.FRAME
+            wait = district_filmcolour.FRAME
         elif film_labels and wait == REST_TICK and idle != '1':
             wait = IDLE_TICK  # a new focus is coloured quickly
         if light_logo.waiting:
@@ -924,5 +924,5 @@ def run(home, token, tasks=None):
 
 
 if __name__ == '__main__':  # started on its own, it is the one instance all the same
-    import eclipse_service
-    eclipse_service.main()
+    import district_service
+    district_service.main()

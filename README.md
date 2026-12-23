@@ -1,8 +1,8 @@
-# Eclipse
+# District
 
-**Cinema in warm black. The colour comes only from the film.**
+**Cinema after dark. The colour comes only from the film.**
 
-![Eclipse](fanart.png)
+![District](fanart.png)
 
 A skin for Kodi 22 "Piers" and later in English and German, built on [Moonrise](https://github.com/CE-Repo/skin.moonrise): warm black, white type and one accent that follows the film.
 
@@ -13,7 +13,7 @@ A skin for Kodi 22 "Piers" and later in English and German, built on [Moonrise](
 - **Library:** several views for films, shows and music, progress rings, season bar, next episode, optional spoiler protection
 - **Info page:** cast and crew, film series, recommendations, trailers, images, reviews and pages for people
 - **Ratings:** IMDb, TMDb, Metacritic, Rotten Tomatoes and more, plus awards
-- **Player:** its own Video OSD, *Sleep after this* and Up Next popups in Eclipse's look
+- **Player:** its own Video OSD, *Sleep after this* and Up Next popups in District's look
 - **Search:** library and TMDb, with keyboard suggestions
 
 Everything can be set under *Skin settings*.
@@ -31,23 +31,23 @@ Most online ratings also need an OMDb key in TMDb Helper. The weather needs a we
 
 ## Installation
 
-1. Download the repository (**Code → Download ZIP**), unpack it and rename the folder to `skin.eclipse`.
-2. Zip it again, so that the archive contains only the folder `skin.eclipse/`.
+1. Download the repository (**Code → Download ZIP**), unpack it and rename the folder to `skin.district`.
+2. Zip it again, so that the archive contains only the folder `skin.district/`.
 3. In Kodi, allow **Unknown sources** under **Settings → System → Add-ons**, then choose **Settings → Add-ons → Install from zip file**.
-4. Choose Eclipse under **Settings → Interface → Skin**.
+4. Choose District under **Settings → Interface → Skin**.
 
-Before uninstalling, switch off *Skin settings → Display → Play key starts the next episode*: it removes the keymap Eclipse has written.
+Before uninstalling, switch off *Skin settings → Display → Play key starts the next episode*: it removes the keymap District has written.
 
 ## Development
 
 - `1080i/Includes_CustomRowsGenerated.xml` is generated; change the script and run
-  `python3 scripts/eclipse_rowsgen.py 1080i/Includes_CustomRowsGenerated.xml`.
-- After changing the Python code that runs in the background, raise `REV` in `scripts/eclipse_host.py` and the same number in `EC_PyHostDown` (`1080i/Includes_Eclipse.xml`).
-- The surface, raised and accent colours of `colors/defaults.xml` are repeated in `1080i/Includes_Eclipse.xml`; change both.
-- Textures named `*_2x.png` are shown at half size (`EC_Half`) to stay sharp at 4K. Inside lists, use the normal ones: Kodi would cut them off.
+  `python3 scripts/district_rowsgen.py 1080i/Includes_CustomRowsGenerated.xml`.
+- After changing the Python code that runs in the background, raise `REV` in `scripts/district_host.py` and the same number in `DS_PyHostDown` (`1080i/Includes_District.xml`).
+- The surface, raised and accent colours of `colors/defaults.xml` are repeated in `1080i/Includes_District.xml`; change both.
+- Textures named `*_2x.png` are shown at half size (`DS_Half`) to stay sharp at 4K. Inside lists, use the normal ones: Kodi would cut them off.
 
 ## License
 
 [GPL-2.0-or-later](LICENSE.txt). The Archivo and Inter fonts are under the SIL Open Font License (`fonts/OFL-*.txt`).
 
-The rating marks in `media/eclipse/ratings/` come from [TinyPPI](https://github.com/CE-Repo/script.tinyppi). IMDb, TMDB, Trakt, Letterboxd, Metacritic, Rotten Tomatoes (and its Popcornmeter) and MyAnimeList wear those services' own logos: no licence to them is held or granted, and copyright and trademarks stay with their owners. The other marks are simplified drawings. All of them only name the source of a rating; no affiliation with or endorsement by their owners is claimed.
+The rating marks in `media/district/ratings/` come from [TinyPPI](https://github.com/CE-Repo/script.tinyppi). IMDb, TMDB, Trakt, Letterboxd, Metacritic, Rotten Tomatoes (and its Popcornmeter) and MyAnimeList wear those services' own logos: no licence to them is held or granted, and copyright and trademarks stay with their owners. The other marks are simplified drawings. All of them only name the source of a rating; no affiliation with or endorsement by their owners is claimed.

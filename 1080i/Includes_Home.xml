@@ -9,23 +9,23 @@
 	<constant name="home_poster_w">176</constant>
 	<constant name="home_poster_h">264</constant>
 	<constant name="home_pad">14</constant>
-	<!-- Eclipse: the Home page's left margin; the rest of the skin keeps page_margin -->
+	<!-- District: the Home page's left margin; the rest of the skin keeps page_margin -->
 	<constant name="home_margin">80</constant>
 	<!-- expressions -->
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
-	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + [!String.IsEmpty(Container(9101).ListItem.Trailer) | [!String.IsEmpty(Window(Home).Property(eclipse.tr.url)) + String.IsEqual(Window(Home).Property(eclipse.tr.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]]</expression>
-	<!-- the trailer comes from the TMDb cache (scripts/eclipse_home.py): Home_TrailerFetch is only set for an
+	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + [!String.IsEmpty(Container(9101).ListItem.Trailer) | [!String.IsEmpty(Window(Home).Property(district.tr.url)) + String.IsEqual(Window(Home).Property(district.tr.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]]</expression>
+	<!-- the trailer comes from the TMDb cache (scripts/district_home.py): Home_TrailerFetch is only set for an
 	     item that is not cached yet and has stood still for a moment -->
 	<variable name="Home_TrailerFetch">
-		<value>$INFO[Window(Home).Property(eclipse.tr.path)]</value>
+		<value>$INFO[Window(Home).Property(district.tr.path)]</value>
 	</variable>
 	<variable name="Home_TrailerAction">
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Trailer)">PlayMedia($ESCINFO[Container(9101).ListItem.Trailer],playlist_type_hint=1)</value>
-		<value>PlayMedia($ESCINFO[Window(Home).Property(eclipse.tr.url)],playlist_type_hint=1)</value>
+		<value>PlayMedia($ESCINFO[Window(Home).Property(district.tr.url)],playlist_type_hint=1)</value>
 	</variable>
 	<expression name="Home_HasC">Integer.IsGreater(Container(9140).NumItems,0)</expression>
-	<expression name="Home_LandC">!String.IsEqual(Skin.String(eclipse.rowart.C),poster)</expression>
+	<expression name="Home_LandC">!String.IsEqual(Skin.String(district.rowart.C),poster)</expression>
 	<variable name="Home_LandArt">
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
@@ -56,8 +56,8 @@
 		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
 	</variable>
 	<expression name="Home_MusicBar">Player.HasAudio + !Player.HasVideo</expression>
-	<!-- a folder without DBID ("See all" of a plugin) or the tile a card adds at its end (Home_PosterCard, eclipse_more) -->
-	<expression name="Home_IsMoreItem">[ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] | !String.IsEmpty(ListItem.Property(eclipse_more))</expression>
+	<!-- a folder without DBID ("See all" of a plugin) or the tile a card adds at its end (Home_PosterCard, district_more) -->
+	<expression name="Home_IsMoreItem">[ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] | !String.IsEmpty(ListItem.Property(district_more))</expression>
 	<!-- variables -->
 	<!-- own sources for the spotlight and the fixed row (Skin settings > Custom rows: Spotlight, Fixed widget): an
 	     add-on folder / widget, a playlist, a library node or a favourite, picked like a custom row and kept in
@@ -108,11 +108,11 @@
 	<variable name="Home_CardTitleC">
 		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(Skin.String(CustomRow.CardC.Label))">$INFO[Skin.String(CustomRow.CardC.Label)]</value>
 		<value condition="$EXP[Home_CustomC]">$LOCALIZE[31164]</value>
-		<value>$VAR[EC_RowC_Title]</value>
+		<value>$VAR[DS_RowC_Title]</value>
 	</variable>
 	<variable name="Home_CardPathC">
 		<value condition="$EXP[Home_CustomC]">$VAR[Home_SrcPathC]</value>
-		<value>$VAR[EC_RowC_Path]</value>
+		<value>$VAR[DS_RowC_Path]</value>
 	</variable>
 	<variable name="Home_CardTargetC">
 		<value condition="$EXP[Home_CustomC]">$VAR[Home_SrcTargetC]</value>
@@ -120,7 +120,7 @@
 	</variable>
 	<variable name="Home_CardSortC">
 		<value condition="$EXP[Home_CustomC]">none</value>
-		<value>$VAR[EC_RowC_Sort]</value>
+		<value>$VAR[DS_RowC_Sort]</value>
 	</variable>
 	<variable name="Home_CardEmptyC">
 		<value condition="$EXP[Home_CustomC]">$LOCALIZE[31168]</value>
@@ -135,7 +135,7 @@
 		<value>$VAR[Home_LandArt]</value>
 	</variable>
 	<!-- folders of an add-on (TMDb Helper's shows, ...) are real items there, not a "See all" tile -->
-	<expression name="Home_CardIsMoreC">!String.IsEmpty(ListItem.Property(eclipse_more)) | [!$EXP[Home_CustomC] + $EXP[Home_IsMoreItem]]</expression>
+	<expression name="Home_CardIsMoreC">!String.IsEmpty(ListItem.Property(district_more)) | [!$EXP[Home_CustomC] + $EXP[Home_IsMoreItem]]</expression>
 	<!-- settings: what the spotlight / a card shows -->
 	<variable name="Home_SrcValueHero">
 		<value condition="$EXP[Home_CustomHero] + !String.IsEmpty(Skin.String(CustomRow.Hero.Label))">$INFO[Skin.String(CustomRow.Hero.Label)]</value>
@@ -149,42 +149,42 @@
 	</variable>
 	<!-- an episode as on the info page: its still, unless spoiler protection hides it (as VidView_Spoiler), and "S1 · E3 | name" above
 	     the plot (with the show's name when the title in large letters is its own) -->
-	<expression name="Home_HeroStill">String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Art(thumb)) + [!Skin.HasSetting(eclipse.spoiler.img) | Integer.IsGreater(Container(9101).ListItem.PlayCount,0)]</expression>
+	<expression name="Home_HeroStill">String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Art(thumb)) + [!Skin.HasSetting(district.spoiler.img) | Integer.IsGreater(Container(9101).ListItem.PlayCount,0)]</expression>
 	<variable name="Home_HeroName">
 		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Title)">$INFO[Container(9101).ListItem.Title]</value>
 		<value>$INFO[Container(9101).ListItem.Label]</value>
 	</variable>
 	<variable name="Home_HeroTag">
-		<value condition="$EXP[EC_LogoHeroEp]">$INFO[Container(9101).ListItem.Season,S, · ]$INFO[Container(9101).ListItem.Episode,E,]$INFO[Container(9101).ListItem.Title,  |  ,]</value>
+		<value condition="$EXP[DS_LogoHeroEp]">$INFO[Container(9101).ListItem.Season,S, · ]$INFO[Container(9101).ListItem.Episode,E,]$INFO[Container(9101).ListItem.Title,  |  ,]</value>
 		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode)">$INFO[Container(9101).ListItem.Season,S, · ]$INFO[Container(9101).ListItem.Episode,E,]$INFO[Container(9101).ListItem.TVShowTitle,  |  ,]</value>
 		<value>$INFO[Container(9101).ListItem.Tagline]</value>
 	</variable>
-	<expression name="Home_HeroStillLI">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + [!Skin.HasSetting(eclipse.spoiler.img) | Integer.IsGreater(ListItem.PlayCount,0)]</expression>
+	<expression name="Home_HeroStillLI">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + [!Skin.HasSetting(district.spoiler.img) | Integer.IsGreater(ListItem.PlayCount,0)]</expression>
 	<variable name="Home_HeroNameLI">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="Home_HeroTagLI">
-		<value condition="$EXP[EC_LogoHeroEpLI]">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.Title,  |  ,]</value>
+		<value condition="$EXP[DS_LogoHeroEpLI]">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.Title,  |  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.TVShowTitle,  |  ,]</value>
 		<value>$INFO[ListItem.Tagline]</value>
 	</variable>
 	<variable name="Home_HeroArt">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
-		<value condition="$EXP[EC_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
+		<value condition="$EXP[DS_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
 		<value condition="$EXP[Home_HeroStill]">$INFO[Container(9101).ListItem.Art(thumb)]</value>
-		<value condition="$EXP[EC_FanartCycleOn] + String.IsEmpty(Container(9101).ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb)) + [[[!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),Container(9101).ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Container(9101).ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),Container(9101).ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(Container(9101).ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.show),Container(9101).ListItem.TvShowDBID)]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
-		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),Container(9101).ListItem.Art(fanart)) | [!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="$EXP[DS_FanartCycleOn] + String.IsEmpty(Container(9101).ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[[!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),Container(9101).ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Container(9101).ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),Container(9101).ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(Container(9101).ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),Container(9101).ListItem.TvShowDBID)]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
+		<value condition="$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),Container(9101).ListItem.Art(fanart)) | [!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(landscape))">$INFO[Container(9101).ListItem.Art(landscape)]</value>
 		<value>$INFO[Container(9101).ListItem.Art(poster)]</value>
 	</variable>
 	<variable name="Home_HeroRuntime">
-		<value>$VAR[EC_DurHero]</value>
+		<value>$VAR[DS_DurHero]</value>
 	</variable>
-	<!-- ratings: the spotlight's fallback when TMDb Helper's service has not answered (scripts/eclipse_home.py) -->
+	<!-- ratings: the spotlight's fallback when TMDb Helper's service has not answered (scripts/district_home.py) -->
 	<variable name="Home_HeroRatingsPath">
-		<value>$INFO[Window(Home).Property(eclipse.rt.path)]</value>
+		<value>$INFO[Window(Home).Property(district.rt.path)]</value>
 	</variable>
 	<variable name="Home_HeroAge">
 		<value condition="String.IsEqual(Container(9101).ListItem.Mpaa,Rated)"></value>
@@ -202,10 +202,10 @@
 	</variable>
 	<variable name="Home_HeroHDR">
 		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + String.Contains(Container(9101).ListItem.HdrDetail,FEL)">DV P7 FEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + String.Contains(Container(9101).ListItem.HdrDetail,MEL)">DV P7 MEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + !String.IsEmpty(Container(9101).ListItem.HdrDetail)">DV P$INFO[Container(9101).ListItem.HdrDetail]</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + String.Contains(Container(9101).ListItem.HdrDetail,FEL)">DV P7 FEL</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + String.Contains(Container(9101).ListItem.HdrDetail,MEL)">DV P7 MEL</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + !String.IsEmpty(Container(9101).ListItem.HdrDetail)">DV P$INFO[Container(9101).ListItem.HdrDetail]</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision)">Dolby Vision</value>
 		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision)">Dolby Vision</value>
 		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,hdr10plus)">HDR10+</value>
 		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,hdr10)">HDR10</value>
@@ -358,30 +358,30 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + [String.IsEqual(ListItem.Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
 	</variable>
 	<!-- hero: only one of the two info lines (technology or film) is shown: tagline and plot move up a row, the plot gets a line more -->
-	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(eclipse.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(eclipse.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(eclipse.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(eclipse.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(eclipse.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(eclipse.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(eclipse.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(eclipse.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(eclipse.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(eclipse.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
-	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(eclipse.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(eclipse.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(eclipse.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(eclipse.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(eclipse.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]] | [!Skin.HasSetting(eclipse.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)] | [!Skin.HasSetting(eclipse.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)] | [!Skin.HasSetting(eclipse.hero.hide.year) + !String.IsEmpty(ListItem.Year)] | [!Skin.HasSetting(eclipse.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)] | [!Skin.HasSetting(eclipse.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]]]</expression>
-	<!-- Eclipse: the row under the hero shows landscape tiles without text (eclipse.home.hidelandtext; it is 50 lower):
+	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(district.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
+	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(ListItem.Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)] | [!Skin.HasSetting(district.hero.hide.end) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]]]</expression>
+	<!-- District: the row under the hero shows landscape tiles without text (district.home.hidelandtext; it is 50 lower):
 	     the plot one line longer -->
-	<expression name="Home_HeroLandExtra">Skin.HasSetting(eclipse.home.hidelandtext) + [[!$EXP[Home_RowsFocus] + $EXP[Home_LandC]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]]</expression>
-	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, eclipse.hero.hidebuttons) only while the spotlight has the focus -->
-	<expression name="Home_BtnsShown">!Skin.HasSetting(eclipse.hero.hidebuttons) | $EXP[Home_HeroFocused]</expression>
+	<expression name="Home_HeroLandExtra">Skin.HasSetting(district.home.hidelandtext) + [[!$EXP[Home_RowsFocus] + $EXP[Home_LandC]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]]</expression>
+	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, district.hero.hidebuttons) only while the spotlight has the focus -->
+	<expression name="Home_BtnsShown">!Skin.HasSetting(district.hero.hidebuttons) | $EXP[Home_HeroFocused]</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
 		<value>$LOCALIZE[31541].</value>
 	</variable>
-	<!-- caption below the posters of the fixed row: title (default) or runtime / date (eclipse.caption.C = info) -->
-	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(eclipse.caption.C),info)</expression>
+	<!-- caption below the posters of the fixed row: title (default) or runtime / date (district.caption.C = info) -->
+	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(district.caption.C),info)</expression>
 	<variable name="Home_PosterCaptionC">
-		<value condition="!String.IsEmpty(ListItem.Property(eclipse_more))"></value>
+		<value condition="!String.IsEmpty(ListItem.Property(district_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
-		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(ListItem.Duration)">$VAR[EC_DurItem]</value>
+		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
 		<value condition="$EXP[Home_CustomC]">$INFO[ListItem.Year]</value>
 		<value>$INFO[ListItem.DateAdded]</value>
 	</variable>
 	<variable name="Home_NowPlayingLine">
 		<value>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 	</variable>
-	<!-- "Ends at" chip of the info lines (kind "end", eclipse.pill2; the resume point when started) -->
+	<!-- "Ends at" chip of the info lines (kind "end", district.pill2; the resume point when started) -->
 	<variable name="Home_EndChip">
 		<value condition="Container(9101).ListItem.IsResumable">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
 		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
@@ -392,16 +392,16 @@
 	</variable>
 	<!-- second line under a 16:9 tile (Home_CardLand) -->
 	<variable name="Home_TileSub">
-		<value condition="!String.IsEmpty(ListItem.Property(eclipse_more))"></value>
+		<value condition="!String.IsEmpty(ListItem.Property(district_more))"></value>
 		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.TVShowTitle,  |  ,]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]  ·  $VAR[EC_DurItem]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[EC_DurItem]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]  ·  $VAR[DS_DurItem]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- hero buttons (Home_HeroButtons): glass, with the focus in the clearlogo's colour (EC_BtnGlassFocus, the text on it EC_BtnText) -->
+	<!-- hero buttons (Home_HeroButtons): glass, with the focus in the clearlogo's colour (DS_BtnGlassFocus, the text on it DS_BtnText) -->
 	<!-- top line -->
-	<!-- Eclipse: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
+	<!-- District: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
 	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]</expression>
 	<include name="Home_TopLine">
 		<control type="group">
@@ -411,7 +411,7 @@
 				<effect type="fade" start="100" end="0" time="320" tween="sine" easing="inout"/>
 				<effect type="slide" start="0,0" end="0,-40" time="320" tween="sine" easing="inout"/>
 			</animation>
-			<include content="EC_NavPills">
+			<include content="DS_NavPills">
 				<!-- the clock as far from the right edge as the first card from the left (80; the group is moved by -40) -->
 				<param name="sysx" value="1180"/>
 				<param name="gid" value="9000"/>
@@ -435,8 +435,8 @@
 				<top>0</top>
 				<width>1240</width>
 				<height>128</height>
-				<texture border="64,0,64,0" colordiffuse="$VAR[EC_Surface]">eclipse/pill_64_2x.png</texture>
-				<include>EC_Half</include>
+				<texture border="64,0,64,0" colordiffuse="$VAR[DS_Surface]">district/pill_64_2x.png</texture>
+				<include>DS_Half</include>
 			</control>
 			<control type="image">
 				<left>8</left>
@@ -444,7 +444,7 @@
 				<width>48</width>
 				<height>48</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="eclipse/circle_48.png">$INFO[Player.Art(thumb)]</texture>
+				<texture background="true" diffuse="district/circle_48.png">$INFO[Player.Art(thumb)]</texture>
 			</control>
 			<control type="label">
 				<left>72</left>
@@ -452,7 +452,7 @@
 				<width>520</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[EC_Ink]</textcolor>
+				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$VAR[Home_NowPlayingLine]</label>
 			</control>
 			<control type="progress">
@@ -460,10 +460,10 @@
 				<top>42</top>
 				<width>880</width>
 				<height>16</height>
-				<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line2]">eclipse/track_8_2x.png</texturebg>
-				<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
+				<texturebg border="8,0,8,0" colordiffuse="$VAR[DS_Line2]">district/track_8_2x.png</texturebg>
+				<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_Accent]">district/track_8_2x.png</midtexture>
 				<info>Player.Progress</info>
-				<include>EC_Half</include>
+				<include>DS_Half</include>
 			</control>
 			<control type="label">
 				<left>520</left>
@@ -472,7 +472,7 @@
 				<height>26</height>
 				<align>right</align>
 				<font>num_20</font>
-				<textcolor>$VAR[EC_Ink2]</textcolor>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<label>$INFO[Player.TimeRemaining,-,]</label>
 			</control>
 		</control>
@@ -514,7 +514,7 @@
 		</control>
 	</include>
 	<!-- hero: the rotating spotlight (9101) normally, the focused tile while a shelf below (9140, the own rows) has focus.
-	     Eclipse: no card; the fanart fills the screen behind it (Home_Backdrop), the text stands on the left -->
+	     District: no card; the fanart fills the screen behind it (Home_Backdrop), the text stands on the left -->
 	<include name="Home_Hero">
 		<control type="group">
 			<left>home_margin</left>
@@ -529,10 +529,10 @@
 			<control type="group">
 				<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
 				<!-- with the menu bar shown 92 lower (56 when the buttons are always there), level with the texts of the faces below -->
-				<animation effect="slide" start="0,0" end="0,92" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + Skin.HasSetting(eclipse.hero.hidebuttons)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,56" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + !Skin.HasSetting(eclipse.hero.hidebuttons)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,92" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + Skin.HasSetting(district.hero.hidebuttons)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,56" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + !Skin.HasSetting(district.hero.hidebuttons)">Conditional</animation>
 				<include content="Home_HeroLogo">
-					<param name="logo" value="[[$EXP[Home_CardHero] + $EXP[EC_LogoHeroLI]] | [!$EXP[Home_CardHero] + $EXP[EC_LogoHero]]]"/>
+					<param name="logo" value="[[$EXP[Home_CardHero] + $EXP[DS_LogoHeroLI]] | [!$EXP[Home_CardHero] + $EXP[DS_LogoHero]]]"/>
 					<param name="logoimg" value="$VAR[Home_LogoImgNow]"/>
 					<param name="logodown" value="$EXP[Home_SpotFocus] + [[$EXP[Home_CardHero] + [$EXP[Home_HeroOneRowLI]]] | [!$EXP[Home_CardHero] + [$EXP[Home_HeroOneRow]]]]"/>
 				</include>
@@ -557,14 +557,14 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="cid" value="7821"/>
-				<param name="nobtn" value="Skin.HasSetting(eclipse.hero.hidebuttons)"/>
+				<param name="nobtn" value="Skin.HasSetting(district.hero.hidebuttons)"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
 				<!-- only with a card focused: without one ListItem is empty, which counts as a single row, and line 1 would glide
 				     in from there when the focus comes from the spotlight -->
 				<param name="single" value="[$EXP[Home_CardHero] + $EXP[Home_HeroOneRowLI]]"/>
-				<param name="ratings" value="!Skin.HasSetting(eclipse.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
+				<param name="ratings" value="!Skin.HasSetting(district.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 			<include>Home_HeroButtons</include>
 			<control type="group">
@@ -579,8 +579,8 @@
 					<top>330</top>
 					<width>1200</width>
 					<height>70</height>
-					<font>eclipse_hero_54</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
+					<font>district_hero_54</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$VAR[Home_EmptyHero]</label>
 				</control>
 				<control type="label">
@@ -589,7 +589,7 @@
 					<width>1200</width>
 					<height>34</height>
 					<font>ui_24</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$LOCALIZE[31227]</label>
 				</control>
 			</control>
@@ -613,7 +613,7 @@
 				<top>416</top>
 				<width>640</width>
 				<height>$PARAM[h]</height>
-				<font>eclipse_plot</font>
+				<font>district_plot</font>
 				<textcolor>D1FFFFFF</textcolor>
 				<label>$INFO[$PARAM[li].Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
@@ -633,7 +633,7 @@
 				<top>416</top>
 				<width>640</width>
 				<height>$PARAM[h]</height>
-				<font>eclipse_plot</font>
+				<font>district_plot</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$VAR[Plot_Total_Hero$PARAM[v]]</label>
 			</control>
@@ -642,7 +642,7 @@
 	<!-- the ratings of the hero, glide with the plot when the menu bar comes or goes. Twice in each face: short (the plot fits
 	     in four lines, measured by tid7) goes up with the plot, the other keeps its place as the plot gets a line longer. Two
 	     rows, so that only that glides and a new item has its ratings in place at once -->
-	<expression name="Home_RatingsGlide">!Skin.HasSetting(eclipse.hero.hidebuttons) + !Skin.HasSetting(eclipse.home.hidelandtext)</expression>
+	<expression name="Home_RatingsGlide">!Skin.HasSetting(district.hero.hidebuttons) + !Skin.HasSetting(district.home.hidelandtext)</expression>
 	<include name="Home_HeroRatings">
 		<definition>
 			<!-- ratings: their own row right under the plot -->
@@ -669,7 +669,7 @@
 				<!-- a single row of chips: a row (42) higher, the plot a line (36) longer -->
 				<animation effect="slide" start="0,0" end="0,-6" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[onerow]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[onerow]">Conditional</animation>
-				<!-- Eclipse: without buttons and with a single row of chips (or the menu bar hidden) eight lines: a line lower,
+				<!-- District: without buttons and with a single row of chips (or the menu bar hidden) eight lines: a line lower,
 				     back up when the plot fits in seven -->
 				<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)">Conditional</animation>
@@ -681,7 +681,7 @@
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]4).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-54" time="0" condition="String.IsEmpty($PARAM[li].Plot) + String.IsEmpty(Control.GetLabel($PARAM[cid]))">Conditional</animation>
-				<!-- Eclipse: one line more (Home_HeroLandExtra): a line lower, back up when the plot fits without it -->
+				<!-- District: one line more (Home_HeroLandExtra): a line lower, back up when the plot fits without it -->
 				<animation effect="slide" start="0,0" end="0,36" time="0" condition="$PARAM[extra]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
@@ -755,7 +755,7 @@
 		<param name="nobtn">false</param>
 		<param name="extra">false</param>
 		<param name="onerow">false</param>
-		<!-- Eclipse: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
+		<!-- District: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
 		<param name="spot">false</param>
 		<param name="single">false</param>
 		<definition>
@@ -765,14 +765,14 @@
 				<animation effect="fade" start="100" end="0" time="0" condition="![$PARAM[on]]">Conditional</animation>
 				<control type="group">
 					<visible>$PARAM[has]</visible>
-					<!-- Eclipse: with the menu bar shown (not Home_SpotFocus) title / clearlogo down to the ratings 20 lower; not
-					     when the buttons are always there (eclipse.hero.hidebuttons off): room between ratings and buttons -->
-					<animation effect="slide" start="0,0" end="0,20" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + Skin.HasSetting(eclipse.hero.hidebuttons)">Conditional</animation>
-					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !Skin.HasSetting(eclipse.hero.hidebuttons)">Conditional</animation>
+					<!-- District: with the menu bar shown (not Home_SpotFocus) title / clearlogo down to the ratings 20 lower; not
+					     when the buttons are always there (district.hero.hidebuttons off): room between ratings and buttons -->
+					<animation effect="slide" start="0,0" end="0,20" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + Skin.HasSetting(district.hero.hidebuttons)">Conditional</animation>
+					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !Skin.HasSetting(district.hero.hidebuttons)">Conditional</animation>
 					<include content="Home_HeroTitle">
 						<param name="tid" value="$PARAM[tid]"/>
 						<param name="label" value="$VAR[Home_HeroName$PARAM[v]]"/>
-						<param name="logo" value="$EXP[EC_LogoHero$PARAM[v]]"/>
+						<param name="logo" value="$EXP[DS_LogoHero$PARAM[v]]"/>
 						<param name="logodown" value="$PARAM[spot] + $PARAM[single]"/>
 					</include>
 					<!-- badges, line 1: resolution, HDR, sound. 52 higher without the menu bar (spot); alone there: lower, next to the tagline,
@@ -787,19 +787,19 @@
 						<orientation>horizontal</orientation>
 						<itemgap>10</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<include content="EC_BadgeLine">
+						<include content="DS_BadgeLine">
 							<param name="sfx" value="H$PARAM[v]"/>
-							<param name="two_res" value="$EXP[EC_BadgeRes2H$PARAM[v]]"/>
-							<param name="two_hdr" value="$EXP[EC_BadgeHdr2H$PARAM[v]]"/>
-							<param name="two_snd" value="$EXP[EC_BadgeSnd2H$PARAM[v]]"/>
-							<param name="vis_res" value="!Skin.HasSetting(eclipse.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)"/>
-							<param name="vis_hdr" value="!Skin.HasSetting(eclipse.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]"/>
-							<param name="vis_audio" value="!Skin.HasSetting(eclipse.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)"/>
-							<param name="vis_atmos" value="!Skin.HasSetting(eclipse.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
+							<param name="two_res" value="$EXP[DS_BadgeRes2H$PARAM[v]]"/>
+							<param name="two_hdr" value="$EXP[DS_BadgeHdr2H$PARAM[v]]"/>
+							<param name="two_snd" value="$EXP[DS_BadgeSnd2H$PARAM[v]]"/>
+							<param name="vis_res" value="!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty($PARAM[li].VideoResolution)"/>
+							<param name="vis_hdr" value="!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty($PARAM[li].HdrType) | !String.IsEmpty($PARAM[li].VideoResolution)]"/>
+							<param name="vis_audio" value="!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty($PARAM[li].AudioCodec)"/>
+							<param name="vis_atmos" value="!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
 						</include>
 					</control>
 					<!-- badges, line 2: runtime, age rating, date, genre, ends at, stars (order and on / off from "Info line: Home & info":
-					     eclipse.pill2.*, eclipse.hero.hide.*, eclipse.hero.show.stars); alone (not spot) in the place of line 1 -->
+					     district.pill2.*, district.hero.hide.*, district.hero.show.stars); alone (not spot) in the place of line 1 -->
 					<control type="grouplist">
 						<left>0</left>
 						<top>328</top>
@@ -810,14 +810,14 @@
 						<orientation>horizontal</orientation>
 						<itemgap>10</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<include content="EC_FilmLine">
+						<include content="DS_FilmLine">
 							<param name="sfx" value="H$PARAM[v]"/>
-							<param name="vis_runtime" value="!Skin.HasSetting(eclipse.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)"/>
-							<param name="vis_age" value="!Skin.HasSetting(eclipse.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)"/>
-							<param name="vis_year" value="!Skin.HasSetting(eclipse.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)"/>
-							<param name="vis_genre" value="!Skin.HasSetting(eclipse.hero.hide.genre) + !String.IsEmpty($PARAM[li].Genre)"/>
-							<param name="vis_end" value="!Skin.HasSetting(eclipse.hero.hide.end) + [$PARAM[li].IsResumable | Integer.IsGreater($PARAM[li].Duration(mins),0)]"/>
-							<param name="vis_stars" value="Skin.HasSetting(eclipse.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
+							<param name="vis_runtime" value="!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty($PARAM[li].Duration)"/>
+							<param name="vis_age" value="!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)"/>
+							<param name="vis_year" value="!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)"/>
+							<param name="vis_genre" value="!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty($PARAM[li].Genre)"/>
+							<param name="vis_end" value="!Skin.HasSetting(district.hero.hide.end) + [$PARAM[li].IsResumable | Integer.IsGreater($PARAM[li].Duration(mins),0)]"/>
+							<param name="vis_stars" value="Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
 						</include>
 					</control>
 					<!-- tagline (slogan) above the plot, one line -->
@@ -830,10 +830,10 @@
 						<height>30</height>
 						<aligny>center</aligny>
 						<font>ui_22_bold</font>
-						<textcolor>$VAR[EC_Ink]</textcolor>
+						<textcolor>$VAR[DS_Ink]</textcolor>
 						<label>$VAR[Home_HeroTag$PARAM[v]]</label>
 					</control>
-					<!-- Eclipse: without a ratings row ($PARAM[ratings]) the plot takes its place: one line more; with the buttons
+					<!-- District: without a ratings row ($PARAM[ratings]) the plot takes its place: one line more; with the buttons
 					     (spotlight focused, a single row of chips) two, down to the buttons -->
 					<!-- plot: up to four lines of 36 px with the buttons, six without them, one more with a single row of chips
 					     (one line higher without a tagline, a row higher with a single row of chips) -->
@@ -960,7 +960,7 @@
 		<param name="logo">false</param>
 		<param name="logodown">false</param>
 		<definition>
-			<!-- Eclipse: the title as text (no clearlogo) in the clearlogo's place and width (640, the plot's): one line in
+			<!-- District: the title as text (no clearlogo) in the clearlogo's place and width (640, the plot's): one line in
 			     54 when it fits, else two lines in 45, else three lines in 37, scrolling when longer (measured by the invisible textboxes tid1 /
 			     tid2: a second page means it did not fit); centred on the clearlogo's box, up with it while the menu bar
 			     is hidden (Home_SpotFocus) -->
@@ -969,7 +969,7 @@
 				<top>0</top>
 				<width>640</width>
 				<height>66</height>
-				<font>eclipse_hero_54</font>
+				<font>district_hero_54</font>
 				<textcolor>00ffffff</textcolor>
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 			</control>
@@ -992,8 +992,8 @@
 					<width>640</width>
 					<height>66</height>
 					<aligny>center</aligny>
-					<font>eclipse_hero_54</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
+					<font>district_hero_54</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 					<visible>!Integer.IsGreater(Container($PARAM[tid]1).NumPages,1)</visible>
 				</control>
@@ -1003,7 +1003,7 @@
 					<width>640</width>
 					<height>112</height>
 					<font>display_72</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + !Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
 				</control>
@@ -1013,7 +1013,7 @@
 					<width>640</width>
 					<height>124</height>
 					<font>display_60</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 					<!-- three lines at most: a longer title scrolls -->
 					<autoscroll delay="3000" time="2500" repeat="6000">true</autoscroll>
@@ -1050,11 +1050,11 @@
 	     same width), the focusable buttons (9110, 9112, 9111) lie on top with nothing drawn -->
 	<include name="Home_HeroButtons">
 		<control type="group">
-			<!-- Eclipse: all layers lower under the plot when it takes the extra line (Home_HeroLandExtra; 7737 / 7736, the focused card 7797 / 7796:
+			<!-- District: all layers lower under the plot when it takes the extra line (Home_HeroLandExtra; 7737 / 7736, the focused card 7797 / 7796:
 			     does it fit without) -->
 			<animation effect="slide" start="0,0" end="0,36" time="320" tween="sine" easing="inout" condition="$EXP[Home_HeroLandExtra] + [[!$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7737).NumPages,1)] | [[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7736).NumPages,1)]]] | [$EXP[Home_CardHero] + [[![$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7797).NumPages,1)] | [[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]] + Integer.IsGreater(Container(7796).NumPages,1)]]]]">Conditional</animation>
 			<control type="group">
-				<!-- Eclipse: always there, also while a row or the menu bar has the focus (plain glass then); they work for the
+				<!-- District: always there, also while a row or the menu bar has the focus (plain glass then); they work for the
 				     spotlight: up from the rows brings it back. Or only with the focus on the spotlight (Home_BtnsShown) -->
 				<include content="Anim_HeroFaceSwap">
 					<param name="on" value="$EXP[Home_BtnsShown]"/>
@@ -1071,45 +1071,45 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$VAR[Home_PlayLabel]</label>
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturenofocus>
 						<visible>true</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9110) | Control.HasFocus(9101)]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31229]</label>
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_TrailerOn]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31524]</label>
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlassFocus]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_HasHero]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
 					</control>
@@ -1125,45 +1125,45 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$VAR[Home_PlayLabel]</label>
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
 						<visible>true</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9110) | Control.HasFocus(9101)">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31229]</label>
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_TrailerOn]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9112)">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31524]</label>
 						<enable>false</enable>
 						<textcolor>00000000</textcolor>
 						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[EC_BtnGlass]">eclipse/btn_fill.png</texturenofocus>
+						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
+						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_HasHero]</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9111)">Conditional</animation>
 					</control>
@@ -1179,13 +1179,13 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$VAR[Home_PlayLabel]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[EC_BtnInk]</textcolor>
-						<disabledcolor>$VAR[EC_BtnInk]</disabledcolor>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
+						<disabledcolor>$VAR[DS_BtnInk]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>true</visible>
@@ -1194,13 +1194,13 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31229]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[EC_BtnInk]</textcolor>
-						<disabledcolor>$VAR[EC_BtnInk]</disabledcolor>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
+						<disabledcolor>$VAR[DS_BtnInk]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_TrailerOn]</visible>
@@ -1209,13 +1209,13 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31524]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[EC_BtnInk]</textcolor>
-						<disabledcolor>$VAR[EC_BtnInk]</disabledcolor>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
+						<disabledcolor>$VAR[DS_BtnInk]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_HasHero]</visible>
@@ -1233,13 +1233,13 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$VAR[Home_PlayLabel]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[EC_BtnText]</textcolor>
-						<disabledcolor>$VAR[EC_BtnText]</disabledcolor>
+						<textcolor>$VAR[DS_BtnText]</textcolor>
+						<disabledcolor>$VAR[DS_BtnText]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>true</visible>
@@ -1248,13 +1248,13 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31229]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[EC_BtnText]</textcolor>
-						<disabledcolor>$VAR[EC_BtnText]</disabledcolor>
+						<textcolor>$VAR[DS_BtnText]</textcolor>
+						<disabledcolor>$VAR[DS_BtnText]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_TrailerOn]</visible>
@@ -1263,13 +1263,13 @@
 					<control type="button">
 						<width>auto</width>
 						<height>76</height>
-						<font>eclipse_button</font>
+						<font>district_button</font>
 						<textoffsetx>48</textoffsetx>
 						<aligny>center</aligny>
 						<label>$LOCALIZE[31524]</label>
 						<enable>false</enable>
-						<textcolor>$VAR[EC_BtnText]</textcolor>
-						<disabledcolor>$VAR[EC_BtnText]</disabledcolor>
+						<textcolor>$VAR[DS_BtnText]</textcolor>
+						<disabledcolor>$VAR[DS_BtnText]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_HasHero]</visible>
@@ -1297,7 +1297,7 @@
 				<control type="button" id="9110">
 					<width>auto</width>
 					<height>76</height>
-					<font>eclipse_button</font>
+					<font>district_button</font>
 					<textoffsetx>48</textoffsetx>
 					<aligny>center</aligny>
 					<label>$VAR[Home_PlayLabel]</label>
@@ -1315,7 +1315,7 @@
 				<control type="button" id="9112">
 					<width>auto</width>
 					<height>76</height>
-					<font>eclipse_button</font>
+					<font>district_button</font>
 					<textoffsetx>48</textoffsetx>
 					<aligny>center</aligny>
 					<label>$LOCALIZE[31229]</label>
@@ -1333,7 +1333,7 @@
 				<control type="button" id="9111">
 					<width>auto</width>
 					<height>76</height>
-					<font>eclipse_button</font>
+					<font>district_button</font>
 					<textoffsetx>48</textoffsetx>
 					<aligny>center</aligny>
 					<label>$LOCALIZE[31524]</label>
@@ -1353,15 +1353,15 @@
 			</control>
 		</control>
 	</include>
-	<!-- the mirrored blur tile behind the fanart: the skin's own of exactly the picture on show (eclipse_host.py, Ambient),
+	<!-- the mirrored blur tile behind the fanart: the skin's own of exactly the picture on show (district_host.py, Ambient),
 	     else TMDb Helper's (its -tiled.jpg) while the skin's is not there -->
 	<variable name="Home_AmbientTile">
-		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.ambient))">$INFO[Window(Home).Property(eclipse.ambient)]</value>
-		<value condition="$EXP[EC_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage),,-tiled.jpg]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(district.ambient))">$INFO[Window(Home).Property(district.ambient)]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage),,-tiled.jpg]</value>
 	</variable>
 	<!-- the skin's tile is made dark enough (Ambient.darken); TMDb Helper's is not -->
 	<variable name="Home_AmbientDim">
-		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.ambient))">$VAR[EC_ArtDim]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(district.ambient))">$VAR[DS_ArtDim]</value>
 		<value>ffb8b8b8</value>
 	</variable>
 	<variable name="Home_AmbientColor">
@@ -1372,7 +1372,7 @@
 		<control type="group">
 			<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- Eclipse: ambient fill behind it all: TMDb Helper's main colour of the fanart, a dark tone of it (Home.xml:
+			<!-- District: ambient fill behind it all: TMDb Helper's main colour of the fanart, a dark tone of it (Home.xml:
 			     TMDbHelper.EnableColors, Colors.Luminance 0.28), fading from one item's to the next -->
 			<control type="image">
 				<left>0</left>
@@ -1380,15 +1380,15 @@
 				<width>1920</width>
 				<height>1080</height>
 				<texture colordiffuse="$VAR[Home_AmbientColor]">common/white.png</texture>
-				<visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main)) + !Skin.HasSetting(eclipse.home.noambient)</visible>
+				<visible>!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main)) + !Skin.HasSetting(district.home.noambient)</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- over it, as Arctic Fuse 3: TMDb Helper's blur of the same fanart as its mirrored 2 x 2 tile ("-tiled.jpg", the
 			     blur top right, mirrored to the left and down), twice the fanart's size with the blur exactly behind the
 			     fanart (650, 0, 1387 x 820): left of it the picture goes on, mirrored and soft, in its own colours -->
 			<control type="group">
-				<!-- off in Skin settings > Spotlight (eclipse.home.noambient): black -->
-				<visible>!Skin.HasSetting(eclipse.home.noambient)</visible>
+				<!-- off in Skin settings > Spotlight (district.home.noambient): black -->
+				<visible>!Skin.HasSetting(district.home.noambient)</visible>
 				<left>-737</left>
 				<top>0</top>
 				<width>2774</width>
@@ -1410,7 +1410,7 @@
 				<top>0</top>
 				<width>1760</width>
 				<height>1080</height>
-				<texture colordiffuse="$VAR[EC_HomeGroundLeft]">eclipse/fade_left.png</texture>
+				<texture colordiffuse="$VAR[DS_HomeGroundLeft]">district/fade_left.png</texture>
 			</control>
 			<!-- the lower part: the blur goes on under the shelves, darker: a vignette from the bottom-left corner, darkest behind title,
 			     plot and buttons, over an even floor from its end on (210 + 610, else a line shows) -->
@@ -1420,14 +1420,14 @@
 				<width>1920</width>
 				<height>610</height>
 				<aspectratio>stretch</aspectratio>
-				<texture colordiffuse="$VAR[EC_HomeGroundFloor]">eclipse/fade_bottom.png</texture>
+				<texture colordiffuse="$VAR[DS_HomeGroundFloor]">district/fade_bottom.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
 				<top>820</top>
 				<width>1920</width>
 				<height>260</height>
-				<texture colordiffuse="$VAR[EC_HomeGroundFloor]">common/white.png</texture>
+				<texture colordiffuse="$VAR[DS_HomeGroundFloor]">common/white.png</texture>
 			</control>
 			<!-- the fanart fades out to the left and to the bottom into its own blur (alpha mask, made for these measures) -->
 			<control type="image">
@@ -1438,14 +1438,14 @@
 				<!-- the mask fits the frame, not the cropped picture: else it starts partly visible, a line at the left edge -->
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="eclipse/fanart_mask_home.png" colordiffuse="$VAR[EC_ArtDim]">$VAR[Home_HeroArtNow]</texture>
+				<texture background="true" diffuse="district/fanart_mask_home.png" colordiffuse="$VAR[DS_ArtDim]">$VAR[Home_HeroArtNow]</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
 				<width>1920</width>
 				<height>180</height>
-				<texture colordiffuse="$VAR[EC_HomeGround]">eclipse/fade_top.png</texture>
+				<texture colordiffuse="$VAR[DS_HomeGround]">district/fade_top.png</texture>
 			</control>
 		</control>
 	</include>
@@ -1467,22 +1467,22 @@
 		<value>ActivateWindow(Videos,videodb://movies/titles/,return)</value>
 	</variable>
 	<variable name="Home_LogoImgNow">
-		<value condition="$EXP[Home_CardHero]">$VAR[EC_LogoImgHeroLI]</value>
-		<value>$VAR[EC_LogoImgHero]</value>
+		<value condition="$EXP[Home_CardHero]">$VAR[DS_LogoImgHeroLI]</value>
+		<value>$VAR[DS_LogoImgHero]</value>
 	</variable>
 	<variable name="Home_HeroArtNow">
 		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroArtLI]</value>
 		<value>$VAR[Home_HeroArt]</value>
 	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container: 9140 or an own row).
-	     Unless eclipse.hero.stay (Skin settings > Spotlight, "Follows the cards" off; on by default): then the hero keeps the spotlight -->
-	<expression name="Home_CardHero">[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(eclipse_more))]] + !Skin.HasSetting(eclipse.hero.stay)</expression>
+	     Unless district.hero.stay (Skin settings > Spotlight, "Follows the cards" off; on by default): then the hero keeps the spotlight -->
+	<expression name="Home_CardHero">[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(district_more))]] + !Skin.HasSetting(district.hero.stay)</expression>
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
-		<value condition="$EXP[EC_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
+		<value condition="$EXP[DS_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
 		<value condition="$EXP[Home_HeroStillLI]">$INFO[ListItem.Art(thumb)]</value>
-		<value condition="$EXP[EC_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.show),ListItem.TvShowDBID)]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
-		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="$EXP[DS_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),ListItem.TvShowDBID)]] | !Skin.HasSetting(district.hero.stay)]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
+		<value condition="$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]] | !Skin.HasSetting(district.hero.stay)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(poster)]</value>
@@ -1503,10 +1503,10 @@
 	</variable>
 	<variable name="Home_HeroHDRLongLI">
 		<!-- hero (card face); Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); Classic: "Dolby Vision" -->
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,FEL)">DV P7 FEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,MEL)">DV P7 MEL</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + !String.IsEmpty(ListItem.HdrDetail)">DV P$INFO[ListItem.HdrDetail]</value>
-		<value condition="!Skin.HasSetting(eclipse.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,FEL)">DV P7 FEL</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + String.Contains(ListItem.HdrDetail,MEL)">DV P7 MEL</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision) + !String.IsEmpty(ListItem.HdrDetail)">DV P$INFO[ListItem.HdrDetail]</value>
+		<value condition="!Skin.HasSetting(district.hdr.dvclassic) + String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
 		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
 		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
@@ -1555,13 +1555,13 @@
 		<value condition="!String.IsEmpty(ListItem.AudioChannels)">$INFO[ListItem.AudioChannels,, ch]</value>
 	</variable>
 	<variable name="Home_HeroRuntimeLI">
-		<value>$VAR[EC_DurFocus]</value>
+		<value>$VAR[DS_DurFocus]</value>
 	</variable>
 	<variable name="Home_HeroYear">
-		<value>$VAR[EC_YearHero]</value>
+		<value>$VAR[DS_YearHero]</value>
 	</variable>
 	<variable name="Home_HeroYearLI">
-		<value>$VAR[EC_YearLI]</value>
+		<value>$VAR[DS_YearLI]</value>
 	</variable>
 	<!-- cards -->
 	<include name="Home_CardHeader">
@@ -1573,7 +1573,7 @@
 				<width>$PARAM[titlew]</width>
 				<height>32</height>
 				<aligny>center</aligny>
-				<font>eclipse_caps_18</font>
+				<font>district_caps_18</font>
 				<textcolor>A8FFFFFF</textcolor>
 				<label>$PARAM[title]</label>
 			</control>
@@ -1581,13 +1581,13 @@
 	</include>
 	<!-- label of a "more" tile: the card's own tile names itself (e.g. "All short films"), others read "See all" -->
 	<variable name="Home_MoreLabel">
-		<value condition="!String.IsEmpty(ListItem.Property(eclipse_more))">$INFO[ListItem.Label]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(district_more))">$INFO[ListItem.Label]</value>
 		<value>$LOCALIZE[31228]</value>
 	</variable>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
-		<!-- Eclipse: the Home cards grow less (Anim_FocusZoomCard); the title under the poster only with
-	     Skin.HasSetting(eclipse.home.postertext) (Skin settings > Spotlight), left aligned -->
+		<!-- District: the Home cards grow less (Anim_FocusZoomCard); the title under the poster only with
+	     Skin.HasSetting(district.home.postertext) (Skin settings > Spotlight), left aligned -->
 		<param name="zoom">Anim_FocusZoomCard</param>
 		<param name="textdown">5</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
@@ -1601,11 +1601,11 @@
 				<include condition="$PARAM[focused]">$PARAM[zoom]</include>
 				<control type="group">
 					<visible>![$PARAM[ismore]]</visible>
-					<include content="EC_Artwork">
+					<include content="DS_Artwork">
 						<param name="art" value="$PARAM[art]"/>
-						<param name="mask_round" value="eclipse/mask_poster_176x264.png"/>
+						<param name="mask_round" value="district/mask_poster_176x264.png"/>
 					</include>
-					<include>EC_WatchedMarkers</include>
+					<include>DS_WatchedMarkers</include>
 				</control>
 				<control type="group">
 					<visible>$PARAM[ismore]</visible>
@@ -1614,8 +1614,8 @@
 						<top>0</top>
 						<right>0</right>
 						<bottom>0</bottom>
-						<colordiffuse>$VAR[EC_BtnGlass]</colordiffuse>
-						<texture border="20">eclipse/card_cover.png</texture>
+						<colordiffuse>$VAR[DS_BtnGlass]</colordiffuse>
+						<texture border="20">district/card_cover.png</texture>
 					</control>
 					<control type="label">
 						<left>0</left>
@@ -1624,18 +1624,18 @@
 						<bottom>0</bottom>
 						<align>center</align>
 						<font>ui_22_semibold</font>
-						<textcolor>$VAR[EC_BtnInk]</textcolor>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
 						<label>$VAR[Home_MoreLabel]</label>
 					</control>
 				</control>
-				<include content="EC_FocusRing" condition="$PARAM[focused]">
+				<include content="DS_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- Eclipse: the text moves down with the focused card (it grows: $PARAM[zoom]) -->
+			<!-- District: the text moves down with the focused card (it grows: $PARAM[zoom]) -->
 			<control type="group">
-				<visible>Skin.HasSetting(eclipse.home.postertext) + ![$PARAM[ismore]]</visible>
+				<visible>Skin.HasSetting(district.home.postertext) + ![$PARAM[ismore]]</visible>
 				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
@@ -1643,18 +1643,18 @@
 					<width>home_poster_w</width>
 					<height>26</height>
 					<font>small_20_semibold</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$PARAM[caption]</label>
 					<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 				</control>
-				<include content="EC_Nest" condition="$PARAM[focused]">
+				<include content="DS_Nest" condition="$PARAM[focused]">
 					<control type="label">
 						<left>home_pad</left>
 						<top>284</top>
 						<width>home_poster_w</width>
 						<height>26</height>
 						<font>small_20_semibold</font>
-						<textcolor>$VAR[EC_Ink]</textcolor>
+						<textcolor>$VAR[DS_Ink]</textcolor>
 						<label>$PARAM[caption]</label>
 						<scroll>true</scroll>
 						<visible>Control.HasFocus($PARAM[id])</visible>
@@ -1663,11 +1663,11 @@
 			</control>
 		</definition>
 	</include>
-	<!-- 16:9 tile (Eclipse): 368 x 207 every 388 px, a thin accent line for the resume point, title and second line
+	<!-- 16:9 tile (District): 368 x 207 every 388 px, a thin accent line for the resume point, title and second line
 	     under it, left aligned -->
 	<include name="Home_CardLand">
 		<param name="focused">false</param>
-		<!-- Eclipse: the Home cards grow less (Anim_FocusZoomCard), the text moves down 5 -->
+		<!-- District: the Home cards grow less (Anim_FocusZoomCard), the text moves down 5 -->
 		<param name="zoom">Anim_FocusZoomCard</param>
 		<param name="textdown">5</param>
 		<param name="art">$VAR[Home_LandArt]</param>
@@ -1681,13 +1681,13 @@
 				<include condition="$PARAM[focused]">$PARAM[zoom]</include>
 				<control type="group">
 					<visible>![$PARAM[ismore]]</visible>
-					<include content="EC_Artwork">
+					<include content="DS_Artwork">
 						<param name="art" value="$PARAM[art]"/>
-						<param name="mask_round" value="eclipse/mask_land_368x207.png"/>
+						<param name="mask_round" value="district/mask_land_368x207.png"/>
 					</include>
 					<control type="group">
 						<visible>!ListItem.IsResumable</visible>
-						<include>EC_WatchedMarkers</include>
+						<include>DS_WatchedMarkers</include>
 					</control>
 					<control type="group">
 						<left>0</left>
@@ -1700,7 +1700,7 @@
 							<top>0</top>
 							<width>340</width>
 							<height>4</height>
-							<texture colordiffuse="38FFFFFF">eclipse/line_4.png</texture>
+							<texture colordiffuse="38FFFFFF">district/line_4.png</texture>
 						</control>
 						<control type="progress">
 							<left>14</left>
@@ -1708,7 +1708,7 @@
 							<width>340</width>
 							<height>4</height>
 							<texturebg/>
-							<midtexture colordiffuse="$VAR[EC_Accent]">eclipse/line_4.png</midtexture>
+							<midtexture colordiffuse="$VAR[DS_Accent]">district/line_4.png</midtexture>
 							<info>ListItem.PercentPlayed</info>
 						</control>
 					</control>
@@ -1720,8 +1720,8 @@
 						<top>0</top>
 						<right>0</right>
 						<bottom>0</bottom>
-						<colordiffuse>$VAR[EC_BtnGlass]</colordiffuse>
-						<texture border="20">eclipse/card_cover.png</texture>
+						<colordiffuse>$VAR[DS_BtnGlass]</colordiffuse>
+						<texture border="20">district/card_cover.png</texture>
 					</control>
 					<control type="label">
 						<left>0</left>
@@ -1729,20 +1729,20 @@
 						<right>0</right>
 						<bottom>0</bottom>
 						<align>center</align>
-						<font>eclipse_caps_18</font>
-						<textcolor>$VAR[EC_BtnInk]</textcolor>
+						<font>district_caps_18</font>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
 						<label>$VAR[Home_MoreLabel]</label>
 					</control>
 				</control>
-				<include content="EC_FocusRing" condition="$PARAM[focused]">
+				<include content="DS_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- Eclipse: the text moves down with the focused card (it grows: $PARAM[zoom]); hidden with
-			     Skin.HasSetting(eclipse.home.hidelandtext) (Skin settings > Spotlight) -->
+			<!-- District: the text moves down with the focused card (it grows: $PARAM[zoom]); hidden with
+			     Skin.HasSetting(district.home.hidelandtext) (Skin settings > Spotlight) -->
 			<control type="group">
-				<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+				<visible>!Skin.HasSetting(district.home.hidelandtext)</visible>
 				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
@@ -1750,18 +1750,18 @@
 					<width>368</width>
 					<height>28</height>
 					<font>ui_22_semibold</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
 					<visible>[!$PARAM[focused] | !Control.HasFocus($PARAM[id])] + ![$PARAM[ismore]]</visible>
 				</control>
-				<include content="EC_Nest" condition="$PARAM[focused]">
+				<include content="DS_Nest" condition="$PARAM[focused]">
 					<control type="label">
 						<left>home_pad</left>
 						<top>232</top>
 						<width>368</width>
 						<height>28</height>
 						<font>ui_22_semibold</font>
-						<textcolor>$VAR[EC_Ink]</textcolor>
+						<textcolor>$VAR[DS_Ink]</textcolor>
 						<label>$INFO[ListItem.Label]</label>
 						<scroll>true</scroll>
 						<visible>Control.HasFocus($PARAM[id]) + ![$PARAM[ismore]]</visible>
@@ -1787,8 +1787,8 @@
 				<top>0</top>
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
-				<texture border="40" colordiffuse="$VAR[EC_BtnGlass]">eclipse/card_cover_2x.png</texture>
-				<include>EC_Half</include>
+				<texture border="40" colordiffuse="$VAR[DS_BtnGlass]">district/card_cover_2x.png</texture>
+				<include>DS_Half</include>
 			</control>
 		</definition>
 	</include>
@@ -1799,9 +1799,9 @@
 				<top>$PARAM[y]</top>
 				<width>$PARAM[w]</width>
 				<height>28</height>
-				<texture border="14" colordiffuse="$VAR[EC_BtnGlass]">eclipse/rr6_fill_2x.png</texture>
-				<include>EC_Half</include>
-				<visible>Skin.HasSetting(eclipse.home.postertext)</visible>
+				<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
+				<include>DS_Half</include>
+				<visible>Skin.HasSetting(district.home.postertext)</visible>
 			</control>
 		</definition>
 	</include>
@@ -1849,9 +1849,9 @@
 						<top>234</top>
 						<width>300</width>
 						<height>28</height>
-						<texture border="14" colordiffuse="$VAR[EC_BtnGlass]">eclipse/rr6_fill_2x.png</texture>
-						<include>EC_Half</include>
-						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+						<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
+						<include>DS_Half</include>
+						<visible>!Skin.HasSetting(district.home.hidelandtext)</visible>
 					</control>
 					<include content="Home_SkeletonCard"><param name="x" value="388"/><param name="w" value="736"/><param name="h" value="414"/></include>
 					<control type="image">
@@ -1859,9 +1859,9 @@
 						<top>234</top>
 						<width>300</width>
 						<height>28</height>
-						<texture border="14" colordiffuse="$VAR[EC_BtnGlass]">eclipse/rr6_fill_2x.png</texture>
-						<include>EC_Half</include>
-						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+						<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
+						<include>DS_Half</include>
+						<visible>!Skin.HasSetting(district.home.hidelandtext)</visible>
 					</control>
 					<include content="Home_SkeletonCard"><param name="x" value="776"/><param name="w" value="736"/><param name="h" value="414"/></include>
 					<control type="image">
@@ -1869,9 +1869,9 @@
 						<top>234</top>
 						<width>300</width>
 						<height>28</height>
-						<texture border="14" colordiffuse="$VAR[EC_BtnGlass]">eclipse/rr6_fill_2x.png</texture>
-						<include>EC_Half</include>
-						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+						<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
+						<include>DS_Half</include>
+						<visible>!Skin.HasSetting(district.home.hidelandtext)</visible>
 					</control>
 					<include content="Home_SkeletonCard"><param name="x" value="1164"/><param name="w" value="736"/><param name="h" value="414"/></include>
 					<control type="image">
@@ -1879,9 +1879,9 @@
 						<top>234</top>
 						<width>300</width>
 						<height>28</height>
-						<texture border="14" colordiffuse="$VAR[EC_BtnGlass]">eclipse/rr6_fill_2x.png</texture>
-						<include>EC_Half</include>
-						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+						<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
+						<include>DS_Half</include>
+						<visible>!Skin.HasSetting(district.home.hidelandtext)</visible>
 					</control>
 					<include content="Home_SkeletonCard"><param name="x" value="1552"/><param name="w" value="736"/><param name="h" value="414"/></include>
 					<control type="image">
@@ -1889,9 +1889,9 @@
 						<top>234</top>
 						<width>300</width>
 						<height>28</height>
-						<texture border="14" colordiffuse="$VAR[EC_BtnGlass]">eclipse/rr6_fill_2x.png</texture>
-						<include>EC_Half</include>
-						<visible>!Skin.HasSetting(eclipse.home.hidelandtext)</visible>
+						<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
+						<include>DS_Half</include>
+						<visible>!Skin.HasSetting(district.home.hidelandtext)</visible>
 					</control>
 				</control>
 			</control>
@@ -1918,10 +1918,10 @@
 				<top>0</top>
 				<width>page_width</width>
 				<height>home_card_h</height>
-				<!-- Eclipse: posters with the title under them (eclipse.home.postertext): header, posters and text 4 higher -->
-				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(eclipse.home.postertext) + !$PARAM[land]">Conditional</animation>
-				<!-- Eclipse: landscape tiles without text under them (eclipse.home.hidelandtext): header and tiles 50 lower -->
-				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(eclipse.home.hidelandtext) + $PARAM[land]">Conditional</animation>
+				<!-- District: posters with the title under them (district.home.postertext): header, posters and text 4 higher -->
+				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(district.home.postertext) + !$PARAM[land]">Conditional</animation>
+				<!-- District: landscape tiles without text under them (district.home.hidelandtext): header and tiles 50 lower -->
+				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(district.home.hidelandtext) + $PARAM[land]">Conditional</animation>
 				<include content="Home_CardHeader">
 					<param name="title" value="$PARAM[title]"/>
 					<param name="titlew" value="694"/>
@@ -1932,7 +1932,7 @@
 					<width>766</width>
 					<height>90</height>
 					<font>ui_24</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$PARAM[empty]</label>
 					<visible>!$PARAM[has] + !Container($PARAM[id]).IsUpdating</visible>
 					<include>Anim_FadeVisible</include>
@@ -1954,10 +1954,10 @@
 					<onleft>$PARAM[id]</onleft>
 					<onright>$PARAM[id]</onright>
 					<onback>9000</onback>
-					<!-- TMDb Helper (ratings) and eclipse_host.py (Cycle fanart) look at the focused card only while the hero follows the cards
-					     (unless eclipse.hero.stay); otherwise at the spotlight, so the colour stays the hero's -->
-					<onfocus condition="!Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
-					<onfocus condition="Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					<!-- TMDb Helper (ratings) and district_host.py (Cycle fanart) look at the focused card only while the hero follows the cards
+					     (unless district.hero.stay); otherwise at the spotlight, so the colour stays the hero's -->
+					<onfocus condition="!Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>6</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 					<itemlayout width="196" height="310" condition="!$PARAM[land]" infoupdate="100">
@@ -1997,7 +1997,7 @@
 					<content>
 						<item>
 							<label>$PARAM[morelabel]</label>
-							<property name="eclipse_more">1</property>
+							<property name="district_more">1</property>
 							<onclick>$PARAM[moreaction]</onclick>
 							<visible>$PARAM[morevisible]</visible>
 						</item>
@@ -2028,21 +2028,21 @@
 				<top>78</top>
 				<right>28</right>
 				<height>240</height>
-				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder] + String.IsEmpty(Container($PARAM[id]).ListItem.Property(eclipse_more))</visible>
+				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder] + String.IsEmpty(Container($PARAM[id]).ListItem.Property(district_more))</visible>
 				<animation effect="fade" start="0" end="100" time="340" tween="sine" easing="out">Visible</animation>
 				<control type="image">
 					<left>-16</left>
 					<top>0</top>
 					<width>2</width>
 					<height>210</height>
-					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
+					<texture colordiffuse="$VAR[DS_Line]">common/white.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
 					<top>-4</top>
 					<height>40</height>
 					<font>serif_28</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$INFO[Container($PARAM[id]).ListItem.Label]</label>
 					<scroll>true</scroll>
 				</control>
@@ -2051,7 +2051,7 @@
 					<top>38</top>
 					<height>28</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$INFO[Container($PARAM[id]).ListItem.Year]$INFO[Container($PARAM[id]).ListItem.Genre,  ·  ,]</label>
 				</control>
 				<control type="textbox">
@@ -2059,7 +2059,7 @@
 					<top>76</top>
 					<height>106</height>
 					<font>ui_22_reg</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$INFO[Container($PARAM[id]).ListItem.Plot]</label>
 					<autoscroll delay="8000" time="3000" repeat="10000">true</autoscroll>
 				</control>
@@ -2074,7 +2074,7 @@
 						<top>4</top>
 						<width>20</width>
 						<height>20</height>
-						<texture colordiffuse="$VAR[EC_AccentText]">eclipse/icons/20/clock.png</texture>
+						<texture colordiffuse="$VAR[DS_AccentText]">district/icons/20/clock.png</texture>
 						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.Duration)</visible>
 						<include>Anim_FadeVisible</include>
 					</control>
@@ -2082,7 +2082,7 @@
 						<width max="300">auto</width>
 						<height>28</height>
 						<font>ui_22_semibold</font>
-						<textcolor>$VAR[EC_AccentText]</textcolor>
+						<textcolor>$VAR[DS_AccentText]</textcolor>
 						<label>$LOCALIZE[31659] $INFO[Container($PARAM[id]).ListItem.EndTime]</label>
 						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.Duration)</visible>
 					</control>
@@ -2090,7 +2090,7 @@
 						<width max="300">auto</width>
 						<height>28</height>
 						<font>ui_22</font>
-						<textcolor>$VAR[EC_Ink2]</textcolor>
+						<textcolor>$VAR[DS_Ink2]</textcolor>
 						<label>·  $LOCALIZE[31999]</label>
 						<visible>!String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + String.IsEqual(Container($PARAM[id]).ListItem.DBID,Container(9101).ListItem.DBID) + String.IsEqual(Container($PARAM[id]).ListItem.DBType,Container(9101).ListItem.DBType)</visible>
 					</control>
@@ -2098,7 +2098,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Eclipse: the spotlight and this one row are given; every other row is a widget of your own
+	<!-- District: the spotlight and this one row are given; every other row is a widget of your own
 	     (Skin settings > Widgets, Includes_CustomRowsGenerated.xml) -->
 	<include name="Home_Cards">
 		<control type="group">
@@ -2133,9 +2133,9 @@
 	<include name="Home_Art">
 		<param name="mask_round">masks/poster_round8.png</param>
 		<param name="title">$INFO[ListItem.Label]</param>
-		<param name="icon">$VAR[EC_TypeIcon]</param>
+		<param name="icon">$VAR[DS_TypeIcon]</param>
 		<definition>
-			<include content="EC_Artwork">
+			<include content="DS_Artwork">
 				<param name="art" value="$PARAM[art]"/>
 				<param name="mask_round" value="$PARAM[mask_round]"/>
 				<param name="title" value="$PARAM[title]"/>
@@ -2144,7 +2144,7 @@
 		</definition>
 	</include>
 	<!-- one custom row (card + list); the slots, the grid and its navigation are generated:
-	     Includes_CustomRowsGenerated.xml, scripts/eclipse_rowsgen.py -->
+	     Includes_CustomRowsGenerated.xml, scripts/district_rowsgen.py -->
 	<include name="Home_CustomRow">
 		<param name="w">page_width</param>
 		<param name="listw">1854</param>
@@ -2156,17 +2156,17 @@
 				<top>0</top>
 				<width>$PARAM[w]</width>
 				<height>home_card_h</height>
-				<!-- Eclipse: posters with the title under them (eclipse.home.postertext): header, posters and text 4 higher -->
-				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(eclipse.home.postertext) + !$EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
-				<!-- Eclipse: landscape tiles without text under them (eclipse.home.hidelandtext): header and tiles 50 lower -->
-				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(eclipse.home.hidelandtext) + $EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
+				<!-- District: posters with the title under them (district.home.postertext): header, posters and text 4 higher -->
+				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(district.home.postertext) + !$EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
+				<!-- District: landscape tiles without text under them (district.home.hidelandtext): header and tiles 50 lower -->
+				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(district.home.hidelandtext) + $EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
 				<control type="group">
 					<visible>$PARAM[deco]</visible>
 					<include content="Home_CardHeader">
 						<param name="title" value="$VAR[CustomRow_Title$PARAM[n]]"/>
 					</include>
 				</control>
-				<!-- Eclipse: loading placeholder in the row's format (poster / landscape), like the fixed row -->
+				<!-- District: loading placeholder in the row's format (poster / landscape), like the fixed row -->
 				<include content="Home_SkeletonRow">
 					<param name="visible" value="!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + Container($PARAM[id]).IsUpdating"/>
 					<param name="land" value="$EXP[Home_LandCustom$PARAM[n]]"/>
@@ -2184,8 +2184,8 @@
 					<onright>$PARAM[id]</onright>
 					<onback>9000</onback>
 					<!-- as the cards above: TMDb Helper (the colour) follows the row only while the hero follows the cards -->
-					<onfocus condition="!Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
-					<onfocus condition="Skin.HasSetting(eclipse.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
+					<onfocus condition="!Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+					<onfocus condition="Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>6</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 					<visible>$PARAM[listvis]</visible>

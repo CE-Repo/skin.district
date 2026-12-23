@@ -1,15 +1,15 @@
 """The next episode of a show or season: the first unwatched one (a started one counts as unwatched).
 
 path_for   the library path that lists just this episode, for the card "Weiter mit" in the video library
-           (eclipse_studio.videos sets it as Window(Home).Property(eclipse.next.path), the hidden list 9660
+           (district_studio.videos sets it as Window(Home).Property(district.next.path), the hidden list 9660
            of VidView_Window loads it)
 
-On its own, RunScript(special://skin/scripts/eclipse_next.py,<command>):
+On its own, RunScript(special://skin/scripts/district_next.py,<command>):
     play        Play key in the video library: on a show or season plays its next episode (from the resume point,
                 if there is one); on anything else, and while something plays, the key does what it always does
     playpause   the same for keys that Kodi maps to PlayPause
-    on / off    writes / removes the keymap that sends the Play keys here (userdata/keymaps/eclipse_playnext.xml;
-                skin setting eclipse.playnext)
+    on / off    writes / removes the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml;
+                skin setting district.playnext)
 """
 import json
 import re
@@ -19,13 +19,13 @@ from urllib.parse import quote
 import xbmc
 import xbmcvfs
 
-KEYMAP = 'special://profile/keymaps/eclipse_playnext.xml'
+KEYMAP = 'special://profile/keymaps/district_playnext.xml'
 # special://home, not special://skin: the keys work on with another skin too
-SCRIPT = 'RunScript(special://home/addons/skin.eclipse/scripts/eclipse_next.py,%s)'
+SCRIPT = 'RunScript(special://home/addons/skin.district/scripts/district_next.py,%s)'
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season')
 VIEWS = (50, 500, 501, 502, 503, 505, 509)
 
-SET_SLOTS = 12  # set_ratings: collections per last digit of their id (as in $VAR[EC_SetRating0-9])
+SET_SLOTS = 12  # set_ratings: collections per last digit of their id (as in $VAR[DS_SetRating0-9])
 
 
 def rpc(method, params):
@@ -37,8 +37,8 @@ def rpc(method, params):
 
 
 def set_ratings(home, folder=''):
-    """Kodi's rating of each collection's first film (as eclipse_home.first_film: the oldest) for the lists' rows
-    ($VAR[EC_RowValue], Includes_Views.xml): eclipse.setrating.<last digit of the collection's id>.<slot>, .id = its id.
+    """Kodi's rating of each collection's first film (as district_home.first_film: the oldest) for the lists' rows
+    ($VAR[DS_RowValue], Includes_Views.xml): district.setrating.<last digit of the collection's id>.<slot>, .id = its id.
     Read when the skin's loop starts and in every film folder. Kodi draws a row that has not got the focus only once,
     so a list that is open (folder) loads again when a value has changed."""
     films = rpc('VideoLibrary.GetMovies', {
@@ -51,7 +51,7 @@ def set_ratings(home, folder=''):
     used = [0] * 10
     for setid in sorted(first):
         digit = setid % 10
-        slot = 'eclipse.setrating.%d.%d' % (digit, used[digit])
+        slot = 'district.setrating.%d.%d' % (digit, used[digit])
         used[digit] += 1
         if used[digit] <= SET_SLOTS:
             values[slot] = '%.1f' % first[setid] if first[setid] else ''
@@ -59,7 +59,7 @@ def set_ratings(home, folder=''):
     changed = False
     for digit in range(10):
         for number in range(SET_SLOTS):
-            slot = 'eclipse.setrating.%d.%d' % (digit, number)
+            slot = 'district.setrating.%d.%d' % (digit, number)
             for prop in (slot, slot + '.id'):
                 value = values.get(prop, '')
                 if home.getProperty(prop) != value:
@@ -114,7 +114,7 @@ def keymap(on):
     if on:
         play_key, pause_key = SCRIPT % 'play', SCRIPT % 'playpause'
         text = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<!-- written by the Eclipse skin (Skin settings: the Play key starts the next episode) -->\n'
+                '<!-- written by the District skin (Skin settings: the Play key starts the next episode) -->\n'
                 '<keymap>\n\t<Videos>\n'
                 '\t\t<keyboard>\n\t\t\t<p>%s</p>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</keyboard>\n'
                 '\t\t<remote>\n\t\t\t<play>%s</play>\n\t\t</remote>\n'
