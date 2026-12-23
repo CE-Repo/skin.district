@@ -60,7 +60,7 @@ TASKS = (
 RUN_LABELS = window_labels(*(RUN + task[0] for task in TASKS))
 
 
-class Tasks(object):
+class Tasks:
     """Starts the tasks the windows ask for, each in a thread of its own."""
 
     def __init__(self, home):

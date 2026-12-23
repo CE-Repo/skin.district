@@ -205,7 +205,7 @@ def pick():
         return
     colour = current()
     tiles = palette_tiles()
-    known = dict((rgb, name) for name, rgb in tiles)
+    known = {rgb: name for name, rgb in tiles}
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]

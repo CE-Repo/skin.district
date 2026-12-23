@@ -46,7 +46,7 @@ def protect(option, on):
     rpc('Settings.SetSettingValue', {'setting': SETTING, 'value': shown})
 
 
-class Stills(object):
+class Stills:
     """check() from the video library's loop whenever the focus rests."""
 
     def __init__(self, home, open_image, log):

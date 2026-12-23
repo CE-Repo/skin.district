@@ -103,7 +103,7 @@ def first_label(*labels):
     return ''
 
 
-class RowStarts(object):
+class RowStarts:
     """Keeps the rows of a window on their first item until the user moves in them.
 
     A list keeps its position when its content changes: a row would start where the user left it at the last
@@ -153,7 +153,7 @@ def open_image(path):
 def read_items(path, version):
     """The items of a JSON cache file, {} when it is missing, unreadable or of another version."""
     try:
-        with open(path, 'r', encoding='utf-8') as handle:
+        with open(path, encoding='utf-8') as handle:
             raw = json.load(handle)
         items = raw.get('items') if raw.get('v') == version else None
         return items if isinstance(items, dict) else {}

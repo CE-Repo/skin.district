@@ -437,7 +437,7 @@ def image_colour(path, logo=False):
         return None
 
 
-class ColourCache(object):
+class ColourCache:
     """{artwork path: rrggbb} in memory and on disk; the least recently used entries are dropped first."""
 
     def __init__(self, path=CACHE_FILE):
@@ -493,7 +493,7 @@ class ColourCache(object):
         if not self.dirty:
             return
         disk = read_items(self.path, CACHE_VERSION)
-        merged = dict((k, v) for k, v in disk.items() if k not in self.data)
+        merged = {k: v for k, v in disk.items() if k not in self.data}
         merged.update(self.data)
         while len(merged) > CACHE_MAX:
             del merged[next(iter(merged))]
@@ -513,7 +513,7 @@ def _mix(a, b, t):
     return ''.join('%02x' % int(round(x + (y - x) * t)) for x, y in zip(a, b))
 
 
-class Fader(object):
+class Fader:
     """Eases the accent properties from what is shown to a new target (sine in-out)."""
 
     def __init__(self, home, prefix=PREFIX):
@@ -545,7 +545,7 @@ class Fader(object):
         if all(self.shown.get(k) == _argb(v) for k, v in colours.items()):
             return
         self.start = dict(self.shown)
-        self.target = dict((k, _argb(v)) for k, v in colours.items())
+        self.target = {k: _argb(v) for k, v in colours.items()}
         self.began = time.time()
 
     def step(self):
@@ -576,7 +576,7 @@ def playing_file(player):
         return ''
 
 
-class ButtonColour(object):
+class ButtonColour:
     """The colour of the spotlight's buttons on Home: the clearlogo's, else the fanart's, else the default."""
 
     def __init__(self, home, cache):
@@ -617,7 +617,7 @@ class ButtonColour(object):
             self.fader.go(colours)
 
 
-class FilmColour(object):
+class FilmColour:
     """The film colour in the host loop: labels() before the tick's info label call, update() with its values."""
 
     def __init__(self, home):
