@@ -527,11 +527,44 @@
 	     140 px higher and holds 8 lines instead of 11 (VidView_FillUsed). Every film, collection, show, season and episode.
 	     It does not ask for the names, which come later, so the cards stand still. 7739: more than one page = the plot is
 	     longer. 7738: one line high, so its pages are the lines gone (tagline, ratings ...) plus one -->
-	<!-- nothing known about a title: no card. In the library eclipse_facts.py says so (eclipse.facts.none) once it has looked; an
+	<!-- the card's four values; one that is not known is named as such, dimmed, once nobody is asked any more (eclipse.facts.done) -->
+	<variable name="VidView_Fact_director1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.director1))">$INFO[Window(Home).Property(eclipse.facts.director1)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.done))">$LOCALIZE[31525]</value>
+	</variable>
+	<variable name="VidView_FactInk_director1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.director1))">$VAR[EC_Body]</value>
+		<value>$VAR[EC_Ink3]</value>
+	</variable>
+	<variable name="VidView_Fact_writer1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.writer1))">$INFO[Window(Home).Property(eclipse.facts.writer1)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.done))">$LOCALIZE[31525]</value>
+	</variable>
+	<variable name="VidView_FactInk_writer1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.writer1))">$VAR[EC_Body]</value>
+		<value>$VAR[EC_Ink3]</value>
+	</variable>
+	<variable name="VidView_Fact_cast1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.cast1))">$INFO[Window(Home).Property(eclipse.facts.cast1)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.done))">$LOCALIZE[31525]</value>
+	</variable>
+	<variable name="VidView_FactInk_cast1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.cast1))">$VAR[EC_Body]</value>
+		<value>$VAR[EC_Ink3]</value>
+	</variable>
+	<variable name="VidView_Fact_country1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.country1))">$INFO[Window(Home).Property(eclipse.facts.country1)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.done))">$LOCALIZE[31525]</value>
+	</variable>
+	<variable name="VidView_FactInk_country1">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.facts.country1))">$VAR[EC_Body]</value>
+		<value>$VAR[EC_Ink3]</value>
+	</variable>
+	<!-- nothing known about a title: no card. eclipse_facts.py says so (eclipse.facts.none) once it has looked; an
 	     add-on's title brings its names itself, or TMDb Helper's service has them a little later -->
 	<expression name="VidView_InLib">!String.IsEmpty(ListItem.DBID) | String.StartsWith(ListItem.FolderPath,videodb://)</expression>
 	<expression name="VidView_AddonParts">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Writer) | !String.IsEmpty(ListItem.Cast) | !String.IsEmpty(ListItem.Country) | [$EXP[VidView_Svc] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]]</expression>
-	<expression name="VidView_PartsOn">$EXP[VidView_FactsOn] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [[$EXP[VidView_InLib] + ![$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.none))]] | [!$EXP[VidView_InLib] + $EXP[VidView_AddonParts]]]</expression>
+	<expression name="VidView_PartsOn">$EXP[VidView_FactsOn] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [$EXP[VidView_InLib] | $EXP[VidView_AddonParts]] + ![$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.none))]</expression>
 	<!-- for eclipse_facts.py: TMDb Helper's service holds the focused item -->
 	<variable name="VidView_SvcOn">
 		<value condition="$EXP[VidView_Svc]">1</value>
@@ -544,6 +577,7 @@
 		<param name="gap">6</param>
 		<param name="in">380</param>
 		<param name="out">300</param>
+		<param name="ink">$VAR[EC_Body]</param>
 		<definition>
 			<control type="grouplist">
 				<width>$PARAM[w]</width>
@@ -568,7 +602,7 @@
 					<width>$PARAM[w_de]</width>
 					<height>32</height>
 					<font>$PARAM[font]</font>
-					<textcolor>$VAR[EC_Body]</textcolor>
+					<textcolor>$PARAM[ink]</textcolor>
 					<label>$PARAM[value]</label>
 					<visible>String.IsEqual(System.Language,German)</visible>
 				</control>
@@ -576,7 +610,7 @@
 					<width>$PARAM[w_en]</width>
 					<height>32</height>
 					<font>$PARAM[font]</font>
-					<textcolor>$VAR[EC_Body]</textcolor>
+					<textcolor>$PARAM[ink]</textcolor>
 					<label>$PARAM[value]</label>
 					<visible>!String.IsEqual(System.Language,German)</visible>
 				</control>
@@ -1317,8 +1351,8 @@
 						<height>74</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
-						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.director1)]"/><param name="w_de" value="180"/><param name="w_en" value="120"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.director1))"/></include>
-						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31516]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.writer1)]"/><param name="w_de" value="185"/><param name="w_en" value="176"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.writer1))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$VAR[VidView_Fact_director1]"/><param name="ink" value="$VAR[VidView_FactInk_director1]"/><param name="w_de" value="180"/><param name="w_en" value="120"/><param name="when" value="$EXP[VidView_FactsMine]"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31516]:"/><param name="value" value="$VAR[VidView_Fact_writer1]"/><param name="ink" value="$VAR[VidView_FactInk_writer1]"/><param name="w_de" value="185"/><param name="w_en" value="176"/><param name="when" value="$EXP[VidView_FactsMine]"/></include>
 					</control>
 					<control type="image">
 						<left>249</left>
@@ -1334,8 +1368,8 @@
 						<height>74</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
-						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.cast1)]"/><param name="w_de" value="197"/><param name="w_en" value="182"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.cast1))"/></include>
-						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.country1)]"/><param name="w_de" value="179"/><param name="w_en" value="148"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.country1))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$VAR[VidView_Fact_cast1]"/><param name="ink" value="$VAR[VidView_FactInk_cast1]"/><param name="w_de" value="197"/><param name="w_en" value="182"/><param name="when" value="$EXP[VidView_FactsMine]"/></include>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="in" value="120"/><param name="out" value="80"/><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$VAR[VidView_Fact_country1]"/><param name="ink" value="$VAR[VidView_FactInk_country1]"/><param name="w_de" value="179"/><param name="w_en" value="148"/><param name="when" value="$EXP[VidView_FactsMine]"/></include>
 					</control>
 				</control>
 			</control>

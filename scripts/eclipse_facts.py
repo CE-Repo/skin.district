@@ -5,7 +5,7 @@ has no directors or writers of its own: those of most of its episodes are taken.
                     names do not wait for the tick (0.5 s when nothing moved for a while)
     Facts.check()   a new item has the focus: sets Window(Home).Property(eclipse.facts.*):
                     cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
-                    flat card, VidView_PartsOn), .none (1: nothing of that is known, no card) and .id, .type, .label (the item they
+                    flat card, VidView_PartsOn), .none (1: nothing of that is known, no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they
                     belong to; the skin compares them). An add-on's item brings its names itself (NAMED)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
@@ -31,14 +31,21 @@ KEEP = 300
 LOOK = 0.08      # seconds between two looks at the focused item
 SCROLL = 0.25    # focus changes closer than this are scrolling: an item not read yet waits until it rests
 WAIT = 6.0       # seconds the service is waited for
+LATE = 1.5       # and once it holds the item: for the names it adds a moment later
 # $VAR[VidView_SvcOn]: the service holds this item
 SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
            'writer': 'Window(Home).Property(TMDbHelper.ListItem.writer)',
            'country': 'Window(Home).Property(TMDbHelper.ListItem.country)'}
 
 
+def pick(found):
+    """The first name the skin's font can show: Latin, Greek or Cyrillic (TMDb has some in Japanese, Korean ... only)."""
+    return next((name.strip() for name in found
+                 if name.strip() and all(ord(char) < 0x590 or 0x1e00 <= ord(char) < 0x2100 for char in name)), '')
+
+
 def first(label):
-    return label.split(' / ')[0].strip()
+    return pick(label.split(' / '))
 
 
 def names(cast):
@@ -47,8 +54,8 @@ def names(cast):
 
 def most(lists):
     """The name in most of the lists, of equal ones the first."""
-    found = Counter(name for one in lists for name in dict.fromkeys(one)).most_common(1)
-    return found[0][0] if found else ''
+    found = Counter(name for one in lists for name in dict.fromkeys(one)).most_common()
+    return pick(name for name, _ in found)
 
 
 def read_set(dbid):
@@ -96,8 +103,8 @@ def read(dbtype, dbid, folder, season):
             name for episode in episodes for name in dict.fromkeys(episode.get(key) or [])).most_common(WRITERS)]
             for key in ('director', 'writer')]
         several = writers
-    return {'cast': names(cast), 'writer': ' / '.join(several), 'director1': ''.join(directors[:1]),
-            'cast1': names(cast[:1]), 'writer1': ''.join(writers[:1])}
+    return {'cast': names(cast), 'writer': ' / '.join(several), 'director1': pick(directors),
+            'cast1': pick(person.get('name') or '' for person in cast), 'writer1': pick(writers)}
 
 
 class Facts(object):
@@ -146,7 +153,7 @@ class Facts(object):
                 if tuple(again) != item:  # the focus went on meanwhile
                     self.due = True
                     return
-                facts = {'director1': first(director), 'writer1': first(writer), 'cast1': cast.split(', ')[0].strip()}
+                facts = {'director1': first(director), 'writer1': first(writer), 'cast1': pick(cast.split(', '))}
             facts['country1'] = facts.get('country1') or first(country)
             self.cache[item] = facts
         facts = self.cache[item]
@@ -162,21 +169,28 @@ class Facts(object):
         self.missing = [key for key in SERVICE if item[0] != 'set'
                         and (not facts.get(key + '1') or key == 'country' and len(facts[key + '1']) == 2)]
         if self.missing:
-            self.until = time.time() + WAIT
+            self.until = time.time() + (LATE if facts.get('asked') else WAIT)
+        self.home.setProperty('eclipse.facts.done', '' if self.until else '1')
 
     def tick(self):
         if not self.until:
             return False
-        if time.time() > self.until:
+        now = time.time()
+        if now > self.until:
             self.until = 0.0
         elif xbmc.getInfoLabel('$VAR[VidView_SvcOn]') == '1':
+            facts = self.cache.get(self.item, {})
+            facts['asked'] = '1'
+            self.until = min(self.until, now + LATE)
             for key in list(self.missing):
                 name = first(xbmc.getInfoLabel(SERVICE[key]))
                 if name:
                     self.home.setProperty('eclipse.facts.%s1' % key, name)
                     self.home.clearProperty('eclipse.facts.none')
-                    self.cache.get(self.item, {})[key + '1'] = name
+                    facts[key + '1'] = name
                     self.missing.remove(key)
             if not self.missing:
                 self.until = 0.0
+        if not self.until:
+            self.home.setProperty('eclipse.facts.done', '1')
         return bool(self.until)
