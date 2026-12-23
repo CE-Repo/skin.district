@@ -1,72 +1,72 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
-	<onload>SetProperty(eclipse.origin.dbid,$INFO[ListItem.DBID],home)</onload>
-	<onload>SetProperty(eclipse.origin.type,$VAR[VidInfo_OriginType],home)</onload>
-	<onload>SetProperty(eclipse.origin.tmdb_id,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
+	<onload>SetProperty(district.origin.dbid,$INFO[ListItem.DBID],home)</onload>
+	<onload>SetProperty(district.origin.type,$VAR[VidInfo_OriginType],home)</onload>
+	<onload>SetProperty(district.origin.tmdb_id,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
 	<!-- what this dialog shows, fixed while it is open (VidInfo_IsPerson in Includes_VideoInfo.xml). Plain labels only: a
 	     condition could be the wrong one here too -->
-	<onload>SetProperty(eclipse.info.imdb,$INFO[ListItem.IMDBNumber],home)</onload>
-	<onload>SetProperty(eclipse.info.title,$ESCINFO[ListItem.Title],home)</onload>
-	<onload>SetProperty(eclipse.info.year,$INFO[ListItem.Year],home)</onload>
-	<onload>SetProperty(eclipse.info.show,$ESCINFO[ListItem.TVShowTitle],home)</onload>
-	<onload>SetProperty(eclipse.info.type,$INFO[ListItem.Property(tmdb_type)],home)</onload>
-	<onload>SetProperty(eclipse.info.kind,$INFO[ListItem.DBType],home)</onload>
-	<onload>SetProperty(eclipse.origin.season,$INFO[ListItem.Season],home)</onload>
-	<onload>SetProperty(eclipse.origin.episode,$INFO[ListItem.Episode],home)</onload>
-	<!-- person pages load their rows page by page (lazy loading, see eclipse_studio.py) -->
-	<onload>ClearProperty(eclipse.lazy.id,home)</onload>
+	<onload>SetProperty(district.info.imdb,$INFO[ListItem.IMDBNumber],home)</onload>
+	<onload>SetProperty(district.info.title,$ESCINFO[ListItem.Title],home)</onload>
+	<onload>SetProperty(district.info.year,$INFO[ListItem.Year],home)</onload>
+	<onload>SetProperty(district.info.show,$ESCINFO[ListItem.TVShowTitle],home)</onload>
+	<onload>SetProperty(district.info.type,$INFO[ListItem.Property(tmdb_type)],home)</onload>
+	<onload>SetProperty(district.info.kind,$INFO[ListItem.DBType],home)</onload>
+	<onload>SetProperty(district.origin.season,$INFO[ListItem.Season],home)</onload>
+	<onload>SetProperty(district.origin.episode,$INFO[ListItem.Episode],home)</onload>
+	<!-- person pages load their rows page by page (lazy loading, see district_studio.py) -->
+	<onload>ClearProperty(district.lazy.id,home)</onload>
 	<!-- lower rows, crew and images: 2 s later (VidInfo_Late), or as soon as the user moves into the rows. Kodi loads
 	     the containers before these onload actions run, so the flags are cleared again on unload (and the alarms
 	     cancelled): kept from the last opening they would load every row at once and again after 2 s.
-	     eclipse.info.step2-4 (3, 4, 5 s): the next rows, a few at a time (VidInfo_Step2).
-	     eclipse.info.settled (6 s) ends VidInfo_Wake, which shows the late rows long enough for their lists to load.
-	     eclipse.info.open: the rows' focus only counts once the dialog is open (Kodi keeps the last focused control
+	     district.info.step2-4 (3, 4, 5 s): the next rows, a few at a time (VidInfo_Step2).
+	     district.info.settled (6 s) ends VidInfo_Wake, which shows the late rows long enough for their lists to load.
+	     district.info.open: the rows' focus only counts once the dialog is open (Kodi keeps the last focused control
 	     while it is closed) -->
-	<onload>ClearProperty(eclipse.info.late,home)</onload>
-	<onload>ClearProperty(eclipse.info.step2,home)</onload>
-	<onload>ClearProperty(eclipse.info.step3,home)</onload>
-	<onload>ClearProperty(eclipse.info.step4,home)</onload>
-	<onload>ClearProperty(eclipse.info.settled,home)</onload>
-	<onload condition="System.HasAlarm(eclipse_infolate)">CancelAlarm(eclipse_infolate,true)</onload>
-	<onload condition="System.HasAlarm(eclipse_infostep2)">CancelAlarm(eclipse_infostep2,true)</onload>
-	<onload condition="System.HasAlarm(eclipse_infostep3)">CancelAlarm(eclipse_infostep3,true)</onload>
-	<onload condition="System.HasAlarm(eclipse_infostep4)">CancelAlarm(eclipse_infostep4,true)</onload>
-	<onload condition="System.HasAlarm(eclipse_infosettled)">CancelAlarm(eclipse_infosettled,true)</onload>
-	<onload>AlarmClock(eclipse_infolate,SetProperty(eclipse.info.late,1,home),00:02,silent)</onload>
-	<onload>AlarmClock(eclipse_infostep2,SetProperty(eclipse.info.step2,1,home),00:03,silent)</onload>
-	<onload>AlarmClock(eclipse_infostep3,SetProperty(eclipse.info.step3,1,home),00:04,silent)</onload>
-	<onload>AlarmClock(eclipse_infostep4,SetProperty(eclipse.info.step4,1,home),00:05,silent)</onload>
-	<onload>AlarmClock(eclipse_infosettled,SetProperty(eclipse.info.settled,1,home),00:06,silent)</onload>
-	<onload>SetProperty(eclipse.info.open,1,home)</onload>
-	<onunload>ClearProperty(eclipse.info.kind,home)</onunload>
-	<onunload>ClearProperty(eclipse.info.type,home)</onunload>
-	<onunload>ClearProperty(eclipse.info.open,home)</onunload>
-	<onunload>ClearProperty(eclipse.info.late,home)</onunload>
-	<onunload>ClearProperty(eclipse.info.step2,home)</onunload>
-	<onunload>ClearProperty(eclipse.info.step3,home)</onunload>
-	<onunload>ClearProperty(eclipse.info.step4,home)</onunload>
-	<onunload>ClearProperty(eclipse.info.settled,home)</onunload>
-	<onunload condition="System.HasAlarm(eclipse_infolate)">CancelAlarm(eclipse_infolate,true)</onunload>
-	<onunload condition="System.HasAlarm(eclipse_infostep2)">CancelAlarm(eclipse_infostep2,true)</onunload>
-	<onunload condition="System.HasAlarm(eclipse_infostep3)">CancelAlarm(eclipse_infostep3,true)</onunload>
-	<onunload condition="System.HasAlarm(eclipse_infostep4)">CancelAlarm(eclipse_infostep4,true)</onunload>
-	<onunload condition="System.HasAlarm(eclipse_infosettled)">CancelAlarm(eclipse_infosettled,true)</onunload>
+	<onload>ClearProperty(district.info.late,home)</onload>
+	<onload>ClearProperty(district.info.step2,home)</onload>
+	<onload>ClearProperty(district.info.step3,home)</onload>
+	<onload>ClearProperty(district.info.step4,home)</onload>
+	<onload>ClearProperty(district.info.settled,home)</onload>
+	<onload condition="System.HasAlarm(district_infolate)">CancelAlarm(district_infolate,true)</onload>
+	<onload condition="System.HasAlarm(district_infostep2)">CancelAlarm(district_infostep2,true)</onload>
+	<onload condition="System.HasAlarm(district_infostep3)">CancelAlarm(district_infostep3,true)</onload>
+	<onload condition="System.HasAlarm(district_infostep4)">CancelAlarm(district_infostep4,true)</onload>
+	<onload condition="System.HasAlarm(district_infosettled)">CancelAlarm(district_infosettled,true)</onload>
+	<onload>AlarmClock(district_infolate,SetProperty(district.info.late,1,home),00:02,silent)</onload>
+	<onload>AlarmClock(district_infostep2,SetProperty(district.info.step2,1,home),00:03,silent)</onload>
+	<onload>AlarmClock(district_infostep3,SetProperty(district.info.step3,1,home),00:04,silent)</onload>
+	<onload>AlarmClock(district_infostep4,SetProperty(district.info.step4,1,home),00:05,silent)</onload>
+	<onload>AlarmClock(district_infosettled,SetProperty(district.info.settled,1,home),00:06,silent)</onload>
+	<onload>SetProperty(district.info.open,1,home)</onload>
+	<onunload>ClearProperty(district.info.kind,home)</onunload>
+	<onunload>ClearProperty(district.info.type,home)</onunload>
+	<onunload>ClearProperty(district.info.open,home)</onunload>
+	<onunload>ClearProperty(district.info.late,home)</onunload>
+	<onunload>ClearProperty(district.info.step2,home)</onunload>
+	<onunload>ClearProperty(district.info.step3,home)</onunload>
+	<onunload>ClearProperty(district.info.step4,home)</onunload>
+	<onunload>ClearProperty(district.info.settled,home)</onunload>
+	<onunload condition="System.HasAlarm(district_infolate)">CancelAlarm(district_infolate,true)</onunload>
+	<onunload condition="System.HasAlarm(district_infostep2)">CancelAlarm(district_infostep2,true)</onunload>
+	<onunload condition="System.HasAlarm(district_infostep3)">CancelAlarm(district_infostep3,true)</onunload>
+	<onunload condition="System.HasAlarm(district_infostep4)">CancelAlarm(district_infostep4,true)</onunload>
+	<onunload condition="System.HasAlarm(district_infosettled)">CancelAlarm(district_infosettled,true)</onunload>
 	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
-	<include content="EC_PyRun"><param name="task" value="info"/></include>
+	<include content="DS_PyRun"><param name="task" value="info"/></include>
 	<!-- the picture of this opening, kept until the dialog closes (Includes_VideoInfo.xml, VidInfo_Fanart). Before
-	     eclipse.art.info: with that eclipse_host.py drops the drawn one -->
-	<onload>ClearProperty(eclipse.infofanart,home)</onload>
-	<onload>ClearProperty(eclipse.personfanart,home)</onload>
-	<onload>ClearProperty(eclipse.personblur,home)</onload>
-	<onload>SetProperty(eclipse.infofanart,$ESCVAR[VidInfo_FanartPick],home)</onload>
-	<onunload>ClearProperty(eclipse.infofanart,home)</onunload>
-	<onunload>ClearProperty(eclipse.personfanart,home)</onunload>
-	<onunload>ClearProperty(eclipse.personblur,home)</onunload>
-	<!-- Cycle fanart: eclipse_host.py takes the info's own item, not the focused one of Home underneath -->
-	<onload>SetProperty(eclipse.art.info,1,home)</onload>
-	<onunload>ClearProperty(eclipse.art.info,home)</onunload>
-	<onload condition="$EXP[EC_TMDbH] + [[!Skin.HasSetting(eclipse.info.hide.ratings) | $EXP[EC_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
+	     district.art.info: with that district_host.py drops the drawn one -->
+	<onload>ClearProperty(district.infofanart,home)</onload>
+	<onload>ClearProperty(district.personfanart,home)</onload>
+	<onload>ClearProperty(district.personblur,home)</onload>
+	<onload>SetProperty(district.infofanart,$ESCVAR[VidInfo_FanartPick],home)</onload>
+	<onunload>ClearProperty(district.infofanart,home)</onunload>
+	<onunload>ClearProperty(district.personfanart,home)</onunload>
+	<onunload>ClearProperty(district.personblur,home)</onunload>
+	<!-- Cycle fanart: district_host.py takes the info's own item, not the focused one of Home underneath -->
+	<onload>SetProperty(district.art.info,1,home)</onload>
+	<onunload>ClearProperty(district.art.info,home)</onunload>
+	<onload condition="$EXP[DS_TMDbH] + [[!Skin.HasSetting(district.info.hide.ratings) | $EXP[DS_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
 	<include>Anim_DialogOpenClose</include>
 	<controls>
 		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
@@ -142,7 +142,7 @@
 					<height>1080</height>
 					<texture colordiffuse="58000000">common/white.png</texture>
 				</control>
-				<!-- no fade to black at the bottom: dimmed like this the colour is as faint there as on Home (EC_HomeGroundFloor) -->
+				<!-- no fade to black at the bottom: dimmed like this the colour is as faint there as on Home (DS_HomeGroundFloor) -->
 			</control>
 			<control type="group">
 				<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_NoArt]</visible>
@@ -170,14 +170,14 @@
 					<top>0</top>
 					<width>1920</width>
 					<height>1080</height>
-					<texture colordiffuse="$VAR[EC_Accent]">eclipse/tint_20.png</texture>
+					<texture colordiffuse="$VAR[DS_Accent]">district/tint_20.png</texture>
 				</control>
 				<control type="image">
 					<left>0</left>
 					<top>300</top>
 					<width>1920</width>
 					<height>780</height>
-					<texture colordiffuse="a0000000">eclipse/fade_bottom.png</texture>
+					<texture colordiffuse="a0000000">district/fade_bottom.png</texture>
 				</control>
 			</control>
 			<control type="group">
@@ -189,7 +189,7 @@
 					<height>1080</height>
 					<aspectratio>scale</aspectratio>
 					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="$VAR[EC_ArtDim]" background="true" diffuse="eclipse/art_corner.png">$VAR[VidInfo_Poster]</texture>
+					<texture colordiffuse="$VAR[DS_ArtDim]" background="true" diffuse="district/art_corner.png">$VAR[VidInfo_Poster]</texture>
 				</control>
 			</control>
 			<control type="group">
@@ -201,7 +201,7 @@
 					<height>576</height>
 					<aspectratio>scale</aspectratio>
 					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="$VAR[EC_ArtDim]" background="true" diffuse="eclipse/art_corner_person.png">$VAR[VidInfo_PersonArtNow]</texture>
+					<texture colordiffuse="$VAR[DS_ArtDim]" background="true" diffuse="district/art_corner_person.png">$VAR[VidInfo_PersonArtNow]</texture>
 				</control>
 			</control>
 			<control type="image">

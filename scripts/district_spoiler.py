@@ -1,13 +1,13 @@
-"""Spoiler protection for unwatched episodes, two skin settings of their own: eclipse.spoiler hides the plot,
-eclipse.spoiler.img the picture.
+"""Spoiler protection for unwatched episodes, two skin settings of their own: district.spoiler hides the plot,
+district.spoiler.img the picture.
 
 The plot: Kodi's own setting (videolibrary.showunwatchedplots) hides it everywhere, in lists, on Home and on the info
-page. RunScript(special://skin/scripts/eclipse_spoiler.py,<plot|still>,<on|off>) sets its option for the episodes' plot or
+page. RunScript(special://skin/scripts/district_spoiler.py,<plot|still>,<on|off>) sets its option for the episodes' plot or
 picture to go with the skin setting; its other options stay as they are.
 
 The picture: Kodi has no blur, so Stills makes a blurred copy of the still of each episode of the folder opened in the
-video library (a thread of its own; needs PIL), addon_data/skin.eclipse/spoiler/<library id>.jpg, which the skin shows by its
-name (VidView_SpoilerArt) once Window(Home).Property(eclipse.spoiler.ready) is set. Until then, and without PIL, the show's
+video library (a thread of its own; needs PIL), addon_data/skin.district/spoiler/<library id>.jpg, which the skin shows by its
+name (VidView_SpoilerArt) once Window(Home).Property(district.spoiler.ready) is set. Until then, and without PIL, the show's
 fanart stands there: the still itself is never shown.
 """
 import json
@@ -22,8 +22,8 @@ import xbmcvfs
 
 SETTING = 'videolibrary.showunwatchedplots'
 PLOT, STILL = 1, 2  # its options "episode plot" and "episode thumb" (0: film plot)
-FOLDER = 'special://profile/addon_data/skin.eclipse/spoiler/'
-READY = 'eclipse.spoiler.ready'
+FOLDER = 'special://profile/addon_data/skin.district/spoiler/'
+READY = 'district.spoiler.ready'
 FIRST = 8       # shown as soon as this many are there; the others follow
 SIZE = (300, 169)
 
@@ -57,7 +57,7 @@ class Stills:
         self.done = None    # the folder looked at last
 
     def check(self):
-        if not xbmc.getCondVisibility('Skin.HasSetting(eclipse.spoiler.img) + Container.Content(episodes)'):
+        if not xbmc.getCondVisibility('Skin.HasSetting(district.spoiler.img) + Container.Content(episodes)'):
             self.done = None
             return
         folder = xbmc.getInfoLabel('Container.FolderPath')

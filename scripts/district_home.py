@@ -1,28 +1,28 @@
-"""Eclipse Home service: one loop instead of three (spotlight rotation, award counts, TMDb cache).
+"""District Home service: one loop instead of three (spotlight rotation, award counts, TMDb cache).
 
-home_main     Home: a task of eclipse_service.py (Home.xml, EC_PyRun task "home")
-player_main   Video OSD / fullscreen info: task "player" (Includes_OSD_Eclipse.xml)
-On their own, as before: RunScript(special://skin/scripts/eclipse_home.py[,player])
+home_main     Home: a task of district_service.py (Home.xml, DS_PyRun task "home")
+player_main   Video OSD / fullscreen info: task "player" (Includes_OSD_District.xml)
+On their own, as before: RunScript(special://skin/scripts/district_home.py[,player])
 
 Spotlight rotation
-    Advances the Home spotlight (list 9101) every Skin.String(eclipse.herorotate) seconds. Paused
+    Advances the Home spotlight (list 9101) every Skin.String(district.herorotate) seconds. Paused
     while the spotlight buttons have focus, and while a card below (9140) has focus only when the
-    hero follows the cards (!Skin.HasSetting(eclipse.hero.stay)).
+    hero follows the cards (!Skin.HasSetting(district.hero.stay)).
 
 Award counts
-    Window(Home).Property(eclipse.heroaw.*), read from TMDb Helper's awards database.
+    Window(Home).Property(district.heroaw.*), read from TMDb Helper's awards database.
 
 TMDb cache
     Ratings (TMDb Helper "details" with ratings=true) of the item the hero shows (the spotlight item,
-    or a focused film, show, season or episode card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.eclipse/), so a
+    or a focused film, show, season or episode card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.district/), so a
     film already seen never starts the TMDb Helper plugin again until the entry has expired.
-    The skin reads the result from Window(Home).Property(eclipse.rt.*) / (eclipse.tr.*).
+    The skin reads the result from Window(Home).Property(district.rt.*) / (district.tr.*).
     An item missing from the cache is not looked up by this script: TMDb Helper's service already
     looks up the focused item (the spotlight, TMDbHelper.WidgetContainer 9101, or the focused row,
     which the rows set on focus), so its ratings are taken from Window(Home).Property(TMDbHelper.ListItem.*)
     once the service has finished that very item (ServiceRatings) and cached. Starting the plugin for it
     as well cost a second Python start per title, which slow boxes (CoreELEC) feel. Only the spotlight
-    falls back to a plugin call of its own (hidden list 9102, eclipse.rt.path) when the service has
+    falls back to a plugin call of its own (hidden list 9102, district.rt.path) when the service has
     not answered within FETCH_TIMEOUT seconds; a card or library item then shows the Kodi rating.
 """
 import os
@@ -41,24 +41,24 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-import eclipse_next  # noqa: E402
-from eclipse_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items,  # noqa: E402
+import district_next  # noqa: E402
+from district_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items,  # noqa: E402
                              window_labels, write_items)
 
 HERO = 9101
-TOKEN = 'eclipse.home.token'
-PLAYER_TOKEN = 'eclipse.player.token'
+TOKEN = 'district.home.token'
+PLAYER_TOKEN = 'district.player.token'
 # the playing file whose OSD ratings are written and need nothing more: the OSD does not start this
-# script again for it (ECOSD_PlayerDone), so opening the OSD starts no Python at all
-PLAYER_DONE = 'eclipse.player.done'
+# script again for it (DSOSD_PlayerDone), so opening the OSD starts no Python at all
+PLAYER_DONE = 'district.player.done'
 TICK = 0.2            # while something moves (focus, spotlight, a plugin call)
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
 IDLE_TICK = 0.5       # a new title is noticed within this time (its cached ratings then show)
 SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
 TOKEN_EVERY = 1.0     # the token property (a newer run takes over) is looked at this often
-# rest: nobody has touched the remote for 15 seconds and nothing loads ($VAR[ECPy_HomeRest] in
-# Includes_Eclipse.xml) -> the loop only checks whether that is still so (one label per tick), and TMDb
+# rest: nobody has touched the remote for 15 seconds and nothing loads ($VAR[DSPy_HomeRest] in
+# Includes_District.xml) -> the loop only checks whether that is still so (one label per tick), and TMDb
 # Helper's service skips its focus lookups (TMDbHelper.ServicePause on the window, as in the skin's own
 # dialogs; its properties, the logo and the colour stay). The first key press ends it within IDLE_TICK seconds.
 REST_LEAD = 1.0       # the rest ends this long before the spotlight rotates, so TMDb Helper sees the new item
@@ -67,17 +67,17 @@ FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not ca
 # the second page (Next Up, own rows) loads only once the spotlight is there, so the spotlight has the
 # box to itself first: ROWS_AFTER seconds after it loaded, at once when a card below gets focus,
 # at the latest ROWS_MAX seconds after Home opened (Home.xml also sets it by AlarmClock, in case)
-ROWS = 'eclipse.home.rows'
+ROWS = 'district.home.rows'
 ROWS_AFTER = 0.0
 ROWS_MAX = 4.0
 ROWS_NOW = 'Control.HasFocus(9140)'
 HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).IsUpdating'
 # a row of the second page takes the focus while it still loads; one that then stays empty is hidden
-# with the focus on it: $VAR[ECPy_HomeRowsLost] holds 1 then (Home_RowsLost, scripts/eclipse_rowsgen.py),
+# with the focus on it: $VAR[DSPy_HomeRowsLost] holds 1 then (Home_RowsLost, scripts/district_rowsgen.py),
 # and $VAR[Home_RowsRescue] names where the focus goes instead
 
 # --- cache -----------------------------------------------------------------------------------
-CACHE_DIR = 'special://profile/addon_data/skin.eclipse/'
+CACHE_DIR = 'special://profile/addon_data/skin.district/'
 CACHE_FILE = CACHE_DIR + 'tmdbcache.json'
 CACHE_VERSION = 1
 TTL_RATINGS = 3 * 24 * 3600   # online ratings change slowly
@@ -87,32 +87,32 @@ CACHE_MAX = 1500              # entries kept on disk (oldest dropped)
 RATINGS = ('imdb_rating', 'tmdb_rating', 'metacritic_rating', 'rottentomatoes_rating',
            'rottentomatoes_usermeter', 'rottentomatoes_image', 'trakt_rating', 'letterboxd_rating',
            'metacriticuser_rating', 'rogerebert_rating', 'myanimelist_rating', 'top250')
-RT = 'eclipse.rt.'
-TR = 'eclipse.tr.'
+RT = 'district.rt.'
+TR = 'district.tr.'
 PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
 
 # --- conditions --------------------------------------------------------------------------------
 # TMDb Helper is optional: without it nothing is asked of it (no plugin calls, no waiting for its
 # service); the skin then shows the Kodi rating and only the item's own trailer
-# (and not switched off in Skin settings > Online data; as $EXP[EC_TMDbH] in Includes_Eclipse.xml)
-# (TMDBH comes from eclipse_common)
+# (and not switched off in Skin settings > Online data; as $EXP[DS_TMDbH] in Includes_District.xml)
+# (TMDBH comes from district_common)
 # Cycle fanart runs on TMDb Helper's image monitor, which ServicePause stops too: no pause while it is on
-FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(eclipse.fanart.cycle))'
-RATINGS_ON = TMDBH + ' + !Skin.HasSetting(eclipse.info.hide.ratings) + !Skin.HasSetting(eclipse.home.hideratings)'
-OSD_RATINGS_ON = TMDBH + ' + !Skin.HasSetting(eclipse.info.hide.ratings) + !Skin.HasSetting(eclipse.osd.hideratings)'
-TRAILER_ON = TMDBH + ' + Skin.HasSetting(eclipse.trailer)'
-# The conditions each tick looks at are skin variables (Includes_Eclipse.xml), read with the tick's labels:
-#   ECPy_HomeReady     the spotlight may turn (Home in front, no menu or dialog, the focus not on the hero's
+FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(district.fanart.cycle))'
+RATINGS_ON = TMDBH + ' + !Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.home.hideratings)'
+OSD_RATINGS_ON = TMDBH + ' + !Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.osd.hideratings)'
+TRAILER_ON = TMDBH + ' + Skin.HasSetting(district.trailer)'
+# The conditions each tick looks at are skin variables (Includes_District.xml), read with the tick's labels:
+#   DSPy_HomeReady     the spotlight may turn (Home in front, no menu or dialog, the focus not on the hero's
 #                      buttons or on a card the hero shows)
-#   ECPy_HomeFront     Home in front: Container(id) is read from the window in front, Home's hidden lists
+#   DSPy_HomeFront     Home in front: Container(id) is read from the window in front, Home's hidden lists
 #                      only while Home is
-#   ECPy_HomeCard      a card is focused whose item the hero shows (only while the hero follows the cards)
+#   DSPy_HomeCard      a card is focused whose item the hero shows (only while the hero follows the cards)
 ONLINE = 'System.InternetState'
 OSD_VISIBLE = 'Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)'
 
 # --- awards ------------------------------------------------------------------------------------
 AWARDS_DB = 'special://home/addons/plugin.video.themoviedb.helper/resources/databases/awards.db'
-AW = 'eclipse.heroaw.'
+AW = 'district.heroaw.'
 AWARDS = {
     'Academy Awards': 'academy',
     'Golden Globe Awards': 'goldenglobe',
@@ -127,7 +127,7 @@ AWARD_QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
            GROUP BY category.award, nomination.is_winner'''
 
 
-log = logger('eclipse_home')
+log = logger('district_home')
 
 
 # ==============================================================================================
@@ -148,7 +148,7 @@ class Cache:
     def save(self):
         if not self.dirty:
             return
-        # the library loop (eclipse_studio.py) keeps a cache of its own: merge, newer entries win
+        # the library loop (district_studio.py) keeps a cache of its own: merge, newer entries win
         disk = read_items(self.path, CACHE_VERSION)
         for key, entry in self.data.items():
             old = disk.get(key)
@@ -220,7 +220,7 @@ def write_ratings(home, ratings, tmdb_id, src, item=''):
 SVC = 'TMDbHelper.ListItem.'
 SVC_DONE = ('String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
             ' + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdatingRatings))')
-# read with one info label call each (see eclipse_common.info_labels)
+# read with one info label call each (see district_common.info_labels)
 SVC_IDENT = window_labels(*(SVC + name for name in ('monitor.tmdb_id', 'monitor.tmdb_type', 'monitor.season',
                                                     'monitor.episode', 'title', 'tvshowtitle')))
 SVC_RATINGS = window_labels(*(SVC + name for name in RATINGS))
@@ -369,7 +369,7 @@ def write_awards(home, tmdb_id, counts):
 # Home
 # ==============================================================================================
 def rotate_interval():
-    value = xbmc.getInfoLabel('Skin.String(eclipse.herorotate)').strip()
+    value = xbmc.getInfoLabel('Skin.String(district.herorotate)').strip()
     if not value:
         return 10
     try:
@@ -392,14 +392,14 @@ SET_FILMS_TTL = 600
 # what one tick of the Home loop looks at: the spotlight's position, the probe of the spotlight item
 # (hero_key) and of a focused card (its path, else its label), the focused item's TMDb id, the spotlight
 # item's own trailer, who wrote the ratings last (src), the
-# item TMDb Helper's service has answered for, and the conditions (ECPy_*, see above)
+# item TMDb Helper's service has answered for, and the conditions (DSPy_*, see above)
 HERO_IDENT = ('UniqueID(tmdb)', 'DBType', 'Property(tvshow.tmdb_id)', 'TVShowTitle', 'Season', 'Episode')
 TICK_LABELS = (('Container(%d).CurrentItem' % HERO,)
                + tuple('Container(%d).ListItem(0).%s' % (HERO, name) for name in HERO_IDENT)
                + ('ListItem.FileNameAndPath', 'ListItem.Label',
                   'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
-               + ('$VAR[ECPy_HomeFront]', '$VAR[ECPy_HomeReady]', '$VAR[ECPy_HomeCard]', '$VAR[ECPy_HomeRowsLost]'))
+               + ('$VAR[DSPy_HomeFront]', '$VAR[DSPy_HomeReady]', '$VAR[DSPy_HomeCard]', '$VAR[DSPy_HomeRowsLost]'))
 
 
 def first_film(dbid):
@@ -408,7 +408,7 @@ def first_film(dbid):
         return '', '', ''
     known = SET_FILMS.get(dbid)
     if known is None or time.time() - known[0] > SET_FILMS_TTL:
-        films = (eclipse_next.rpc('VideoLibrary.GetMovieSetDetails', {
+        films = (district_next.rpc('VideoLibrary.GetMovieSetDetails', {
             'setid': int(dbid), 'movies': {'properties': ['uniqueid', 'title', 'year'], 'limits': {'end': 1},
                                            'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}).get('movies')
         film = films[0] if films else {}
@@ -420,7 +420,7 @@ def first_film(dbid):
 def listitem_item():
     """(key, type, id) of the focused item (ListItem.*): film, collection (its first film), show, season or episode. The plugin
     path (None: nothing to ask TMDb) and the item's identity (path, else label: $EXP[VidInfo_RCardIs])
-    go to CARD_ITEMS[key]. Also used by eclipse_studio.py for the video library."""
+    go to CARD_ITEMS[key]. Also used by district_studio.py for the video library."""
     file_path, label, dbtype, uid, title, year, show_id, show, season, episode, dbid = info_labels(*LISTITEM)
     ident = file_path or label
     if dbtype == 'set':
@@ -541,7 +541,7 @@ def home_main():
         # --- rest: one condition per tick until a key is pressed or the spotlight is about to rotate
         if resting:
             due = secs > 0 and secs - (waited + dt) < REST_LEAD
-            if not due and flag('ECPy_HomeRest'):
+            if not due and flag('DSPy_HomeRest'):
                 if secs > 0:
                     waited += dt
                 if monitor.waitForAbort(IDLE_TICK):
@@ -599,7 +599,7 @@ def home_main():
                 # the spotlight read as nothing at all (no DBType: not even an item without a TMDb id).
                 # Then the labels came from a dialog over Home (the system menu on OK on the clock), not
                 # from the spotlight: the item stays. Taken as a new item without a key, it cleared the
-                # ratings under the dialog (eclipse.rt.*), while the awards stayed (done_awards is reset
+                # ratings under the dialog (district.rt.*), while the awards stayed (done_awards is reset
                 # on every new item), and the cached ratings only came back once the dialog closed.
                 # A spotlight item really without DBType shows no ratings row anyway (VidInfo_RatingsOn)
                 now_probe = probe
@@ -622,7 +622,7 @@ def home_main():
             read_probe = probe
             card = listitem_item() if card_on else None
             current = card or (hero_item() if card_on else probe[1])
-            if not current[0] and item is not None and not flag('ECPy_HomeFront'):
+            if not current[0] and item is not None and not flag('DSPy_HomeFront'):
                 # a dialog opened between the probe and this read and answered it: keep the item (and
                 # read it again once Home is in front)
                 current, read_probe = item, None
@@ -631,7 +631,7 @@ def home_main():
         else:
             current = item
         now_ident = (CARD_ITEMS.get(current[0], (None, ''))[1] if is_card else '') if current is not item else item_ident
-        # the library (eclipse_studio.py, src "lib") wrote the ratings meanwhile: write them again
+        # the library (district_studio.py, src "lib") wrote the ratings meanwhile: write them again
         lib_wrote = rt_src == 'lib'
         if lib_wrote:
             write_ratings(home, None, None, 'hero')  # once: an uncached title then waits as usual
@@ -755,8 +755,8 @@ def home_main():
             elif uid != tmdb_wait[0]:
                 tmdb_wait[:] = [uid, now]
             elif now - tmdb_wait[1] >= FETCH_TIMEOUT:
-                if home.getProperty('eclipse.tmdb.timeout') != uid:
-                    home.setProperty('eclipse.tmdb.timeout', uid)
+                if home.getProperty('district.tmdb.timeout') != uid:
+                    home.setProperty('district.tmdb.timeout', uid)
                 tmdb_wait[0], tmdb_settled = None, uid
 
         if cache.dirty and now - last_save > 10:
@@ -768,7 +768,7 @@ def home_main():
                 or (secs > 0 and secs - waited < IDLE_TICK))
         if busy:
             activity = now
-        elif now - activity >= IDLE_AFTER and flag('ECPy_HomeRest'):
+        elif now - activity >= IDLE_AFTER and flag('DSPy_HomeRest'):
             resting = True
             if not xbmc.getCondVisibility(FANART_CYCLE):
                 home.setProperty(PAUSE, 'True')
@@ -809,7 +809,7 @@ def player_item():
 
 
 def player_main():
-    """The OSD sets eclipse.player.token to "pending" before starting this; while the token is set
+    """The OSD sets district.player.token to "pending" before starting this; while the token is set
     the skin's Kodi-rating fallback waits (no flash before TMDb answers)."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
@@ -838,8 +838,8 @@ def _player(home, token):
     cache = Cache() if key else None
     cached = cache.ratings(key) if key else None
     # an empty cache entry (e.g. taken from TMDb Helper's service before it had the ratings) is not
-    # trusted here: the OSD asks TMDb Helper itself, once per file (ECOSD_PlayerDone)
-    # no key: written as "nothing" (not cleared), so eclipse.rt.src stays "player" (ECOSD_PlayerDone)
+    # trusted here: the OSD asks TMDb Helper itself, once per file (DSOSD_PlayerDone)
+    # no key: written as "nothing" (not cleared), so district.rt.src stays "player" (DSOSD_PlayerDone)
     write_ratings(home, (cached or None) if key else {}, tmdb_id, 'player')
     if cached or not key:
         home.clearProperty(RT + 'osdpath')  # nothing to fetch: no plugin call

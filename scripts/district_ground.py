@@ -1,13 +1,13 @@
 """Background colours (Skin settings > Colours): Home's and the global one, each from Kodi's colour picker.
 
-RunScript(special://skin/scripts/eclipse_ground.py,<pick|reset|refresh>,<home|global>)
+RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>,<home|global>)
 
 home:   the page behind Home's artwork (backdrop and its fades). Default black (stores nothing). Stored as
-        Skin.String(eclipse.home.bg) (RRGGBB) and eclipse.home.bg.name.
-global: every other window. Default Eclipse's #100E0C (stores nothing). The panels, cards and lines are
+        Skin.String(district.home.bg) (RRGGBB) and district.home.bg.name.
+global: every other window. Default District's #100E0C (stores nothing). The panels, cards and lines are
         derived from it with the same steps the default palette has (colors/defaults.xml), so a tinted ground gets
-        tinted surfaces; stored as Skin.String(eclipse.bg.<token>) (AARRGGBB) and eclipse.bg.<surface|raised>.rgb.
-        Includes_Eclipse.xml picks them up while $EXP[EC_BgPalette] is true (eclipse.bg.colour set, last).
+        tinted surfaces; stored as Skin.String(district.bg.<token>) (AARRGGBB) and district.bg.<surface|raised>.rgb.
+        Includes_District.xml picks them up while $EXP[DS_BgPalette] is true (district.bg.colour set, last).
         A fixed accent colour is derived again afterwards: its readability and its dark text follow the ground.
 A colour too light for white text is darkened (lightness only) until it reads.
 """
@@ -21,23 +21,23 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-import eclipse_accent  # noqa: E402
-from eclipse_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
+import district_accent  # noqa: E402
+from district_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
 PALETTE_VERSION = '1'
-ECLIPSE = '100e0c'
+DISTRICT = '100e0c'
 BLACK = '000000'
-NEED = 12.0         # contrast of white text on the ground (Eclipse's own ground: about 19)
+NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
 HEX_TILE_EMPTY = '00000000'
 
 MODES = {
-    'home': {'colour': 'eclipse.home.bg', 'name': 'eclipse.home.bg.name', 'default': BLACK, 'default_name': 31635},
-    'global': {'colour': 'eclipse.bg.colour', 'name': 'eclipse.bg.name', 'default': ECLIPSE, 'default_name': 31637},
+    'home': {'colour': 'district.home.bg', 'name': 'district.home.bg.name', 'default': BLACK, 'default_name': 31635},
+    'global': {'colour': 'district.bg.colour', 'name': 'district.bg.name', 'default': DISTRICT, 'default_name': 31637},
 }
-BG_PREFIX = 'eclipse.bg.'
-BG_VERSION = 'eclipse.bg.version'
-# token: (alpha, RGB offset from the ground) - the steps of colors/defaults.xml from e_ground ff100e0c
+BG_PREFIX = 'district.bg.'
+BG_VERSION = 'district.bg.version'
+# token: (alpha, RGB offset from the ground) - the steps of colors/defaults.xml from d_ground ff100e0c
 OFFSETS = {
     'ground': ('ff', (0, 0, 0)),
     'surface': ('ff', (10, 10, 9)),       # 1a1815
@@ -48,7 +48,7 @@ OFFSETS = {
     'scrimtrack': ('cc', (0, 0, 0)),
     'shadow': ('a6', (0, 0, 0)),
 }
-DIM = 0.63          # e_dimdialog d90a0908: the ground at 63 %
+DIM = 0.63          # d_dimdialog d90a0908: the ground at 63 %
 RGB_TOKENS = ('surface', 'raised')
 
 # picker tiles: neutral greys, then each hue as a dark and a deeper tone
@@ -96,12 +96,12 @@ def current(mode):
 
 def rederive_accent():
     """the fixed accent reads against the ground and uses it for its dark text: derive it again (the film colour,
-    eclipse_filmcolour.py, too: at once)"""
-    xbmcgui.Window(10000).setProperty('eclipse.art.recheck', '1')
-    accent = clean(skin_string('eclipse.fix.colour'))
+    district_filmcolour.py, too: at once)"""
+    xbmcgui.Window(10000).setProperty('district.art.recheck', '1')
+    accent = clean(skin_string('district.fix.colour'))
     if not accent:
         return
-    eclipse_accent.apply(accent, skin_string('eclipse.fix.name'))
+    district_accent.apply(accent, skin_string('district.fix.name'))
 
 
 def reset(mode):
@@ -142,10 +142,10 @@ def apply(mode, colour, label=''):
 
 
 def palette_tiles(mode):
-    """(name, rrggbb) in picker order: the default first, then black / Eclipse, greys, each hue dark and deeper."""
+    """(name, rrggbb) in picker order: the default first, then black / District, greys, each hue dark and deeper."""
     first = MODES[mode]['default']
     tiles = [('%s %s' % (loc(MODES[mode]['default_name']), loc(31185)), first)]
-    tiles += [(loc(31635), BLACK), (loc(31637), ECLIPSE)]
+    tiles += [(loc(31635), BLACK), (loc(31637), DISTRICT)]
     for family, light in GREYS:
         tiles.append((loc(family), hls_hex(0, light, 0)))
     for family, hue, sat in FAMILIES:

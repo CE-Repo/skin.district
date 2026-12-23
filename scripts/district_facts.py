@@ -1,13 +1,13 @@
 """Director, cast, writers and country of the focused item for the video library's cards. Kodi's lists carry no cast, and a show
 has no directors or writers of its own: those of most of its episodes are taken.
 
-    Facts.wait()    the pause between two ticks of eclipse_studio.videos: looks at the focused item every LOOK seconds, so its
+    Facts.wait()    the pause between two ticks of district_studio.videos: looks at the focused item every LOOK seconds, so its
                     names do not wait for the tick (0.5 s when nothing moved for a while)
-    Facts.check()   a new item has the focus: sets Window(Home).Property(eclipse.facts.*):
+    Facts.check()   a new item has the focus: sets Window(Home).Property(district.facts.*):
                     cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
                     flat card, VidView_PartsOn), .tagline ("all seasons": the show's), .none (1: nothing of that is known, no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they
                     belong to; the skin compares them). An add-on's item brings its names itself (NAMED)
-                    On a season also Window(Home).Property(eclipse.show.title/.seasons), for the list's header
+                    On a season also Window(Home).Property(district.show.title/.seasons), for the list's header
                     An add-on's list is counted for the header, too (count)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
@@ -21,8 +21,8 @@ from urllib.parse import quote
 
 import xbmc
 
-import eclipse_next
-from eclipse_common import info_labels
+import district_next
+from district_common import info_labels
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
           'ListItem.Country')
@@ -80,7 +80,7 @@ def most(lists):
 
 def read_set(dbid):
     """A collection: whoever is in most of its films, for the cast among each film's first five."""
-    films = (eclipse_next.rpc('VideoLibrary.GetMovieSetDetails', {
+    films = (district_next.rpc('VideoLibrary.GetMovieSetDetails', {
         'setid': int(dbid), 'movies': {'properties': ['cast', 'writer', 'director', 'country'],
                                        'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}).get('movies') or []
     return {'director1': most(film.get('director') or [] for film in films),
@@ -92,7 +92,7 @@ def read_set(dbid):
 def show_tagline(show, title):
     """A show's tagline. GetTVShowDetails has none, the list of shows has: the one of that title and id."""
     xsp = {'type': 'tvshows', 'rules': {'and': [{'field': 'title', 'operator': 'is', 'value': [title]}]}}
-    files = eclipse_next.rpc('Files.GetDirectory', {
+    files = district_next.rpc('Files.GetDirectory', {
         'directory': 'videodb://tvshows/titles/?xsp=' + quote(json.dumps(xsp, separators=(',', ':')), safe=''),
         'media': 'video', 'properties': ['tagline']}).get('files') or []
     return next((item.get('tagline') or '' for item in files if item.get('id') == int(show)), '')
@@ -106,7 +106,7 @@ def read(dbtype, dbid, folder, season):
         return read_set(dbid) if valid else {}
     if dbtype in SINGLE and valid:
         method, key, answer = SINGLE[dbtype]
-        item = eclipse_next.rpc(method, {key: int(dbid), 'properties': ['cast', 'writer', 'director']}).get(answer) or {}
+        item = district_next.rpc(method, {key: int(dbid), 'properties': ['cast', 'writer', 'director']}).get(answer) or {}
         cast = item.get('cast') or []
         directors = item.get('director') or []
         writers = list(dict.fromkeys(item.get('writer') or []))
@@ -125,14 +125,14 @@ def read(dbtype, dbid, folder, season):
         if not show:
             return {}
         params['tvshowid'] = int(show)
-        item = eclipse_next.rpc('VideoLibrary.GetTVShowDetails',
+        item = district_next.rpc('VideoLibrary.GetTVShowDetails',
                                 {'tvshowid': int(show), 'properties': ['cast', 'season']}).get('tvshowdetails') or {}
         cast = item.get('cast') or []
         if dbtype == 'season':
             title, seasons = item.get('label') or '', str(item.get('season') or '')
         if dbtype == 'season' and '/-1/' in folder and item.get('label'):  # "all seasons" shows the show's
             tagline = show_tagline(show, item['label'])
-        episodes = eclipse_next.rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
+        episodes = district_next.rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
         directors, writers = [[name for name, _ in Counter(
             name for episode in episodes for name in dict.fromkeys(episode.get(key) or [])).most_common(WRITERS)]
             for key in ('director', 'writer')]
@@ -173,12 +173,12 @@ class Facts:
                 return True
 
     def count(self, folder, items, left):
-        """An add-on's list for the header: eclipse.list.count and .left (unwatched), .for and .items (the list they belong
+        """An add-on's list for the header: district.list.count and .left (unwatched), .for and .items (the list they belong
         to). Kodi counts "next page" behind the titles, and TMDb Helper's "Groups" behind the seasons, as unwatched titles."""
         self.list = (folder, items, left)
         # .sub: a list below the add-on's first page, for the header's title
         below = folder.startswith('plugin://') and folder[len('plugin://'):].partition('/')[2]
-        self.home.setProperty('eclipse.list.sub', folder if below else '')
+        self.home.setProperty('district.list.sub', folder if below else '')
         if not folder.startswith('plugin://') or not items.isdigit() or not int(items):
             return
         total, extra = int(items), 0
@@ -192,11 +192,11 @@ class Facts:
             first, before, last = (xbmc.getCondVisibility('Container.ListItemAbsolute(%d).IsFolder' % index)
                                    for index in (0, total - 2, total - 1))
             extra = int(last and not first and not before)
-        self.home.clearProperty('eclipse.list.for')
-        self.home.setProperty('eclipse.list.count', str(total - extra))
-        self.home.setProperty('eclipse.list.left', str(max(0, int(left or 0) - extra)))
-        self.home.setProperty('eclipse.list.items', items)
-        self.home.setProperty('eclipse.list.for', folder)
+        self.home.clearProperty('district.list.for')
+        self.home.setProperty('district.list.count', str(total - extra))
+        self.home.setProperty('district.list.left', str(max(0, int(left or 0) - extra)))
+        self.home.setProperty('district.list.items', items)
+        self.home.setProperty('district.list.for', folder)
 
     def check(self):
         *item, country, folder, items, left = info_labels(*(LABELS + LIST))
@@ -238,22 +238,22 @@ class Facts:
         cast = facts.get('top') or ['']
         facts['cast1'] = random.choice([name for name in cast if name != facts.get('cast1')] or cast)
         # no item while the lines change
-        self.home.clearProperty('eclipse.facts.type')
+        self.home.clearProperty('district.facts.type')
         for key in ('cast', 'writer', 'tagline') + ONE:
-            self.home.setProperty('eclipse.facts.' + key, facts.get(key, ''))
-        self.home.setProperty('eclipse.facts.none', '' if any(facts.get(key) for key in ONE) else '1')
-        self.home.setProperty('eclipse.facts.id', item[1])
-        self.home.setProperty('eclipse.facts.label', item[4])
-        self.home.setProperty('eclipse.facts.type', item[0])
+            self.home.setProperty('district.facts.' + key, facts.get(key, ''))
+        self.home.setProperty('district.facts.none', '' if any(facts.get(key) for key in ONE) else '1')
+        self.home.setProperty('district.facts.id', item[1])
+        self.home.setProperty('district.facts.label', item[4])
+        self.home.setProperty('district.facts.type', item[0])
         if facts.get('title'):  # stays while the focus moves over the seasons
-            self.home.setProperty('eclipse.show.seasons', facts.get('seasons', ''))
-            self.home.setProperty('eclipse.show.title', facts['title'])
+            self.home.setProperty('district.show.seasons', facts.get('seasons', ''))
+            self.home.setProperty('district.show.title', facts['title'])
         # a country given as a code (US) is shown until the service has its name
         self.missing = [key for key in SERVICE if item[0] != 'set'
                         and (not facts.get(key + '1') or key == 'country' and len(facts[key + '1']) == 2)]
         if self.missing:
             self.until = time.time() + (LATE if facts.get('asked') else WAIT)
-        self.home.setProperty('eclipse.facts.done', '' if self.until else '1')
+        self.home.setProperty('district.facts.done', '' if self.until else '1')
 
     def tick(self):
         if not self.until:
@@ -268,12 +268,12 @@ class Facts:
             for key in list(self.missing):
                 name = first(xbmc.getInfoLabel(SERVICE[key]))
                 if name:
-                    self.home.setProperty('eclipse.facts.%s1' % key, name)
-                    self.home.clearProperty('eclipse.facts.none')
+                    self.home.setProperty('district.facts.%s1' % key, name)
+                    self.home.clearProperty('district.facts.none')
                     facts[key + '1'] = name
                     self.missing.remove(key)
             if not self.missing:
                 self.until = 0.0
         if not self.until:
-            self.home.setProperty('eclipse.facts.done', '1')
+            self.home.setProperty('district.facts.done', '1')
         return bool(self.until)

@@ -1,8 +1,8 @@
-"""The search window's query, URL-encoded for the result paths (Window(Home).Property(Eclipse.Search.Encoded)).
+"""The search window's query, URL-encoded for the result paths (Window(Home).Property(District.Search.Encoded)).
 
-main() is the task "search" of Eclipse's one Python instance (eclipse_service.py), asked for by
-Custom_1150_Search.xml (EC_PyRun), so opening the search starts no Python interpreter of its own. Run on its
-own it works as before: RunScript(special://skin/scripts/eclipse_search.py).
+main() is the task "search" of District's one Python instance (district_service.py), asked for by
+Custom_1150_Search.xml (DS_PyRun), so opening the search starts no Python interpreter of its own. Run on its
+own it works as before: RunScript(special://skin/scripts/district_search.py).
 
 Runs while the search window is open: watches the edit field 9001 and stores its text, escaped as
 $ESCINFO does (backslash and double quote get a backslash, the text sits inside the JSON of the
@@ -20,14 +20,14 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from eclipse_common import info_labels  # noqa: E402
+from district_common import info_labels  # noqa: E402
 
 FIELD = 'Control.GetLabel(9001).index(1)'
 # what a tick reads, in one info label call (each call takes Kodi's GUI lock): the search window still open
-# ($VAR[ECPy_SearchOpen], Window.IsActive(1150), Includes_Eclipse.xml) and the field's text
-TICK_LABELS = ('$VAR[ECPy_SearchOpen]', FIELD)
-PROP = 'Eclipse.Search.Encoded'
-LOCK = 'eclipse.search.running'
+# ($VAR[DSPy_SearchOpen], Window.IsActive(1150), Includes_District.xml) and the field's text
+TICK_LABELS = ('$VAR[DSPy_SearchOpen]', FIELD)
+PROP = 'District.Search.Encoded'
+LOCK = 'district.search.running'
 POLL = 0.1
 SETTLE = 0.4
 

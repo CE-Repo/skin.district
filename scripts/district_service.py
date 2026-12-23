@@ -1,32 +1,32 @@
-"""Eclipse's one Python instance.
+"""District's one Python instance.
 
 Kodi starts every RunScript in a Python interpreter of its own: built, the modules imported, then torn
 down again. Home, the info dialog, the video library and the video OSD each had a loop of their own,
 started like that every time the window opened. Now one instance runs for the whole Kodi session and
 runs those loops as threads of its own:
 
-    the host loop (eclipse_host.py)          in the main thread, the whole session
-    eclipse_home.home_main                   while Home is open                  task "home"
-    eclipse_home.player_main                 OSD ratings during playback         task "player"
-    eclipse_studio.main                      while the video info dialog is open task "info"
-    eclipse_studio.videos                    while the video library is open     task "videos"
-    eclipse_streams.watch                    OSD subtitle / audio lists          task "streams"
-    eclipse_streams.pick                     a stream chosen in those lists      task "streampick"
-    eclipse_search.main                      while the search window is open     task "search"
+    the host loop (district_host.py)          in the main thread, the whole session
+    district_home.home_main                   while Home is open                  task "home"
+    district_home.player_main                 OSD ratings during playback         task "player"
+    district_studio.main                      while the video info dialog is open task "info"
+    district_studio.videos                    while the video library is open     task "videos"
+    district_streams.watch                    OSD subtitle / audio lists          task "streams"
+    district_streams.pick                     a stream chosen in those lists      task "streampick"
+    district_search.main                      while the search window is open     task "search"
 
-A window asks for its task with the include EC_PyRun (Includes_Eclipse.xml; EC_PyRunClick on a click):
+A window asks for its task with the include DS_PyRun (Includes_District.xml; DS_PyRunClick on a click):
 
-    SetProperty(eclipse.run.<task>,1,home)   the request, kept until this instance takes it (a task that
+    SetProperty(district.run.<task>,1,home)   the request, kept until this instance takes it (a task that
                                               takes a value gets the property's, e.g. "sub:3")
-    NotifyAll(eclipse.run,<task>)            wakes it at once (Tasks.poll from onNotification)
-    RunScript(.../eclipse_service.py)        only while no instance runs ($EXP[EC_PyHostDown])
+    NotifyAll(district.run,<task>)            wakes it at once (Tasks.poll from onNotification)
+    RunScript(.../district_service.py)        only while no instance runs ($EXP[DS_PyHostDown])
 
 The host loop also looks at the requests with every tick (in its one info label call), so a request
 made while this instance was still starting is taken too. Each task behaves as its script did before:
 it sets its token (a newer run takes over, the older one ends), ends on its own once its window has
 gone, and an error in one task is logged and touches neither the others nor the host loop.
 
-The scripts can still be run on their own (RunScript(eclipse_home.py) and so on), as before.
+The scripts can still be run on their own (RunScript(district_home.py) and so on), as before.
 """
 import importlib
 import sys
@@ -40,21 +40,21 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from eclipse_common import logger, window_labels  # noqa: E402
+from district_common import logger, window_labels  # noqa: E402
 
-log = logger('eclipse_service')
+log = logger('district_service')
 
-RUN = 'eclipse.run.'
-SENDER = 'eclipse.run'
+RUN = 'district.run.'
+SENDER = 'district.run'
 # task: (module, function, whether the function is handed the request's value)
 TASKS = (
-    ('home', 'eclipse_home', 'home_main', False),
-    ('player', 'eclipse_home', 'player_main', False),
-    ('info', 'eclipse_studio', 'main', False),
-    ('videos', 'eclipse_studio', 'videos', False),
-    ('streams', 'eclipse_streams', 'watch', False),
-    ('streampick', 'eclipse_streams', 'pick', True),
-    ('search', 'eclipse_search', 'main', False),
+    ('home', 'district_home', 'home_main', False),
+    ('player', 'district_home', 'player_main', False),
+    ('info', 'district_studio', 'main', False),
+    ('videos', 'district_studio', 'videos', False),
+    ('streams', 'district_streams', 'watch', False),
+    ('streampick', 'district_streams', 'pick', True),
+    ('search', 'district_search', 'main', False),
 )
 # the requests, read by the host loop with its tick (Tasks.poll)
 RUN_LABELS = window_labels(*(RUN + task[0] for task in TASKS))
@@ -88,14 +88,14 @@ class Tasks:
             except Exception:  # one task's error must not end the others
                 log('task %s failed:\n%s' % (name, traceback.format_exc()), xbmc.LOGERROR)
         log('task %s' % name)
-        threading.Thread(target=run, name='eclipse_' + name).start()
+        threading.Thread(target=run, name='district_' + name).start()
 
 
 def main():
     import xbmcgui
-    import eclipse_host
-    home = xbmcgui.Window(eclipse_host.HOME)
-    eclipse_host.main(Tasks(home))
+    import district_host
+    home = xbmcgui.Window(district_host.HOME)
+    district_host.main(Tasks(home))
 
 
 if __name__ == '__main__':

@@ -2,19 +2,19 @@
 <!-- Generic list window and view 50. -->
 <includes>
 	<!-- a window with nothing to show has no picture behind it (empty): it would be one left over from elsewhere -->
-	<expression name="EC_ListEmpty">Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
-	<!-- the video and music library's page: the ground, over it the blurred fanart of the focused item (eclipse_host.py, LibBlur),
+	<expression name="DS_ListEmpty">Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
+	<!-- the video and music library's page: the ground, over it the blurred fanart of the focused item (district_host.py, LibBlur),
 	     dimmed so that the text on it stays readable -->
-	<include name="EC_LibBackground">
+	<include name="DS_LibBackground">
 		<param name="own">videos</param>
 		<definition>
-			<include content="EC_PageBackground">
-				<param name="empty" value="$EXP[EC_ListEmpty]"/>
+			<include content="DS_PageBackground">
+				<param name="empty" value="$EXP[DS_ListEmpty]"/>
 				<param name="own" value="$PARAM[own]"/>
 			</include>
 		</definition>
 	</include>
-	<include name="EC_LibBlurImage">
+	<include name="DS_LibBlurImage">
 		<param name="empty">false</param>
 		<param name="own"/>
 		<definition>
@@ -24,16 +24,16 @@
 				<width>screen_w</width>
 				<height>screen_h</height>
 				<aspectratio>scale</aspectratio>
-				<!-- off in Skin settings > Display (eclipse.lib.noblur) -->
-				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(eclipse.libblur)) + String.IsEqual(Window(Home).Property(eclipse.libblur.win),$PARAM[own])</visible>
+				<!-- off in Skin settings > Display (district.lib.noblur) -->
+				<visible>!Skin.HasSetting(district.lib.noblur) + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(district.libblur)) + String.IsEqual(Window(Home).Property(district.libblur.win),$PARAM[own])</visible>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" colordiffuse="e_backdropdim">$INFO[Window(Home).Property(eclipse.libblur)]</texture>
+				<texture background="true" colordiffuse="d_backdropdim">$INFO[Window(Home).Property(district.libblur)]</texture>
 			</control>
 		</definition>
 	</include>
 	<!-- the other windows' page (favourites, programs, TV ...): the blurred fanart of the window's own focused item; without
-	     one the plain ground, never the picture of another window (own: its name in ECPy_LibWin) -->
-	<include name="EC_PageBackground">
+	     one the plain ground, never the picture of another window (own: its name in DSPy_LibWin) -->
+	<include name="DS_PageBackground">
 		<param name="empty">false</param>
 		<param name="own"/>
 		<definition>
@@ -42,43 +42,43 @@
 				<top>0</top>
 				<width>screen_w</width>
 				<height>screen_h</height>
-				<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
+				<texture colordiffuse="$VAR[DS_Ground]">common/white.png</texture>
 			</control>
-			<include content="EC_LibBlurImage">
+			<include content="DS_LibBlurImage">
 				<param name="empty" value="$PARAM[empty]"/>
 				<param name="own" value="$PARAM[own]"/>
 			</include>
-			<include>EC_RainOverlay</include>
+			<include>DS_RainOverlay</include>
 		</definition>
 	</include>
 	<!-- live TV's page: no picture, the ground tinted in the accent like a focused button, but weaker (fade: per cent) -->
-	<include name="EC_TvBackground">
+	<include name="DS_TvBackground">
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
 			<width>screen_w</width>
 			<height>screen_h</height>
-			<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
+			<texture colordiffuse="$VAR[DS_Ground]">common/white.png</texture>
 		</control>
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
 			<width>screen_w</width>
 			<height>screen_h</height>
-			<colordiffuse>$VAR[EC_Accent]</colordiffuse>
+			<colordiffuse>$VAR[DS_Accent]</colordiffuse>
 			<texture>common/white.png</texture>
 			<animation effect="fade" start="8" end="8" time="0" condition="true">Conditional</animation>
 		</control>
-		<include>EC_RainOverlay</include>
+		<include>DS_RainOverlay</include>
 	</include>
-	<variable name="EC_PageArt">
+	<variable name="DS_PageArt">
 		<value condition="ListItem.IsParentFolder"/>
-		<value condition="$EXP[EC_TvArt] + String.IsEmpty(ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.fanart)]</value>
+		<value condition="$EXP[DS_TvArt] + String.IsEmpty(ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.fanart)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
 	</variable>
 	<!-- the card behind a list of the library's windows, as Favourites, Programs ...
 	     have it (Misc_MediaWindow): beside the detail panel (narrow), or around a view over the whole width (wide) -->
-	<include name="EC_LibCard">
+	<include name="DS_LibCard">
 		<param name="narrow">false</param>
 		<param name="wide">false</param>
 		<definition>
@@ -89,7 +89,7 @@
 				<height>848</height>
 				<visible>$PARAM[narrow]</visible>
 				<include>Anim_FadeVisible</include>
-				<include content="EC_Card">
+				<include content="DS_Card">
 					<param name="page" value="true"/>
 				</include>
 			</control>
@@ -100,16 +100,16 @@
 				<height>848</height>
 				<visible>$PARAM[wide]</visible>
 				<include>Anim_FadeVisible</include>
-				<include content="EC_Card">
+				<include content="DS_Card">
 					<param name="page" value="true"/>
 				</include>
 			</control>
 		</definition>
 	</include>
-	<!-- goes on the group of the lists and the header over EC_LibCard, same conditions: every window's cards lie between 120 and 1800
+	<!-- goes on the group of the lists and the header over DS_LibCard, same conditions: every window's cards lie between 120 and 1800
 	     and end at 1016, so the content (700 or 120 to 1800, made for the page without a card) shrinks a little to keep 40 px
 	     inside: 94.5 % to 720-1760 beside the detail panel, 95.2 % to 160-1760 over the whole width; 176 becomes 196 in both -->
-	<include name="EC_LibCardFit">
+	<include name="DS_LibCardFit">
 		<param name="narrow">false</param>
 		<param name="wide">false</param>
 		<definition>
@@ -117,30 +117,30 @@
 			<animation effect="zoom" start="100" end="95.238" center="960,596" time="0" condition="$PARAM[wide]">Conditional</animation>
 		</definition>
 	</include>
-	<include name="EC_LibListRow">
+	<include name="DS_LibListRow">
 		<param name="focused">false</param>
 		<param name="id">50</param>
 		<param name="w">1068</param>
 		<param name="label_w">700</param>
 		<param name="value_x">800</param>
 		<definition>
-			<include content="EC_Nest" condition="$PARAM[focused]">
+			<include content="DS_Nest" condition="$PARAM[focused]">
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
 					<width>$PARAM[w]</width>
 					<height>68</height>
-					<texture border="20" colordiffuse="$VAR[EC_GlassFocus]">eclipse/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
-			<include content="EC_Nest" condition="$PARAM[focused]">
+			<include content="DS_Nest" condition="$PARAM[focused]">
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
 					<width>$PARAM[w]</width>
 					<height>68</height>
-					<texture border="20" colordiffuse="$VAR[EC_BtnGlass]">eclipse/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
@@ -150,7 +150,7 @@
 				<width>48</width>
 				<height>48</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="masks/square_round8_48.png">$VAR[EC_RowIcon]</texture>
+				<texture background="true" diffuse="masks/square_round8_48.png">$VAR[DS_RowIcon]</texture>
 			</control>
 			<control type="label">
 				<left>90</left>
@@ -158,19 +158,19 @@
 				<width>$PARAM[label_w]</width>
 				<height>76</height>
 				<font>ui_24</font>
-				<textcolor>$VAR[EC_Ink]</textcolor>
+				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$VAR[ListItemLabel]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 			</control>
-			<include content="EC_Nest" condition="$PARAM[focused]">
+			<include content="DS_Nest" condition="$PARAM[focused]">
 				<control type="label">
 					<left>90</left>
 					<top>0</top>
 					<width>$PARAM[label_w]</width>
 					<height>76</height>
 					<font>ui_24_semibold</font>
-					<textcolor>$VAR[EC_GlassText]</textcolor>
-					<selectedcolor>$VAR[EC_GlassText]</selectedcolor>
+					<textcolor>$VAR[DS_GlassText]</textcolor>
+					<selectedcolor>$VAR[DS_GlassText]</selectedcolor>
 					<label>$VAR[ListItemLabel]</label>
 					<scroll>true</scroll>
 					<visible>Control.HasFocus($PARAM[id])</visible>
@@ -183,11 +183,11 @@
 				<height>76</height>
 				<align>right</align>
 				<font>small_20</font>
-				<textcolor>$VAR[EC_Ink2]</textcolor>
-				<label>$VAR[EC_RowValue]</label>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$VAR[DS_RowValue]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 			</control>
-			<include content="EC_Nest" condition="$PARAM[focused]">
+			<include content="DS_Nest" condition="$PARAM[focused]">
 				<control type="label">
 					<left>$PARAM[value_x]</left>
 					<top>0</top>
@@ -195,188 +195,188 @@
 					<height>76</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[EC_GlassText]</textcolor>
-					<selectedcolor>$VAR[EC_GlassText]</selectedcolor>
-					<label>$VAR[EC_RowValue]</label>
+					<textcolor>$VAR[DS_GlassText]</textcolor>
+					<selectedcolor>$VAR[DS_GlassText]</selectedcolor>
+					<label>$VAR[DS_RowValue]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
 		</definition>
 	</include>
 	<!-- a row's value on the right. A collection: Kodi's rating is the average of its films, shown is its first film's instead
-	     (scripts/eclipse_studio.py, set_ratings: slots by the last digit of the collection's library id); none known: empty -->
-	<variable name="EC_RowValue">
+	     (scripts/district_studio.py, set_ratings: slots by the last digit of the collection's library id); none known: empty -->
+	<variable name="DS_RowValue">
 		<value condition="!String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Label2]</value>
 		<value condition="!String.IsEqual(ListItem.Label2,ListItem.Rating)">$INFO[ListItem.Label2]</value>
-		<value condition="String.EndsWith(ListItem.DBID,0)">$VAR[EC_SetRating0]</value>
-		<value condition="String.EndsWith(ListItem.DBID,1)">$VAR[EC_SetRating1]</value>
-		<value condition="String.EndsWith(ListItem.DBID,2)">$VAR[EC_SetRating2]</value>
-		<value condition="String.EndsWith(ListItem.DBID,3)">$VAR[EC_SetRating3]</value>
-		<value condition="String.EndsWith(ListItem.DBID,4)">$VAR[EC_SetRating4]</value>
-		<value condition="String.EndsWith(ListItem.DBID,5)">$VAR[EC_SetRating5]</value>
-		<value condition="String.EndsWith(ListItem.DBID,6)">$VAR[EC_SetRating6]</value>
-		<value condition="String.EndsWith(ListItem.DBID,7)">$VAR[EC_SetRating7]</value>
-		<value condition="String.EndsWith(ListItem.DBID,8)">$VAR[EC_SetRating8]</value>
-		<value condition="String.EndsWith(ListItem.DBID,9)">$VAR[EC_SetRating9]</value>
+		<value condition="String.EndsWith(ListItem.DBID,0)">$VAR[DS_SetRating0]</value>
+		<value condition="String.EndsWith(ListItem.DBID,1)">$VAR[DS_SetRating1]</value>
+		<value condition="String.EndsWith(ListItem.DBID,2)">$VAR[DS_SetRating2]</value>
+		<value condition="String.EndsWith(ListItem.DBID,3)">$VAR[DS_SetRating3]</value>
+		<value condition="String.EndsWith(ListItem.DBID,4)">$VAR[DS_SetRating4]</value>
+		<value condition="String.EndsWith(ListItem.DBID,5)">$VAR[DS_SetRating5]</value>
+		<value condition="String.EndsWith(ListItem.DBID,6)">$VAR[DS_SetRating6]</value>
+		<value condition="String.EndsWith(ListItem.DBID,7)">$VAR[DS_SetRating7]</value>
+		<value condition="String.EndsWith(ListItem.DBID,8)">$VAR[DS_SetRating8]</value>
+		<value condition="String.EndsWith(ListItem.DBID,9)">$VAR[DS_SetRating9]</value>
 	</variable>
-	<variable name="EC_SetRating0">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.0.id))">$INFO[Window(Home).Property(eclipse.setrating.0.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.1.id))">$INFO[Window(Home).Property(eclipse.setrating.0.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.2.id))">$INFO[Window(Home).Property(eclipse.setrating.0.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.3.id))">$INFO[Window(Home).Property(eclipse.setrating.0.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.4.id))">$INFO[Window(Home).Property(eclipse.setrating.0.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.5.id))">$INFO[Window(Home).Property(eclipse.setrating.0.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.6.id))">$INFO[Window(Home).Property(eclipse.setrating.0.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.7.id))">$INFO[Window(Home).Property(eclipse.setrating.0.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.8.id))">$INFO[Window(Home).Property(eclipse.setrating.0.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.9.id))">$INFO[Window(Home).Property(eclipse.setrating.0.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.10.id))">$INFO[Window(Home).Property(eclipse.setrating.0.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.0.11.id))">$INFO[Window(Home).Property(eclipse.setrating.0.11)]</value>
+	<variable name="DS_SetRating0">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.0.id))">$INFO[Window(Home).Property(district.setrating.0.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.1.id))">$INFO[Window(Home).Property(district.setrating.0.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.2.id))">$INFO[Window(Home).Property(district.setrating.0.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.3.id))">$INFO[Window(Home).Property(district.setrating.0.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.4.id))">$INFO[Window(Home).Property(district.setrating.0.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.5.id))">$INFO[Window(Home).Property(district.setrating.0.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.6.id))">$INFO[Window(Home).Property(district.setrating.0.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.7.id))">$INFO[Window(Home).Property(district.setrating.0.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.8.id))">$INFO[Window(Home).Property(district.setrating.0.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.9.id))">$INFO[Window(Home).Property(district.setrating.0.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.10.id))">$INFO[Window(Home).Property(district.setrating.0.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.0.11.id))">$INFO[Window(Home).Property(district.setrating.0.11)]</value>
 	</variable>
-	<variable name="EC_SetRating1">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.0.id))">$INFO[Window(Home).Property(eclipse.setrating.1.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.1.id))">$INFO[Window(Home).Property(eclipse.setrating.1.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.2.id))">$INFO[Window(Home).Property(eclipse.setrating.1.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.3.id))">$INFO[Window(Home).Property(eclipse.setrating.1.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.4.id))">$INFO[Window(Home).Property(eclipse.setrating.1.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.5.id))">$INFO[Window(Home).Property(eclipse.setrating.1.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.6.id))">$INFO[Window(Home).Property(eclipse.setrating.1.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.7.id))">$INFO[Window(Home).Property(eclipse.setrating.1.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.8.id))">$INFO[Window(Home).Property(eclipse.setrating.1.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.9.id))">$INFO[Window(Home).Property(eclipse.setrating.1.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.10.id))">$INFO[Window(Home).Property(eclipse.setrating.1.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.1.11.id))">$INFO[Window(Home).Property(eclipse.setrating.1.11)]</value>
+	<variable name="DS_SetRating1">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.0.id))">$INFO[Window(Home).Property(district.setrating.1.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.1.id))">$INFO[Window(Home).Property(district.setrating.1.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.2.id))">$INFO[Window(Home).Property(district.setrating.1.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.3.id))">$INFO[Window(Home).Property(district.setrating.1.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.4.id))">$INFO[Window(Home).Property(district.setrating.1.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.5.id))">$INFO[Window(Home).Property(district.setrating.1.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.6.id))">$INFO[Window(Home).Property(district.setrating.1.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.7.id))">$INFO[Window(Home).Property(district.setrating.1.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.8.id))">$INFO[Window(Home).Property(district.setrating.1.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.9.id))">$INFO[Window(Home).Property(district.setrating.1.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.10.id))">$INFO[Window(Home).Property(district.setrating.1.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.1.11.id))">$INFO[Window(Home).Property(district.setrating.1.11)]</value>
 	</variable>
-	<variable name="EC_SetRating2">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.0.id))">$INFO[Window(Home).Property(eclipse.setrating.2.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.1.id))">$INFO[Window(Home).Property(eclipse.setrating.2.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.2.id))">$INFO[Window(Home).Property(eclipse.setrating.2.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.3.id))">$INFO[Window(Home).Property(eclipse.setrating.2.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.4.id))">$INFO[Window(Home).Property(eclipse.setrating.2.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.5.id))">$INFO[Window(Home).Property(eclipse.setrating.2.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.6.id))">$INFO[Window(Home).Property(eclipse.setrating.2.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.7.id))">$INFO[Window(Home).Property(eclipse.setrating.2.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.8.id))">$INFO[Window(Home).Property(eclipse.setrating.2.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.9.id))">$INFO[Window(Home).Property(eclipse.setrating.2.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.10.id))">$INFO[Window(Home).Property(eclipse.setrating.2.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.2.11.id))">$INFO[Window(Home).Property(eclipse.setrating.2.11)]</value>
+	<variable name="DS_SetRating2">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.0.id))">$INFO[Window(Home).Property(district.setrating.2.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.1.id))">$INFO[Window(Home).Property(district.setrating.2.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.2.id))">$INFO[Window(Home).Property(district.setrating.2.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.3.id))">$INFO[Window(Home).Property(district.setrating.2.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.4.id))">$INFO[Window(Home).Property(district.setrating.2.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.5.id))">$INFO[Window(Home).Property(district.setrating.2.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.6.id))">$INFO[Window(Home).Property(district.setrating.2.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.7.id))">$INFO[Window(Home).Property(district.setrating.2.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.8.id))">$INFO[Window(Home).Property(district.setrating.2.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.9.id))">$INFO[Window(Home).Property(district.setrating.2.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.10.id))">$INFO[Window(Home).Property(district.setrating.2.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.2.11.id))">$INFO[Window(Home).Property(district.setrating.2.11)]</value>
 	</variable>
-	<variable name="EC_SetRating3">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.0.id))">$INFO[Window(Home).Property(eclipse.setrating.3.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.1.id))">$INFO[Window(Home).Property(eclipse.setrating.3.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.2.id))">$INFO[Window(Home).Property(eclipse.setrating.3.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.3.id))">$INFO[Window(Home).Property(eclipse.setrating.3.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.4.id))">$INFO[Window(Home).Property(eclipse.setrating.3.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.5.id))">$INFO[Window(Home).Property(eclipse.setrating.3.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.6.id))">$INFO[Window(Home).Property(eclipse.setrating.3.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.7.id))">$INFO[Window(Home).Property(eclipse.setrating.3.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.8.id))">$INFO[Window(Home).Property(eclipse.setrating.3.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.9.id))">$INFO[Window(Home).Property(eclipse.setrating.3.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.10.id))">$INFO[Window(Home).Property(eclipse.setrating.3.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.3.11.id))">$INFO[Window(Home).Property(eclipse.setrating.3.11)]</value>
+	<variable name="DS_SetRating3">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.0.id))">$INFO[Window(Home).Property(district.setrating.3.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.1.id))">$INFO[Window(Home).Property(district.setrating.3.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.2.id))">$INFO[Window(Home).Property(district.setrating.3.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.3.id))">$INFO[Window(Home).Property(district.setrating.3.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.4.id))">$INFO[Window(Home).Property(district.setrating.3.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.5.id))">$INFO[Window(Home).Property(district.setrating.3.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.6.id))">$INFO[Window(Home).Property(district.setrating.3.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.7.id))">$INFO[Window(Home).Property(district.setrating.3.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.8.id))">$INFO[Window(Home).Property(district.setrating.3.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.9.id))">$INFO[Window(Home).Property(district.setrating.3.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.10.id))">$INFO[Window(Home).Property(district.setrating.3.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.3.11.id))">$INFO[Window(Home).Property(district.setrating.3.11)]</value>
 	</variable>
-	<variable name="EC_SetRating4">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.0.id))">$INFO[Window(Home).Property(eclipse.setrating.4.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.1.id))">$INFO[Window(Home).Property(eclipse.setrating.4.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.2.id))">$INFO[Window(Home).Property(eclipse.setrating.4.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.3.id))">$INFO[Window(Home).Property(eclipse.setrating.4.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.4.id))">$INFO[Window(Home).Property(eclipse.setrating.4.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.5.id))">$INFO[Window(Home).Property(eclipse.setrating.4.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.6.id))">$INFO[Window(Home).Property(eclipse.setrating.4.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.7.id))">$INFO[Window(Home).Property(eclipse.setrating.4.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.8.id))">$INFO[Window(Home).Property(eclipse.setrating.4.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.9.id))">$INFO[Window(Home).Property(eclipse.setrating.4.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.10.id))">$INFO[Window(Home).Property(eclipse.setrating.4.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.4.11.id))">$INFO[Window(Home).Property(eclipse.setrating.4.11)]</value>
+	<variable name="DS_SetRating4">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.0.id))">$INFO[Window(Home).Property(district.setrating.4.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.1.id))">$INFO[Window(Home).Property(district.setrating.4.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.2.id))">$INFO[Window(Home).Property(district.setrating.4.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.3.id))">$INFO[Window(Home).Property(district.setrating.4.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.4.id))">$INFO[Window(Home).Property(district.setrating.4.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.5.id))">$INFO[Window(Home).Property(district.setrating.4.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.6.id))">$INFO[Window(Home).Property(district.setrating.4.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.7.id))">$INFO[Window(Home).Property(district.setrating.4.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.8.id))">$INFO[Window(Home).Property(district.setrating.4.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.9.id))">$INFO[Window(Home).Property(district.setrating.4.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.10.id))">$INFO[Window(Home).Property(district.setrating.4.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.4.11.id))">$INFO[Window(Home).Property(district.setrating.4.11)]</value>
 	</variable>
-	<variable name="EC_SetRating5">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.0.id))">$INFO[Window(Home).Property(eclipse.setrating.5.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.1.id))">$INFO[Window(Home).Property(eclipse.setrating.5.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.2.id))">$INFO[Window(Home).Property(eclipse.setrating.5.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.3.id))">$INFO[Window(Home).Property(eclipse.setrating.5.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.4.id))">$INFO[Window(Home).Property(eclipse.setrating.5.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.5.id))">$INFO[Window(Home).Property(eclipse.setrating.5.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.6.id))">$INFO[Window(Home).Property(eclipse.setrating.5.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.7.id))">$INFO[Window(Home).Property(eclipse.setrating.5.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.8.id))">$INFO[Window(Home).Property(eclipse.setrating.5.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.9.id))">$INFO[Window(Home).Property(eclipse.setrating.5.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.10.id))">$INFO[Window(Home).Property(eclipse.setrating.5.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.5.11.id))">$INFO[Window(Home).Property(eclipse.setrating.5.11)]</value>
+	<variable name="DS_SetRating5">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.0.id))">$INFO[Window(Home).Property(district.setrating.5.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.1.id))">$INFO[Window(Home).Property(district.setrating.5.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.2.id))">$INFO[Window(Home).Property(district.setrating.5.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.3.id))">$INFO[Window(Home).Property(district.setrating.5.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.4.id))">$INFO[Window(Home).Property(district.setrating.5.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.5.id))">$INFO[Window(Home).Property(district.setrating.5.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.6.id))">$INFO[Window(Home).Property(district.setrating.5.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.7.id))">$INFO[Window(Home).Property(district.setrating.5.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.8.id))">$INFO[Window(Home).Property(district.setrating.5.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.9.id))">$INFO[Window(Home).Property(district.setrating.5.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.10.id))">$INFO[Window(Home).Property(district.setrating.5.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.5.11.id))">$INFO[Window(Home).Property(district.setrating.5.11)]</value>
 	</variable>
-	<variable name="EC_SetRating6">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.0.id))">$INFO[Window(Home).Property(eclipse.setrating.6.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.1.id))">$INFO[Window(Home).Property(eclipse.setrating.6.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.2.id))">$INFO[Window(Home).Property(eclipse.setrating.6.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.3.id))">$INFO[Window(Home).Property(eclipse.setrating.6.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.4.id))">$INFO[Window(Home).Property(eclipse.setrating.6.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.5.id))">$INFO[Window(Home).Property(eclipse.setrating.6.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.6.id))">$INFO[Window(Home).Property(eclipse.setrating.6.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.7.id))">$INFO[Window(Home).Property(eclipse.setrating.6.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.8.id))">$INFO[Window(Home).Property(eclipse.setrating.6.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.9.id))">$INFO[Window(Home).Property(eclipse.setrating.6.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.10.id))">$INFO[Window(Home).Property(eclipse.setrating.6.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.6.11.id))">$INFO[Window(Home).Property(eclipse.setrating.6.11)]</value>
+	<variable name="DS_SetRating6">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.0.id))">$INFO[Window(Home).Property(district.setrating.6.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.1.id))">$INFO[Window(Home).Property(district.setrating.6.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.2.id))">$INFO[Window(Home).Property(district.setrating.6.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.3.id))">$INFO[Window(Home).Property(district.setrating.6.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.4.id))">$INFO[Window(Home).Property(district.setrating.6.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.5.id))">$INFO[Window(Home).Property(district.setrating.6.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.6.id))">$INFO[Window(Home).Property(district.setrating.6.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.7.id))">$INFO[Window(Home).Property(district.setrating.6.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.8.id))">$INFO[Window(Home).Property(district.setrating.6.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.9.id))">$INFO[Window(Home).Property(district.setrating.6.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.10.id))">$INFO[Window(Home).Property(district.setrating.6.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.6.11.id))">$INFO[Window(Home).Property(district.setrating.6.11)]</value>
 	</variable>
-	<variable name="EC_SetRating7">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.0.id))">$INFO[Window(Home).Property(eclipse.setrating.7.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.1.id))">$INFO[Window(Home).Property(eclipse.setrating.7.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.2.id))">$INFO[Window(Home).Property(eclipse.setrating.7.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.3.id))">$INFO[Window(Home).Property(eclipse.setrating.7.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.4.id))">$INFO[Window(Home).Property(eclipse.setrating.7.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.5.id))">$INFO[Window(Home).Property(eclipse.setrating.7.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.6.id))">$INFO[Window(Home).Property(eclipse.setrating.7.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.7.id))">$INFO[Window(Home).Property(eclipse.setrating.7.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.8.id))">$INFO[Window(Home).Property(eclipse.setrating.7.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.9.id))">$INFO[Window(Home).Property(eclipse.setrating.7.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.10.id))">$INFO[Window(Home).Property(eclipse.setrating.7.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.7.11.id))">$INFO[Window(Home).Property(eclipse.setrating.7.11)]</value>
+	<variable name="DS_SetRating7">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.0.id))">$INFO[Window(Home).Property(district.setrating.7.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.1.id))">$INFO[Window(Home).Property(district.setrating.7.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.2.id))">$INFO[Window(Home).Property(district.setrating.7.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.3.id))">$INFO[Window(Home).Property(district.setrating.7.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.4.id))">$INFO[Window(Home).Property(district.setrating.7.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.5.id))">$INFO[Window(Home).Property(district.setrating.7.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.6.id))">$INFO[Window(Home).Property(district.setrating.7.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.7.id))">$INFO[Window(Home).Property(district.setrating.7.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.8.id))">$INFO[Window(Home).Property(district.setrating.7.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.9.id))">$INFO[Window(Home).Property(district.setrating.7.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.10.id))">$INFO[Window(Home).Property(district.setrating.7.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.7.11.id))">$INFO[Window(Home).Property(district.setrating.7.11)]</value>
 	</variable>
-	<variable name="EC_SetRating8">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.0.id))">$INFO[Window(Home).Property(eclipse.setrating.8.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.1.id))">$INFO[Window(Home).Property(eclipse.setrating.8.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.2.id))">$INFO[Window(Home).Property(eclipse.setrating.8.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.3.id))">$INFO[Window(Home).Property(eclipse.setrating.8.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.4.id))">$INFO[Window(Home).Property(eclipse.setrating.8.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.5.id))">$INFO[Window(Home).Property(eclipse.setrating.8.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.6.id))">$INFO[Window(Home).Property(eclipse.setrating.8.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.7.id))">$INFO[Window(Home).Property(eclipse.setrating.8.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.8.id))">$INFO[Window(Home).Property(eclipse.setrating.8.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.9.id))">$INFO[Window(Home).Property(eclipse.setrating.8.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.10.id))">$INFO[Window(Home).Property(eclipse.setrating.8.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.8.11.id))">$INFO[Window(Home).Property(eclipse.setrating.8.11)]</value>
+	<variable name="DS_SetRating8">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.0.id))">$INFO[Window(Home).Property(district.setrating.8.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.1.id))">$INFO[Window(Home).Property(district.setrating.8.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.2.id))">$INFO[Window(Home).Property(district.setrating.8.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.3.id))">$INFO[Window(Home).Property(district.setrating.8.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.4.id))">$INFO[Window(Home).Property(district.setrating.8.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.5.id))">$INFO[Window(Home).Property(district.setrating.8.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.6.id))">$INFO[Window(Home).Property(district.setrating.8.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.7.id))">$INFO[Window(Home).Property(district.setrating.8.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.8.id))">$INFO[Window(Home).Property(district.setrating.8.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.9.id))">$INFO[Window(Home).Property(district.setrating.8.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.10.id))">$INFO[Window(Home).Property(district.setrating.8.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.8.11.id))">$INFO[Window(Home).Property(district.setrating.8.11)]</value>
 	</variable>
-	<variable name="EC_SetRating9">
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.0.id))">$INFO[Window(Home).Property(eclipse.setrating.9.0)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.1.id))">$INFO[Window(Home).Property(eclipse.setrating.9.1)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.2.id))">$INFO[Window(Home).Property(eclipse.setrating.9.2)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.3.id))">$INFO[Window(Home).Property(eclipse.setrating.9.3)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.4.id))">$INFO[Window(Home).Property(eclipse.setrating.9.4)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.5.id))">$INFO[Window(Home).Property(eclipse.setrating.9.5)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.6.id))">$INFO[Window(Home).Property(eclipse.setrating.9.6)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.7.id))">$INFO[Window(Home).Property(eclipse.setrating.9.7)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.8.id))">$INFO[Window(Home).Property(eclipse.setrating.9.8)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.9.id))">$INFO[Window(Home).Property(eclipse.setrating.9.9)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.10.id))">$INFO[Window(Home).Property(eclipse.setrating.9.10)]</value>
-		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(eclipse.setrating.9.11.id))">$INFO[Window(Home).Property(eclipse.setrating.9.11)]</value>
+	<variable name="DS_SetRating9">
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.0.id))">$INFO[Window(Home).Property(district.setrating.9.0)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.1.id))">$INFO[Window(Home).Property(district.setrating.9.1)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.2.id))">$INFO[Window(Home).Property(district.setrating.9.2)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.3.id))">$INFO[Window(Home).Property(district.setrating.9.3)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.4.id))">$INFO[Window(Home).Property(district.setrating.9.4)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.5.id))">$INFO[Window(Home).Property(district.setrating.9.5)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.6.id))">$INFO[Window(Home).Property(district.setrating.9.6)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.7.id))">$INFO[Window(Home).Property(district.setrating.9.7)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.8.id))">$INFO[Window(Home).Property(district.setrating.9.8)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.9.id))">$INFO[Window(Home).Property(district.setrating.9.9)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.10.id))">$INFO[Window(Home).Property(district.setrating.9.10)]</value>
+		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.11.id))">$INFO[Window(Home).Property(district.setrating.9.11)]</value>
 	</variable>
 	<!-- no picture of its own: nothing, or only one of Kodi's Default*.png, which the skin does not have -->
-	<expression name="EC_RowNoArt">[String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)] + String.IsEmpty(ListItem.Art(poster)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
-	<variable name="EC_RowIcon">
-		<value condition="ListItem.IsParentFolder">eclipse/icons/back_l.png</value>
-		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(games)">eclipse/icons/gamepad_l.png</value>
-		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(favouritesbrowser)">eclipse/icons/star_l.png</value>
-		<value condition="$EXP[EC_RowNoArt] + [Window.IsActive(programs) | Window.IsActive(addonbrowser)]">eclipse/icons/app_l.png</value>
-		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(music)">eclipse/icons/music_l.png</value>
-		<value condition="$EXP[EC_RowNoArt] + ListItem.IsFolder">eclipse/icons/folder_l.png</value>
-		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(pictures)">eclipse/icons/picture_l.png</value>
-		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(videos)">eclipse/icons/film_l.png</value>
+	<expression name="DS_RowNoArt">[String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)] + String.IsEmpty(ListItem.Art(poster)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
+	<variable name="DS_RowIcon">
+		<value condition="ListItem.IsParentFolder">district/icons/back_l.png</value>
+		<value condition="$EXP[DS_RowNoArt] + Window.IsActive(games)">district/icons/gamepad_l.png</value>
+		<value condition="$EXP[DS_RowNoArt] + Window.IsActive(favouritesbrowser)">district/icons/star_l.png</value>
+		<value condition="$EXP[DS_RowNoArt] + [Window.IsActive(programs) | Window.IsActive(addonbrowser)]">district/icons/app_l.png</value>
+		<value condition="$EXP[DS_RowNoArt] + Window.IsActive(music)">district/icons/music_l.png</value>
+		<value condition="$EXP[DS_RowNoArt] + ListItem.IsFolder">district/icons/folder_l.png</value>
+		<value condition="$EXP[DS_RowNoArt] + Window.IsActive(pictures)">district/icons/picture_l.png</value>
+		<value condition="$EXP[DS_RowNoArt] + Window.IsActive(videos)">district/icons/film_l.png</value>
 		<value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
 	<!-- View 50 (generic) -->
 	<!-- "Video add-ons", "Music add-ons" ... (main menu): laid out like the programs window -->
-	<expression name="EC_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
+	<expression name="DS_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
 	<include name="View_50_List">
 		<param name="id">50</param>
 		<param name="bar">9000</param>
@@ -398,12 +398,12 @@
 					<viewtype label="535">list</viewtype>
 					<visible>$PARAM[when]</visible>
 					<itemlayout width="1076" height="76">
-						<include content="EC_LibListRow">
+						<include content="DS_LibListRow">
 							<param name="id" value="$PARAM[id]"/>
 						</include>
 					</itemlayout>
 					<focusedlayout width="1076" height="76" infoupdate="100">
-						<include content="EC_LibListRow">
+						<include content="DS_LibListRow">
 							<param name="focused" value="true"/>
 							<param name="id" value="$PARAM[id]"/>
 						</include>
@@ -412,7 +412,7 @@
 			</control>
 		</definition>
 	</include>
-	<include name="EC_GenericDetail">
+	<include name="DS_GenericDetail">
 		<control type="group">
 			<left>page_margin</left>
 			<top>168</top>
@@ -420,7 +420,7 @@
 			<height>848</height>
 			<visible>Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
-			<include content="EC_Card">
+			<include content="DS_Card">
 				<param name="page" value="true"/>
 			</include>
 		</control>
@@ -441,7 +441,7 @@
 					<height>420</height>
 					<aspectratio align="left" aligny="top">keep</aspectratio>
 					<fadetime>250</fadetime>
-					<texture background="true" colordiffuse="$VAR[EC_ArtDim]">$VAR[EC_RowIconLarge]</texture>
+					<texture background="true" colordiffuse="$VAR[DS_ArtDim]">$VAR[DS_RowIconLarge]</texture>
 				</control>
 				<!-- no picture (a game without a cover, "back" ...): a glass tile with a symbol in its place -->
 				<control type="group">
@@ -449,21 +449,21 @@
 					<top>0</top>
 					<width>420</width>
 					<height>420</height>
-					<visible>$EXP[EC_RowNoArtLarge]</visible>
+					<visible>$EXP[DS_RowNoArtLarge]</visible>
 					<include>Anim_FadeVisible</include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>420</width>
 						<height>420</height>
-						<texture border="20" colordiffuse="$VAR[EC_BtnGlass]">eclipse/card_cover.png</texture>
+						<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card_cover.png</texture>
 					</control>
 					<control type="image">
 						<left>150</left>
 						<top>150</top>
 						<width>120</width>
 						<height>120</height>
-						<texture colordiffuse="$VAR[EC_BtnInk]">$VAR[EC_RowSymbol]</texture>
+						<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DS_RowSymbol]</texture>
 					</control>
 				</control>
 				<control type="group">
@@ -472,7 +472,7 @@
 					<width>500</width>
 					<include content="T_Generic_Title">
 						<param name="label" value="$VAR[ListItemLabel]"/>
-						<param name="color" value="$VAR[EC_Ink]"/>
+						<param name="color" value="$VAR[DS_Ink]"/>
 					</include>
 				</control>
 				<control type="label">
@@ -481,7 +481,7 @@
 					<width>500</width>
 					<height>30</height>
 					<font>ui_22</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$INFO[ListItem.Label2]</label>
 				</control>
 				<control type="textbox">
@@ -490,25 +490,25 @@
 					<width>500</width>
 					<height>180</height>
 					<font>body_24</font>
-					<textcolor>$VAR[EC_Body]</textcolor>
+					<textcolor>$VAR[DS_Body]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
 				</control>
 			</control>
 		</control>
 	</include>
-	<!-- the detail panel's symbol where there is no picture (EC_GenericDetail) -->
-	<expression name="EC_RowNoArtLarge">ListItem.IsParentFolder | [$EXP[EC_RowNoArt] + String.IsEmpty(ListItem.Art(fanart))]</expression>
-	<variable name="EC_RowSymbol">
-		<value condition="ListItem.IsParentFolder">eclipse/icons/back_xl.png</value>
-		<value condition="Window.IsActive(games)">eclipse/icons/gamepad_xl.png</value>
-		<value condition="Window.IsActive(favouritesbrowser)">eclipse/icons/star_xl.png</value>
-		<value condition="Window.IsActive(programs) | Window.IsActive(addonbrowser) | $EXP[EC_AddonsPage]">eclipse/icons/app_xl.png</value>
-		<value condition="ListItem.IsFolder">eclipse/icons/folder_xl.png</value>
-		<value>eclipse/icons/picture_xl.png</value>
+	<!-- the detail panel's symbol where there is no picture (DS_GenericDetail) -->
+	<expression name="DS_RowNoArtLarge">ListItem.IsParentFolder | [$EXP[DS_RowNoArt] + String.IsEmpty(ListItem.Art(fanart))]</expression>
+	<variable name="DS_RowSymbol">
+		<value condition="ListItem.IsParentFolder">district/icons/back_xl.png</value>
+		<value condition="Window.IsActive(games)">district/icons/gamepad_xl.png</value>
+		<value condition="Window.IsActive(favouritesbrowser)">district/icons/star_xl.png</value>
+		<value condition="Window.IsActive(programs) | Window.IsActive(addonbrowser) | $EXP[DS_AddonsPage]">district/icons/app_xl.png</value>
+		<value condition="ListItem.IsFolder">district/icons/folder_xl.png</value>
+		<value>district/icons/picture_xl.png</value>
 	</variable>
-	<variable name="EC_RowIconLarge">
-		<value condition="$EXP[EC_RowNoArtLarge]"/>
+	<variable name="DS_RowIconLarge">
+		<value condition="$EXP[DS_RowNoArtLarge]"/>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>

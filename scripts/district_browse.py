@@ -1,5 +1,5 @@
 """Choose what a custom row, the Home spotlight / a card or an own main-menu item shows (imported by
-eclipse_slots.py, never run).
+district_slots.py, never run).
 
 browse(heading, folders_only)
     Kodi's select dialog, one level at a time: the groups below (add-ons, playlists, library, sources),

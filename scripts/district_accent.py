@@ -1,16 +1,16 @@
-"""Accent colour (Skin settings > Colours > Accent colour): gold or one colour of your choice.
+"""Accent colour (Skin settings > Colours > Accent colour): turquoise or one colour of your choice.
 
 With Interface colour: Fixed colour it is the accent always; with Film colour it is only the default, shown until a
-cover gives a colour (and for colourless covers; eclipse_filmcolour.py blends it in there).
+cover gives a colour (and for colourless covers; district_filmcolour.py blends it in there).
 
-RunScript(special://skin/scripts/eclipse_accent.py,<pick|input|reset|refresh|RRGGBB>)
+RunScript(special://skin/scripts/district_accent.py,<pick|input|reset|refresh|RRGGBB>)
 
-The script runs only when a colour is chosen (and once at start-up after PALETTE_VERSION changed). Eclipse keeps its
+The script runs only when a colour is chosen (and once at start-up after PALETTE_VERSION changed). District keeps its
 black, white and grey palette whatever the colour: only the accent tokens are stored, as
-Skin.String(eclipse.fix.e.<accent|accenttext|onaccent|halo>) and eclipse.fix.e.accent.rgb (for the see-through
+Skin.String(district.fix.d.<accent|accenttext|onaccent|halo>) and district.fix.d.accent.rgb (for the see-through
 focus ring). The accent is the chosen colour, lightened only where it would be hard to read on the page;
-onaccent is black or white, whichever reads better on it. Includes_Eclipse.xml picks them up while
-$EXP[EC_FixPalette] is true. Gold (the skin's own colour) stores nothing.
+onaccent is black or white, whichever reads better on it. Includes_District.xml picks them up while
+$EXP[DS_FixPalette] is true. Turquoise (the skin's own colour) stores nothing.
 """
 import colorsys
 import re
@@ -19,13 +19,13 @@ import sys
 import xbmc
 import xbmcgui
 
-GOLD = 'f2c57c'
+DEFAULT = '2fe0c0'
 # bump when the derivation changes: Startup.xml then derives a stored colour again
 PALETTE_VERSION = '7'
-COLOUR = 'eclipse.fix.colour'
-NAME = 'eclipse.fix.name'
-VERSION = 'eclipse.fix.version'
-PREFIX = 'eclipse.fix.e.'
+COLOUR = 'district.fix.colour'
+NAME = 'district.fix.name'
+VERSION = 'district.fix.version'
+PREFIX = 'district.fix.d.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml); see backs()
 INK = 'ffffff'
@@ -91,10 +91,10 @@ def hls_hex(h, l, s):
 
 
 def backs():
-    """ground, surface, raised: the global background colour's (eclipse_ground.py) while one is set"""
-    if not xbmc.getInfoLabel('Skin.String(eclipse.bg.colour)'):
+    """ground, surface, raised: the global background colour's (district_ground.py) while one is set"""
+    if not xbmc.getInfoLabel('Skin.String(district.bg.colour)'):
         return BACKS
-    stored = tuple(xbmc.getInfoLabel('Skin.String(eclipse.bg.%s)' % name)[-6:].lower()
+    stored = tuple(xbmc.getInfoLabel('Skin.String(district.bg.%s)' % name)[-6:].lower()
                    for name in ('ground', 'surface', 'raised'))
     return stored if all(re.match(r'^[0-9a-f]{6}$', c) for c in stored) else BACKS
 
@@ -110,7 +110,7 @@ def readable(rgb, grounds=BACKS):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[EC_BtnText]): the accent mixed with white (as eclipse_filmcolour.button_text)."""
+    """The text on a focused glass button ($VAR[DS_BtnText]): the accent mixed with white (as district_filmcolour.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
@@ -124,8 +124,8 @@ def palette(accent):
 
 
 def recheck():
-    """the film colour (eclipse_filmcolour.py in the host loop) takes the new default at once"""
-    xbmcgui.Window(10000).setProperty('eclipse.art.recheck', '1')
+    """the film colour (district_filmcolour.py in the host loop) takes the new default at once"""
+    xbmcgui.Window(10000).setProperty('district.art.recheck', '1')
 
 
 def reset():
@@ -139,10 +139,10 @@ def reset():
 
 def apply(accent, label=''):
     accent = accent.lower()
-    if accent == GOLD:
+    if accent == DEFAULT:
         reset()
         return
-    # the colour key last: the skin uses the palette only once it is set (EC_FixPalette)
+    # the colour key last: the skin uses the palette only once it is set (DS_FixPalette)
     builtin('Skin.Reset(%s)' % COLOUR)
     colours = palette(accent)
     for name, value in colours.items():
@@ -165,13 +165,13 @@ def clean(text):
 
 
 def current():
-    return clean(xbmc.getInfoLabel('Skin.String(%s)' % COLOUR)) or GOLD
+    return clean(xbmc.getInfoLabel('Skin.String(%s)' % COLOUR)) or DEFAULT
 
 
 def palette_tiles():
-    """(name, rrggbb) in picker order: gold first, then each family pastel to dark."""
-    tiles = [('%s %s' % (loc(31335), loc(31185)), GOLD)]
-    seen = {GOLD}
+    """(name, rrggbb) in picker order: turquoise first, then each family pastel to dark."""
+    tiles = [('%s %s' % (loc(31335), loc(31185)), DEFAULT)]
+    seen = {DEFAULT}
     for family, hue, sat in FAMILIES:
         name = loc(family)
         for shade, light in SHADES:
@@ -219,7 +219,7 @@ def pick():
         return
     rgb = chosen[-6:]
     if rgb in known:
-        apply(rgb, '' if rgb == GOLD else known[rgb])
+        apply(rgb, '' if rgb == DEFAULT else known[rgb])
 
 
 def refresh():
