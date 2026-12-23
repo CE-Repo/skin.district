@@ -692,7 +692,7 @@ def season_bar(home, done):
         return folder
     if _int(count) < 2:
         return done
-    home.setProperty('eclipse.seasons.open', season)  # the chip with the line around it
+    home.setProperty('eclipse.seasons.open', season)  # the brighter chip
     home.setProperty('eclipse.seasons.pos', str(_int(pos)))  # where up from the episodes goes
     if not xbmc.getCondVisibility('Control.HasFocus(9661)'):
         step = _int(pos) + 1 - _int(current, 1)
