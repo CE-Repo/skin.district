@@ -49,6 +49,11 @@
 	     whose watched count comes from Trakt or the Kodi library -->
 	<expression name="VidView_EpOwn">!String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidView_EpSvc">!$EXP[VidView_EpOwn] + $EXP[VidView_IsTVType] + $EXP[VidView_Svc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.totalepisodes),0)</expression>
+	<!-- the bar under the count: Kodi's library brings WatchedEpisodePercent, TMDb Helper's lists watchedprogress, for other
+	     add-ons TMDb Helper's service answers. A bar reads no window property as a number, so list 9021 carries that one; it
+	     follows up to a second later, until then the bar is empty -->
+	<expression name="VidView_BarItem">$EXP[VidView_IsTVType] + String.IsEmpty(ListItem.Property(WatchedEpisodePercent)) + !String.IsEmpty(ListItem.Property(watchedprogress))</expression>
+	<expression name="VidView_BarSvc">$EXP[VidView_IsTVType] + $EXP[VidView_Svc] + String.IsEmpty(ListItem.Property(WatchedEpisodePercent)) + String.IsEmpty(ListItem.Property(watchedprogress)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.watchedprogress)) + String.IsEqual(Container(9021).ListItem.Property(watched),Window(Home).Property(TMDbHelper.ListItem.watchedprogress))</expression>
 	<expression name="VidView_EpKnown">$EXP[VidView_EpOwn] | $EXP[VidView_EpSvc] | Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidView_EpTotal1">[!$EXP[VidView_EpSvc] + Integer.IsEqual(ListItem.Property(TotalEpisodes),1)] | [$EXP[VidView_EpSvc] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.totalepisodes),1)]</expression>
 	<expression name="VidView_EpStarted">[$EXP[VidView_EpOwn] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)] | [$EXP[VidView_EpSvc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.watchedepisodes),0)]</expression>
@@ -63,8 +68,8 @@
 		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tagline)]</value>
 	</variable>
 	<variable name="VidView_Cast">
-		<value condition="!String.IsEmpty(ListItem.Cast)">$INFO[ListItem.Cast,$LOCALIZE[31714] ,]</value>
-		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.cast),$LOCALIZE[31714] ,]</value>
+		<value condition="!String.IsEmpty(ListItem.Cast)">$INFO[ListItem.Cast(comma)]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.cast)]</value>
 	</variable>
 	<variable name="VidView_EpTotal">
 		<value condition="$EXP[VidView_EpSvc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.totalepisodes)]</value>
@@ -1109,15 +1114,7 @@
 			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$VAR[VidView_DirNames]"/><param name="w_de" value="425"/><param name="w_en" value="362"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasDir]"/></include>
 			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31003]"/><param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)]"/><param name="w_de" value="440"/><param name="w_en" value="367"/><param name="when" value="!$EXP[VidView_PartsOn] + ![$EXP[VidView_HasDir]] + [$EXP[VidView_HasIdea]]"/></include>
 			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[572]:"/><param name="value" value="$VAR[VidView_StudioNames]"/><param name="w_de" value="418"/><param name="w_en" value="418"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_CreditsOn] + ![$EXP[VidView_HasDir]] + ![$EXP[VidView_HasIdea]]"/></include>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height>30</height>
-				<font>ui_24_reg</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Cast]</label>
-				<visible>[$EXP[VidView_CastOn]] + !$EXP[VidView_PartsOn]</visible>
-			</control>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$VAR[VidView_Cast]"/><param name="w_de" value="452"/><param name="w_en" value="437"/><param name="when" value="[$EXP[VidView_CastOn]] + !$EXP[VidView_PartsOn]"/></include>
 			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.cast)]"/><param name="w_de" value="452"/><param name="w_en" value="437"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)"/></include>
 			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31962]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.writer)]"/><param name="w_de" value="381"/><param name="w_en" value="375"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)"/></include>
 			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$VAR[VidView_Fill_land]"/><param name="w_de" value="433"/><param name="w_en" value="400"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)"/></include>
@@ -1432,10 +1429,24 @@
 						<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
 						<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
 						<info>ListItem.Property(WatchedEpisodePercent)</info>
-						<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_EpSvc]</visible>
+						<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_BarItem] + !$EXP[VidView_BarSvc]</visible>
 						<include>EC_Half</include>
 					</control>
-					<!-- the same from TMDb Helper's count, for a show the add-on gives no count of its own -->
+					<control type="list" id="9021">
+						<left>0</left>
+						<top>0</top>
+						<width>2</width>
+						<height>2</height>
+						<itemlayout width="2" height="2"/>
+						<focusedlayout width="2" height="2"/>
+						<content>
+							<item>
+								<label>-</label>
+								<property name="watched">$INFO[Window(Home).Property(TMDbHelper.ListItem.watchedprogress)]</property>
+								<onclick>noop</onclick>
+							</item>
+						</content>
+					</control>
 					<control type="progress">
 						<left>0</left>
 						<top>189</top>
@@ -1443,8 +1454,19 @@
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
 						<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
-						<info>Window(Home).Property(TMDbHelper.ListItem.watchedprogress)</info>
-						<visible>$EXP[VidView_EpSvc]</visible>
+						<info>ListItem.Property(watchedprogress)</info>
+						<visible>$EXP[VidView_BarItem]</visible>
+						<include>EC_Half</include>
+					</control>
+					<control type="progress">
+						<left>0</left>
+						<top>189</top>
+						<width>360</width>
+						<height>16</height>
+						<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
+						<info>Container(9021).ListItem.Property(watched)</info>
+						<visible>$EXP[VidView_BarSvc]</visible>
 						<include>EC_Half</include>
 					</control>
 					<control type="image">

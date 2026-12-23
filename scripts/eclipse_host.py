@@ -5,13 +5,15 @@ it: $EXP[EC_PyHostDown] in Includes_Eclipse.xml starts a new instance only while
 outdated), hands the windows' task requests to eclipse_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
 one, in Window(Home).Property(eclipse.fanart.tmdb)) and the film colour (eclipse_filmcolour.FilmColour: the accent
-follows the focused film while Interface colour is Film colour) and the playing video's Dolby Vision layer (PlayerLayer). A run that ends for any reason clears the token; should two
+follows the focused film while Interface colour is Film colour), the playing video's Dolby Vision layer (PlayerLayer) and
+the weather page's day bar (SunBar). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
 """
 import hashlib
 import json
 import os
 import random
+import re
 import sys
 import threading
 import time
@@ -33,7 +35,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '57'
+REV = '58'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -798,6 +800,39 @@ class PlayerLayer(object):
             return None
 
 
+def day_minutes(text):
+    """'8:38', '08:38' or '8:38 AM' as minutes since midnight, None for anything else."""
+    found = re.match(r'\s*(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*([AaPp])?', text)
+    if not found:
+        return None
+    hour, minute, half = int(found.group(1)), int(found.group(2)), (found.group(3) or '').lower()
+    if half:
+        hour = hour % 12 + (12 if half == 'p' else 0)
+    return hour * 60 + minute
+
+
+class SunBar(object):
+    """The weather page's bar from sunrise to sunset: how much of the day is over, 1-100, in Window(Home).Property(
+    eclipse.weather.sun); empty at night. By this computer's clock."""
+    PROP = 'eclipse.weather.sun'
+    LABELS = ('Window(Weather).Property(Today.Sunrise)', 'Window(Weather).Property(Today.Sunset)')
+
+    def __init__(self, home):
+        self.home = home
+        self.shown = None
+
+    def update(self):
+        rise, down = [day_minutes(text) for text in info_labels(*self.LABELS)]
+        clock = time.localtime()
+        now = clock.tm_hour * 60 + clock.tm_min
+        value = ''
+        if rise is not None and down is not None and rise <= now <= down and rise < down:
+            value = str(max(1, (now - rise) * 100 // (down - rise)))
+        if value != self.shown:
+            self.shown = value
+            self.home.setProperty(self.PROP, value) if value else self.home.clearProperty(self.PROP)
+
+
 def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
@@ -810,6 +845,8 @@ def run(home, token, tasks=None):
     light_logo = LightLogo(home)
     film = eclipse_filmcolour.FilmColour(home)
     layer = PlayerLayer(home)
+    sun = SunBar(home)
+    sun.update()
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
     last_widget = last_info = ''
@@ -849,6 +886,7 @@ def run(home, token, tasks=None):
         if now >= slow_due or recheck:
             slow_due = now + SLOW_EVERY
             film.settings(bool(recheck))
+            sun.update()
             cycle = info_labels(CYCLE_LABEL)[0] == '1'
             if cycle != cycle_on:
                 cycle_on = cycle

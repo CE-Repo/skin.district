@@ -52,14 +52,14 @@
 					</control>
 					<control type="image">
 						<left>40</left>
-						<top>132</top>
+						<top>122</top>
 						<width>104</width>
 						<height>104</height>
 						<texture colordiffuse="$VAR[EC_AccentText]">$VAR[EC_WeatherIconL]</texture>
 					</control>
 					<control type="label">
 						<left>170</left>
-						<top>120</top>
+						<top>110</top>
 						<width>560</width>
 						<height>120</height>
 						<font>display_84</font>
@@ -67,68 +67,141 @@
 					</control>
 					<control type="label">
 						<left>40</left>
-						<top>258</top>
+						<top>242</top>
 						<width>680</width>
 						<height>48</height>
 						<font>serif_34</font>
 						<label>$VAR[EC_WeatherWordCap]</label>
 					</control>
-					<control type="grouplist">
+					<control type="label">
 						<left>40</left>
-						<top>328</top>
+						<top>286</top>
 						<width>680</width>
-						<height>310</height>
-						<orientation>vertical</orientation>
-						<include content="Misc_InfoLine">
-							<param name="label" value="$LOCALIZE[31727]"/>
-							<param name="value" value="Window(Weather).Property(Current.FeelsLike)"/>
-							<param name="suffix" value="$INFO[System.TemperatureUnits]"/>
-							<param name="width" value="680"/>
-							<param name="capw" value="240"/>
-							<param name="valx" value="250"/>
-						</include>
-						<include content="Misc_InfoLine">
-							<param name="label" value="$LOCALIZE[31728]"/>
-							<param name="value" value="Window(Weather).Property(Current.Humidity)"/>
-							<param name="width" value="680"/>
-							<param name="capw" value="240"/>
-							<param name="valx" value="250"/>
-						</include>
-						<include content="Misc_InfoLine">
-							<param name="label" value="$LOCALIZE[31729]"/>
-							<param name="value" value="Window(Weather).Property(Current.Wind)"/>
-							<param name="width" value="680"/>
-							<param name="capw" value="240"/>
-							<param name="valx" value="250"/>
-						</include>
-						<include content="Misc_InfoLine">
-							<param name="label" value="$LOCALIZE[31730]"/>
-							<param name="value" value="Window(Weather).Property(Current.Precipitation)"/>
-							<param name="width" value="680"/>
-							<param name="capw" value="240"/>
-							<param name="valx" value="250"/>
-						</include>
-						<include content="Misc_InfoLine">
-							<param name="label" value="$LOCALIZE[31731]"/>
-							<param name="value" value="Window(Weather).Property(Current.UVIndex)"/>
-							<param name="width" value="680"/>
-							<param name="capw" value="240"/>
-							<param name="valx" value="250"/>
-						</include>
-						<include content="Misc_InfoLine">
-							<param name="label" value="$LOCALIZE[31732]"/>
-							<param name="value" value="Window(Weather).Property(Today.Sunrise)"/>
-							<param name="width" value="680"/>
-							<param name="capw" value="240"/>
-							<param name="valx" value="250"/>
-						</include>
-						<include content="Misc_InfoLine">
-							<param name="label" value="$LOCALIZE[31733]"/>
-							<param name="value" value="Window(Weather).Property(Today.Sunset)"/>
-							<param name="width" value="680"/>
-							<param name="capw" value="240"/>
-							<param name="valx" value="250"/>
-						</include>
+						<height>30</height>
+						<font>ui_22</font>
+						<textcolor>$VAR[EC_Ink2]</textcolor>
+						<label>$LOCALIZE[31727] $INFO[Window(Weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits]</label>
+						<visible>!String.IsEmpty(Window(Weather).Property(Current.FeelsLike))</visible>
+					</control>
+					<include content="Misc_WeatherTile">
+						<param name="left" value="40"/>
+						<param name="top" value="352"/>
+						<param name="icon" value="drop_l"/>
+						<param name="label" value="$LOCALIZE[31728]"/>
+						<param name="value" value="Window(Weather).Property(Current.Humidity)"/>
+					</include>
+					<include content="Misc_WeatherTile">
+						<param name="left" value="386"/>
+						<param name="top" value="352"/>
+						<param name="icon" value="wind_l"/>
+						<param name="label" value="$LOCALIZE[31729]"/>
+						<param name="value" value="Window(Weather).Property(Current.Wind)"/>
+					</include>
+					<include content="Misc_WeatherTile">
+						<param name="left" value="40"/>
+						<param name="top" value="444"/>
+						<param name="icon" value="umbrella_l"/>
+						<param name="label" value="$LOCALIZE[31730]"/>
+						<param name="value" value="Window(Weather).Property(Current.Precipitation)"/>
+					</include>
+					<include content="Misc_WeatherTile">
+						<param name="left" value="386"/>
+						<param name="top" value="444"/>
+						<param name="icon" value="sun_l"/>
+						<param name="label" value="$LOCALIZE[31731]"/>
+						<param name="value" value="Window(Weather).Property(Current.UVIndex)"/>
+					</include>
+					<!-- the day from sunrise to sunset; how far it is: eclipse_host.py, SunBar (0-100, empty at night) -->
+					<control type="group">
+						<left>40</left>
+						<top>536</top>
+						<width>680</width>
+						<height>80</height>
+						<visible>!String.IsEmpty(Window(Weather).Property(Today.Sunrise)) + !String.IsEmpty(Window(Weather).Property(Today.Sunset))</visible>
+						<control type="image">
+							<texture border="20" colordiffuse="$VAR[EC_BtnGlass]">eclipse/card16.png</texture>
+						</control>
+						<control type="image">
+							<left>20</left>
+							<top>22</top>
+							<width>36</width>
+							<height>36</height>
+							<texture colordiffuse="$VAR[EC_AccentText]">eclipse/icons/sunrise_l.png</texture>
+						</control>
+						<control type="label">
+							<left>74</left>
+							<top>24</top>
+							<width>90</width>
+							<height>32</height>
+							<font>ui_22_semibold</font>
+							<align>left</align>
+							<textcolor>$VAR[EC_Ink]</textcolor>
+							<label>$INFO[Window(Weather).Property(Today.Sunrise)]</label>
+						</control>
+						<!-- a bar reads no window property as a number, a list item's it does: this list only carries it -->
+						<control type="list" id="9020">
+							<left>0</left>
+							<top>0</top>
+							<width>2</width>
+							<height>2</height>
+							<itemlayout width="2" height="2"/>
+							<focusedlayout width="2" height="2"/>
+							<content>
+								<item>
+									<label>-</label>
+									<property name="sun">$INFO[Window(Home).Property(eclipse.weather.sun)]</property>
+									<onclick>noop</onclick>
+								</item>
+							</content>
+						</control>
+						<control type="progress">
+							<left>176</left>
+							<top>36</top>
+							<width>656</width>
+							<height>16</height>
+							<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line2]">eclipse/track_8_2x.png</texturebg>
+							<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
+							<info>Container(9020).ListItem.Property(sun)</info>
+							<visible>!String.IsEmpty(Window(Home).Property(eclipse.weather.sun))</visible>
+							<include>EC_Half</include>
+						</control>
+						<control type="image">
+							<left>176</left>
+							<top>36</top>
+							<width>656</width>
+							<height>16</height>
+							<texture border="8,0,8,0" colordiffuse="$VAR[EC_Line2]">eclipse/track_8_2x.png</texture>
+							<visible>String.IsEmpty(Window(Home).Property(eclipse.weather.sun))</visible>
+							<include>EC_Half</include>
+						</control>
+						<control type="slider">
+							<left>166</left>
+							<top>30</top>
+							<width>348</width>
+							<height>20</height>
+							<info>Container(9020).ListItem.Property(sun)</info>
+							<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
+							<textureslidernib colordiffuse="$VAR[EC_AccentText]">eclipse/nib_36.png</textureslidernib>
+							<textureslidernibfocus colordiffuse="$VAR[EC_AccentText]">eclipse/nib_36.png</textureslidernibfocus>
+							<visible>!String.IsEmpty(Window(Home).Property(eclipse.weather.sun))</visible>
+						</control>
+						<control type="label">
+							<left>516</left>
+							<top>24</top>
+							<width>90</width>
+							<height>32</height>
+							<font>ui_22_semibold</font>
+							<align>right</align>
+							<textcolor>$VAR[EC_Ink]</textcolor>
+							<label>$INFO[Window(Weather).Property(Today.Sunset)]</label>
+						</control>
+						<control type="image">
+							<left>624</left>
+							<top>22</top>
+							<width>36</width>
+							<height>36</height>
+							<texture colordiffuse="$VAR[EC_AccentText]">eclipse/icons/sunset_l.png</texture>
+						</control>
 					</control>
 				</control>
 				<control type="group">
