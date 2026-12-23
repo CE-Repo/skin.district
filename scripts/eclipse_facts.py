@@ -5,7 +5,8 @@ has no directors or writers of its own: those of most of its episodes are taken.
                     names do not wait for the tick (0.5 s when nothing moved for a while)
     Facts.check()   a new item has the focus: sets Window(Home).Property(eclipse.facts.*):
                     cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
-                    flat card, VidView_PartsOn) and .id, .type (the item they belong to; the skin compares both)
+                    flat card, VidView_PartsOn), .none (1: nothing of that is known, no card) and .id, .type, .label (the item they
+                    belong to; the skin compares them). An add-on's item brings its names itself (NAMED)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
 """
@@ -18,7 +19,10 @@ import xbmc
 import eclipse_next
 from eclipse_common import info_labels
 
-LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Country')
+LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
+          'ListItem.Country')
+NAMED = ('ListItem.Director', 'ListItem.Writer', 'ListItem.Cast(comma)')
+ONE = ('director1', 'cast1', 'writer1', 'country1')
 SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
           'episode': ('VideoLibrary.GetEpisodeDetails', 'episodeid', 'episodedetails')}
 NAMES = 4        # names in the cast line (one line, cut at the card's edge)
@@ -29,6 +33,7 @@ SCROLL = 0.25    # focus changes closer than this are scrolling: an item not rea
 WAIT = 6.0       # seconds the service is waited for
 # $VAR[VidView_SvcOn]: the service holds this item
 SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
+           'writer': 'Window(Home).Property(TMDbHelper.ListItem.writer)',
            'country': 'Window(Home).Property(TMDbHelper.ListItem.country)'}
 
 
@@ -134,17 +139,28 @@ class Facts(object):
         if item not in self.cache:
             if len(self.cache) >= KEEP:
                 self.cache.clear()
-            self.cache[item] = read(*item)
-            if not self.cache[item].get('country1'):
-                self.cache[item]['country1'] = first(country)
+            if item[1] or item[2].startswith('videodb://'):
+                facts = read(*item[:4])
+            else:
+                *again, _, director, writer, cast = info_labels(*(LABELS + NAMED))
+                if tuple(again) != item:  # the focus went on meanwhile
+                    self.due = True
+                    return
+                facts = {'director1': first(director), 'writer1': first(writer), 'cast1': cast.split(', ')[0].strip()}
+            facts['country1'] = facts.get('country1') or first(country)
+            self.cache[item] = facts
         facts = self.cache[item]
         # no item while the lines change
         self.home.clearProperty('eclipse.facts.type')
-        for key in ('cast', 'writer', 'director1', 'cast1', 'writer1', 'country1'):
+        for key in ('cast', 'writer') + ONE:
             self.home.setProperty('eclipse.facts.' + key, facts.get(key, ''))
+        self.home.setProperty('eclipse.facts.none', '' if any(facts.get(key) for key in ONE) else '1')
         self.home.setProperty('eclipse.facts.id', item[1])
+        self.home.setProperty('eclipse.facts.label', item[4])
         self.home.setProperty('eclipse.facts.type', item[0])
-        self.missing = [key for key in SERVICE if not facts.get(key + '1') and item[0] != 'set']
+        # a country given as a code (US) is shown until the service has its name
+        self.missing = [key for key in SERVICE if item[0] != 'set'
+                        and (not facts.get(key + '1') or key == 'country' and len(facts[key + '1']) == 2)]
         if self.missing:
             self.until = time.time() + WAIT
 
@@ -158,6 +174,7 @@ class Facts(object):
                 name = first(xbmc.getInfoLabel(SERVICE[key]))
                 if name:
                     self.home.setProperty('eclipse.facts.%s1' % key, name)
+                    self.home.clearProperty('eclipse.facts.none')
                     self.cache.get(self.item, {})[key + '1'] = name
                     self.missing.remove(key)
             if not self.missing:

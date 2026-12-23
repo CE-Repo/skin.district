@@ -474,7 +474,7 @@
 	     tagline, ratings, second chip row, a wrapped title and TMDb Helper's cast line (the heights of VidView_PlotBox).
 	     Hidden textboxes 7744-7746 of 11 lines hold the plot, an x for each line gone (VidView_FillUsed) and for each line
 	     to add: one page = it fits -->
-	<expression name="VidView_FactsMine">String.IsEqual(Window(Home).Property(eclipse.facts.id),ListItem.DBID) + String.IsEqual(Window(Home).Property(eclipse.facts.type),ListItem.DBType)</expression>
+	<expression name="VidView_FactsMine">[!String.IsEmpty(ListItem.DBID) | String.IsEqual(Window(Home).Property(eclipse.facts.label),ListItem.Label)] + String.IsEqual(Window(Home).Property(eclipse.facts.id),ListItem.DBID) + String.IsEqual(Window(Home).Property(eclipse.facts.type),ListItem.DBType)</expression>
 	<expression name="VidView_HasFill_cast">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.cast)) + ![$EXP[VidView_CastOn]]</expression>
 	<expression name="VidView_HasFill_wri">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.writer))</expression>
 	<expression name="VidView_HasFill_land">[$EXP[VidView_FactsMine] | String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [!String.IsEmpty(ListItem.Country) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]]</expression>
@@ -524,10 +524,14 @@
 		<value condition="$EXP[VidView_SetRows1]">[CR]x</value>
 	</variable>
 	<!-- Regie to Land on a flat card of their own, one name each, two columns, between the two cards; the card above then ends
-	     140 px higher and holds 8 lines instead of 11 (VidView_FillUsed). Every film, collection, show, season and episode of the library.
+	     140 px higher and holds 8 lines instead of 11 (VidView_FillUsed). Every film, collection, show, season and episode.
 	     It does not ask for the names, which come later, so the cards stand still. 7739: more than one page = the plot is
 	     longer. 7738: one line high, so its pages are the lines gone (tagline, ratings ...) plus one -->
-	<expression name="VidView_PartsOn">$EXP[VidView_FactsOn] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [!String.IsEmpty(ListItem.DBID) | String.StartsWith(ListItem.FolderPath,videodb://)]</expression>
+	<!-- nothing known about a title: no card. In the library eclipse_facts.py says so (eclipse.facts.none) once it has looked; an
+	     add-on's title brings its names itself, or TMDb Helper's service has them a little later -->
+	<expression name="VidView_InLib">!String.IsEmpty(ListItem.DBID) | String.StartsWith(ListItem.FolderPath,videodb://)</expression>
+	<expression name="VidView_AddonParts">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Writer) | !String.IsEmpty(ListItem.Cast) | !String.IsEmpty(ListItem.Country) | [$EXP[VidView_Svc] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]]</expression>
+	<expression name="VidView_PartsOn">$EXP[VidView_FactsOn] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [[$EXP[VidView_InLib] + ![$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.none))]] | [!$EXP[VidView_InLib] + $EXP[VidView_AddonParts]]]</expression>
 	<!-- for eclipse_facts.py: TMDb Helper's service holds the focused item -->
 	<variable name="VidView_SvcOn">
 		<value condition="$EXP[VidView_Svc]">1</value>
