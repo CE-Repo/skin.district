@@ -223,31 +223,42 @@
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
 	<!-- View 50 (generic) -->
+	<!-- "Video add-ons", "Music add-ons" ... (main menu): laid out like the programs window -->
+	<expression name="EC_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
 	<include name="View_50_List">
+		<param name="id">50</param>
+		<param name="bar">9000</param>
+		<param name="when">true</param>
+		<definition>
 		<control type="group">
-			<visible>Control.IsVisible(50)</visible>
+			<visible>Control.IsVisible($PARAM[id])</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="list" id="50">
+			<control type="list" id="$PARAM[id]">
 				<left>702</left>
 				<top>262</top>
 				<width>1076</width>
 				<height>684</height>
-				<onup>9000</onup>
+				<onup>$PARAM[bar]</onup>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
+				<visible>$PARAM[when]</visible>
 				<itemlayout width="1076" height="76">
-					<include>EC_LibListRow</include>
+					<include content="EC_LibListRow">
+						<param name="id" value="$PARAM[id]"/>
+					</include>
 				</itemlayout>
 				<focusedlayout width="1076" height="76" infoupdate="100">
 					<include content="EC_LibListRow">
 						<param name="focused" value="true"/>
+						<param name="id" value="$PARAM[id]"/>
 					</include>
 				</focusedlayout>
 			</control>
 		</control>
+		</definition>
 	</include>
 	<include name="EC_GenericDetail">
 		<control type="group">
@@ -340,7 +351,7 @@
 		<value condition="ListItem.IsParentFolder">eclipse/icons/back_xl.png</value>
 		<value condition="Window.IsActive(games)">eclipse/icons/gamepad_xl.png</value>
 		<value condition="Window.IsActive(favouritesbrowser)">eclipse/icons/star_xl.png</value>
-		<value condition="Window.IsActive(programs) | Window.IsActive(addonbrowser)">eclipse/icons/app_xl.png</value>
+		<value condition="Window.IsActive(programs) | Window.IsActive(addonbrowser) | $EXP[EC_AddonsPage]">eclipse/icons/app_xl.png</value>
 		<value condition="ListItem.IsFolder">eclipse/icons/folder_xl.png</value>
 		<value>eclipse/icons/picture_xl.png</value>
 	</variable>

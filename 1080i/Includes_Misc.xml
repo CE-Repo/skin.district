@@ -537,6 +537,11 @@
 		<param name="title"/>
 		<param name="sub"/>
 		<param name="extra">Misc_None</param>
+		<!-- as a second page of a library window (Misc_AddonsPage): own ids, Kodi's sort buttons are there already -->
+		<param name="list">50</param>
+		<param name="bar">9000</param>
+		<param name="when">true</param>
+		<param name="sort">true</param>
 		<definition>
 			<!-- no EC_Background here: the window draws it itself, outside the content that fades -->
 			<include content="EC_TopBar">
@@ -553,8 +558,12 @@
 				</include>
 			</control>
 			<include>EC_GenericDetail</include>
-			<include>View_50_List</include>
-			<control type="grouplist" id="9000">
+			<include content="View_50_List">
+				<param name="id" value="$PARAM[list]"/>
+				<param name="bar" value="$PARAM[bar]"/>
+				<param name="when" value="$PARAM[when]"/>
+			</include>
+			<control type="grouplist" id="$PARAM[bar]">
 				<left>720</left>
 				<top>200</top>
 				<width>1040</width>
@@ -564,8 +573,8 @@
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<onup>noop</onup>
-				<ondown>50</ondown>
-				<onback>50</onback>
+				<ondown>$PARAM[list]</ondown>
+				<onback>$PARAM[list]</onback>
 				<include>Misc_SortButtons</include>
 				<include content="$PARAM[extra]"/>
 			</control>
@@ -586,7 +595,7 @@
 				<height>60</height>
 				<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
 				<!-- below the ".." (back) row the list keeps in an empty folder, as in the video and music views -->
-				<animation effect="slide" start="0,0" end="0,90" time="0" condition="Container.HasParent + Control.IsVisible(50)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,90" time="0" condition="Container.HasParent + Control.IsVisible($PARAM[list])">Conditional</animation>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
@@ -597,9 +606,39 @@
 					<label>$LOCALIZE[31230]</label>
 				</control>
 			</control>
-			<include>Misc_HiddenSortControls</include>
+			<include condition="$PARAM[sort]">Misc_HiddenSortControls</include>
 		</definition>
 	</include>
+	<!-- the add-ons of one kind in the video / music window -->
+	<include name="Misc_AddonsPage">
+		<param name="title"/>
+		<param name="extra"/>
+		<definition>
+			<control type="group">
+				<visible>$EXP[EC_AddonsPage]</visible>
+				<include content="Misc_MediaWindow">
+					<param name="title" value="$PARAM[title]"/>
+					<param name="extra" value="$PARAM[extra]"/>
+					<param name="list" value="510"/>
+					<param name="bar" value="9700"/>
+					<param name="when" value="$EXP[EC_AddonsPage]"/>
+					<param name="sort" value="false"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<variable name="Misc_PicturesTitle">
+		<value condition="$EXP[EC_AddonsPage]">$LOCALIZE[1039]</value>
+		<value>$LOCALIZE[1]</value>
+	</variable>
+	<variable name="Misc_GamesTitle">
+		<value condition="$EXP[EC_AddonsPage]">$LOCALIZE[35049]</value>
+		<value>$LOCALIZE[15016]</value>
+	</variable>
+	<variable name="Misc_FolderSub">
+		<value condition="$EXP[EC_AddonsPage]"/>
+		<value>$INFO[Container.FolderName]</value>
+	</variable>
 	<include name="Misc_AddonButtons">
 		<param name="kind">executable</param>
 		<definition>
@@ -622,6 +661,16 @@
 			<param name="kind" value="executable"/>
 		</include>
 	</include>
+	<include name="Misc_Extra_Video">
+		<include content="Misc_AddonButtons">
+			<param name="kind" value="video"/>
+		</include>
+	</include>
+	<include name="Misc_Extra_Music">
+		<include content="Misc_AddonButtons">
+			<param name="kind" value="audio"/>
+		</include>
+	</include>
 	<include name="Misc_Extra_Games">
 		<include content="Misc_AddonButtons">
 			<param name="kind" value="game"/>
@@ -631,16 +680,19 @@
 		<include content="EC_SubNavButton">
 			<param name="id" value="6"/>
 			<param name="label" value="$LOCALIZE[31563]"/>
+			<param name="visible" value="!$EXP[EC_AddonsPage]"/>
 		</include>
 		<include content="EC_SubNavButton">
 			<param name="id" value="7"/>
 			<param name="label" value="$LOCALIZE[31564]"/>
+			<param name="visible" value="!$EXP[EC_AddonsPage]"/>
 		</include>
 		<include content="Misc_SubNavRadio">
 			<param name="id" value="9"/>
 			<param name="label" value="$LOCALIZE[31565]"/>
 			<param name="width" value="160"/>
 			<param name="rx" value="128"/>
+			<param name="visible" value="!$EXP[EC_AddonsPage]"/>
 		</include>
 		<include content="Misc_AddonButtons">
 			<param name="kind" value="image"/>

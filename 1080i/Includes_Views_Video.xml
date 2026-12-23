@@ -110,7 +110,6 @@
 		<!-- other add-ons: the list's own name, but the add-on's on its first page, where the category is often a slogan. A path
 		     without "?" may be either, eclipse_facts.py tells -->
 		<value condition="$EXP[VidView_IsAddon] + !String.IsEmpty(Container.PluginCategory) + [String.Contains(Container.FolderPath,?) | [!String.IsEmpty(Window(Home).Property(eclipse.list.sub)) + String.IsEqual(Window(Home).Property(eclipse.list.sub),Container.FolderPath)]]">$INFO[Container.PluginCategory]</value>
-		<value condition="String.StartsWith(Container.FolderPath,addons://sources/video)">$LOCALIZE[1037]</value>
 		<value condition="!String.IsEmpty(Container.FolderName)">$INFO[Container.FolderName]</value>
 		<value>$LOCALIZE[3]</value>
 	</variable>
@@ -166,8 +165,6 @@
 	<variable name="VidView_Caption">
 		<value condition="$EXP[VidView_AddonCounted]">$VAR[VidView_AddonCount]$VAR[VidView_AddonLeft]</value>
 		<value condition="$EXP[VidView_IsAddon]"/>
-		<value condition="String.StartsWith(Container.FolderPath,addons://) + Integer.IsEqual(Container.NumItems,1)">$LOCALIZE[31528]</value>
-		<value condition="String.StartsWith(Container.FolderPath,addons://) + Integer.IsGreater(Container.NumItems,1)">$INFO[Container.NumItems] $LOCALIZE[31529]</value>
 		<value condition="$EXP[VidView_IsLibSeasons]">$VAR[VidView_ShowSeasons]$VAR[VidView_ShowLeft]</value>
 		<value condition="$EXP[VidView_IsLibEpisodes]">$VAR[VidView_EpisodeCount]$VAR[VidView_ItemsLeft]</value>
 		<value condition="$EXP[VidView_IsLibMovies]">$VAR[VidView_TitleCount]$VAR[VidView_ItemsLeft]</value>
@@ -1878,6 +1875,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
+				<visible>!$EXP[EC_AddonsPage]</visible>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
 				<itemlayout width="189" height="264" infoupdate="100">
 					<include content="VidView_GridItem">
@@ -1919,6 +1917,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
+				<visible>!$EXP[EC_AddonsPage]</visible>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres) | Container.Content(videos)</visible>
 				<itemlayout width="190" height="264" infoupdate="100">
 					<include content="VidView_GridItem">
@@ -2069,6 +2068,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31314">list</viewtype>
+				<visible>!$EXP[EC_AddonsPage]</visible>
 				<visible>Container.Content(episodes)</visible>
 				<itemlayout width="1146" height="157" infoupdate="100">
 					<include>VidView_EpisodeRow</include>
@@ -2285,6 +2285,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31329">bigwide</viewtype>
+				<visible>!$EXP[EC_AddonsPage]</visible>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
 				<itemlayout width="1146" height="157" infoupdate="100">
 					<include content="VidView_EpisodeRow">
@@ -2319,6 +2320,7 @@
 				<onright>9000</onright>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
+				<visible>!$EXP[EC_AddonsPage]</visible>
 				<itemlayout width="1108" height="78">
 					<include content="EC_LibListRow">
 						<param name="w" value="1100"/>
@@ -2749,6 +2751,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
+				<visible>!$EXP[EC_AddonsPage]</visible>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
 				<itemlayout width="171" height="312" infoupdate="100">
 					<include>VidView_StripItem</include>
@@ -2889,6 +2892,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31321">wide</viewtype>
+				<visible>!$EXP[EC_AddonsPage]</visible>
 				<itemlayout width="343" height="264" infoupdate="100">
 					<include>VidView_WideItem</include>
 				</itemlayout>
@@ -2918,31 +2922,38 @@
 		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
-			<include content="EC_LibCard">
-				<param name="narrow" value="!$EXP[VidView_Wide]"/>
-				<param name="wide" value="Control.IsVisible(501) | Control.IsVisible(505)"/>
-			</include>
-			<include>VidView_Detail</include>
-			<include>VidView_502_Spotlight</include>
 			<control type="group">
-				<include content="EC_LibCardFit">
+				<visible>!$EXP[EC_AddonsPage]</visible>
+				<include content="EC_LibCard">
 					<param name="narrow" value="!$EXP[VidView_Wide]"/>
 					<param name="wide" value="Control.IsVisible(501) | Control.IsVisible(505)"/>
 				</include>
-				<include>VidView_500_Grid</include>
-				<include>VidView_501_Wall</include>
-				<include>VidView_503_Episodes</include>
-				<include>VidView_SeasonBar</include>
-				<include>VidView_509_Rows</include>
-				<include>VidView_505_Wide</include>
-				<include>VidView_50_List</include>
-				<include>VidView_Empty</include>
-				<include>VidView_Header</include>
+				<include>VidView_Detail</include>
+				<include>VidView_502_Spotlight</include>
+				<control type="group">
+					<include content="EC_LibCardFit">
+						<param name="narrow" value="!$EXP[VidView_Wide]"/>
+						<param name="wide" value="Control.IsVisible(501) | Control.IsVisible(505)"/>
+					</include>
+					<include>VidView_500_Grid</include>
+					<include>VidView_501_Wall</include>
+					<include>VidView_503_Episodes</include>
+					<include>VidView_SeasonBar</include>
+					<include>VidView_509_Rows</include>
+					<include>VidView_505_Wide</include>
+					<include>VidView_50_List</include>
+					<include>VidView_Empty</include>
+					<include>VidView_Header</include>
+				</control>
+				<include content="EC_LibraryTopLine">
+					<param name="gid" value="9400"/>
+					<param name="p" value="940"/>
+					<param name="ondown" value="50"/>
+				</include>
 			</control>
-			<include content="EC_LibraryTopLine">
-				<param name="gid" value="9400"/>
-				<param name="p" value="940"/>
-				<param name="ondown" value="50"/>
+			<include content="Misc_AddonsPage">
+				<param name="title" value="$LOCALIZE[1037]"/>
+				<param name="extra" value="Misc_Extra_Video"/>
 			</include>
 		</control>
 	</include>
