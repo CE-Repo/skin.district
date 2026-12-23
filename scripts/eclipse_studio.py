@@ -61,6 +61,7 @@ import xbmcvfs
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
 import eclipse_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
 import eclipse_next  # noqa: E402  (a show's next episode)
+import eclipse_facts
 import eclipse_spoiler  # noqa: E402  (blurred stills of unwatched episodes)
 from eclipse_common import HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, window_labels  # noqa: E402
 
@@ -712,6 +713,7 @@ def videos():
     views = ViewMemory()
     lib = LibRatings(home)
     stills = eclipse_spoiler.Stills(home, open_image, logger('eclipse_spoiler'))
+    facts = eclipse_facts.Facts(home)
     info = xbmc.getInfoLabel
     away = 0.0
     tick_at = activity = time.time()
@@ -761,6 +763,7 @@ def videos():
                     next_episode(home)
                     bar_folder = season_bar(home, bar_folder)
                     stills.check()
+                    facts.check()
                     if views.check():  # a new folder: its saved view
                         activity = now
                     views_hot = views.loading or bool(views.plugin)

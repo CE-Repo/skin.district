@@ -405,6 +405,43 @@
 		<value condition="$EXP[MusicView_IsArtist]">$INFO[ListItem.Property(Artist_Description)]</value>
 		<value>$INFO[ListItem.Property(Album_Description)]</value>
 	</variable>
+	<!-- Eclipse: a short text leaves room in the card: under it a line each, as many as fit, as in the video library
+	     (VidView_FillLine): an album's style and mood, an artist's founding year or birthday, style and active years.
+	     Hidden textboxes 7755-7757 of 7 lines -->
+	<expression name="MusicView_HasFill_a">[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))] | [$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Born))] | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style))]</expression>
+	<variable name="MusicView_Fill_a">
+		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))">$LOCALIZE[31679]: $INFO[ListItem.Property(Artist_Formed)]</value>
+		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Born))">$LOCALIZE[31681]: $INFO[ListItem.Property(Artist_Born)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style))">$LOCALIZE[31389]: $INFO[ListItem.Property(Album_Style)]</value>
+	</variable>
+	<variable name="MusicView_FillR_a">
+		<value condition="$EXP[MusicView_HasFill_a]">[CR]x</value>
+	</variable>
+	<expression name="MusicView_HasFill_b">[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Style))] | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Mood))]</expression>
+	<variable name="MusicView_Fill_b">
+		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Style))">$LOCALIZE[31389]: $INFO[ListItem.Property(Artist_Style)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Mood))">$LOCALIZE[31598]: $INFO[ListItem.Property(Album_Mood)]</value>
+	</variable>
+	<variable name="MusicView_FillR_b">
+		<value condition="$EXP[MusicView_HasFill_b]">[CR]x</value>
+	</variable>
+	<expression name="MusicView_HasFill_c">[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))]</expression>
+	<variable name="MusicView_Fill_c">
+		<value condition="$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))">$LOCALIZE[31683]: $INFO[ListItem.Property(Artist_YearsActive)]</value>
+	</variable>
+	<variable name="MusicView_FillR_c">
+		<value condition="$EXP[MusicView_HasFill_c]">[CR]x</value>
+	</variable>
+	<variable name="MusicView_FillR_title">
+		<value condition="Integer.IsGreater(Container(7751).NumPages,1)">[CR]x[CR]x</value>
+		<value condition="Integer.IsGreater(Container(7753).NumPages,1)">[CR]x</value>
+	</variable>
+	<variable name="MusicView_FillR_play">
+		<value condition="$EXP[Music_IsPlaying]">[CR]x[CR]x[CR]x</value>
+	</variable>
+	<variable name="MusicView_FillUsed">
+		<value>$VAR[MusicView_SpotText]$VAR[MusicView_FillR_title]$VAR[MusicView_FillR_play]</value>
+	</variable>
 	<include name="MusicView_SpotHero">
 		<control type="group">
 			<left>page_margin</left>
@@ -865,59 +902,68 @@
 					     under a title of one, two and three lines -->
 					<control type="textbox">
 						<width>500</width>
-						<height>252</height>
+						<height max="252">auto</height>
 						<font>body_24</font>
 						<textcolor>$VAR[EC_Body]</textcolor>
-						<label>$INFO[ListItem.Property(Album_Description)]</label>
-						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<label>$VAR[MusicView_SpotText]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
 						<visible>!$EXP[Music_IsPlaying] + !Integer.IsGreater(Container(7751).NumPages,1) + !Integer.IsGreater(Container(7753).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
-						<height>216</height>
+						<height max="216">auto</height>
 						<font>body_24</font>
 						<textcolor>$VAR[EC_Body]</textcolor>
-						<label>$INFO[ListItem.Property(Album_Description)]</label>
-						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<label>$VAR[MusicView_SpotText]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
 						<visible>!$EXP[Music_IsPlaying] + !Integer.IsGreater(Container(7751).NumPages,1) + Integer.IsGreater(Container(7753).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
-						<height>180</height>
+						<height max="180">auto</height>
 						<font>body_24</font>
 						<textcolor>$VAR[EC_Body]</textcolor>
-						<label>$INFO[ListItem.Property(Album_Description)]</label>
-						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<label>$VAR[MusicView_SpotText]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
 						<visible>!$EXP[Music_IsPlaying] + Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
-						<height>144</height>
+						<height max="144">auto</height>
 						<font>body_24</font>
 						<textcolor>$VAR[EC_Body]</textcolor>
-						<label>$INFO[ListItem.Property(Album_Description)]</label>
-						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<label>$VAR[MusicView_SpotText]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
 						<visible>$EXP[Music_IsPlaying] + !Integer.IsGreater(Container(7753).NumPages,1) + !Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
-						<height>108</height>
+						<height max="108">auto</height>
 						<font>body_24</font>
 						<textcolor>$VAR[EC_Body]</textcolor>
-						<label>$INFO[ListItem.Property(Album_Description)]</label>
-						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<label>$VAR[MusicView_SpotText]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
 						<visible>$EXP[Music_IsPlaying] + Integer.IsGreater(Container(7753).NumPages,1) + !Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
 					<control type="textbox">
 						<width>500</width>
-						<height>72</height>
+						<height max="72">auto</height>
 						<font>body_24</font>
 						<textcolor>$VAR[EC_Body]</textcolor>
-						<label>$INFO[ListItem.Property(Album_Description)]</label>
-						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+						<label>$VAR[MusicView_SpotText]</label>
+						<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + Integer.IsGreater(Container(7758).NumPages,1)</autoscroll>
 						<visible>$EXP[Music_IsPlaying] + Integer.IsGreater(Container(7751).NumPages,1)</visible>
 					</control>
+					<include content="EC_GapIf"><param name="h" value="14"/><param name="when" value="[$EXP[MusicView_HasFill_a] + !Integer.IsGreater(Container(7755).NumPages,1)] | [$EXP[MusicView_HasFill_b] + !Integer.IsGreater(Container(7756).NumPages,1)] | [$EXP[MusicView_HasFill_c] + !Integer.IsGreater(Container(7757).NumPages,1)]"/></include>
+					<include content="VidView_FillLine"><param name="label" value="$VAR[MusicView_Fill_a]"/><param name="when" value="$EXP[MusicView_HasFill_a] + !Integer.IsGreater(Container(7755).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="label" value="$VAR[MusicView_Fill_b]"/><param name="when" value="$EXP[MusicView_HasFill_b] + !Integer.IsGreater(Container(7756).NumPages,1)"/></include>
+					<include content="VidView_FillLine"><param name="label" value="$VAR[MusicView_Fill_c]"/><param name="when" value="$EXP[MusicView_HasFill_c] + !Integer.IsGreater(Container(7757).NumPages,1)"/></include>
 				</control>
+				<!-- what still fits under the text (MusicView_Fill_*); 7758: the text is longer than its box, only then it scrolls -->
+				<include content="VidView_FillMeasure"><param name="id" value="7758"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7755"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]$VAR[MusicView_FillR_a]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7756"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]$VAR[MusicView_FillR_a]$VAR[MusicView_FillR_b]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7757"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]$VAR[MusicView_FillR_a]$VAR[MusicView_FillR_b]$VAR[MusicView_FillR_c]"/></include>
 				<!-- one line of the title font: more than one page = the title wraps -->
 				<control type="textbox" id="7753">
 					<left>0</left>

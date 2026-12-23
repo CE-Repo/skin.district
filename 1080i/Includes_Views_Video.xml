@@ -453,6 +453,88 @@
 	<!-- palette colours of the card pieces on the control (<colordiffuse>), not on the texture: refreshed every frame,
 	     so the cards need no fast infoupdate for them (see EC_Artwork, Includes_Common.xml) -->
 	<!-- the plot of the detail panel, max px high (35 px per line) -->
+	<!-- Eclipse: a short plot leaves room in the card: under Regie a line each for cast, writers and country, as many as fit
+	     (cast and writers from scripts/eclipse_facts.py). The card holds 11 lines of 35 px for plot and lines, less one each for
+	     tagline, ratings, second chip row, a wrapped title and TMDb Helper's cast line (the heights of VidView_PlotBox).
+	     Hidden textboxes 7744-7746 of 11 lines hold the plot, an x for each line gone (VidView_FillUsed) and for each line
+	     to add: one page = it fits -->
+	<expression name="VidView_FactsMine">String.IsEqual(Window(Home).Property(eclipse.facts.id),ListItem.DBID) + String.IsEqual(Window(Home).Property(eclipse.facts.type),ListItem.DBType)</expression>
+	<expression name="VidView_HasFill_cast">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.cast)) + ![$EXP[VidView_CastOn]]</expression>
+	<expression name="VidView_HasFill_wri">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.writer))</expression>
+	<expression name="VidView_HasFill_land">[$EXP[VidView_FactsMine] | String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [!String.IsEmpty(ListItem.Country) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]]</expression>
+	<variable name="VidView_Fill_cast">
+		<value condition="true">$LOCALIZE[31714]: $INFO[Window(Home).Property(eclipse.facts.cast)]</value>
+	</variable>
+	<variable name="VidView_Fill_wri">
+		<value condition="true">$LOCALIZE[31962]: $INFO[Window(Home).Property(eclipse.facts.writer)]</value>
+	</variable>
+	<variable name="VidView_Fill_land">
+		<value condition="!String.IsEmpty(ListItem.Country)">$LOCALIZE[31960]: $INFO[ListItem.Country]</value>
+		<value condition="$EXP[VidView_Svc]">$LOCALIZE[31960]: $INFO[Window(Home).Property(TMDbHelper.ListItem.country)]</value>
+	</variable>
+	<variable name="VidView_FillR_cast">
+		<value condition="$EXP[VidView_HasFill_cast]">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_wri">
+		<value condition="$EXP[VidView_HasFill_wri]">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_land">
+		<value condition="$EXP[VidView_HasFill_land]">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_tag">
+		<value condition="$EXP[VidView_TaglineOn]">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_rate">
+		<value condition="$EXP[VidInfo_RatingsRow]">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_pill">
+		<value condition="$EXP[VidView_PillsTwo]">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_title">
+		<value condition="![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_castrow">
+		<value condition="$EXP[VidView_CastOn]">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillUsed">
+		<value>$VAR[VidView_Plot]$VAR[VidView_FillR_tag]$VAR[VidView_FillR_rate]$VAR[VidView_FillR_pill]$VAR[VidView_FillR_title]$VAR[VidView_FillR_castrow]</value>
+	</variable>
+	<!-- the plot is longer than its box: only then it scrolls (a box of auto height scrolls a line even when all of it fits); autoscroll resolves no $EXP.
+	     7748: a collection's box holds up to 13 lines, less one for logo or wrapped title and one per credit row -->
+	<variable name="VidView_FillR_settitle">
+		<value condition="$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)">[CR]x</value>
+	</variable>
+	<variable name="VidView_FillR_setrows">
+		<value condition="$EXP[VidView_SetRows2]">[CR]x[CR]x</value>
+		<value condition="$EXP[VidView_SetRows1]">[CR]x</value>
+	</variable>
+	<include name="VidView_FillLine">
+		<definition>
+			<control type="label">
+				<width>vv_panel_w</width>
+				<height>32</height>
+				<font>ui_24_reg</font>
+				<textcolor>$VAR[EC_Body]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[when]</visible>
+				<include>Anim_FadeVisible</include>
+			</control>
+		</definition>
+	</include>
+	<!-- unseen: more than one page = its text does not fit -->
+	<include name="VidView_FillMeasure">
+		<definition>
+			<control type="textbox" id="$PARAM[id]">
+				<left>0</left>
+				<top>0</top>
+				<width>500</width>
+				<height>$PARAM[h]</height>
+				<font>body_24</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
 	<include name="VidView_PlotBox">
 		<definition>
 			<control type="textbox">
@@ -462,7 +544,7 @@
 				<font>body_24</font>
 				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + [[!String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(Container(7747).NumPages,1)] | [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(Container(7748).NumPages,1)]]</autoscroll>
 				<visible>$PARAM[when]</visible>
 			</control>
 		</definition>
@@ -962,6 +1044,7 @@
 				<height>4</height>
 				<texture/>
 			</control>
+			<include content="EC_GapIf"><param name="h" value="10"/><param name="when" value="[$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)] | [$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)] | [$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)]"/></include>
 			<!-- Regie / cast right under the plot; the ratings are docked to the bottom of the card (VidView_Detail) -->
 			<control type="label">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -981,6 +1064,9 @@
 				<label>$VAR[VidView_Cast]</label>
 				<visible>$EXP[VidView_CastOn]</visible>
 			</control>
+			<include content="VidView_FillLine"><param name="label" value="$VAR[VidView_Fill_cast]"/><param name="when" value="$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="label" value="$VAR[VidView_Fill_wri]"/><param name="when" value="$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="label" value="$VAR[VidView_Fill_land]"/><param name="when" value="$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)"/></include>
 		</definition>
 	</include>
 	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
@@ -1102,6 +1188,12 @@
 						<param name="gap" value="20"/>
 					</include>
 				</control>
+				<!-- what still fits under Regie (VidView_FillLine) -->
+				<include content="VidView_FillMeasure"><param name="id" value="7747"/><param name="h" value="392"/><param name="label" value="$VAR[VidView_FillUsed]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7748"/><param name="h" value="463"/><param name="label" value="$VAR[VidView_Plot]$VAR[VidView_FillR_settitle]$VAR[VidView_FillR_setrows]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7744"/><param name="h" value="392"/><param name="label" value="$VAR[VidView_FillUsed]$VAR[VidView_FillR_cast]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7745"/><param name="h" value="392"/><param name="label" value="$VAR[VidView_FillUsed]$VAR[VidView_FillR_cast]$VAR[VidView_FillR_wri]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7746"/><param name="h" value="392"/><param name="label" value="$VAR[VidView_FillUsed]$VAR[VidView_FillR_cast]$VAR[VidView_FillR_wri]$VAR[VidView_FillR_land]"/></include>
 				<!-- one line of the title font: more than one page = the title wraps -->
 				<control type="textbox" id="7743">
 					<left>0</left>
