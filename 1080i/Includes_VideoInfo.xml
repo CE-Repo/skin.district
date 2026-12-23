@@ -31,13 +31,13 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.infofanart))">$INFO[Window(Home).Property(eclipse.infofanart)]</value>
 		<value>$VAR[VidInfo_FanartPick]</value>
 	</variable>
-	<!-- with Cycle fanart: the random picture drawn for this item (eclipse_host.py, NextInfoFanart), else the one Home
-	     shows of it; both only when they are this item's. Then its own fanart; episodes without Cycle fanart: their still
-	     (not an unwatched one's with spoiler protection) -->
+	<!-- an episode: its still, unless spoiler protection hides it (VidView_Spoiler). Else, with Cycle fanart, the random picture
+	     drawn for this item (eclipse_host.py, NextInfoFanart) or the one Home shows of it; both only when they are this
+	     item's. Then its own fanart -->
 	<variable name="VidInfo_FanartPick">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !$EXP[VidView_Spoiler]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(eclipse.infofanart.next)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.show),ListItem.TvShowDBID)] | [String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(ListItem.Label) + String.IsEqual(Window(Home).Property(eclipse.infofanart.next.label),ListItem.Label)]]">$INFO[Window(Home).Property(eclipse.infofanart.next)]</value>
 		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.show),ListItem.TvShowDBID)]]">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !$EXP[EC_FanartCycleOn] + !$EXP[VidView_Spoiler]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
@@ -1546,26 +1546,26 @@
 						<width>640</width>
 						<height>30</height>
 						<texture/>
-						<visible>$EXP[EC_LogoInfo]</visible>
+						<visible>$EXP[EC_LogoPage]</visible>
 					</control>
 					<control type="image">
 						<width>640</width>
 						<height>42</height>
 						<texture/>
-						<visible>$EXP[EC_LogoInfo] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
+						<visible>$EXP[EC_LogoPage] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
 					</control>
 					<control type="image">
 						<width>640</width>
 						<height>150</height>
 						<aspectratio align="left" aligny="center">keep</aspectratio>
 						<fadetime>280</fadetime>
-						<texture background="true">$VAR[EC_LogoImgInfo]</texture>
-						<visible>$EXP[EC_LogoInfo]</visible>
+						<texture background="true">$VAR[EC_LogoImgView]</texture>
+						<visible>$EXP[EC_LogoPage]</visible>
 					</control>
 					<control type="group">
 						<width>690</width>
 						<height>180</height>
-						<visible>!$EXP[EC_LogoInfo]</visible>
+						<visible>!$EXP[EC_LogoPage]</visible>
 						<control type="textbox">
 							<left>0</left>
 							<top>56</top>
@@ -1574,7 +1574,7 @@
 							<font>title_info_92</font>
 							<textcolor>$VAR[EC_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<visible>!$EXP[EC_LogoInfo] + !Integer.IsGreater(Container(7791).NumPages,1)</visible>
+							<visible>!$EXP[EC_LogoPage] + !Integer.IsGreater(Container(7791).NumPages,1)</visible>
 						</control>
 						<control type="textbox">
 							<left>0</left>
@@ -1584,7 +1584,7 @@
 							<font>title_info_68</font>
 							<textcolor>$VAR[EC_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<visible>!$EXP[EC_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + !Integer.IsGreater(Container(7795).NumPages,1)</visible>
+							<visible>!$EXP[EC_LogoPage] + Integer.IsGreater(Container(7791).NumPages,1) + !Integer.IsGreater(Container(7795).NumPages,1)</visible>
 						</control>
 						<control type="textbox">
 							<left>0</left>
@@ -1594,7 +1594,7 @@
 							<font>title_info_50</font>
 							<textcolor>$VAR[EC_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<visible>!$EXP[EC_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + !Integer.IsGreater(Container(7792).NumPages,1)</visible>
+							<visible>!$EXP[EC_LogoPage] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + !Integer.IsGreater(Container(7792).NumPages,1)</visible>
 						</control>
 						<control type="textbox">
 							<left>0</left>
@@ -1604,7 +1604,7 @@
 							<font>title_info_42</font>
 							<textcolor>$VAR[EC_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<visible>!$EXP[EC_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + Integer.IsGreater(Container(7792).NumPages,1) + !Integer.IsGreater(Container(7794).NumPages,1)</visible>
+							<visible>!$EXP[EC_LogoPage] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + Integer.IsGreater(Container(7792).NumPages,1) + !Integer.IsGreater(Container(7794).NumPages,1)</visible>
 						</control>
 						<control type="textbox">
 							<left>0</left>
@@ -1614,7 +1614,7 @@
 							<font>title_info_36</font>
 							<textcolor>$VAR[EC_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<visible>!$EXP[EC_LogoInfo] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + Integer.IsGreater(Container(7792).NumPages,1) + Integer.IsGreater(Container(7794).NumPages,1)</visible>
+							<visible>!$EXP[EC_LogoPage] + Integer.IsGreater(Container(7791).NumPages,1) + Integer.IsGreater(Container(7795).NumPages,1) + Integer.IsGreater(Container(7792).NumPages,1) + Integer.IsGreater(Container(7794).NumPages,1)</visible>
 						</control>
 					</control>
 					<include content="EC_GapIf"><param name="h" value="20"/><param name="when" value="true"/></include>
@@ -1671,7 +1671,7 @@
 						<height>150</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[EC_LogoInfo]]</visible>
+						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[EC_LogoPage]]</visible>
 						<control type="textbox">
 							<width>640</width>
 							<height max="150">auto</height>
@@ -1690,7 +1690,7 @@
 						<height>186</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[EC_LogoInfo]]]</visible>
+						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[EC_LogoPage]]]</visible>
 						<control type="textbox">
 							<width>640</width>
 							<height max="186">auto</height>
@@ -6133,8 +6133,9 @@
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
-	<expression name="VidInfo_HasTag">!String.IsEmpty(ListItem.Tagline) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.TVShowTitle)]</expression>
+	<expression name="VidInfo_HasTag">$EXP[EC_LogoInfoEp] | !String.IsEmpty(ListItem.Tagline) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.TVShowTitle)]</expression>
 	<variable name="VidInfo_Tag">
+		<value condition="$EXP[EC_LogoInfoEp]">$VAR[VidInfo_Title]$INFO[ListItem.Season,  ·  $LOCALIZE[20373] ,]$INFO[ListItem.Episode,  ·  $LOCALIZE[20359] ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season,  ·  $LOCALIZE[20373] ,]$INFO[ListItem.Episode,  ·  $LOCALIZE[20359] ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Tagline]</value>

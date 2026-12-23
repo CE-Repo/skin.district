@@ -34,6 +34,7 @@ Eclipse is built on [Moonrise](https://github.com/CE-Repo/skin.moonrise) and kee
 
 ### Info page
 - Below the cast, from TMDb Helper: **directing & crew**, **the same film series**, **recommendations**, **similar titles**, **trailers & videos**, **images** and **reviews**. Each widget can be hidden under *Skin settings → Info page*.
+- **Episodes** show their still (the show's fanart while *Hide episode picture* applies), the show's clearlogo and their own name in the line above the plot.
 - Films and shows in these widgets open their own info page, also when they are not in your library; Back returns to where you came from. Videos play with the YouTube add-on.
 - **Ratings as shields** (as in TinyPPI, monochrome in the theme's accent): age rating, IMDb, TMDb, Metacritic, Rotten Tomatoes, Popcornmeter and more under the title, awards (Oscar, Golden Globe, BAFTA, Emmy) in the When-to-watch card – via TMDb Helper (*Use online ratings* + an OMDb key for most sources). The Video OSD and the fullscreen info show the same ratings under the plot (skin setting *In the player* under the ratings); the media flags sit as text at the start of the line under the title.
 - **People:** OK on someone in the cast or crew – on the info page or in the Video OSD – opens their page: photo, age, birthday and place, biography, and rows with their films, TV shows and work behind the camera.
