@@ -117,7 +117,7 @@ BIO_BUTTON = 9002  # person pages: Biography
 BIO_WAIT = 1.5     # seconds a biography is awaited before the focus goes to the rows
 
 
-class TmdbWatch(object):
+class TmdbWatch:
     """Marks the focused item as timed out when TMDb Helper's service has not answered for it."""
 
     def __init__(self, home):
@@ -262,7 +262,7 @@ def first_studio(studio):
 # type or "none">); the video library loop below applies it to each new plugin folder.
 
 
-class ViewMemory(object):
+class ViewMemory:
     """Call check() from a loop while the video window is in front."""
 
     def __init__(self):
@@ -428,7 +428,7 @@ def reviews_fetch(key, tmdb_type, tmdb_id):
 def reviews_load_cache(home):
     """{item: reviews} kept by earlier runs in this Kodi session."""
     try:
-        return dict((tuple(item), reviews) for item, reviews in json.loads(home.getProperty(REVIEWS_CACHE) or '[]'))
+        return {tuple(item): reviews for item, reviews in json.loads(home.getProperty(REVIEWS_CACHE) or '[]')}
     except (ValueError, TypeError):
         return {}
 
@@ -587,7 +587,7 @@ def main():
     reviews.join(3 * REVIEWS_TIMEOUT)  # it ends with the dialog (at most one request later)
 
 
-class LibRatings(object):
+class LibRatings:
     """Ratings of the focused library item: from the cache at once, else from TMDb Helper's service
     (it looks the focused item up anyway) once it has finished that item; see the module doc. A collection shows
     its first film's: the service does not look that one up, so the hidden list SET_LIST does."""

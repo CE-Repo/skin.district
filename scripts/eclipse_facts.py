@@ -149,7 +149,7 @@ def show_of(item):
     return found.group(1) if found and item[0] in ('season', 'episode') else ''
 
 
-class Facts(object):
+class Facts:
 
     def __init__(self, home):
         self.home = home

@@ -41,10 +41,9 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-import eclipse_next
+import eclipse_next  # noqa: E402
 from eclipse_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items,  # noqa: E402
                              window_labels, write_items)
-
 
 HERO = 9101
 TOKEN = 'eclipse.home.token'
@@ -134,7 +133,7 @@ log = logger('eclipse_home')
 # ==============================================================================================
 # cache
 # ==============================================================================================
-class Cache(object):
+class Cache:
     """{key: {'t': saved, 'r': {ratings} | None, 'rt': saved, 'tr': url | '' , 'trt': saved}}"""
 
     def __init__(self):
@@ -251,7 +250,7 @@ def service_matches(key):
     return title.lower() == name
 
 
-class ServiceRatings(object):
+class ServiceRatings:
     """The ratings TMDb Helper's service has written for the item behind key: a dict once the
     service has finished it (two looks in a row, so a ratings thread that is only starting is
     not taken for a finished one), else None."""
@@ -270,16 +269,16 @@ class ServiceRatings(object):
             self.seen = 0
         if self.seen < 2:
             return None
-        return dict((name, value) for name, value in zip(RATINGS, info_labels(*SVC_RATINGS)) if value)
+        return {name: value for name, value in zip(RATINGS, info_labels(*SVC_RATINGS)) if value}
 
 
 def read_list(list_id):
     """The first item of a hidden data list as ratings dict (one info label call for all ratings)."""
     values = info_labels(*('Container(%d).ListItem(0).Property(%s)' % (list_id, name) for name in RATINGS))
-    return dict((name, value) for name, value in zip(RATINGS, values) if value)
+    return {name: value for name, value in zip(RATINGS, values) if value}
 
 
-class Fetch(object):
+class Fetch:
     """One plugin call through a hidden list: path written to a property, result read back."""
 
     def __init__(self, home, prop, list_id):

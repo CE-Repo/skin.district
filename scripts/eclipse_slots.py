@@ -165,7 +165,7 @@ def menu(pos):
 
 
 def read_slot(kind, num):
-    return dict((f, skin_string('%s.%d.%s' % (kind, num, f))) for f in SLOT_FIELDS)
+    return {f: skin_string('%s.%d.%s' % (kind, num, f)) for f in SLOT_FIELDS}
 
 
 def write_slot(kind, num, values):
@@ -380,7 +380,7 @@ CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
 def cmenu_load():
     items = []
     for n in range(1, CMENU_SLOTS + 1):
-        item = dict((f.lower(), skin_string('CustomMenu.%d.%s' % (n, f))) for f in CMENU_FIELDS)
+        item = {f.lower(): skin_string('CustomMenu.%d.%s' % (n, f)) for f in CMENU_FIELDS}
         if not item['path']:
             break
         items.append(item)

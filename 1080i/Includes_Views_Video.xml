@@ -21,8 +21,8 @@
 	<expression name="VidView_HasRating">!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)</expression>
 	<expression name="VidView_TVDone">!String.IsEmpty(ListItem.Property(UnWatchedEpisodes)) + Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidView_SetDone">String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(ListItem.Property(Total)) + String.IsEqual(ListItem.Property(Watched),ListItem.Property(Total))</expression>
-	<!-- an add-on video (no library type, or "video") with a running time counts too: it gets the "Wann passt es?"
-	     card (length, end time, resume) instead of an empty "Fortschritt" that only knows episode counts -->
+	<!-- an add-on video (no library type, or "video") with a running time counts too: it gets the facts card
+	     (length, end time, resume) instead of an empty "Fortschritt" that only knows episode counts -->
 	<expression name="VidView_IsPlayable">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo) | [[String.IsEmpty(ListItem.DBType) | String.IsEqual(ListItem.DBType,video)] + !ListItem.IsFolder + !String.IsEmpty(ListItem.Duration)]</expression>
 	<expression name="VidView_DetailOn">!$EXP[VidView_Wide] + Integer.IsGreater(Container.NumItems,0)</expression>
 	<!-- the button bar (9000) shows only while it has focus: items, top menu or anything else -> faded out -->
@@ -177,10 +177,6 @@
 	<variable name="VidView_FilterLabel">
 		<value condition="System.Setting(hidewatched)">$LOCALIZE[31081]</value>
 		<value>$LOCALIZE[31689]</value>
-	</variable>
-	<variable name="VidView_SortArrow">
-		<value condition="Container.SortDirection(descending)">↓</value>
-		<value>↑</value>
 	</variable>
 	<variable name="VidView_Status">
 		<value condition="String.IsEqual(ListItem.DBType,set) + $EXP[VidView_SetDone]">$LOCALIZE[31301]</value>
@@ -529,12 +525,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
-	</variable>
-	<variable name="VidView_PosterArt">
-		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
-		<value>$INFO[ListItem.Icon]</value>
 	</variable>
 	<!-- palette colours of the card pieces on the control (<colordiffuse>), not on the texture: refreshed every frame,
 	     so the cards need no fast infoupdate for them (see EC_Artwork, Includes_Common.xml) -->
@@ -901,7 +891,7 @@
 					<visible>$EXP[VidView_GenreCard]</visible>
 				</control>
 				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[VidView_PosterArt]"/>
+					<param name="art" value="$VAR[ListItemArt]"/>
 					<param name="mask" value="$PARAM[mask]"/>
 				</include>
 				<control type="group">
@@ -1075,7 +1065,7 @@
 				<include content="VidView_PillFixed">
 					<param name="w" value="44"/>
 				</include>
-				<label>$VAR[VidView_SortArrow]</label>
+				<label>$VAR[SortArrow]</label>
 				<onclick>SendClick(4)</onclick>
 				<visible>Control.IsEnabled(4)</visible>
 			</control>
@@ -1256,10 +1246,10 @@
 	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
 	     grouplist holding [invisible twin of everything above + credits]; when the panel is too full the twin
 	     keeps the credits below the ratings instead of on top of them -->
-	<!-- the focused item has the "Wann passt es?" card -->
+	<!-- the focused item has the facts card: length, end time, progress -->
 	<expression name="VidView_FactsOn">[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<include name="VidView_Detail">
-		<!-- the card from the logo to Regie / cast, 40 px above the "Wann passt es?" card; without that one down to the bottom -->
+		<!-- the card from the logo to Regie / cast, 40 px above the facts card; without that one down to the bottom -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>vv_top</top>
@@ -1305,7 +1295,7 @@
 				<param name="page" value="true"/>
 			</include>
 		</control>
-		<!-- the glass card behind "Wann passt es?"; beside the panel, not in it, so that it does not dim while the list moves.
+		<!-- the glass card behind the facts; beside the panel, not in it, so that it does not dim while the list moves.
 		     40 px to the list's card, like the cards of the other windows -->
 		<control type="group">
 			<left>page_margin</left>
@@ -1333,7 +1323,7 @@
 					<param name="base" value="61"/>
 				</include>
 				<!-- status line (Ungesehen · hinzugefügt …) on the panel's bottom line, for an item without the
-				     "Wann passt es?" card (that card shows the same in its columns) -->
+				     facts card (that card shows the same in its columns) -->
 				<control type="group">
 					<left>0</left>
 					<top>820</top>
@@ -1724,7 +1714,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- one row of the "Wann passt es?" card: caption left, value right -->
+	<!-- one row of the facts card: caption left, value right -->
 	<include name="VidView_CardRow">
 		<param name="visible">true</param>
 		<definition>
@@ -2367,7 +2357,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Total_Film3]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- Spotlight, two small lines under Regie: "5 von 55  ·  53 ungesehen  ·  Ende um 18:10, vor Mitternacht" /
+	<!-- Spotlight, two small lines under Regie: "5 von 55  ·  53 ungesehen  ·  Ende um 18:10" /
 	     "Gesehen  ·  Hinzugefügt am 01.07.2026" -->
 	<variable name="VidView_SpotHead">
 		<value condition="!ListItem.IsParentFolder + [[$EXP[VidView_IsPlayable] + Integer.IsGreater(ListItem.Duration(mins),0)] | $EXP[VidView_IsTVType] | String.IsEqual(ListItem.DBType,set)]">$VAR[VidView_Caption]  ·  $VAR[VidView_SpotEnd]</value>
@@ -2382,7 +2372,7 @@
 		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_Status]$INFO[ListItem.DateAdded,  ·  $LOCALIZE[31693] ,]</value>
 		<value>$VAR[VidView_Kicker]</value>
 	</variable>
-		<!-- Spotlight text block: title room, pills, tagline, plot, ratings (ghost = invisible twin, same layout) -->
+	<!-- Spotlight text block: title room, pills, tagline, plot, ratings (ghost = invisible twin, same layout) -->
 	<include name="VidView_SpotFlow">
 		<param name="ghost">false</param>
 		<definition>
@@ -2602,7 +2592,7 @@
 					<texture border="120" colordiffuse="$VAR[EC_Shadow]">eclipse/card_shadow.png</texture>
 				</control>
 				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[VidView_PosterArt]"/>
+					<param name="art" value="$VAR[ListItemArt]"/>
 					<param name="mask" value="eclipse/mask_poster_info_220x330.png"/>
 					<param name="fade" value="200"/>
 				</include>
@@ -2709,7 +2699,7 @@
 					<param name="parent_caption" value="false"/>
 				</include>
 				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[VidView_PosterArt]"/>
+					<param name="art" value="$VAR[ListItemArt]"/>
 					<param name="mask" value="eclipse/mask_poster_140x210.png"/>
 				</include>
 				<control type="group">

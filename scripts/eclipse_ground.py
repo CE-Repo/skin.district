@@ -85,7 +85,7 @@ def shift(rgb, offset):
 
 
 def derive(ground):
-    tokens = dict((name, alpha + shift(ground, off)) for name, (alpha, off) in OFFSETS.items())
+    tokens = {name: alpha + shift(ground, off) for name, (alpha, off) in OFFSETS.items()}
     tokens['dimdialog'] = 'd9' + ''.join('%02x' % int(round(int(ground[i:i + 2], 16) * DIM)) for i in (0, 2, 4))
     return tokens
 
@@ -184,7 +184,7 @@ def pick(mode):
         return
     colour = current(mode)
     tiles = palette_tiles(mode)
-    known = dict((rgb, name) for name, rgb in reversed(tiles))
+    known = {rgb: name for name, rgb in reversed(tiles)}
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]

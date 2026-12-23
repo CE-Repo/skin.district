@@ -4,8 +4,8 @@ Skin.HasSetting(eclipse.migrated) is not set, and it opens the start window when
 RunScript(special://skin/scripts/eclipse_migrate.py)
 
 It reads the skin's settings.xml (every setting is in there, also those with an add-on's id in their name) and sets each
-one under its new name (eclipse.*). Paths into the skin that a setting holds (a widget with one of the skin's playlists)
-follow the new file names. The old entries stay in the file, unused: Kodi cannot delete a setting.
+one under its new name (eclipse.*). Paths into the skin that a setting holds follow the new file names. The old
+entries stay in the file, unused: Kodi cannot delete a setting.
 """
 import xml.etree.ElementTree as ET
 

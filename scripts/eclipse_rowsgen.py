@@ -77,7 +77,7 @@ def grid(rows):
         # a row the focus has gone below fades out, almost in its place (Anim_HomeRowGone, Includes_Animations.xml)
         fades = ['[Integer.IsEqual(Container(%d).NumItems,%d) + $EXP[Home_GLineFrom%d]]' % (9900 + g, j, j + 1)
                  if g > 1 else '$EXP[Home_GLineFrom%d]' % (j + 1)
-                 for j in range(0, g) if j + 1 < cells]
+                 for j in range(g) if j + 1 < cells]
         if fades:
             out += ['\t\t<include content="Anim_HomeRowGone">',
                     '\t\t\t<param name="gone" value="%s"/>' % ' | '.join(fades), '\t\t</include>']

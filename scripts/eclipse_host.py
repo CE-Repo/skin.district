@@ -36,7 +36,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '72'
+REV = '73'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -76,7 +76,7 @@ FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListI
                                                                for kind in ('', 'tvshow.') for i in range(11)))
 
 
-class OnlineFanart(object):
+class OnlineFanart:
     """Cycle fanart for items with a single fanart in Kodi: TMDb Helper's online fanart, shuffled, no repeats.
     Movies and shows are known by Kodi's own tmdb id at once, seasons and episodes by their show's (looked up
     once per show in the library), and the fanart TMDb Helper had for them is remembered (KNOWN_MAX items):
@@ -213,7 +213,7 @@ class OnlineFanart(object):
         self.home.clearProperty(CYCLE_SHOW)
 
 
-class Ambient(object):
+class Ambient:
     """Home's background beside the fanart (Includes_Home.xml, Home_Backdrop), as Arctic Fuse 3 does with TMDb Helper's
     blur, but of exactly the picture Home shows (also the online fanart of OnlineFanart, which TMDb Helper never
     blurs): blurred (480 px, radius 40) and laid out as a mirrored 2 x 2 tile (the blur top right, mirrored to the
@@ -378,7 +378,7 @@ class InfoTile(Ambient):
             self.clear()
 
     def tile(self, source):
-        return super(InfoTile, self).tile(source) if source else ''  # closed while the last one was made
+        return super().tile(source) if source else ''  # closed while the last one was made
 
 
 class InfoBlur(InfoTile):
@@ -393,7 +393,7 @@ class InfoBlur(InfoTile):
 
     @classmethod
     def name(cls, source):  # with the radius: another one makes new pictures (Kodi caches them by path too)
-        return '%d_%s' % (cls.RADIUS, super(InfoBlur, cls).name(source))
+        return '%d_%s' % (cls.RADIUS, super().name(source))
 
     @staticmethod
     def layout(Image, img):
@@ -413,19 +413,19 @@ class LibBlur(InfoBlur):
     EXCESS = 0.25  # of what is above it this much is left
 
     def __init__(self, home):
-        super(LibBlur, self).__init__(home)
+        super().__init__(home)
         self.seen = ''
         self.since = 0.0
         self.win = ''
 
     @classmethod
     def name(cls, source):
-        return '%d_%d_%s' % (cls.CALM, cls.EXCESS * 100, super(LibBlur, cls).name(source))
+        return '%d_%d_%s' % (cls.CALM, cls.EXCESS * 100, super().name(source))
 
     @classmethod
     def gain(cls, level):
         """Dark pictures as on the info page, bright ones close to them: 60 becomes 53, 100 becomes 65, 200 becomes 81."""
-        gain = super(LibBlur, cls).gain(level)
+        gain = super().gain(level)
         shown = level * gain
         if shown > cls.CALM:
             gain *= (cls.CALM + (shown - cls.CALM) * cls.EXCESS) / shown
@@ -471,7 +471,7 @@ class LightLogo(Ambient):
     LOGO_CACHE = 'special://profile/addon_data/skin.eclipse/logos.json'
 
     def __init__(self, home):
-        super(LightLogo, self).__init__(home)
+        super().__init__(home)
         self.cache = eclipse_filmcolour.ColourCache(self.LOGO_CACHE)  # {logo: 'dark' or 'ok'}
         self.seen = ''
         self.since = 0.0
@@ -549,7 +549,7 @@ class Events(xbmc.Monitor):
     """Hands the windows' task requests (NotifyAll(eclipse.run,...)) to eclipse_service.Tasks at once."""
 
     def __init__(self, tasks=None):
-        super(Events, self).__init__()
+        super().__init__()
         self.tasks = tasks
 
     def onNotification(self, sender, method, data):
@@ -573,7 +573,7 @@ def main(tasks=None):
                 home.clearProperty(key)
 
 
-class NextInfoFanart(object):
+class NextInfoFanart:
     """The picture the video info will open with: a random one of the focused item's online fanart (OnlineFanart.known),
     drawn before the dialog opens, all of them once before one comes again, and loaded into Kodi's cache once the focus
     rests. DialogVideoInfo.xml copies it to eclipse.infofanart when it opens and shows that until it closes."""
@@ -684,7 +684,7 @@ def known_for(credits, department=''):
     return found
 
 
-class PersonFanart(object):
+class PersonFanart:
     """The picture behind a person page: a random one of the films and shows they are best known for (known_for, one TMDb
     request per person), drawn once per opening, in Window(Home).Property(eclipse.personfanart) until the dialog closes
     (DialogVideoInfo.xml clears it). All of a person's pictures come once before one comes again. Without an answer
@@ -763,7 +763,7 @@ class PersonFanart(object):
         self.home.setProperty(self.PROP, picture)
 
 
-class PlayerLayer(object):
+class PlayerLayer:
     """The playing video's Dolby Vision enhancement layer, '7FEL' or '7MEL', for the Video OSD's badge
     (Window(Home).Property(eclipse.player.dv), $EXP[ECOSD_DvFEL] / $EXP[ECOSD_DvMEL]): during playback Kodi reports the
     profile alone (VideoPlayer.HdrDetail: 7), its library knows the layer as well. Read once per video."""
@@ -813,7 +813,7 @@ def day_minutes(text):
     return hour * 60 + minute
 
 
-class SunBar(object):
+class SunBar:
     """The weather page's bar from sunrise to sunset: how much of the day is over, 1-100, in Window(Home).Property(
     eclipse.weather.sun); empty at night. By this computer's clock."""
     PROP = 'eclipse.weather.sun'
