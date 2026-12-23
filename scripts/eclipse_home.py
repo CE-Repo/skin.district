@@ -429,6 +429,9 @@ def listitem_item():
             elif show:
                 key = 'q:tv:%s:%s' % (show.lower(), part)
                 path = '%s?info=details&tmdb_type=tv&query=%s%s&ratings=true' % (PLUGIN, quote(show, safe=''), extra)
+        elif dbtype == 'season' and show:  # "all seasons" of the library: the show's
+            key = 'q:tv:%s:' % show.lower()
+            path = '%s?info=details&tmdb_type=tv&query=%s&ratings=true' % (PLUGIN, quote(show, safe=''))
     if not path:  # nothing to ask TMDb for: no ratings (the skin shows the Kodi rating)
         tmdb_type, tmdb_id = None, None
         key = 'none:%s' % ident

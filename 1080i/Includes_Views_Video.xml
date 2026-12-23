@@ -31,14 +31,20 @@
 	<!-- TMDb Helper's service holds the focused item: the same TMDb id or, without one, the same title. What an
 	     add-on leaves out (PyPlexer's Watchlist and Discover rows, plugin folders) is filled in from there; what the
 	     item has itself always comes first -->
-	<expression name="VidView_Svc">$EXP[EC_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]</expression>
+	<!-- "all seasons" of the library: the service holds the show itself -->
+	<expression name="VidView_AllSvc">String.IsEqual(ListItem.DBType,season) + String.Contains(ListItem.FolderPath,/-1/) + !String.IsEmpty(ListItem.TVShowTitle) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.TVShowTitle)</expression>
+	<expression name="VidView_Svc">$EXP[EC_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)] | $EXP[VidView_AllSvc]]</expression>
 	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows) -->
 	<expression name="VidView_PillsTwo">[$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]] | $EXP[VidMeta_ShowRow2]</expression>
 	<!-- the spotlight view shows two chip rows (codecs, then the details; VidInfo_PillRows) -->
 	<expression name="VidView_SpotPillsTwo">$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]</expression>
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
-	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
-	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
+	<!-- "all seasons" has no plot or tagline of its own: the show's (the tagline from eclipse_facts.py) -->
+	<expression name="VidView_AllSeasons">String.IsEqual(ListItem.DBType,season) + String.StartsWith(ListItem.FolderPath,videodb://) + String.Contains(ListItem.FolderPath,/-1/) + !$EXP[VidView_OwnPlot]</expression>
+	<expression name="VidView_AllPlot">$EXP[VidView_AllSeasons] + !String.IsEmpty(Container.ShowPlot)</expression>
+	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | $EXP[VidView_AllPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
+	<expression name="VidView_AllTagline">$EXP[VidView_AllSeasons] + $EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.tagline))</expression>
+	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_AllTagline]] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
 	<!-- Eclipse: how many credit rows (Regie / cast, VidView_DetailFlow) a collection shows under its plot -->
 	<expression name="VidView_SetRows0">!$EXP[VidView_CreditsOn] + !$EXP[VidView_CastOn]</expression>
 	<expression name="VidView_SetRows2">$EXP[VidView_CreditsOn] + $EXP[VidView_CastOn]</expression>
@@ -61,10 +67,12 @@
 	<expression name="VidView_SeasonsOn">!String.IsEmpty(ListItem.Property(TotalSeasons)) | [$EXP[VidView_Svc] + String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.totalseasons))]</expression>
 	<variable name="VidView_Plot">
 		<value condition="$EXP[VidView_OwnPlot]">$INFO[ListItem.Plot]</value>
+		<value condition="$EXP[VidView_AllPlot]">$INFO[Container.ShowPlot]</value>
 		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.plot)]</value>
 	</variable>
 	<variable name="VidView_Tagline">
 		<value condition="!String.IsEmpty(ListItem.Tagline)">$INFO[ListItem.Tagline]</value>
+		<value condition="$EXP[VidView_AllTagline]">$INFO[Window(Home).Property(eclipse.facts.tagline)]</value>
 		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tagline)]</value>
 	</variable>
 	<variable name="VidView_Cast">

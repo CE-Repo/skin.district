@@ -5,15 +5,17 @@ has no directors or writers of its own: those of most of its episodes are taken.
                     names do not wait for the tick (0.5 s when nothing moved for a while)
     Facts.check()   a new item has the focus: sets Window(Home).Property(eclipse.facts.*):
                     cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
-                    flat card, VidView_PartsOn), .none (1: nothing of that is known, no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they
+                    flat card, VidView_PartsOn), .tagline ("all seasons": the show's), .none (1: nothing of that is known, no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they
                     belong to; the skin compares them). An add-on's item brings its names itself (NAMED)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
 """
+import json
 import random
 import re
 import time
 from collections import Counter
+from urllib.parse import quote
 
 import xbmc
 
@@ -84,9 +86,19 @@ def read_set(dbid):
             'country1': most(film.get('country') or [] for film in films)}
 
 
+def show_tagline(show, title):
+    """A show's tagline. GetTVShowDetails has none, the list of shows has: the one of that title and id."""
+    xsp = {'type': 'tvshows', 'rules': {'and': [{'field': 'title', 'operator': 'is', 'value': [title]}]}}
+    files = eclipse_next.rpc('Files.GetDirectory', {
+        'directory': 'videodb://tvshows/titles/?xsp=' + quote(json.dumps(xsp, separators=(',', ':')), safe=''),
+        'media': 'video', 'properties': ['tagline']}).get('files') or []
+    return next((item.get('tagline') or '' for item in files if item.get('id') == int(show)), '')
+
+
 def read(dbtype, dbid, folder, season):
     """{property: text} of a library item, {} for anything else."""
     valid = dbid.isdigit() and int(dbid) > 0
+    tagline = ''
     if dbtype == 'set':
         return read_set(dbid) if valid else {}
     if dbtype in SINGLE and valid:
@@ -113,13 +125,23 @@ def read(dbtype, dbid, folder, season):
         item = eclipse_next.rpc('VideoLibrary.GetTVShowDetails',
                                 {'tvshowid': int(show), 'properties': ['cast']}).get('tvshowdetails') or {}
         cast = item.get('cast') or []
+        if dbtype == 'season' and '/-1/' in folder and item.get('label'):  # "all seasons" shows the show's
+            tagline = show_tagline(show, item['label'])
         episodes = eclipse_next.rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
         directors, writers = [[name for name, _ in Counter(
             name for episode in episodes for name in dict.fromkeys(episode.get(key) or [])).most_common(WRITERS)]
             for key in ('director', 'writer')]
         several = writers
-    return {'cast': names(cast), 'writer': ' / '.join(several), 'director1': pick(directors),
+    return {'tagline': tagline, 'cast': names(cast), 'writer': ' / '.join(several), 'director1': pick(directors),
             'top': top(person.get('name') or '' for person in cast), 'writer1': pick(writers)}
+
+
+def show_of(item):
+    """The library id of the show an item belongs to, '' for anything else."""
+    if item[0] == 'tvshow':
+        return item[1]
+    found = re.search(r'[?&]tvshowid=(\d+)', item[2]) or re.match(r'videodb://tvshows/titles/(\d+)/', item[2])
+    return found.group(1) if found and item[0] in ('season', 'episode') else ''
 
 
 class Facts(object):
@@ -175,11 +197,15 @@ class Facts(object):
             facts['country1'] = facts.get('country1') or first(country)
             self.cache[item] = dict(known or {}, **{key: value for key, value in facts.items() if value})
         facts = self.cache[item]
+        if not facts.get('country1') and show_of(item):
+            # the show, or another of its seasons, may have told it already
+            facts['country1'] = next((other['country1'] for key, other in self.cache.items()
+                                      if other.get('country1') and show_of(key) == show_of(item)), '')
         cast = facts.get('top') or ['']
         facts['cast1'] = random.choice([name for name in cast if name != facts.get('cast1')] or cast)
         # no item while the lines change
         self.home.clearProperty('eclipse.facts.type')
-        for key in ('cast', 'writer') + ONE:
+        for key in ('cast', 'writer', 'tagline') + ONE:
             self.home.setProperty('eclipse.facts.' + key, facts.get(key, ''))
         self.home.setProperty('eclipse.facts.none', '' if any(facts.get(key) for key in ONE) else '1')
         self.home.setProperty('eclipse.facts.id', item[1])
