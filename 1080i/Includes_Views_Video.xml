@@ -155,6 +155,17 @@
 		<value condition="!String.IsEmpty(ListItem.Studio)">$LOCALIZE[572]: $INFO[ListItem.Studio]</value>
 		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))">$LOCALIZE[572]: $INFO[Window(Home).Property(TMDbHelper.ListItem.studio)]</value>
 	</variable>
+	<!-- the same in parts, for the card (VidView_FillLine): director, else creator, else studio -->
+	<expression name="VidView_HasDir">!String.IsEmpty(ListItem.Director) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
+	<expression name="VidView_HasIdea">$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator))</expression>
+	<variable name="VidView_DirNames">
+		<value condition="!String.IsEmpty(ListItem.Director)">$INFO[ListItem.Director]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.director)]</value>
+	</variable>
+	<variable name="VidView_StudioNames">
+		<value condition="!String.IsEmpty(ListItem.Studio)">$INFO[ListItem.Studio]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.studio)]</value>
+	</variable>
 	<include name="VidView_RatingsCount">
 		<param name="base">61</param>
 		<definition>
@@ -462,15 +473,9 @@
 	<expression name="VidView_HasFill_cast">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.cast)) + ![$EXP[VidView_CastOn]]</expression>
 	<expression name="VidView_HasFill_wri">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.writer))</expression>
 	<expression name="VidView_HasFill_land">[$EXP[VidView_FactsMine] | String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [!String.IsEmpty(ListItem.Country) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]]</expression>
-	<variable name="VidView_Fill_cast">
-		<value condition="true">$LOCALIZE[31714]: $INFO[Window(Home).Property(eclipse.facts.cast)]</value>
-	</variable>
-	<variable name="VidView_Fill_wri">
-		<value condition="true">$LOCALIZE[31962]: $INFO[Window(Home).Property(eclipse.facts.writer)]</value>
-	</variable>
 	<variable name="VidView_Fill_land">
-		<value condition="!String.IsEmpty(ListItem.Country)">$LOCALIZE[31960]: $INFO[ListItem.Country]</value>
-		<value condition="$EXP[VidView_Svc]">$LOCALIZE[31960]: $INFO[Window(Home).Property(TMDbHelper.ListItem.country)]</value>
+		<value condition="!String.IsEmpty(ListItem.Country)">$INFO[ListItem.Country]</value>
+		<value condition="$EXP[VidView_Svc]">$INFO[Window(Home).Property(TMDbHelper.ListItem.country)]</value>
 	</variable>
 	<variable name="VidView_FillR_cast">
 		<value condition="$EXP[VidView_HasFill_cast]">[CR]x</value>
@@ -508,16 +513,46 @@
 		<value condition="$EXP[VidView_SetRows2]">[CR]x[CR]x</value>
 		<value condition="$EXP[VidView_SetRows1]">[CR]x</value>
 	</variable>
+	<!-- a line "Regie: names": the caption stands, names too long for the rest of the 500 px run through slowly (5 px per second).
+	     w_de / w_en: that rest beside the caption in German / English (a list gives no "what is left") -->
 	<include name="VidView_FillLine">
 		<definition>
-			<control type="label">
-				<width>vv_panel_w</width>
-				<height>32</height>
-				<font>ui_24_reg</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$PARAM[label]</label>
+			<control type="grouplist">
+				<width>500</width>
+				<height>36</height>
+				<orientation>horizontal</orientation>
+				<itemgap>6</itemgap>
 				<visible>$PARAM[when]</visible>
 				<include>Anim_FadeVisible</include>
+				<control type="label">
+					<width>auto</width>
+					<height>32</height>
+					<font>ui_24_reg</font>
+					<textcolor>$VAR[EC_Body]</textcolor>
+					<label>$PARAM[caption]</label>
+				</control>
+				<control type="label">
+					<width>$PARAM[w_de]</width>
+					<height>32</height>
+					<font>ui_24_reg</font>
+					<textcolor>$VAR[EC_Body]</textcolor>
+					<label>$PARAM[value]</label>
+					<scroll>true</scroll>
+					<scrollspeed>5</scrollspeed>
+					<scrollsuffix>     ·     </scrollsuffix>
+					<visible>String.IsEqual(System.Language,German)</visible>
+				</control>
+				<control type="label">
+					<width>$PARAM[w_en]</width>
+					<height>32</height>
+					<font>ui_24_reg</font>
+					<textcolor>$VAR[EC_Body]</textcolor>
+					<label>$PARAM[value]</label>
+					<scroll>true</scroll>
+					<scrollspeed>5</scrollspeed>
+					<scrollsuffix>     ·     </scrollsuffix>
+					<visible>!String.IsEqual(System.Language,German)</visible>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1044,17 +1079,11 @@
 				<height>4</height>
 				<texture/>
 			</control>
-			<include content="EC_GapIf"><param name="h" value="10"/><param name="when" value="[$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)] | [$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)] | [$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)]"/></include>
+			<include content="EC_GapIf"><param name="h" value="4"/><param name="when" value="[$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)] | [$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)] | [$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)]"/></include>
 			<!-- Regie / cast right under the plot; the ratings are docked to the bottom of the card (VidView_Detail) -->
-			<control type="label">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height>30</height>
-				<font>ui_24_reg</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Credits]</label>
-				<visible>$EXP[VidView_CreditsOn]</visible>
-			</control>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$VAR[VidView_DirNames]"/><param name="w_de" value="425"/><param name="w_en" value="362"/><param name="when" value="$EXP[VidView_HasDir]"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31003]"/><param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)]"/><param name="w_de" value="440"/><param name="w_en" value="367"/><param name="when" value="![$EXP[VidView_HasDir]] + [$EXP[VidView_HasIdea]]"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[572]:"/><param name="value" value="$VAR[VidView_StudioNames]"/><param name="w_de" value="418"/><param name="w_en" value="418"/><param name="when" value="$EXP[VidView_CreditsOn] + ![$EXP[VidView_HasDir]] + ![$EXP[VidView_HasIdea]]"/></include>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
@@ -1064,9 +1093,9 @@
 				<label>$VAR[VidView_Cast]</label>
 				<visible>$EXP[VidView_CastOn]</visible>
 			</control>
-			<include content="VidView_FillLine"><param name="label" value="$VAR[VidView_Fill_cast]"/><param name="when" value="$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)"/></include>
-			<include content="VidView_FillLine"><param name="label" value="$VAR[VidView_Fill_wri]"/><param name="when" value="$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)"/></include>
-			<include content="VidView_FillLine"><param name="label" value="$VAR[VidView_Fill_land]"/><param name="when" value="$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.cast)]"/><param name="w_de" value="452"/><param name="w_en" value="437"/><param name="when" value="$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31962]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.writer)]"/><param name="w_de" value="381"/><param name="w_en" value="375"/><param name="when" value="$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$VAR[VidView_Fill_land]"/><param name="w_de" value="433"/><param name="w_en" value="400"/><param name="when" value="$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)"/></include>
 		</definition>
 	</include>
 	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
@@ -1367,16 +1396,27 @@
 						<height>144</height>
 						<visible>$EXP[VidView_NextOn] + $EXP[VidView_NextHere]</visible>
 						<include>Anim_FadeVisible</include>
+						<!-- the name, on two lines when it is too long for one: 7749, one line high, then has two pages -->
+						<control type="textbox" id="7749">
+							<left>0</left>
+							<top>0</top>
+							<width>260</width>
+							<height>30</height>
+							<font>small_20_semibold</font>
+							<textcolor>00ffffff</textcolor>
+							<label>$INFO[Container(9660).ListItem.Title]</label>
+						</control>
 						<control type="label">
 							<left>0</left>
-							<top>12</top>
+							<top>4</top>
 							<width>260</width>
-							<height>40</height>
+							<height>56</height>
 							<aligny>center</aligny>
 							<font>small_20_semibold</font>
 							<textcolor>$VAR[EC_Ink]</textcolor>
 							<label>$INFO[Container(9660).ListItem.Title]</label>
-							<scroll>true</scroll>
+							<wrapmultiline>true</wrapmultiline>
+							<animation effect="slide" end="0,-5" time="0" condition="Integer.IsGreater(Container(7749).NumPages,1)">Conditional</animation>
 						</control>
 						<control type="label">
 							<left>0</left>
@@ -1387,6 +1427,7 @@
 							<font>small_18_semibold</font>
 							<textcolor>$VAR[EC_Ink2]</textcolor>
 							<label>$VAR[VidView_NextLine]</label>
+							<animation effect="slide" end="0,4" time="0" condition="Integer.IsGreater(Container(7749).NumPages,1)">Conditional</animation>
 						</control>
 						<!-- "Press (play) now" -->
 						<control type="grouplist">
