@@ -194,9 +194,18 @@
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
+	<!-- no picture of its own: nothing, or only one of Kodi's Default*.png, which the skin does not have -->
+	<expression name="EC_RowNoArt">[String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)] + String.IsEmpty(ListItem.Art(poster)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
 	<variable name="EC_RowIcon">
 		<value condition="ListItem.IsParentFolder">eclipse/icons/back_l.png</value>
-		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(games)">eclipse/icons/gamepad_l.png</value>
+		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(favouritesbrowser)">eclipse/icons/star_l.png</value>
+		<value condition="$EXP[EC_RowNoArt] + [Window.IsActive(programs) | Window.IsActive(addonbrowser)]">eclipse/icons/app_l.png</value>
+		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(music)">eclipse/icons/music_l.png</value>
+		<value condition="$EXP[EC_RowNoArt] + ListItem.IsFolder">eclipse/icons/folder_l.png</value>
+		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(pictures)">eclipse/icons/picture_l.png</value>
+		<value condition="$EXP[EC_RowNoArt] + Window.IsActive(videos)">eclipse/icons/film_l.png</value>
+		<value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
@@ -209,7 +218,7 @@
 				<left>702</left>
 				<top>262</top>
 				<width>1076</width>
-				<height>738</height>
+				<height>684</height>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
@@ -231,53 +240,101 @@
 		<control type="group">
 			<left>page_margin</left>
 			<top>168</top>
+			<width>520</width>
+			<height>848</height>
+			<visible>Integer.IsGreater(Container.NumItems,0)</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+		</control>
+		<control type="group">
+			<left>page_margin</left>
+			<top>168</top>
 			<width>500</width>
 			<height>848</height>
 			<visible>Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>500</width>
-				<height>420</height>
-				<aspectratio align="left" aligny="top">keep</aspectratio>
-				<fadetime>250</fadetime>
-				<texture background="true" colordiffuse="$VAR[EC_ArtDim]">$VAR[EC_RowIconLarge]</texture>
-			</control>
+			<!-- 94.5 % (500 becomes 473): 23 px inside the card, as in the libraries -->
 			<control type="group">
-				<left>0</left>
-				<top>440</top>
-				<width>500</width>
-				<include content="T_Generic_Title">
-					<param name="label" value="$VAR[EC_RowLabel]"/>
-					<param name="color" value="$VAR[EC_Ink]"/>
-				</include>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>588</top>
-				<width>500</width>
-				<height>30</height>
-				<font>ui_22</font>
-				<textcolor>$VAR[EC_Ink2]</textcolor>
-				<label>$INFO[ListItem.Label2]</label>
-			</control>
-			<control type="textbox">
-				<left>0</left>
-				<top>632</top>
-				<width>500</width>
-				<height>180</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$INFO[ListItem.Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<animation effect="zoom" start="94.545" end="94.545" center="433,425" time="0" condition="true">Conditional</animation>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>500</width>
+					<height>420</height>
+					<aspectratio align="left" aligny="top">keep</aspectratio>
+					<fadetime>250</fadetime>
+					<texture background="true" colordiffuse="$VAR[EC_ArtDim]">$VAR[EC_RowIconLarge]</texture>
+				</control>
+				<!-- no picture (a game without a cover, "back" ...): a glass tile with a symbol in its place -->
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>420</width>
+					<height>420</height>
+					<visible>$EXP[EC_RowNoArtLarge]</visible>
+					<include>Anim_FadeVisible</include>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>420</width>
+						<height>420</height>
+						<texture border="20" colordiffuse="$VAR[EC_BtnGlass]">eclipse/card_cover.png</texture>
+					</control>
+					<control type="image">
+						<left>150</left>
+						<top>150</top>
+						<width>120</width>
+						<height>120</height>
+						<texture colordiffuse="$VAR[EC_BtnInk]">$VAR[EC_RowSymbol]</texture>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>440</top>
+					<width>500</width>
+					<include content="T_Generic_Title">
+						<param name="label" value="$VAR[EC_RowLabel]"/>
+						<param name="color" value="$VAR[EC_Ink]"/>
+					</include>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>588</top>
+					<width>500</width>
+					<height>30</height>
+					<font>ui_22</font>
+					<textcolor>$VAR[EC_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>632</top>
+					<width>500</width>
+					<height>180</height>
+					<font>body_24</font>
+					<textcolor>$VAR[EC_Body]</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				</control>
 			</control>
 		</control>
 	</include>
+	<!-- the detail panel's symbol where there is no picture (EC_GenericDetail) -->
+	<expression name="EC_RowNoArtLarge">ListItem.IsParentFolder | [$EXP[EC_RowNoArt] + String.IsEmpty(ListItem.Art(fanart))]</expression>
+	<variable name="EC_RowSymbol">
+		<value condition="ListItem.IsParentFolder">eclipse/icons/back_xl.png</value>
+		<value condition="Window.IsActive(games)">eclipse/icons/gamepad_xl.png</value>
+		<value condition="Window.IsActive(favouritesbrowser)">eclipse/icons/star_xl.png</value>
+		<value condition="Window.IsActive(programs) | Window.IsActive(addonbrowser)">eclipse/icons/app_xl.png</value>
+		<value condition="ListItem.IsFolder">eclipse/icons/folder_xl.png</value>
+		<value>eclipse/icons/picture_xl.png</value>
+	</variable>
 	<variable name="EC_RowIconLarge">
-		<value condition="ListItem.IsParentFolder"/>
+		<value condition="$EXP[EC_RowNoArtLarge]"/>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),Default)">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
