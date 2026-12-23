@@ -10,6 +10,7 @@ has no directors or writers of its own: those of most of its episodes are taken.
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
 """
+import random
 import re
 import time
 from collections import Counter
@@ -27,6 +28,7 @@ SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
           'episode': ('VideoLibrary.GetEpisodeDetails', 'episodeid', 'episodedetails')}
 NAMES = 4        # names in the cast line (one line, cut at the card's edge)
 WRITERS = 3      # a show's or season's most frequent writers
+TOP = 10         # cast1 is one of the first so many, another one each time the item gets the focus
 KEEP = 300
 LOOK = 0.08      # seconds between two looks at the focused item
 SCROLL = 0.25    # focus changes closer than this are scrolling: an item not read yet waits until it rests
@@ -38,10 +40,20 @@ SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
            'country': 'Window(Home).Property(TMDbHelper.ListItem.country)'}
 
 
+def shown(found):
+    """The names the skin's font can show: Latin, Greek or Cyrillic (TMDb has some in Japanese, Korean ... only)."""
+    return [name.strip() for name in found
+            if name.strip() and all(ord(char) < 0x590 or 0x1e00 <= ord(char) < 0x2100 for char in name)]
+
+
 def pick(found):
-    """The first name the skin's font can show: Latin, Greek or Cyrillic (TMDb has some in Japanese, Korean ... only)."""
-    return next((name.strip() for name in found
-                 if name.strip() and all(ord(char) < 0x590 or 0x1e00 <= ord(char) < 0x2100 for char in name)), '')
+    return ''.join(shown(found)[:1])
+
+
+def top(cast):
+    """Of the first TOP names those that can be shown; when none can, the first one after them."""
+    cast = list(dict.fromkeys(cast))
+    return shown(cast[:TOP]) or shown(cast)[:1]
 
 
 def first(label):
@@ -52,10 +64,13 @@ def names(cast):
     return ', '.join([person['name'] for person in cast if person.get('name')][:NAMES])
 
 
+def ranked(lists):
+    """The names, those in most of the lists first, equal ones in their order."""
+    return [name for name, _ in Counter(name for one in lists for name in dict.fromkeys(one)).most_common()]
+
+
 def most(lists):
-    """The name in most of the lists, of equal ones the first."""
-    found = Counter(name for one in lists for name in dict.fromkeys(one)).most_common()
-    return pick(name for name, _ in found)
+    return pick(ranked(lists))
 
 
 def read_set(dbid):
@@ -65,7 +80,7 @@ def read_set(dbid):
                                        'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}).get('movies') or []
     return {'director1': most(film.get('director') or [] for film in films),
             'writer1': most(film.get('writer') or [] for film in films),
-            'cast1': most([person['name'] for person in (film.get('cast') or [])[:5]] for film in films),
+            'top': top(ranked([person['name'] for person in (film.get('cast') or [])[:5]] for film in films)),
             'country1': most(film.get('country') or [] for film in films)}
 
 
@@ -104,7 +119,7 @@ def read(dbtype, dbid, folder, season):
             for key in ('director', 'writer')]
         several = writers
     return {'cast': names(cast), 'writer': ' / '.join(several), 'director1': pick(directors),
-            'cast1': pick(person.get('name') or '' for person in cast), 'writer1': pick(writers)}
+            'top': top(person.get('name') or '' for person in cast), 'writer1': pick(writers)}
 
 
 class Facts(object):
@@ -143,20 +158,25 @@ class Facts(object):
         self.due = False
         if item[0] not in ('movie', 'set', 'tvshow', 'season', 'episode'):
             return
-        if item not in self.cache:
+        known = self.cache.get(item)
+        library = item[1] or item[2].startswith('videodb://')
+        # an add-on's list can come without the cast at first and with it the next time
+        if known is None or not (library or known.get('top')):
             if len(self.cache) >= KEEP:
                 self.cache.clear()
-            if item[1] or item[2].startswith('videodb://'):
+            if library:
                 facts = read(*item[:4])
             else:
                 *again, _, director, writer, cast = info_labels(*(LABELS + NAMED))
                 if tuple(again) != item:  # the focus went on meanwhile
                     self.due = True
                     return
-                facts = {'director1': first(director), 'writer1': first(writer), 'cast1': pick(cast.split(', '))}
+                facts = {'director1': first(director), 'writer1': first(writer), 'top': top(cast.split(', '))}
             facts['country1'] = facts.get('country1') or first(country)
-            self.cache[item] = facts
+            self.cache[item] = dict(known or {}, **{key: value for key, value in facts.items() if value})
         facts = self.cache[item]
+        cast = facts.get('top') or ['']
+        facts['cast1'] = random.choice([name for name in cast if name != facts.get('cast1')] or cast)
         # no item while the lines change
         self.home.clearProperty('eclipse.facts.type')
         for key in ('cast', 'writer') + ONE:
