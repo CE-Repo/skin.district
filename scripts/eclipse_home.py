@@ -41,6 +41,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
+import eclipse_next
 from eclipse_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items,  # noqa: E402
                              window_labels, write_items)
 
@@ -386,7 +387,9 @@ CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the
 # the focused item's labels listitem_item() needs, read with one info label call
 LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'ListItem.UniqueID(tmdb)',
             'ListItem.Title', 'ListItem.Year', 'ListItem.Property(tvshow.tmdb_id)', 'ListItem.TVShowTitle',
-            'ListItem.Season', 'ListItem.Episode')
+            'ListItem.Season', 'ListItem.Episode', 'ListItem.DBID')
+SET_FILMS = {}  # collection's library id -> (when read, TMDb id, title, year) of its first film
+SET_FILMS_TTL = 600
 # what one tick of the Home loop looks at: the spotlight's position, the probe of the spotlight item
 # (hero_key) and of a focused card (its path, else its label), the focused item's TMDb id, the spotlight
 # item's own trailer, who wrote the ratings last (src), the
@@ -400,12 +403,29 @@ TICK_LABELS = (('Container(%d).CurrentItem' % HERO,)
                + ('$VAR[ECPy_HomeFront]', '$VAR[ECPy_HomeReady]', '$VAR[ECPy_HomeCard]', '$VAR[ECPy_HomeRowsLost]'))
 
 
+def first_film(dbid):
+    """(TMDb id, title, year) of a collection's first film (the oldest one in the library), empty when unknown."""
+    if not dbid.isdigit() or int(dbid) < 1:
+        return '', '', ''
+    known = SET_FILMS.get(dbid)
+    if known is None or time.time() - known[0] > SET_FILMS_TTL:
+        films = (eclipse_next.rpc('VideoLibrary.GetMovieSetDetails', {
+            'setid': int(dbid), 'movies': {'properties': ['uniqueid', 'title', 'year'], 'limits': {'end': 1},
+                                           'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}).get('movies')
+        film = films[0] if films else {}
+        known = SET_FILMS[dbid] = (time.time(), str((film.get('uniqueid') or {}).get('tmdb') or ''),
+                                   film.get('title') or '', str(film.get('year') or ''))
+    return known[1:]
+
+
 def listitem_item():
-    """(key, type, id) of the focused item (ListItem.*): film, show, season or episode. The plugin
+    """(key, type, id) of the focused item (ListItem.*): film, collection (its first film), show, season or episode. The plugin
     path (None: nothing to ask TMDb) and the item's identity (path, else label: $EXP[VidInfo_RCardIs])
     go to CARD_ITEMS[key]. Also used by eclipse_studio.py for the video library."""
-    file_path, label, dbtype, uid, title, year, show_id, show, season, episode = info_labels(*LISTITEM)
+    file_path, label, dbtype, uid, title, year, show_id, show, season, episode, dbid = info_labels(*LISTITEM)
     ident = file_path or label
+    if dbtype == 'set':
+        dbtype, (uid, title, year) = 'movie', first_film(dbid)
     path = None
     tmdb_type, tmdb_id = None, None
     if dbtype in ('movie', 'tvshow'):

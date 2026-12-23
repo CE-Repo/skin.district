@@ -533,7 +533,8 @@
 	     like the spotlight's, so the previous ones stay while the new ones load (no Kodi rating in between) -->
 	<expression name="VidInfo_RCard">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + $EXP[Home_CardHero] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
 	<!-- the focused film, show, season or episode in the video library: its ratings come from eclipse_studio.py (src "lib", item = its path, else label), the previous title's stay until they are there -->
-	<expression name="VidInfo_RLib">Window.IsActive(videos) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
+	<!-- a collection (set): the ratings of its first film -->
+	<expression name="VidInfo_RLib">Window.IsActive(videos) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
 	<!-- a card on Home or an item in the library: ratings per focused item ($EXP[VidInfo_RCardIs]) -->
 	<expression name="VidInfo_RItem">[$EXP[VidInfo_RCard] | $EXP[VidInfo_RLib]]</expression>
 	<!-- the cached ratings are this card's: eclipse_home.py writes the card's path (else its label) to
@@ -629,7 +630,8 @@
 	</variable>
 	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
 	<!-- the Kodi (library) rating is there for this context -->
-	<expression name="VidInfo_KodiHasValue">[[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
+	<!-- not a collection's in the library: Kodi has the average of its films, not the first one's -->
+	<expression name="VidInfo_KodiHasValue">[[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + ![$EXP[VidInfo_RLib] + String.IsEqual(ListItem.DBType,set)] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
 	<!-- Kodi knows it is connected to the internet -->
 	<expression name="VidInfo_Online">System.InternetState</expression>
 	<!-- TMDb has not answered yet for this item: the Kodi fallback waits instead of popping up for a moment.

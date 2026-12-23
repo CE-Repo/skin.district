@@ -100,7 +100,9 @@ ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListI
 # window), so Window.IsActive(videos) without a modal dialog
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
-            ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]')
+            ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)'
+            ' | String.IsEqual(ListItem.DBType,set)]')
+SET_LIST = 9662  # hidden list: the details of a collection's first film (Includes_Views_Video.xml)
 # the info dialog's rows, top to bottom: (list id, id of the card group around it)
 ROWS = ((9405, 9406), (50, 9401), (9410, 9411), (9420, 9421), (9430, 9431), (9440, 9441), (9450, 9451),
         (9460, 9461), (9470, 9471), (9480, 9481), (9485, 9486), (9490, 9491))
@@ -587,13 +589,16 @@ def main():
 
 class LibRatings(object):
     """Ratings of the focused library item: from the cache at once, else from TMDb Helper's service
-    (it looks the focused item up anyway) once it has finished that item; see the module doc."""
+    (it looks the focused item up anyway) once it has finished that item; see the module doc. A collection shows
+    its first film's: the service does not look that one up, so the hidden list SET_LIST does."""
 
     def __init__(self, home):
         self.home = home
         self.cache = mh.Cache()
         self.db = mh.awards_db()
         self.service = mh.ServiceRatings(home)
+        self.fetch = mh.Fetch(home, 'eclipse.rt.setpath', SET_LIST)
+        self.is_set = False
         self.item = None          # (key, type, id)
         self.focused = False      # the focused item is a library item (self.item)
         self.ident = ''
@@ -610,12 +615,33 @@ class LibRatings(object):
             mh.write_awards(self.home, None, {})
         self.done = key
 
+    def _first_film(self, path):
+        """The ratings of the focused collection's first film from SET_LIST, None while it loads."""
+        key, _tmdb_type, tmdb_id = self.item
+        if self.fetch.key != key:
+            self.fetch.start(key, path)
+            return None
+        state = self.fetch.poll()
+        if state is None:
+            return None
+        if state == 'done':
+            if tmdb_id and info_labels('Container(%d).ListItem(0).UniqueID(tmdb)' % SET_LIST)[0] not in ('', tmdb_id):
+                return None  # still the previous film
+            ratings = mh.read_list(SET_LIST)
+        else:
+            ratings = {}
+        self.fetch.stop()
+        return ratings
+
     def tick(self, now, read=True):
         """True while the focused item's ratings are still awaited (short ticks). read=False: the focus
         has not moved since the last tick, so the item read then still holds (no ListItem reads)."""
         if read:
             current = mh.listitem_item() if xbmc.getCondVisibility(LIB_ITEM) else None
             self.focused = current is not None
+            self.is_set = self.focused and xbmc.getInfoLabel('ListItem.DBType') == 'set'
+            if self.fetch.busy and (current is None or current[0] != self.fetch.key):
+                self.fetch.stop()
             if current is None:
                 return False
         elif not self.focused:
@@ -633,13 +659,15 @@ class LibRatings(object):
                     self._write(cached)
         key = self.item[0]
         if self.done != key:
-            got = self.service.poll(key)
+            got = self._first_film(path) if self.is_set else self.service.poll(key)
             if got is not None:
                 if got:  # an empty answer may only mean the service was not done: not cached
                     self.cache.set_ratings(key, got)
                 self._write(got)
             elif now - self.since >= mh.FETCH_TIMEOUT:
                 self._write({})  # the service has not answered: the Kodi rating, not cached
+                if self.fetch.busy:
+                    self.fetch.stop()
         if self.cache.dirty and now - self.last_save > 10:
             self.cache.save()
             self.last_save = now
@@ -661,6 +689,7 @@ class LibRatings(object):
         return self.done != self.item[0]
 
     def close(self):
+        self.fetch.stop()
         self.cache.save()
 
 
@@ -721,6 +750,7 @@ def videos():
     seen = None          # identity of the focused item
     settled = False      # the focus has rested on `seen` for a tick and it has been looked at
     views_hot = lib_wait = ratings_on = False
+    sets_folder = None   # the film folder set_ratings was last read for
     bar_folder = ''      # season_bar: the folder whose season the bar was moved to
     uid = ''
     # rest (as on Home): one label per tick, TMDb Helper paused on this window
@@ -762,6 +792,11 @@ def videos():
                     settled = True
                     next_episode(home)
                     bar_folder = season_bar(home, bar_folder)
+                    at = xbmc.getInfoLabel('Container.FolderPath')
+                    if at != sets_folder:
+                        sets_folder = at
+                        if at.startswith(('videodb://movies', 'library://video')):
+                            threading.Thread(target=eclipse_next.set_ratings, args=(home, at), daemon=True).start()
                     stills.check()
                     if views.check():  # a new folder: its saved view
                         activity = now

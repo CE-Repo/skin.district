@@ -25,6 +25,8 @@ SCRIPT = 'RunScript(special://home/addons/skin.eclipse/scripts/eclipse_next.py,%
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season')
 VIEWS = (50, 500, 501, 502, 503, 505, 509)
 
+SET_SLOTS = 12  # set_ratings: collections per last digit of their id (as in $VAR[EC_SetRating0-9])
+
 
 def rpc(method, params):
     query = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
@@ -32,6 +34,39 @@ def rpc(method, params):
         return json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result') or {}
     except ValueError:
         return {}
+
+
+def set_ratings(home, folder=''):
+    """Kodi's rating of each collection's first film (as eclipse_home.first_film: the oldest) for the lists' rows
+    ($VAR[EC_RowValue], Includes_Views.xml): eclipse.setrating.<last digit of the collection's id>.<slot>, .id = its id.
+    Read when the skin's loop starts and in every film folder. Kodi draws a row that has not got the focus only once,
+    so a list that is open (folder) loads again when a value has changed."""
+    films = rpc('VideoLibrary.GetMovies', {
+        'properties': ['setid', 'rating'], 'sort': {'method': 'year', 'order': 'ascending'}}).get('movies') or []
+    first = {}
+    for film in films:
+        if film.get('setid'):
+            first.setdefault(film['setid'], film.get('rating') or 0)
+    values = {}
+    used = [0] * 10
+    for setid in sorted(first):
+        digit = setid % 10
+        slot = 'eclipse.setrating.%d.%d' % (digit, used[digit])
+        used[digit] += 1
+        if used[digit] <= SET_SLOTS:
+            values[slot] = '%.1f' % first[setid] if first[setid] else ''
+            values[slot + '.id'] = str(setid)
+    changed = False
+    for digit in range(10):
+        for number in range(SET_SLOTS):
+            slot = 'eclipse.setrating.%d.%d' % (digit, number)
+            for prop in (slot, slot + '.id'):
+                value = values.get(prop, '')
+                if home.getProperty(prop) != value:
+                    home.setProperty(prop, value)
+                    changed = True
+    if changed and folder and xbmc.getInfoLabel('Container.FolderPath') == folder:
+        xbmc.executebuiltin('Container.Refresh')
 
 
 def path_for(dbtype, dbid, folder, season):

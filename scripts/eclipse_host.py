@@ -28,6 +28,7 @@ if SCRIPTS_DIR not in sys.path:
 from eclipse_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
 from eclipse_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 import eclipse_filmcolour  # noqa: E402
+import eclipse_next  # noqa: E402
 
 log = logger('eclipse_host')
 
@@ -35,7 +36,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '69'
+REV = '72'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -563,6 +564,7 @@ def main(tasks=None):
     home.setProperty(TOKEN, token)
     home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
     home.setProperty(REV_PROP, REV)
+    threading.Thread(target=eclipse_next.set_ratings, args=(home,), daemon=True).start()
     try:
         run(home, token, tasks)
     finally:
