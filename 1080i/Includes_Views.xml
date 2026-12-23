@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Generic list window and view 50. -->
 <includes>
+	<!-- a window with nothing to show has no picture behind it (empty): it would be one left over from elsewhere -->
+	<expression name="EC_ListEmpty">Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
 	<!-- the video and music library's page: the ground, over it the blurred fanart of the focused item (eclipse_host.py, LibBlur),
 	     dimmed so that the text on it stays readable -->
 	<include name="EC_LibBackground">
@@ -11,45 +13,55 @@
 			<height>screen_h</height>
 			<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
 		</control>
-		<include>EC_LibBlurImage</include>
+		<include content="EC_LibBlurImage">
+			<param name="empty" value="$EXP[EC_ListEmpty]"/>
+		</include>
 		<include>EC_RainOverlay</include>
 	</include>
 	<include name="EC_LibBlurImage">
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<aspectratio>scale</aspectratio>
-			<!-- off in Skin settings > Display (eclipse.lib.noblur) -->
-			<visible>!Skin.HasSetting(eclipse.lib.noblur) + !String.IsEmpty(Window(Home).Property(eclipse.libblur))</visible>
-			<include>Anim_BackgroundCrossfade</include>
-			<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.libblur)]</texture>
-		</control>
+		<param name="empty">false</param>
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<aspectratio>scale</aspectratio>
+				<!-- off in Skin settings > Display (eclipse.lib.noblur) -->
+				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(eclipse.libblur))</visible>
+				<include>Anim_BackgroundCrossfade</include>
+				<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.libblur)]</texture>
+			</control>
+		</definition>
 	</include>
-	<!-- the other windows' page (favourites, settings, TV ...): the same picture, of the title last focused in the library. Until
+	<!-- the other windows' page (favourites, programs, TV ...; settings and file manager keep EC_Background): the same picture, of the title last focused in the library. Until
 	     one was, that of Home: eclipse.ambient is a mirrored 2 x 2 tile with the picture top right (eclipse_host.py, Ambient),
 	     so twice the screen's size and moved left by one screen it shows just the picture -->
 	<include name="EC_PageBackground">
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
-		</control>
-		<control type="image">
-			<left>-1920</left>
-			<top>0</top>
-			<width>3840</width>
-			<height>2160</height>
-			<aspectratio>scale</aspectratio>
-			<visible>!Skin.HasSetting(eclipse.lib.noblur) + String.IsEmpty(Window(Home).Property(eclipse.libblur)) + !String.IsEmpty(Window(Home).Property(eclipse.ambient))</visible>
-			<include>Anim_BackgroundCrossfade</include>
-			<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.ambient)]</texture>
-		</control>
-		<include>EC_LibBlurImage</include>
-		<include>EC_RainOverlay</include>
+		<param name="empty">false</param>
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>-1920</left>
+				<top>0</top>
+				<width>3840</width>
+				<height>2160</height>
+				<aspectratio>scale</aspectratio>
+				<visible>!Skin.HasSetting(eclipse.lib.noblur) + ![$PARAM[empty]] + String.IsEmpty(Window(Home).Property(eclipse.libblur)) + !String.IsEmpty(Window(Home).Property(eclipse.ambient))</visible>
+				<include>Anim_BackgroundCrossfade</include>
+				<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.ambient)]</texture>
+			</control>
+			<include content="EC_LibBlurImage">
+				<param name="empty" value="$PARAM[empty]"/>
+			</include>
+			<include>EC_RainOverlay</include>
+		</definition>
 	</include>
 	<!-- the card behind a list of the library's windows (not the film and show library: VidView_CardOn), as Favourites, Programs ...
 	     have it (Misc_MediaWindow): beside the detail panel (narrow), or around a view over the whole width (wide) -->
@@ -59,9 +71,9 @@
 		<definition>
 			<control type="group">
 				<left>680</left>
-				<top>148</top>
+				<top>168</top>
 				<width>1120</width>
-				<height>892</height>
+				<height>848</height>
 				<visible>$PARAM[narrow]</visible>
 				<include>Anim_FadeVisible</include>
 				<include content="EC_Card">
@@ -69,16 +81,27 @@
 				</include>
 			</control>
 			<control type="group">
-				<left>80</left>
-				<top>144</top>
-				<width>1760</width>
-				<height>896</height>
+				<left>page_margin</left>
+				<top>168</top>
+				<width>page_width</width>
+				<height>848</height>
 				<visible>$PARAM[wide]</visible>
 				<include>Anim_FadeVisible</include>
 				<include content="EC_Card">
 					<param name="page" value="true"/>
 				</include>
 			</control>
+		</definition>
+	</include>
+	<!-- goes on the group of the lists and the header over EC_LibCard, same conditions: every window's cards lie between 120 and 1800
+	     and end at 1016, so the content (700 or 120 to 1800, made for the page without a card) shrinks a little to keep 40 px
+	     inside: 94.5 % to 720-1760 beside the detail panel, 95.2 % to 160-1760 over the whole width; 176 becomes 196 in both -->
+	<include name="EC_LibCardFit">
+		<param name="narrow">false</param>
+		<param name="wide">false</param>
+		<definition>
+			<animation effect="zoom" start="100" end="94.545" center="1066.7,542.7" time="0" condition="$PARAM[narrow]">Conditional</animation>
+			<animation effect="zoom" start="100" end="95.238" center="960,596" time="0" condition="$PARAM[wide]">Conditional</animation>
 		</definition>
 	</include>
 	<include name="EC_LibListRow">
@@ -186,7 +209,7 @@
 				<left>702</left>
 				<top>262</top>
 				<width>1076</width>
-				<height>760</height>
+				<height>738</height>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
