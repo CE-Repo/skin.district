@@ -1250,10 +1250,10 @@
 		</definition>
 	</include>
 	<!-- cards -->
-	<!-- see-through cards: every window's card (page = true) is EC_SurfaceCard, the Video OSD's (osd = true) EC_SurfaceOsd or,
+	<!-- see-through cards: every window's card (page = true) is glass without a shadow, EC_SurfaceCard, the Video OSD's (osd = true) EC_SurfaceOsd or,
 	     with tone = Raised, EC_RaisedOsd (Includes_Eclipse.xml): the card colour with the opacity of its setting
-	     (Skin settings: Look, Playback) as its alpha. Dialogs (no param) stay opaque in color. Images in the card's
-	     colour drawn over it (fades at a list's bottom edge) take the same colour, or they show as a band -->
+	     (Skin settings: Look, Playback) as its alpha. Dialogs (no param) stay opaque in color. No fades in the
+	     card's colour over a list's bottom edge: on glass they show as a band -->
 	<!-- sharp rounded corners at a 4K GUI. Kodi draws a texture's border at 1 texture px per skin px, so at 2160p every
 	     corner of a 9-slice texture is blown up 2x and soft. A control using this is laid out at twice its width and
 	     height (doubled numbers, 200 %, or a group as its box with the image at 200 % inside) with a *_2x.png texture and
@@ -1277,7 +1277,8 @@
 				<right>-120</right>
 				<bottom>-150</bottom>
 				<texture border="120" colordiffuse="$VAR[EC_Shadow]">eclipse/card_shadow.png</texture>
-				<visible>$PARAM[shadow]</visible>
+				<!-- not under glass: it is solid in the middle and would darken the card -->
+				<visible>$PARAM[shadow] + !$PARAM[page]</visible>
 			</control>
 			<!-- the card 4K-sharp (EC_Half); inlist="true" for a card inside a list or grouplist: Kodi cuts a texture off
 			     at the list's edge before the zoom, so there the twice-as-big image would lose its right/bottom half -->

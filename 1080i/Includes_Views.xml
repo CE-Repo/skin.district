@@ -11,6 +11,10 @@
 			<height>screen_h</height>
 			<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
 		</control>
+		<include>EC_LibBlurImage</include>
+		<include>EC_RainOverlay</include>
+	</include>
+	<include name="EC_LibBlurImage">
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
@@ -22,7 +26,60 @@
 			<include>Anim_BackgroundCrossfade</include>
 			<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.libblur)]</texture>
 		</control>
+	</include>
+	<!-- the other windows' page (favourites, settings, TV ...): the same picture, of the title last focused in the library. Until
+	     one was, that of Home: eclipse.ambient is a mirrored 2 x 2 tile with the picture top right (eclipse_host.py, Ambient),
+	     so twice the screen's size and moved left by one screen it shows just the picture -->
+	<include name="EC_PageBackground">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
+		</control>
+		<control type="image">
+			<left>-1920</left>
+			<top>0</top>
+			<width>3840</width>
+			<height>2160</height>
+			<aspectratio>scale</aspectratio>
+			<visible>!Skin.HasSetting(eclipse.lib.noblur) + String.IsEmpty(Window(Home).Property(eclipse.libblur)) + !String.IsEmpty(Window(Home).Property(eclipse.ambient))</visible>
+			<include>Anim_BackgroundCrossfade</include>
+			<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.ambient)]</texture>
+		</control>
+		<include>EC_LibBlurImage</include>
 		<include>EC_RainOverlay</include>
+	</include>
+	<!-- the card behind a list of the library's windows (not the film and show library: VidView_CardOn), as Favourites, Programs ...
+	     have it (Misc_MediaWindow): beside the detail panel (narrow), or around a view over the whole width (wide) -->
+	<include name="EC_LibCard">
+		<param name="narrow">false</param>
+		<param name="wide">false</param>
+		<definition>
+			<control type="group">
+				<left>680</left>
+				<top>148</top>
+				<width>1120</width>
+				<height>892</height>
+				<visible>$PARAM[narrow]</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="EC_Card">
+					<param name="page" value="true"/>
+				</include>
+			</control>
+			<control type="group">
+				<left>80</left>
+				<top>144</top>
+				<width>1760</width>
+				<height>896</height>
+				<visible>$PARAM[wide]</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="EC_Card">
+					<param name="page" value="true"/>
+				</include>
+			</control>
+		</definition>
 	</include>
 	<include name="EC_LibListRow">
 		<param name="focused">false</param>
@@ -129,7 +186,7 @@
 				<left>702</left>
 				<top>262</top>
 				<width>1076</width>
-				<height>754</height>
+				<height>760</height>
 				<onup>9000</onup>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
