@@ -781,6 +781,8 @@ def videos():
                         lib_wait = lib.tick(now, read=False)
                 if settled and ratings_on:
                     watch.tick(uid, helper_id, timeout_id)
+                if settled and facts.tick():
+                    activity = now
                 if views_hot or lib_wait:
                     activity = now
             if (now - activity >= IDLE_AFTER and (watch.uid is None or timeout_id == watch.uid)

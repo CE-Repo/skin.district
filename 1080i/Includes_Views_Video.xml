@@ -499,7 +499,7 @@
 		<value condition="![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)">[CR]x</value>
 	</variable>
 	<variable name="VidView_FillR_castrow">
-		<value condition="$EXP[VidView_CastOn]">[CR]x</value>
+		<value condition="[$EXP[VidView_CastOn]] + !$EXP[VidView_PartsOn]">[CR]x</value>
 	</variable>
 	<variable name="VidView_FillUsed">
 		<value>$VAR[VidView_Plot]$VAR[VidView_FillR_tag]$VAR[VidView_FillR_rate]$VAR[VidView_FillR_pill]$VAR[VidView_FillR_title]$VAR[VidView_FillR_castrow]</value>
@@ -509,48 +509,59 @@
 	<variable name="VidView_FillR_settitle">
 		<value condition="$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)">[CR]x</value>
 	</variable>
+	<!-- the lines gone over the flat card -->
+	<variable name="VidView_PartsUsed">
+		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[VidView_FillR_settitle]</value>
+		<value>$VAR[VidView_FillR_tag]$VAR[VidView_FillR_rate]$VAR[VidView_FillR_pill]$VAR[VidView_FillR_title]$VAR[VidView_FillR_castrow]</value>
+	</variable>
 	<variable name="VidView_FillR_setrows">
 		<value condition="$EXP[VidView_SetRows2]">[CR]x[CR]x</value>
 		<value condition="$EXP[VidView_SetRows1]">[CR]x</value>
 	</variable>
-	<!-- a line "Regie: names": the caption stands, names too long for the rest of the 500 px run through slowly (5 px per second).
+	<!-- Regie to Land on a flat card of their own, one name each, two columns, between the two cards; the card above then ends
+	     140 px higher and holds 8 lines instead of 11 (VidView_FillUsed). Every film, collection, show, season and episode of the library.
+	     It does not ask for the names, which come later, so the cards stand still. 7739: more than one page = the plot is
+	     longer. 7738: one line high, so its pages are the lines gone (tagline, ratings ...) plus one -->
+	<expression name="VidView_PartsOn">$EXP[VidView_FactsOn] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [!String.IsEmpty(ListItem.DBID) | String.StartsWith(ListItem.FolderPath,videodb://)]</expression>
+	<!-- for eclipse_facts.py: TMDb Helper's service holds the focused item -->
+	<variable name="VidView_SvcOn">
+		<value condition="$EXP[VidView_Svc]">1</value>
+	</variable>
+	<!-- a line "Regie: names": names too long for the rest of the width w end in "...".
 	     w_de / w_en: that rest beside the caption in German / English (a list gives no "what is left") -->
 	<include name="VidView_FillLine">
+		<param name="w">500</param>
+		<param name="font">ui_24_reg</param>
+		<param name="gap">6</param>
 		<definition>
 			<control type="grouplist">
-				<width>500</width>
+				<width>$PARAM[w]</width>
 				<height>36</height>
 				<orientation>horizontal</orientation>
-				<itemgap>6</itemgap>
+				<itemgap>$PARAM[gap]</itemgap>
 				<visible>$PARAM[when]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="label">
 					<width>auto</width>
 					<height>32</height>
-					<font>ui_24_reg</font>
+					<font>$PARAM[font]</font>
 					<textcolor>$VAR[EC_Body]</textcolor>
 					<label>$PARAM[caption]</label>
 				</control>
 				<control type="label">
 					<width>$PARAM[w_de]</width>
 					<height>32</height>
-					<font>ui_24_reg</font>
+					<font>$PARAM[font]</font>
 					<textcolor>$VAR[EC_Body]</textcolor>
 					<label>$PARAM[value]</label>
-					<scroll>true</scroll>
-					<scrollspeed>5</scrollspeed>
-					<scrollsuffix>     ·     </scrollsuffix>
 					<visible>String.IsEqual(System.Language,German)</visible>
 				</control>
 				<control type="label">
 					<width>$PARAM[w_en]</width>
 					<height>32</height>
-					<font>ui_24_reg</font>
+					<font>$PARAM[font]</font>
 					<textcolor>$VAR[EC_Body]</textcolor>
 					<label>$PARAM[value]</label>
-					<scroll>true</scroll>
-					<scrollspeed>5</scrollspeed>
-					<scrollsuffix>     ·     </scrollsuffix>
 					<visible>!String.IsEqual(System.Language,German)</visible>
 				</control>
 			</control>
@@ -571,6 +582,7 @@
 		</definition>
 	</include>
 	<include name="VidView_PlotBox">
+		<param name="long">[[!String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(Container(7747).NumPages,1)] | [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(Container(7748).NumPages,1)]]</param>
 		<definition>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
@@ -579,7 +591,7 @@
 				<font>body_24</font>
 				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + [[!String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(Container(7747).NumPages,1)] | [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(Container(7748).NumPages,1)]]</autoscroll>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling + $PARAM[long]</autoscroll>
 				<visible>$PARAM[when]</visible>
 			</control>
 		</definition>
@@ -1030,60 +1042,66 @@
 				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<!-- over the flat card: 8 lines less those gone -->
+			<include content="VidView_PlotBox"><param name="max" value="285"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsEqual(Container(7738).NumPages,1)"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="250"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsEqual(Container(7738).NumPages,2)"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="215"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsEqual(Container(7738).NumPages,3)"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="180"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsEqual(Container(7738).NumPages,4)"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="144"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsGreater(Container(7738).NumPages,4)"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<!-- the plots' heights: 35 per line (body_24) and up to 5 to spare; with more the next line shows cut off.
 			     A collection (no ratings) without / with 1 / with 2 rows of credits under it (Regie / cast): 12, 10, 9 lines
 			     under a one-line title, 10, 9, 8 under a two-line title or a logo; since the card grew two lines more each
 			     (the first only one). Any other item: one line less under a title of three lines (7742)
 			     and one less with a cast row -->
-			<include content="VidView_PlotBox"><param name="max" value="459"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="424"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="424"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="459"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="424"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="424"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
-			<include content="VidView_PlotBox"><param name="max" value="285"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="250"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="250"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="215"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
-			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="285"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="250"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="250"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="215"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1)] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[EC_LogoView]] + Integer.IsGreater(Container(7742).NumPages,1) + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<control type="image">
 				<width>10</width>
 				<height>4</height>
 				<texture/>
 			</control>
-			<include content="EC_GapIf"><param name="h" value="4"/><param name="when" value="[$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)] | [$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)] | [$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)]"/></include>
+			<include content="EC_GapIf"><param name="h" value="4"/><param name="when" value="!$EXP[VidView_PartsOn] + [[$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)] | [$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)] | [$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)]]"/></include>
 			<!-- Regie / cast right under the plot; the ratings are docked to the bottom of the card (VidView_Detail) -->
-			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$VAR[VidView_DirNames]"/><param name="w_de" value="425"/><param name="w_en" value="362"/><param name="when" value="$EXP[VidView_HasDir]"/></include>
-			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31003]"/><param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)]"/><param name="w_de" value="440"/><param name="w_en" value="367"/><param name="when" value="![$EXP[VidView_HasDir]] + [$EXP[VidView_HasIdea]]"/></include>
-			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[572]:"/><param name="value" value="$VAR[VidView_StudioNames]"/><param name="w_de" value="418"/><param name="w_en" value="418"/><param name="when" value="$EXP[VidView_CreditsOn] + ![$EXP[VidView_HasDir]] + ![$EXP[VidView_HasIdea]]"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$VAR[VidView_DirNames]"/><param name="w_de" value="425"/><param name="w_en" value="362"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasDir]"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31003]"/><param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)]"/><param name="w_de" value="440"/><param name="w_en" value="367"/><param name="when" value="!$EXP[VidView_PartsOn] + ![$EXP[VidView_HasDir]] + [$EXP[VidView_HasIdea]]"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[572]:"/><param name="value" value="$VAR[VidView_StudioNames]"/><param name="w_de" value="418"/><param name="w_en" value="418"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_CreditsOn] + ![$EXP[VidView_HasDir]] + ![$EXP[VidView_HasIdea]]"/></include>
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>vv_panel_w</width>
@@ -1091,11 +1109,11 @@
 				<font>ui_24_reg</font>
 				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Cast]</label>
-				<visible>$EXP[VidView_CastOn]</visible>
+				<visible>[$EXP[VidView_CastOn]] + !$EXP[VidView_PartsOn]</visible>
 			</control>
-			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.cast)]"/><param name="w_de" value="452"/><param name="w_en" value="437"/><param name="when" value="$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)"/></include>
-			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31962]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.writer)]"/><param name="w_de" value="381"/><param name="w_en" value="375"/><param name="when" value="$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)"/></include>
-			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$VAR[VidView_Fill_land]"/><param name="w_de" value="433"/><param name="w_en" value="400"/><param name="when" value="$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.cast)]"/><param name="w_de" value="452"/><param name="w_en" value="437"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31962]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.writer)]"/><param name="w_de" value="381"/><param name="w_en" value="375"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)"/></include>
+			<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$VAR[VidView_Fill_land]"/><param name="w_de" value="433"/><param name="w_en" value="400"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)"/></include>
 		</definition>
 	</include>
 	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
@@ -1110,7 +1128,30 @@
 			<top>vv_top</top>
 			<width>520</width>
 			<height>625</height>
-			<visible>$EXP[VidView_DetailOn] + $EXP[VidView_FactsOn]</visible>
+			<visible>$EXP[VidView_DetailOn] + $EXP[VidView_FactsOn] + !$EXP[VidView_PartsOn]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+		</control>
+		<!-- the same with the flat card of Regie to Land below it (VidView_PartsOn), 40 px between all three -->
+		<control type="group">
+			<left>page_margin</left>
+			<top>vv_top</top>
+			<width>520</width>
+			<height>485</height>
+			<visible>$EXP[VidView_DetailOn] + $EXP[VidView_FactsOn] + $EXP[VidView_PartsOn]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="EC_Card">
+				<param name="page" value="true"/>
+			</include>
+		</control>
+		<control type="group">
+			<left>page_margin</left>
+			<top>693</top>
+			<width>520</width>
+			<height>100</height>
+			<visible>$EXP[VidView_DetailOn] + $EXP[VidView_FactsOn] + $EXP[VidView_PartsOn]</visible>
 			<include>Anim_FadeVisible</include>
 			<include content="EC_Card">
 				<param name="page" value="true"/>
@@ -1199,6 +1240,8 @@
 					<width>560</width>
 					<height>32</height>
 					<visible>$EXP[VidView_FactsOn]</visible>
+					<!-- 140 px on screen -->
+					<animation effect="slide" end="0,-148" time="0" condition="$EXP[VidView_PartsOn]">Conditional</animation>
 					<include content="VidView_RatingsBar">
 						<param name="width" value="500"/>
 						<param name="base" value="61"/>
@@ -1218,6 +1261,8 @@
 					</include>
 				</control>
 				<!-- what still fits under Regie (VidView_FillLine) -->
+				<include content="VidView_FillMeasure"><param name="id" value="7738"/><param name="h" value="38"/><param name="label" value="x$VAR[VidView_PartsUsed]"/></include>
+				<include content="VidView_FillMeasure"><param name="id" value="7739"/><param name="h" value="285"/><param name="label" value="$VAR[VidView_Plot]$VAR[VidView_PartsUsed]"/></include>
 				<include content="VidView_FillMeasure"><param name="id" value="7747"/><param name="h" value="392"/><param name="label" value="$VAR[VidView_FillUsed]"/></include>
 				<include content="VidView_FillMeasure"><param name="id" value="7748"/><param name="h" value="463"/><param name="label" value="$VAR[VidView_Plot]$VAR[VidView_FillR_settitle]$VAR[VidView_FillR_setrows]"/></include>
 				<include content="VidView_FillMeasure"><param name="id" value="7744"/><param name="h" value="392"/><param name="label" value="$VAR[VidView_FillUsed]$VAR[VidView_FillR_cast]"/></include>
@@ -1245,6 +1290,45 @@
 						<param name="label" value="$VAR[VidView_ItemTitle]"/>
 						<param name="color" value="$VAR[EC_Ink]"/>
 					</include>
+				</control>
+			</control>
+			<!-- Regie to Land on their own card, 94.5 % like the rest -->
+			<control type="group">
+				<left>0</left>
+				<top>525</top>
+				<width>vv_panel_w</width>
+				<height>100</height>
+				<visible>$EXP[VidView_FactsOn] + $EXP[VidView_PartsOn]</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="group">
+					<animation effect="zoom" start="94.545" end="94.545" center="433,50" time="0" condition="true">Conditional</animation>
+					<control type="grouplist">
+						<left>0</left>
+						<top>15</top>
+						<width>246</width>
+						<height>74</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.director1)]"/><param name="w_de" value="180"/><param name="w_en" value="120"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.director1))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="246"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="caption" value="$LOCALIZE[31516]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.writer1)]"/><param name="w_de" value="185"/><param name="w_en" value="176"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.writer1))"/></include>
+					</control>
+					<control type="image">
+						<left>249</left>
+						<top>20</top>
+						<width>2</width>
+						<height>60</height>
+						<texture colordiffuse="e_line_over">common/white.png</texture>
+					</control>
+					<control type="grouplist">
+						<left>262</left>
+						<top>15</top>
+						<width>238</width>
+						<height>74</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="caption" value="$LOCALIZE[31714]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.cast1)]"/><param name="w_de" value="197"/><param name="w_en" value="182"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.cast1))"/></include>
+						<include content="VidView_FillLine"><param name="w" value="238"/><param name="font" value="ui_22"/><param name="gap" value="4"/><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$INFO[Window(Home).Property(eclipse.facts.country1)]"/><param name="w_de" value="179"/><param name="w_en" value="148"/><param name="when" value="$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(eclipse.facts.country1))"/></include>
+					</control>
 				</control>
 			</control>
 			<control type="group">

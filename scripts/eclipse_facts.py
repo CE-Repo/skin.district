@@ -1,10 +1,14 @@
-"""Cast and writers of the focused library item, for the lines that fill the video library's card under a short plot
-(VidView_FillLine). Kodi's lists carry no cast, and a show has no writers of its own.
+"""Director, cast, writers and country of the focused item for the video library's cards. Kodi's lists carry no cast, and a show
+has no directors or writers of its own: those of most of its episodes are taken.
 
-    Facts.check()   called by eclipse_studio.videos when the focus rests: sets Window(Home).Property(eclipse.facts.cast /
-                    .writer) and, last, .type and .id (the item they belong to; the skin compares both)
+    Facts.check()   called by eclipse_studio.videos when the focus rests: sets Window(Home).Property(eclipse.facts.*):
+                    cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
+                    flat card, VidView_PartsOn) and .id, .type (the item they belong to; the skin compares both)
+    Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
+                    service, which answers later. True while it is waited for
 """
 import re
+import time
 from collections import Counter
 
 import xbmc
@@ -17,41 +21,73 @@ SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
 NAMES = 4        # names in the cast line (one line, cut at the card's edge)
 WRITERS = 3      # a show's or season's most frequent writers
 KEEP = 300
+WAIT = 6.0       # seconds the service is waited for
+# $VAR[VidView_SvcOn]: the service holds this item
+SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
+           'country': 'Window(Home).Property(TMDbHelper.ListItem.country)'}
+
+
+def first(label):
+    return label.split(' / ')[0].strip()
 
 
 def names(cast):
     return ', '.join([person['name'] for person in cast if person.get('name')][:NAMES])
 
 
+def most(lists):
+    """The name in most of the lists, of equal ones the first."""
+    found = Counter(name for one in lists for name in dict.fromkeys(one)).most_common(1)
+    return found[0][0] if found else ''
+
+
+def read_set(dbid):
+    """A collection: whoever is in most of its films, for the cast among each film's first five."""
+    films = (eclipse_next.rpc('VideoLibrary.GetMovieSetDetails', {
+        'setid': int(dbid), 'movies': {'properties': ['cast', 'writer', 'director', 'country'],
+                                       'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}).get('movies') or []
+    return {'director1': most(film.get('director') or [] for film in films),
+            'writer1': most(film.get('writer') or [] for film in films),
+            'cast1': most([person['name'] for person in (film.get('cast') or [])[:5]] for film in films),
+            'country1': most(film.get('country') or [] for film in films)}
+
+
 def read(dbtype, dbid, folder, season):
-    """(cast, writers) of a library item, both '' for anything else."""
-    if not dbid.isdigit() or int(dbid) < 1:
-        return '', ''
-    if dbtype in SINGLE:
+    """{property: text} of a library item, {} for anything else."""
+    valid = dbid.isdigit() and int(dbid) > 0
+    if dbtype == 'set':
+        return read_set(dbid) if valid else {}
+    if dbtype in SINGLE and valid:
         method, key, answer = SINGLE[dbtype]
         item = eclipse_next.rpc(method, {key: int(dbid), 'properties': ['cast', 'writer', 'director']}).get(answer) or {}
+        cast = item.get('cast') or []
+        directors = item.get('director') or []
         writers = list(dict.fromkeys(item.get('writer') or []))
-        if set(writers) == set(item.get('director') or []):
-            writers = []  # the line above already names them
-        return names(item.get('cast') or []), ' / '.join(writers)
-    params = {'properties': ['writer']}
-    if dbtype == 'tvshow':
-        show = dbid
-    elif dbtype == 'season':
-        found = re.search(r'[?&]tvshowid=(\d+)', folder)
-        show = found.group(1) if found else ''
-        if season.isdigit():
-            params['season'] = int(season)
+        # several writers: not when the line above already names them
+        several = [] if set(writers) == set(directors) else writers
     else:
-        return '', ''
-    if not show.isdigit():
-        return '', ''
-    params['tvshowid'] = int(show)
-    item = eclipse_next.rpc('VideoLibrary.GetTVShowDetails',
-                            {'tvshowid': int(show), 'properties': ['cast']}).get('tvshowdetails') or {}
-    count = Counter(name for episode in eclipse_next.rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
-                    for name in dict.fromkeys(episode.get('writer') or []))
-    return names(item.get('cast') or []), ' / '.join(name for name, _ in count.most_common(WRITERS))
+        params = {'properties': ['writer', 'director']}
+        show = ''
+        if dbtype == 'tvshow' and valid:
+            show = dbid
+        elif dbtype == 'season':  # "all seasons" too, which has no id
+            found = re.search(r'[?&]tvshowid=(\d+)', folder) or re.match(r'videodb://tvshows/titles/(\d+)/', folder)
+            show = found.group(1) if found else ''
+            if season.isdigit():
+                params['season'] = int(season)
+        if not show:
+            return {}
+        params['tvshowid'] = int(show)
+        item = eclipse_next.rpc('VideoLibrary.GetTVShowDetails',
+                                {'tvshowid': int(show), 'properties': ['cast']}).get('tvshowdetails') or {}
+        cast = item.get('cast') or []
+        episodes = eclipse_next.rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
+        directors, writers = [[name for name, _ in Counter(
+            name for episode in episodes for name in dict.fromkeys(episode.get(key) or [])).most_common(WRITERS)]
+            for key in ('director', 'writer')]
+        several = writers
+    return {'cast': names(cast), 'writer': ' / '.join(several), 'director1': ''.join(directors[:1]),
+            'cast1': names(cast[:1]), 'writer1': ''.join(writers[:1])}
 
 
 class Facts(object):
@@ -59,19 +95,42 @@ class Facts(object):
     def __init__(self, home):
         self.home = home
         self.cache = {}
+        self.until = 0.0    # the service is waited for until then
+        self.missing = []
 
     def check(self):
+        self.until = 0.0
         item = tuple(xbmc.getInfoLabel(label) for label in LABELS)
-        if item[0] not in ('movie', 'tvshow', 'season', 'episode'):
+        if item[0] not in ('movie', 'set', 'tvshow', 'season', 'episode'):
             return
         if item not in self.cache:
             if len(self.cache) >= KEEP:
                 self.cache.clear()
             self.cache[item] = read(*item)
-        cast, writer = self.cache[item]
+            if not self.cache[item].get('country1'):
+                self.cache[item]['country1'] = first(xbmc.getInfoLabel('ListItem.Country'))
+        facts = self.cache[item]
         # no item while the lines change
-        self.home.clearProperty('eclipse.facts.id')
-        self.home.setProperty('eclipse.facts.cast', cast)
-        self.home.setProperty('eclipse.facts.writer', writer)
-        self.home.setProperty('eclipse.facts.type', item[0])
+        self.home.clearProperty('eclipse.facts.type')
+        for key in ('cast', 'writer', 'director1', 'cast1', 'writer1', 'country1'):
+            self.home.setProperty('eclipse.facts.' + key, facts.get(key, ''))
         self.home.setProperty('eclipse.facts.id', item[1])
+        self.home.setProperty('eclipse.facts.type', item[0])
+        self.missing = [key for key in SERVICE if not facts.get(key + '1') and item[0] != 'set']
+        if self.missing:
+            self.until = time.time() + WAIT
+
+    def tick(self):
+        if not self.until:
+            return False
+        if time.time() > self.until:
+            self.until = 0.0
+        elif xbmc.getInfoLabel('$VAR[VidView_SvcOn]') == '1':
+            for key in list(self.missing):
+                name = first(xbmc.getInfoLabel(SERVICE[key]))
+                if name:
+                    self.home.setProperty('eclipse.facts.%s1' % key, name)
+                    self.missing.remove(key)
+            if not self.missing:
+                self.until = 0.0
+        return bool(self.until)
