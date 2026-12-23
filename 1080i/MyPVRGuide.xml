@@ -16,14 +16,25 @@
 				<param name="group_label" value="$INFO[Control.GetLabel(30)]"/>
 				<param name="show_group" value="true"/>
 			</include>
+			<!-- the grid's card (230-816), 40 above the programme's -->
+			<control type="group">
+				<left>page_margin</left>
+				<top>230</top>
+				<width>page_width</width>
+				<height>586</height>
+				<include content="EC_Card">
+					<param name="page" value="true"/>
+				</include>
+			</control>
 			<!-- grid (focus group 9100: grid, else the empty-state button) -->
 			<control type="group" id="9100">
 				<defaultcontrol always="true">50</defaultcontrol>
 				<control type="epggrid" id="50">
-					<left>page_margin</left>
-					<top>misc_pvr_top</top>
-					<width>page_width</width>
-					<height>639</height>
+					<!-- the ruler (45) and 8 whole rows of 62 (Misc_EPGLayouts) -->
+					<left>144</left>
+					<top>252</top>
+					<width>1620</width>
+					<height>541</height>
 					<onup>9001</onup>
 					<pagecontrol>60</pagecontrol>
 					<scrolltime tween="sine" easing="out">240</scrolltime>
@@ -34,32 +45,33 @@
 					<include>Misc_EPGLayouts</include>
 				</control>
 				<include content="Misc_EmptyStateButton">
+					<param name="left" value="160"/>
 					<param name="top" value="misc_pvr_top"/>
 					<param name="label" value="$LOCALIZE[31722]."/>
 				</include>
 			</control>
 			<include content="EC_Scrollbar">
 				<param name="id" value="60"/>
-				<param name="left" value="1828"/>
-				<param name="top" value="295"/>
-				<param name="height" value="594"/>
+				<param name="left" value="1780"/>
+				<param name="top" value="297"/>
+				<param name="height" value="496"/>
 				<param name="onleft" value="50"/>
 				<param name="onright" value="50"/>
 			</include>
-			<!-- selected programme -->
+			<!-- selected programme, on a card of its own -->
 			<control type="group">
 				<left>page_margin</left>
-				<top>910</top>
+				<top>856</top>
 				<width>page_width</width>
+				<height>160</height>
 				<visible>Control.IsVisible(50) + Integer.IsGreater(Container.NumItems,0)</visible>
-				<include content="EC_Rule">
-					<param name="left" value="0"/>
-					<param name="top" value="0"/>
+				<include content="EC_Card">
+					<param name="page" value="true"/>
 				</include>
 				<control type="grouplist">
-					<left>0</left>
-					<top>16</top>
-					<width>page_width</width>
+					<left>24</left>
+					<top>18</top>
+					<width>1632</width>
 					<height>40</height>
 					<orientation>horizontal</orientation>
 					<itemgap>24</itemgap>
@@ -67,26 +79,38 @@
 					<control type="label">
 						<width max="1000">auto</width>
 						<height>40</height>
-						<font>ui_22_bold</font>
+						<font>ui_26_bold</font>
 						<label>$VAR[Misc_PVRTitle]$INFO[ListItem.EpisodeName,  ·  ,]</label>
 					</control>
 					<control type="label">
-						<top>4</top>
-						<width max="700">auto</width>
-						<height>34</height>
+						<top>3</top>
+						<width max="600">auto</width>
+						<height>36</height>
 						<font>cap_20</font>
 						<textcolor>$VAR[EC_Accent]</textcolor>
 						<label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]$INFO[ListItem.Genre,  ·  ,]</label>
 					</control>
 				</control>
+				<!-- two lines of 35 -->
 				<control type="textbox">
-					<left>0</left>
-					<top>62</top>
-					<width>page_width</width>
-					<height>66</height>
+					<left>24</left>
+					<top>66</top>
+					<width>1632</width>
+					<height>76</height>
 					<font>body_24</font>
-					<label>$INFO[ListItem.Plot]</label>
+					<label>$VAR[Misc_PVRPlot]</label>
 					<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+					<visible>$EXP[Misc_PVRHasPlot]</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>66</top>
+					<width>1632</width>
+					<height>36</height>
+					<font>body_24</font>
+					<textcolor>$VAR[EC_Ink3]</textcolor>
+					<label>$LOCALIZE[19055]</label>
+					<visible>![$EXP[Misc_PVRHasPlot]]</visible>
 				</control>
 			</control>
 		</control>
