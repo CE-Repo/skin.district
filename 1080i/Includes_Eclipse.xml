@@ -29,7 +29,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     EC_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     eclipse_host.REV) -->
-	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),43)</expression>
+	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),44)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -95,7 +95,6 @@
 	<variable name="ECPy_LibWin">
 		<value condition="Container.IsUpdating | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
 		<value condition="Window.IsActive(videos)">videos</value>
-		<value condition="$EXP[EC_TvArt]">pvr</value>
 		<value condition="Window.IsActive(music)">music</value>
 		<value condition="Window.IsActive(favouritesbrowser)">favourites</value>
 		<value condition="Window.IsActive(games)">games</value>
@@ -111,7 +110,7 @@
 	<variable name="ECPy_Plain">
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow) | Window.IsActive(1170)"/>
 		<value condition="Window.IsActive(skinsettings) + Control.HasFocus(9526)">film</value>
-		<!-- live TV without a fanart keeps the last picture (EC_LastBackground) and the last colour -->
+		<!-- live TV has a colour of its own (ECPy_HomeFanart, the channel's logo), else the last one -->
 		<value condition="Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)">film</value>
 		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[ECPyE_PageWin]] + Container.IsUpdating"/>
 		<value condition="Window.IsActive(videos) + [$EXP[EC_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
