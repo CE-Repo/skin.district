@@ -33,7 +33,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '44'
+REV = '45'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -320,8 +320,13 @@ class Ambient(object):
             return ''
 
     @classmethod
+    def gain(cls, level):
+        """What a picture of this level is multiplied by: 20 becomes 19, 100 becomes 78, 200 becomes 129 (DARK 360)."""
+        return 1 / (1 + level / cls.DARK)
+
+    @classmethod
     def darken(cls, img):
-        """The text stands on it, whatever the fanart: a level of 20 becomes 19, 100 becomes 78, 200 becomes 129 (DARK 360)."""
+        """The text stands on it, whatever the fanart."""
         counts = img.convert('L').histogram()
         total = sum(counts)
         mean = sum(value * count for value, count in enumerate(counts)) / total
@@ -329,7 +334,7 @@ class Ambient(object):
         while seen < total * 0.95:  # the level of the brightest parts
             seen += counts[bright]
             bright += 1
-        gain = 1 / (1 + max(mean, bright * 0.7) / cls.DARK)
+        gain = cls.gain(max(mean, bright * 0.7))
         return img.point(lambda value: int(value * gain + 0.5))
 
     @staticmethod
@@ -394,19 +399,34 @@ class InfoBlur(InfoTile):
 
 class LibBlur(InfoBlur):
     """The background of the library and the other list windows (Includes_Views.xml, EC_PageBackground): the info page's blur of the focused
-    item's fanart. The same files as InfoBlur's, so the info page of a title seen here has its blur at once, and the other
-    way round. Made once the focus rests (SETTLE), not for every title passed while scrolling. An item without a picture
+    item's fanart, but bright ones darker (gain), so in files of its own. Made once the focus rests (SETTLE), not for every title passed while scrolling. An item without a picture
     has none, and a picture is only shown in the window it was made for (WIN, ECPy_LibWin)."""
     PROP = 'eclipse.libblur'
     SRC = 'eclipse.libblur.src'
     WIN = 'eclipse.libblur.win'
+    FOLDER = 'libblur'
     SETTLE = 0.25
+    CALM = 60    # up to this level (after the info page's darkening) a picture stays as it is
+    EXCESS = 0.25  # of what is above it this much is left
 
     def __init__(self, home):
         super(LibBlur, self).__init__(home)
         self.seen = ''
         self.since = 0.0
         self.win = ''
+
+    @classmethod
+    def name(cls, source):
+        return '%d_%d_%s' % (cls.CALM, cls.EXCESS * 100, super(LibBlur, cls).name(source))
+
+    @classmethod
+    def gain(cls, level):
+        """Dark pictures as on the info page, bright ones close to them: 60 becomes 53, 100 becomes 65, 200 becomes 81."""
+        gain = super(LibBlur, cls).gain(level)
+        shown = level * gain
+        if shown > cls.CALM:
+            gain *= (cls.CALM + (shown - cls.CALM) * cls.EXCESS) / shown
+        return gain
 
     def drop(self):
         self.wanted = ''

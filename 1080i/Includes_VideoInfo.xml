@@ -751,7 +751,15 @@
 	<expression name="VidMeta_PShows">$EXP[VidMeta_IsPerson] + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)</expression>
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<!-- episodes: the air date takes the year slot (same place and look as the movie date) -->
+	<!-- the library's narrow card: a long genre beside a runtime of an hour or more leaves room for the year only, and
+	     "Action & Adventure" even then only for "Action" -->
+	<expression name="VidMeta_Tight">$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction) | String.StartsWith(ListItem.Genre,Dokumentarfilm) | String.StartsWith(ListItem.Genre,Documentary) | String.StartsWith(ListItem.Genre,Action &amp; Adventure) | String.StartsWith(ListItem.Genre,Sci-Fi &amp; Fantasy) | String.StartsWith(ListItem.Genre,War &amp; Politics)]</expression>
+	<variable name="VidMeta_GenreLabel">
+		<value condition="$EXP[VidMeta_Tight] + String.StartsWith(ListItem.Genre,Action &amp; Adventure)">Action</value>
+		<value>$VAR[Home_HeroGenreLI]</value>
+	</variable>
 	<variable name="VidMeta_YearLabel">
+		<value condition="$EXP[VidMeta_Tight] + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$VAR[EC_YearLI]</value>
 	</variable>
@@ -843,7 +851,7 @@
 		</control>
 	</include>
 	<include name="VidInfo_PillFit">
-		<animation effect="zoom" start="95" end="95" center="0,14" time="0" condition="true">Conditional</animation>
+		<animation effect="zoom" start="104" end="104" center="0,14" time="0" condition="true">Conditional</animation>
 	</include>
 	<include name="VidInfo_PillRows">
 		<param name="ghost">false</param>
@@ -852,7 +860,7 @@
 		<param name="studio">true</param>
 		<param name="gap">8</param>
 		<param name="showrow2">false</param>
-		<!-- true: the rows at 95 %, so 526 px of chips take 500 (the library's detail card) -->
+		<!-- true: the rows at 104 %, so 481 px of chips take 500 (the library's detail card) -->
 		<param name="fit">false</param>
 		<!-- pad: left and right of a chip's text; hgap: between two chips -->
 		<param name="pad">10</param>
