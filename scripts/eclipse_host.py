@@ -33,7 +33,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '39'
+REV = '40'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -416,12 +416,18 @@ class LightLogo(Ambient):
     """A light copy of the clearlogo shown (Includes_Titles.xml, EC_LogoImg*) when that is black or nearly so and could not
     be read on the skin's dark ground: Window(Home).Property(eclipse.logo), of the logo in eclipse.logo.src. Other logos
     stay as they are, and nothing is set for them. Which are dark is remembered (LOGO_CACHE); a new one is looked at once
-    the focus rests."""
+    the focus rests.
+
+    Also tells Home when to stop waiting for TMDb Helper's crop of the logo (EC_LogoImgHero*): eclipse.logo.raw is the logo
+    whose crop has not come for RAW_AFTER seconds; that one is shown as it is."""
     PROP = 'eclipse.logo'
     SRC = 'eclipse.logo.src'
     FOLDER = 'logo'
     EXT = '.png'
     SETTLE = 0.25
+    RAW = 'eclipse.logo.raw'
+    CROP_OF = 'TMDbHelper.ListItem.CropImage.Original'
+    RAW_AFTER = 1.0
     LOGO_CACHE = 'special://profile/addon_data/skin.eclipse/logos.json'
 
     def __init__(self, home):
@@ -429,12 +435,30 @@ class LightLogo(Ambient):
         self.cache = eclipse_filmcolour.ColourCache(self.LOGO_CACHE)  # {logo: 'dark' or 'ok'}
         self.seen = ''
         self.since = 0.0
+        self.raw = ''
+        self.raw_since = 0.0
+        self.waiting = False
+        home.clearProperty(self.RAW)
 
     @classmethod
     def name(cls, source):
         return '1_%s%s' % (hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest(), cls.EXT)
 
+    def await_crop(self, source, now):
+        """Before rest, which takes note of the new source."""
+        cropped = not source or self.home.getProperty(self.CROP_OF) == source
+        if cropped or source != self.seen:
+            self.raw_since = now
+            if self.raw:
+                self.raw = ''
+                self.home.clearProperty(self.RAW)
+        elif not self.raw and now - self.raw_since >= self.RAW_AFTER:
+            self.raw = source
+            self.home.setProperty(self.RAW, source)
+        self.waiting = not cropped and not self.raw
+
     def rest(self, source, now):
+        self.await_crop(source, now)
         if source != self.seen:
             self.seen, self.since = source, now
         if source and (source in self.cache.data or now - self.since >= self.SETTLE):
@@ -811,6 +835,8 @@ def run(home, token, tasks=None):
             wait = eclipse_filmcolour.FRAME
         elif film_labels and wait == REST_TICK and idle != '1':
             wait = IDLE_TICK  # a new focus is coloured quickly
+        if light_logo.waiting:
+            wait = min(wait, IDLE_TICK)  # the raw logo comes in time
         if monitor.waitForAbort(wait):
             break
     quitting = home.getProperty(TOKEN) == token  # no newer run took over (Kodi quits)
