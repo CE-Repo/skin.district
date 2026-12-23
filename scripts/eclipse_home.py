@@ -391,9 +391,11 @@ LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'Li
 # (hero_key) and of a focused card (its path, else its label), the focused item's TMDb id, the spotlight
 # item's own trailer, who wrote the ratings last (src), the
 # item TMDb Helper's service has answered for, and the conditions (ECPy_*, see above)
-TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).UniqueID(tmdb)' % HERO,
-                'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label',
-                'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO)
+HERO_IDENT = ('UniqueID(tmdb)', 'DBType', 'Property(tvshow.tmdb_id)', 'TVShowTitle', 'Season', 'Episode')
+TICK_LABELS = (('Container(%d).CurrentItem' % HERO,)
+               + tuple('Container(%d).ListItem(0).%s' % (HERO, name) for name in HERO_IDENT)
+               + ('ListItem.FileNameAndPath', 'ListItem.Label',
+                  'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
                + ('$VAR[ECPy_HomeFront]', '$VAR[ECPy_HomeReady]', '$VAR[ECPy_HomeCard]', '$VAR[ECPy_HomeRowsLost]'))
 
@@ -436,8 +438,12 @@ def listitem_item():
     return key, tmdb_type, tmdb_id
 
 
-def hero_key(tmdb_id, dbtype):
-    """(key, type, id) of a spotlight item from its TMDb id and DBType, or Nones."""
+def hero_key(tmdb_id, dbtype, show_id='', show='', season='', episode=''):
+    """(key, type, id) of a spotlight item from HERO_IDENT, or Nones. An episode has the key a card of it has
+    (listitem_item); its id is its own, which the skin compares (VidInfo_RHeroFresh)."""
+    if dbtype == 'episode' and season and episode and (show_id or show):
+        whose = 'tv:%s' % show_id if show_id else 'q:tv:%s' % show.lower()
+        return '%s:s%se%s' % (whose, season, episode), dbtype, tmdb_id or None
     tmdb_type = {'movie': 'movie', 'tvshow': 'tv'}.get(dbtype)
     if not tmdb_id or not tmdb_type:
         return None, None, None
@@ -446,7 +452,17 @@ def hero_key(tmdb_id, dbtype):
 
 def hero_item(offset=0):
     label = 'Container(%d).ListItem(%d).' % (HERO, offset)
-    return hero_key(*info_labels(label + 'UniqueID(tmdb)', label + 'DBType'))
+    return hero_key(*info_labels(*(label + name for name in HERO_IDENT)))
+
+
+def hero_path(key, tmdb_type, tmdb_id):
+    """The plugin path for the ratings of a spotlight item (hero_key)."""
+    if tmdb_type != 'episode':
+        return details_path(tmdb_type, tmdb_id)
+    whose, part = key.rsplit(':', 1)
+    season, episode = part[1:].split('e')
+    whose = 'query=' + quote(whose[len('q:tv:'):], safe='') if whose.startswith('q:') else 'tmdb_id=' + whose[len('tv:'):]
+    return '%s?info=details&tmdb_type=tv&%s&season=%s&episode=%s&ratings=true' % (PLUGIN, whose, season, episode)
 
 
 def home_main():
@@ -513,8 +529,8 @@ def home_main():
             home.clearProperty(PAUSE)
             activity = now
         # one info label call for everything this tick reads (TICK_LABELS)
-        (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer,
-         rt_src, svc_id, front, ready, card_on, rows_lost) = info_labels(*TICK_LABELS)
+        (pos, hero_id, hero_type, hero_show_id, hero_show, hero_season, hero_episode, li_path, li_label, li_uid,
+         hero_trailer, rt_src, svc_id, front, ready, card_on, rows_lost) = info_labels(*TICK_LABELS)
         front, ready, card_on, rows_lost = front == '1', ready == '1', card_on == '1', rows_lost == '1'
         # Home in front implies Window.IsActive(home): the condition only while something covers Home
         if front or xbmc.getCondVisibility('Window.IsActive(home)'):
@@ -566,7 +582,8 @@ def home_main():
                 # A spotlight item really without DBType shows no ratings row anyway (VidInfo_RatingsOn)
                 now_probe = probe
             else:
-                now_probe = ('hero', hero_key(hero_id, hero_type))
+                now_probe = ('hero', hero_key(hero_id, hero_type, hero_show_id, hero_show, hero_season,
+                                              hero_episode))
             if now_probe != probe:
                 # still moving: nothing more this tick (the hero follows once the focus rests)
                 probe = now_probe
@@ -669,7 +686,7 @@ def home_main():
                     write_ratings(home, {}, tmdb_id, 'hero', ident)  # the Kodi rating, not cached
                     done_ratings = key
                 else:
-                    fetch.start(key, details_path(tmdb_type, tmdb_id))
+                    fetch.start(key, hero_path(key, tmdb_type, tmdb_id))
         if fetch.busy and front:
             state = fetch.poll()
             if state:
@@ -686,7 +703,7 @@ def home_main():
 
         # trailer (only when the item has no trailer of its own)
         if (settled and front and not is_card and done_trailer != key and not trailer.busy and trailer_on
-                and not hero_trailer):  # hero_trailer is read from Home only while it is in front
+                and tmdb_type in ('movie', 'tv') and not hero_trailer):  # hero_trailer is read from Home only while it is in front
             trailer.start(key, videos_path(tmdb_type, tmdb_id))
         if trailer.busy and front:
             state = trailer.poll()

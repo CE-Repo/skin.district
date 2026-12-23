@@ -147,9 +147,32 @@
 		<value condition="$EXP[Home_CustomC]">$INFO[Skin.String(CustomRow.CardC.Path)]</value>
 		<value>$LOCALIZE[31166]</value>
 	</variable>
+	<!-- an episode as on the info page: its still, unless spoiler protection hides it (as VidView_Spoiler), and "S1 · E3 | name" above
+	     the plot (with the show's name when the title in large letters is its own) -->
+	<expression name="Home_HeroStill">String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Art(thumb)) + [!Skin.HasSetting(eclipse.spoiler.img) | Integer.IsGreater(Container(9101).ListItem.PlayCount,0)]</expression>
+	<variable name="Home_HeroName">
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Title)">$INFO[Container(9101).ListItem.Title]</value>
+		<value>$INFO[Container(9101).ListItem.Label]</value>
+	</variable>
+	<variable name="Home_HeroTag">
+		<value condition="$EXP[EC_LogoHeroEp]">$INFO[Container(9101).ListItem.Season,S, · ]$INFO[Container(9101).ListItem.Episode,E,]$INFO[Container(9101).ListItem.Title,  |  ,]</value>
+		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode)">$INFO[Container(9101).ListItem.Season,S, · ]$INFO[Container(9101).ListItem.Episode,E,]$INFO[Container(9101).ListItem.TVShowTitle,  |  ,]</value>
+		<value>$INFO[Container(9101).ListItem.Tagline]</value>
+	</variable>
+	<expression name="Home_HeroStillLI">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + [!Skin.HasSetting(eclipse.spoiler.img) | Integer.IsGreater(ListItem.PlayCount,0)]</expression>
+	<variable name="Home_HeroNameLI">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="Home_HeroTagLI">
+		<value condition="$EXP[EC_LogoHeroEpLI]">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.Title,  |  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.TVShowTitle,  |  ,]</value>
+		<value>$INFO[ListItem.Tagline]</value>
+	</variable>
 	<variable name="Home_HeroArt">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[EC_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
+		<value condition="$EXP[Home_HeroStill]">$INFO[Container(9101).ListItem.Art(thumb)]</value>
 		<value condition="$EXP[EC_FanartCycleOn] + String.IsEmpty(Container(9101).ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb)) + [[[!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),Container(9101).ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Container(9101).ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),Container(9101).ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(Container(9101).ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.show),Container(9101).ListItem.TvShowDBID)]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
 		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),Container(9101).ListItem.Art(fanart)) | [!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
@@ -595,7 +618,7 @@
 				<textcolor>D1FFFFFF</textcolor>
 				<label>$INFO[$PARAM[li].Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-				<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-42" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
 				<include>Anim_HeroPlotLine</include>
@@ -665,7 +688,7 @@
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-36" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-38" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
 				<include content="VidInfo_RatingSlot">
 					<param name="n" value="1"/>
 					<param name="gap" value="20"/>
@@ -749,7 +772,7 @@
 					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !Skin.HasSetting(eclipse.hero.hidebuttons)">Conditional</animation>
 					<include content="Home_HeroTitle">
 						<param name="tid" value="$PARAM[tid]"/>
-						<param name="label" value="$INFO[$PARAM[li].Label]"/>
+						<param name="label" value="$VAR[Home_HeroName$PARAM[v]]"/>
 						<param name="logo" value="$EXP[EC_LogoHero$PARAM[v]]"/>
 						<param name="logodown" value="$PARAM[spot] + $PARAM[single]"/>
 					</include>
@@ -809,7 +832,7 @@
 						<aligny>center</aligny>
 						<font>ui_22_bold</font>
 						<textcolor>$VAR[EC_Ink]</textcolor>
-						<label>$INFO[$PARAM[li].Tagline]</label>
+						<label>$VAR[Home_HeroTag$PARAM[v]]</label>
 					</control>
 					<!-- Eclipse: without a ratings row ($PARAM[ratings]) the plot takes its place: one line more; with the buttons
 					     (spotlight focused, a single row of chips) two, down to the buttons -->
@@ -1458,6 +1481,7 @@
 	<variable name="Home_HeroArtLI">
 		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[EC_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
+		<value condition="$EXP[Home_HeroStillLI]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="$EXP[EC_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(eclipse.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(eclipse.fanart.tmdb.show),ListItem.TvShowDBID)]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(eclipse.fanart.tmdb)]</value>
 		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]] | !Skin.HasSetting(eclipse.hero.stay)]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
