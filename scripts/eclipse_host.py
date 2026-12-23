@@ -33,7 +33,7 @@ TOKEN = 'eclipse.host.token'
 VERSION = 'eclipse.host.version'
 # raise with every change to the instance's code (this file, eclipse_service.py) and change the number in
 # $EXP[EC_PyHostDown] with it
-REV = '35'
+REV = '39'
 REV_PROP = 'eclipse.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.eclipse)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -58,10 +58,14 @@ SLOW_EVERY = 5.0
 AMBIENT_LABEL = '$VAR[ECPy_AmbientArt]'
 # the fanart the video info shows now (InfoBlur)
 INFO_ART_LABEL = '$VAR[ECPy_InfoArt]'
+# the fanart of the focused item in the video and music library (LibBlur)
+LIB_ART_LABEL = '$VAR[ECPy_LibArt]'
+# the clearlogo shown now, as it is (LightLogo)
+SHOWN_LOGO_LABEL = '$VAR[ECPy_ShownLogo]'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[ECPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[ECPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
-                                                           PERSON_WAIT_LABEL)
+                                                           LIB_ART_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL)
                + eclipse_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
@@ -225,6 +229,7 @@ class Ambient(object):
     KEEP = 300  # tiles kept in the cache
     DARK = 360   # how dark: lower is darker; bright pictures lose far more than dark ones (darken)
     FOLDER = 'ambient'
+    EXT = '.jpg'
 
     def __init__(self, home):
         self.home = home
@@ -340,7 +345,7 @@ class Ambient(object):
 
     def prune(self):
         try:
-            files = [os.path.join(self.dir, f) for f in os.listdir(self.dir) if f.endswith('.jpg')]
+            files = [os.path.join(self.dir, f) for f in os.listdir(self.dir) if f.endswith(self.EXT)]
             if len(files) > self.KEEP:
                 files.sort(key=os.path.getmtime)
                 for f in files[:len(files) - self.KEEP]:
@@ -373,7 +378,7 @@ class InfoBlur(InfoTile):
     SRC = 'eclipse.infoblur.src'
     RADIUS = 80  # twice Home's: only the colours are left, no shapes behind the rows' texts
     QUALITY = 95
-    KEEP = 100
+    KEEP = 300
     FOLDER = 'infoblur'
     DARK = 450  # DialogVideoInfo.xml dims it as well
 
@@ -384,6 +389,96 @@ class InfoBlur(InfoTile):
     @staticmethod
     def layout(Image, img):
         return img
+
+
+class LibBlur(InfoBlur):
+    """The video and music library's background (Includes_Views.xml, EC_LibBackground): the info page's blur of the focused
+    item's fanart. The same files as InfoBlur's, so the info page of a title seen here has its blur at once, and the other
+    way round. Made once the focus rests (SETTLE), not for every title passed while scrolling. An item without a picture
+    keeps the last one's, and so does the library while another window is up."""
+    PROP = 'eclipse.libblur'
+    SRC = 'eclipse.libblur.src'
+    SETTLE = 0.25
+
+    def __init__(self, home):
+        super(LibBlur, self).__init__(home)
+        self.seen = ''
+        self.since = 0.0
+
+    def rest(self, source, now):
+        if source != self.seen:
+            self.seen, self.since = source, now
+        elif now - self.since >= self.SETTLE:
+            self.update(source)
+
+
+class LightLogo(Ambient):
+    """A light copy of the clearlogo shown (Includes_Titles.xml, EC_LogoImg*) when that is black or nearly so and could not
+    be read on the skin's dark ground: Window(Home).Property(eclipse.logo), of the logo in eclipse.logo.src. Other logos
+    stay as they are, and nothing is set for them. Which are dark is remembered (LOGO_CACHE); a new one is looked at once
+    the focus rests."""
+    PROP = 'eclipse.logo'
+    SRC = 'eclipse.logo.src'
+    FOLDER = 'logo'
+    EXT = '.png'
+    SETTLE = 0.25
+    LOGO_CACHE = 'special://profile/addon_data/skin.eclipse/logos.json'
+
+    def __init__(self, home):
+        super(LightLogo, self).__init__(home)
+        self.cache = eclipse_filmcolour.ColourCache(self.LOGO_CACHE)  # {logo: 'dark' or 'ok'}
+        self.seen = ''
+        self.since = 0.0
+
+    @classmethod
+    def name(cls, source):
+        return '1_%s%s' % (hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest(), cls.EXT)
+
+    def rest(self, source, now):
+        if source != self.seen:
+            self.seen, self.since = source, now
+        if source and (source in self.cache.data or now - self.since >= self.SETTLE):
+            self.update(source)
+        if self.cache.dirty and not self.busy and now - self.cache.touched > eclipse_filmcolour.CACHE_SAVE_AFTER:
+            self.cache.save()
+
+    def tile(self, source):
+        """The light copy's path, '' for a logo that can be read."""
+        dark = self.cache.get(source)
+        if dark == 'ok':
+            return ''
+        path = os.path.join(self.dir, self.name(source))
+        if dark and os.path.exists(path):
+            return path
+        try:
+            img = open_image(source).convert('RGBA')
+            dark = 'dark' if eclipse_filmcolour.logo_dark(img) else 'ok'
+            if dark == 'dark':
+                os.makedirs(self.dir, exist_ok=True)
+                temp = '%s.%d.tmp' % (path, id(self))
+                self.lighten(img).save(temp, 'PNG')
+                os.replace(temp, path)
+                self.prune()
+        except Exception as exc:  # no PIL, unreadable picture, ...
+            log('logo: %s (%s)' % (exc, source), xbmc.LOGWARNING)
+            self.failed += 1
+            self.broken = self.failed >= 5
+            return ''
+        self.failed = 0
+        self.cache.put(source, dark)
+        return path if dark == 'dark' else ''
+
+    @staticmethod
+    def lighten(img):
+        """Every dark colour of an RGBA picture as light as it was dark, in its hue (HSL lightness l becomes 1 - l: black
+        turns white, dark blue light blue); cut to its visible edges, as TMDb Helper does it with the others."""
+        from PIL import Image, ImageChops
+        r, g, b, alpha = img.split()
+        high = ImageChops.lighter(ImageChops.lighter(r, g), b)
+        low = ImageChops.darker(ImageChops.darker(r, g), b)
+        more = ImageChops.subtract(ImageChops.invert(high), low)  # 255 - high - low, 0 for what is light already
+        light = Image.merge('RGBA', [ImageChops.add(c, more) for c in (r, g, b)] + [alpha])
+        return light.crop(alpha.point(lambda a: 255 if a > 8 else 0).getbbox())
 
 
 class Events(xbmc.Monitor):
@@ -650,6 +745,8 @@ def run(home, token, tasks=None):
     ambient = Ambient(home)
     info_blur = InfoBlur(home)
     info_tile = InfoTile(home)
+    lib_blur = LibBlur(home)
+    light_logo = LightLogo(home)
     film = eclipse_filmcolour.FilmColour(home)
     layer = PlayerLayer(home)
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
@@ -666,12 +763,15 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, ambient_art, info_art, person_wait, recheck = values[:len(HOME_LABELS)]
+        run_token, info_open, widget, idle, ambient_art, info_art, lib_art, logo, person_wait, recheck = \
+            values[:len(HOME_LABELS)]
         ambient.update(ambient_art)
         layer.update(now)
         person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open; its backdrop has no tile
         info_tile.follow('' if person_art else info_art, info_open)
         info_blur.follow(info_art, info_open)
+        lib_blur.rest(lib_art, now)
+        light_logo.rest(logo, now)
         if (person_art and info_art and home.getProperty(InfoBlur.SRC) == info_art
                 and home.getProperty(PERSON_BLUR) != person_art):
             home.setProperty(PERSON_BLUR, person_art)  # the blur is one of this page now, not the last title's

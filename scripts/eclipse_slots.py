@@ -6,10 +6,10 @@ RunScript(special://skin/scripts/eclipse_slots.py,<arg>)
   rating:<n>                  move / show / hide rating source n
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
-  reset:<Hero|CardA|CardC>    the Home spotlight / right card / left card shows the skin's own choice again
+  reset:<Hero|CardC>          the Home spotlight / the fixed row shows the skin's own choice again
   row:<n>                     options of custom row n (what it shows, rename, hide, remove, move)
   row:add                     + Add row: choose what a new row shows
-  source:<Hero|CardA|CardC>   what the Home spotlight / right card / left card shows
+  source:<Hero|CardC>         what the Home spotlight / the fixed row shows
   cmenu:add                   add an item to the own main menu items (up to 10)
   cmenu:edit:<n>              options of own menu item n (1-based)
   pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
@@ -44,10 +44,10 @@ SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 10}  # scripts/eclipse_rowsgen.py, MAX_ROWS
 ROWS_LIST = 9580  # settings: spotlight and the two cards, then one item per used row, packed from slot 1
 ROWS_LIST_FIRST = 2  # items above the rows in ROWS_LIST (spotlight, the fixed row)
-SOURCES = ('Hero', 'CardA', 'CardC')  # own sources of the Home spotlight and cards (Skin.String(CustomRow.<name>.*))
-# format and caption of the cards (Includes_Home.xml: Home_LandA / C, Home_CaptionTitleA / C): posters and the title
+SOURCES = ('Hero', 'CardC')  # own sources of the Home spotlight and the fixed row (Skin.String(CustomRow.<name>.*))
+# format and caption of the fixed row (Includes_Home.xml: Home_LandC, Home_CaptionTitleC): posters and the title
 # unless set otherwise
-CARD_KEYS = {'CardA': 'A', 'CardC': 'C'}
+CARD_KEYS = {'CardC': 'C'}
 MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
@@ -219,8 +219,8 @@ def probe():
         home.setProperty('eclipse.customrow.%d.probed' % n, addon)
 
 
-# what a custom row (CustomRow.<n>.*) or the Home spotlight / a card (CustomRow.<Hero|CardA|CardC>.*) shows
-SOURCE_HEADINGS = {'Hero': 31163, 'CardC': 31164, 'CardA': 31165}
+# what a custom row (CustomRow.<n>.*) or the Home spotlight / the fixed row (CustomRow.<Hero|CardC>.*) shows
+SOURCE_HEADINGS = {'Hero': 31163, 'CardC': 31164}
 
 
 def row_heading(name):
@@ -331,7 +331,7 @@ def row_options(num):
 
 
 def source_options(name):
-    """what the Home spotlight / a card shows: an own source, its name (cards), its format and caption (cards), or
+    """what the Home spotlight / the fixed row shows: an own source, its name, format and caption (fixed row), or
     the skin's choice"""
     if name not in SOURCES:
         return

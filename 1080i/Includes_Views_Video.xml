@@ -4,18 +4,11 @@
 	<!-- constants -->
 	<constant name="vv_top">168</constant>
 	<constant name="vv_panel_w">500</constant>
-	<constant name="vv_card_x">680</constant>
-	<constant name="vv_card_w">1120</constant>
-	<constant name="vv_card_h">848</constant>
-	<constant name="vv_grid_x">702</constant>
-	<constant name="vv_grid_y">262</constant>
-	<!-- video views: whole rows only, a little higher than the music views -->
-	<constant name="vv_list_y">254</constant>
-	<!-- down to the card's bottom edge, so scrolling rows slide out at the edge; the few px past the
-	     last whole row only reach the next row's empty top padding -->
-	<constant name="vv_list_h">762</constant>
-	<constant name="vv_grid_w">1070</constant>
-	<constant name="vv_grid_h">754</constant>
+	<constant name="vv_panel_h">848</constant>
+	<!-- the items' area in every library view: whole rows only -->
+	<constant name="vv_list_y">226</constant>
+	<!-- the few px past the last whole row only reach the next row's empty top padding -->
+	<constant name="vv_list_h">792</constant>
 	<!-- expressions -->
 	<expression name="VidView_IsInProgressTV">String.StartsWith(Container.FolderPath,videodb://inprogresstvshows)</expression>
 	<expression name="VidView_IsMoviesRoot">Container.Content(movies) + String.StartsWith(Container.FolderPath,videodb://movies/titles)</expression>
@@ -39,7 +32,6 @@
 	     add-on leaves out (PyPlexer's Watchlist and Discover rows, plugin folders) is filled in from there; what the
 	     item has itself always comes first -->
 	<expression name="VidView_Svc">$EXP[EC_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]]</expression>
-	<!-- PyPlexer hands an empty plot over as one punctuation space (U+2008) -->
 	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows) -->
 	<expression name="VidView_PillsTwo">[$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]] | $EXP[VidMeta_ShowRow2]</expression>
 	<!-- the spotlight view shows two chip rows (codecs, then the details; VidInfo_PillRows) -->
@@ -123,19 +115,6 @@
 		<value condition="Container.SortDirection(descending)">↓</value>
 		<value>↑</value>
 	</variable>
-	<variable name="VidView_MPAA">
-		<value condition="String.IsEqual(ListItem.MPAA,Rated)"></value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated R)">R</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated PG-13)">PG-13</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated PG)">PG</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated G)">G</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated NR)">NR</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated NC-17)">NC-17</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated TV-MA)">TV-MA</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated TV-14)">TV-14</value>
-		<value condition="String.IsEqual(ListItem.MPAA,Rated TV-PG)">TV-PG</value>
-		<value>$INFO[ListItem.MPAA]</value>
-	</variable>
 	<variable name="VidView_Status">
 		<value condition="String.IsEqual(ListItem.DBType,set) + $EXP[VidView_SetDone]">$LOCALIZE[31301]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(Watched),0)">$LOCALIZE[31690]</value>
@@ -191,902 +170,157 @@
 				<width>0</width>
 				<height>0</height>
 				<visible>$EXP[VidInfo_RatingsRow]</visible>
-				<control type="image" id="$PARAM[base]001">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow1] + ![$EXP[VidInfo_RIs1_oscar] | $EXP[VidInfo_RIs1_globe] | $EXP[VidInfo_RIs1_bafta] | $EXP[VidInfo_RIs1_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]101">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow1] + [$EXP[VidInfo_RIs1_oscar] | $EXP[VidInfo_RIs1_globe] | $EXP[VidInfo_RIs1_bafta] | $EXP[VidInfo_RIs1_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]002">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow2] + ![$EXP[VidInfo_RIs2_oscar] | $EXP[VidInfo_RIs2_globe] | $EXP[VidInfo_RIs2_bafta] | $EXP[VidInfo_RIs2_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]102">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow2] + [$EXP[VidInfo_RIs2_oscar] | $EXP[VidInfo_RIs2_globe] | $EXP[VidInfo_RIs2_bafta] | $EXP[VidInfo_RIs2_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]003">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow3] + ![$EXP[VidInfo_RIs3_oscar] | $EXP[VidInfo_RIs3_globe] | $EXP[VidInfo_RIs3_bafta] | $EXP[VidInfo_RIs3_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]103">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow3] + [$EXP[VidInfo_RIs3_oscar] | $EXP[VidInfo_RIs3_globe] | $EXP[VidInfo_RIs3_bafta] | $EXP[VidInfo_RIs3_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]004">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow4] + ![$EXP[VidInfo_RIs4_oscar] | $EXP[VidInfo_RIs4_globe] | $EXP[VidInfo_RIs4_bafta] | $EXP[VidInfo_RIs4_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]104">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow4] + [$EXP[VidInfo_RIs4_oscar] | $EXP[VidInfo_RIs4_globe] | $EXP[VidInfo_RIs4_bafta] | $EXP[VidInfo_RIs4_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]005">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow5] + ![$EXP[VidInfo_RIs5_oscar] | $EXP[VidInfo_RIs5_globe] | $EXP[VidInfo_RIs5_bafta] | $EXP[VidInfo_RIs5_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]105">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow5] + [$EXP[VidInfo_RIs5_oscar] | $EXP[VidInfo_RIs5_globe] | $EXP[VidInfo_RIs5_bafta] | $EXP[VidInfo_RIs5_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]006">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow6] + ![$EXP[VidInfo_RIs6_oscar] | $EXP[VidInfo_RIs6_globe] | $EXP[VidInfo_RIs6_bafta] | $EXP[VidInfo_RIs6_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]106">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow6] + [$EXP[VidInfo_RIs6_oscar] | $EXP[VidInfo_RIs6_globe] | $EXP[VidInfo_RIs6_bafta] | $EXP[VidInfo_RIs6_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]007">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow7] + ![$EXP[VidInfo_RIs7_oscar] | $EXP[VidInfo_RIs7_globe] | $EXP[VidInfo_RIs7_bafta] | $EXP[VidInfo_RIs7_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]107">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow7] + [$EXP[VidInfo_RIs7_oscar] | $EXP[VidInfo_RIs7_globe] | $EXP[VidInfo_RIs7_bafta] | $EXP[VidInfo_RIs7_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]008">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow8] + ![$EXP[VidInfo_RIs8_oscar] | $EXP[VidInfo_RIs8_globe] | $EXP[VidInfo_RIs8_bafta] | $EXP[VidInfo_RIs8_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]108">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow8] + [$EXP[VidInfo_RIs8_oscar] | $EXP[VidInfo_RIs8_globe] | $EXP[VidInfo_RIs8_bafta] | $EXP[VidInfo_RIs8_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]009">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow9] + ![$EXP[VidInfo_RIs9_oscar] | $EXP[VidInfo_RIs9_globe] | $EXP[VidInfo_RIs9_bafta] | $EXP[VidInfo_RIs9_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]109">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow9] + [$EXP[VidInfo_RIs9_oscar] | $EXP[VidInfo_RIs9_globe] | $EXP[VidInfo_RIs9_bafta] | $EXP[VidInfo_RIs9_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]010">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow10] + ![$EXP[VidInfo_RIs10_oscar] | $EXP[VidInfo_RIs10_globe] | $EXP[VidInfo_RIs10_bafta] | $EXP[VidInfo_RIs10_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]110">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow10] + [$EXP[VidInfo_RIs10_oscar] | $EXP[VidInfo_RIs10_globe] | $EXP[VidInfo_RIs10_bafta] | $EXP[VidInfo_RIs10_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]011">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow11] + ![$EXP[VidInfo_RIs11_oscar] | $EXP[VidInfo_RIs11_globe] | $EXP[VidInfo_RIs11_bafta] | $EXP[VidInfo_RIs11_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]111">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow11] + [$EXP[VidInfo_RIs11_oscar] | $EXP[VidInfo_RIs11_globe] | $EXP[VidInfo_RIs11_bafta] | $EXP[VidInfo_RIs11_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]012">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow12] + ![$EXP[VidInfo_RIs12_oscar] | $EXP[VidInfo_RIs12_globe] | $EXP[VidInfo_RIs12_bafta] | $EXP[VidInfo_RIs12_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]112">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow12] + [$EXP[VidInfo_RIs12_oscar] | $EXP[VidInfo_RIs12_globe] | $EXP[VidInfo_RIs12_bafta] | $EXP[VidInfo_RIs12_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]013">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow13] + ![$EXP[VidInfo_RIs13_oscar] | $EXP[VidInfo_RIs13_globe] | $EXP[VidInfo_RIs13_bafta] | $EXP[VidInfo_RIs13_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]113">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow13] + [$EXP[VidInfo_RIs13_oscar] | $EXP[VidInfo_RIs13_globe] | $EXP[VidInfo_RIs13_bafta] | $EXP[VidInfo_RIs13_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]014">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow14] + ![$EXP[VidInfo_RIs14_oscar] | $EXP[VidInfo_RIs14_globe] | $EXP[VidInfo_RIs14_bafta] | $EXP[VidInfo_RIs14_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]114">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow14] + [$EXP[VidInfo_RIs14_oscar] | $EXP[VidInfo_RIs14_globe] | $EXP[VidInfo_RIs14_bafta] | $EXP[VidInfo_RIs14_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]015">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow15] + ![$EXP[VidInfo_RIs15_oscar] | $EXP[VidInfo_RIs15_globe] | $EXP[VidInfo_RIs15_bafta] | $EXP[VidInfo_RIs15_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]115">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_RShow15] + [$EXP[VidInfo_RIs15_oscar] | $EXP[VidInfo_RIs15_globe] | $EXP[VidInfo_RIs15_bafta] | $EXP[VidInfo_RIs15_emmy]]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]211">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]001)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]221">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]002)] | [Control.IsVisible($PARAM[base]211)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]222">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]002) + Control.IsVisible($PARAM[base]211)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]231">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]003)] | [Control.IsVisible($PARAM[base]221)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]232">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]003) + Control.IsVisible($PARAM[base]221)] | [Control.IsVisible($PARAM[base]222)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]233">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]003) + Control.IsVisible($PARAM[base]222)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]241">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]004)] | [Control.IsVisible($PARAM[base]231)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]242">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]004) + Control.IsVisible($PARAM[base]231)] | [Control.IsVisible($PARAM[base]232)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]243">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]004) + Control.IsVisible($PARAM[base]232)] | [Control.IsVisible($PARAM[base]233)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]244">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]004) + Control.IsVisible($PARAM[base]233)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]251">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]005)] | [Control.IsVisible($PARAM[base]241)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]252">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]241)] | [Control.IsVisible($PARAM[base]242)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]253">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]242)] | [Control.IsVisible($PARAM[base]243)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]254">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]243)] | [Control.IsVisible($PARAM[base]244)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]255">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]244)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]261">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]006)] | [Control.IsVisible($PARAM[base]251)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]262">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]251)] | [Control.IsVisible($PARAM[base]252)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]263">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]252)] | [Control.IsVisible($PARAM[base]253)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]264">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]253)] | [Control.IsVisible($PARAM[base]254)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]265">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]254)] | [Control.IsVisible($PARAM[base]255)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]271">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]007)] | [Control.IsVisible($PARAM[base]261)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]272">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]261)] | [Control.IsVisible($PARAM[base]262)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]273">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]262)] | [Control.IsVisible($PARAM[base]263)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]274">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]263)] | [Control.IsVisible($PARAM[base]264)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]275">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]264)] | [Control.IsVisible($PARAM[base]265)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]281">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]008)] | [Control.IsVisible($PARAM[base]271)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]282">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]271)] | [Control.IsVisible($PARAM[base]272)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]283">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]272)] | [Control.IsVisible($PARAM[base]273)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]284">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]273)] | [Control.IsVisible($PARAM[base]274)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]285">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]274)] | [Control.IsVisible($PARAM[base]275)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]291">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]009)] | [Control.IsVisible($PARAM[base]281)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]292">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]281)] | [Control.IsVisible($PARAM[base]282)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]293">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]282)] | [Control.IsVisible($PARAM[base]283)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]294">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]283)] | [Control.IsVisible($PARAM[base]284)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]295">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]284)] | [Control.IsVisible($PARAM[base]285)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]301">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]010)] | [Control.IsVisible($PARAM[base]291)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]302">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]291)] | [Control.IsVisible($PARAM[base]292)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]303">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]292)] | [Control.IsVisible($PARAM[base]293)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]304">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]293)] | [Control.IsVisible($PARAM[base]294)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]305">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]294)] | [Control.IsVisible($PARAM[base]295)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]311">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]011)] | [Control.IsVisible($PARAM[base]301)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]312">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]301)] | [Control.IsVisible($PARAM[base]302)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]313">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]302)] | [Control.IsVisible($PARAM[base]303)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]314">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]303)] | [Control.IsVisible($PARAM[base]304)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]315">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]304)] | [Control.IsVisible($PARAM[base]305)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]321">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]012)] | [Control.IsVisible($PARAM[base]311)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]322">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]311)] | [Control.IsVisible($PARAM[base]312)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]323">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]312)] | [Control.IsVisible($PARAM[base]313)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]324">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]313)] | [Control.IsVisible($PARAM[base]314)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]325">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]314)] | [Control.IsVisible($PARAM[base]315)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]331">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]013)] | [Control.IsVisible($PARAM[base]321)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]332">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]321)] | [Control.IsVisible($PARAM[base]322)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]333">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]322)] | [Control.IsVisible($PARAM[base]323)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]334">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]323)] | [Control.IsVisible($PARAM[base]324)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]335">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]324)] | [Control.IsVisible($PARAM[base]325)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]341">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]014)] | [Control.IsVisible($PARAM[base]331)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]342">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]331)] | [Control.IsVisible($PARAM[base]332)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]343">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]332)] | [Control.IsVisible($PARAM[base]333)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]344">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]333)] | [Control.IsVisible($PARAM[base]334)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]345">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]334)] | [Control.IsVisible($PARAM[base]335)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]511">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]101)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]521">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]102)] | [Control.IsVisible($PARAM[base]511)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]522">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]102) + Control.IsVisible($PARAM[base]511)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]531">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]103)] | [Control.IsVisible($PARAM[base]521)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]532">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]103) + Control.IsVisible($PARAM[base]521)] | [Control.IsVisible($PARAM[base]522)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]533">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]103) + Control.IsVisible($PARAM[base]522)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]541">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]104)] | [Control.IsVisible($PARAM[base]531)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]542">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]104) + Control.IsVisible($PARAM[base]531)] | [Control.IsVisible($PARAM[base]532)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]543">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]104) + Control.IsVisible($PARAM[base]532)] | [Control.IsVisible($PARAM[base]533)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]544">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]104) + Control.IsVisible($PARAM[base]533)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]551">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]105)] | [Control.IsVisible($PARAM[base]541)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]552">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]105) + Control.IsVisible($PARAM[base]541)] | [Control.IsVisible($PARAM[base]542)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]553">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]105) + Control.IsVisible($PARAM[base]542)] | [Control.IsVisible($PARAM[base]543)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]554">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]105) + Control.IsVisible($PARAM[base]543)] | [Control.IsVisible($PARAM[base]544)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]561">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]106)] | [Control.IsVisible($PARAM[base]551)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]562">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]106) + Control.IsVisible($PARAM[base]551)] | [Control.IsVisible($PARAM[base]552)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]563">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]106) + Control.IsVisible($PARAM[base]552)] | [Control.IsVisible($PARAM[base]553)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]564">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]106) + Control.IsVisible($PARAM[base]553)] | [Control.IsVisible($PARAM[base]554)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]571">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]107)] | [Control.IsVisible($PARAM[base]561)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]572">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]107) + Control.IsVisible($PARAM[base]561)] | [Control.IsVisible($PARAM[base]562)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]573">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]107) + Control.IsVisible($PARAM[base]562)] | [Control.IsVisible($PARAM[base]563)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]574">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]107) + Control.IsVisible($PARAM[base]563)] | [Control.IsVisible($PARAM[base]564)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]581">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]108)] | [Control.IsVisible($PARAM[base]571)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]582">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]108) + Control.IsVisible($PARAM[base]571)] | [Control.IsVisible($PARAM[base]572)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]583">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]108) + Control.IsVisible($PARAM[base]572)] | [Control.IsVisible($PARAM[base]573)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]584">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]108) + Control.IsVisible($PARAM[base]573)] | [Control.IsVisible($PARAM[base]574)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]591">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]109)] | [Control.IsVisible($PARAM[base]581)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]592">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]109) + Control.IsVisible($PARAM[base]581)] | [Control.IsVisible($PARAM[base]582)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]593">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]109) + Control.IsVisible($PARAM[base]582)] | [Control.IsVisible($PARAM[base]583)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]594">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]109) + Control.IsVisible($PARAM[base]583)] | [Control.IsVisible($PARAM[base]584)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]601">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]110)] | [Control.IsVisible($PARAM[base]591)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]602">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]110) + Control.IsVisible($PARAM[base]591)] | [Control.IsVisible($PARAM[base]592)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]603">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]110) + Control.IsVisible($PARAM[base]592)] | [Control.IsVisible($PARAM[base]593)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]604">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]110) + Control.IsVisible($PARAM[base]593)] | [Control.IsVisible($PARAM[base]594)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]611">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]111)] | [Control.IsVisible($PARAM[base]601)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]612">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]111) + Control.IsVisible($PARAM[base]601)] | [Control.IsVisible($PARAM[base]602)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]613">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]111) + Control.IsVisible($PARAM[base]602)] | [Control.IsVisible($PARAM[base]603)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]614">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]111) + Control.IsVisible($PARAM[base]603)] | [Control.IsVisible($PARAM[base]604)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]621">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]112)] | [Control.IsVisible($PARAM[base]611)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]622">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]112) + Control.IsVisible($PARAM[base]611)] | [Control.IsVisible($PARAM[base]612)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]623">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]112) + Control.IsVisible($PARAM[base]612)] | [Control.IsVisible($PARAM[base]613)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]624">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]112) + Control.IsVisible($PARAM[base]613)] | [Control.IsVisible($PARAM[base]614)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]631">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]113)] | [Control.IsVisible($PARAM[base]621)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]632">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]113) + Control.IsVisible($PARAM[base]621)] | [Control.IsVisible($PARAM[base]622)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]633">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]113) + Control.IsVisible($PARAM[base]622)] | [Control.IsVisible($PARAM[base]623)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]634">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]113) + Control.IsVisible($PARAM[base]623)] | [Control.IsVisible($PARAM[base]624)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]641">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]114)] | [Control.IsVisible($PARAM[base]631)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]642">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]114) + Control.IsVisible($PARAM[base]631)] | [Control.IsVisible($PARAM[base]632)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]643">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]114) + Control.IsVisible($PARAM[base]632)] | [Control.IsVisible($PARAM[base]633)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]644">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]114) + Control.IsVisible($PARAM[base]633)] | [Control.IsVisible($PARAM[base]634)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]651">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]115)] | [Control.IsVisible($PARAM[base]641)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]652">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]115) + Control.IsVisible($PARAM[base]641)] | [Control.IsVisible($PARAM[base]642)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]653">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]115) + Control.IsVisible($PARAM[base]642)] | [Control.IsVisible($PARAM[base]643)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]654">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>[Control.IsVisible($PARAM[base]115) + Control.IsVisible($PARAM[base]643)] | [Control.IsVisible($PARAM[base]644)]</visible>
-				</control>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]001"/><param name="when" value="$EXP[VidInfo_RShow1] + ![$EXP[VidInfo_RIs1_oscar] | $EXP[VidInfo_RIs1_globe] | $EXP[VidInfo_RIs1_bafta] | $EXP[VidInfo_RIs1_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]101"/><param name="when" value="$EXP[VidInfo_RShow1] + [$EXP[VidInfo_RIs1_oscar] | $EXP[VidInfo_RIs1_globe] | $EXP[VidInfo_RIs1_bafta] | $EXP[VidInfo_RIs1_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]002"/><param name="when" value="$EXP[VidInfo_RShow2] + ![$EXP[VidInfo_RIs2_oscar] | $EXP[VidInfo_RIs2_globe] | $EXP[VidInfo_RIs2_bafta] | $EXP[VidInfo_RIs2_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]102"/><param name="when" value="$EXP[VidInfo_RShow2] + [$EXP[VidInfo_RIs2_oscar] | $EXP[VidInfo_RIs2_globe] | $EXP[VidInfo_RIs2_bafta] | $EXP[VidInfo_RIs2_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]003"/><param name="when" value="$EXP[VidInfo_RShow3] + ![$EXP[VidInfo_RIs3_oscar] | $EXP[VidInfo_RIs3_globe] | $EXP[VidInfo_RIs3_bafta] | $EXP[VidInfo_RIs3_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]103"/><param name="when" value="$EXP[VidInfo_RShow3] + [$EXP[VidInfo_RIs3_oscar] | $EXP[VidInfo_RIs3_globe] | $EXP[VidInfo_RIs3_bafta] | $EXP[VidInfo_RIs3_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]004"/><param name="when" value="$EXP[VidInfo_RShow4] + ![$EXP[VidInfo_RIs4_oscar] | $EXP[VidInfo_RIs4_globe] | $EXP[VidInfo_RIs4_bafta] | $EXP[VidInfo_RIs4_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]104"/><param name="when" value="$EXP[VidInfo_RShow4] + [$EXP[VidInfo_RIs4_oscar] | $EXP[VidInfo_RIs4_globe] | $EXP[VidInfo_RIs4_bafta] | $EXP[VidInfo_RIs4_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]005"/><param name="when" value="$EXP[VidInfo_RShow5] + ![$EXP[VidInfo_RIs5_oscar] | $EXP[VidInfo_RIs5_globe] | $EXP[VidInfo_RIs5_bafta] | $EXP[VidInfo_RIs5_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]105"/><param name="when" value="$EXP[VidInfo_RShow5] + [$EXP[VidInfo_RIs5_oscar] | $EXP[VidInfo_RIs5_globe] | $EXP[VidInfo_RIs5_bafta] | $EXP[VidInfo_RIs5_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]006"/><param name="when" value="$EXP[VidInfo_RShow6] + ![$EXP[VidInfo_RIs6_oscar] | $EXP[VidInfo_RIs6_globe] | $EXP[VidInfo_RIs6_bafta] | $EXP[VidInfo_RIs6_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]106"/><param name="when" value="$EXP[VidInfo_RShow6] + [$EXP[VidInfo_RIs6_oscar] | $EXP[VidInfo_RIs6_globe] | $EXP[VidInfo_RIs6_bafta] | $EXP[VidInfo_RIs6_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]007"/><param name="when" value="$EXP[VidInfo_RShow7] + ![$EXP[VidInfo_RIs7_oscar] | $EXP[VidInfo_RIs7_globe] | $EXP[VidInfo_RIs7_bafta] | $EXP[VidInfo_RIs7_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]107"/><param name="when" value="$EXP[VidInfo_RShow7] + [$EXP[VidInfo_RIs7_oscar] | $EXP[VidInfo_RIs7_globe] | $EXP[VidInfo_RIs7_bafta] | $EXP[VidInfo_RIs7_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]008"/><param name="when" value="$EXP[VidInfo_RShow8] + ![$EXP[VidInfo_RIs8_oscar] | $EXP[VidInfo_RIs8_globe] | $EXP[VidInfo_RIs8_bafta] | $EXP[VidInfo_RIs8_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]108"/><param name="when" value="$EXP[VidInfo_RShow8] + [$EXP[VidInfo_RIs8_oscar] | $EXP[VidInfo_RIs8_globe] | $EXP[VidInfo_RIs8_bafta] | $EXP[VidInfo_RIs8_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]009"/><param name="when" value="$EXP[VidInfo_RShow9] + ![$EXP[VidInfo_RIs9_oscar] | $EXP[VidInfo_RIs9_globe] | $EXP[VidInfo_RIs9_bafta] | $EXP[VidInfo_RIs9_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]109"/><param name="when" value="$EXP[VidInfo_RShow9] + [$EXP[VidInfo_RIs9_oscar] | $EXP[VidInfo_RIs9_globe] | $EXP[VidInfo_RIs9_bafta] | $EXP[VidInfo_RIs9_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]010"/><param name="when" value="$EXP[VidInfo_RShow10] + ![$EXP[VidInfo_RIs10_oscar] | $EXP[VidInfo_RIs10_globe] | $EXP[VidInfo_RIs10_bafta] | $EXP[VidInfo_RIs10_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]110"/><param name="when" value="$EXP[VidInfo_RShow10] + [$EXP[VidInfo_RIs10_oscar] | $EXP[VidInfo_RIs10_globe] | $EXP[VidInfo_RIs10_bafta] | $EXP[VidInfo_RIs10_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]011"/><param name="when" value="$EXP[VidInfo_RShow11] + ![$EXP[VidInfo_RIs11_oscar] | $EXP[VidInfo_RIs11_globe] | $EXP[VidInfo_RIs11_bafta] | $EXP[VidInfo_RIs11_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]111"/><param name="when" value="$EXP[VidInfo_RShow11] + [$EXP[VidInfo_RIs11_oscar] | $EXP[VidInfo_RIs11_globe] | $EXP[VidInfo_RIs11_bafta] | $EXP[VidInfo_RIs11_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]012"/><param name="when" value="$EXP[VidInfo_RShow12] + ![$EXP[VidInfo_RIs12_oscar] | $EXP[VidInfo_RIs12_globe] | $EXP[VidInfo_RIs12_bafta] | $EXP[VidInfo_RIs12_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]112"/><param name="when" value="$EXP[VidInfo_RShow12] + [$EXP[VidInfo_RIs12_oscar] | $EXP[VidInfo_RIs12_globe] | $EXP[VidInfo_RIs12_bafta] | $EXP[VidInfo_RIs12_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]013"/><param name="when" value="$EXP[VidInfo_RShow13] + ![$EXP[VidInfo_RIs13_oscar] | $EXP[VidInfo_RIs13_globe] | $EXP[VidInfo_RIs13_bafta] | $EXP[VidInfo_RIs13_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]113"/><param name="when" value="$EXP[VidInfo_RShow13] + [$EXP[VidInfo_RIs13_oscar] | $EXP[VidInfo_RIs13_globe] | $EXP[VidInfo_RIs13_bafta] | $EXP[VidInfo_RIs13_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]014"/><param name="when" value="$EXP[VidInfo_RShow14] + ![$EXP[VidInfo_RIs14_oscar] | $EXP[VidInfo_RIs14_globe] | $EXP[VidInfo_RIs14_bafta] | $EXP[VidInfo_RIs14_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]114"/><param name="when" value="$EXP[VidInfo_RShow14] + [$EXP[VidInfo_RIs14_oscar] | $EXP[VidInfo_RIs14_globe] | $EXP[VidInfo_RIs14_bafta] | $EXP[VidInfo_RIs14_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]015"/><param name="when" value="$EXP[VidInfo_RShow15] + ![$EXP[VidInfo_RIs15_oscar] | $EXP[VidInfo_RIs15_globe] | $EXP[VidInfo_RIs15_bafta] | $EXP[VidInfo_RIs15_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]115"/><param name="when" value="$EXP[VidInfo_RShow15] + [$EXP[VidInfo_RIs15_oscar] | $EXP[VidInfo_RIs15_globe] | $EXP[VidInfo_RIs15_bafta] | $EXP[VidInfo_RIs15_emmy]]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]211"/><param name="when" value="Control.IsVisible($PARAM[base]001)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]221"/><param name="when" value="[Control.IsVisible($PARAM[base]002)] | [Control.IsVisible($PARAM[base]211)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]222"/><param name="when" value="Control.IsVisible($PARAM[base]002) + Control.IsVisible($PARAM[base]211)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]231"/><param name="when" value="[Control.IsVisible($PARAM[base]003)] | [Control.IsVisible($PARAM[base]221)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]232"/><param name="when" value="[Control.IsVisible($PARAM[base]003) + Control.IsVisible($PARAM[base]221)] | [Control.IsVisible($PARAM[base]222)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]233"/><param name="when" value="Control.IsVisible($PARAM[base]003) + Control.IsVisible($PARAM[base]222)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]241"/><param name="when" value="[Control.IsVisible($PARAM[base]004)] | [Control.IsVisible($PARAM[base]231)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]242"/><param name="when" value="[Control.IsVisible($PARAM[base]004) + Control.IsVisible($PARAM[base]231)] | [Control.IsVisible($PARAM[base]232)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]243"/><param name="when" value="[Control.IsVisible($PARAM[base]004) + Control.IsVisible($PARAM[base]232)] | [Control.IsVisible($PARAM[base]233)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]244"/><param name="when" value="Control.IsVisible($PARAM[base]004) + Control.IsVisible($PARAM[base]233)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]251"/><param name="when" value="[Control.IsVisible($PARAM[base]005)] | [Control.IsVisible($PARAM[base]241)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]252"/><param name="when" value="[Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]241)] | [Control.IsVisible($PARAM[base]242)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]253"/><param name="when" value="[Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]242)] | [Control.IsVisible($PARAM[base]243)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]254"/><param name="when" value="[Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]243)] | [Control.IsVisible($PARAM[base]244)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]255"/><param name="when" value="Control.IsVisible($PARAM[base]005) + Control.IsVisible($PARAM[base]244)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]261"/><param name="when" value="[Control.IsVisible($PARAM[base]006)] | [Control.IsVisible($PARAM[base]251)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]262"/><param name="when" value="[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]251)] | [Control.IsVisible($PARAM[base]252)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]263"/><param name="when" value="[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]252)] | [Control.IsVisible($PARAM[base]253)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]264"/><param name="when" value="[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]253)] | [Control.IsVisible($PARAM[base]254)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]265"/><param name="when" value="[Control.IsVisible($PARAM[base]006) + Control.IsVisible($PARAM[base]254)] | [Control.IsVisible($PARAM[base]255)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]271"/><param name="when" value="[Control.IsVisible($PARAM[base]007)] | [Control.IsVisible($PARAM[base]261)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]272"/><param name="when" value="[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]261)] | [Control.IsVisible($PARAM[base]262)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]273"/><param name="when" value="[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]262)] | [Control.IsVisible($PARAM[base]263)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]274"/><param name="when" value="[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]263)] | [Control.IsVisible($PARAM[base]264)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]275"/><param name="when" value="[Control.IsVisible($PARAM[base]007) + Control.IsVisible($PARAM[base]264)] | [Control.IsVisible($PARAM[base]265)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]281"/><param name="when" value="[Control.IsVisible($PARAM[base]008)] | [Control.IsVisible($PARAM[base]271)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]282"/><param name="when" value="[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]271)] | [Control.IsVisible($PARAM[base]272)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]283"/><param name="when" value="[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]272)] | [Control.IsVisible($PARAM[base]273)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]284"/><param name="when" value="[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]273)] | [Control.IsVisible($PARAM[base]274)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]285"/><param name="when" value="[Control.IsVisible($PARAM[base]008) + Control.IsVisible($PARAM[base]274)] | [Control.IsVisible($PARAM[base]275)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]291"/><param name="when" value="[Control.IsVisible($PARAM[base]009)] | [Control.IsVisible($PARAM[base]281)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]292"/><param name="when" value="[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]281)] | [Control.IsVisible($PARAM[base]282)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]293"/><param name="when" value="[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]282)] | [Control.IsVisible($PARAM[base]283)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]294"/><param name="when" value="[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]283)] | [Control.IsVisible($PARAM[base]284)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]295"/><param name="when" value="[Control.IsVisible($PARAM[base]009) + Control.IsVisible($PARAM[base]284)] | [Control.IsVisible($PARAM[base]285)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]301"/><param name="when" value="[Control.IsVisible($PARAM[base]010)] | [Control.IsVisible($PARAM[base]291)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]302"/><param name="when" value="[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]291)] | [Control.IsVisible($PARAM[base]292)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]303"/><param name="when" value="[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]292)] | [Control.IsVisible($PARAM[base]293)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]304"/><param name="when" value="[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]293)] | [Control.IsVisible($PARAM[base]294)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]305"/><param name="when" value="[Control.IsVisible($PARAM[base]010) + Control.IsVisible($PARAM[base]294)] | [Control.IsVisible($PARAM[base]295)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]311"/><param name="when" value="[Control.IsVisible($PARAM[base]011)] | [Control.IsVisible($PARAM[base]301)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]312"/><param name="when" value="[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]301)] | [Control.IsVisible($PARAM[base]302)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]313"/><param name="when" value="[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]302)] | [Control.IsVisible($PARAM[base]303)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]314"/><param name="when" value="[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]303)] | [Control.IsVisible($PARAM[base]304)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]315"/><param name="when" value="[Control.IsVisible($PARAM[base]011) + Control.IsVisible($PARAM[base]304)] | [Control.IsVisible($PARAM[base]305)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]321"/><param name="when" value="[Control.IsVisible($PARAM[base]012)] | [Control.IsVisible($PARAM[base]311)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]322"/><param name="when" value="[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]311)] | [Control.IsVisible($PARAM[base]312)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]323"/><param name="when" value="[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]312)] | [Control.IsVisible($PARAM[base]313)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]324"/><param name="when" value="[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]313)] | [Control.IsVisible($PARAM[base]314)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]325"/><param name="when" value="[Control.IsVisible($PARAM[base]012) + Control.IsVisible($PARAM[base]314)] | [Control.IsVisible($PARAM[base]315)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]331"/><param name="when" value="[Control.IsVisible($PARAM[base]013)] | [Control.IsVisible($PARAM[base]321)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]332"/><param name="when" value="[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]321)] | [Control.IsVisible($PARAM[base]322)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]333"/><param name="when" value="[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]322)] | [Control.IsVisible($PARAM[base]323)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]334"/><param name="when" value="[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]323)] | [Control.IsVisible($PARAM[base]324)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]335"/><param name="when" value="[Control.IsVisible($PARAM[base]013) + Control.IsVisible($PARAM[base]324)] | [Control.IsVisible($PARAM[base]325)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]341"/><param name="when" value="[Control.IsVisible($PARAM[base]014)] | [Control.IsVisible($PARAM[base]331)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]342"/><param name="when" value="[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]331)] | [Control.IsVisible($PARAM[base]332)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]343"/><param name="when" value="[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]332)] | [Control.IsVisible($PARAM[base]333)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]344"/><param name="when" value="[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]333)] | [Control.IsVisible($PARAM[base]334)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]345"/><param name="when" value="[Control.IsVisible($PARAM[base]014) + Control.IsVisible($PARAM[base]334)] | [Control.IsVisible($PARAM[base]335)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]511"/><param name="when" value="Control.IsVisible($PARAM[base]101)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]521"/><param name="when" value="[Control.IsVisible($PARAM[base]102)] | [Control.IsVisible($PARAM[base]511)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]522"/><param name="when" value="Control.IsVisible($PARAM[base]102) + Control.IsVisible($PARAM[base]511)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]531"/><param name="when" value="[Control.IsVisible($PARAM[base]103)] | [Control.IsVisible($PARAM[base]521)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]532"/><param name="when" value="[Control.IsVisible($PARAM[base]103) + Control.IsVisible($PARAM[base]521)] | [Control.IsVisible($PARAM[base]522)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]533"/><param name="when" value="Control.IsVisible($PARAM[base]103) + Control.IsVisible($PARAM[base]522)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]541"/><param name="when" value="[Control.IsVisible($PARAM[base]104)] | [Control.IsVisible($PARAM[base]531)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]542"/><param name="when" value="[Control.IsVisible($PARAM[base]104) + Control.IsVisible($PARAM[base]531)] | [Control.IsVisible($PARAM[base]532)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]543"/><param name="when" value="[Control.IsVisible($PARAM[base]104) + Control.IsVisible($PARAM[base]532)] | [Control.IsVisible($PARAM[base]533)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]544"/><param name="when" value="Control.IsVisible($PARAM[base]104) + Control.IsVisible($PARAM[base]533)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]551"/><param name="when" value="[Control.IsVisible($PARAM[base]105)] | [Control.IsVisible($PARAM[base]541)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]552"/><param name="when" value="[Control.IsVisible($PARAM[base]105) + Control.IsVisible($PARAM[base]541)] | [Control.IsVisible($PARAM[base]542)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]553"/><param name="when" value="[Control.IsVisible($PARAM[base]105) + Control.IsVisible($PARAM[base]542)] | [Control.IsVisible($PARAM[base]543)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]554"/><param name="when" value="[Control.IsVisible($PARAM[base]105) + Control.IsVisible($PARAM[base]543)] | [Control.IsVisible($PARAM[base]544)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]561"/><param name="when" value="[Control.IsVisible($PARAM[base]106)] | [Control.IsVisible($PARAM[base]551)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]562"/><param name="when" value="[Control.IsVisible($PARAM[base]106) + Control.IsVisible($PARAM[base]551)] | [Control.IsVisible($PARAM[base]552)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]563"/><param name="when" value="[Control.IsVisible($PARAM[base]106) + Control.IsVisible($PARAM[base]552)] | [Control.IsVisible($PARAM[base]553)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]564"/><param name="when" value="[Control.IsVisible($PARAM[base]106) + Control.IsVisible($PARAM[base]553)] | [Control.IsVisible($PARAM[base]554)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]571"/><param name="when" value="[Control.IsVisible($PARAM[base]107)] | [Control.IsVisible($PARAM[base]561)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]572"/><param name="when" value="[Control.IsVisible($PARAM[base]107) + Control.IsVisible($PARAM[base]561)] | [Control.IsVisible($PARAM[base]562)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]573"/><param name="when" value="[Control.IsVisible($PARAM[base]107) + Control.IsVisible($PARAM[base]562)] | [Control.IsVisible($PARAM[base]563)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]574"/><param name="when" value="[Control.IsVisible($PARAM[base]107) + Control.IsVisible($PARAM[base]563)] | [Control.IsVisible($PARAM[base]564)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]581"/><param name="when" value="[Control.IsVisible($PARAM[base]108)] | [Control.IsVisible($PARAM[base]571)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]582"/><param name="when" value="[Control.IsVisible($PARAM[base]108) + Control.IsVisible($PARAM[base]571)] | [Control.IsVisible($PARAM[base]572)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]583"/><param name="when" value="[Control.IsVisible($PARAM[base]108) + Control.IsVisible($PARAM[base]572)] | [Control.IsVisible($PARAM[base]573)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]584"/><param name="when" value="[Control.IsVisible($PARAM[base]108) + Control.IsVisible($PARAM[base]573)] | [Control.IsVisible($PARAM[base]574)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]591"/><param name="when" value="[Control.IsVisible($PARAM[base]109)] | [Control.IsVisible($PARAM[base]581)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]592"/><param name="when" value="[Control.IsVisible($PARAM[base]109) + Control.IsVisible($PARAM[base]581)] | [Control.IsVisible($PARAM[base]582)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]593"/><param name="when" value="[Control.IsVisible($PARAM[base]109) + Control.IsVisible($PARAM[base]582)] | [Control.IsVisible($PARAM[base]583)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]594"/><param name="when" value="[Control.IsVisible($PARAM[base]109) + Control.IsVisible($PARAM[base]583)] | [Control.IsVisible($PARAM[base]584)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]601"/><param name="when" value="[Control.IsVisible($PARAM[base]110)] | [Control.IsVisible($PARAM[base]591)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]602"/><param name="when" value="[Control.IsVisible($PARAM[base]110) + Control.IsVisible($PARAM[base]591)] | [Control.IsVisible($PARAM[base]592)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]603"/><param name="when" value="[Control.IsVisible($PARAM[base]110) + Control.IsVisible($PARAM[base]592)] | [Control.IsVisible($PARAM[base]593)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]604"/><param name="when" value="[Control.IsVisible($PARAM[base]110) + Control.IsVisible($PARAM[base]593)] | [Control.IsVisible($PARAM[base]594)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]611"/><param name="when" value="[Control.IsVisible($PARAM[base]111)] | [Control.IsVisible($PARAM[base]601)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]612"/><param name="when" value="[Control.IsVisible($PARAM[base]111) + Control.IsVisible($PARAM[base]601)] | [Control.IsVisible($PARAM[base]602)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]613"/><param name="when" value="[Control.IsVisible($PARAM[base]111) + Control.IsVisible($PARAM[base]602)] | [Control.IsVisible($PARAM[base]603)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]614"/><param name="when" value="[Control.IsVisible($PARAM[base]111) + Control.IsVisible($PARAM[base]603)] | [Control.IsVisible($PARAM[base]604)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]621"/><param name="when" value="[Control.IsVisible($PARAM[base]112)] | [Control.IsVisible($PARAM[base]611)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]622"/><param name="when" value="[Control.IsVisible($PARAM[base]112) + Control.IsVisible($PARAM[base]611)] | [Control.IsVisible($PARAM[base]612)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]623"/><param name="when" value="[Control.IsVisible($PARAM[base]112) + Control.IsVisible($PARAM[base]612)] | [Control.IsVisible($PARAM[base]613)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]624"/><param name="when" value="[Control.IsVisible($PARAM[base]112) + Control.IsVisible($PARAM[base]613)] | [Control.IsVisible($PARAM[base]614)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]631"/><param name="when" value="[Control.IsVisible($PARAM[base]113)] | [Control.IsVisible($PARAM[base]621)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]632"/><param name="when" value="[Control.IsVisible($PARAM[base]113) + Control.IsVisible($PARAM[base]621)] | [Control.IsVisible($PARAM[base]622)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]633"/><param name="when" value="[Control.IsVisible($PARAM[base]113) + Control.IsVisible($PARAM[base]622)] | [Control.IsVisible($PARAM[base]623)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]634"/><param name="when" value="[Control.IsVisible($PARAM[base]113) + Control.IsVisible($PARAM[base]623)] | [Control.IsVisible($PARAM[base]624)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]641"/><param name="when" value="[Control.IsVisible($PARAM[base]114)] | [Control.IsVisible($PARAM[base]631)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]642"/><param name="when" value="[Control.IsVisible($PARAM[base]114) + Control.IsVisible($PARAM[base]631)] | [Control.IsVisible($PARAM[base]632)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]643"/><param name="when" value="[Control.IsVisible($PARAM[base]114) + Control.IsVisible($PARAM[base]632)] | [Control.IsVisible($PARAM[base]633)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]644"/><param name="when" value="[Control.IsVisible($PARAM[base]114) + Control.IsVisible($PARAM[base]633)] | [Control.IsVisible($PARAM[base]634)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]651"/><param name="when" value="[Control.IsVisible($PARAM[base]115)] | [Control.IsVisible($PARAM[base]641)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]652"/><param name="when" value="[Control.IsVisible($PARAM[base]115) + Control.IsVisible($PARAM[base]641)] | [Control.IsVisible($PARAM[base]642)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]653"/><param name="when" value="[Control.IsVisible($PARAM[base]115) + Control.IsVisible($PARAM[base]642)] | [Control.IsVisible($PARAM[base]643)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]654"/><param name="when" value="[Control.IsVisible($PARAM[base]115) + Control.IsVisible($PARAM[base]643)] | [Control.IsVisible($PARAM[base]644)]"/></include>
 				<!-- the IMDb Top 250 suffix ("#179") takes about one slot more: it counts like an award shield
 				     (66k = awards + Top 250 >= k, at most 4), so the row stays inside the panel -->
-				<control type="image" id="$PARAM[base]660">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>$EXP[VidInfo_Has_top250]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]661">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]651) | Control.IsVisible($PARAM[base]660)</visible>
-				</control>
-				<control type="image" id="$PARAM[base]662">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]652) | [Control.IsVisible($PARAM[base]651) + Control.IsVisible($PARAM[base]660)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]663">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]653) | [Control.IsVisible($PARAM[base]652) + Control.IsVisible($PARAM[base]660)]</visible>
-				</control>
-				<control type="image" id="$PARAM[base]664">
-					<width>0</width>
-					<height>0</height>
-					<texture/>
-					<visible>Control.IsVisible($PARAM[base]654) | [Control.IsVisible($PARAM[base]653) + Control.IsVisible($PARAM[base]660)]</visible>
-				</control>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]660"/><param name="when" value="$EXP[VidInfo_Has_top250]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]661"/><param name="when" value="Control.IsVisible($PARAM[base]651) | Control.IsVisible($PARAM[base]660)"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]662"/><param name="when" value="Control.IsVisible($PARAM[base]652) | [Control.IsVisible($PARAM[base]651) + Control.IsVisible($PARAM[base]660)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]663"/><param name="when" value="Control.IsVisible($PARAM[base]653) | [Control.IsVisible($PARAM[base]652) + Control.IsVisible($PARAM[base]660)]"/></include>
+				<include content="EC_Flag"><param name="id" value="$PARAM[base]664"/><param name="when" value="Control.IsVisible($PARAM[base]654) | [Control.IsVisible($PARAM[base]653) + Control.IsVisible($PARAM[base]660)]"/></include>
 			</control>
 		</definition>
 	</include>
@@ -1218,6 +452,21 @@
 	</variable>
 	<!-- palette colours of the card pieces on the control (<colordiffuse>), not on the texture: refreshed every frame,
 	     so the cards need no fast infoupdate for them (see EC_Artwork, Includes_Common.xml) -->
+	<!-- the plot of the detail panel, max px high (35 px per line) -->
+	<include name="VidView_PlotBox">
+		<definition>
+			<control type="textbox">
+				<include condition="$PARAM[ghost]">Anim_Ghost</include>
+				<width>vv_panel_w</width>
+				<height max="$PARAM[max]">auto</height>
+				<font>body_24</font>
+				<textcolor>$VAR[EC_Body]</textcolor>
+				<label>$VAR[VidView_Plot]</label>
+				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
+				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
 	<!-- art pieces -->
 	<include name="VidView_ParentTile">
 		<param name="icon">40</param>
@@ -1416,39 +665,17 @@
 		</definition>
 	</include>
 	<!-- window pieces -->
-	<include name="VidView_Card">
+	<include name="VidView_Header">
 		<control type="group">
-			<left>vv_card_x</left>
+			<left>680</left>
 			<top>vv_top</top>
-			<width>vv_card_w</width>
-			<height>vv_card_h</height>
-			<visible>!$EXP[VidView_Wide]</visible>
-			<include content="EC_Card">
-				<param name="page" value="true"/>
-			</include>
-		</control>
-		<control type="group">
-			<left>page_margin</left>
-			<top>vv_top</top>
-			<width>page_width</width>
-			<height>vv_card_h</height>
-			<visible>$EXP[VidView_Wide]</visible>
-			<include content="EC_Card">
-				<param name="page" value="true"/>
-			</include>
-		</control>
-	</include>
-	<include name="VidView_CardHeader">
-		<control type="group">
-			<left>vv_card_x</left>
-			<top>vv_top</top>
-			<width>vv_card_w</width>
+			<width>1120</width>
 			<height>112</height>
 			<visible>!$EXP[VidView_Wide]</visible>
 			<control type="grouplist">
-				<left>40</left>
-				<top>32</top>
-				<width>1040</width>
+				<left>20</left>
+				<top>4</top>
+				<width>1080</width>
 				<height>48</height>
 				<orientation>horizontal</orientation>
 				<itemgap>18</itemgap>
@@ -1462,7 +689,7 @@
 					<textcolor>$VAR[EC_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
 				</control>
-				<!-- the caption may run across the card while the buttons are faded out or there are none -->
+				<!-- the caption may run on while the buttons are faded out or there are none -->
 				<control type="label">
 					<width max="300">auto</width>
 					<height>48</height>
@@ -1486,8 +713,8 @@
 		</control>
 		<!-- runs up to just before the buttons (they start near x 1230, or ~1060 with the in-progress pill) -->
 		<control type="grouplist">
-			<left>160</left>
-			<top>200</top>
+			<left>120</left>
+			<top>172</top>
 			<width>1600</width>
 			<height>48</height>
 			<orientation>horizontal</orientation>
@@ -1524,8 +751,8 @@
 			</control>
 		</control>
 		<control type="grouplist" id="9000">
-			<left>1000</left>
-			<top>204</top>
+			<left>1040</left>
+			<top>176</top>
 			<width>760</width>
 			<height>40</height>
 			<orientation>horizontal</orientation>
@@ -1614,23 +841,23 @@
 			<width>$PARAM[w]</width>
 			<height>40</height>
 			<font>small_20_semibold</font>
-			<textcolor>$VAR[EC_Ink]</textcolor>
-			<focusedcolor>$VAR[EC_OnAccent]</focusedcolor>
+			<textcolor>$VAR[EC_BtnInk]</textcolor>
+			<focusedcolor>$VAR[EC_GlassText]</focusedcolor>
 			<align>center</align>
 			<textoffsetx>12</textoffsetx>
-			<texturefocus border="20,0,20,0" colordiffuse="$VAR[EC_Accent]">eclipse/pill_40.png</texturefocus>
-			<texturenofocus border="20,0,20,0" colordiffuse="$VAR[EC_Ground]">eclipse/pill_40.png</texturenofocus>
+			<texturefocus border="20,0,20,0" colordiffuse="$VAR[EC_GlassFocus]">eclipse/pill_40.png</texturefocus>
+			<texturenofocus border="20,0,20,0" colordiffuse="$VAR[EC_BtnGlass]">eclipse/pill_40.png</texturenofocus>
 		</definition>
 	</include>
 	<include name="VidView_PillLook">
 		<width>auto</width>
 		<height>40</height>
 		<font>small_20_semibold</font>
-		<textcolor>$VAR[EC_Ink]</textcolor>
-		<focusedcolor>$VAR[EC_OnAccent]</focusedcolor>
+		<textcolor>$VAR[EC_BtnInk]</textcolor>
+		<focusedcolor>$VAR[EC_GlassText]</focusedcolor>
 		<textoffsetx>18</textoffsetx>
-		<texturefocus border="20,0,20,0" colordiffuse="$VAR[EC_Accent]">eclipse/pill_40.png</texturefocus>
-		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[EC_Ground]">eclipse/pill_40.png</texturenofocus>
+		<texturefocus border="20,0,20,0" colordiffuse="$VAR[EC_GlassFocus]">eclipse/pill_40.png</texturefocus>
+		<texturenofocus border="20,0,20,0" colordiffuse="$VAR[EC_BtnGlass]">eclipse/pill_40.png</texturenofocus>
 	</include>
 	<!-- detail panel: title room, pills, plot and ratings (ghost = an invisible twin with the same layout) -->
 	<include name="VidView_DetailFlow">
@@ -1684,249 +911,34 @@
 				<include>Anim_FadeVisible</include>
 			</control>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="216">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="252">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="252">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="288">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="252">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="288">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="288">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="324">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
-			<!-- a collection (no ratings): 13 lines under a one-line title, 11 under a two-line title or a logo; Eclipse: per row of
+			<include content="VidView_PlotBox"><param name="max" value="214"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<!-- the plots' heights: 35 per line (body_24) and up to 5 to spare; with more the next line shows cut off.
+			     A collection (no ratings): 13 lines under a one-line title, 11 under a two-line title or a logo; Eclipse: per row of
 			     credits under it (Regie / Genre / cast) the lines that take: 1 row 2 lines, 2 rows 3, 3 rows 4 -->
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="468">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="396">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="360">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="324">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="396">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="324">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="288">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="252">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]</visible>
-			</control>
+			<include content="VidView_PlotBox"><param name="max" value="459"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[EC_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows3]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<!-- Eclipse: without a ratings row one line more (in its place) -->
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="180">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="216">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="216">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="252">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="216">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="252">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="252">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>vv_panel_w</width>
-				<height max="288">auto</height>
-				<font>body_24</font>
-				<textcolor>$VAR[EC_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]</visible>
-			</control>
+			<include content="VidView_PlotBox"><param name="max" value="180"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="214"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="214"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="214"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + !Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="249"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + $EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
+			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_TaglineOn] + !$EXP[VidInfo_RatingsRow] + Control.IsVisible(500) + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="$PARAM[ghost]"/></include>
 			<control type="image">
 				<width>10</width>
 				<height>6</height>
@@ -2004,7 +1016,7 @@
 			<left>page_margin</left>
 			<top>vv_top</top>
 			<width>vv_panel_w</width>
-			<height>vv_card_h</height>
+			<height>vv_panel_h</height>
 			<visible>$EXP[VidView_DetailOn]</visible>
 			<include>Anim_FadeVisible</include>
 			<include content="VidView_RatingsCount">
@@ -2083,21 +1095,18 @@
 				<width>vv_panel_w</width>
 				<height>236</height>
 				<visible>[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</visible>
-				<include content="EC_Card">
-					<param name="page" value="true"/>
-				</include>
 				<!-- "Wann passt es?" in columns, a caption over a value: a film or episode Ende / Länge / Gesehen, a show
 				     or season Gesehen / noch offen / Staffeln, a collection Gesehen / noch offen. Top right what kind of
 				     evening it makes (a show: its status); the bottom line the date added, or the episode progress -->
 				<control type="image">
-					<left>30</left>
+					<left>0</left>
 					<top>28</top>
 					<width>24</width>
 					<height>24</height>
 					<texture colordiffuse="$VAR[EC_Ink]">$VAR[VidView_WhenIcon]</texture>
 				</control>
 				<control type="label">
-					<left>64</left>
+					<left>34</left>
 					<top>24</top>
 					<width>186</width>
 					<height>36</height>
@@ -2106,7 +1115,7 @@
 					<label>$VAR[VidView_WhenHeading]</label>
 				</control>
 				<control type="label">
-					<left>258</left>
+					<left>288</left>
 					<top>24</top>
 					<width>212</width>
 					<height>32</height>
@@ -2115,11 +1124,11 @@
 					<textcolor>$VAR[EC_Ink2]</textcolor>
 					<label>$VAR[VidView_CardTag]</label>
 				</control>
-				<!-- the first column flush left, the last flush right, the one between centred (the card's middle: 250).
+				<!-- the first column flush left, the last flush right, the one between centred (the panel's middle: 250).
 				     A film or episode: the outer columns equally narrow, so "2 Std. 40 Min." fits in one line; with a 12-hour clock
 				     ("10:48 PM") the first gets more -->
 				<include content="VidView_CardColumn">
-					<param name="left" value="30"/>
+					<param name="left" value="0"/>
 					<param name="width" value="92"/>
 					<param name="caption" value="$VAR[VidView_CardCap1]"/>
 					<param name="value" value="$VAR[VidView_CardVal1]"/>
@@ -2136,7 +1145,7 @@
 					<param name="visible" value="$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]"/>
 				</include>
 				<include content="VidView_CardColumn">
-					<param name="left" value="30"/>
+					<param name="left" value="0"/>
 					<param name="width" value="138"/>
 					<param name="caption" value="$VAR[VidView_CardCap1]"/>
 					<param name="value" value="$VAR[VidView_CardVal1]"/>
@@ -2153,7 +1162,7 @@
 					<param name="visible" value="$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]"/>
 				</include>
 				<include content="VidView_CardColumn">
-					<param name="left" value="382"/>
+					<param name="left" value="412"/>
 					<param name="width" value="88"/>
 					<param name="align" value="right"/>
 					<param name="caption" value="$VAR[VidView_CardCap3]"/>
@@ -2162,11 +1171,11 @@
 					<param name="visible" value="$EXP[VidView_IsPlayable]"/>
 				</include>
 				<control type="image">
-					<left>126</left>
+					<left>110</left>
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
+					<texture colordiffuse="e_line_over">common/white.png</texture>
 					<visible>$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]</visible>
 				</control>
 				<control type="image">
@@ -2174,20 +1183,20 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
+					<texture colordiffuse="e_line_over">common/white.png</texture>
 					<visible>$EXP[VidView_IsPlayable] + $EXP[VidView_Clock12]</visible>
 				</control>
 				<control type="image">
-					<left>372</left>
+					<left>390</left>
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
+					<texture colordiffuse="e_line_over">common/white.png</texture>
 					<visible>$EXP[VidView_IsPlayable]</visible>
 				</control>
 				<!-- a show or season: three equal columns -->
 				<include content="VidView_CardColumn">
-					<param name="left" value="30"/>
+					<param name="left" value="0"/>
 					<param name="width" value="140"/>
 					<param name="caption" value="$VAR[VidView_CardCap1]"/>
 					<param name="value" value="$VAR[VidView_CardVal1]"/>
@@ -2204,7 +1213,7 @@
 					<param name="visible" value="$EXP[VidView_CardThree]"/>
 				</include>
 				<include content="VidView_CardColumn">
-					<param name="left" value="330"/>
+					<param name="left" value="360"/>
 					<param name="width" value="140"/>
 					<param name="align" value="right"/>
 					<param name="caption" value="$VAR[VidView_CardCap3]"/>
@@ -2217,7 +1226,7 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
+					<texture colordiffuse="e_line_over">common/white.png</texture>
 					<visible>$EXP[VidView_CardThree]</visible>
 				</control>
 				<control type="image">
@@ -2225,12 +1234,12 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
+					<texture colordiffuse="e_line_over">common/white.png</texture>
 					<visible>$EXP[VidView_CardThree]</visible>
 				</control>
 				<!-- a collection (or a show without its number of seasons): two equal columns -->
 				<include content="VidView_CardColumn">
-					<param name="left" value="30"/>
+					<param name="left" value="0"/>
 					<param name="width" value="210"/>
 					<param name="caption" value="$VAR[VidView_CardCap1]"/>
 					<param name="value" value="$VAR[VidView_CardVal1]"/>
@@ -2238,7 +1247,7 @@
 					<param name="visible" value="$EXP[VidView_CardTwo]"/>
 				</include>
 				<include content="VidView_CardColumn">
-					<param name="left" value="260"/>
+					<param name="left" value="290"/>
 					<param name="width" value="210"/>
 					<param name="align" value="right"/>
 					<param name="caption" value="$VAR[VidView_CardCap2]"/>
@@ -2251,11 +1260,11 @@
 					<top>80</top>
 					<width>2</width>
 					<height>86</height>
-					<texture colordiffuse="$VAR[EC_Line]">common/white.png</texture>
+					<texture colordiffuse="e_line_over">common/white.png</texture>
 					<visible>$EXP[VidView_CardTwo]</visible>
 				</control>
 				<include content="VidView_CardColumn">
-					<param name="left" value="30"/>
+					<param name="left" value="0"/>
 					<param name="width" value="440"/>
 					<param name="caption" value="$VAR[VidView_CardCap1]"/>
 					<param name="value" value="$VAR[VidView_CardVal1]"/>
@@ -2264,27 +1273,27 @@
 				</include>
 				<!-- how much of a film is seen, under its percentage: part of it (resume point), none or all -->
 				<control type="progress">
-					<left>382</left>
+					<left>412</left>
 					<top>152</top>
 					<width>176</width>
 					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texturebg>
+					<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
 					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
 					<info>ListItem.PercentPlayed</info>
 					<visible>$EXP[VidView_IsPlayable] + $EXP[EC_LIResumable]</visible>
 					<include>EC_Half</include>
 				</control>
 				<control type="image">
-					<left>382</left>
+					<left>412</left>
 					<top>152</top>
 					<width>176</width>
 					<height>16</height>
-					<texture border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texture>
+					<texture border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texture>
 					<visible>$EXP[VidView_IsPlayable] + !$EXP[EC_LIResumable] + !$EXP[ListItemWatched]</visible>
 					<include>EC_Half</include>
 				</control>
 				<control type="image">
-					<left>382</left>
+					<left>412</left>
 					<top>152</top>
 					<width>176</width>
 					<height>16</height>
@@ -2293,7 +1302,7 @@
 					<include>EC_Half</include>
 				</control>
 				<control type="label">
-					<left>30</left>
+					<left>0</left>
 					<top>194</top>
 					<width>440</width>
 					<height>24</height>
@@ -2303,11 +1312,11 @@
 					<visible>$EXP[VidView_IsPlayable]</visible>
 				</control>
 				<control type="progress">
-					<left>30</left>
+					<left>0</left>
 					<top>196</top>
-					<width>880</width>
+					<width>1000</width>
 					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texturebg>
+					<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
 					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
 					<info>ListItem.Property(WatchedEpisodePercent)</info>
 					<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_EpSvc]</visible>
@@ -2315,11 +1324,11 @@
 				</control>
 				<!-- the same from TMDb Helper's count, for a show the add-on gives no count of its own -->
 				<control type="progress">
-					<left>30</left>
+					<left>0</left>
 					<top>196</top>
-					<width>880</width>
+					<width>1000</width>
 					<height>16</height>
-					<texturebg border="8,0,8,0" colordiffuse="$VAR[EC_Line]">eclipse/track_8_2x.png</texturebg>
+					<texturebg border="8,0,8,0" colordiffuse="e_line_over">eclipse/track_8_2x.png</texturebg>
 					<midtexture border="8,0,8,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_8_2x.png</midtexture>
 					<info>Window(Home).Property(TMDbHelper.ListItem.watchedprogress)</info>
 					<visible>$EXP[VidView_EpSvc]</visible>
@@ -2455,8 +1464,8 @@
 	</variable>
 	<include name="VidView_Empty">
 		<control type="group">
-			<left>720</left>
-			<top>300</top>
+			<left>700</left>
+			<top>272</top>
 			<width>1040</width>
 			<height>200</height>
 			<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
@@ -2490,9 +1499,9 @@
 			<visible>Control.IsVisible(500)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="panel" id="500">
-				<left>vv_grid_x</left>
+				<left>683</left>
 				<top>vv_list_y</top>
-				<width>vv_grid_w</width>
+				<width>1134</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
@@ -2503,20 +1512,20 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31312">icon</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
-				<itemlayout width="178" height="251" infoupdate="100">
+				<itemlayout width="189" height="264" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="500"/>
-						<param name="w" value="146"/>
-						<param name="h" value="219"/>
+						<param name="w" value="156"/>
+						<param name="h" value="234"/>
 						<param name="mask" value="masks/poster_round8_184x276.png"/>
 						<param name="pad" value="16"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="178" height="251" infoupdate="100">
+				<focusedlayout width="189" height="264" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="500"/>
-						<param name="w" value="146"/>
-						<param name="h" value="219"/>
+						<param name="w" value="156"/>
+						<param name="h" value="234"/>
 						<param name="mask" value="masks/poster_round8_184x276.png"/>
 						<param name="pad" value="16"/>
 						<param name="focused" value="true"/>
@@ -2531,9 +1540,9 @@
 			<visible>Control.IsVisible(501)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="panel" id="501">
-				<left>142</left>
+				<left>104</left>
 				<top>vv_list_y</top>
-				<width>1636</width>
+				<width>1712</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
@@ -2544,19 +1553,19 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31313">wrap</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres) | Container.Content(videos)</visible>
-				<itemlayout width="181" height="251" infoupdate="100">
+				<itemlayout width="190" height="264" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
-						<param name="w" value="146"/>
-						<param name="h" value="219"/>
+						<param name="w" value="156"/>
+						<param name="h" value="234"/>
 						<param name="pad" value="16"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="181" height="251" infoupdate="100">
+				<focusedlayout width="190" height="264" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
-						<param name="w" value="146"/>
-						<param name="h" value="219"/>
+						<param name="w" value="156"/>
+						<param name="h" value="234"/>
 						<param name="pad" value="16"/>
 						<param name="focused" value="true"/>
 					</include>
@@ -2570,16 +1579,6 @@
 		<param name="id">503</param>
 		<param name="wide">false</param>
 		<definition>
-			<include content="EC_Nest" condition="$PARAM[focused]">
-				<control type="image">
-					<left>4</left>
-					<top>4</top>
-					<width>1068</width>
-					<height>142</height>
-					<texture border="20" colordiffuse="$VAR[EC_Raised]">eclipse/card16.png</texture>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-				</control>
-			</include>
 			<control type="group">
 				<left>22</left>
 				<top>22</top>
@@ -2621,29 +1620,47 @@
 					<visible>!ListItem.IsParentFolder</visible>
 					<include>EC_WatchedMarkers</include>
 				</control>
+				<include content="EC_FocusRing" condition="$PARAM[focused]">
+					<param name="r" value="16"/>
+					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
+				</include>
 			</control>
 			<control type="label">
 				<left>236</left>
 				<top>16</top>
-				<width>816</width>
+				<width>886</width>
 				<height>26</height>
 				<font>small_20_bold</font>
-				<textcolor>$VAR[EC_AccentText]</textcolor>
+				<textcolor>$VAR[EC_Ink2]</textcolor>
 				<label>$VAR[VidView_EpKicker]</label>
 			</control>
 			<control type="label">
 				<left>236</left>
 				<top>40</top>
-				<width>816</width>
+				<width>886</width>
 				<height>34</height>
 				<font>ui_26_semibold</font>
 				<textcolor>$VAR[EC_Ink]</textcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
+				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 			</control>
+			<include content="EC_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>236</left>
+					<top>40</top>
+					<width>886</width>
+					<height>34</height>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[EC_AccentText]</textcolor>
+					<selectedcolor>$VAR[EC_AccentText]</selectedcolor>
+					<label>$VAR[VidView_ItemTitle]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>236</left>
 				<top>74</top>
-				<width>816</width>
+				<width>886</width>
 				<height>26</height>
 				<font>small_20</font>
 				<textcolor>$VAR[EC_Ink2]</textcolor>
@@ -2652,7 +1669,7 @@
 			<control type="textbox">
 				<left>236</left>
 				<top>100</top>
-				<width>816</width>
+				<width>886</width>
 				<height>30</height>
 				<font>ui_22_reg</font>
 				<textcolor>$VAR[EC_Body]</textcolor>
@@ -2665,9 +1682,9 @@
 			<visible>Control.IsVisible(503)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="503">
-				<left>702</left>
+				<left>678</left>
 				<top>vv_list_y</top>
-				<width>1076</width>
+				<width>1146</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
@@ -2678,10 +1695,10 @@
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31314">list</viewtype>
 				<visible>Container.Content(episodes)</visible>
-				<itemlayout width="1076" height="150" infoupdate="100">
+				<itemlayout width="1146" height="157" infoupdate="100">
 					<include>VidView_EpisodeRow</include>
 				</itemlayout>
-				<focusedlayout width="1076" height="150" infoupdate="100">
+				<focusedlayout width="1146" height="157" infoupdate="100">
 					<include content="VidView_EpisodeRow">
 						<param name="focused" value="true"/>
 					</include>
@@ -2695,9 +1712,9 @@
 			<visible>Control.IsVisible(509)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="509">
-				<left>702</left>
+				<left>678</left>
 				<top>vv_list_y</top>
-				<width>1076</width>
+				<width>1146</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
@@ -2708,13 +1725,13 @@
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<viewtype label="31329">bigwide</viewtype>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
-				<itemlayout width="1076" height="150" infoupdate="100">
+				<itemlayout width="1146" height="157" infoupdate="100">
 					<include content="VidView_EpisodeRow">
 						<param name="id" value="509"/>
 						<param name="wide" value="true"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="1076" height="150" infoupdate="100">
+				<focusedlayout width="1146" height="157" infoupdate="100">
 					<include content="VidView_EpisodeRow">
 						<param name="focused" value="true"/>
 						<param name="id" value="509"/>
@@ -2730,9 +1747,9 @@
 			<visible>Control.IsVisible(50)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="50">
-				<left>702</left>
+				<left>696</left>
 				<top>vv_list_y</top>
-				<width>1076</width>
+				<width>1108</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
@@ -2741,11 +1758,18 @@
 				<onright>9000</onright>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
-				<itemlayout width="1076" height="75">
-					<include>EC_LibListRow</include>
-				</itemlayout>
-				<focusedlayout width="1076" height="75" infoupdate="100">
+				<itemlayout width="1108" height="78">
 					<include content="EC_LibListRow">
+						<param name="w" value="1100"/>
+						<param name="label_w" value="730"/>
+						<param name="value_x" value="830"/>
+					</include>
+				</itemlayout>
+				<focusedlayout width="1108" height="78" infoupdate="100">
+					<include content="EC_LibListRow">
+						<param name="w" value="1100"/>
+						<param name="label_w" value="730"/>
+						<param name="value_x" value="830"/>
 						<param name="focused" value="true"/>
 						<param name="id" value="50"/>
 					</include>
@@ -2763,6 +1787,13 @@
 		<value condition="$EXP[EC_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
+	</variable>
+	<variable name="VidView_BackArt">
+		<value condition="ListItem.IsParentFolder">$INFO[Container.ListItemAbsolute(1).Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+		<value>$INFO[ListItem.Art(poster)]</value>
 	</variable>
 	<variable name="VidView_StripCaption">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
@@ -2857,7 +1888,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
-				<height max="216">auto</height>
+				<height max="214">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
@@ -2918,7 +1949,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
-				<height max="324">auto</height>
+				<height max="319">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
@@ -2928,7 +1959,7 @@
 			<control type="textbox">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>670</width>
-				<height max="252">auto</height>
+				<height max="249">auto</height>
 				<font>body_24</font>
 				<textcolor>$VAR[EC_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
@@ -2942,7 +1973,7 @@
 			</include>
 		</definition>
 	</include>
-<include name="VidView_SpotHero">
+	<include name="VidView_SpotHero">
 		<control type="group">
 			<left>page_margin</left>
 			<top>vv_top</top>
@@ -2951,13 +1982,13 @@
 			<visible>Control.IsVisible(502) + Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="image">
-				<left>540</left>
-				<top>0</top>
-				<width>1140</width>
-				<height>580</height>
+				<left>530</left>
+				<top>-168</top>
+				<width>1387</width>
+				<height>820</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<fadetime>340</fadetime>
-				<texture background="true" diffuse="eclipse/mask_spot_580.png" colordiffuse="$VAR[EC_ArtDim]">$VAR[VidView_SpotFanart]</texture>
+				<texture background="true" diffuse="eclipse/fanart_mask_home.png" colordiffuse="$VAR[EC_ArtDim]">$VAR[VidView_SpotFanart]</texture>
 				<visible>$EXP[VidView_SpotHasFanart]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
@@ -2980,9 +2011,16 @@
 					<param name="fade" value="200"/>
 				</include>
 			</control>
+			<control type="image">
+				<left>-120</left>
+				<top>-168</top>
+				<width>1920</width>
+				<height>180</height>
+				<texture colordiffuse="$VAR[EC_Ground]">eclipse/fade_top.png</texture>
+			</control>
 			<control type="grouplist">
 				<include>Anim_ScrollDim</include>
-				<left>40</left>
+				<left>0</left>
 				<top>32</top>
 				<width>760</width>
 				<height>526</height>
@@ -2997,7 +2035,7 @@
 			     free; when it leaves too little, Kodi aligns to the top and the credits follow right under the block -->
 			<control type="grouplist">
 				<include>Anim_ScrollDim</include>
-				<left>40</left>
+				<left>0</left>
 				<top>32</top>
 				<width>760</width>
 				<height>460</height>
@@ -3028,7 +2066,7 @@
 			<!-- the status lines docked right above the posters: bottom-aligned twin of the block above + the lines -->
 			<control type="grouplist">
 				<include>Anim_ScrollDim</include>
-				<left>40</left>
+				<left>0</left>
 				<top>32</top>
 				<width>760</width>
 				<height>520</height>
@@ -3046,18 +2084,8 @@
 					<texture/>
 				</control>
 				<!-- invisible room of Regie / Genre: with a full block the status lines still go below them -->
-				<control type="image">
-					<width>10</width>
-					<height>32</height>
-					<texture/>
-					<visible>$EXP[VidView_CreditsOn]</visible>
-				</control>
-				<control type="image">
-					<width>10</width>
-					<height>30</height>
-					<texture/>
-					<visible>$EXP[VidView_GenreOn]</visible>
-				</control>
+				<include content="EC_GapIf"><param name="h" value="32"/><param name="when" value="$EXP[VidView_CreditsOn]"/></include>
+				<include content="EC_GapIf"><param name="h" value="30"/><param name="when" value="$EXP[VidView_GenreOn]"/></include>
 				<control type="image">
 					<width>10</width>
 					<height>8</height>
@@ -3081,7 +2109,7 @@
 			</control>
 			<!-- one line of the title font: more than one page = the title wraps -->
 			<control type="textbox" id="7783">
-				<left>40</left>
+				<left>0</left>
 				<top>32</top>
 				<width>670</width>
 				<height>70</height>
@@ -3091,7 +2119,7 @@
 			</control>
 			<control type="group">
 				<include>Anim_ScrollDim</include>
-				<left>40</left>
+				<left>0</left>
 				<top>25</top>
 				<width>670</width>
 				<include content="T_Spot_Title">
@@ -3174,11 +2202,11 @@
 			<visible>Control.IsVisible(502)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="502">
-				<!-- 10 tiles, about 40 px from the card edge on both sides (left 160, right 1758);
+				<!-- 10 tiles, from page margin to page margin (left 120, right 1800);
 				     17 px wider than 10 items so the last focus ring fits, but short of the 11th poster (x 1780) -->
-				<left>142</left>
+				<left>102</left>
 				<top>726</top>
-				<width>1637</width>
+				<width>1720</width>
 				<height>290</height>
 				<orientation>horizontal</orientation>
 				<onup>9400</onup>
@@ -3190,10 +2218,10 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31320">biginfo</viewtype>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
-				<itemlayout width="162" height="312" infoupdate="100">
+				<itemlayout width="171" height="312" infoupdate="100">
 					<include>VidView_StripItem</include>
 				</itemlayout>
-				<focusedlayout width="162" height="312" infoupdate="100">
+				<focusedlayout width="171" height="312" infoupdate="100">
 					<include content="VidView_StripItem">
 						<param name="focused" value="true"/>
 					</include>
@@ -3244,8 +2272,8 @@
 			<control type="group">
 				<left>18</left>
 				<top>16</top>
-				<width>290</width>
-				<height>163</height>
+				<width>306</width>
+				<height>172</height>
 				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
 					<effect type="zoom" start="100" end="104" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
@@ -3292,8 +2320,8 @@
 			</control>
 			<control type="label">
 				<left>18</left>
-				<top>190</top>
-				<width>290</width>
+				<top>200</top>
+				<width>306</width>
 				<height>28</height>
 				<font>ui_22_semibold</font>
 				<textcolor>$VAR[EC_Ink]</textcolor>
@@ -3302,8 +2330,8 @@
 			</control>
 			<control type="label">
 				<left>18</left>
-				<top>218</top>
-				<width>290</width>
+				<top>228</top>
+				<width>306</width>
 				<height>24</height>
 				<font>small_20</font>
 				<textcolor>$VAR[EC_Ink2]</textcolor>
@@ -3317,9 +2345,9 @@
 			<visible>Control.IsVisible(505)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="panel" id="505">
-				<left>142</left>
+				<left>102</left>
 				<top>vv_list_y</top>
-				<width>1636</width>
+				<width>1720</width>
 				<height>vv_list_h</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
@@ -3329,10 +2357,10 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31321">wide</viewtype>
-				<itemlayout width="327" height="251" infoupdate="100">
+				<itemlayout width="343" height="264" infoupdate="100">
 					<include>VidView_WideItem</include>
 				</itemlayout>
-				<focusedlayout width="327" height="251" infoupdate="100">
+				<focusedlayout width="343" height="264" infoupdate="100">
 					<include content="VidView_WideItem">
 						<param name="focused" value="true"/>
 					</include>
@@ -3342,11 +2370,10 @@
 	</include>
 	<!-- window composition -->
 	<include name="VidView_Window">
-		<include>EC_Background</include>
+		<include>EC_LibBackground</include>
 		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
-			<include>VidView_Card</include>
 			<include>VidView_Detail</include>
 			<include>VidView_500_Grid</include>
 			<include>VidView_501_Wall</include>
@@ -3356,7 +2383,7 @@
 			<include>VidView_505_Wide</include>
 			<include>VidView_50_List</include>
 			<include>VidView_Empty</include>
-			<include>VidView_CardHeader</include>
+			<include>VidView_Header</include>
 			<include content="EC_LibraryTopLine">
 				<param name="gid" value="9400"/>
 				<param name="p" value="940"/>

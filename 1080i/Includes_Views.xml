@@ -1,17 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Generic list window and view 50. -->
 <includes>
+	<!-- the video and music library's page: the ground, over it the blurred fanart of the focused item (eclipse_host.py, LibBlur),
+	     dimmed so that the text on it stays readable -->
+	<include name="EC_LibBackground">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<texture colordiffuse="$VAR[EC_Ground]">common/white.png</texture>
+		</control>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<aspectratio>scale</aspectratio>
+			<!-- off in Skin settings > Display (eclipse.lib.noblur) -->
+			<visible>!Skin.HasSetting(eclipse.lib.noblur) + !String.IsEmpty(Window(Home).Property(eclipse.libblur))</visible>
+			<include>Anim_BackgroundCrossfade</include>
+			<texture background="true" colordiffuse="ff7c7c7c">$INFO[Window(Home).Property(eclipse.libblur)]</texture>
+		</control>
+		<include>EC_RainOverlay</include>
+	</include>
 	<include name="EC_LibListRow">
 		<param name="focused">false</param>
 		<param name="id">50</param>
+		<param name="w">1068</param>
+		<param name="label_w">700</param>
+		<param name="value_x">800</param>
 		<definition>
 			<include content="EC_Nest" condition="$PARAM[focused]">
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
-					<width>1068</width>
+					<width>$PARAM[w]</width>
 					<height>68</height>
-					<texture border="20" colordiffuse="$VAR[EC_Accent]">eclipse/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[EC_GlassFocus]">eclipse/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
@@ -19,9 +45,9 @@
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
-					<width>1068</width>
+					<width>$PARAM[w]</width>
 					<height>68</height>
-					<texture border="20" colordiffuse="$VAR[EC_Raised]">eclipse/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[EC_BtnGlass]">eclipse/card16.png</texture>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
@@ -36,7 +62,7 @@
 			<control type="label">
 				<left>90</left>
 				<top>0</top>
-				<width>700</width>
+				<width>$PARAM[label_w]</width>
 				<height>76</height>
 				<font>ui_24</font>
 				<textcolor>$VAR[EC_Ink]</textcolor>
@@ -47,18 +73,18 @@
 				<control type="label">
 					<left>90</left>
 					<top>0</top>
-					<width>700</width>
+					<width>$PARAM[label_w]</width>
 					<height>76</height>
 					<font>ui_24_semibold</font>
-					<textcolor>$VAR[EC_OnAccent]</textcolor>
-					<selectedcolor>$VAR[EC_OnAccent]</selectedcolor>
+					<textcolor>$VAR[EC_GlassText]</textcolor>
+					<selectedcolor>$VAR[EC_GlassText]</selectedcolor>
 					<label>$VAR[EC_RowLabel]</label>
 					<scroll>true</scroll>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
 			<control type="label">
-				<left>800</left>
+				<left>$PARAM[value_x]</left>
 				<top>0</top>
 				<width>250</width>
 				<height>76</height>
@@ -70,14 +96,14 @@
 			</control>
 			<include content="EC_Nest" condition="$PARAM[focused]">
 				<control type="label">
-					<left>800</left>
+					<left>$PARAM[value_x]</left>
 					<top>0</top>
 					<width>250</width>
 					<height>76</height>
 					<align>right</align>
 					<font>small_20</font>
-					<textcolor>$VAR[EC_OnAccent]</textcolor>
-					<selectedcolor>$VAR[EC_OnAccent]</selectedcolor>
+					<textcolor>$VAR[EC_GlassText]</textcolor>
+					<selectedcolor>$VAR[EC_GlassText]</selectedcolor>
 					<label>$INFO[ListItem.Label2]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>

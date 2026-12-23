@@ -27,9 +27,9 @@
 	     (OnlineFanart) -->
 	<!-- Eclipse's one Python instance (scripts/eclipse_service.py): the host loop (eclipse_host.py), and the loops of Home, the video
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
-	     EC_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the 3 is
+	     EC_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     eclipse_host.REV) -->
-	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),35)</expression>
+	<expression name="EC_PyHostDown">String.IsEmpty(Window(Home).Property(eclipse.host.token)) | !String.IsEqual(Window(Home).Property(eclipse.host.version),System.AddonVersion(skin.eclipse)) | !String.IsEqual(Window(Home).Property(eclipse.host.rev),39)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -63,18 +63,10 @@
 	     Video library: in front, and its rest -->
 	<expression name="ECPyE_HomeFront">Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Window.IsVisible(movieinformation)</expression>
 	<variable name="ECPy_HomeFront"><value condition="$EXP[ECPyE_HomeFront]">1</value></variable>
-	<variable name="ECPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + [!Control.HasFocus(9110) | Skin.HasSetting(eclipse.hero.nobuttons)] + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101) + [[!Control.HasFocus(9120) + !Control.HasFocus(9140)] | Skin.HasSetting(eclipse.hero.stay)]">1</value></variable>
-	<variable name="ECPy_HomeCard"><value condition="[Control.HasFocus(9120) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !Skin.HasSetting(eclipse.hero.stay)">1</value></variable>
+	<variable name="ECPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + !Control.HasFocus(9110) + !Control.HasFocus(9111) + !Control.HasFocus(9112) + !Control.HasFocus(9101) + [!Control.HasFocus(9140) | Skin.HasSetting(eclipse.hero.stay)]">1</value></variable>
+	<variable name="ECPy_HomeCard"><value condition="[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !Skin.HasSetting(eclipse.hero.stay)">1</value></variable>
 	<variable name="ECPy_HomeRowsLost"><value condition="$EXP[Home_RowsLost]">1</value></variable>
-	<!-- the first two card rows (9120, 9140) show their first card while they are not focused (eclipse_home.py
-	     moves them back): their lists have three contents, the static "See all" tile is there first and Kodi
-	     keeps the selected item over the reload, so the tile - then the last card - stayed selected -->
-	<expression name="ECPyE_HomeRowA">!Control.HasFocus(9120) + Integer.IsGreater(Container(9120).CurrentItem,1)</expression>
-	<!-- Eclipse: the fixed row (9140) keeps its position when it loses the focus -->
-	<expression name="ECPyE_HomeRowC">false</expression>
-	<variable name="ECPy_HomeRowA"><value condition="$EXP[ECPyE_HomeRowA]">$INFO[Container(9120).CurrentItem]</value></variable>
-	<variable name="ECPy_HomeRowC"><value condition="$EXP[ECPyE_HomeRowC]">$INFO[Container(9140).CurrentItem]</value></variable>
-	<variable name="ECPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[ECPyE_HomeFront] + ![$EXP[Home_RowsLost]] + ![$EXP[ECPyE_HomeRowA] | $EXP[ECPyE_HomeRowC]]">1</value></variable>
+	<variable name="ECPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[ECPyE_HomeFront] + ![$EXP[Home_RowsLost]]">1</value></variable>
 	<variable name="ECPy_InfoTop"><value condition="Window.IsTopMost(movieinformation)">1</value></variable>
 	<variable name="ECPy_InfoRowGone"><value condition="[Control.HasFocus(9405) + !Control.IsVisible(9406)] | [Control.HasFocus(50) + !Control.IsVisible(9401)] | [Control.HasFocus(9410) + !Control.IsVisible(9411)] | [Control.HasFocus(9420) + !Control.IsVisible(9421)] | [Control.HasFocus(9430) + !Control.IsVisible(9431)] | [Control.HasFocus(9440) + !Control.IsVisible(9441)] | [Control.HasFocus(9450) + !Control.IsVisible(9451)] | [Control.HasFocus(9460) + !Control.IsVisible(9461)] | [Control.HasFocus(9470) + !Control.IsVisible(9471)] | [Control.HasFocus(9480) + !Control.IsVisible(9481)] | [Control.HasFocus(9485) + !Control.IsVisible(9486)] | [Control.HasFocus(9490) + !Control.IsVisible(9491)]">1</value></variable>
 	<expression name="ECPyE_LibFront">Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog</expression>
@@ -88,13 +80,21 @@
 	<variable name="ECPy_AmbientArt"><value condition="Window.IsActive(home) + !Skin.HasSetting(eclipse.home.noambient) + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]">$VAR[Home_HeroArtNow]</value></variable>
 	<!-- the fanart the video info shows now, for its blurred art (eclipse_host.py, InfoBlur) -->
 	<variable name="ECPy_InfoArt"><value condition="Window.IsActive(movieinformation) + !$EXP[VidInfo_IsPerson]">$VAR[VidInfo_Fanart]</value><value condition="Window.IsActive(movieinformation)">$VAR[VidInfo_PersonArtNow]</value></variable>
+	<!-- the picture behind the library: the focused item's (eclipse_host.py, LibBlur); in Spotlight the fanart it shows -->
+	<variable name="ECPy_LibArt">
+		<value condition="Skin.HasSetting(eclipse.lib.noblur)"/>
+		<value condition="$EXP[ECPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
+		<value condition="$EXP[ECPyE_LibFront]">$VAR[VidView_BackArt]</value>
+		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + Control.IsVisible(507) + $EXP[MusicView_SpotHasFanart]">$VAR[MusicView_SpotFanart]</value>
+		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog">$VAR[MusicView_BackArt]</value>
+	</variable>
 	<!-- the clearlogo the video info or, while its buttons show, Home's spotlight shows: the accent takes its
 	     colour (eclipse_filmcolour.py). The original first, the cropped one of TMDb Helper comes later -->
 	<variable name="ECPy_Logo">
 		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$VAR[EC_LogoImgInfo]</value>
+		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[EC_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[EC_LogoHero]">$VAR[EC_LogoImgHero]</value>
+		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused] + $EXP[EC_LogoHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<!-- the clearlogo the Video OSD shows, for the colour during playback (eclipse_filmcolour.py, player_colour): the video's
 	     own first, as TMDb Helper's cropped copy (EC_LogoImgOSD) comes later -->
@@ -110,11 +110,20 @@
 	<variable name="ECPy_BtnOn"><value condition="Window.IsActive(movieinformation) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.personfanart))">1</value><value condition="Window.IsActive(movieinformation) + !$EXP[VidInfo_IsPerson]">1</value><value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value></variable>
 	<variable name="ECPy_BtnLogo">
 		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$VAR[EC_LogoImgInfo]</value>
+		<value condition="Window.IsActive(movieinformation) + $EXP[EC_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_CardHero] + $EXP[EC_LogoHeroLI] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_CardHero] + $EXP[EC_LogoHeroLI]">$VAR[EC_LogoImgHeroLI]</value>
+		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_CardHero] + $EXP[EC_LogoHeroLI]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + !$EXP[Home_CardHero] + $EXP[EC_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
-		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + !$EXP[Home_CardHero] + $EXP[EC_LogoHero]">$VAR[EC_LogoImgHero]</value>
+		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + !$EXP[Home_CardHero] + $EXP[EC_LogoHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+	</variable>
+	<!-- the clearlogo on screen, as it is (eclipse_host.py, LightLogo: a black one gets a light copy, EC_LogoImg*): the
+	     Video OSD's, the info page's or Home's, the library's -->
+	<variable name="ECPy_ShownLogo">
+		<value condition="Window.IsActive(fullscreenvideo) + !Window.IsActive(movieinformation)">$VAR[ECPy_PlayerLogo]</value>
+		<value condition="Window.IsActive(movieinformation) | Window.IsActive(home)">$VAR[ECPy_BtnLogo]</value>
+		<value condition="$EXP[ECPyE_LibFront] + $EXP[EC_LogoSub]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="$EXP[ECPyE_LibFront] + $EXP[EC_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+		<value condition="$EXP[ECPyE_LibFront] + $EXP[EC_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<variable name="ECPy_BtnFanart"><value condition="Window.IsActive(movieinformation) + $EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(eclipse.personfanart))">$VAR[VidInfo_PersonArtNow]</value><value condition="Window.IsActive(movieinformation) + !$EXP[VidInfo_IsPerson]">$VAR[VidInfo_Fanart]</value><value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value></variable>
 	<!-- a person page is open and has no picture yet; "rows": its film row has loaded as well (eclipse_host.py, PersonFanart) -->
@@ -141,7 +150,6 @@
 		<value condition="!String.IsEmpty(Skin.String(eclipse.home.bg))">ff$INFO[Skin.String(eclipse.home.bg)]</value>
 		<value>ff000000</value>
 	</variable>
-	<!-- the darkening under Home's text on the left (35 %) -->
 	<!-- the lower part of Home (EC_HomeGroundFloor) and of the video info (EC_InfoGroundFloor), over the blurred fanart: the
 	     first two digits, higher is darker and less of its colour -->
 	<variable name="EC_HomeGroundFloor">
@@ -250,21 +258,6 @@
 	</variable>
 	<variable name="EC_RainTint">
 		<value>e_rain</value>
-	</variable>
-	<variable name="EC_Chip">
-		<value condition="$EXP[EC_BgPalette]">$INFO[Skin.String(eclipse.bg.chip)]</value>
-		<value>e_chip</value>
-	</variable>
-	<!-- the chip, nearly opaque: hero buttons over bright art -->
-	<variable name="EC_ChipSolid">
-		<value condition="$EXP[EC_BgPalette]">$INFO[Skin.String(eclipse.bg.chipsolid)]</value>
-		<value>e_chipsolid</value>
-	</variable>
-	<!-- button bar and Regie/Genre chip of the heroes: while the art under them is dark (eclipse_home.DarkArt) the page's
-	     ground tone is laid over them at EC_SegLift strength, so they lift just a little off black art -->
-	<expression name="EC_SegDarkInfo">!String.IsEmpty(Window(Home).Property(eclipse.dark.info))</expression>
-	<variable name="EC_ChipText">
-		<value>e_chiptext</value>
 	</variable>
 	<variable name="EC_Panel">
 		<value condition="$EXP[EC_BgPalette]">$INFO[Skin.String(eclipse.bg.panel)]</value>
@@ -505,11 +498,17 @@
 		<value condition="$EXP[EC_ArtPalette] | $EXP[EC_FixPalette]">$VAR[EC_Accent]</value>
 		<value>fff8dfb7</value>
 	</variable>
-	<!-- the buttons of Home, the info page and person pages: glass like the badges (EC_BadgeGlass); with the focus the glass
-	     is the accent colour, see-through as its slider says (eclipse.btn.glass,
-	     20-100 % for an alpha of 25-50 %, empty = 25, 27 %; the alpha byte as .hex next to it), the text a lighter shade of it (EC_BtnText; button_text() in the colour scripts) -->
+	<!-- every button of the skin is glass like the badges (EC_BadgeGlass); with the focus the glass is the accent colour,
+	     see-through as its slider says (eclipse.btn.glass, 20-100 % for an alpha of 25-50 %, empty = 25, 27 %; the alpha
+	     byte as .hex next to it), the text a lighter shade of it (button_text() in the colour scripts).
+	     EC_BtnGlass, EC_BtnInk = without the focus, EC_BtnGlassOn = the chosen one of several without the focus;
+	     with the focus EC_BtnGlassFocus, EC_BtnText on Home, the info page and person pages (the clearlogo's colour),
+	     EC_GlassFocus, EC_GlassText (EC_Accent) everywhere else, also for the focused row of lists and menus -->
 	<variable name="EC_BtnGlass">
 		<value>15ffffff</value>
+	</variable>
+	<variable name="EC_BtnGlassOn">
+		<value>2bffffff</value>
 	</variable>
 	<variable name="EC_BtnInk">
 		<value>e6ffffff</value>
@@ -532,14 +531,13 @@
 		<value condition="$EXP[EC_FixPalette]">$VAR[EC_BtnAlphaHex]$INFO[Skin.String(eclipse.fix.e.accent.rgb)]</value>
 		<value>$VAR[EC_BtnAlphaHex]f2c57c</value>
 	</variable>
-	<!-- the button rows of the Video and Music OSD, the player controls and the bookmarks: the same glass, with the focus in the seek bar's colour (EC_Accent, the playing video's
-	     clearlogo), not in that of the buttons of Home -->
-	<variable name="EC_OsdGlassFocus">
+	<!-- the glass with the focus in the interface's colour (EC_Accent; in the Video OSD that of the playing video, as its seek bar) -->
+	<variable name="EC_GlassFocus">
 		<value condition="$EXP[EC_ArtPalette]">$VAR[EC_BtnAlphaHex]$INFO[Window(Home).Property(eclipse.art.accent.rgb)]</value>
 		<value condition="$EXP[EC_FixPalette]">$VAR[EC_BtnAlphaHex]$INFO[Skin.String(eclipse.fix.e.accent.rgb)]</value>
 		<value>$VAR[EC_BtnAlphaHex]f2c57c</value>
 	</variable>
-	<variable name="EC_OsdGlassText">
+	<variable name="EC_GlassText">
 		<value condition="$EXP[EC_ArtPalette] + !String.IsEmpty(Window(Home).Property(eclipse.art.btntext))">$INFO[Window(Home).Property(eclipse.art.btntext)]</value>
 		<value condition="$EXP[EC_FixPalette] + !String.IsEmpty(Skin.String(eclipse.fix.e.btntext))">$INFO[Skin.String(eclipse.fix.e.btntext)]</value>
 		<value condition="$EXP[EC_ArtPalette] | $EXP[EC_FixPalette]">$VAR[EC_Accent]</value>
@@ -803,13 +801,9 @@
 	<variable name="EC_RowC_Title">
 		<value>$LOCALIZE[31532]</value>
 	</variable>
-	<variable name="EC_RowC_Icon">
-		<value>eclipse/icons/28/sparkle.png</value>
-	</variable>
 	<variable name="EC_RowC_Path">
 		<value>videodb://recentlyaddedmovies/</value>
 	</variable>
-	<expression name="EC_RowC_IsAdded">true</expression>
 	<variable name="EC_RowC_Sort">
 		<value>random</value>
 	</variable>

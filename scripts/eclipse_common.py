@@ -8,6 +8,9 @@ info_labels
 open_image
     An artwork path read through Kodi's texture cache as a PIL image (as TMDb Helper does).
 
+RowStarts
+    Keeps the rows of the info dialog and the Video OSD on their first item while they load.
+
 read_items / write_items
     The JSON cache files ({'v': version, 'items': {...}}) of the colour and ratings caches.
 
@@ -98,6 +101,43 @@ def first_label(*labels):
         if value:
             return value
     return ''
+
+
+class RowStarts(object):
+    """Keeps the rows of a window on their first item until the user moves in them.
+
+    A list keeps its position when its content changes: a row would start where the user left it at the last
+    title, and one filled from several sources (Regie & Crew: a TMDb Helper call per department) moves along
+    with its item when a source further up answers later (from the first writer to place 20). labels: what the
+    caller reads with its tick (info_labels), three per row still looked after; tick() takes their values, while
+    the window is on top. Built-in functions only: xbmcgui's getControl().selectItem() crashed Kodi 22."""
+
+    def __init__(self, rows=()):
+        self.rows = dict.fromkeys(rows)  # list id: (number of items, label of the item) when last looked at
+        self._name()
+
+    def _name(self):
+        self.labels = tuple('Container(%d).%s' % (row, name) for row in self.rows
+                            for name in ('CurrentItem', 'NumItems', 'ListItem.Label'))
+
+    def tick(self, values, focused):
+        """values: of the labels, focused: the id of the focused control, as a text."""
+        for i, row in enumerate(list(self.rows)):
+            position, count, label = values[3 * i:3 * i + 3]
+            before = self.rows[row]
+            if position.isdigit() and int(position) > 1:
+                # the user: only in the focused row, not while it was still empty, and not when the content has
+                # changed around the same item
+                if (str(row) == focused and before and before[0] not in ('', '0')
+                        and (label != before[1] or count == before[0])):
+                    del self.rows[row]
+                    self._name()
+                    continue
+                if str(row) == focused:
+                    xbmc.executebuiltin('SetFocus(%d,0,absolute)' % row)
+                else:  # without taking the focus
+                    xbmc.executebuiltin('Control.Move(%d,%d)' % (row, 1 - int(position)))
+            self.rows[row] = (count, label)
 
 
 def open_image(path):

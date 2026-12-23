@@ -1358,8 +1358,8 @@
 			</control>
 		</definition>
 	</include>
-	<!-- focus ring and hero outline opacity (Skin settings > Colours & mood > Focus frame opacity, Skin.String(eclipse.ring.alpha):
-	     25-70 % in steps of 1, empty = 33) is the alpha of their colour, EC_AccentRing (Includes_Eclipse.xml) -->
+	<!-- focus ring and hero outline opacity (Skin settings > Colours > Focus frame opacity, Skin.String(eclipse.ring.alpha):
+	     25-70 % in steps of 5, empty = 60) is the alpha of their colour, EC_AccentRing (Includes_Eclipse.xml) -->
 	<!-- the focus ring looks like the hero's outline (Includes_Home.xml, Home_Hero): one faint accent line around the
 	     box, no glow and no gap in the card's colour (that one stayed opaque on see-through cards) -->
 	<include name="EC_FocusRingImages">
@@ -1604,240 +1604,35 @@
 	</include>
 	<!-- buttons -->
 	<include name="EC_Tex_ButtonPrimary">
-		<texturefocus border="28,0,28,0" colordiffuse="$VAR[EC_Accent]">eclipse/pill_56.png</texturefocus>
-		<texturenofocus border="28,0,28,0" colordiffuse="$VAR[EC_Line2]">eclipse/pill_56_line.png</texturenofocus>
+		<texturefocus border="28,0,28,0" colordiffuse="$VAR[EC_GlassFocus]">eclipse/pill_56.png</texturefocus>
+		<texturenofocus border="28,0,28,0" colordiffuse="$VAR[EC_BtnGlass]">eclipse/pill_56.png</texturenofocus>
 	</include>
-	<include name="EC_PillHalo">
-		<param name="h">56</param>
+	<!-- a condition worked out once per frame: an image without a size whose visibility others ask for with Control.IsVisible(id) -->
+	<include name="EC_Flag">
+		<definition>
+			<control type="image" id="$PARAM[id]">
+				<width>0</width>
+				<height>0</height>
+				<texture/>
+				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- room of h px in a vertical grouplist while the condition holds -->
+	<include name="EC_GapIf">
 		<definition>
 			<control type="image">
-				<left>-24</left>
-				<top>-14</top>
-				<right>-24</right>
-				<bottom>-34</bottom>
-				<texture border="52,0,52,0" colordiffuse="$VAR[EC_Halo]">eclipse/pill_$PARAM[h]_glow.png</texture>
-			</control>
-			<control type="image">
-				<left>-5</left>
-				<top>-5</top>
-				<right>-5</right>
-				<bottom>-5</bottom>
-				<texture border="33,0,33,0" colordiffuse="$VAR[EC_Halo]">eclipse/pill_$PARAM[h]_ring.png</texture>
+				<width>10</width>
+				<height>$PARAM[h]</height>
+				<texture/>
+				<visible>$PARAM[when]</visible>
 			</control>
 		</definition>
 	</include>
 	<!-- action buttons -->
-	<!-- track of the segmented button bar (home hero, video info): 64 high, rr16 fill in EC_ChipSolid; with lift true
-	     (EC_SegDarkHome / EC_SegDarkInfo: dark art under it) the ground tone lies over it at EC_SegLift; segments sit 6 px inside -->
-	<!-- how much of the ground tone lies over the bar/chip on dark art: one place for both heroes -->
-	<include name="EC_SegLift">
-		<animation effect="fade" start="60" end="60" time="0" condition="true">Conditional</animation>
-	</include>
-	<include name="EC_SegTrack">
-		<param name="left">0</param>
-		<param name="top">0</param>
-		<param name="visible">true</param>
-		<param name="lift">false</param>
-		<definition>
-			<control type="group">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>64</height>
-				<visible>$PARAM[visible]</visible>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<texture border="36" colordiffuse="$VAR[EC_ChipSolid]">eclipse/rr16_fill_2x.png</texture>
-					<include>EC_Half</include>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<visible>$PARAM[lift]</visible>
-					<include>EC_SegLift</include>
-					<texture border="36" colordiffuse="$VAR[EC_Ground]">eclipse/rr16_fill_2x.png</texture>
-					<include>EC_Half</include>
-				</control>
-			</control>
-		</definition>
-	</include>
-	<!-- one segment of the segmented button bar (home hero, video info) (52 high, sits 6 inside the dark track):
-	     unfocused = plain ink on the track, focused = accent fill with on-accent ink -->
-	<include name="EC_SegFace">
-		<param name="line2"/>
-		<param name="line2_visible">false</param>
-		<param name="progress">ListItem.PercentPlayed</param>
-		<param name="progress_visible">false</param>
-		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<texture border="12" colordiffuse="$VAR[EC_Accent]">eclipse/rr10_fill.png</texture>
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-			<control type="image">
-				<left>18</left>
-				<top>15</top>
-				<width>22</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[EC_OnAccent]">$PARAM[icon]</texture>
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-			<control type="image">
-				<left>18</left>
-				<top>15</top>
-				<width>22</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[EC_Ink]">$PARAM[icon]</texture>
-				<visible>!Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-			<control type="group">
-				<visible>![$PARAM[line2_visible]]</visible>
-				<control type="label">
-					<left>52</left>
-					<top>0</top>
-					<right>16</right>
-					<height>52</height>
-					<font>button_22</font>
-					<textcolor>$VAR[EC_OnAccent]</textcolor>
-					<selectedcolor>$VAR[EC_OnAccent]</selectedcolor>
-					<label>$PARAM[label]</label>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-				<control type="label">
-					<left>52</left>
-					<top>0</top>
-					<right>16</right>
-					<height>52</height>
-					<font>button_22</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
-					<label>$PARAM[label]</label>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-			</control>
-			<control type="group">
-				<visible>$PARAM[line2_visible]</visible>
-				<!-- without the progress line the two text lines sit centred -->
-				<animation effect="slide" start="0,0" end="0,3" time="0" condition="![$PARAM[progress_visible]]">Conditional</animation>
-				<control type="label">
-					<left>52</left>
-					<top>2</top>
-					<right>16</right>
-					<height>26</height>
-					<font>button_22</font>
-					<textcolor>$VAR[EC_OnAccent]</textcolor>
-					<selectedcolor>$VAR[EC_OnAccent]</selectedcolor>
-					<label>$PARAM[label]</label>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-				<control type="label">
-					<left>52</left>
-					<top>2</top>
-					<right>16</right>
-					<height>26</height>
-					<font>button_22</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
-					<label>$PARAM[label]</label>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-				<control type="label">
-					<left>52</left>
-					<top>25</top>
-					<right>16</right>
-					<height>20</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_OnAccent]</textcolor>
-					<selectedcolor>$VAR[EC_OnAccent]</selectedcolor>
-					<label>$PARAM[line2]</label>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-				<control type="label">
-					<left>52</left>
-					<top>25</top>
-					<right>16</right>
-					<height>20</height>
-					<font>small_20</font>
-					<textcolor>$VAR[EC_Ink2]</textcolor>
-					<label>$PARAM[line2]</label>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-				<control type="progress">
-					<left>52</left>
-					<top>45</top>
-					<right>16</right>
-					<height>3</height>
-					<texturebg border="2,0,2,0" colordiffuse="$VAR[EC_Line]">eclipse/track_4.png</texturebg>
-					<midtexture border="2,0,2,0" colordiffuse="$VAR[EC_OnAccent]">eclipse/track_4.png</midtexture>
-					<info>$PARAM[progress]</info>
-					<visible>$PARAM[progress_visible] + Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-				<control type="progress">
-					<left>52</left>
-					<top>45</top>
-					<right>16</right>
-					<height>3</height>
-					<texturebg border="2,0,2,0" colordiffuse="$VAR[EC_Line]">eclipse/track_4.png</texturebg>
-					<midtexture border="2,0,2,0" colordiffuse="$VAR[EC_Accent]">eclipse/track_4.png</midtexture>
-					<info>$PARAM[progress]</info>
-					<visible>$PARAM[progress_visible] + !Control.HasFocus($PARAM[id])</visible>
-					<include>Anim_FocusFill</include>
-				</control>
-			</control>
-		</definition>
-	</include>
-	<!-- icon-only segment of the segmented button bar (52 x 52): accent fill on focus, icon centred -->
-	<include name="EC_SegIconFace">
-		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<texture border="12" colordiffuse="$VAR[EC_Accent]">eclipse/rr10_fill.png</texture>
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-			<control type="image">
-				<left>15</left>
-				<top>15</top>
-				<width>22</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[EC_OnAccent]">$PARAM[icon]</texture>
-				<visible>Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-			<control type="image">
-				<left>15</left>
-				<top>15</top>
-				<width>22</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[EC_Ink]">$PARAM[icon]</texture>
-				<visible>!Control.HasFocus($PARAM[id])</visible>
-				<include>Anim_FocusFill</include>
-			</control>
-		</definition>
-	</include>
 	<include name="EC_ButtonSecondary">
 		<param name="visible">true</param>
 		<param name="top">0</param>
-		<param name="focus_also">false</param>
 		<param name="onclick2">noop</param>
 		<param name="onclick3">noop</param>
 		<param name="onup">noop</param>
@@ -1862,15 +1657,11 @@
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="250" tween="sine" easing="out"/>
 				</animation>
-				<control type="group">
-					<visible>Control.HasFocus($PARAM[id]) | $PARAM[focus_also]</visible>
-					<include>EC_PillHalo</include>
-				</control>
 				<control type="button" id="$PARAM[id]">
 					<label>$PARAM[label]</label>
 					<font>button_22_semibold</font>
-					<textcolor>$VAR[EC_Ink]</textcolor>
-					<focusedcolor>$VAR[EC_OnAccent]</focusedcolor>
+					<textcolor>$VAR[EC_BtnInk]</textcolor>
+					<focusedcolor>$VAR[EC_GlassText]</focusedcolor>
 					<align>center</align>
 					<textoffsetx>0</textoffsetx>
 					<include>EC_Tex_ButtonPrimary</include>
@@ -1900,11 +1691,11 @@
 				<align>$PARAM[align]</align>
 				<height>subnav_h</height>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[EC_Ink2]</textcolor>
-				<focusedcolor>$VAR[EC_OnAccent]</focusedcolor>
+				<textcolor>$VAR[EC_BtnInk]</textcolor>
+				<focusedcolor>$VAR[EC_GlassText]</focusedcolor>
 				<textoffsetx>20</textoffsetx>
-				<texturefocus border="22,0,22,0" colordiffuse="$VAR[EC_Accent]">eclipse/pill_44.png</texturefocus>
-				<texturenofocus/>
+				<texturefocus border="22,0,22,0" colordiffuse="$VAR[EC_GlassFocus]">eclipse/pill_44.png</texturefocus>
+				<texturenofocus border="22,0,22,0" colordiffuse="$VAR[EC_BtnGlass]">eclipse/pill_44.png</texturenofocus>
 				<label>$PARAM[label]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<visible>$PARAM[visible]</visible>
@@ -2000,7 +1791,6 @@
 		<value condition="$EXP[EC_PillB5_end]">$VAR[Home_EndChipLI]</value>
 		<value>$VAR[VidMeta_YearLabel]</value>
 	</variable>
-	<!-- pills row 2: stars always lead (not part of the order), then runtime / age / year / genre / ends-at in the order eclipse.pill2.1-5 -->
 	<!-- Eclipse: the two info lines under the clearlogo (Home spotlight / focused card and the info page), no chips.
 	     glass badges.
 	     EC_BadgeLine: the technology; EC_FilmLine: stars, runtime, age rating, date, genre, end.
@@ -2363,7 +2153,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- five stars, half steps, no number: the user's own Kodi rating (1-10) wins over the scraped rating; sk = source key (see EC_StarsTex); drawn by EC_StarsChip -->
+	<!-- five stars, half steps, no number: the user's own Kodi rating (1-10) wins over the scraped rating; sk = source key (see EC_StarsTex) -->
 	<!-- lit half stars as one strip (media/eclipse/stars/1-10.png = 0.5-5 stars); key per source: none ListItem, H home spotlight, HLI home card, VP player -->
 	<variable name="EC_StarsTex">
 		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,10)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,10) | [Integer.IsEqual(ListItem.Rating,9) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">eclipse/stars/10.png</value>
@@ -2675,12 +2465,7 @@
 	<include name="Plot_FillLines">
 		<definition>
 			<!-- no plot: the 6 a plot is higher than its lines, so the last line that does not fit stays out completely -->
-			<control type="image">
-				<width>10</width>
-				<height>6</height>
-				<texture/>
-				<visible>String.IsEmpty($PARAM[li].Plot)</visible>
-			</control>
+			<include content="EC_GapIf"><param name="h" value="6"/><param name="when" value="String.IsEmpty($PARAM[li].Plot)"/></include>
 			<include content="Plot_FillLine">
 				<param name="key" value="dir"/>
 				<param name="set" value="$PARAM[set]"/>

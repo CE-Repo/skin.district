@@ -4,7 +4,7 @@ RunScript(special://skin/scripts/eclipse_ground.py,<pick|reset|refresh>,<home|gl
 
 home:   the page behind Home's artwork (backdrop and its fades). Default black (stores nothing). Stored as
         Skin.String(eclipse.home.bg) (RRGGBB) and eclipse.home.bg.name.
-global: every other window. Default Eclipse's #100E0C (stores nothing). The panels, cards, lines and chips are
+global: every other window. Default Eclipse's #100E0C (stores nothing). The panels, cards and lines are
         derived from it with the same steps the default palette has (colors/defaults.xml), so a tinted ground gets
         tinted surfaces; stored as Skin.String(eclipse.bg.<token>) (AARRGGBB) and eclipse.bg.<surface|raised>.rgb.
         Includes_Eclipse.xml picks them up while $EXP[EC_BgPalette] is true (eclipse.bg.colour set, last).
@@ -12,7 +12,6 @@ global: every other window. Default Eclipse's #100E0C (stores nothing). The pane
 A colour too light for white text is darkened (lightness only) until it reads.
 """
 import colorsys
-import re
 import sys
 
 import xbmc
@@ -22,6 +21,8 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
+import eclipse_accent  # noqa: E402
+from eclipse_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
 PALETTE_VERSION = '1'
@@ -44,8 +45,6 @@ OFFSETS = {
     'panel': ('f5', (4, 4, 4)),           # 141210
     'line': ('ff', (30, 28, 25)),         # 2e2a25
     'line2': ('ff', (51, 48, 43)),        # 433e37
-    'chip': ('8c', (0, 0, 0)),
-    'chipsolid': ('e6', (0, 0, 0)),
     'scrimtrack': ('cc', (0, 0, 0)),
     'shadow': ('a6', (0, 0, 0)),
 }
@@ -63,34 +62,12 @@ FAMILIES = [
 SHADES = [(None, 0.12), (31187, 0.07)]
 
 
-def loc(num):
-    return xbmc.getLocalizedString(num)
-
-
-def builtin(cmd):
-    xbmc.executebuiltin(cmd, True)
-
-
 def skin_string(key):
     return xbmc.getInfoLabel('Skin.String(%s)' % key)
 
 
-def _linear(c):
-    c /= 255.0
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-
-def luminance(rgb):
-    r, g, b = (int(rgb[i:i + 2], 16) for i in (0, 2, 4))
-    return 0.2126 * _linear(r) + 0.7152 * _linear(g) + 0.0722 * _linear(b)
-
-
 def white_contrast(rgb):
     return 1.05 / (luminance(rgb) + 0.05)
-
-
-def hls_hex(h, l, s):
-    return '%02x%02x%02x' % tuple(int(round(c * 255)) for c in colorsys.hls_to_rgb(h, l, s))
 
 
 def dark_enough(rgb):
@@ -113,13 +90,6 @@ def derive(ground):
     return tokens
 
 
-def clean(text):
-    text = (text or '').strip().lstrip('#').strip()
-    if text.lower().startswith('0x'):
-        text = text[2:]
-    return text.lower() if re.match(r'^[0-9a-fA-F]{6}$', text) else None
-
-
 def current(mode):
     return clean(skin_string(MODES[mode]['colour'])) or MODES[mode]['default']
 
@@ -131,7 +101,6 @@ def rederive_accent():
     accent = clean(skin_string('eclipse.fix.colour'))
     if not accent:
         return
-    import eclipse_accent
     eclipse_accent.apply(accent, skin_string('eclipse.fix.name'))
 
 

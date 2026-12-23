@@ -54,7 +54,7 @@
 				<label>$PARAM[label]</label>
 				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7701).NumPages,1) + Integer.IsGreater(Container(7702).NumPages,1)</visible>
 			</control>
-			<!-- "Titles: Clearlogo" (eclipse.title.logo): the logo, cropped by TMDb Helper when it can, in place of the text -->
+			<!-- "Titles: Clearlogo" (EC_LogoOn): the logo, cropped by TMDb Helper when it can, in place of the text -->
 			<!-- Eclipse: a little smaller, its top level with the poster's (15 px down); it still ends where the
 			     measure's 116 px end -->
 			<control type="image">
@@ -65,41 +65,6 @@
 				<aspectratio align="left" aligny="top">keep</aspectratio>
 				<fadetime>280</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
-				<visible>$PARAM[logo]</visible>
-			</control>
-		</definition>
-	</include>
-	<include name="T_VidInfo_Measure">
-		<param name="logo">false</param>
-		<definition>
-			<control type="textbox">
-				<width>700</width>
-				<height max="80">auto</height>
-				<font>display_60</font>
-				<textcolor>00ffffff</textcolor>
-				<label>$PARAM[label]</label>
-				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7701).NumPages,1)</visible>
-			</control>
-			<control type="textbox">
-				<width>700</width>
-				<height max="116">auto</height>
-				<font>display_48</font>
-				<textcolor>00ffffff</textcolor>
-				<label>$PARAM[label]</label>
-				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7701).NumPages,1) + !Integer.IsGreater(Container(7702).NumPages,1)</visible>
-			</control>
-			<control type="textbox">
-				<width>700</width>
-				<height max="148">auto</height>
-				<font>display_40</font>
-				<textcolor>00ffffff</textcolor>
-				<label>$PARAM[label]</label>
-				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7701).NumPages,1) + Integer.IsGreater(Container(7702).NumPages,1)</visible>
-			</control>
-			<control type="image">
-				<width>10</width>
-				<height>116</height>
-				<texture/>
 				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
@@ -383,12 +348,7 @@
 				<label>$PARAM[label]</label>
 				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7741).NumPages,1) + Integer.IsGreater(Container(7742).NumPages,1)</visible>
 			</control>
-			<control type="image">
-				<width>10</width>
-				<height>112</height>
-				<texture/>
-				<visible>$PARAM[logo]</visible>
-			</control>
+			<include content="EC_GapIf"><param name="h" value="112"/><param name="when" value="$PARAM[logo]"/></include>
 		</definition>
 	</include>
 	<include name="T_MusicView_Title">
@@ -667,33 +627,32 @@
 				<label>$PARAM[label]</label>
 				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7781).NumPages,1) + Integer.IsGreater(Container(7782).NumPages,1)</visible>
 			</control>
-			<control type="image">
-				<width>10</width>
-				<height>108</height>
-				<texture/>
-				<visible>$PARAM[logo]</visible>
-			</control>
+			<include content="EC_GapIf"><param name="h" value="108"/><param name="when" value="$PARAM[logo]"/></include>
 		</definition>
 	</include>
 	<!-- "Titles" (Skin settings > Display): the clearlogo by default, or text (eclipse.title.text): Home spotlight, info page, video library views. TMDb Helper crops the logo to its
 	     visible edges (TMDbHelper.EnableCrop) and, when the library has none, finds one online; its crop is
 	     only used while it belongs to the item shown (same source logo or same TMDb id), else the raw logo -->
+	<!-- a black logo, unreadable on the dark ground: its light copy (eclipse_host.py, LightLogo), only while that is of this very logo -->
 	<expression name="EC_LogoOn">!Skin.HasSetting(eclipse.title.text)</expression>
 	<expression name="EC_CropOKHero">!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.CropImage)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.CropImage.Original),Container(9101).ListItem.Art(clearlogo)) | [!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]]</expression>
 	<expression name="EC_LogoHero">$EXP[EC_LogoOn] + !String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEqual(Container(9101).ListItem.DBType,season) + [$EXP[EC_CropOKHero] | !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))]</expression>
 	<variable name="EC_LogoImgHero">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.logo.src)) + [String.IsEqual(Window(Home).Property(eclipse.logo.src),Container(9101).ListItem.Art(clearlogo)) | [$EXP[EC_CropOKHero] + String.IsEqual(Window(Home).Property(eclipse.logo.src),Window(Home).Property(TMDbHelper.ListItem.CropImage))]]">$INFO[Window(Home).Property(eclipse.logo)]</value>
 		<value condition="$EXP[EC_CropOKHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value>$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
 	</variable>
 	<expression name="EC_CropOKHeroLI">!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.CropImage)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.CropImage.Original),ListItem.Art(clearlogo)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]]</expression>
 	<expression name="EC_LogoHeroLI">$EXP[EC_LogoOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,season) + [$EXP[EC_CropOKHeroLI] | !String.IsEmpty(ListItem.Art(clearlogo))]</expression>
 	<variable name="EC_LogoImgHeroLI">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.logo.src)) + [String.IsEqual(Window(Home).Property(eclipse.logo.src),ListItem.Art(clearlogo)) | [$EXP[EC_CropOKHeroLI] + String.IsEqual(Window(Home).Property(eclipse.logo.src),Window(Home).Property(TMDbHelper.ListItem.CropImage))]]">$INFO[Window(Home).Property(eclipse.logo)]</value>
 		<value condition="$EXP[EC_CropOKHeroLI]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value>$INFO[ListItem.Art(clearlogo)]</value>
 	</variable>
 	<expression name="EC_CropOKInfo">!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.CropImage)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.CropImage.Original),ListItem.Art(clearlogo)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]]</expression>
 	<expression name="EC_LogoInfo">$EXP[EC_LogoOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,season) + !$EXP[VidInfo_IsPerson] + [$EXP[EC_CropOKInfo] | !String.IsEmpty(ListItem.Art(clearlogo))]</expression>
 	<variable name="EC_LogoImgInfo">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.logo.src)) + [String.IsEqual(Window(Home).Property(eclipse.logo.src),ListItem.Art(clearlogo)) | [$EXP[EC_CropOKInfo] + String.IsEqual(Window(Home).Property(eclipse.logo.src),Window(Home).Property(TMDbHelper.ListItem.CropImage))]]">$INFO[Window(Home).Property(eclipse.logo)]</value>
 		<value condition="$EXP[EC_CropOKInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value>$INFO[ListItem.Art(clearlogo)]</value>
 	</variable>
@@ -704,6 +663,7 @@
 	<expression name="EC_LogoSub">$EXP[EC_LogoOn] + $EXP[EC_LogoShowOK] + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))</expression>
 	<expression name="EC_LogoView">$EXP[EC_LogoInfo] | $EXP[EC_LogoSub]</expression>
 	<variable name="EC_LogoImgView">
+		<value condition="$EXP[EC_LogoSub] + !String.IsEmpty(Window(Home).Property(eclipse.logo.src)) + [String.IsEqual(Window(Home).Property(eclipse.logo.src),ListItem.Art(tvshow.clearlogo))]">$INFO[Window(Home).Property(eclipse.logo)]</value>
 		<value condition="$EXP[EC_LogoSub] + $EXP[EC_CropOKShow]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 		<value condition="$EXP[EC_LogoSub]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 		<value>$VAR[EC_LogoImgInfo]</value>
@@ -718,6 +678,7 @@
 	<expression name="EC_OsdLogoOn">!Skin.HasSetting(eclipse.osd.text)</expression>
 	<expression name="EC_LogoOSD">$EXP[EC_OsdLogoOn] + Player.HasVideo + !$EXP[ECOSD_IsPVR] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage)) | !String.IsEmpty(Player.Art(tvshow.clearlogo)) | !String.IsEmpty(Player.Art(clearlogo))]</expression>
 	<variable name="EC_LogoImgOSD">
+		<value condition="!String.IsEmpty(Window(Home).Property(eclipse.logo.src)) + [String.IsEqual(Window(Home).Property(eclipse.logo.src),Player.Art(tvshow.clearlogo)) | String.IsEqual(Window(Home).Property(eclipse.logo.src),Player.Art(clearlogo)) | String.IsEqual(Window(Home).Property(eclipse.logo.src),Window(Home).Property(TMDbHelper.Player.CropImage))]">$INFO[Window(Home).Property(eclipse.logo)]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage))">$INFO[Window(Home).Property(TMDbHelper.Player.CropImage)]</value>
 		<value condition="!String.IsEmpty(Player.Art(tvshow.clearlogo))">$INFO[Player.Art(tvshow.clearlogo)]</value>
 		<value>$INFO[Player.Art(clearlogo)]</value>

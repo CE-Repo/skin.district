@@ -6,7 +6,7 @@ On their own, as before: RunScript(special://skin/scripts/eclipse_home.py[,playe
 
 Spotlight rotation
     Advances the Home spotlight (list 9101) every Skin.String(eclipse.herorotate) seconds. Paused
-    while the spotlight buttons have focus, and while a card below (9120/9140) has focus only when the
+    while the spotlight buttons have focus, and while a card below (9140) has focus only when the
     hero follows the cards (!Skin.HasSetting(eclipse.hero.stay)).
 
 Award counts
@@ -41,7 +41,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from eclipse_common import (HOME, TMDBH, flag, info_label, info_labels, logger, open_image, read_items,  # noqa: E402,F401
+from eclipse_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items,  # noqa: E402
                              window_labels, write_items)
 
 
@@ -57,7 +57,6 @@ IDLE_TICK = 0.5       # a new title is noticed within this time (its cached rati
 SLOW_EVERY = 5.0      # settings (rotation interval, ratings / trailer on) are read this often
 SETTLE = 0.6          # seconds an item must stand before anything is fetched for it
 TOKEN_EVERY = 1.0     # the token property (a newer run takes over) is looked at this often
-DARK_EVERY = 1.0      # at idle the art under the button bar (DarkArt) is looked at this often
 # rest: nobody has touched the remote for 15 seconds and nothing loads ($VAR[ECPy_HomeRest] in
 # Includes_Eclipse.xml) -> the loop only checks whether that is still so (one label per tick), and TMDb
 # Helper's service skips its focus lookups (TMDbHelper.ServicePause on the window, as in the skin's own
@@ -71,7 +70,7 @@ FETCH_TIMEOUT = 8.0   # give up on a plugin call after this many seconds (not ca
 ROWS = 'eclipse.home.rows'
 ROWS_AFTER = 0.0
 ROWS_MAX = 4.0
-ROWS_NOW = 'Control.HasFocus(9120) | Control.HasFocus(9140)'
+ROWS_NOW = 'Control.HasFocus(9140)'
 HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).IsUpdating'
 # a row of the second page takes the focus while it still loads; one that then stays empty is hidden
 # with the focus on it: $VAR[ECPy_HomeRowsLost] holds 1 then (Home_RowsLost, scripts/eclipse_rowsgen.py),
@@ -127,89 +126,6 @@ AWARD_QUERY = '''SELECT category.award, nomination.is_winner, COUNT(*)
                SELECT tvdb_id FROM item WHERE tmdb_type=? AND tmdb_id=?)
            GROUP BY category.award, nomination.is_winner'''
 
-
-
-# ==============================================================================================
-# dark art under the hero buttons
-# ==============================================================================================
-# Is the artwork dark where the hero's buttons sit? Then the skin lifts the button bar and the
-# Regie/Genre chip to a lighter tone, so they do not sink into black art.
-#
-# No loop of its own: the loops that already run there call DarkArt.update() -
-# eclipse_home.py on Home, eclipse_studio.py in the info dialog. The art each hero shows is read
-# from the variable the hero's image shows (ART_HOME / ART_INFO): the home hero (Includes_Home.xml,
-# Home_Hero) and the video info hero (Includes_VideoInfo.xml, VidInfo_Hero). Not from a hidden label
-# (Control.GetLabel): read from this thread while the GUI tears the window down (playback ends, the skin
-# reloads), the label control can be gone already, and Kodi crashes in CGUILabelControl::GetDescription.
-# The average brightness of the corner under the buttons (REGION, as a share of the art box, mapped
-# through the "scale" crop of that box) decides:
-#
-#     Window(Home).Property(eclipse.dark.home)   '1' while the home hero art is dark there
-#     Window(Home).Property(eclipse.dark.info)   '1' while the info dialog art is dark there
-#
-# Needs PIL (script.module.pil, which TMDb Helper depends on); without it nothing is set and the
-# bar keeps its normal tone.
-ART_HOME = '$VAR[Home_HeroArtNow]'
-ART_INFO = '$VAR[VidInfo_Fanart]'
-HOME_PROP, HOME_ASPECT = 'eclipse.dark.home', 980.0 / 468.0
-INFO_PROP, INFO_ASPECT = 'eclipse.dark.info', 980.0 / 520.0
-# the corner under the buttons and the chip, as a share of the art box (x0, y0, x1, y1):
-# buttons/chip span about x 1170-1640 of the box 700-1680 and y 75-93 % of its height
-REGION = (0.48, 0.74, 0.96, 0.95)
-# average brightness (0-255) below which the bar would vanish into the art
-DARK_BELOW = 56
-
-
-def corner_brightness(path, box_aspect):
-    """Average brightness (0-255) of REGION of the art as the skin shows it, or None."""
-    try:
-        img = open_image(path)
-        img.draft('L', (320, 320))  # JPEG: decode at reduced size
-        img = img.convert('L')
-        w, h = img.size
-        img_aspect = float(w) / h
-        x0, y0, x1, y1 = REGION
-        # aspectratio "scale": the art fills the box, the overhang is cut off evenly on both sides
-        if img_aspect > box_aspect:   # wider than the box: sides cut
-            k = box_aspect / img_aspect
-            x0, x1 = 0.5 + (x0 - 0.5) * k, 0.5 + (x1 - 0.5) * k
-        else:                         # taller than the box: top and bottom cut
-            k = img_aspect / box_aspect
-            y0, y1 = 0.5 + (y0 - 0.5) * k, 0.5 + (y1 - 0.5) * k
-        crop = img.crop((int(x0 * w), int(y0 * h), max(int(x1 * w), int(x0 * w) + 1), max(int(y1 * h), int(y0 * h) + 1)))
-        value = sum(i * n for i, n in enumerate(crop.histogram())) / float(crop.size[0] * crop.size[1])
-        img.close()
-        return value
-    except Exception as exc:  # no PIL, unreadable image, ...
-        xbmc.log('eclipse_home (dark art): no brightness for %s (%s)' % (path, exc), xbmc.LOGDEBUG)
-        return None
-
-
-class DarkArt(object):
-    """Keeps one Window(Home).Property(eclipse.dark.*) in step with the art of one hero."""
-
-    def __init__(self, home, prop, aspect, label):
-        self.home = home
-        self.label = label  # the info label of the art (ART_HOME / ART_INFO)
-        self.prop = prop
-        self.aspect = aspect
-        self.shown = None   # art path the property was last set for
-        self.cache = {}
-
-    def update(self, path=None):
-        """Call while the hero's window is in front: one label read (none when the caller has read
-        the label already and passes it as path), PIL only for new art."""
-        if path is None:
-            path = info_label(self.label)
-        if not path or path == self.shown:
-            return
-        if path not in self.cache:
-            if len(self.cache) > 400:
-                self.cache.clear()
-            self.cache[path] = corner_brightness(path, self.aspect)
-        value = self.cache[path]
-        self.home.setProperty(self.prop, '1' if value is not None and value < DARK_BELOW else '')
-        self.shown = path
 
 log = logger('eclipse_home')
 
@@ -462,7 +378,7 @@ def rotate_interval():
         return 10
 
 
-# a focused card on Home (9120, 9140): film, show, season or episode. The hero shows it ("card hero",
+# a focused card on Home (9140, the own rows): film, show, season or episode. The hero shows it ("card hero",
 # $EXP[Home_CardHero] + $EXP[VidInfo_RCard]); its ratings come from this cache too, so the previous ones
 # stay while it loads. Seasons and episodes: TMDb Helper's details of that season / episode of the show
 # (by the show's TMDb id when the item has it, else by the show's title).
@@ -473,25 +389,13 @@ LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'Li
             'ListItem.Season', 'ListItem.Episode')
 # what one tick of the Home loop looks at: the spotlight's position, the probe of the spotlight item
 # (hero_key) and of a focused card (its path, else its label), the focused item's TMDb id, the spotlight
-# item's own trailer, the art under the button bar (DarkArt), who wrote the ratings last (src), the
+# item's own trailer, who wrote the ratings last (src), the
 # item TMDb Helper's service has answered for, and the conditions (ECPy_*, see above)
 TICK_LABELS = (('Container(%d).CurrentItem' % HERO, 'Container(%d).ListItem(0).UniqueID(tmdb)' % HERO,
                 'Container(%d).ListItem(0).DBType' % HERO, 'ListItem.FileNameAndPath', 'ListItem.Label',
-                'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO, ART_HOME)
+                'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
-               + ('$VAR[ECPy_HomeFront]', '$VAR[ECPy_HomeReady]', '$VAR[ECPy_HomeCard]', '$VAR[ECPy_HomeRowsLost]',
-                  'System.CurrentControlId', '$VAR[ECPy_HomeRowA]', '$VAR[ECPy_HomeRowC]'))
-
-
-ROW_A, ROW_C = 9120, 9140
-
-
-def first_card(row_id, current):
-    """Select the first card of a card row without focusing it. Control.Move is the only builtin that
-    selects in a list that has no focus, and it wraps: back by the position (1-based) lands on the last
-    card, one more step on the first."""
-    xbmc.executebuiltin('Control.Move(%d,-%d)' % (row_id, current))
-    xbmc.executebuiltin('Control.Move(%d,1)' % row_id)
+               + ('$VAR[ECPy_HomeFront]', '$VAR[ECPy_HomeReady]', '$VAR[ECPy_HomeCard]', '$VAR[ECPy_HomeRowsLost]'))
 
 
 def listitem_item():
@@ -575,8 +479,6 @@ def home_main():
     # read once the probe has stood still for a tick, and only again when the probe changes.
     probe = read_probe = None
     token_at = 0.0
-    dark_at = 0.0          # at idle the art under the button bar is looked at only this often
-    dark = DarkArt(home, HOME_PROP, HOME_ASPECT, ART_HOME)
     now = time.time()
     tick_at = now          # when the last tick ran: timers count the real time between ticks
     activity = now         # last time something changed (focus, spotlight item, a plugin call)
@@ -589,7 +491,6 @@ def home_main():
     home.clearProperty(TR + 'url')
     home.clearProperty(TR + 'tmdb_id')
     resting = False
-    rows_first = {}  # card row -> when it was last moved back to its first card (the move takes a frame)
 
     while not monitor.abortRequested():
         now = time.time()
@@ -612,8 +513,8 @@ def home_main():
             home.clearProperty(PAUSE)
             activity = now
         # one info label call for everything this tick reads (TICK_LABELS)
-        (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer, dark_art,
-         rt_src, svc_id, front, ready, card_on, rows_lost, focus_id, row_a, row_c) = info_labels(*TICK_LABELS)
+        (pos, hero_id, hero_type, li_path, li_label, li_uid, hero_trailer,
+         rt_src, svc_id, front, ready, card_on, rows_lost) = info_labels(*TICK_LABELS)
         front, ready, card_on, rows_lost = front == '1', ready == '1', card_on == '1', rows_lost == '1'
         # Home in front implies Window.IsActive(home): the condition only while something covers Home
         if front or xbmc.getCondVisibility('Window.IsActive(home)'):
@@ -628,13 +529,6 @@ def home_main():
             if monitor.waitForAbort(TICK):
                 break
             continue
-
-        # --- the first two card rows show their first card while not focused (ECPy_HomeRowA/C) ---------
-        if front:
-            for row_id, current in ((ROW_A, row_a), (ROW_C, row_c)):
-                if current.isdigit() and now - rows_first.get(row_id, 0.0) > 1.0:
-                    rows_first[row_id] = now
-                    first_card(row_id, int(current))
 
         # --- settings: rarely --------------------------------------------------------------
         if now >= slow_due:
@@ -737,9 +631,6 @@ def home_main():
             for job in (fetch, trailer):
                 job.pause(dt)
         else:
-            if now - activity < IDLE_AFTER or now >= dark_at:
-                dark_at = now + DARK_EVERY
-                dark.update(dark_art)  # button bar over dark art: PIL only for new art
             if rows_at is not None:
                 if xbmc.getCondVisibility(ROWS_NOW):
                     rows_at = now
