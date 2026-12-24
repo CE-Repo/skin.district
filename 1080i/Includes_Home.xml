@@ -365,6 +365,9 @@
 	<expression name="Home_HeroLandExtra">Skin.HasSetting(district.home.hidelandtext) + [[!$EXP[Home_RowsFocus] + $EXP[Home_LandC]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]]</expression>
 	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, district.hero.hidebuttons) only while the spotlight has the focus -->
 	<expression name="Home_BtnsShown">!Skin.HasSetting(district.hero.hidebuttons) | $EXP[Home_HeroFocused]</expression>
+	<!-- Infos hands the focus to the hidden list 9101 while the info page is open (VidInfo_Instant): Infos stays lit then, not Play -->
+	<expression name="Home_PlayLit">Control.HasFocus(9110) | [Control.HasFocus(9101) + !$EXP[VidInfo_Instant]]</expression>
+	<expression name="Home_InfoLit">Control.HasFocus(9111) | [Control.HasFocus(9101) + $EXP[VidInfo_Instant]]</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
 		<value>$LOCALIZE[31541].</value>
@@ -402,7 +405,7 @@
 	<!-- hero buttons (Home_HeroButtons): glass, with the focus in the clearlogo's colour (DS_BtnGlassFocus, the text on it DS_BtnText) -->
 	<!-- top line -->
 	<!-- District: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
-	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]</expression>
+	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]</expression>
 	<include name="Home_TopLine">
 		<control type="group">
 			<!-- the menu bar (dl_nav_x 120) on the Home page's margin (home_margin 80) -->
@@ -648,15 +651,15 @@
 			<!-- ratings: their own row right under the plot -->
 			<control type="grouplist">
 				<left>0</left>
-				<top>578</top>
+				<top>576</top>
 				<animation effect="slide" start="0,0" end="0,-6" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
 				<!-- the menu bar comes or goes: they glide with the plot. With the buttons hidden or the extra line their place changes
 				     in more steps (Home_RatingsGlide off), so they fade in at the new one -->
 				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
 				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsGlide] + ![$PARAM[spot]]">Conditional</animation>
-				<width>1100</width>
-				<height>32</height>
+				<width>1260</width>
+				<height>36</height>
 				<orientation>horizontal</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
@@ -688,61 +691,61 @@
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="1"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="2"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="3"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="4"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="5"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="6"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="7"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="8"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="9"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="10"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="11"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="12"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="13"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
-				<include content="VidInfo_RatingSlot">
+				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="14"/>
-					<param name="gap" value="20"/>
+					<param name="gap" value="23"/>
 				</include>
 			</control>
 		</definition>
@@ -1083,7 +1086,7 @@
 						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturenofocus>
 						<visible>true</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9110) | Control.HasFocus(9101)]">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1113,7 +1116,7 @@
 						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlassFocus]">district/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_InfoLit]">Conditional</animation>
 					</control>
 				</control>
 				<control type="grouplist">
@@ -1137,7 +1140,7 @@
 						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
 						<visible>true</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9110) | Control.HasFocus(9101)">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1167,7 +1170,7 @@
 						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
 						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9111)">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_InfoLit]">Conditional</animation>
 					</control>
 				</control>
 				<control type="grouplist">
@@ -1191,7 +1194,7 @@
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>true</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9110) | Control.HasFocus(9101)">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1221,7 +1224,7 @@
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9111)">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_InfoLit]">Conditional</animation>
 					</control>
 				</control>
 				<control type="grouplist">
@@ -1245,7 +1248,7 @@
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>true</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9110) | Control.HasFocus(9101)]">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
 						<width>auto</width>
@@ -1275,7 +1278,7 @@
 						<texturefocus/>
 						<texturenofocus/>
 						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9111)]">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_InfoLit]">Conditional</animation>
 					</control>
 				</control>
 			</control>
