@@ -552,13 +552,17 @@
 	<!-- IsVisible, not IsActive: during the close animation the OSD is no longer active, the ratings would drop out
 	     and the Kodi star rating (DSOSD_SegStar) flash up for the length of the fade -->
 	<expression name="VidInfo_ROSD">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)</expression>
-	<expression name="VidInfo_RHero">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
+	<!-- true only in the info page itself (its mark 69900, DialogVideoInfo.xml), not in the window underneath. Not
+	     Window.IsActive(movieinformation): that is over as soon as the page starts to fade out, its ratings then looked for
+	     those of Home / the library and were gone at once, while the rest of the page faded -->
+	<expression name="VidInfo_IsInfoPage">Control.IsVisible(69900)</expression>
+	<expression name="VidInfo_RHero">Window.IsActive(home) + !$EXP[VidInfo_IsInfoPage] + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
 	<!-- Home hero showing a focused film / show / season / episode card (9140, the own rows): its ratings come from district_home.py's cache
 	     like the spotlight's, so the previous ones stay while the new ones load (no Kodi rating in between) -->
-	<expression name="VidInfo_RCard">Window.IsActive(home) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + $EXP[Home_CardHero] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
+	<expression name="VidInfo_RCard">Window.IsActive(home) + !$EXP[VidInfo_IsInfoPage] + !$EXP[VidInfo_ROSD] + $EXP[Home_CardHero] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
 	<!-- the focused film, show, season or episode in the video library: its ratings come from district_studio.py (src "lib", item = its path, else label), the previous title's stay until they are there -->
 	<!-- a collection (set): the ratings of its first film -->
-	<expression name="VidInfo_RLib">Window.IsActive(videos) + !Window.IsActive(movieinformation) + !$EXP[VidInfo_ROSD] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
+	<expression name="VidInfo_RLib">Window.IsActive(videos) + !$EXP[VidInfo_IsInfoPage] + !$EXP[VidInfo_ROSD] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
 	<!-- a card on Home or an item in the library: ratings per focused item ($EXP[VidInfo_RCardIs]) -->
 	<expression name="VidInfo_RItem">[$EXP[VidInfo_RCard] | $EXP[VidInfo_RLib]]</expression>
 	<!-- the cached ratings are this card's: district_home.py writes the card's path (else its label) to
