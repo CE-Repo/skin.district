@@ -13,8 +13,7 @@ RunScript(special://skin/scripts/district_slots.py,<arg>)
   source:<Hero|CardC>         what the Home spotlight / the fixed row shows
   cmenu:add                   add an item to the own main menu items (up to 10)
   cmenu:edit:<n>              options of own menu item n (1-based)
-  pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page)
-  osdpill:<n>                 move / show / hide pill n of the video OSD
+  pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page, video OSD)
   probe                       check which plugin custom rows have their add-on installed
 """
 import json
@@ -64,8 +63,6 @@ RATING_LIST_FIRST = 4
 ORDER_KINDS = {
     'pill': ('district.pill', ['res', 'hdr', 'audio', 'atmos'], 'district.hero.hide', 9577, 31152),
     'pill2': ('district.pill2', ['runtime', 'age', 'year', 'genre', 'end'], 'district.hero.hide', 9574, 31153, 1),
-    'osdpill': ('district.osdpill', ['res', 'hdr', 'audio', 'atmos', 'episode', 'eptitle', 'artist', 'album', 'age',
-                                      'year', 'rating', 'genre', 'end'], 'district.osdpill.hide', 9579, 31145),
 }
 
 
@@ -641,7 +638,7 @@ def rating(pos):
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 
-SLOT_SCAN = 13  # saved orders may hold keys that were dropped later (13: the OSD pills)
+SLOT_SCAN = 13  # saved orders may hold keys that were dropped later
 
 
 def kind_order_from(prefix, default):
