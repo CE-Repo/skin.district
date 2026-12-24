@@ -721,13 +721,9 @@
 		<value condition="Skin.HasSetting(district.info.hide.ptv)">$LOCALIZE[31005]</value>
 		<value>$LOCALIZE[31004]</value>
 	</variable>
-	<variable name="Dlg_InfoRow_ratings">
-		<value condition="Skin.HasSetting(district.info.hide.ratings)">$LOCALIZE[31005]</value>
-		<value>$LOCALIZE[31004]</value>
-	</variable>
 	<variable name="Dlg_Rating_top250">
-		<value condition="Skin.HasSetting(district.rating.hide.top250)">$LOCALIZE[31005]</value>
-		<value>$LOCALIZE[31004]</value>
+		<value condition="Skin.HasSetting(district.rating.hide.top250)">$LOCALIZE[31072]</value>
+		<value>$LOCALIZE[31548]</value>
 	</variable>
 	<!-- info pill slots: row 1 (codecs) district.pill.*, row 2 district.pill2.*; empty slot = default order -->
 	<expression name="DS_Pill1_res">String.IsEqual(Skin.String(district.pill.1),res) | String.IsEmpty(Skin.String(district.pill.1))</expression>
@@ -915,12 +911,12 @@
 		<value>$LOCALIZE[31004]</value>
 	</variable>
 	<variable name="Dlg_HomeRatings">
-		<value condition="Skin.HasSetting(district.home.hideratings)">$LOCALIZE[31005]</value>
-		<value>$LOCALIZE[31004]</value>
+		<value condition="Skin.HasSetting(district.home.hideratings)">$LOCALIZE[31072]</value>
+		<value>$LOCALIZE[31548]</value>
 	</variable>
 	<variable name="Dlg_OSDRatings">
-		<value condition="Skin.HasSetting(district.osd.hideratings)">$LOCALIZE[31005]</value>
-		<value>$LOCALIZE[31004]</value>
+		<value condition="Skin.HasSetting(district.osd.hideratings)">$LOCALIZE[31072]</value>
+		<value>$LOCALIZE[31548]</value>
 	</variable>
 	<variable name="Dlg_InfoRatingIcons">
 		<value condition="Skin.HasSetting(district.ratings.color)">$LOCALIZE[31882]</value>
@@ -933,10 +929,447 @@
 	<variable name="Dlg_ColourPickHex">
 		<value condition="!String.IsEqual(Container(6).ListItem.Label2,00000000)">$INFO[Container(6).ListItem.Label2,  ·  #,]</value>
 	</variable>
+	<!-- settings, ratings: the row has six places (Dlg_RSet<n>: place n is taken; scripts/district_slots.py keeps the chosen ratings
+	     in the first places) and the awards after them -->
+	<expression name="Dlg_RSet1">[$EXP[VidInfo_RIs1_imdb] + !Skin.HasSetting(district.rating.hide.imdb)] | [$EXP[VidInfo_RIs1_tmdb] + !Skin.HasSetting(district.rating.hide.tmdb)] | [$EXP[VidInfo_RIs1_rottentomatoes] + !Skin.HasSetting(district.rating.hide.rottentomatoes)] | [$EXP[VidInfo_RIs1_popcorn] + !Skin.HasSetting(district.rating.hide.popcorn)] | [$EXP[VidInfo_RIs1_trakt] + !Skin.HasSetting(district.rating.hide.trakt)] | [$EXP[VidInfo_RIs1_metacriticuser] + Skin.HasSetting(district.rating.show.metacriticuser)] | [$EXP[VidInfo_RIs1_rogerebert] + Skin.HasSetting(district.rating.show.rogerebert)] | [$EXP[VidInfo_RIs1_myanimelist] + !Skin.HasSetting(district.rating.hide.myanimelist)] | [$EXP[VidInfo_RIs1_metacritic] + !Skin.HasSetting(district.rating.hide.metacritic)] | [$EXP[VidInfo_RIs1_letterboxd] + Skin.HasSetting(district.rating.show.letterboxd)]</expression>
+	<variable name="Dlg_RName1">
+		<value condition="!$EXP[Dlg_RSet1]">$LOCALIZE[31873]</value>
+		<value condition="$EXP[VidInfo_RIs1_imdb]">IMDb</value>
+		<value condition="$EXP[VidInfo_RIs1_tmdb]">TMDb / Kodi</value>
+		<value condition="$EXP[VidInfo_RIs1_rottentomatoes]">Rotten Tomatoes</value>
+		<value condition="$EXP[VidInfo_RIs1_popcorn]">Popcornmeter</value>
+		<value condition="$EXP[VidInfo_RIs1_trakt]">Trakt</value>
+		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">$LOCALIZE[31885]</value>
+		<value condition="$EXP[VidInfo_RIs1_rogerebert]">Roger Ebert</value>
+		<value condition="$EXP[VidInfo_RIs1_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs1_metacritic]">Metacritic</value>
+		<value condition="$EXP[VidInfo_RIs1_letterboxd]">Letterboxd</value>
+	</variable>
+	<variable name="Dlg_RIcon1">
+		<value condition="$EXP[VidInfo_RIs1_imdb]">$VAR[VidInfo_RatingDir]imdb.png</value>
+		<value condition="$EXP[VidInfo_RIs1_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
+		<value condition="$EXP[VidInfo_RIs1_rottentomatoes]">$VAR[VidInfo_RatingDir]rtfresh.png</value>
+		<value condition="$EXP[VidInfo_RIs1_popcorn]">$VAR[VidInfo_RatingDir]popcorn.png</value>
+		<value condition="$EXP[VidInfo_RIs1_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
+		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">district/ratings/metacriticuser_m.png</value>
+		<value condition="$EXP[VidInfo_RIs1_rogerebert]">district/ratings/rogerebert_m.png</value>
+		<value condition="$EXP[VidInfo_RIs1_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs1_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_RIs1_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
+	</variable>
+	<variable name="Dlg_RSample1">
+		<value condition="$EXP[VidInfo_RIs1_imdb] + !Skin.HasSetting(district.rating.hide.top250)">8.4  #12</value>
+		<value condition="$EXP[VidInfo_RIs1_imdb]">8.4</value>
+		<value condition="$EXP[VidInfo_RIs1_tmdb]">8.2</value>
+		<value condition="$EXP[VidInfo_RIs1_rottentomatoes]">94%</value>
+		<value condition="$EXP[VidInfo_RIs1_popcorn]">91%</value>
+		<value condition="$EXP[VidInfo_RIs1_trakt]">8.3</value>
+		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">8.1</value>
+		<value condition="$EXP[VidInfo_RIs1_rogerebert]">4.0</value>
+		<value condition="$EXP[VidInfo_RIs1_myanimelist]">8.6</value>
+		<value condition="$EXP[VidInfo_RIs1_metacritic]">82%</value>
+		<value condition="$EXP[VidInfo_RIs1_letterboxd]">4.1</value>
+	</variable>
+	<expression name="Dlg_RSet2">[$EXP[VidInfo_RIs2_imdb] + !Skin.HasSetting(district.rating.hide.imdb)] | [$EXP[VidInfo_RIs2_tmdb] + !Skin.HasSetting(district.rating.hide.tmdb)] | [$EXP[VidInfo_RIs2_rottentomatoes] + !Skin.HasSetting(district.rating.hide.rottentomatoes)] | [$EXP[VidInfo_RIs2_popcorn] + !Skin.HasSetting(district.rating.hide.popcorn)] | [$EXP[VidInfo_RIs2_trakt] + !Skin.HasSetting(district.rating.hide.trakt)] | [$EXP[VidInfo_RIs2_metacriticuser] + Skin.HasSetting(district.rating.show.metacriticuser)] | [$EXP[VidInfo_RIs2_rogerebert] + Skin.HasSetting(district.rating.show.rogerebert)] | [$EXP[VidInfo_RIs2_myanimelist] + !Skin.HasSetting(district.rating.hide.myanimelist)] | [$EXP[VidInfo_RIs2_metacritic] + !Skin.HasSetting(district.rating.hide.metacritic)] | [$EXP[VidInfo_RIs2_letterboxd] + Skin.HasSetting(district.rating.show.letterboxd)]</expression>
+	<variable name="Dlg_RName2">
+		<value condition="!$EXP[Dlg_RSet2]">$LOCALIZE[31873]</value>
+		<value condition="$EXP[VidInfo_RIs2_imdb]">IMDb</value>
+		<value condition="$EXP[VidInfo_RIs2_tmdb]">TMDb / Kodi</value>
+		<value condition="$EXP[VidInfo_RIs2_rottentomatoes]">Rotten Tomatoes</value>
+		<value condition="$EXP[VidInfo_RIs2_popcorn]">Popcornmeter</value>
+		<value condition="$EXP[VidInfo_RIs2_trakt]">Trakt</value>
+		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">$LOCALIZE[31885]</value>
+		<value condition="$EXP[VidInfo_RIs2_rogerebert]">Roger Ebert</value>
+		<value condition="$EXP[VidInfo_RIs2_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs2_metacritic]">Metacritic</value>
+		<value condition="$EXP[VidInfo_RIs2_letterboxd]">Letterboxd</value>
+	</variable>
+	<variable name="Dlg_RIcon2">
+		<value condition="$EXP[VidInfo_RIs2_imdb]">$VAR[VidInfo_RatingDir]imdb.png</value>
+		<value condition="$EXP[VidInfo_RIs2_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
+		<value condition="$EXP[VidInfo_RIs2_rottentomatoes]">$VAR[VidInfo_RatingDir]rtfresh.png</value>
+		<value condition="$EXP[VidInfo_RIs2_popcorn]">$VAR[VidInfo_RatingDir]popcorn.png</value>
+		<value condition="$EXP[VidInfo_RIs2_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
+		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">district/ratings/metacriticuser_m.png</value>
+		<value condition="$EXP[VidInfo_RIs2_rogerebert]">district/ratings/rogerebert_m.png</value>
+		<value condition="$EXP[VidInfo_RIs2_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs2_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_RIs2_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
+	</variable>
+	<variable name="Dlg_RSample2">
+		<value condition="$EXP[VidInfo_RIs2_imdb] + !Skin.HasSetting(district.rating.hide.top250)">8.4  #12</value>
+		<value condition="$EXP[VidInfo_RIs2_imdb]">8.4</value>
+		<value condition="$EXP[VidInfo_RIs2_tmdb]">8.2</value>
+		<value condition="$EXP[VidInfo_RIs2_rottentomatoes]">94%</value>
+		<value condition="$EXP[VidInfo_RIs2_popcorn]">91%</value>
+		<value condition="$EXP[VidInfo_RIs2_trakt]">8.3</value>
+		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">8.1</value>
+		<value condition="$EXP[VidInfo_RIs2_rogerebert]">4.0</value>
+		<value condition="$EXP[VidInfo_RIs2_myanimelist]">8.6</value>
+		<value condition="$EXP[VidInfo_RIs2_metacritic]">82%</value>
+		<value condition="$EXP[VidInfo_RIs2_letterboxd]">4.1</value>
+	</variable>
+	<expression name="Dlg_RSet3">[$EXP[VidInfo_RIs3_imdb] + !Skin.HasSetting(district.rating.hide.imdb)] | [$EXP[VidInfo_RIs3_tmdb] + !Skin.HasSetting(district.rating.hide.tmdb)] | [$EXP[VidInfo_RIs3_rottentomatoes] + !Skin.HasSetting(district.rating.hide.rottentomatoes)] | [$EXP[VidInfo_RIs3_popcorn] + !Skin.HasSetting(district.rating.hide.popcorn)] | [$EXP[VidInfo_RIs3_trakt] + !Skin.HasSetting(district.rating.hide.trakt)] | [$EXP[VidInfo_RIs3_metacriticuser] + Skin.HasSetting(district.rating.show.metacriticuser)] | [$EXP[VidInfo_RIs3_rogerebert] + Skin.HasSetting(district.rating.show.rogerebert)] | [$EXP[VidInfo_RIs3_myanimelist] + !Skin.HasSetting(district.rating.hide.myanimelist)] | [$EXP[VidInfo_RIs3_metacritic] + !Skin.HasSetting(district.rating.hide.metacritic)] | [$EXP[VidInfo_RIs3_letterboxd] + Skin.HasSetting(district.rating.show.letterboxd)]</expression>
+	<variable name="Dlg_RName3">
+		<value condition="!$EXP[Dlg_RSet3]">$LOCALIZE[31873]</value>
+		<value condition="$EXP[VidInfo_RIs3_imdb]">IMDb</value>
+		<value condition="$EXP[VidInfo_RIs3_tmdb]">TMDb / Kodi</value>
+		<value condition="$EXP[VidInfo_RIs3_rottentomatoes]">Rotten Tomatoes</value>
+		<value condition="$EXP[VidInfo_RIs3_popcorn]">Popcornmeter</value>
+		<value condition="$EXP[VidInfo_RIs3_trakt]">Trakt</value>
+		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">$LOCALIZE[31885]</value>
+		<value condition="$EXP[VidInfo_RIs3_rogerebert]">Roger Ebert</value>
+		<value condition="$EXP[VidInfo_RIs3_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs3_metacritic]">Metacritic</value>
+		<value condition="$EXP[VidInfo_RIs3_letterboxd]">Letterboxd</value>
+	</variable>
+	<variable name="Dlg_RIcon3">
+		<value condition="$EXP[VidInfo_RIs3_imdb]">$VAR[VidInfo_RatingDir]imdb.png</value>
+		<value condition="$EXP[VidInfo_RIs3_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
+		<value condition="$EXP[VidInfo_RIs3_rottentomatoes]">$VAR[VidInfo_RatingDir]rtfresh.png</value>
+		<value condition="$EXP[VidInfo_RIs3_popcorn]">$VAR[VidInfo_RatingDir]popcorn.png</value>
+		<value condition="$EXP[VidInfo_RIs3_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
+		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">district/ratings/metacriticuser_m.png</value>
+		<value condition="$EXP[VidInfo_RIs3_rogerebert]">district/ratings/rogerebert_m.png</value>
+		<value condition="$EXP[VidInfo_RIs3_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs3_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_RIs3_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
+	</variable>
+	<variable name="Dlg_RSample3">
+		<value condition="$EXP[VidInfo_RIs3_imdb] + !Skin.HasSetting(district.rating.hide.top250)">8.4  #12</value>
+		<value condition="$EXP[VidInfo_RIs3_imdb]">8.4</value>
+		<value condition="$EXP[VidInfo_RIs3_tmdb]">8.2</value>
+		<value condition="$EXP[VidInfo_RIs3_rottentomatoes]">94%</value>
+		<value condition="$EXP[VidInfo_RIs3_popcorn]">91%</value>
+		<value condition="$EXP[VidInfo_RIs3_trakt]">8.3</value>
+		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">8.1</value>
+		<value condition="$EXP[VidInfo_RIs3_rogerebert]">4.0</value>
+		<value condition="$EXP[VidInfo_RIs3_myanimelist]">8.6</value>
+		<value condition="$EXP[VidInfo_RIs3_metacritic]">82%</value>
+		<value condition="$EXP[VidInfo_RIs3_letterboxd]">4.1</value>
+	</variable>
+	<expression name="Dlg_RSet4">[$EXP[VidInfo_RIs4_imdb] + !Skin.HasSetting(district.rating.hide.imdb)] | [$EXP[VidInfo_RIs4_tmdb] + !Skin.HasSetting(district.rating.hide.tmdb)] | [$EXP[VidInfo_RIs4_rottentomatoes] + !Skin.HasSetting(district.rating.hide.rottentomatoes)] | [$EXP[VidInfo_RIs4_popcorn] + !Skin.HasSetting(district.rating.hide.popcorn)] | [$EXP[VidInfo_RIs4_trakt] + !Skin.HasSetting(district.rating.hide.trakt)] | [$EXP[VidInfo_RIs4_metacriticuser] + Skin.HasSetting(district.rating.show.metacriticuser)] | [$EXP[VidInfo_RIs4_rogerebert] + Skin.HasSetting(district.rating.show.rogerebert)] | [$EXP[VidInfo_RIs4_myanimelist] + !Skin.HasSetting(district.rating.hide.myanimelist)] | [$EXP[VidInfo_RIs4_metacritic] + !Skin.HasSetting(district.rating.hide.metacritic)] | [$EXP[VidInfo_RIs4_letterboxd] + Skin.HasSetting(district.rating.show.letterboxd)]</expression>
+	<variable name="Dlg_RName4">
+		<value condition="!$EXP[Dlg_RSet4]">$LOCALIZE[31873]</value>
+		<value condition="$EXP[VidInfo_RIs4_imdb]">IMDb</value>
+		<value condition="$EXP[VidInfo_RIs4_tmdb]">TMDb / Kodi</value>
+		<value condition="$EXP[VidInfo_RIs4_rottentomatoes]">Rotten Tomatoes</value>
+		<value condition="$EXP[VidInfo_RIs4_popcorn]">Popcornmeter</value>
+		<value condition="$EXP[VidInfo_RIs4_trakt]">Trakt</value>
+		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">$LOCALIZE[31885]</value>
+		<value condition="$EXP[VidInfo_RIs4_rogerebert]">Roger Ebert</value>
+		<value condition="$EXP[VidInfo_RIs4_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs4_metacritic]">Metacritic</value>
+		<value condition="$EXP[VidInfo_RIs4_letterboxd]">Letterboxd</value>
+	</variable>
+	<variable name="Dlg_RIcon4">
+		<value condition="$EXP[VidInfo_RIs4_imdb]">$VAR[VidInfo_RatingDir]imdb.png</value>
+		<value condition="$EXP[VidInfo_RIs4_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
+		<value condition="$EXP[VidInfo_RIs4_rottentomatoes]">$VAR[VidInfo_RatingDir]rtfresh.png</value>
+		<value condition="$EXP[VidInfo_RIs4_popcorn]">$VAR[VidInfo_RatingDir]popcorn.png</value>
+		<value condition="$EXP[VidInfo_RIs4_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
+		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">district/ratings/metacriticuser_m.png</value>
+		<value condition="$EXP[VidInfo_RIs4_rogerebert]">district/ratings/rogerebert_m.png</value>
+		<value condition="$EXP[VidInfo_RIs4_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs4_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_RIs4_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
+	</variable>
+	<variable name="Dlg_RSample4">
+		<value condition="$EXP[VidInfo_RIs4_imdb] + !Skin.HasSetting(district.rating.hide.top250)">8.4  #12</value>
+		<value condition="$EXP[VidInfo_RIs4_imdb]">8.4</value>
+		<value condition="$EXP[VidInfo_RIs4_tmdb]">8.2</value>
+		<value condition="$EXP[VidInfo_RIs4_rottentomatoes]">94%</value>
+		<value condition="$EXP[VidInfo_RIs4_popcorn]">91%</value>
+		<value condition="$EXP[VidInfo_RIs4_trakt]">8.3</value>
+		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">8.1</value>
+		<value condition="$EXP[VidInfo_RIs4_rogerebert]">4.0</value>
+		<value condition="$EXP[VidInfo_RIs4_myanimelist]">8.6</value>
+		<value condition="$EXP[VidInfo_RIs4_metacritic]">82%</value>
+		<value condition="$EXP[VidInfo_RIs4_letterboxd]">4.1</value>
+	</variable>
+	<expression name="Dlg_RSet5">[$EXP[VidInfo_RIs5_imdb] + !Skin.HasSetting(district.rating.hide.imdb)] | [$EXP[VidInfo_RIs5_tmdb] + !Skin.HasSetting(district.rating.hide.tmdb)] | [$EXP[VidInfo_RIs5_rottentomatoes] + !Skin.HasSetting(district.rating.hide.rottentomatoes)] | [$EXP[VidInfo_RIs5_popcorn] + !Skin.HasSetting(district.rating.hide.popcorn)] | [$EXP[VidInfo_RIs5_trakt] + !Skin.HasSetting(district.rating.hide.trakt)] | [$EXP[VidInfo_RIs5_metacriticuser] + Skin.HasSetting(district.rating.show.metacriticuser)] | [$EXP[VidInfo_RIs5_rogerebert] + Skin.HasSetting(district.rating.show.rogerebert)] | [$EXP[VidInfo_RIs5_myanimelist] + !Skin.HasSetting(district.rating.hide.myanimelist)] | [$EXP[VidInfo_RIs5_metacritic] + !Skin.HasSetting(district.rating.hide.metacritic)] | [$EXP[VidInfo_RIs5_letterboxd] + Skin.HasSetting(district.rating.show.letterboxd)]</expression>
+	<variable name="Dlg_RName5">
+		<value condition="!$EXP[Dlg_RSet5]">$LOCALIZE[31873]</value>
+		<value condition="$EXP[VidInfo_RIs5_imdb]">IMDb</value>
+		<value condition="$EXP[VidInfo_RIs5_tmdb]">TMDb / Kodi</value>
+		<value condition="$EXP[VidInfo_RIs5_rottentomatoes]">Rotten Tomatoes</value>
+		<value condition="$EXP[VidInfo_RIs5_popcorn]">Popcornmeter</value>
+		<value condition="$EXP[VidInfo_RIs5_trakt]">Trakt</value>
+		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">$LOCALIZE[31885]</value>
+		<value condition="$EXP[VidInfo_RIs5_rogerebert]">Roger Ebert</value>
+		<value condition="$EXP[VidInfo_RIs5_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs5_metacritic]">Metacritic</value>
+		<value condition="$EXP[VidInfo_RIs5_letterboxd]">Letterboxd</value>
+	</variable>
+	<variable name="Dlg_RIcon5">
+		<value condition="$EXP[VidInfo_RIs5_imdb]">$VAR[VidInfo_RatingDir]imdb.png</value>
+		<value condition="$EXP[VidInfo_RIs5_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
+		<value condition="$EXP[VidInfo_RIs5_rottentomatoes]">$VAR[VidInfo_RatingDir]rtfresh.png</value>
+		<value condition="$EXP[VidInfo_RIs5_popcorn]">$VAR[VidInfo_RatingDir]popcorn.png</value>
+		<value condition="$EXP[VidInfo_RIs5_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
+		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">district/ratings/metacriticuser_m.png</value>
+		<value condition="$EXP[VidInfo_RIs5_rogerebert]">district/ratings/rogerebert_m.png</value>
+		<value condition="$EXP[VidInfo_RIs5_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs5_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_RIs5_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
+	</variable>
+	<variable name="Dlg_RSample5">
+		<value condition="$EXP[VidInfo_RIs5_imdb] + !Skin.HasSetting(district.rating.hide.top250)">8.4  #12</value>
+		<value condition="$EXP[VidInfo_RIs5_imdb]">8.4</value>
+		<value condition="$EXP[VidInfo_RIs5_tmdb]">8.2</value>
+		<value condition="$EXP[VidInfo_RIs5_rottentomatoes]">94%</value>
+		<value condition="$EXP[VidInfo_RIs5_popcorn]">91%</value>
+		<value condition="$EXP[VidInfo_RIs5_trakt]">8.3</value>
+		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">8.1</value>
+		<value condition="$EXP[VidInfo_RIs5_rogerebert]">4.0</value>
+		<value condition="$EXP[VidInfo_RIs5_myanimelist]">8.6</value>
+		<value condition="$EXP[VidInfo_RIs5_metacritic]">82%</value>
+		<value condition="$EXP[VidInfo_RIs5_letterboxd]">4.1</value>
+	</variable>
+	<expression name="Dlg_RSet6">[$EXP[VidInfo_RIs6_imdb] + !Skin.HasSetting(district.rating.hide.imdb)] | [$EXP[VidInfo_RIs6_tmdb] + !Skin.HasSetting(district.rating.hide.tmdb)] | [$EXP[VidInfo_RIs6_rottentomatoes] + !Skin.HasSetting(district.rating.hide.rottentomatoes)] | [$EXP[VidInfo_RIs6_popcorn] + !Skin.HasSetting(district.rating.hide.popcorn)] | [$EXP[VidInfo_RIs6_trakt] + !Skin.HasSetting(district.rating.hide.trakt)] | [$EXP[VidInfo_RIs6_metacriticuser] + Skin.HasSetting(district.rating.show.metacriticuser)] | [$EXP[VidInfo_RIs6_rogerebert] + Skin.HasSetting(district.rating.show.rogerebert)] | [$EXP[VidInfo_RIs6_myanimelist] + !Skin.HasSetting(district.rating.hide.myanimelist)] | [$EXP[VidInfo_RIs6_metacritic] + !Skin.HasSetting(district.rating.hide.metacritic)] | [$EXP[VidInfo_RIs6_letterboxd] + Skin.HasSetting(district.rating.show.letterboxd)]</expression>
+	<variable name="Dlg_RName6">
+		<value condition="!$EXP[Dlg_RSet6]">$LOCALIZE[31873]</value>
+		<value condition="$EXP[VidInfo_RIs6_imdb]">IMDb</value>
+		<value condition="$EXP[VidInfo_RIs6_tmdb]">TMDb / Kodi</value>
+		<value condition="$EXP[VidInfo_RIs6_rottentomatoes]">Rotten Tomatoes</value>
+		<value condition="$EXP[VidInfo_RIs6_popcorn]">Popcornmeter</value>
+		<value condition="$EXP[VidInfo_RIs6_trakt]">Trakt</value>
+		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">$LOCALIZE[31885]</value>
+		<value condition="$EXP[VidInfo_RIs6_rogerebert]">Roger Ebert</value>
+		<value condition="$EXP[VidInfo_RIs6_myanimelist]">MyAnimeList</value>
+		<value condition="$EXP[VidInfo_RIs6_metacritic]">Metacritic</value>
+		<value condition="$EXP[VidInfo_RIs6_letterboxd]">Letterboxd</value>
+	</variable>
+	<variable name="Dlg_RIcon6">
+		<value condition="$EXP[VidInfo_RIs6_imdb]">$VAR[VidInfo_RatingDir]imdb.png</value>
+		<value condition="$EXP[VidInfo_RIs6_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
+		<value condition="$EXP[VidInfo_RIs6_rottentomatoes]">$VAR[VidInfo_RatingDir]rtfresh.png</value>
+		<value condition="$EXP[VidInfo_RIs6_popcorn]">$VAR[VidInfo_RatingDir]popcorn.png</value>
+		<value condition="$EXP[VidInfo_RIs6_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
+		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">district/ratings/metacriticuser_m.png</value>
+		<value condition="$EXP[VidInfo_RIs6_rogerebert]">district/ratings/rogerebert_m.png</value>
+		<value condition="$EXP[VidInfo_RIs6_myanimelist]">$VAR[VidInfo_RatingDir]mal.png</value>
+		<value condition="$EXP[VidInfo_RIs6_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_RIs6_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
+	</variable>
+	<variable name="Dlg_RSample6">
+		<value condition="$EXP[VidInfo_RIs6_imdb] + !Skin.HasSetting(district.rating.hide.top250)">8.4  #12</value>
+		<value condition="$EXP[VidInfo_RIs6_imdb]">8.4</value>
+		<value condition="$EXP[VidInfo_RIs6_tmdb]">8.2</value>
+		<value condition="$EXP[VidInfo_RIs6_rottentomatoes]">94%</value>
+		<value condition="$EXP[VidInfo_RIs6_popcorn]">91%</value>
+		<value condition="$EXP[VidInfo_RIs6_trakt]">8.3</value>
+		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">8.1</value>
+		<value condition="$EXP[VidInfo_RIs6_rogerebert]">4.0</value>
+		<value condition="$EXP[VidInfo_RIs6_myanimelist]">8.6</value>
+		<value condition="$EXP[VidInfo_RIs6_metacritic]">82%</value>
+		<value condition="$EXP[VidInfo_RIs6_letterboxd]">4.1</value>
+	</variable>
+	<!-- preview: each award takes a place, from the last one on -->
+	<expression name="Dlg_RAwards1">[!Skin.HasSetting(district.rating.hide.oscar)] | [Skin.HasSetting(district.rating.show.globe)] | [Skin.HasSetting(district.rating.show.bafta)] | [Skin.HasSetting(district.rating.show.emmy)]</expression>
+	<expression name="Dlg_RAwards2">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.bafta)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
+	<expression name="Dlg_RAwards3">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.emmy)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
+	<expression name="Dlg_RAwards4">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
+	<variable name="Dlg_ROn_oscar">
+		<value condition="!Skin.HasSetting(district.rating.hide.oscar)">$LOCALIZE[31548]</value>
+		<value>$LOCALIZE[31072]</value>
+	</variable>
+	<variable name="Dlg_ROn_globe">
+		<value condition="Skin.HasSetting(district.rating.show.globe)">$LOCALIZE[31548]</value>
+		<value>$LOCALIZE[31072]</value>
+	</variable>
+	<variable name="Dlg_ROn_bafta">
+		<value condition="Skin.HasSetting(district.rating.show.bafta)">$LOCALIZE[31548]</value>
+		<value>$LOCALIZE[31072]</value>
+	</variable>
+	<variable name="Dlg_ROn_emmy">
+		<value condition="Skin.HasSetting(district.rating.show.emmy)">$LOCALIZE[31548]</value>
+		<value>$LOCALIZE[31072]</value>
+	</variable>
+	<include name="Dlg_RPreview">
+		<param name="wide">false</param>
+		<param name="tint">$VAR[VidInfo_RatingTint]</param>
+		<definition>
+			<control type="image">
+				<top>16</top>
+				<width>32</width>
+				<height>32</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[tint]">$PARAM[icon]</texture>
+				<visible>[$PARAM[when]] + ![$PARAM[wide]]</visible>
+			</control>
+			<control type="image">
+				<top>16</top>
+				<width>53</width>
+				<height>32</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[tint]">$PARAM[icon]</texture>
+				<visible>[$PARAM[when]] + [$PARAM[wide]]</visible>
+			</control>
+			<control type="label">
+				<left>9</left>
+				<top>14</top>
+				<width>auto</width>
+				<height>36</height>
+				<aligny>center</aligny>
+				<font>district_rating_24</font>
+				<textcolor>$VAR[DS_Body]</textcolor>
+				<label>$PARAM[value]</label>
+				<visible>$PARAM[when]</visible>
+			</control>
+			<control type="image">
+				<width>21</width>
+				<height>36</height>
+				<texture/>
+				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- a tile of the ratings page: a small title, what is set below it, an icon on the left if it has one (text = where the text starts) -->
+	<include name="Dlg_RTile">
+		<param name="on">true</param>
+		<param name="icon"></param>
+		<param name="iconoff"></param>
+		<param name="plus"></param>
+		<param name="tint">FFFFFFFF</param>
+		<param name="text">18</param>
+		<param name="textw">172</param>
+		<param name="w">206</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[w]</width>
+				<height>72</height>
+				<control type="image">
+					<width>$PARAM[w]</width>
+					<height>72</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlassOn]">district/card16.png</texture>
+					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<width>$PARAM[w]</width>
+					<height>72</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+					<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[on]]</visible>
+				</control>
+				<control type="group">
+					<visible>Control.HasFocus($PARAM[id])</visible>
+					<control type="image">
+						<width>$PARAM[w]</width>
+						<height>72</height>
+						<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>-2</left>
+						<top>-2</top>
+						<right>-2</right>
+						<height>76</height>
+						<texture border="16" colordiffuse="$VAR[DS_Accent]">focus/outline_3_round.png</texture>
+					</control>
+				</control>
+				<control type="image">
+					<left>12</left>
+					<top>18</top>
+					<width>50</width>
+					<height>36</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="$PARAM[tint]">$PARAM[icon]</texture>
+					<visible>[$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<left>12</left>
+					<top>18</top>
+					<width>50</width>
+					<height>36</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="55FFFFFF">$PARAM[iconoff]</texture>
+					<visible>![$PARAM[on]]</visible>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<top>0</top>
+					<width>50</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>serif_28</font>
+					<textcolor>$VAR[DS_Ink3]</textcolor>
+					<label>$PARAM[plus]</label>
+					<visible>![$PARAM[on]]</visible>
+				</control>
+				<control type="label">
+					<left>$PARAM[text]</left>
+					<top>6</top>
+					<width>$PARAM[textw]</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>small_20</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="label">
+					<left>$PARAM[text]</left>
+					<top>34</top>
+					<width>$PARAM[textw]</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$PARAM[value]</label>
+					<visible>[$PARAM[on]]</visible>
+				</control>
+				<control type="label">
+					<left>$PARAM[text]</left>
+					<top>34</top>
+					<width>$PARAM[textw]</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>ui_22_semibold</font>
+					<textcolor>$VAR[DS_Ink3]</textcolor>
+					<label>$PARAM[value]</label>
+					<visible>![$PARAM[on]]</visible>
+				</control>
+				<control type="button" id="$PARAM[id]">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[w]</width>
+					<height>72</height>
+					<label/>
+					<texturefocus/>
+					<texturenofocus/>
+					<pulseonselect>false</pulseonselect>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onleft>$PARAM[onleft]</onleft>
+					<onright>$PARAM[onright]</onright>
+					<onback>9559</onback>
+					<onclick>$PARAM[onclick]</onclick>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="Dlg_RHeading">
+		<definition>
+			<control type="label">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>860</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
 	<variable name="Dlg_SkinHelp">
 		<value condition="Control.HasFocus(9560)">$LOCALIZE[31007]</value>
 		<value condition="Control.HasFocus(9575)">$LOCALIZE[31830]</value>
 		<value condition="Control.HasFocus(9576)">$LOCALIZE[31888]</value>
+		<value condition="Control.HasFocus(9601) | Control.HasFocus(9602) | Control.HasFocus(9603) | Control.HasFocus(9604) | Control.HasFocus(9605) | Control.HasFocus(9606)">$LOCALIZE[31896]</value>
+		<value condition="Control.HasFocus(9611) | Control.HasFocus(9612) | Control.HasFocus(9613) | Control.HasFocus(9614)">$LOCALIZE[31897]</value>
+		<value condition="Control.HasFocus(9621) | Control.HasFocus(9622) | Control.HasFocus(9623) | Control.HasFocus(9624)">$LOCALIZE[31898]</value>
 		<value condition="Control.HasFocus(9580) + Integer.IsLess(Container(9580).CurrentItem,3)">$LOCALIZE[31169]</value>
 		<value condition="Control.HasFocus(9580)">$LOCALIZE[31950]</value>
 		<value condition="Control.HasFocus(9590)">$LOCALIZE[31984]</value>

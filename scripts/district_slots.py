@@ -3,8 +3,8 @@
 RunScript(special://skin/scripts/district_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
   menu:migrate                complete a saved order from before a button was added (Home's onload)
-  rating:<n>                  move / show / hide rating source n (an award: show / hide only)
-  rating:migrate              awards last, no more than RATING_MAX other ratings shown
+  rating:<n>                  choose the rating for place n (1 to RATING_MAX) of the ratings row
+  rating:migrate              chosen ratings in the first places (no more than RATING_MAX), awards last
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
   reset:<Hero|CardC>          the Home spotlight / the fixed row shows the skin's own choice again
@@ -55,10 +55,17 @@ RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacri
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
 RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_AWARDS = ('oscar', 'globe', 'bafta', 'emmy')  # always the last of the row, in this order
-RATING_MAX = 6  # ratings shown at once; awards may come on top here, the row then drops the last others
+RATING_MAX = 6  # places of the row; awards come on top here, the row then drops the last others
 RATING_SLOTS = 15  # slots a saved order may use (15 while the own Kodi rating was a source of its own)
-RATING_LIST = 9576
-RATING_LIST_FIRST = 4
+RATING_TILES = 9600  # settings: the tile of place n is RATING_TILES + n
+# the ratings to choose from, best known first: key, name, picture, who rates (string)
+RATING_CHOICES = [
+    ('imdb', 'IMDb', 'color/imdb', 31891), ('tmdb', 'TMDb / Kodi', 'color/tmdb', 31891),
+    ('rottentomatoes', 'Rotten Tomatoes', 'color/rtfresh', 31892), ('popcorn', 'Popcornmeter', 'color/popcorn', 31891),
+    ('metacritic', 'Metacritic', 'color/metacritic', 31892), ('metacriticuser', 31885, 'metacriticuser_m', 31891),
+    ('trakt', 'Trakt', 'color/trakt', 31891), ('letterboxd', 'Letterboxd', 'color/letterboxd', 31891),
+    ('rogerebert', 'Roger Ebert', 'rogerebert_m', 31892), ('myanimelist', 'MyAnimeList', 'color/mal', 31893),
+]
 # kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
 ORDER_KINDS = {
     'pill': ('district.pill', ['res', 'hdr', 'audio', 'atmos'], 'district.hero.hide', 9577, 31152),
@@ -563,7 +570,9 @@ def rating_order():
 
 def rating_save(order):
     for i in range(1, RATING_SLOTS + 1):
-        set_string('district.rating.%d' % i, order[i - 1] if i <= len(order) else '')
+        name, key = 'district.rating.%d' % i, order[i - 1] if i <= len(order) else ''
+        if skin_string(name) != key:
+            set_string(name, key)
 
 
 def rating_bool(key):
@@ -578,64 +587,73 @@ def rating_shown(key):
     return xbmc.getCondVisibility('Skin.HasSetting(%s)' % name) != hides
 
 
-def rating_show(key, show):
-    name, hides = rating_bool(key)
-    builtin(('Skin.SetBool(%s)' if show != hides else 'Skin.Reset(%s)') % name)
-    # 6 chosen: a title without one of them shows the next rating it has instead (Includes_VideoInfo.xml, VidInfo_RatingFlags)
-    full = len(rating_count()) >= RATING_MAX
-    builtin('Skin.Reset(district.rating.nofill)' if full else 'Skin.SetBool(district.rating.nofill)')
-
-
-def rating_count():
-    """The shown ratings that are no awards, in their order."""
+def rating_chosen():
+    """The ratings switched on, in their order, without the awards: place 1, 2, ..."""
     return [key for key in rating_order() if key not in RATING_AWARDS and rating_shown(key)]
 
 
+def rating_choose(chosen):
+    """Put these ratings in the first places and switch the others off. One that was just dropped goes to the end: a title
+    without one of the chosen ratings shows the next one it has (Includes_VideoInfo.xml, VidInfo_RatingFlags)."""
+    before = rating_chosen()
+    rest = [key for key in rating_order() if key not in RATING_AWARDS and key not in chosen]
+    rest = [key for key in rest if key not in before] + [key for key in rest if key in before]
+    rating_save(chosen + rest + list(RATING_AWARDS))
+    for key in chosen + rest:
+        name, hides = rating_bool(key)
+        if rating_shown(key) != (key in chosen):
+            builtin(('Skin.SetBool(%s)' if (key in chosen) != hides else 'Skin.Reset(%s)') % name)
+    # fewer chosen than there are places: nothing fills in
+    full = len(chosen) >= RATING_MAX
+    builtin('Skin.Reset(district.rating.nofill)' if full else 'Skin.SetBool(district.rating.nofill)')
+
+
 def rating_migrate():
-    rating_save(rating_order())
-    shown = rating_count()
-    if len(shown) > RATING_MAX and 'myanimelist' in shown:  # only anime have it
-        shown.remove('myanimelist')
-        shown.append('myanimelist')
-    for key in shown[RATING_MAX:]:
-        rating_show(key, False)
-    builtin('Skin.SetBool(district.rating.max6)')
+    chosen = rating_chosen()
+    if len(chosen) > RATING_MAX and 'myanimelist' in chosen:  # only anime have it
+        chosen.remove('myanimelist')
+    rating_choose(chosen[:RATING_MAX])
+    builtin('Skin.Reset(district.rating.max6)')
+    builtin('Skin.SetBool(district.rating.places)')
 
 
-def rating(pos):
-    order = rating_order()
-    if not 1 <= pos <= len(order):
+def rating(place):
+    if not 1 <= place <= RATING_MAX:
         return
-    key = order[pos - 1]
-    shown = rating_shown(key)
-    if key in RATING_AWARDS:
-        # fixed at the end: nothing to move
-        rating_show(key, not shown)
+    chosen = rating_chosen()[:RATING_MAX]
+    current = chosen[place - 1] if place <= len(chosen) else ''
+    keys, rows = [], []
+    for key, name, picture, who in RATING_CHOICES:
+        if key in chosen and not current:
+            continue  # a free place: only what is not in the row yet
+        text = loc(who)
+        if key in chosen and key != current:
+            text = loc(31894) % (chosen.index(key) + 1)
+        li = xbmcgui.ListItem(name if isinstance(name, str) else loc(name), text)
+        art = 'district/ratings/%s.png' % picture
+        li.setArt({'icon': art, 'thumb': art})
+        keys.append(key)
+        rows.append(li)
+    if current:
+        keys.append('')
+        rows.append(xbmcgui.ListItem(loc(31895)))
+    choice = xbmcgui.Dialog().select('%s %d' % (loc(31872), place), rows, useDetails=True,
+                                     preselect=keys.index(current) if current else 0)
+    if choice < 0 or keys[choice] == current:
         return
-    options, actions = [], []
-    if pos > 1:
-        options.append(loc(31001))
-        actions.append('up')
-    if pos < len(order) - len(RATING_AWARDS):
-        options.append(loc(31002))
-        actions.append('down')
-    options.append(loc(31341) if shown else loc(31340))
-    actions.append('toggle')
-    heading = xbmc.getInfoLabel('Container(%d).ListItem.Label' % RATING_LIST) or loc(31886)
-    choice = xbmcgui.Dialog().select(heading, options)
-    if choice < 0:
-        return
-    action = actions[choice]
-    if action == 'toggle':
-        if not shown and len(rating_count()) >= RATING_MAX:
-            xbmcgui.Dialog().ok(heading, loc(31343) % RATING_MAX)
-            return
-        rating_show(key, not shown)
-        return
-    other = pos - 1 if action == 'up' else pos + 1
-    order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
-    rating_save(order)
-    builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
+    key = keys[choice]
+    if not key:
+        chosen.remove(current)
+    elif key in chosen:  # swap the two places
+        other = chosen.index(key)
+        chosen[place - 1], chosen[other] = key, current
+    elif current:
+        chosen[place - 1] = key
+    else:  # a free place: the first one
+        chosen.append(key)
+        place = len(chosen)
+    rating_choose(chosen)
+    builtin('SetFocus(%d)' % (RATING_TILES + place))
 
 
 SLOT_SCAN = 13  # saved orders may hold keys that were dropped later
