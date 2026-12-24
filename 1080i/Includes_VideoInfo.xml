@@ -68,8 +68,21 @@
 		<value condition="$EXP[VidInfo_HelperTile]">ffb8b8b8</value>
 		<value>$VAR[DS_ArtDim]</value>
 	</variable>
+	<!-- the info page opened with the Infos button of Home's spotlight: no transition, neither of the page nor of its pictures.
+	     A fadetime also fades the first picture in and takes no condition, so those pictures are there twice -->
+	<expression name="VidInfo_Instant">!String.IsEmpty(Window(Home).Property(district.info.instant))</expression>
 	<include name="VidInfo_Backdrop">
 		<definition>
+			<!-- VidInfo_Instant: the same tile without a fade underneath -->
+			<control type="image">
+				<left>$PARAM[tile_left]</left>
+				<top>0</top>
+				<width>$PARAM[tile_w]</width>
+				<height>$PARAM[tile_h]</height>
+				<aspectratio>stretch</aspectratio>
+				<texture background="true" colordiffuse="$VAR[VidInfo_TileDim]">$VAR[VidInfo_Tile]</texture>
+				<visible>$EXP[VidInfo_Instant]</visible>
+			</control>
 			<control type="image">
 				<left>$PARAM[tile_left]</left>
 				<top>0</top>
@@ -111,6 +124,17 @@
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
 				<texture background="true" diffuse="district/fanart_mask_corner.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
+				<visible>!$EXP[VidInfo_Instant]</visible>
+			</control>
+			<!-- masked, so instead of the one above, not underneath -->
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>0</top>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="district/fanart_mask_corner.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
+				<visible>$EXP[VidInfo_Instant]</visible>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -1385,18 +1409,18 @@
 					<left>0</left>
 					<top>0</top>
 					<width>640</width>
-					<height>150</height>
-					<font>district_plot</font>
+					<height>126</height>
+					<font>district_plot_26</font>
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
 				</control>
-				<!-- more than 5, 6, 7 lines (7793: more than 4) -->
+				<!-- more than 4, 5, 6 lines (7793: more than 3) -->
 				<control type="textbox" id="7796">
 					<left>0</left>
 					<top>0</top>
 					<width>640</width>
-					<height>186</height>
-					<font>district_plot</font>
+					<height>166</height>
+					<font>district_plot_26</font>
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
 				</control>
@@ -1404,8 +1428,8 @@
 					<left>0</left>
 					<top>0</top>
 					<width>640</width>
-					<height>222</height>
-					<font>district_plot</font>
+					<height>206</height>
+					<font>district_plot_26</font>
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
 				</control>
@@ -1413,8 +1437,8 @@
 					<left>0</left>
 					<top>0</top>
 					<width>640</width>
-					<height>258</height>
-					<font>district_plot</font>
+					<height>246</height>
+					<font>district_plot_26</font>
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
 				</control>
@@ -1529,17 +1553,18 @@
 					<label>$VAR[VidView_WhenSmall]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
+				<!-- as wide as the info lines: a grouplist cuts off what is wider -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>-16</top>
-					<width>900</width>
+					<width>1200</width>
 					<height>640</height>
 					<orientation>vertical</orientation>
 					<align>top</align>
 					<itemgap>0</itemgap>
 					<visible>!$EXP[VidInfo_IsPerson]</visible>
-					<!-- clearlogo where Home's is (640 x 150, 66 from the top edge of the screen; Home_HeroTitle), also 42 lower with
-					     only one info line; a title without a logo uses the room above as well -->
+					<!-- clearlogo where Home's is (640 x 150, 66 from the top edge of the screen; Home_HeroTitle), also 46 lower with
+					     only one info line (42 without any); a title without a logo uses the room above as well -->
 					<control type="image">
 						<width>640</width>
 						<height>30</height>
@@ -1548,9 +1573,15 @@
 					</control>
 					<control type="image">
 						<width>640</width>
+						<height>46</height>
+						<texture/>
+						<visible>$EXP[DS_LogoPage] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
+					</control>
+					<control type="image">
+						<width>640</width>
 						<height>42</height>
 						<texture/>
-						<visible>$EXP[DS_LogoPage] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
+						<visible>$EXP[DS_LogoPage] + ![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
 					</control>
 					<control type="image">
 						<width>640</width>
@@ -1558,7 +1589,14 @@
 						<aspectratio align="left" aligny="center">keep</aspectratio>
 						<fadetime>280</fadetime>
 						<texture background="true">$VAR[DS_LogoImgView]</texture>
-						<visible>$EXP[DS_LogoPage]</visible>
+						<visible>$EXP[DS_LogoPage] + !$EXP[VidInfo_Instant]</visible>
+					</control>
+					<control type="image">
+						<width>640</width>
+						<height>150</height>
+						<aspectratio align="left" aligny="center">keep</aspectratio>
+						<texture background="true">$VAR[DS_LogoImgView]</texture>
+						<visible>$EXP[DS_LogoPage] + $EXP[VidInfo_Instant]</visible>
 					</control>
 					<control type="group">
 						<width>690</width>
@@ -1616,14 +1654,17 @@
 						</control>
 					</control>
 					<include content="DS_GapIf"><param name="h" value="20"/><param name="when" value="true"/></include>
-					<!-- the two info lines of Home's spotlight (Home_HeroFace), same order, switches, conditions and measures (90 in all) -->
+					<include content="DS_GapIf"><param name="h" value="6"/><param name="when" value="$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]"/></include>
+					<!-- the two info lines of Home's spotlight (Home_HeroFace), same order, switches, conditions and measures (110 in all, with the 6 above) -->
 					<control type="grouplist">
-						<width>900</width>
-						<height>28</height>
+						<width>1200</width>
+						<height>32</height>
 						<orientation>horizontal</orientation>
-						<itemgap>10</itemgap>
+						<itemgap>11</itemgap>
 						<visible>$EXP[VidInfo_HasChips1]</visible>
 						<include content="DS_BadgeLine">
+							<param name="size" value="Big"/>
+							<param name="pad" value="11"/>
 							<param name="sfx" value="HLI"/>
 							<param name="two_res" value="$EXP[DS_BadgeRes2HLI]"/>
 							<param name="two_hdr" value="$EXP[DS_BadgeHdr2HLI]"/>
@@ -1634,12 +1675,12 @@
 							<param name="vis_atmos" value="$EXP[VidInfo_Chip_atmos]"/>
 						</include>
 					</control>
-					<include content="DS_GapIf"><param name="h" value="12"/><param name="when" value="[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]"/></include>
+					<include content="DS_GapIf"><param name="h" value="14"/><param name="when" value="[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]"/></include>
 					<control type="grouplist">
-						<width>900</width>
-						<height>28</height>
+						<width>1200</width>
+						<height>32</height>
 						<orientation>horizontal</orientation>
-						<itemgap>10</itemgap>
+						<itemgap>11</itemgap>
 						<visible>$EXP[VidInfo_HasChips2]</visible>
 						<include content="DS_FilmLine">
 							<param name="sfx" value="HLI"/>
@@ -1651,29 +1692,30 @@
 							<param name="vis_stars" value="$EXP[VidInfo_Chip_stars]"/>
 						</include>
 					</control>
-					<include content="DS_GapIf"><param name="h" value="22"/><param name="when" value="$EXP[VidInfo_HasChips1]"/></include>
-					<include content="DS_GapIf"><param name="h" value="22"/><param name="when" value="![$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]"/></include>
-					<!-- slogan and plot: font and colour of Home's spotlight (Home_HeroFace); 36 px a line + 6 -->
+					<include content="DS_GapIf"><param name="h" value="26"/><param name="when" value="$EXP[VidInfo_HasChips1]"/></include>
+					<include content="DS_GapIf"><param name="h" value="26"/><param name="when" value="![$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]"/></include>
+					<!-- slogan and plot: font and colour of Home's spotlight (Home_HeroFace); 40 px a line + 6 -->
 					<control type="label">
 						<width>640</width>
-						<height>30</height>
+						<height>34</height>
 						<aligny>center</aligny>
-						<font>ui_22_bold</font>
+						<font>district_tag_26</font>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<label>$VAR[VidInfo_Tag]</label>
 						<visible>$EXP[VidInfo_HasTag]</visible>
 					</control>
 					<include content="DS_GapIf"><param name="h" value="8"/><param name="when" value="$EXP[VidInfo_HasTag]"/></include>
+					<!-- three lines; four with a single info line under a title without a logo and without info lines -->
 					<control type="grouplist">
 						<width>640</width>
-						<height>150</height>
+						<height>126</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
 						<control type="textbox">
 							<width>640</width>
-							<height max="150">auto</height>
-							<font>district_plot</font>
+							<height max="126">auto</height>
+							<font>district_plot_26</font>
 							<textcolor>D1FFFFFF</textcolor>
 							<label>$INFO[ListItem.Plot]</label>
 							<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -1685,14 +1727,14 @@
 					</control>
 					<control type="grouplist">
 						<width>640</width>
-						<height>186</height>
+						<height>166</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]]</visible>
+						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
 						<control type="textbox">
 							<width>640</width>
-							<height max="186">auto</height>
-							<font>district_plot</font>
+							<height max="166">auto</height>
+							<font>district_plot_26</font>
 							<textcolor>D1FFFFFF</textcolor>
 							<label>$INFO[ListItem.Plot]</label>
 							<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -1704,14 +1746,33 @@
 					</control>
 					<control type="grouplist">
 						<width>640</width>
-						<height>258</height>
+						<height>166</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
+						<control type="textbox">
+							<width>640</width>
+							<height max="166">auto</height>
+							<font>district_plot_26</font>
+							<textcolor>D1FFFFFF</textcolor>
+							<label>$INFO[ListItem.Plot]</label>
+							<visible>!String.IsEmpty(ListItem.Plot)</visible>
+						</control>
+						<include content="Plot_FillLines">
+							<param name="li" value="ListItem"/>
+							<param name="set" value="Info"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>640</width>
+						<height>246</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
 						<control type="textbox">
 							<width>640</width>
-							<height max="258">auto</height>
-							<font>district_plot</font>
+							<height max="246">auto</height>
+							<font>district_plot_26</font>
 							<textcolor>D1FFFFFF</textcolor>
 							<label>$INFO[ListItem.Plot]</label>
 							<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -1724,14 +1785,14 @@
 					</control>
 					<control type="grouplist">
 						<width>640</width>
-						<height>294</height>
+						<height>286</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
 						<control type="textbox">
 							<width>640</width>
-							<height max="294">auto</height>
-							<font>district_plot</font>
+							<height max="286">auto</height>
+							<font>district_plot_26</font>
 							<textcolor>D1FFFFFF</textcolor>
 							<label>$INFO[ListItem.Plot]</label>
 							<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -1744,14 +1805,14 @@
 					</control>
 					<control type="grouplist">
 						<width>640</width>
-						<height>294</height>
+						<height>286</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
 						<control type="textbox">
 							<width>640</width>
-							<height max="294">auto</height>
-							<font>district_plot</font>
+							<height max="286">auto</height>
+							<font>district_plot_26</font>
 							<textcolor>D1FFFFFF</textcolor>
 							<label>$INFO[ListItem.Plot]</label>
 							<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -1764,14 +1825,14 @@
 					</control>
 					<control type="grouplist">
 						<width>640</width>
-						<height>330</height>
+						<height>326</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
 						<control type="textbox">
 							<width>640</width>
-							<height max="330">auto</height>
-							<font>district_plot</font>
+							<height max="326">auto</height>
+							<font>district_plot_26</font>
 							<textcolor>D1FFFFFF</textcolor>
 							<label>$INFO[ListItem.Plot]</label>
 							<visible>!String.IsEmpty(ListItem.Plot)</visible>
@@ -1786,10 +1847,10 @@
 			</control>
 			<!-- ratings bottom left, under the poster (like the home hero) -->
 			<control type="grouplist">
-				<!-- under the longer plot: 36 lower for each line it really takes, three at most -->
-				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7793).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)]]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,36" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
+				<!-- under the longer plot: 40 lower for each line it really takes, three at most (the last one 28: room above the first row) -->
+				<animation effect="slide" start="0,0" end="0,40" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7793).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,40" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,28" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
 				<left>-40</left>
 				<top>522</top>
 				<width>1000</width>

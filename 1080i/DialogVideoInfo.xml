@@ -67,7 +67,13 @@
 	<onload>SetProperty(district.art.info,1,home)</onload>
 	<onunload>ClearProperty(district.art.info,home)</onunload>
 	<onload condition="$EXP[DS_TMDbH] + [[!Skin.HasSetting(district.info.hide.ratings) | $EXP[DS_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
-	<include>Anim_DialogOpenClose</include>
+	<!-- opened with Home's Infos button: at once (VidInfo_Instant). The flag goes 1 s after closing, so nothing swaps while the
+	     page fades out -->
+	<onload condition="System.HasAlarm(district_infoinstant)">CancelAlarm(district_infoinstant,true)</onload>
+	<onunload condition="$EXP[VidInfo_Instant]">AlarmClock(district_infoinstant,ClearProperty(district.info.instant,home),00:01,silent)</onunload>
+	<!-- as Anim_DialogOpenClose, but without the fade in for VidInfo_Instant -->
+	<animation effect="fade" start="0" end="100" time="380" tween="sine" easing="inout" condition="!$EXP[VidInfo_Instant]">WindowOpen</animation>
+	<animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout">WindowClose</animation>
 	<controls>
 		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
 		<include>VidInfo_RatingFlags</include>
@@ -125,6 +131,16 @@
 				<visible>$EXP[VidInfo_IsPerson] | $EXP[VidInfo_NoArt] | !$EXP[VidInfo_HasTile]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="group">
+					<!-- VidInfo_Instant: the same picture without a fade underneath -->
+					<control type="image">
+						<left>-120</left>
+						<top>-120</top>
+						<width>2160</width>
+						<height>1320</height>
+						<aspectratio>scale</aspectratio>
+						<texture colordiffuse="ff5a5a5a" background="true">$VAR[VidInfo_Blur]</texture>
+						<visible>$EXP[VidInfo_Instant]</visible>
+					</control>
 					<control type="image">
 						<left>-120</left>
 						<top>-120</top>
