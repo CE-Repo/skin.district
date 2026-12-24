@@ -642,22 +642,23 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the ratings of the hero, glide with the plot when the menu bar comes or goes. Twice in each face: short (the plot fits
-	     in three lines, measured by tid7) goes up with the plot, the other keeps its place as the plot gets a line longer. Two
-	     rows, so that only that glides and a new item has its ratings in place at once -->
-	<expression name="Home_RatingsGlide">!Skin.HasSetting(district.hero.hidebuttons) + !Skin.HasSetting(district.home.hidelandtext)</expression>
+	<!-- the ratings of the hero. Home_RatingsStay: they keep their place when the menu bar comes or goes (as high as the info page's),
+	     only the plot above moves. Else their place changes with it. Twice in each face: short (the plot fits in three lines,
+	     measured by tid7) and the other -->
+	<expression name="Home_RatingsStay">!Skin.HasSetting(district.hero.hidebuttons) + !Skin.HasSetting(district.home.hidelandtext)</expression>
 	<include name="Home_HeroRatings">
 		<definition>
 			<!-- ratings: their own row right under the plot -->
 			<control type="grouplist">
 				<left>0</left>
 				<top>576</top>
-				<animation effect="slide" start="0,0" end="0,-6" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
-				<!-- the menu bar comes or goes: they glide with the plot. With the buttons hidden or the extra line their place changes
-				     in more steps (Home_RatingsGlide off), so they fade in at the new one -->
-				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsGlide] + $PARAM[spot]">Conditional</animation>
-				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsGlide] + ![$PARAM[spot]]">Conditional</animation>
+				<!-- the second one takes back the slide of the face (Home_HeroFace, -16 with the menu bar shown): same time, tween and condition -->
+				<animation effect="slide" start="0,0" end="0,-12" time="0" condition="$EXP[Home_RatingsStay]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $EXP[Home_RatingsStay]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[spot]">Conditional</animation>
+				<!-- with the buttons hidden or the extra line their place changes in more steps, so they fade in at the new one -->
+				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsStay] + $PARAM[spot]">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsStay] + ![$PARAM[spot]]">Conditional</animation>
 				<width>1260</width>
 				<height>36</height>
 				<orientation>horizontal</orientation>
@@ -671,16 +672,15 @@
 				<animation effect="slide" start="0,0" end="0,80" time="0" condition="$PARAM[nobtn]">Conditional</animation>
 				<!-- a single row of chips: a row (46) higher, the plot a line (40) longer; the menu bar hidden: 52 higher, a line longer
 				     (these 6 and the 6 above) -->
-				<animation effect="slide" start="0,0" end="0,-6" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[onerow]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[onerow]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[onerow]">Conditional</animation>
 				<!-- District: without buttons and with a single row of chips (or the menu bar hidden) seven lines: a line lower,
 				     back up when the plot fits in six -->
 				<animation effect="slide" start="0,0" end="0,40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-40" time="320" tween="sine" easing="inout" condition="$EXP[Home_RatingsGlide] + $PARAM[short] + $PARAM[onerow]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!$EXP[Home_RatingsGlide] + $PARAM[short] + [$PARAM[nobtn] | $PARAM[onerow]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$EXP[Home_RatingsStay] + $PARAM[short] + $PARAM[single]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[short] + [$PARAM[nobtn] | $PARAM[onerow]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]4).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-58" time="0" condition="String.IsEmpty($PARAM[li].Plot) + String.IsEmpty(Control.GetLabel($PARAM[cid]))">Conditional</animation>
@@ -939,6 +939,7 @@
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="single" value="$PARAM[single]"/>
 						<param name="extra" value="$PARAM[extra]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -951,6 +952,7 @@
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="single" value="$PARAM[single]"/>
 						<param name="extra" value="$PARAM[extra]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
