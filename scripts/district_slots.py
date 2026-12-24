@@ -1,4 +1,4 @@
-"""Order of the main menu, the ratings row and the custom rows / menu items.
+"""Order of the main menu, the ratings row, the info line and the custom rows / menu items.
 
 RunScript(special://skin/scripts/district_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
@@ -13,7 +13,8 @@ RunScript(special://skin/scripts/district_slots.py,<arg>)
   source:<Hero|CardC>         what the Home spotlight / the fixed row shows
   cmenu:add                   add an item to the own main menu items (up to 10)
   cmenu:edit:<n>              options of own menu item n (1-based)
-  pill:<n> / pill2:<n>        move / show / hide info pill n of row 1 / row 2 (home hero, library, info page, video OSD)
+  pill:<n> / pill2:<n>        choose what place n of the info line's row 1 / row 2 shows (home hero, library, info page, video OSD)
+  pill:pack                   info line: the chosen entries of both rows in the first places
   probe                       check which plugin custom rows have their add-on installed
 """
 import json
@@ -66,10 +67,17 @@ RATING_CHOICES = [
     ('trakt', 'Trakt', 'color/trakt', 31891), ('letterboxd', 'Letterboxd', 'color/letterboxd', 31891),
     ('rogerebert', 'Roger Ebert', 'rogerebert_m', 31892), ('myanimelist', 'MyAnimeList', 'color/mal', 31893),
 ]
-# kind: (order prefix, default order, hide-bool prefix, settings list, heading string[, fixed items above in the list])
-ORDER_KINDS = {
-    'pill': ('district.pill', ['res', 'hdr', 'audio', 'atmos'], 'district.hero.hide', 9577, 31152),
-    'pill2': ('district.pill2', ['runtime', 'age', 'year', 'genre', 'end'], 'district.hero.hide', 9574, 31153, 1),
+# the two rows of the info line: order prefix, tile of place n = tiles + n, default order: key, name, what it shows, picture
+PILL_HIDE = 'district.hero.hide.%s'
+PILL_ROWS = {
+    'pill': ('district.pill', 9630, [
+        ('res', 31131, 31924, 'resolution_l'), ('hdr', 31132, 31925, 'sun_l'), ('audio', 31133, 31926, 'audio_l'),
+        ('atmos', 'Dolby Atmos', 31927, 'surround_l'),
+    ]),
+    'pill2': ('district.pill2', 9640, [
+        ('runtime', 31134, 31928, 'clock_l'), ('age', 31135, 31929, 'age_l'), ('year', 31136, 31930, 'calendar_l'),
+        ('genre', 31140, 31931, 'tag_l'), ('end', 31659, 31932, 'flag_l'),
+    ]),
 }
 
 
@@ -617,21 +625,19 @@ def rating_migrate():
     builtin('Skin.SetBool(district.rating.places)')
 
 
-def rating(place):
-    if not 1 <= place <= RATING_MAX:
-        return
-    chosen = rating_chosen()[:RATING_MAX]
+def place_choose(place, chosen, choices):
+    """Settings: the list for one place of a row (choices: key, name, second line, picture; names and lines are strings or
+    their numbers). Changes chosen and returns the place that has the choice now, 0 = nothing changed."""
     current = chosen[place - 1] if place <= len(chosen) else ''
     keys, rows = [], []
-    for key, name, picture, who in RATING_CHOICES:
+    for key, name, text, picture in choices:
         if key in chosen and not current:
             continue  # a free place: only what is not in the row yet
-        text = loc(who)
+        text = loc(text)
         if key in chosen and key != current:
             text = loc(31894) % (chosen.index(key) + 1)
         li = xbmcgui.ListItem(name if isinstance(name, str) else loc(name), text)
-        art = 'district/ratings/%s.png' % picture
-        li.setArt({'icon': art, 'thumb': art})
+        li.setArt({'icon': picture, 'thumb': picture})
         keys.append(key)
         rows.append(li)
     if current:
@@ -640,7 +646,7 @@ def rating(place):
     choice = xbmcgui.Dialog().select('%s %d' % (loc(31872), place), rows, useDetails=True,
                                      preselect=keys.index(current) if current else 0)
     if choice < 0 or keys[choice] == current:
-        return
+        return 0
     key = keys[choice]
     if not key:
         chosen.remove(current)
@@ -651,22 +657,34 @@ def rating(place):
         chosen[place - 1] = key
     else:  # a free place: the first one
         chosen.append(key)
-        place = len(chosen)
-    rating_choose(chosen)
-    builtin('SetFocus(%d)' % (RATING_TILES + place))
+        return len(chosen)
+    return place
+
+
+def rating(place):
+    if not 1 <= place <= RATING_MAX:
+        return
+    chosen = rating_chosen()[:RATING_MAX]
+    place = place_choose(place, chosen, [(key, name, who, 'district/ratings/%s.png' % picture)
+                                         for key, name, picture, who in RATING_CHOICES])
+    if place:
+        rating_choose(chosen)
+        builtin('SetFocus(%d)' % (RATING_TILES + place))
 
 
 SLOT_SCAN = 13  # saved orders may hold keys that were dropped later
 
 
-def kind_order_from(prefix, default):
+def pill_order(kind):
+    prefix, _tiles, choices = PILL_ROWS[kind]
+    default = [choice[0] for choice in choices]
     stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, SLOT_SCAN + 1)]
     order = []
     for k in stored:
         if k in default and k not in order:
             order.append(k)
     if not order:
-        return list(default)
+        return default
     # keys added after the order was saved go right after their neighbour in the default order
     for i, k in enumerate(default):
         if k not in order:
@@ -675,51 +693,43 @@ def kind_order_from(prefix, default):
     return order
 
 
-def kind_order(kind):
-    prefix, default = ORDER_KINDS[kind][:2]
-    return kind_order_from(prefix, default)
+def pill_shown(key):
+    return not xbmc.getCondVisibility('Skin.HasSetting(%s)' % (PILL_HIDE % key))
 
 
-def save_order(kind, order):
-    prefix = ORDER_KINDS[kind][0]
+def pill_chosen(kind):
+    """The entries of the row that show, in their order: place 1, 2, ..."""
+    return [key for key in pill_order(kind) if pill_shown(key)]
+
+
+def pill_save(kind, chosen):
+    """Put these entries in the first places of the row and hide the others"""
+    prefix = PILL_ROWS[kind][0]
+    order = chosen + [key for key in pill_order(kind) if key not in chosen]
     for i in range(1, SLOT_SCAN + 1):
-        if i <= len(order):
-            builtin('Skin.SetString(%s.%d,%s)' % (prefix, i, order[i - 1]))
-        elif skin_string('%s.%d' % (prefix, i)):
-            builtin('Skin.Reset(%s.%d)' % (prefix, i))
+        name, key = '%s.%d' % (prefix, i), order[i - 1] if i <= len(order) else ''
+        if skin_string(name) != key:
+            set_string(name, key)
+    for key in order:
+        if pill_shown(key) != (key in chosen):
+            builtin(('Skin.Reset(%s)' if key in chosen else 'Skin.SetBool(%s)') % (PILL_HIDE % key))
 
 
-def order_item(kind, pos):
-    """move / show / hide entry pos of an ordered on/off list (info pills)"""
-    hide, list_id, heading_id = ORDER_KINDS[kind][2:5]
-    offset = ORDER_KINDS[kind][5] if len(ORDER_KINDS[kind]) > 5 else 0
-    order = kind_order(kind)
-    if not 1 <= pos <= len(order):
+def pill_pack():
+    for kind in PILL_ROWS:
+        pill_save(kind, pill_chosen(kind))
+
+
+def pill(kind, place):
+    _prefix, tiles, choices = PILL_ROWS[kind]
+    if not 1 <= place <= len(choices):
         return
-    key = order[pos - 1]
-    name = '%s.%s' % (hide, key)
-    hidden = xbmc.getCondVisibility('Skin.HasSetting(%s)' % name)
-    options, actions = [], []
-    if pos > 1:
-        options.append(loc(31001))
-        actions.append('up')
-    if pos < len(order):
-        options.append(loc(31002))
-        actions.append('down')
-    options.append(loc(31340) if hidden else loc(31341))
-    actions.append('toggle')
-    heading = xbmc.getInfoLabel('Container(%d).ListItem.Label' % list_id) or loc(heading_id)
-    choice = xbmcgui.Dialog().select(heading, options)
-    if choice < 0:
-        return
-    action = actions[choice]
-    if action == 'toggle':
-        builtin('Skin.ToggleSetting(%s)' % name)
-        return
-    other = pos - 1 if action == 'up' else pos + 1
-    order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
-    save_order(kind, order)
-    builtin('SetFocus(%d,%d,absolute)' % (list_id, other - 1 + offset))
+    chosen = pill_chosen(kind)
+    place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
+                                         for key, name, text, picture in choices])
+    if place:
+        pill_save(kind, chosen)
+        builtin('SetFocus(%d)' % (tiles + place))
 
 
 def main(args):
@@ -734,8 +744,10 @@ def main(args):
         rating_migrate()
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
-    elif parts[0] in ORDER_KINDS and len(parts) == 2:
-        order_item(parts[0], int(parts[1]))
+    elif parts[0] == 'pill' and len(parts) == 2 and parts[1] == 'pack':
+        pill_pack()
+    elif parts[0] in PILL_ROWS and len(parts) == 2:
+        pill(parts[0], int(parts[1]))
     elif parts[0] == 'probe':
         probe()
     elif parts[0] == 'move' and len(parts) == 4:

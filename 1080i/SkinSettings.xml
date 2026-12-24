@@ -6,6 +6,8 @@
 	<onload>ClearProperty(district.resetarmed,home)</onload>
 	<!-- ratings: the chosen ones (6 at most) in the first places, awards last (once; again after a reset of the skin settings) -->
 	<onload condition="!Skin.HasSetting(district.rating.places)">RunScript(special://skin/scripts/district_slots.py,rating:migrate)</onload>
+	<!-- info line: no empty place before a taken one -->
+	<onload condition="$EXP[Dlg_PGap]">RunScript(special://skin/scripts/district_slots.py,pill:pack)</onload>
 	<!-- nothing here for TMDb Helper's focus monitor to look up -->
 	<onload>SetProperty(TMDbHelper.ServicePause,True)</onload>
 	<!-- online ratings only while the skin shows them -->
@@ -276,7 +278,7 @@
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31129]"/>
 					<param name="key" value="hero"/>
-					<param name="onright" value="9577"/>
+					<param name="onright" value="9631"/>
 					<param name="onup" value="9559"/>
 					<param name="ondown" value="9557"/>
 					<param name="h" value="56"/>
@@ -5302,143 +5304,331 @@
 				<left>600</left>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),hero)</visible>
 				<include>Anim_FadeVisible</include>
-				<control type="label">
+				<!-- preview: both rows with example values, in the size of the library so that all of it fits; a single row sits in the middle -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="204"/>
+					<param name="label" value="$LOCALIZE[31870]"/>
+				</include>
+				<control type="image">
 					<left>0</left>
-					<top>196</top>
+					<top>238</top>
 					<width>860</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<font>small_20_semibold</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$LOCALIZE[31152]</label>
-				</control>
-				<control type="list" id="9577">
-					<left>-24</left>
-					<top>240</top>
-					<width>908</width>
-					<height>352</height>
-					<onup>9574</onup>
-					<ondown>9574</ondown>
-					<onleft>SetFocus(9549)</onleft>
-					<onright>noop</onright>
-					<onback>9549</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<itemlayout width="908" height="88">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="false"/>
-							<param name="list" value="9577"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="908" height="88" infoupdate="100">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="true"/>
-							<param name="list" value="9577"/>
-						</include>
-					</focusedlayout>
-					<content>
-						<item>
-							<label>$VAR[Dlg_PillName1]</label>
-							<label2>$VAR[Dlg_PillState1]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill:1)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillName2]</label>
-							<label2>$VAR[Dlg_PillState2]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill:2)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillName3]</label>
-							<label2>$VAR[Dlg_PillState3]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill:3)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillName4]</label>
-							<label2>$VAR[Dlg_PillState4]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill:4)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31921]</label>
-							<label2>$VAR[Dlg_DVFormat]</label2>
-							<onclick>Skin.ToggleSetting(district.hdr.dvclassic)</onclick>
-						</item>
-					</content>
+					<height>108</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
 				</control>
 				<control type="label">
-					<left>0</left>
-					<top>616</top>
-					<width>860</width>
-					<height>40</height>
+					<left>24</left>
+					<top>238</top>
+					<width>812</width>
+					<height>108</height>
 					<aligny>center</aligny>
-					<font>small_20_semibold</font>
+					<font>small_20</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$LOCALIZE[31153]</label>
+					<label>$LOCALIZE[31936]</label>
+					<visible>![$EXP[Dlg_PRow1]] + ![$EXP[Dlg_PRow2]]</visible>
 				</control>
-				<control type="list" id="9574">
-					<left>-24</left>
-					<top>660</top>
-					<width>908</width>
-					<height>352</height>
-					<onup>9577</onup>
-					<ondown>9577</ondown>
-					<onleft>SetFocus(9549)</onleft>
-					<onright>noop</onright>
-					<onback>9549</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<itemlayout width="908" height="88">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="false"/>
-							<param name="list" value="9574"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="908" height="88" infoupdate="100">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="true"/>
-							<param name="list" value="9574"/>
-						</include>
-					</focusedlayout>
-					<content>
-						<item>
-							<label>$LOCALIZE[31154]</label>
-							<label2>$VAR[Dlg_PillStarsState]</label2>
-							<onclick>Skin.ToggleSetting(district.hero.show.stars)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillBName1]</label>
-							<label2>$VAR[Dlg_PillBState1]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill2:1)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillBName2]</label>
-							<label2>$VAR[Dlg_PillBState2]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill2:2)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillBName3]</label>
-							<label2>$VAR[Dlg_PillBState3]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill2:3)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillBName4]</label>
-							<label2>$VAR[Dlg_PillBState4]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill2:4)</onclick>
-						</item>
-						<item>
-							<label>$VAR[Dlg_PillBName5]</label>
-							<label2>$VAR[Dlg_PillBState5]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,pill2:5)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31417]</label>
-							<label2>$VAR[Dlg_RuntimeFormat]</label2>
-							<onclick>Skin.ToggleSetting(district.runtime.minutes)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31155]</label>
-							<label2>$VAR[Dlg_YearFormat]</label2>
-							<onclick>Skin.ToggleSetting(district.pill.yearonly)</onclick>
-						</item>
-					</content>
+				<control type="grouplist">
+					<left>24</left>
+					<top>256</top>
+					<animation effect="slide" start="0,0" end="0,22" time="240" tween="sine" easing="inout" condition="![$EXP[Dlg_PRow2]]">Conditional</animation>
+					<width>824</width>
+					<height>28</height>
+					<orientation>horizontal</orientation>
+					<itemgap>10</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="DS_BadgeLine">
+						<param name="sfx" value="Smp"/>
+						<param name="two_res" value="true"/>
+						<param name="two_hdr" value="!Skin.HasSetting(district.hdr.dvclassic)"/>
+						<param name="two_snd" value="true"/>
+						<param name="vis_res" value="!Skin.HasSetting(district.hero.hide.res)"/>
+						<param name="vis_hdr" value="!Skin.HasSetting(district.hero.hide.hdr)"/>
+						<param name="vis_audio" value="!Skin.HasSetting(district.hero.hide.audio)"/>
+						<param name="vis_atmos" value="!Skin.HasSetting(district.hero.hide.atmos)"/>
+					</include>
 				</control>
+				<control type="grouplist">
+					<left>24</left>
+					<top>300</top>
+					<animation effect="slide" start="0,0" end="0,-22" time="240" tween="sine" easing="inout" condition="![$EXP[Dlg_PRow1]]">Conditional</animation>
+					<width>824</width>
+					<height>28</height>
+					<orientation>horizontal</orientation>
+					<itemgap>10</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="DS_PillSlotsB">
+						<param name="set" value="Smp"/>
+						<param name="uo" value="[UPPERCASE]"/>
+						<param name="uc" value="[/UPPERCASE]"/>
+						<param name="sk_stars" value="Smp"/>
+						<param name="vis_runtime" value="!Skin.HasSetting(district.hero.hide.runtime)"/>
+						<param name="vis_age" value="!Skin.HasSetting(district.hero.hide.age)"/>
+						<param name="vis_year" value="!Skin.HasSetting(district.hero.hide.year)"/>
+						<param name="vis_genre" value="!Skin.HasSetting(district.hero.hide.genre)"/>
+						<param name="vis_end" value="!Skin.HasSetting(district.hero.hide.end)"/>
+						<param name="vis_stars" value="Skin.HasSetting(district.hero.show.stars)"/>
+					</include>
+				</control>
+				<!-- row 1: four places -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="366"/>
+					<param name="label" value="$LOCALIZE[31152]"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9631"/>
+					<param name="left" value="0"/>
+					<param name="top" value="400"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 1"/>
+					<param name="value" value="$VAR[Dlg_PName1]"/>
+					<param name="icon" value="$VAR[Dlg_PIcon1]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PSet1]"/>
+					<param name="onup" value="noop"/>
+					<param name="ondown" value="9633"/>
+					<param name="onleft" value="SetFocus(9549)"/>
+					<param name="onright" value="9632"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill:1)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9632"/>
+					<param name="left" value="436"/>
+					<param name="top" value="400"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 2"/>
+					<param name="value" value="$VAR[Dlg_PName2]"/>
+					<param name="icon" value="$VAR[Dlg_PIcon2]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PSet2]"/>
+					<param name="onup" value="noop"/>
+					<param name="ondown" value="9634"/>
+					<param name="onleft" value="9631"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill:2)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9633"/>
+					<param name="left" value="0"/>
+					<param name="top" value="484"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 3"/>
+					<param name="value" value="$VAR[Dlg_PName3]"/>
+					<param name="icon" value="$VAR[Dlg_PIcon3]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PSet3]"/>
+					<param name="onup" value="9631"/>
+					<param name="ondown" value="9640"/>
+					<param name="onleft" value="SetFocus(9549)"/>
+					<param name="onright" value="9634"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill:3)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9634"/>
+					<param name="left" value="436"/>
+					<param name="top" value="484"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 4"/>
+					<param name="value" value="$VAR[Dlg_PName4]"/>
+					<param name="icon" value="$VAR[Dlg_PIcon4]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PSet4]"/>
+					<param name="onup" value="9632"/>
+					<param name="ondown" value="9641"/>
+					<param name="onleft" value="9633"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill:4)"/>
+				</include>
+				<!-- row 2: the stars, then five places -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="576"/>
+					<param name="label" value="$LOCALIZE[31153]"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9640"/>
+					<param name="left" value="0"/>
+					<param name="top" value="610"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31154]"/>
+					<param name="value" value="$VAR[Dlg_PStars]"/>
+					<param name="icon" value="district/icons/star_l.png"/>
+					<param name="iconoff" value="district/icons/star_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="Skin.HasSetting(district.hero.show.stars)"/>
+					<param name="onup" value="9633"/>
+					<param name="ondown" value="9642"/>
+					<param name="onleft" value="SetFocus(9549)"/>
+					<param name="onright" value="9641"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.hero.show.stars)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9641"/>
+					<param name="left" value="436"/>
+					<param name="top" value="610"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 1"/>
+					<param name="value" value="$VAR[Dlg_PBName1]"/>
+					<param name="icon" value="$VAR[Dlg_PBIcon1]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PBSet1]"/>
+					<param name="onup" value="9634"/>
+					<param name="ondown" value="9643"/>
+					<param name="onleft" value="9640"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill2:1)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9642"/>
+					<param name="left" value="0"/>
+					<param name="top" value="694"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 2"/>
+					<param name="value" value="$VAR[Dlg_PBName2]"/>
+					<param name="icon" value="$VAR[Dlg_PBIcon2]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PBSet2]"/>
+					<param name="onup" value="9640"/>
+					<param name="ondown" value="9644"/>
+					<param name="onleft" value="SetFocus(9549)"/>
+					<param name="onright" value="9643"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill2:2)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9643"/>
+					<param name="left" value="436"/>
+					<param name="top" value="694"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 3"/>
+					<param name="value" value="$VAR[Dlg_PBName3]"/>
+					<param name="icon" value="$VAR[Dlg_PBIcon3]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PBSet3]"/>
+					<param name="onup" value="9641"/>
+					<param name="ondown" value="9645"/>
+					<param name="onleft" value="9642"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill2:3)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9644"/>
+					<param name="left" value="0"/>
+					<param name="top" value="778"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 4"/>
+					<param name="value" value="$VAR[Dlg_PBName4]"/>
+					<param name="icon" value="$VAR[Dlg_PBIcon4]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PBSet4]"/>
+					<param name="onup" value="9642"/>
+					<param name="ondown" value="9651"/>
+					<param name="onleft" value="SetFocus(9549)"/>
+					<param name="onright" value="9645"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill2:4)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9645"/>
+					<param name="left" value="436"/>
+					<param name="top" value="778"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="300"/>
+					<param name="title" value="$LOCALIZE[31872] 5"/>
+					<param name="value" value="$VAR[Dlg_PBName5]"/>
+					<param name="icon" value="$VAR[Dlg_PBIcon5]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_PBSet5]"/>
+					<param name="onup" value="9643"/>
+					<param name="ondown" value="9653"/>
+					<param name="onleft" value="9644"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill2:5)"/>
+				</include>
+				<!-- how they are written -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="870"/>
+					<param name="label" value="$LOCALIZE[31875]"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9651"/>
+					<param name="left" value="0"/>
+					<param name="top" value="904"/>
+					<param name="w" value="278"/>
+					<param name="textw" value="244"/>
+					<param name="title" value="Dolby Vision"/>
+					<param name="value" value="$VAR[Dlg_DVFormat]"/>
+					<param name="onup" value="9644"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="SetFocus(9549)"/>
+					<param name="onright" value="9652"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.hdr.dvclassic)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9652"/>
+					<param name="left" value="291"/>
+					<param name="top" value="904"/>
+					<param name="w" value="278"/>
+					<param name="textw" value="244"/>
+					<param name="title" value="$LOCALIZE[31134]"/>
+					<param name="value" value="$VAR[Dlg_RuntimeFormat]"/>
+					<param name="onup" value="9644"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="9651"/>
+					<param name="onright" value="9653"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.runtime.minutes)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9549"/>
+					<param name="id" value="9653"/>
+					<param name="left" value="582"/>
+					<param name="top" value="904"/>
+					<param name="w" value="278"/>
+					<param name="textw" value="244"/>
+					<param name="title" value="$LOCALIZE[31136]"/>
+					<param name="value" value="$VAR[Dlg_YearFormat]"/>
+					<param name="onup" value="9645"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="9652"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.pill.yearonly)"/>
+				</include>
 			</control>
 			<control type="group">
 				<left>1556</left>
