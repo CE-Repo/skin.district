@@ -3,7 +3,8 @@
 RunScript(special://skin/scripts/district_slots.py,<arg>)
   menu:<n>                    move / show / hide main menu item n
   menu:migrate                complete a saved order from before a button was added (Home's onload)
-  rating:<n>                  move / show / hide rating source n
+  rating:<n>                  move / show / hide rating source n (an award: show / hide only)
+  rating:migrate              awards last, no more than RATING_MAX other ratings shown
   move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
   reset:<Hero|CardC>          the Home spotlight / the fixed row shows the skin's own choice again
@@ -54,6 +55,8 @@ MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
 RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
+RATING_AWARDS = ('oscar', 'globe', 'bafta', 'emmy')  # always the last of the row, in this order
+RATING_MAX = 6  # ratings shown at once; awards may come on top here, the row then drops the last others
 RATING_SLOTS = 15  # slots a saved order may use (15 while the own Kodi rating was a source of its own)
 RATING_LIST = 9576
 RATING_LIST_FIRST = 4
@@ -556,9 +559,14 @@ def rating_order():
     # the own Kodi rating is no source of its own any more (TMDb / Kodi covers it): drop it from saved orders
     order = [skin_string('district.rating.%d' % i) for i in range(1, RATING_SLOTS + 1)]
     order = [key for key in order if key and key != 'kodi']
-    if sorted(order) == sorted(RATING_DEFAULT):
-        return order
-    return list(RATING_DEFAULT)
+    if sorted(order) != sorted(RATING_DEFAULT):
+        order = list(RATING_DEFAULT)
+    return [key for key in order if key not in RATING_AWARDS] + list(RATING_AWARDS)
+
+
+def rating_save(order):
+    for i in range(1, RATING_SLOTS + 1):
+        set_string('district.rating.%d' % i, order[i - 1] if i <= len(order) else '')
 
 
 def rating_bool(key):
@@ -568,19 +576,50 @@ def rating_bool(key):
     return 'district.rating.hide.%s' % key, True
 
 
+def rating_shown(key):
+    name, hides = rating_bool(key)
+    return xbmc.getCondVisibility('Skin.HasSetting(%s)' % name) != hides
+
+
+def rating_show(key, show):
+    name, hides = rating_bool(key)
+    builtin(('Skin.SetBool(%s)' if show != hides else 'Skin.Reset(%s)') % name)
+    # 6 chosen: a title without one of them shows the next rating it has instead (Includes_VideoInfo.xml, VidInfo_RatingFlags)
+    full = len(rating_count()) >= RATING_MAX
+    builtin('Skin.Reset(district.rating.nofill)' if full else 'Skin.SetBool(district.rating.nofill)')
+
+
+def rating_count():
+    """The shown ratings that are no awards, in their order."""
+    return [key for key in rating_order() if key not in RATING_AWARDS and rating_shown(key)]
+
+
+def rating_migrate():
+    rating_save(rating_order())
+    shown = rating_count()
+    if len(shown) > RATING_MAX and 'myanimelist' in shown:  # only anime have it
+        shown.remove('myanimelist')
+        shown.append('myanimelist')
+    for key in shown[RATING_MAX:]:
+        rating_show(key, False)
+    builtin('Skin.SetBool(district.rating.max6)')
+
+
 def rating(pos):
     order = rating_order()
     if not 1 <= pos <= len(order):
         return
     key = order[pos - 1]
-    name, hides = rating_bool(key)
-    on = xbmc.getCondVisibility('Skin.HasSetting(%s)' % name)
-    shown = not on if hides else on
+    shown = rating_shown(key)
+    if key in RATING_AWARDS:
+        # fixed at the end: nothing to move
+        rating_show(key, not shown)
+        return
     options, actions = [], []
     if pos > 1:
         options.append(loc(31001))
         actions.append('up')
-    if pos < len(order):
+    if pos < len(order) - len(RATING_AWARDS):
         options.append(loc(31002))
         actions.append('down')
     options.append(loc(31341) if shown else loc(31340))
@@ -591,12 +630,14 @@ def rating(pos):
         return
     action = actions[choice]
     if action == 'toggle':
-        builtin(('Skin.Reset(%s)' if on else 'Skin.SetBool(%s)') % name)
+        if not shown and len(rating_count()) >= RATING_MAX:
+            xbmcgui.Dialog().ok(heading, loc(31343) % RATING_MAX)
+            return
+        rating_show(key, not shown)
         return
     other = pos - 1 if action == 'up' else pos + 1
     order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
-    for i, k in enumerate(order, 1):
-        builtin('Skin.SetString(district.rating.%d,%s)' % (i, k))
+    rating_save(order)
     builtin('SetFocus(%d,%d,absolute)' % (RATING_LIST, RATING_LIST_FIRST + other - 1))
 
 
@@ -674,6 +715,8 @@ def main(args):
         nav_migrate()
     elif parts[0] == 'menu' and len(parts) == 2:
         menu(int(parts[1]))
+    elif parts[0] == 'rating' and len(parts) == 2 and parts[1] == 'migrate':
+        rating_migrate()
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
     elif parts[0] in ORDER_KINDS and len(parts) == 2:
