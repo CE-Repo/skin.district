@@ -6,8 +6,6 @@
 	<!-- custom rows grid: right below the cards row of the first screen (696 + 348 + 36), one continuous page -->
 	<constant name="home_rows_y">1076</constant>
 	<constant name="home_card_h">348</constant>
-	<constant name="home_poster_w">176</constant>
-	<constant name="home_poster_h">264</constant>
 	<constant name="home_pad">14</constant>
 	<!-- District: the Home page's left margin; the rest of the skin keeps page_margin -->
 	<constant name="home_margin">80</constant>
@@ -1594,6 +1592,7 @@
 		<value condition="!String.IsEmpty(ListItem.Property(district_more))">$INFO[ListItem.Label]</value>
 		<value>$LOCALIZE[31228]</value>
 	</variable>
+	<expression name="Home_PosterText">Skin.HasSetting(district.home.postertext)</expression>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
 		<!-- District: the Home cards grow less (Anim_FocusZoomCard); the title under the poster only with
@@ -1602,18 +1601,22 @@
 		<param name="textdown">5</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
+		<!-- without a title: 176 x 264 every 196 px; with one (Home_PosterText) as on the info page (VidInfo_CastItem): 146 x 219
+		     every 172 px. Two layouts in each list, as a size takes no condition -->
+		<param name="w">176</param>
+		<param name="h">264</param>
 		<definition>
 			<control type="group">
 				<left>home_pad</left>
 				<top>home_pad</top>
-				<width>home_poster_w</width>
-				<height>home_poster_h</height>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
 				<include condition="$PARAM[focused]">$PARAM[zoom]</include>
 				<control type="group">
 					<visible>![$PARAM[ismore]]</visible>
 					<include content="DS_Artwork">
 						<param name="art" value="$PARAM[art]"/>
-						<param name="mask_round" value="district/mask_poster_176x264.png"/>
+						<param name="mask_round" value="district/mask_poster_$PARAM[w]x$PARAM[h].png"/>
 					</include>
 					<include>DS_WatchedMarkers</include>
 				</control>
@@ -1645,12 +1648,12 @@
 			</control>
 			<!-- District: the text moves down with the focused card (it grows: $PARAM[zoom]) -->
 			<control type="group">
-				<visible>Skin.HasSetting(district.home.postertext) + ![$PARAM[ismore]]</visible>
+				<visible>$EXP[Home_PosterText] + ![$PARAM[ismore]]</visible>
 				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
-					<top>284</top>
-					<width>home_poster_w</width>
+					<top>239</top>
+					<width>$PARAM[w]</width>
 					<height>26</height>
 					<font>small_20_semibold</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
@@ -1660,8 +1663,8 @@
 				<include content="DS_Nest" condition="$PARAM[focused]">
 					<control type="label">
 						<left>home_pad</left>
-						<top>284</top>
-						<width>home_poster_w</width>
+						<top>239</top>
+						<width>$PARAM[w]</width>
 						<height>26</height>
 						<font>small_20_semibold</font>
 						<textcolor>$VAR[DS_Ink]</textcolor>
@@ -1811,7 +1814,6 @@
 				<height>28</height>
 				<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
 				<include>DS_Half</include>
-				<visible>Skin.HasSetting(district.home.postertext)</visible>
 			</control>
 		</definition>
 	</include>
@@ -1829,7 +1831,7 @@
 					<param name="cond" value="$PARAM[visible]"/>
 				</include>
 				<control type="group">
-					<visible>!$PARAM[land]</visible>
+					<visible>![$PARAM[land]] + !$EXP[Home_PosterText]</visible>
 					<include content="Home_SkeletonCard"><param name="x" value="0"/><param name="w" value="352"/><param name="h" value="528"/></include>
 					<include content="Home_SkeletonCard"><param name="x" value="196"/><param name="w" value="352"/><param name="h" value="528"/></include>
 					<include content="Home_SkeletonCard"><param name="x" value="392"/><param name="w" value="352"/><param name="h" value="528"/></include>
@@ -1840,16 +1842,31 @@
 					<include content="Home_SkeletonCard"><param name="x" value="1372"/><param name="w" value="352"/><param name="h" value="528"/></include>
 					<include content="Home_SkeletonCard"><param name="x" value="1568"/><param name="w" value="352"/><param name="h" value="528"/></include>
 					<include content="Home_SkeletonCard"><param name="x" value="1764"/><param name="w" value="352"/><param name="h" value="528"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="0"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="196"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="392"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="588"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="784"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="980"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="1176"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="1372"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="1568"/><param name="y" value="270"/><param name="w" value="180"/></include>
-					<include content="Home_SkeletonCaption"><param name="x" value="1764"/><param name="y" value="270"/><param name="w" value="180"/></include>
+				</control>
+				<control type="group">
+					<visible>![$PARAM[land]] + $EXP[Home_PosterText]</visible>
+					<include content="Home_SkeletonCard"><param name="x" value="0"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="172"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="344"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="516"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="688"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="860"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="1032"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="1204"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="1376"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="1548"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCard"><param name="x" value="1720"/><param name="w" value="292"/><param name="h" value="438"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="0"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="172"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="344"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="516"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="688"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="860"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="1032"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="1204"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="1376"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="1548"/><param name="y" value="225"/><param name="w" value="180"/></include>
+					<include content="Home_SkeletonCaption"><param name="x" value="1720"/><param name="y" value="225"/><param name="w" value="180"/></include>
 				</control>
 				<control type="group">
 					<visible>$PARAM[land]</visible>
@@ -1928,8 +1945,6 @@
 				<top>0</top>
 				<width>page_width</width>
 				<height>home_card_h</height>
-				<!-- District: posters with the title under them (district.home.postertext): header, posters and text 4 higher -->
-				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(district.home.postertext) + !$PARAM[land]">Conditional</animation>
 				<!-- District: landscape tiles without text under them (district.home.hidelandtext): header and tiles 50 lower -->
 				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(district.home.hidelandtext) + $PARAM[land]">Conditional</animation>
 				<include content="Home_CardHeader">
@@ -1970,7 +1985,7 @@
 					<onfocus condition="Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>6</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
-					<itemlayout width="196" height="310" condition="!$PARAM[land]" infoupdate="100">
+					<itemlayout width="196" height="310" condition="!$PARAM[land] + !$EXP[Home_PosterText]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
@@ -1978,8 +1993,29 @@
 							<param name="ismore" value="$PARAM[ismore]"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="196" height="310" condition="!$PARAM[land]" infoupdate="100">
+					<itemlayout width="172" height="310" condition="!$PARAM[land] + $EXP[Home_PosterText]" infoupdate="100">
 						<include content="Home_CardPoster">
+							<param name="w" value="146"/>
+							<param name="h" value="219"/>
+							<param name="id" value="$PARAM[id]"/>
+							<param name="caption" value="$PARAM[caption]"/>
+							<param name="art" value="$PARAM[art]"/>
+							<param name="ismore" value="$PARAM[ismore]"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="196" height="310" condition="!$PARAM[land] + !$EXP[Home_PosterText]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="id" value="$PARAM[id]"/>
+							<param name="caption" value="$PARAM[caption]"/>
+							<param name="art" value="$PARAM[art]"/>
+							<param name="ismore" value="$PARAM[ismore]"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<focusedlayout width="172" height="310" condition="!$PARAM[land] + $EXP[Home_PosterText]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="w" value="146"/>
+							<param name="h" value="219"/>
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$PARAM[caption]"/>
 							<param name="art" value="$PARAM[art]"/>
@@ -2016,12 +2052,22 @@
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
 					<param name="left" value="236"/>
-					<param name="visible" value="!$PARAM[land] + Integer.IsEqual(Container($PARAM[id]).NumItems,1)"/>
+					<param name="visible" value="!$PARAM[land] + !$EXP[Home_PosterText] + Integer.IsEqual(Container($PARAM[id]).NumItems,1)"/>
+				</include>
+				<include content="Home_PosterCardDetail">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="left" value="212"/>
+					<param name="visible" value="!$PARAM[land] + $EXP[Home_PosterText] + Integer.IsEqual(Container($PARAM[id]).NumItems,1)"/>
 				</include>
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
 					<param name="left" value="432"/>
-					<param name="visible" value="!$PARAM[land] + Integer.IsEqual(Container($PARAM[id]).NumItems,2)"/>
+					<param name="visible" value="!$PARAM[land] + !$EXP[Home_PosterText] + Integer.IsEqual(Container($PARAM[id]).NumItems,2)"/>
+				</include>
+				<include content="Home_PosterCardDetail">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="left" value="384"/>
+					<param name="visible" value="!$PARAM[land] + $EXP[Home_PosterText] + Integer.IsEqual(Container($PARAM[id]).NumItems,2)"/>
 				</include>
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
@@ -2166,8 +2212,6 @@
 				<top>0</top>
 				<width>$PARAM[w]</width>
 				<height>home_card_h</height>
-				<!-- District: posters with the title under them (district.home.postertext): header, posters and text 4 higher -->
-				<animation effect="slide" start="0,0" end="0,-4" time="0" condition="Skin.HasSetting(district.home.postertext) + !$EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
 				<!-- District: landscape tiles without text under them (district.home.hidelandtext): header and tiles 50 lower -->
 				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(district.home.hidelandtext) + $EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
 				<control type="group">
@@ -2217,7 +2261,7 @@
 							<param name="textdown" value="5"/>
 						</include>
 					</focusedlayout>
-					<itemlayout width="196" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
+					<itemlayout width="196" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]] + !$EXP[Home_PosterText]" infoupdate="100">
 						<include content="Home_CardPoster">
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$INFO[ListItem.Label]"/>
@@ -2225,8 +2269,31 @@
 							<param name="ismore" value="false"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="196" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
+					<itemlayout width="172" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]] + $EXP[Home_PosterText]" infoupdate="100">
 						<include content="Home_CardPoster">
+							<param name="w" value="146"/>
+							<param name="h" value="219"/>
+							<param name="id" value="$PARAM[id]"/>
+							<param name="caption" value="$INFO[ListItem.Label]"/>
+							<param name="art" value="$VAR[CustomRow_PosterArt]"/>
+							<param name="ismore" value="false"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="196" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]] + !$EXP[Home_PosterText]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="id" value="$PARAM[id]"/>
+							<param name="caption" value="$INFO[ListItem.Label]"/>
+							<param name="art" value="$VAR[CustomRow_PosterArt]"/>
+							<param name="ismore" value="false"/>
+							<param name="focused" value="true"/>
+							<param name="zoom" value="Anim_FocusZoomCard"/>
+							<param name="textdown" value="5"/>
+						</include>
+					</focusedlayout>
+					<focusedlayout width="172" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]] + $EXP[Home_PosterText]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="w" value="146"/>
+							<param name="h" value="219"/>
 							<param name="id" value="$PARAM[id]"/>
 							<param name="caption" value="$INFO[ListItem.Label]"/>
 							<param name="art" value="$VAR[CustomRow_PosterArt]"/>
