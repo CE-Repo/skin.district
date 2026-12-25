@@ -735,12 +735,15 @@ class FilmColour:
         else:
             self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
         pending = False
+        menu = plain == 'menu'  # over any page: no list to wait for, no fade (it opens with its colour)
+        if menu:
+            plain = '1'
         if rgb:  # the playing video's colour, on every page
             plain = ''
         elif plain == '1':
             if not self.plain_since:
                 self.plain_since = now
-            pending = not self.plain and now - self.plain_since < PLAIN_SETTLE
+            pending = not menu and not self.plain and now - self.plain_since < PLAIN_SETTLE
         elif values:
             value = self.art(values)
             if value != self.seen:
@@ -765,7 +768,7 @@ class FilmColour:
             self.last, self.changed = rgb, now
             self.show()
         elif self.plain != was:
-            self.show()
+            self.show(instant=menu)
         if self.last and self.last != self.saved and now - self.changed > SAVE_AFTER:
             self.saved = self.last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, self.last))
