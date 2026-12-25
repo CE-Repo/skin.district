@@ -3,10 +3,11 @@
 <window type="window" id="1150">
 	<defaultcontrol always="true">9099</defaultcontrol>
 	<backgroundcolor>ff100e0c</backgroundcolor>
-	<!-- the query, URL-encoded for the result paths: Window(Home).Property(District.Search.Encoded) -->
-	<!-- its watcher (district_search.py) is a task of district_service.py -->
+	<!-- the query and the searches it starts: scripts/district_search.py, a task of district_service.py; the pieces: Includes_Search.xml -->
 	<include content="DS_PyRun"><param name="task" value="search"/></include>
-	<onunload>ClearProperty(District.Search.Encoded,home)</onunload>
+	<onload condition="Window.Previous(home)">ClearProperty(District.Search.Last,home)</onload>
+	<onunload>ClearProperty(District.Search.Keys,home)</onunload>
+	<onunload>ClearProperty(District.Search.Busy,home)</onunload>
 	<controls>
 		<control type="button" id="9099">
 			<left>-100</left>
@@ -14,9 +15,9 @@
 			<width>1</width>
 			<height>1</height>
 			<texturefocus/>
-			<onfocus>SetFocus(9001)</onfocus>
-			<onfocus condition="!$EXP[Search_HasQuery] + !Skin.HasSetting(district.search.nokeyboard)">Action(Select)</onfocus>
-			<!-- SendClick does not open an edit field's keyboard; Select does -->
+			<!-- the letter keys, or the edit field for a real keyboard (Skin settings > Search) -->
+			<onfocus condition="!Skin.HasSetting(district.search.field)">SetFocus(9300)</onfocus>
+			<onfocus condition="Skin.HasSetting(district.search.field)">SetFocus(9001)</onfocus>
 			<visible allowhiddenfocus="true">false</visible>
 		</control>
 		<include>DS_Background</include>
@@ -26,10 +27,11 @@
 			<include content="DS_LibraryTopLine">
 				<param name="gid" value="9400"/>
 				<param name="p" value="940"/>
-				<param name="ondown" value="9001"/>
+				<param name="ondown" value="9300"/>
 			</include>
-			<include>Search_Query</include>
+			<include>Search_Keyboard</include>
 			<include>Search_Results</include>
+			<include>Search_Start</include>
 		</control>
 	</controls>
 </window>

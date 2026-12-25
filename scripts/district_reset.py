@@ -46,7 +46,7 @@ SWITCHES = {
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.hero.hideposter', 'district.trailer',
                   'district.home.postertext', 'district.home.hidelandtext', 'district.home.noambient'],
     'playback': ['district.osd.text'],
-    'search': ['district.search.nokeyboard', 'district.kb.nosuggest'],
+    'search': ['district.search.field', 'district.kb.nosuggest'],
     'online': ['district.tmdbh.off'],
     'menu': ['HideMenu.Search'] + [name for name, _hides in NAV_BOOL.values()],
     'inforows': hides('info') + hides('pinfo') + [PLACE_LAND % key for key in PLACE_FORMATS],

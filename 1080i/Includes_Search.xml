@@ -1,60 +1,182 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Search window pieces (Custom_1150_Search). -->
+<!-- Search window pieces (Custom_1150_Search): the letter keys on the left, the hits on the right.
+     The query is Window(Home).Property(District.Search.Text), kept by scripts/district_search.py: a key only adds its character
+     to District.Search.Keys, the edit field 9001 takes a real keyboard and Kodi's keyboard dialog. The same script hands the
+     query to the lists while one types, the library at once (District.Search.Encoded), TMDb a moment later
+     (District.Search.Movie / .Show / .Person). Ids:
+       9001 the edit field, 9300 the keys (9311 space, 9312 delete, 9313 clear), 9320 the recent searches (9321 forgets them),
+       9160 the filters (9161 to 9166), 9150 the rows (9101 library, 9105 films, 9106 shows and 9107 people of TMDb, 9103 albums,
+       9104 artists), 9120 / 9121 one of them alone as a grid (library / TMDb), 9171 the genres and 9172 the new films while
+       there is no query -->
 <includes>
-	<!-- constants -->
-	<constant name="search_edit_h">80</constant>
-	<constant name="search_poster_w">130</constant>
-	<constant name="search_poster_h">195</constant>
-	<constant name="search_poster_pitch">156</constant>
-	<constant name="search_cover_w">150</constant>
-	<constant name="search_cover_pitch">176</constant>
-	<constant name="search_artist_w">240</constant>
-	<constant name="search_artist_h">56</constant>
-	<constant name="search_artist_pitch">256</constant>
-	<constant name="search_pad">22</constant>
-	<constant name="search_list_x">68</constant>
+	<!-- constants: left edge of the keys and of the hits; a row is search_row_h high, two fit exactly, so none is ever cut off -->
+	<constant name="search_keys_x">80</constant>
+	<constant name="search_keys_w">502</constant>
+	<constant name="search_hits_x">632</constant>
+	<constant name="search_hits_w">1288</constant>
+	<constant name="search_hits_y">240</constant>
+	<constant name="search_hits_h">800</constant>
+	<constant name="search_row_h">400</constant>
 	<!-- expressions -->
-	<expression name="Search_HasQuery">!String.IsEmpty(Control.GetLabel(9001).index(1))</expression>
+	<expression name="Search_HasQuery">!String.IsEmpty(Window(Home).Property(District.Search.Text))</expression>
 	<expression name="Search_HasEncoded">$EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(District.Search.Encoded))</expression>
+	<!-- Row: it has hits, Show: it is on the page as a row (all of them, or the two of the music filter), On: it takes part (under
+	     the music filter only its two), Grid: alone -->
+	<expression name="Search_Row9101">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9101).NumItems,0)</expression>
+	<expression name="Search_Row9105">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9105).NumItems,0)</expression>
+	<expression name="Search_Row9106">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9106).NumItems,0)</expression>
+	<expression name="Search_Row9107">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9107).NumItems,0)</expression>
+	<expression name="Search_Row9103">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9103).NumItems,0)</expression>
+	<expression name="Search_Row9104">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9104).NumItems,0)</expression>
+	<expression name="Search_Show9101">$EXP[Search_Row9101] + String.IsEmpty(Window(Home).Property(District.Search.Filter))</expression>
+	<expression name="Search_Show9105">$EXP[Search_Row9105] + String.IsEmpty(Window(Home).Property(District.Search.Filter))</expression>
+	<expression name="Search_Show9106">$EXP[Search_Row9106] + String.IsEmpty(Window(Home).Property(District.Search.Filter))</expression>
+	<expression name="Search_Show9107">$EXP[Search_Row9107] + String.IsEmpty(Window(Home).Property(District.Search.Filter))</expression>
+	<expression name="Search_Show9103">$EXP[Search_Row9103] + [String.IsEmpty(Window(Home).Property(District.Search.Filter)) | String.IsEqual(Window(Home).Property(District.Search.Filter),music)]</expression>
+	<expression name="Search_Show9104">$EXP[Search_Row9104] + [String.IsEmpty(Window(Home).Property(District.Search.Filter)) | String.IsEqual(Window(Home).Property(District.Search.Filter),music)]</expression>
+	<expression name="Search_On9101">!String.IsEqual(Window(Home).Property(District.Search.Filter),music)</expression>
+	<expression name="Search_On9105">!String.IsEqual(Window(Home).Property(District.Search.Filter),music)</expression>
+	<expression name="Search_On9106">!String.IsEqual(Window(Home).Property(District.Search.Filter),music)</expression>
+	<expression name="Search_On9107">!String.IsEqual(Window(Home).Property(District.Search.Filter),music)</expression>
+	<expression name="Search_On9103">true</expression>
+	<expression name="Search_On9104">true</expression>
+	<expression name="Search_Grid9120">$EXP[Search_HasQuery] + String.IsEqual(Window(Home).Property(District.Search.Filter),library)</expression>
+	<expression name="Search_Grid9121">$EXP[Search_HasQuery] + [String.IsEqual(Window(Home).Property(District.Search.Filter),movies) | String.IsEqual(Window(Home).Property(District.Search.Filter),shows) | String.IsEqual(Window(Home).Property(District.Search.Filter),people)]</expression>
+	<expression name="Search_AnyRow">$EXP[Search_Row9101] | $EXP[Search_Row9105] | $EXP[Search_Row9106] | $EXP[Search_Row9107] | $EXP[Search_Row9103] | $EXP[Search_Row9104]</expression>
+	<expression name="Search_Loading">$EXP[Search_HasQuery] + [!String.IsEmpty(Window(Home).Property(District.Search.Busy)) | Container(9101).IsUpdating | Container(9105).IsUpdating | Container(9106).IsUpdating | Container(9107).IsUpdating | Container(9103).IsUpdating | Container(9104).IsUpdating]</expression>
+	<expression name="Search_NothingFound">$EXP[Search_HasEncoded] + ![$EXP[Search_AnyRow]] + ![$EXP[Search_Loading]]</expression>
+	<expression name="Search_HasGenres">Integer.IsGreater(Window(Home).Property(district.search.genres),0)</expression>
+	<expression name="Search_HasRecents">Integer.IsGreater(Window(Home).Property(district.search.recents),0)</expression>
+	<expression name="Search_AtKeys">Control.HasFocus(9300) | Control.HasFocus(9311) | Control.HasFocus(9312) | Control.HasFocus(9313)</expression>
+	<!-- the first row, and where Right on the keys leads: the rows, the grid, or the start page -->
+	<variable name="Search_FirstRow">
+		<value condition="$EXP[Search_Show9101]">9101</value>
+		<value condition="$EXP[Search_Show9105]">9105</value>
+		<value condition="$EXP[Search_Show9106]">9106</value>
+		<value condition="$EXP[Search_Show9107]">9107</value>
+		<value condition="$EXP[Search_Show9103]">9103</value>
+		<value condition="$EXP[Search_Show9104]">9104</value>
+		<value>9300</value>
+	</variable>
+	<variable name="Search_Target">
+		<value condition="$EXP[Search_Grid9120] + Integer.IsGreater(Container(9120).NumItems,0)">9120</value>
+		<value condition="$EXP[Search_Grid9121] + Integer.IsGreater(Container(9121).NumItems,0)">9121</value>
+		<value condition="$EXP[Search_HasQuery]">$VAR[Search_FirstRow]</value>
+		<value condition="$EXP[Search_HasGenres]">9171</value>
+		<value condition="Integer.IsGreater(Container(9172).NumItems,0)">9172</value>
+		<value>9300</value>
+	</variable>
+	<!-- the filters: the numbers (a list stops at 60), and their colours (chosen: light, as the focus: the accent) -->
 	<variable name="Search_N9101">
-		<value condition="Integer.IsGreater(Container(9101).NumItems,30)">30+</value>
+		<value condition="Integer.IsGreater(Container(9101).NumItems,59)">60+</value>
 		<value>$INFO[Container(9101).NumItems]</value>
 	</variable>
-	<variable name="Search_N9102">
-		<value condition="Integer.IsGreater(Container(9102).NumItems,30)">30+</value>
-		<value>$INFO[Container(9102).NumItems]</value>
-	</variable>
-	<variable name="Search_N9103">
-		<value condition="Integer.IsGreater(Container(9103).NumItems,30)">30+</value>
-		<value>$INFO[Container(9103).NumItems]</value>
-	</variable>
-	<variable name="Search_N9104">
-		<value condition="Integer.IsGreater(Container(9104).NumItems,30)">30+</value>
-		<value>$INFO[Container(9104).NumItems]</value>
-	</variable>
 	<variable name="Search_N9105">
+		<value condition="Integer.IsGreater(Container(9105).NumItems,59)">60+</value>
 		<value>$INFO[Container(9105).NumItems]</value>
 	</variable>
 	<variable name="Search_N9106">
+		<value condition="Integer.IsGreater(Container(9106).NumItems,59)">60+</value>
 		<value>$INFO[Container(9106).NumItems]</value>
 	</variable>
 	<variable name="Search_N9107">
+		<value condition="Integer.IsGreater(Container(9107).NumItems,59)">60+</value>
 		<value>$INFO[Container(9107).NumItems]</value>
 	</variable>
-	<expression name="Search_Row9101">Integer.IsGreater(Container(9101).NumItems,0) | Container(9101).IsUpdating</expression>
-	<expression name="Search_Row9102">Integer.IsGreater(Container(9102).NumItems,0) | Container(9102).IsUpdating</expression>
-	<expression name="Search_Row9103">Integer.IsGreater(Container(9103).NumItems,0) | Container(9103).IsUpdating</expression>
-	<expression name="Search_Row9104">Integer.IsGreater(Container(9104).NumItems,0) | Container(9104).IsUpdating</expression>
-	<expression name="Search_Row9105">Integer.IsGreater(Container(9105).NumItems,0) | Container(9105).IsUpdating</expression>
-	<expression name="Search_Row9106">Integer.IsGreater(Container(9106).NumItems,0) | Container(9106).IsUpdating</expression>
-	<expression name="Search_Row9107">Integer.IsGreater(Container(9107).NumItems,0) | Container(9107).IsUpdating</expression>
-	<expression name="Search_NothingFound">$EXP[Search_HasEncoded] + !$EXP[Search_Row9101] + !$EXP[Search_Row9102] + !$EXP[Search_Row9103] + !$EXP[Search_Row9104] + !$EXP[Search_Row9105] + !$EXP[Search_Row9106] + !$EXP[Search_Row9107]</expression>
-	<!-- paths -->
-	<variable name="Search_PathMovies">
-		<value condition="$EXP[Search_HasEncoded]">videodb://movies/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22$INFO[Window(Home).Property(District.Search.Encoded)]%22%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+	<variable name="Search_ChipTex9161">
+		<value condition="String.IsEmpty(Window(Home).Property(District.Search.Filter))">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_BtnGlass]</value>
 	</variable>
-	<variable name="Search_PathTV">
-		<value condition="$EXP[Search_HasEncoded]">videodb://tvshows/titles/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22sorttitle%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22$INFO[Window(Home).Property(District.Search.Encoded)]%22%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
+	<variable name="Search_ChipInk9161">
+		<value condition="String.IsEmpty(Window(Home).Property(District.Search.Filter))">d_ground</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="Search_ChipNum9161">
+		<value condition="Control.HasFocus(9161)">$VAR[DS_OnAccent]</value>
+		<value condition="String.IsEmpty(Window(Home).Property(District.Search.Filter))">b3100e0c</value>
+		<value>$VAR[DS_AccentText]</value>
+	</variable>
+	<variable name="Search_ChipTex9162">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),library)">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_BtnGlass]</value>
+	</variable>
+	<variable name="Search_ChipInk9162">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),library)">d_ground</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="Search_ChipNum9162">
+		<value condition="Control.HasFocus(9162)">$VAR[DS_OnAccent]</value>
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),library)">b3100e0c</value>
+		<value>$VAR[DS_AccentText]</value>
+	</variable>
+	<variable name="Search_ChipTex9163">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),movies)">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_BtnGlass]</value>
+	</variable>
+	<variable name="Search_ChipInk9163">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),movies)">d_ground</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="Search_ChipNum9163">
+		<value condition="Control.HasFocus(9163)">$VAR[DS_OnAccent]</value>
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),movies)">b3100e0c</value>
+		<value>$VAR[DS_AccentText]</value>
+	</variable>
+	<variable name="Search_ChipTex9164">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),shows)">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_BtnGlass]</value>
+	</variable>
+	<variable name="Search_ChipInk9164">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),shows)">d_ground</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="Search_ChipNum9164">
+		<value condition="Control.HasFocus(9164)">$VAR[DS_OnAccent]</value>
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),shows)">b3100e0c</value>
+		<value>$VAR[DS_AccentText]</value>
+	</variable>
+	<variable name="Search_ChipTex9165">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),people)">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_BtnGlass]</value>
+	</variable>
+	<variable name="Search_ChipInk9165">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),people)">d_ground</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="Search_ChipNum9165">
+		<value condition="Control.HasFocus(9165)">$VAR[DS_OnAccent]</value>
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),people)">b3100e0c</value>
+		<value>$VAR[DS_AccentText]</value>
+	</variable>
+	<variable name="Search_ChipTex9166">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),music)">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_BtnGlass]</value>
+	</variable>
+	<variable name="Search_ChipInk9166">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),music)">d_ground</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<!-- the last keys of the letters: German umlauts, elsewhere signs -->
+	<variable name="Search_Key1">
+		<value condition="String.StartsWith(System.Language,German)">ä</value>
+		<value>é</value>
+	</variable>
+	<variable name="Search_Key2">
+		<value condition="String.StartsWith(System.Language,German)">ö</value>
+		<value>'</value>
+	</variable>
+	<variable name="Search_Key3">
+		<value condition="String.StartsWith(System.Language,German)">ü</value>
+		<value>.</value>
+	</variable>
+	<variable name="Search_Key4">
+		<value condition="String.StartsWith(System.Language,German)">ß</value>
+		<value>!</value>
+	</variable>
+	<!-- paths. The library row holds films and shows (multipath) -->
+	<!-- both as one folder, each path encoded once more (the query as well: Encoded2) -->
+	<variable name="Search_PathLibrary">
+		<value condition="$EXP[Search_HasEncoded]">multipath://videodb%3A%2F%2Fmovies%2Ftitles%2F%3Fxsp%3D%257B%2522order%2522%253A%257B%2522direction%2522%253A%2522ascending%2522%252C%2522ignorefolders%2522%253A0%252C%2522method%2522%253A%2522sorttitle%2522%257D%252C%2522rules%2522%253A%257B%2522or%2522%253A%255B%257B%2522field%2522%253A%2522title%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%252C%257B%2522field%2522%253A%2522originaltitle%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%255D%257D%252C%2522type%2522%253A%2522movies%2522%257D/videodb%3A%2F%2Ftvshows%2Ftitles%2F%3Fxsp%3D%257B%2522order%2522%253A%257B%2522direction%2522%253A%2522ascending%2522%252C%2522ignorefolders%2522%253A0%252C%2522method%2522%253A%2522sorttitle%2522%257D%252C%2522rules%2522%253A%257B%2522or%2522%253A%255B%257B%2522field%2522%253A%2522title%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%252C%257B%2522field%2522%253A%2522originaltitle%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%255D%257D%252C%2522type%2522%253A%2522tvshows%2522%257D/</value>
 	</variable>
 	<variable name="Search_PathAlbums">
 		<value condition="$EXP[Search_HasEncoded]">musicdb://albums/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22album%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22album%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22$INFO[Window(Home).Property(District.Search.Encoded)]%22%5D%7D%5D%7D%2C%22type%22%3A%22albums%22%7D</value>
@@ -63,13 +185,31 @@
 		<value condition="$EXP[Search_HasEncoded]">musicdb://artists/?xsp=%7B%22order%22%3A%7B%22direction%22%3A%22ascending%22%2C%22ignorefolders%22%3A0%2C%22method%22%3A%22artist%22%7D%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22artist%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B%22$INFO[Window(Home).Property(District.Search.Encoded)]%22%5D%7D%5D%7D%2C%22type%22%3A%22artists%22%7D</value>
 	</variable>
 	<variable name="Search_PathTmdbMovies">
-		<value condition="$EXP[DS_TMDbH] + [$EXP[Search_HasEncoded]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=movie&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(District.Search.Encoded)]</value>
+		<value condition="$EXP[DS_TMDbH] + $EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(District.Search.Movie))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=movie&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(District.Search.Movie)]</value>
 	</variable>
 	<variable name="Search_PathTmdbTV">
-		<value condition="$EXP[DS_TMDbH] + [$EXP[Search_HasEncoded]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=tv&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(District.Search.Encoded)]</value>
+		<value condition="$EXP[DS_TMDbH] + $EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(District.Search.Show))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=tv&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(District.Search.Show)]</value>
 	</variable>
 	<variable name="Search_PathTmdbPeople">
-		<value condition="$EXP[DS_TMDbH] + [$EXP[Search_HasEncoded]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=person&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(District.Search.Encoded)]</value>
+		<value condition="$EXP[DS_TMDbH] + $EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(District.Search.Person))">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=search&amp;tmdb_type=person&amp;nextpage=false&amp;query=$INFO[Window(Home).Property(District.Search.Person)]</value>
+	</variable>
+	<variable name="Search_PathGrid">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),movies)">$VAR[Search_PathTmdbMovies]</value>
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),shows)">$VAR[Search_PathTmdbTV]</value>
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),people)">$VAR[Search_PathTmdbPeople]</value>
+	</variable>
+	<variable name="Search_GridType">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),shows)">tv</value>
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),people)">person</value>
+		<value>movie</value>
+	</variable>
+	<variable name="Search_Art">
+		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="Search_Line2">
+		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),people)">$VAR[VidInfo_PersonDept]</value>
+		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<include name="Search_TmdbClick">
 		<definition>
@@ -78,465 +218,983 @@
 		</definition>
 	</include>
 	<!-- pieces -->
-	<include name="Search_RowHeader">
+	<!-- a key: its character, or a command (capitals, district_search.KEYS); it is only added, the script reads on from where it was -->
+	<include name="Search_Press">
 		<definition>
-			<control type="group" id="$PARAM[hid]">
-				<top>-$PARAM[slot]</top>
-				<height>$PARAM[slot]</height>
-				<visible>$EXP[Search_Row$PARAM[id]]</visible>
-				<control type="grouplist">
-					<left>page_margin</left>
-					<top>0</top>
-					<width>900</width>
-					<height>30</height>
-					<orientation>horizontal</orientation>
-					<itemgap>16</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<control type="label">
-						<width>auto</width>
-						<height>36</height>
-						<font>serif_28</font>
-						<textcolor>$VAR[DS_Ink]</textcolor>
-						<label>$PARAM[title]</label>
-					</control>
-					<control type="label">
-						<top>6</top>
-						<width>auto</width>
-						<height>26</height>
-						<font>small_20_bold</font>
-						<textcolor>$VAR[DS_AccentText]</textcolor>
-						<label>$VAR[Search_N$PARAM[id]]</label>
-						<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
-					</control>
-					<control type="label">
-						<top>6</top>
-						<width>auto</width>
-						<height>26</height>
-						<font>small_20</font>
-						<textcolor>$VAR[DS_Ink3]</textcolor>
-						<label>$LOCALIZE[31239]</label>
-						<visible>Container($PARAM[id]).IsUpdating</visible>
-					</control>
-				</control>
-				<control type="label">
-					<left>page_margin</left>
-					<top>12</top>
-					<width>page_width</width>
-					<height>24</height>
-					<align>right</align>
-					<font>small_20</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$PARAM[detail]</label>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-				</control>
+			<onclick>SetProperty(District.Search.Keys,$INFO[Window(Home).Property(District.Search.Keys)]$PARAM[key],home)</onclick>
+		</definition>
+	</include>
+	<include name="Search_Key">
+		<definition>
+			<item>
+				<label>$PARAM[label]</label>
+				<include content="Search_Press">
+					<param name="key" value="$PARAM[key]"/>
+				</include>
+			</item>
+		</definition>
+	</include>
+	<include name="Search_KeyFace">
+		<param name="tex">$VAR[DS_BtnGlass]</param>
+		<param name="ink">$VAR[DS_BtnInk]</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>77</width>
+				<height>62</height>
+				<texture border="20" colordiffuse="$PARAM[tex]">district/card16.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>0</top>
+				<width>77</width>
+				<height>62</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>ui_22_bold</font>
+				<textcolor>$PARAM[ink]</textcolor>
+				<label>[UPPERCASE]$INFO[ListItem.Label][/UPPERCASE]</label>
+				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>
-	<include name="Search_Row">
+	<!-- the wide keys below the letters -->
+	<include name="Search_WideKey">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>742</top>
+				<width>$PARAM[w]</width>
+				<height>62</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>district_button_small</font>
+				<textcolor>$VAR[DS_BtnInk]</textcolor>
+				<focusedcolor>$VAR[DS_OnAccent]</focusedcolor>
+				<texturefocus border="20" colordiffuse="$VAR[DS_Accent]">district/card16.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texturenofocus>
+				<label>$PARAM[label]</label>
+				<!-- the key above it, not the one last used -->
+				<onup>SetFocus(9300,$PARAM[above],absolute)</onup>
+				<ondown condition="$EXP[Search_HasRecents]">9320</ondown>
+				<onleft>$PARAM[onleft]</onleft>
+				<onright>$PARAM[onright]</onright>
+				<include content="Search_Press">
+					<param name="key" value="$PARAM[key]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="Search_Chip">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>auto</width>
+				<height>50</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textoffsetx>22</textoffsetx>
+				<font>district_button_small</font>
+				<textcolor>$VAR[Search_ChipInk$PARAM[id]]</textcolor>
+				<focusedcolor>$VAR[DS_OnAccent]</focusedcolor>
+				<texturefocus border="20" colordiffuse="$VAR[DS_Accent]">district/card16.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="$VAR[Search_ChipTex$PARAM[id]]">district/card16.png</texturenofocus>
+				<label>$PARAM[label]$PARAM[number]</label>
+				<onclick>$PARAM[onclick]</onclick>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- a card of the hits as on the info page (VidInfo_CastItem); the list's own left / top put the first card at 650 / 290 -->
+	<include name="Search_Cards">
+		<param name="w">176</param>
+		<param name="h">264</param>
+		<param name="pitch">200</param>
+		<param name="mask">district/mask_poster_176x264.png</param>
+		<param name="line1_top">288</param>
+		<param name="line2_top">316</param>
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<param name="line2">$INFO[ListItem.Year]</param>
-		<param name="icon">district/icons/film_l.png</param>
-		<param name="markers">true</param>
-		<param name="label_y">229</param>
-		<param name="line2_y">257</param>
-		<param name="mask_round">masks/poster_round8_130x195.png</param>
+		<param name="placeholder">false</param>
+		<definition>
+			<itemlayout width="$PARAM[pitch]" height="search_row_h" infoupdate="100">
+				<include content="VidInfo_CastItem">
+					<param name="listid" value="$PARAM[id]"/>
+					<param name="w" value="$PARAM[w]"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="mask" value="$PARAM[mask]"/>
+					<param name="line1_top" value="$PARAM[line1_top]"/>
+					<param name="line2_top" value="$PARAM[line2_top]"/>
+					<param name="art" value="$PARAM[art]"/>
+					<param name="line2" value="$PARAM[line2]"/>
+					<param name="placeholder" value="$PARAM[placeholder]"/>
+				</include>
+			</itemlayout>
+			<focusedlayout width="$PARAM[pitch]" height="search_row_h" infoupdate="100">
+				<include content="VidInfo_CastItem">
+					<param name="focused" value="true"/>
+					<param name="listid" value="$PARAM[id]"/>
+					<param name="w" value="$PARAM[w]"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="mask" value="$PARAM[mask]"/>
+					<param name="line1_top" value="$PARAM[line1_top]"/>
+					<param name="line2_top" value="$PARAM[line2_top]"/>
+					<param name="art" value="$PARAM[art]"/>
+					<param name="line2" value="$PARAM[line2]"/>
+					<param name="placeholder" value="$PARAM[placeholder]"/>
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+	<!-- TMDb takes a second or two: until the new hits are there, the old ones stay, but faint -->
+	<include name="Search_Stale">
+		<definition>
+			<animation effect="fade" start="100" end="30" time="200" tween="sine" easing="inout" condition="!String.IsEmpty(Window(Home).Property(District.Search.Busy)) | Container($PARAM[id]).IsUpdating">Conditional</animation>
+		</definition>
+	</include>
+	<!-- a row: the list comes first (Kodi fills a list only while it may take the focus, hidden or not), its title lies over it
+	     (Search_RowTitle takes back the row's height). Up / Down are the grouplist's: it leads from child to child in their order,
+	     past the empty lists (no items, no focus) and the titles, which need an id for that. Left on the first card: over the first row, so the rows stand at the top
+	     again when one types on, to the keys -->
+	<include name="Search_Row">
 		<param name="target">videos</param>
 		<param name="tmdb">false</param>
 		<param name="type">movie</param>
 		<definition>
 			<control type="list" id="$PARAM[id]">
-				<left>search_list_x</left>
-				<top>26</top>
-				<width>1876</width>
-				<height>$PARAM[list_h]</height>
-				<visible allowhiddenfocus="true">$EXP[Search_Row$PARAM[id]]</visible>
+				<left>0</left>
+				<top>32</top>
+				<width>search_hits_w</width>
+				<height>368</height>
+				<visible allowhiddenfocus="true">$EXP[Search_Show$PARAM[id]]</visible>
 				<orientation>horizontal</orientation>
-				<onleft>noop</onleft>
+				<!-- a disabled list neither loads nor takes the focus, which the rows do hidden -->
+				<enable>$EXP[Search_On$PARAM[id]]</enable>
+				<onleft>SetFocus($VAR[Search_FirstRow])</onleft>
+				<onleft>9300</onleft>
 				<onright>noop</onright>
-				<onback>9001</onback>
+				<onback>SetFocus($VAR[Search_FirstRow])</onback>
+				<onback>9300</onback>
 				<include content="Search_TmdbClick" condition="$PARAM[tmdb]">
 					<param name="id" value="$PARAM[id]"/>
 					<param name="type" value="$PARAM[type]"/>
 				</include>
+				<include content="Search_Stale" condition="$PARAM[tmdb]">
+					<param name="id" value="$PARAM[id]"/>
+				</include>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
-				<itemlayout width="$PARAM[pitch]" height="$PARAM[list_h]" infoupdate="100">
-					<control type="group">
-						<left>12</left>
-						<top>search_pad</top>
-						<width>$PARAM[w]</width>
-						<height>$PARAM[h]</height>
-						<include content="Home_Art">
-							<param name="art" value="$PARAM[art]"/>
-							<param name="mask_round" value="$PARAM[mask_round]"/>
-							<param name="title" value=""/>
-							<param name="icon" value="$PARAM[icon]"/>
-						</include>
-						<control type="group">
-							<visible>$PARAM[markers]</visible>
-							<include>DS_WatchedMarkers</include>
-						</control>
-					</control>
-					<control type="label">
-						<left>12</left>
-						<top>$PARAM[label_y]</top>
-						<width>$PARAM[w]</width>
-						<height>28</height>
-						<font>small_20_semibold</font>
-						<textcolor>$VAR[DS_Ink2]</textcolor>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-					<control type="label">
-						<left>12</left>
-						<top>$PARAM[line2_y]</top>
-						<width>$PARAM[w]</width>
-						<height>26</height>
-						<font>small_20</font>
-						<textcolor>$VAR[DS_Ink2]</textcolor>
-						<label>$PARAM[line2]</label>
-					</control>
-				</itemlayout>
-				<focusedlayout width="$PARAM[pitch]" height="$PARAM[list_h]" infoupdate="100">
-					<control type="group">
-						<left>12</left>
-						<top>search_pad</top>
-						<width>$PARAM[w]</width>
-						<height>$PARAM[h]</height>
-						<include>Anim_FocusZoom</include>
-						<include content="Home_Art">
-							<param name="art" value="$PARAM[art]"/>
-							<param name="mask_round" value="$PARAM[mask_round]"/>
-							<param name="title" value=""/>
-							<param name="icon" value="$PARAM[icon]"/>
-						</include>
-						<control type="group">
-							<visible>$PARAM[markers]</visible>
-							<include>DS_WatchedMarkers</include>
-						</control>
-						<include content="DS_FocusRing">
-							<param name="r" value="14"/>
-							<param name="visible" value="Control.HasFocus($PARAM[id])"/>
-						</include>
-					</control>
-					<control type="label">
-						<left>12</left>
-						<top>$PARAM[label_y]</top>
-						<width>$PARAM[w]</width>
-						<height>28</height>
-						<font>small_20_semibold</font>
-						<textcolor>$VAR[DS_Ink]</textcolor>
-						<scroll>true</scroll>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-					<control type="label">
-						<left>12</left>
-						<top>$PARAM[line2_y]</top>
-						<width>$PARAM[w]</width>
-						<height>26</height>
-						<font>small_20</font>
-						<textcolor>$VAR[DS_Ink2]</textcolor>
-						<label>$PARAM[line2]</label>
-					</control>
-				</focusedlayout>
-				<content target="$PARAM[target]" limit="30">$PARAM[path]</content>
+				<nested/>
+				<content target="$PARAM[target]" limit="60" browse="never">$PARAM[path]</content>
 			</control>
-		</definition>
-	</include>
-	<include name="Search_ArtistRow">
-		<definition>
-			<control type="list" id="$PARAM[id]">
-				<left>64</left>
-				<top>26</top>
-				<width>1856</width>
-				<height>100</height>
-				<visible allowhiddenfocus="true">$EXP[Search_Row$PARAM[id]]</visible>
-				<orientation>horizontal</orientation>
-				<onleft>noop</onleft>
-				<onright>noop</onright>
-				<onback>9001</onback>
-				<scrolltime tween="sine" easing="out">240</scrolltime>
-				<itemlayout width="search_artist_pitch" height="100">
-					<control type="group">
-						<left>16</left>
-						<top>search_pad</top>
-						<width>search_artist_w</width>
-						<height>search_artist_h</height>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<width>search_artist_w</width>
-							<height>search_artist_h</height>
-							<texture border="28,0,28,0" colordiffuse="$VAR[DS_BtnGlass]">district/pill_56.png</texture>
-						</control>
-						<control type="label">
-							<left>20</left>
-							<top>0</top>
-							<width>200</width>
-							<height>search_artist_h</height>
-							<font>ui_22_bold</font>
-							<textcolor>$VAR[DS_BtnInk]</textcolor>
-							<label>$INFO[ListItem.Label]</label>
-						</control>
-					</control>
-				</itemlayout>
-				<focusedlayout width="search_artist_pitch" height="100" infoupdate="100">
-					<control type="group">
-						<left>16</left>
-						<top>search_pad</top>
-						<width>search_artist_w</width>
-						<height>search_artist_h</height>
-						<include>Anim_FocusZoom</include>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<width>search_artist_w</width>
-							<height>search_artist_h</height>
-							<texture border="28,0,28,0" colordiffuse="$VAR[DS_GlassFocus]">district/pill_56.png</texture>
-							<visible>Control.HasFocus($PARAM[id])</visible>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<width>search_artist_w</width>
-							<height>search_artist_h</height>
-							<texture border="28,0,28,0" colordiffuse="$VAR[DS_BtnGlass]">district/pill_56.png</texture>
-							<visible>!Control.HasFocus($PARAM[id])</visible>
-						</control>
-						<control type="label">
-							<left>20</left>
-							<top>0</top>
-							<width>200</width>
-							<height>search_artist_h</height>
-							<font>ui_22_bold</font>
-							<textcolor>$VAR[DS_GlassText]</textcolor>
-							<label>$INFO[ListItem.Label]</label>
-							<visible>Control.HasFocus($PARAM[id])</visible>
-						</control>
-						<control type="label">
-							<left>20</left>
-							<top>0</top>
-							<width>200</width>
-							<height>search_artist_h</height>
-							<font>ui_22_bold</font>
-							<textcolor>$VAR[DS_BtnInk]</textcolor>
-							<label>$INFO[ListItem.Label]</label>
-							<visible>!Control.HasFocus($PARAM[id])</visible>
-						</control>
-					</control>
-				</focusedlayout>
-				<content target="music" limit="30">$PARAM[path]</content>
-			</control>
-		</definition>
-	</include>
-	<!-- layout -->
-	<include name="Search_Query">
-		<control type="group">
-			<left>page_margin</left>
-			<top>168</top>
-			<width>page_width</width>
-			<height>116</height>
-			<include content="DS_Card">
-				<param name="page" value="true"/>
+			<include content="Search_RowTitle">
+				<param name="id" value="$PARAM[title_id]"/>
+				<param name="title" value="$PARAM[title]"/>
+				<param name="visible" value="$EXP[Search_Show$PARAM[id]]"/>
 			</include>
+		</definition>
+	</include>
+	<include name="Search_RowTitle">
+		<definition>
+			<control type="group" id="$PARAM[id]">
+				<top>-400</top>
+				<height>search_row_h</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>19</left>
+					<top>4</top>
+					<width>1100</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>serif_28</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- one row alone: a grid, two lines of it on the page -->
+	<include name="Search_Grid">
+		<definition>
+			<control type="panel" id="$PARAM[id]">
+				<left>search_hits_x</left>
+				<top>272</top>
+				<width>1224</width>
+				<height>search_hits_h</height>
+				<visible>$EXP[Search_Grid$PARAM[id]]</visible>
+				<include>Anim_FadeVisible</include>
+				<orientation>vertical</orientation>
+				<onup>9160</onup>
+				<ondown>noop</ondown>
+				<onleft>9300</onleft>
+				<onright>noop</onright>
+				<onback>9300</onback>
+				<preloaditems>1</preloaditems>
+				<scrolltime tween="sine" easing="out">260</scrolltime>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<!-- layout: the left side -->
+	<include name="Search_Keyboard">
+		<control type="group">
+			<left>search_keys_x</left>
+			<top>150</top>
+			<width>search_keys_w</width>
+			<height>76</height>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+			</control>
 			<include content="DS_FocusRing">
-				<param name="r" value="28"/>
+				<param name="r" value="20"/>
 				<param name="visible" value="Control.HasFocus(9001)"/>
 			</include>
 			<control type="image">
-				<left>40</left>
-				<top>38</top>
-				<width>40</width>
-				<height>40</height>
+				<left>24</left>
+				<top>21</top>
+				<width>34</width>
+				<height>34</height>
 				<texture colordiffuse="$VAR[DS_Accent]">district/icons/40/search.png</texture>
+				<include content="Anim_SkeletonPulse">
+					<param name="cond" value="$EXP[Search_Loading]"/>
+				</include>
+			</control>
+			<!-- the query while the edit field has no focus (then the field shows it, with its own cursor) -->
+			<control type="grouplist">
+				<left>78</left>
+				<top>0</top>
+				<width>414</width>
+				<height>76</height>
+				<orientation>horizontal</orientation>
+				<itemgap>5</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>!Control.HasFocus(9001) + $EXP[Search_HasQuery]</visible>
+				<control type="label">
+					<width>auto</width>
+					<height>76</height>
+					<aligny>center</aligny>
+					<font>display_48</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$INFO[Window(Home).Property(District.Search.Shown)]</label>
+				</control>
+				<control type="image">
+					<top>22</top>
+					<width>3</width>
+					<height>32</height>
+					<texture colordiffuse="$VAR[DS_Accent]">common/white.png</texture>
+					<visible>$EXP[Search_AtKeys]</visible>
+					<include content="Anim_SkeletonPulse">
+						<param name="cond" value="$EXP[Search_AtKeys]"/>
+					</include>
+				</control>
+			</control>
+			<control type="label">
+				<left>78</left>
+				<top>0</top>
+				<width>414</width>
+				<height>76</height>
+				<aligny>center</aligny>
+				<font>ui_22_reg</font>
+				<textcolor>$VAR[DS_Ink3]</textcolor>
+				<label>$LOCALIZE[31240]</label>
+				<visible>!$EXP[Search_HasQuery]</visible>
 			</control>
 		</control>
 		<control type="edit" id="9001">
-			<left>184</left>
-			<top>186</top>
-			<width>1620</width>
-			<height>search_edit_h</height>
+			<left>158</left>
+			<top>150</top>
+			<width>414</width>
+			<height>76</height>
 			<font>display_48</font>
-			<textcolor>$VAR[DS_Ink]</textcolor>
+			<!-- seen only with the focus; without it the label above shows the query -->
+			<textcolor>00ffffff</textcolor>
 			<focusedcolor>$VAR[DS_Ink]</focusedcolor>
-			<disabledcolor>$VAR[DS_Ink3]</disabledcolor>
+			<disabledcolor>00ffffff</disabledcolor>
 			<textoffsetx>0</textoffsetx>
 			<aligny>center</aligny>
 			<label/>
-			<hinttext>$LOCALIZE[31240]</hinttext>
+			<hinttext/>
 			<texturefocus/>
 			<texturenofocus/>
 			<onup>9400</onup>
 			<onleft>noop</onleft>
-			<onright>noop</onright>
-			<ondown>9101</ondown>
+			<onright>SetFocus($VAR[Search_Target])</onright>
+			<ondown>SetFocus(9300,0,absolute)</ondown>
 		</control>
-		<control type="label">
-			<left>page_margin</left>
-			<top>302</top>
-			<width>page_width</width>
-			<height>24</height>
-			<font>small_20</font>
-			<textcolor>$VAR[DS_Ink3]</textcolor>
-			<label>$LOCALIZE[31241]</label>
-			<visible>Control.HasFocus(9001)</visible>
+		<control type="panel" id="9300">
+			<left>search_keys_x</left>
+			<top>252</top>
+			<width>510</width>
+			<height>490</height>
+			<orientation>vertical</orientation>
+			<onup>9001</onup>
+			<ondown condition="Container(9300).Column(0) | Container(9300).Column(1) | Container(9300).Column(2)">9311</ondown>
+			<ondown condition="Container(9300).Column(3) | Container(9300).Column(4)">9312</ondown>
+			<ondown condition="Container(9300).Column(5)">9313</ondown>
+			<onleft>noop</onleft>
+			<onright>SetFocus($VAR[Search_Target])</onright>
+			<itemlayout width="85" height="70">
+				<include>Search_KeyFace</include>
+			</itemlayout>
+			<focusedlayout width="85" height="70">
+				<include content="Search_KeyFace">
+					<param name="visible" value="!Control.HasFocus(9300)"/>
+				</include>
+				<include content="Search_KeyFace">
+					<param name="tex" value="$VAR[DS_Accent]"/>
+					<param name="ink" value="$VAR[DS_OnAccent]"/>
+					<param name="visible" value="Control.HasFocus(9300)"/>
+				</include>
+			</focusedlayout>
+			<content>
+				<include content="Search_Key"><param name="key" value="a"/><param name="label" value="a"/></include>
+				<include content="Search_Key"><param name="key" value="b"/><param name="label" value="b"/></include>
+				<include content="Search_Key"><param name="key" value="c"/><param name="label" value="c"/></include>
+				<include content="Search_Key"><param name="key" value="d"/><param name="label" value="d"/></include>
+				<include content="Search_Key"><param name="key" value="e"/><param name="label" value="e"/></include>
+				<include content="Search_Key"><param name="key" value="f"/><param name="label" value="f"/></include>
+				<include content="Search_Key"><param name="key" value="g"/><param name="label" value="g"/></include>
+				<include content="Search_Key"><param name="key" value="h"/><param name="label" value="h"/></include>
+				<include content="Search_Key"><param name="key" value="i"/><param name="label" value="i"/></include>
+				<include content="Search_Key"><param name="key" value="j"/><param name="label" value="j"/></include>
+				<include content="Search_Key"><param name="key" value="k"/><param name="label" value="k"/></include>
+				<include content="Search_Key"><param name="key" value="l"/><param name="label" value="l"/></include>
+				<include content="Search_Key"><param name="key" value="m"/><param name="label" value="m"/></include>
+				<include content="Search_Key"><param name="key" value="n"/><param name="label" value="n"/></include>
+				<include content="Search_Key"><param name="key" value="o"/><param name="label" value="o"/></include>
+				<include content="Search_Key"><param name="key" value="p"/><param name="label" value="p"/></include>
+				<include content="Search_Key"><param name="key" value="q"/><param name="label" value="q"/></include>
+				<include content="Search_Key"><param name="key" value="r"/><param name="label" value="r"/></include>
+				<include content="Search_Key"><param name="key" value="s"/><param name="label" value="s"/></include>
+				<include content="Search_Key"><param name="key" value="t"/><param name="label" value="t"/></include>
+				<include content="Search_Key"><param name="key" value="u"/><param name="label" value="u"/></include>
+				<include content="Search_Key"><param name="key" value="v"/><param name="label" value="v"/></include>
+				<include content="Search_Key"><param name="key" value="w"/><param name="label" value="w"/></include>
+				<include content="Search_Key"><param name="key" value="x"/><param name="label" value="x"/></include>
+				<include content="Search_Key"><param name="key" value="y"/><param name="label" value="y"/></include>
+				<include content="Search_Key"><param name="key" value="z"/><param name="label" value="z"/></include>
+				<include content="Search_Key"><param name="key" value="$VAR[Search_Key1]"/><param name="label" value="$VAR[Search_Key1]"/></include>
+				<include content="Search_Key"><param name="key" value="$VAR[Search_Key2]"/><param name="label" value="$VAR[Search_Key2]"/></include>
+				<include content="Search_Key"><param name="key" value="$VAR[Search_Key3]"/><param name="label" value="$VAR[Search_Key3]"/></include>
+				<include content="Search_Key"><param name="key" value="$VAR[Search_Key4]"/><param name="label" value="$VAR[Search_Key4]"/></include>
+				<include content="Search_Key"><param name="key" value="1"/><param name="label" value="$NUMBER[1]"/></include>
+				<include content="Search_Key"><param name="key" value="2"/><param name="label" value="$NUMBER[2]"/></include>
+				<include content="Search_Key"><param name="key" value="3"/><param name="label" value="$NUMBER[3]"/></include>
+				<include content="Search_Key"><param name="key" value="4"/><param name="label" value="$NUMBER[4]"/></include>
+				<include content="Search_Key"><param name="key" value="5"/><param name="label" value="$NUMBER[5]"/></include>
+				<include content="Search_Key"><param name="key" value="6"/><param name="label" value="$NUMBER[6]"/></include>
+				<include content="Search_Key"><param name="key" value="7"/><param name="label" value="$NUMBER[7]"/></include>
+				<include content="Search_Key"><param name="key" value="8"/><param name="label" value="$NUMBER[8]"/></include>
+				<include content="Search_Key"><param name="key" value="9"/><param name="label" value="$NUMBER[9]"/></include>
+				<include content="Search_Key"><param name="key" value="0"/><param name="label" value="$NUMBER[0]"/></include>
+				<include content="Search_Key"><param name="key" value="&amp;"/><param name="label" value="&amp;"/></include>
+				<include content="Search_Key"><param name="key" value="-"/><param name="label" value="-"/></include>
+			</content>
+		</control>
+		<include content="Search_WideKey">
+			<param name="id" value="9311"/>
+			<param name="left" value="80"/>
+			<param name="w" value="247"/>
+			<param name="label" value="$LOCALIZE[31043]"/>
+			<param name="key" value="S"/>
+			<param name="above" value="37"/>
+			<param name="onleft" value="noop"/>
+			<param name="onright" value="9312"/>
+		</include>
+		<include content="Search_WideKey">
+			<param name="id" value="9312"/>
+			<param name="left" value="335"/>
+			<param name="w" value="162"/>
+			<param name="label" value="$LOCALIZE[31044]"/>
+			<param name="key" value="X"/>
+			<param name="above" value="39"/>
+			<param name="onleft" value="9311"/>
+			<param name="onright" value="9313"/>
+		</include>
+		<include content="Search_WideKey">
+			<param name="id" value="9313"/>
+			<param name="left" value="505"/>
+			<param name="w" value="77"/>
+			<param name="label" value="×"/>
+			<param name="key" value="Z"/>
+			<param name="above" value="41"/>
+			<param name="onleft" value="9312"/>
+			<param name="onright" value="SetFocus($VAR[Search_Target])"/>
+		</include>
+		<!-- the recent searches: three on the page, the rest scrolls -->
+		<control type="group">
+			<visible>$EXP[Search_HasRecents]</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="label">
+				<left>81</left>
+				<top>842</top>
+				<width>430</width>
+				<height>32</height>
+				<aligny>center</aligny>
+				<font>serif_28</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$LOCALIZE[31006]</label>
+			</control>
+			<control type="button" id="9321">
+				<left>538</left>
+				<top>836</top>
+				<width>44</width>
+				<height>44</height>
+				<label/>
+				<texturefocus border="20" colordiffuse="$VAR[DS_Accent]">district/card16.png</texturefocus>
+				<texturenofocus/>
+				<onup>9313</onup>
+				<ondown>9320</ondown>
+				<onleft>9320</onleft>
+				<onright>SetFocus($VAR[Search_Target])</onright>
+				<onback>9300</onback>
+				<onclick>SetFocus(9300)</onclick>
+				<include content="Search_Press">
+					<param name="key" value="D"/>
+				</include>
+			</control>
+			<control type="image">
+				<left>548</left>
+				<top>846</top>
+				<width>24</width>
+				<height>24</height>
+				<texture colordiffuse="$VAR[DS_Ink3]">district/icons/trash_l.png</texture>
+				<visible>!Control.HasFocus(9321)</visible>
+			</control>
+			<control type="image">
+				<left>548</left>
+				<top>846</top>
+				<width>24</width>
+				<height>24</height>
+				<texture colordiffuse="$VAR[DS_OnAccent]">district/icons/trash_l.png</texture>
+				<visible>Control.HasFocus(9321)</visible>
+			</control>
+			<control type="list" id="9320">
+				<left>search_keys_x</left>
+				<top>884</top>
+				<width>search_keys_w</width>
+				<height>144</height>
+				<orientation>vertical</orientation>
+				<onup>9311</onup>
+				<ondown>noop</ondown>
+				<onleft>noop</onleft>
+				<onright>9321</onright>
+				<onback>9300</onback>
+				<scrolltime tween="sine" easing="out">200</scrolltime>
+				<itemlayout width="502" height="48">
+					<include>Search_Recent</include>
+				</itemlayout>
+				<focusedlayout width="502" height="48">
+					<control type="image">
+						<left>0</left>
+						<top>1</top>
+						<width>502</width>
+						<height>46</height>
+						<texture border="20" colordiffuse="$VAR[DS_Accent]">district/card16.png</texture>
+						<visible>Control.HasFocus(9320)</visible>
+					</control>
+					<include content="Search_Recent">
+						<param name="visible" value="!Control.HasFocus(9320)"/>
+					</include>
+					<include content="Search_Recent">
+						<param name="ink" value="$VAR[DS_OnAccent]"/>
+						<param name="icon" value="$VAR[DS_OnAccent]"/>
+						<param name="visible" value="Control.HasFocus(9320)"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.1)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.1))</visible>
+						<include content="Search_Press">
+							<param name="key" value="A"/>
+						</include>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.2)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.2))</visible>
+						<include content="Search_Press">
+							<param name="key" value="B"/>
+						</include>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.3)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.3))</visible>
+						<include content="Search_Press">
+							<param name="key" value="C"/>
+						</include>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.4)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.4))</visible>
+						<include content="Search_Press">
+							<param name="key" value="D"/>
+						</include>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.5)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.5))</visible>
+						<include content="Search_Press">
+							<param name="key" value="E"/>
+						</include>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.6)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.6))</visible>
+						<include content="Search_Press">
+							<param name="key" value="F"/>
+						</include>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.7)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.7))</visible>
+						<include content="Search_Press">
+							<param name="key" value="G"/>
+						</include>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.recent.8)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(district.search.recent.8))</visible>
+						<include content="Search_Press">
+							<param name="key" value="H"/>
+						</include>
+					</item>
+				</content>
+			</control>
 		</control>
 	</include>
+	<include name="Search_Recent">
+		<param name="ink">$VAR[DS_Ink2]</param>
+		<param name="icon">$VAR[DS_Ink3]</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="image">
+				<left>10</left>
+				<top>12</top>
+				<width>24</width>
+				<height>24</height>
+				<texture colordiffuse="$PARAM[icon]">district/icons/clock_l.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="label">
+				<left>46</left>
+				<top>0</top>
+				<width>440</width>
+				<height>48</height>
+				<aligny>center</aligny>
+				<font>ui_22_reg</font>
+				<textcolor>$PARAM[ink]</textcolor>
+				<label>[CAPITALIZE]$INFO[ListItem.Label][/CAPITALIZE]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- layout: the hits -->
 	<include name="Search_Results">
+		<control type="grouplist" id="9160">
+			<left>650</left>
+			<top>163</top>
+			<width>1190</width>
+			<height>50</height>
+			<orientation>horizontal</orientation>
+			<itemgap>12</itemgap>
+			<scrolltime tween="sine" easing="out">240</scrolltime>
+			<visible>$EXP[Search_AnyRow]</visible>
+			<include>Anim_FadeVisible</include>
+			<onup>9400</onup>
+			<ondown>SetFocus($VAR[Search_Target])</ondown>
+			<onleft>9300</onleft>
+			<onright>noop</onright>
+			<onback>9300</onback>
+			<include content="Search_Chip">
+				<param name="id" value="9161"/>
+				<param name="label" value="$LOCALIZE[31001]"/>
+				<param name="number" value="&#160;&#160;[COLOR=$VAR[Search_ChipNum9161]]$INFO[Window(Home).Property(District.Search.Total)][/COLOR]"/>
+				<param name="onclick" value="ClearProperty(District.Search.Filter,home)"/>
+				<param name="visible" value="$EXP[Search_AnyRow]"/>
+			</include>
+			<include content="Search_Chip">
+				<param name="id" value="9162"/>
+				<param name="label" value="$LOCALIZE[31204]"/>
+				<param name="number" value="&#160;&#160;[COLOR=$VAR[Search_ChipNum9162]]$VAR[Search_N9101][/COLOR]"/>
+				<param name="onclick" value="SetProperty(District.Search.Filter,library,home)"/>
+				<param name="visible" value="$EXP[Search_Row9101]"/>
+			</include>
+			<include content="Search_Chip">
+				<param name="id" value="9163"/>
+				<param name="label" value="$LOCALIZE[31331]"/>
+				<param name="number" value="&#160;&#160;[COLOR=$VAR[Search_ChipNum9163]]$VAR[Search_N9105][/COLOR]"/>
+				<param name="onclick" value="SetProperty(District.Search.Filter,movies,home)"/>
+				<param name="visible" value="$EXP[Search_Row9105]"/>
+			</include>
+			<include content="Search_Chip">
+				<param name="id" value="9164"/>
+				<param name="label" value="$LOCALIZE[31332]"/>
+				<param name="number" value="&#160;&#160;[COLOR=$VAR[Search_ChipNum9164]]$VAR[Search_N9106][/COLOR]"/>
+				<param name="onclick" value="SetProperty(District.Search.Filter,shows,home)"/>
+				<param name="visible" value="$EXP[Search_Row9106]"/>
+			</include>
+			<include content="Search_Chip">
+				<param name="id" value="9165"/>
+				<param name="label" value="$LOCALIZE[31835]"/>
+				<param name="number" value="&#160;&#160;[COLOR=$VAR[Search_ChipNum9165]]$VAR[Search_N9107][/COLOR]"/>
+				<param name="onclick" value="SetProperty(District.Search.Filter,people,home)"/>
+				<param name="visible" value="$EXP[Search_Row9107]"/>
+			</include>
+			<include content="Search_Chip">
+				<param name="id" value="9166"/>
+				<param name="label" value="$LOCALIZE[31305]"/>
+				<param name="number" value=""/>
+				<param name="onclick" value="SetProperty(District.Search.Filter,music,home)"/>
+				<param name="visible" value="$EXP[Search_Row9103] | $EXP[Search_Row9104]"/>
+			</include>
+		</control>
+		<!-- the rows; the list stays there under a filter too, so the numbers of the filters go on -->
 		<control type="grouplist" id="9150">
-			<left>0</left>
-			<top>340</top>
-			<width>1920</width>
-			<height>740</height>
+			<left>search_hits_x</left>
+			<top>search_hits_y</top>
+			<width>search_hits_w</width>
+			<height>search_hits_h</height>
 			<orientation>vertical</orientation>
 			<itemgap>0</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
-			<scrolltime tween="sine" easing="out">260</scrolltime>
-			<onup>9001</onup>
+			<scrolltime tween="sine" easing="out">280</scrolltime>
+			<onup>9160</onup>
 			<ondown>noop</ondown>
-			<visible>$EXP[Search_HasQuery]</visible>
-			<include>Anim_FadeVisible</include>
 			<include content="Search_Row">
 				<param name="id" value="9101"/>
-				<param name="list_h" value="296"/>
-				<param name="w" value="search_poster_w"/>
-				<param name="h" value="search_poster_h"/>
-				<param name="pitch" value="search_poster_pitch"/>
-				<param name="path" value="$VAR[Search_PathMovies]"/>
-			</include>
-			<include content="Search_RowHeader">
-				<param name="id" value="9101"/>
-				<param name="hid" value="9111"/>
-				<param name="slot" value="322"/>
-				<param name="title" value="$LOCALIZE[342]"/>
-				<param name="detail" value="$INFO[Container(9101).ListItem.Label]$INFO[Container(9101).ListItem.Year,  ·  ,]"/>
-			</include>
-			<include content="Search_Row">
-				<param name="id" value="9102"/>
-				<param name="list_h" value="296"/>
-				<param name="w" value="search_poster_w"/>
-				<param name="h" value="search_poster_h"/>
-				<param name="pitch" value="search_poster_pitch"/>
-				<param name="path" value="$VAR[Search_PathTV]"/>
-				<param name="icon" value="district/icons/tv_l.png"/>
-			</include>
-			<include content="Search_RowHeader">
-				<param name="id" value="9102"/>
-				<param name="hid" value="9112"/>
-				<param name="slot" value="322"/>
-				<param name="title" value="$LOCALIZE[20343]"/>
-				<param name="detail" value="$INFO[Container(9102).ListItem.Label]$INFO[Container(9102).ListItem.Year,  ·  ,]"/>
-			</include>
-			<include content="Search_Row">
-				<param name="id" value="9103"/>
-				<param name="list_h" value="250"/>
-				<param name="label_y" value="184"/>
-				<param name="line2_y" value="212"/>
-				<param name="w" value="search_cover_w"/>
-				<param name="h" value="search_cover_w"/>
-				<param name="pitch" value="search_cover_pitch"/>
-				<param name="path" value="$VAR[Search_PathAlbums]"/>
-				<param name="target" value="music"/>
-				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
-				<param name="line2" value="$INFO[ListItem.Artist]"/>
-				<param name="icon" value="district/icons/music_l.png"/>
-				<param name="mask_round" value="masks/square_round8_150.png"/>
-			</include>
-			<include content="Search_RowHeader">
-				<param name="id" value="9103"/>
-				<param name="hid" value="9113"/>
-				<param name="slot" value="276"/>
-				<param name="title" value="$LOCALIZE[132]"/>
-				<param name="detail" value="$INFO[Container(9103).ListItem.Label]$INFO[Container(9103).ListItem.Artist,  ·  ,]"/>
-			</include>
-			<include content="Search_ArtistRow">
-				<param name="id" value="9104"/>
-				<param name="path" value="$VAR[Search_PathArtists]"/>
-			</include>
-			<include content="Search_RowHeader">
-				<param name="id" value="9104"/>
-				<param name="hid" value="9114"/>
-				<param name="slot" value="126"/>
-				<param name="title" value="$LOCALIZE[133]"/>
-				<param name="detail" value=""/>
+				<param name="title_id" value="9111"/>
+				<param name="title" value="$LOCALIZE[31002]"/>
+				<param name="path" value="$VAR[Search_PathLibrary]"/>
+				<include content="Search_Cards">
+					<param name="id" value="9101"/>
+				</include>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9105"/>
-				<param name="list_h" value="296"/>
-				<param name="w" value="search_poster_w"/>
-				<param name="h" value="search_poster_h"/>
-				<param name="pitch" value="search_poster_pitch"/>
+				<param name="title_id" value="9115"/>
+				<param name="title" value="$LOCALIZE[31004]"/>
 				<param name="path" value="$VAR[Search_PathTmdbMovies]"/>
 				<param name="tmdb" value="true"/>
-				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
 				<param name="type" value="movie"/>
-			</include>
-			<include content="Search_RowHeader">
-				<param name="id" value="9105"/>
-				<param name="hid" value="9115"/>
-				<param name="slot" value="322"/>
-				<param name="title" value="$LOCALIZE[342]  ·  TMDb"/>
-				<param name="detail" value="$INFO[Container(9105).ListItem.Label]$INFO[Container(9105).ListItem.Year,  ·  ,]"/>
+				<include content="Search_Cards">
+					<param name="id" value="9105"/>
+				</include>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9106"/>
-				<param name="list_h" value="296"/>
-				<param name="w" value="search_poster_w"/>
-				<param name="h" value="search_poster_h"/>
-				<param name="pitch" value="search_poster_pitch"/>
+				<param name="title_id" value="9116"/>
+				<param name="title" value="$LOCALIZE[31005]"/>
 				<param name="path" value="$VAR[Search_PathTmdbTV]"/>
-				<param name="icon" value="district/icons/tv_l.png"/>
 				<param name="tmdb" value="true"/>
-				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
 				<param name="type" value="tv"/>
-			</include>
-			<include content="Search_RowHeader">
-				<param name="id" value="9106"/>
-				<param name="hid" value="9116"/>
-				<param name="slot" value="322"/>
-				<param name="title" value="$LOCALIZE[20343]  ·  TMDb"/>
-				<param name="detail" value="$INFO[Container(9106).ListItem.Label]$INFO[Container(9106).ListItem.Year,  ·  ,]"/>
+				<include content="Search_Cards">
+					<param name="id" value="9106"/>
+				</include>
 			</include>
 			<include content="Search_Row">
 				<param name="id" value="9107"/>
-				<param name="list_h" value="296"/>
-				<param name="w" value="search_poster_w"/>
-				<param name="h" value="search_poster_h"/>
-				<param name="pitch" value="search_poster_pitch"/>
-				<param name="path" value="$VAR[Search_PathTmdbPeople]"/>
-				<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
-				<param name="line2" value="$VAR[VidInfo_PersonDept]"/>
-				<param name="icon" value="district/icons/person_l.png"/>
-				<param name="tmdb" value="true"/>
-				<param name="markers" value="!String.IsEmpty(ListItem.DBID)"/>
-				<param name="type" value="person"/>
-			</include>
-			<include content="Search_RowHeader">
-				<param name="id" value="9107"/>
-				<param name="hid" value="9117"/>
-				<param name="slot" value="322"/>
+				<param name="title_id" value="9117"/>
 				<param name="title" value="$LOCALIZE[31857]"/>
-				<param name="detail" value=""/>
+				<param name="path" value="$VAR[Search_PathTmdbPeople]"/>
+				<param name="tmdb" value="true"/>
+				<param name="type" value="person"/>
+				<include content="Search_Cards">
+					<param name="id" value="9107"/>
+					<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+					<param name="line2" value="$VAR[VidInfo_PersonDept]"/>
+					<param name="placeholder" value="String.IsEmpty(ListItem.Art(thumb))"/>
+				</include>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9103"/>
+				<param name="title_id" value="9113"/>
+				<param name="title" value="$LOCALIZE[132]"/>
+				<param name="path" value="$VAR[Search_PathAlbums]"/>
+				<param name="target" value="music"/>
+				<include content="Search_Cards">
+					<param name="id" value="9103"/>
+					<param name="w" value="200"/>
+					<param name="h" value="200"/>
+					<param name="pitch" value="224"/>
+					<param name="mask" value="district/mask_cover_200.png"/>
+					<param name="line1_top" value="224"/>
+					<param name="line2_top" value="252"/>
+					<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+					<param name="line2" value="$INFO[ListItem.Artist]"/>
+				</include>
+			</include>
+			<include content="Search_Row">
+				<param name="id" value="9104"/>
+				<param name="title_id" value="9114"/>
+				<param name="title" value="$LOCALIZE[133]"/>
+				<param name="path" value="$VAR[Search_PathArtists]"/>
+				<param name="target" value="music"/>
+				<include content="Search_Cards">
+					<param name="id" value="9104"/>
+					<param name="w" value="200"/>
+					<param name="h" value="200"/>
+					<param name="pitch" value="224"/>
+					<param name="mask" value="district/mask_cover_200.png"/>
+					<param name="line1_top" value="224"/>
+					<param name="line2_top" value="252"/>
+					<param name="art" value="$INFO[ListItem.Art(thumb)]"/>
+					<param name="line2" value=""/>
+					<param name="placeholder" value="String.IsEmpty(ListItem.Art(thumb))"/>
+				</include>
 			</include>
 		</control>
+		<include content="Search_Grid">
+			<param name="id" value="9120"/>
+			<include content="Search_Cards">
+				<param name="id" value="9120"/>
+			</include>
+			<content target="videos" limit="60" browse="never">$VAR[Search_PathLibrary]</content>
+		</include>
+		<include content="Search_Grid">
+			<param name="id" value="9121"/>
+			<include content="Search_TmdbClick">
+				<param name="id" value="9121"/>
+				<param name="type" value="$VAR[Search_GridType]"/>
+			</include>
+			<include content="Search_Stale">
+				<param name="id" value="9121"/>
+			</include>
+			<include content="Search_Cards">
+				<param name="id" value="9121"/>
+				<param name="art" value="$VAR[Search_Art]"/>
+				<param name="line2" value="$VAR[Search_Line2]"/>
+				<param name="placeholder" value="String.IsEqual(Window(Home).Property(District.Search.Filter),people) + String.IsEmpty(ListItem.Art(thumb))"/>
+			</include>
+			<content target="videos" limit="60" browse="never">$VAR[Search_PathGrid]</content>
+		</include>
 		<control type="label">
-			<left>page_margin</left>
-			<top>348</top>
-			<width>page_width</width>
-			<height>30</height>
+			<left>650</left>
+			<top>172</top>
+			<width>1190</width>
+			<height>32</height>
+			<aligny>center</aligny>
 			<font>ui_22_reg</font>
 			<textcolor>$VAR[DS_Ink2]</textcolor>
 			<label>$LOCALIZE[31238]</label>
 			<visible>$EXP[Search_NothingFound]</visible>
+			<animation effect="fade" start="0" end="100" time="200" delay="500">Visible</animation>
 		</control>
 		<control type="label">
-			<left>page_margin</left>
-			<top>348</top>
-			<width>page_width</width>
-			<height>30</height>
+			<left>650</left>
+			<top>172</top>
+			<width>1190</width>
+			<height>32</height>
+			<aligny>center</aligny>
 			<font>ui_22_reg</font>
-			<textcolor>$VAR[DS_Ink2]</textcolor>
-			<label>$LOCALIZE[31242]</label>
+			<textcolor>$VAR[DS_Ink3]</textcolor>
+			<label>$LOCALIZE[31239]</label>
+			<visible>$EXP[Search_Loading] + ![$EXP[Search_AnyRow]]</visible>
+			<animation effect="fade" start="0" end="100" time="200" delay="400">Visible</animation>
+		</control>
+	</include>
+	<!-- layout: nothing typed yet -->
+	<include name="Search_GenreTile">
+		<param name="focused">false</param>
+		<definition>
+			<control type="group">
+				<left>18</left>
+				<top>18</top>
+				<width>282</width>
+				<height>104</height>
+				<include condition="$PARAM[focused]">Anim_FocusZoom</include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texture colordiffuse="$VAR[DS_BtnGlass]" diffuse="district/mask_genre_282x104.png">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<texture background="true" diffuse="district/mask_genre_fade_282x104.png">$INFO[ListItem.Icon]</texture>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>0</top>
+					<width>240</width>
+					<height>104</height>
+					<aligny>center</aligny>
+					<font>serif_28</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<include content="DS_FocusRing" condition="$PARAM[focused]">
+					<param name="r" value="16"/>
+					<param name="visible" value="Control.HasFocus(9171)"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="Search_Title">
+		<definition>
+			<control type="label">
+				<left>651</left>
+				<top>$PARAM[top]</top>
+				<width>1100</width>
+				<height>32</height>
+				<aligny>center</aligny>
+				<font>serif_28</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$PARAM[title]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="Search_Start">
+		<control type="group">
 			<visible>!$EXP[Search_HasQuery]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="Search_Title">
+				<param name="top" value="162"/>
+				<param name="title" value="$LOCALIZE[31019]"/>
+				<param name="visible" value="$EXP[Search_HasGenres]"/>
+			</include>
+			<control type="panel" id="9171">
+				<left>search_hits_x</left>
+				<top>188</top>
+				<width>1224</width>
+				<height>380</height>
+				<orientation>vertical</orientation>
+				<onup>9400</onup>
+				<ondown>9172</ondown>
+				<onleft>9300</onleft>
+				<onright>noop</onright>
+				<onback>9300</onback>
+				<visible>$EXP[Search_HasGenres]</visible>
+				<itemlayout width="302" height="120">
+					<include>Search_GenreTile</include>
+				</itemlayout>
+				<focusedlayout width="302" height="120">
+					<include content="Search_GenreTile">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.1.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.1.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.1.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(1,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.2.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.2.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.2.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(2,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.3.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.3.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.3.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(3,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.4.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.4.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.4.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(4,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.5.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.5.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.5.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(5,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.6.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.6.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.6.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(6,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.7.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.7.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.7.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(7,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.8.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.8.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.8.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(8,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.9.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.9.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.9.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(9,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.10.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.10.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.10.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(10,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.11.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.11.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.11.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(11,Window(Home).Property(district.search.genres))</visible>
+					</item>
+					<item>
+						<label>$INFO[Window(Home).Property(district.search.genre.12.name)]</label>
+						<icon>$INFO[Window(Home).Property(district.search.genre.12.art)]</icon>
+						<onclick>ActivateWindow(videos,videodb://movies/genres/$INFO[Window(Home).Property(district.search.genre.12.id)]/,return)</onclick>
+						<visible>!Integer.IsGreater(12,Window(Home).Property(district.search.genres))</visible>
+					</item>
+				</content>
+			</control>
+			<include content="Search_Title">
+				<param name="top" value="610"/>
+				<param name="title" value="$LOCALIZE[31021]"/>
+				<param name="visible" value="Integer.IsGreater(Container(9172).NumItems,0)"/>
+			</include>
+			<control type="list" id="9172">
+				<left>search_hits_x</left>
+				<top>636</top>
+				<width>search_hits_w</width>
+				<height>368</height>
+				<orientation>horizontal</orientation>
+				<onup condition="$EXP[Search_HasGenres]">9171</onup>
+				<onup condition="!$EXP[Search_HasGenres]">9400</onup>
+				<ondown>noop</ondown>
+				<onleft>9300</onleft>
+				<onright>noop</onright>
+				<onback>9300</onback>
+				<preloaditems>2</preloaditems>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<include content="Search_Cards">
+					<param name="id" value="9172"/>
+				</include>
+				<content target="videos" limit="20" browse="never">videodb://recentlyaddedmovies/</content>
+			</control>
+			<control type="label">
+				<left>650</left>
+				<top>172</top>
+				<width>1190</width>
+				<height>32</height>
+				<aligny>center</aligny>
+				<font>ui_22_reg</font>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$LOCALIZE[31242]</label>
+				<visible>!$EXP[Search_HasGenres] + !Integer.IsGreater(Container(9172).NumItems,0) + !Container(9172).IsUpdating</visible>
+			</control>
 		</control>
 	</include>
 </includes>
