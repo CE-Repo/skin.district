@@ -110,6 +110,7 @@ def grid(rows):
                 '\t\t\t\t<param name="n" value="%d"/>' % g, '\t\t\t\t<param name="id" value="%d"/>' % nid(g),
                 '\t\t\t\t<param name="g" value="%d"/>' % g,
                 '\t\t\t\t<param name="deco" value="$EXP[CustomRow%dOn]"/>' % g,
+                '\t\t\t\t<param name="listvis" value="$EXP[CustomRow%dThere]"/>' % g,
                 '\t\t\t</include>', '\t\t</control>']
     out.append('\t</include>')
     out.append('\t<!-- the rows scroll one line (384) per step down, so the focused row always sits where the first row\n'
@@ -124,9 +125,12 @@ def grid(rows):
 
 ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(CustomRow.{n}.Art),landscape)</expression>
 	<!-- a row is there while it has items or is still loading: it can take the focus at once and shows
-	     "Loading"; one that stays empty goes (district_home.py moves the focus on, Home_RowsRescue) -->
-	<expression name="CustomRow{n}On">Integer.IsGreater(Container({id}).NumItems,0) | Container({id}).IsUpdating</expression>
+	     "Loading"; one that stays empty goes (district_home.py moves the focus on, Home_RowsRescue).
+	     CustomRow{n}There: a hidden or removed row goes at once. Kodi keeps a list's items when its path gets empty,
+	     until the skin is loaded again -->
 	<expression name="CustomRow{n}Used">!String.IsEmpty(Skin.String(CustomRow.{n}.Path))</expression>
+	<expression name="CustomRow{n}There">$EXP[CustomRow{n}Used] + String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))</expression>
+	<expression name="CustomRow{n}On">$EXP[CustomRow{n}There] + [Integer.IsGreater(Container({id}).NumItems,0) | Container({id}).IsUpdating]</expression>
 	<expression name="CustomRow{n}_ProbeStale">String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://) + !String.IsEmpty(Skin.String(CustomRow.{n}.Addon)) + !String.IsEqual(Window(Home).Property(district.customrow.{n}.probed),Skin.String(CustomRow.{n}.Addon))</expression>
 	<expression name="CustomRow{n}_IsMusic">String.StartsWith(Skin.String(CustomRow.{n}.Path),musicdb://) | String.StartsWith(Skin.String(CustomRow.{n}.Path),library://music/) | String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.audio.) | String.StartsWith(Skin.String(CustomRow.{n}.Path),special://musicplaylists/) | String.Contains(Skin.String(CustomRow.{n}.Path),/playlists/music/)</expression>
 	<expression name="CustomRow{n}_IsProgram">String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://plugin.program.) | String.StartsWith(Skin.String(CustomRow.{n}.Path),plugin://script.)</expression>
@@ -290,7 +294,7 @@ def rows_part():
                 '\t\t\t<param name="right" value="%s"/>' % ('9656%02d' % (n + 3) if n < rows else 'noop'),
                 '\t\t\t<param name="down" value="9721"/>', '\t\t\t<param name="onclick" value="SetFocus(%d)"/>' % (ROW_TILES + n),
                 '\t\t\t<param name="label" value="$VAR[CustomRow_Title%d]"/>' % n,
-                '\t\t\t<param name="when" value="$EXP[CustomRow%dUsed] + String.IsEmpty(Skin.String(CustomRow.%d.Hidden))"/>' % (n, n),
+                '\t\t\t<param name="when" value="$EXP[CustomRow%dThere]"/>' % n,
                 '\t\t\t<param name="land" value="$EXP[Home_LandCustom%d]"/>' % n, '\t\t</include>']
     out.append('\t</include>')
     return out

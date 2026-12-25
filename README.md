@@ -16,7 +16,7 @@ A skin for Kodi 22 "Piers" and later in English and German, built on [Moonrise](
 - **Player:** its own Video OSD, *Sleep after this* and Up Next popups in District's look
 - **Search:** library and TMDb, with keyboard suggestions
 
-Everything can be set under *Skin settings*.
+Everything can be set under *Skin settings*; OK on a category there puts it back to its defaults.
 
 ## Requirements
 

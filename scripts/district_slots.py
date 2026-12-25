@@ -77,7 +77,7 @@ RATING_CHOICES = [
     ('rogerebert', 'Roger Ebert', 'rogerebert_m', 31892), ('myanimelist', 'MyAnimeList', 'color/mal', 31893),
 ]
 # rows of places in the settings: order prefix, hide setting, tile of place n = tiles + n, default order: key, name, what it
-# shows, picture. The two rows of the info line, the widgets on the info page of a film or show (below its cast) and of a person
+# shows, picture. The two rows of the info line, the widgets on the info page of a film or show and of a person
 # (Includes_VideoInfo.xml, VidInfo_TitlePlace / VidInfo_PersonPlace)
 PLACE_ROWS = {
     'pill': ('district.pill', 'district.hero.hide.%s', 9630, [
@@ -88,17 +88,18 @@ PLACE_ROWS = {
         ('runtime', 31134, 31928, 'clock_l'), ('age', 31135, 31929, 'age_l'), ('year', 31136, 31930, 'calendar_l'),
         ('genre', 31140, 31931, 'tag_l'), ('end', 31659, 31932, 'flag_l'),
     ]),
-    'info': ('district.info.order', 'district.info.hide.%s', 9750, [
-        ('crew', 31820, 31902, 'clapper_l'), ('set', 31821, 31903, 'stack_l'),
-        ('recs', 31822, 31904, 'thumb_l'), ('similar', 31823, 31905, 'similar_l'),
-        ('videos', 31824, 31906, 'play_l'), ('images', 31825, 31907, 'picture_l'),
-        ('reviews', 31826, 31908, 'chat_l'),
+    'info': ('district.info.order', 'district.info.hide.%s', 9749, [
+        ('cast', 31372, 31912, 'person_l'), ('crew', 31820, 31902, 'clapper_l'),
+        ('set', 31821, 31903, 'stack_l'), ('recs', 31822, 31904, 'thumb_l'),
+        ('similar', 31823, 31905, 'similar_l'), ('videos', 31824, 31906, 'play_l'),
+        ('images', 31825, 31907, 'picture_l'), ('reviews', 31826, 31908, 'chat_l'),
     ]),
     'pinfo': ('district.info.porder', 'district.info.hide.%s', 9757, [
         ('pmovies', 31331, 31909, 'film_l'), ('ptv', 31332, 31910, 'tv_l'),
         ('pcrew', 31851, 31911, 'camera_l'),
     ]),
 }
+PLACE_FIXED = ('cast',)  # always on its page, only its place can change
 
 
 def builtin(cmd):
@@ -740,7 +741,7 @@ def places(kind, place):
         return
     chosen = places_chosen(kind)
     place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
-                                         for key, name, text, picture in choices])
+                                         for key, name, text, picture in choices], PLACE_FIXED)
     if place:
         places_save(kind, chosen)
         builtin('SetFocus(%d)' % (tiles + place))

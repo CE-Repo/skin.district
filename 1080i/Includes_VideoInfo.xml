@@ -224,8 +224,8 @@
 	     opened or as soon as the rows have focus (VidInfo_Late). They sit below the screen, and fired at once
 	     they took the CPU from the opening dialog (14 Python runs at the moment it fades in) -->
 	<expression name="VidInfo_Load_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Step_crew]</expression>
-	<!-- crew in places 5 to 7: its later parts wait one step more -->
-	<expression name="VidInfo_CrewLow">$EXP[DS_Info5_crew] | $EXP[DS_Info6_crew] | $EXP[DS_Info7_crew]</expression>
+	<!-- crew in places 6 to 8: its later parts wait one step more -->
+	<expression name="VidInfo_CrewLow">$EXP[DS_Info6_crew] | $EXP[DS_Info7_crew] | $EXP[DS_Info8_crew]</expression>
 	<expression name="VidInfo_CrewPart2">[$EXP[VidInfo_Step2] + !$EXP[VidInfo_CrewLow]] | $EXP[VidInfo_Step4]</expression>
 	<expression name="VidInfo_CrewPart3">[$EXP[VidInfo_Step3] + !$EXP[VidInfo_CrewLow]] | $EXP[VidInfo_Step4]</expression>
 	<expression name="VidInfo_CrewPart4">[$EXP[VidInfo_Step4] + !$EXP[VidInfo_CrewLow]] | $EXP[VidInfo_Settled]</expression>
@@ -281,8 +281,9 @@
 	     Kodi keeps the items of the last opening until the new path has loaded -->
 	<expression name="VidInfo_Wake">$EXP[VidInfo_Late] + String.IsEmpty(Window(Home).Property(district.info.settled))</expression>
 	<!-- in steps, four calls at a time, top to bottom (DialogVideoInfo.xml sets step2-4 3, 4 and 5 s after opening): 16 at once
-	     were started when the rows got focus. VidInfo_Late: places 1 and 2; 2: places 3 and 4; 3: places 5 to 7 (VidInfo_Flags);
-	     crew comes in four parts (3, 2, 2 and 4 calls), one per step, in places 5 to 7 in three (3, 4, 4).
+	     were started when the rows got focus. Place 1 at once; VidInfo_Late: places 2 and 3; 2: places 4 and 5; 3: places 6 to 8
+	     (VidInfo_Flags); crew comes in four parts (3, 2, 2 and 4 calls), one per step, in places 6 to 8 in three (3, 4, 4).
+	     The cast always loads at once, it only shows with its step, so the rows above it do not push it down.
 	     A property stays set until the dialog closes, so no path goes back.
 	     Before its step a row is hidden (it still holds the last film's items); Wake2 / Wake3: as VidInfo_Wake, 2 s each -->
 	<expression name="VidInfo_Step2">!String.IsEmpty(Window(Home).Property(district.info.step2))</expression>
@@ -292,6 +293,7 @@
 	<expression name="VidInfo_Wake3">$EXP[VidInfo_Step3] + String.IsEmpty(Window(Home).Property(district.info.settled))</expression>
 	<expression name="VidInfo_Settled">!String.IsEmpty(Window(Home).Property(district.info.settled))</expression>
 	<!-- the step of a row, by its place (VidInfo_StepFlags) -->
+	<expression name="VidInfo_Step_cast">Control.IsVisible(699711)</expression>
 	<expression name="VidInfo_Step_crew">Control.IsVisible(69971)</expression>
 	<expression name="VidInfo_Step_set">Control.IsVisible(69972)</expression>
 	<expression name="VidInfo_Step_recs">Control.IsVisible(69973)</expression>
@@ -519,6 +521,8 @@
 	</variable>
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</expression>
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
+	<!-- the cast: TMDb's (tcast), else Kodi's own (cast; the films, on the page of a series) -->
+	<expression name="VidInfo_Show_cast">$EXP[VidInfo_Step_cast] + [$EXP[VidInfo_Show_tcast] | $EXP[VidInfo_Row_cast]]</expression>
 	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Step_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating | $EXP[VidInfo_Wake_crew]]</expression>
 	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating | Integer.IsGreater(Container(9456).NumItems,0)]</expression>
 	<expression name="VidInfo_SetFromTmdb">$EXP[VidInfo_IsSet] + $EXP[VidInfo_Show_set]</expression>
@@ -539,7 +543,6 @@
 	<!-- down on the last row: back up to the buttons (9000), but only once all rows had the time to load (6 s, the reviews
 	     included), so a row still to come is not jumped over -->
 	<expression name="VidInfo_RowsDone">!String.IsEmpty(Window(Home).Property(district.info.settled)) + String.IsEmpty(Window(Home).Property(district.reviews.loading))</expression>
-	<expression name="VidInfo_Nav_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
 	<expression name="VidInfo_Nav_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Step_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
 	<expression name="VidInfo_Nav_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating]</expression>
 	<expression name="VidInfo_Nav_recs">$EXP[VidInfo_On_recs] + $EXP[VidInfo_Step_recs] + [Integer.IsGreater(Container(9430).NumItems,0) | Container(9430).IsUpdating]</expression>
@@ -549,7 +552,7 @@
 	<expression name="VidInfo_Nav_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
 	<expression name="VidInfo_Nav_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
 	<expression name="VidInfo_Nav_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
-	<expression name="VidInfo_Nav_cast">$EXP[VidInfo_Row_cast]</expression>
+	<expression name="VidInfo_Nav_cast">$EXP[VidInfo_Show_cast]</expression>
 	<expression name="VidInfo_Nav_reviews">$EXP[VidInfo_Row_reviews]</expression>
 	<variable name="VidInfo_OriginType">
 		<value condition="$EXP[VidInfo_IsPerson]">person</value>
@@ -2576,11 +2579,11 @@
 			</control>
 		</control>
 	</include>
-	<!-- The rows below the cast: places 1 to 7 of a film or show, 8 to 10 of a person. Which row stands in a place is chosen in the
+	<!-- The rows: places 1 to 8 of a film or show, 9 to 11 of a person. Which row stands in a place is chosen in the
 	     skin settings (Skin.String(district.info.order.<n>) / (district.info.porder.<n>), $EXP[DS_Info<n>_<row>] / $EXP[DS_InfoP<n>_<row>]);
 	     Kodi reads the window again when that changes, so it is fixed while the page is open. Ids by place <n>:
 	       6993<n> the group around its list (Up / Down go there), 6994<n> it can take the focus, 6995<n> the focus is there or further down
-	     and by row <k> (crew 1, set 2, recs 3, similar 4, videos 5, images 6, reviews 7, pmovies 8, ptv 9, pcrew 10, cast 11 and 12):
+	     and by row <k> (crew 1, set 2, recs 3, similar 4, videos 5, images 6, reviews 7, pmovies 8, ptv 9, pcrew 10, cast 11):
 	       6996<k> it stands above the focused row, 6997<k> its load step has come, 6998<k> the time its empty list shows to load -->
 	<expression name="VidInfo_Place1">Control.IsVisible(69941)</expression>
 	<expression name="VidInfo_Place2">Control.IsVisible(69942)</expression>
@@ -2592,8 +2595,8 @@
 	<expression name="VidInfo_Place8">Control.IsVisible(69948)</expression>
 	<expression name="VidInfo_Place9">Control.IsVisible(69949)</expression>
 	<expression name="VidInfo_Place10">Control.IsVisible(699410)</expression>
-	<expression name="VidInfo_Above_tcast">Control.IsVisible(699611)</expression>
-	<expression name="VidInfo_Above_cast">Control.IsVisible(699612)</expression>
+	<expression name="VidInfo_Place11">Control.IsVisible(699411)</expression>
+	<expression name="VidInfo_Above_cast">Control.IsVisible(699611)</expression>
 	<expression name="VidInfo_Above_crew">Control.IsVisible(69961)</expression>
 	<expression name="VidInfo_Above_set">Control.IsVisible(69962)</expression>
 	<expression name="VidInfo_Above_recs">Control.IsVisible(69963)</expression>
@@ -2608,24 +2611,6 @@
 	<include name="VidInfo_DownRows">
 		<param name="when">true</param>
 		<definition>
-			<ondown condition="$PARAM[when] + $EXP[VidInfo_Nav_tcast]">9405</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + $EXP[VidInfo_Nav_cast]">50</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Place1]">69931</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Place2]">69932</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place3]">69933</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place4]">69934</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place5]">69935</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + $EXP[VidInfo_Place6]">69936</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + $EXP[VidInfo_Place7]">69937</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Nav_tcast] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-		</definition>
-	</include>
-	<!-- Down from the cast (0) and from place n -->
-	<include name="VidInfo_Down_0">
-		<param name="when">true</param>
-		<definition>
 			<ondown condition="$PARAM[when] + $EXP[VidInfo_Place1]">69931</ondown>
 			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Place2]">69932</ondown>
 			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place3]">69933</ondown>
@@ -2636,10 +2621,10 @@
 			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="$PARAM[when] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
 		</definition>
 	</include>
+	<!-- Down from place n -->
 	<include name="VidInfo_Down_1">
 		<definition>
 			<ondown condition="$EXP[VidInfo_Place2]">69932</ondown>
@@ -2651,8 +2636,9 @@
 			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_2">
@@ -2665,8 +2651,9 @@
 			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_3">
@@ -2678,8 +2665,9 @@
 			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_4">
@@ -2690,8 +2678,9 @@
 			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_5">
@@ -2701,8 +2690,9 @@
 			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_6">
@@ -2711,8 +2701,9 @@
 			<ondown condition="!$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_7">
@@ -2720,26 +2711,36 @@
 			<ondown condition="$EXP[VidInfo_Place8]">69938</ondown>
 			<ondown condition="!$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_8">
 		<definition>
 			<ondown condition="$EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_9">
 		<definition>
 			<ondown condition="$EXP[VidInfo_Place10]">699310</ondown>
-			<ondown condition="!$EXP[VidInfo_Place10] + $EXP[VidInfo_RowsDone]">9000</ondown>
-			<ondown condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+			<ondown condition="!$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_10">
+		<definition>
+			<ondown condition="$EXP[VidInfo_Place11]">699311</ondown>
+			<ondown condition="!$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<ondown condition="!$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
+		</definition>
+	</include>
+	<include name="VidInfo_Down_11">
 		<definition>
 			<ondown condition="$EXP[VidInfo_RowsDone]">9000</ondown>
 			<ondown condition="!$EXP[VidInfo_RowsDone]">noop</ondown>
@@ -2748,32 +2749,26 @@
 	<!-- Up from place n -->
 	<include name="VidInfo_Up_1">
 		<definition>
-			<onup condition="$EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="Control.IsVisible(9001)">9001</onup>
+			<onup condition="!Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_2">
 		<definition>
 			<onup condition="$EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_3">
 		<definition>
 			<onup condition="$EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_4">
@@ -2781,11 +2776,9 @@
 			<onup condition="$EXP[VidInfo_Place3]">69933</onup>
 			<onup condition="!$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_5">
@@ -2794,11 +2787,9 @@
 			<onup condition="!$EXP[VidInfo_Place4] + $EXP[VidInfo_Place3]">69933</onup>
 			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_6">
@@ -2808,11 +2799,9 @@
 			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place3]">69933</onup>
 			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_7">
@@ -2823,11 +2812,9 @@
 			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place3]">69933</onup>
 			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_8">
@@ -2839,11 +2826,9 @@
 			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place3]">69933</onup>
 			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_9">
@@ -2856,11 +2841,9 @@
 			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place3]">69933</onup>
 			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_10">
@@ -2874,16 +2857,36 @@
 			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place3]">69933</onup>
 			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
-			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + $EXP[VidInfo_Nav_cast]">50</onup>
-			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + $EXP[VidInfo_Nav_tcast]">9405</onup>
-			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Nav_cast] + !$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
+		</definition>
+	</include>
+	<include name="VidInfo_Up_11">
+		<definition>
+			<onup condition="$EXP[VidInfo_Place10]">699310</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + $EXP[VidInfo_Place9]">69939</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place8]">69938</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place7]">69937</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place6]">69936</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + $EXP[VidInfo_Place5]">69935</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + $EXP[VidInfo_Place4]">69934</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place3]">69933</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9001)">9001</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
+			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
 		</definition>
 	</include>
 	<!-- place n shows its row (what = Row) or sets its flags (what = Flags) -->
 	<include name="VidInfo_TitlePlace">
 		<definition>
+			<include content="VidInfo_Place$PARAM[what]_cast" condition="$EXP[DS_Info$PARAM[n]_cast]">
+				<param name="n" value="$PARAM[n]"/>
+				<param name="next" value="$PARAM[next]"/>
+				<param name="step" value="$PARAM[step]"/>
+			</include>
 			<include content="VidInfo_Place$PARAM[what]_crew" condition="$EXP[DS_Info$PARAM[n]_crew]">
 				<param name="n" value="$PARAM[n]"/>
 				<param name="next" value="$PARAM[next]"/>
@@ -2955,6 +2958,23 @@
 			<control type="image" id="6994$PARAM[n]"><width>0</width><height>0</height><texture/><visible>$PARAM[nav]</visible></control>
 			<control type="image" id="6995$PARAM[n]"><width>0</width><height>0</height><texture/><visible>$PARAM[focus] | Control.IsVisible(6995$PARAM[next])</visible></control>
 			<control type="image" id="6996$PARAM[k]"><width>0</width><height>0</height><texture/><visible>Control.IsVisible($PARAM[group]) + Control.IsVisible(6995$PARAM[next])</visible></control>
+		</definition>
+	</include>
+	<include name="VidInfo_PlaceFlags_cast">
+		<definition>
+			<include content="VidInfo_StepFlags">
+				<param name="k" value="11"/>
+				<param name="step" value="$PARAM[step]"/>
+				<param name="wake" value="false"/>
+			</include>
+			<include content="VidInfo_RowFlags">
+				<param name="k" value="11"/>
+				<param name="n" value="$PARAM[n]"/>
+				<param name="next" value="$PARAM[next]"/>
+				<param name="nav" value="$EXP[VidInfo_Nav_cast]"/>
+				<param name="focus" value="Control.HasFocus(9405) | Control.HasFocus(50)"/>
+				<param name="group" value="9407"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_PlaceFlags_crew">
@@ -3119,21 +3139,28 @@
 			<height>0</height>
 			<include content="VidInfo_PersonPlace">
 				<param name="what" value="Flags"/>
-				<param name="n" value="10"/>
+				<param name="n" value="11"/>
 				<param name="p" value="3"/>
+				<param name="next" value="12"/>
+			</include>
+			<include content="VidInfo_PersonPlace">
+				<param name="what" value="Flags"/>
+				<param name="n" value="10"/>
+				<param name="p" value="2"/>
 				<param name="next" value="11"/>
 			</include>
 			<include content="VidInfo_PersonPlace">
 				<param name="what" value="Flags"/>
 				<param name="n" value="9"/>
-				<param name="p" value="2"/>
+				<param name="p" value="1"/>
 				<param name="next" value="10"/>
 			</include>
-			<include content="VidInfo_PersonPlace">
+			<include content="VidInfo_TitlePlace">
 				<param name="what" value="Flags"/>
 				<param name="n" value="8"/>
-				<param name="p" value="1"/>
 				<param name="next" value="9"/>
+				<param name="step" value="$EXP[VidInfo_Step3]"/>
+				<param name="wake" value="$EXP[VidInfo_Wake3]"/>
 			</include>
 			<include content="VidInfo_TitlePlace">
 				<param name="what" value="Flags"/>
@@ -3153,8 +3180,8 @@
 				<param name="what" value="Flags"/>
 				<param name="n" value="5"/>
 				<param name="next" value="6"/>
-				<param name="step" value="$EXP[VidInfo_Step3]"/>
-				<param name="wake" value="$EXP[VidInfo_Wake3]"/>
+				<param name="step" value="$EXP[VidInfo_Step2]"/>
+				<param name="wake" value="$EXP[VidInfo_Wake2]"/>
 			</include>
 			<include content="VidInfo_TitlePlace">
 				<param name="what" value="Flags"/>
@@ -3167,8 +3194,8 @@
 				<param name="what" value="Flags"/>
 				<param name="n" value="3"/>
 				<param name="next" value="4"/>
-				<param name="step" value="$EXP[VidInfo_Step2]"/>
-				<param name="wake" value="$EXP[VidInfo_Wake2]"/>
+				<param name="step" value="$EXP[VidInfo_Late]"/>
+				<param name="wake" value="$EXP[VidInfo_Wake]"/>
 			</include>
 			<include content="VidInfo_TitlePlace">
 				<param name="what" value="Flags"/>
@@ -3181,18 +3208,13 @@
 				<param name="what" value="Flags"/>
 				<param name="n" value="1"/>
 				<param name="next" value="2"/>
-				<param name="step" value="$EXP[VidInfo_Late]"/>
-				<param name="wake" value="$EXP[VidInfo_Wake]"/>
+				<param name="step" value="true"/>
+				<param name="wake" value="!$EXP[VidInfo_Settled]"/>
 			</include>
-			<control type="image" id="699611"><width>0</width><height>0</height><texture/><visible>Control.IsVisible(9406) + [Control.HasFocus(50) | Control.IsVisible(69951)]</visible></control>
-			<control type="image" id="699612"><width>0</width><height>0</height><texture/><visible>Control.IsVisible(9401) + Control.IsVisible(69951)</visible></control>
 		</control>
 	</include>
 	<include name="VidInfo_RowsScroll">
 		<!-- one slide per row above the focused one, as high as that row; the order of the rows does not matter here -->
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_tcast]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
 		<animation type="Conditional" condition="$EXP[VidInfo_Above_cast]" reversible="true">
 			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
 		</animation>
@@ -3244,123 +3266,6 @@
 			<!-- person pages have no lower cards: the rows start right under the hero -->
 			<animation effect="slide" start="0,0" end="0,-56" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
 			<!-- title and cards as far apart as on Home (Home_CardHeader): the title's middle 26 above the cards -->
-			<control type="group" id="9406">
-				<left>page_margin</left>
-				<top>50</top>
-				<width>page_width</width>
-				<height>388</height>
-				<visible>$EXP[VidInfo_Show_tcast]</visible>
-				<control type="label">
-					<left>-40</left>
-					<top>34</top>
-					<width>900</width>
-					<height>32</height>
-					<aligny>center</aligny>
-					<font>serif_28</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$LOCALIZE[31372]</label>
-				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
-				<control type="group">
-					<left>-58</left>
-					<top>58</top>
-					<width>1858</width>
-					<height>320</height>
-					<visible>!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating</visible>
-					<include>Anim_FadeVisible</include>
-					<include content="Anim_SkeletonPulse">
-						<param name="cond" value="!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating"/>
-					</include>
-					<include>VidInfo_SkeletonPosters</include>
-					<include content="DS_FocusRingAt">
-						<param name="left" value="18"/>
-						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
-						<param name="r" value="16"/>
-						<param name="visible" value="Control.HasFocus(9405)"/>
-					</include>
-				</control>
-				<control type="list" id="9405">
-					<left>-58</left>
-					<top>58</top>
-					<width>1858</width>
-					<height>320</height>
-					<orientation>horizontal</orientation>
-					<preloaditems>1</preloaditems>
-					<scrolltime tween="sine" easing="out">260</scrolltime>
-					<onfocus condition="String.IsEmpty(Window(Home).Property(district.info.late))">SetProperty(district.info.late,1,home)</onfocus>
-					<onup condition="Control.IsVisible(9001)">9001</onup>
-					<onup condition="!Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-					<onup condition="!Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
-					<ondown condition="$EXP[VidInfo_Nav_cast]">50</ondown>
-					<include content="VidInfo_Down_0">
-						<param name="when" value="!$EXP[VidInfo_Nav_cast]"/>
-					</include>
-					<!-- endless, as the rows on Home (own id = Kodi wraps around); all rows of films and shows -->
-					<onleft>9405</onleft>
-					<onright>9405</onright>
-					<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
-					<onclick condition="$EXP[DS_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9405).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
-					<itemlayout width="172" height="320">
-						<include content="VidInfo_CastItem">
-							<param name="listid" value="9405"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="172" height="320" infoupdate="100">
-						<include content="VidInfo_CastItem">
-							<param name="listid" value="9405"/>
-							<param name="focused" value="true"/>
-						</include>
-					</focusedlayout>
-					<content target="videos">$VAR[VidInfo_Path_tcast]</content>
-				</control>
-			</control>
-			<control type="group" id="9401">
-				<left>page_margin</left>
-				<top>50</top>
-				<width>page_width</width>
-				<height>388</height>
-				<visible>Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</visible>
-				<control type="label">
-					<left>-40</left>
-					<top>34</top>
-					<width>900</width>
-					<height>32</height>
-					<aligny>center</aligny>
-					<font>serif_28</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$VAR[VidInfo_CastHeader]</label>
-				</control>
-				<control type="list" id="50">
-					<left>-58</left>
-					<top>58</top>
-					<width>1858</width>
-					<height>320</height>
-					<orientation>horizontal</orientation>
-					<preloaditems>1</preloaditems>
-					<scrolltime tween="sine" easing="out">260</scrolltime>
-					<onfocus condition="String.IsEmpty(Window(Home).Property(district.info.late))">SetProperty(district.info.late,1,home)</onfocus>
-					<onup condition="$EXP[VidInfo_Nav_tcast]">9405</onup>
-					<onup condition="!$EXP[VidInfo_Nav_tcast] + Control.IsVisible(9001)">9001</onup>
-					<onup condition="!$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + Control.IsVisible(9002)">9002</onup>
-					<onup condition="!$EXP[VidInfo_Nav_tcast] + !Control.IsVisible(9001) + !Control.IsVisible(9002)">9000</onup>
-					<include>VidInfo_Down_0</include>
-					<onleft>50</onleft>
-					<onright>50</onright>
-					<itemlayout width="172" height="320">
-						<include content="VidInfo_CastItem">
-							<param name="listid" value="50"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="172" height="320" infoupdate="100">
-						<include content="VidInfo_CastItem">
-							<param name="listid" value="50"/>
-							<param name="focused" value="true"/>
-						</include>
-					</focusedlayout>
-				</control>
-			</control>
 			<!-- the rows in the order chosen in the skin settings -->
 			<include content="VidInfo_TitlePlace">
 				<param name="what" value="Row"/>
@@ -3390,22 +3295,150 @@
 				<param name="what" value="Row"/>
 				<param name="n" value="7"/>
 			</include>
-			<include content="VidInfo_PersonPlace">
+			<include content="VidInfo_TitlePlace">
 				<param name="what" value="Row"/>
 				<param name="n" value="8"/>
-				<param name="p" value="1"/>
 			</include>
 			<include content="VidInfo_PersonPlace">
 				<param name="what" value="Row"/>
 				<param name="n" value="9"/>
-				<param name="p" value="2"/>
+				<param name="p" value="1"/>
 			</include>
 			<include content="VidInfo_PersonPlace">
 				<param name="what" value="Row"/>
 				<param name="n" value="10"/>
+				<param name="p" value="2"/>
+			</include>
+			<include content="VidInfo_PersonPlace">
+				<param name="what" value="Row"/>
+				<param name="n" value="11"/>
 				<param name="p" value="3"/>
 			</include>
 		</control>
+	</include>
+	<include name="VidInfo_PlaceRow_cast">
+		<definition>
+			<!-- the group around both lists: a hidden group leaves its children as they were, so whether one of them shows is
+			     only certain together with 9407 (district_studio.py, row_visible) -->
+			<control type="group" id="9407">
+				<left>page_margin</left>
+				<top>50</top>
+				<width>page_width</width>
+				<height>388</height>
+				<visible>$EXP[VidInfo_Show_cast]</visible>
+				<control type="group" id="6993$PARAM[n]">
+					<control type="group" id="9406">
+						<left>0</left>
+						<top>0</top>
+						<width>page_width</width>
+						<height>388</height>
+						<visible>$EXP[VidInfo_Show_tcast]</visible>
+						<control type="label">
+							<left>-40</left>
+							<top>34</top>
+							<width>900</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>serif_28</font>
+							<textcolor>$VAR[DS_Ink]</textcolor>
+							<label>$LOCALIZE[31372]</label>
+						</control>
+						<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
+						<control type="group">
+							<left>-58</left>
+							<top>58</top>
+							<width>1858</width>
+							<height>320</height>
+							<visible>!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating</visible>
+							<include>Anim_FadeVisible</include>
+							<include content="Anim_SkeletonPulse">
+								<param name="cond" value="!Integer.IsGreater(Container(9405).NumItems,0) + Container(9405).IsUpdating"/>
+							</include>
+							<include>VidInfo_SkeletonPosters</include>
+							<include content="DS_FocusRingAt">
+								<param name="left" value="18"/>
+								<param name="top" value="18"/>
+								<param name="width" value="146"/>
+								<param name="height" value="219"/>
+								<param name="r" value="16"/>
+								<param name="visible" value="Control.HasFocus(9405)"/>
+							</include>
+						</control>
+						<control type="list" id="9405">
+							<left>-58</left>
+							<top>58</top>
+							<width>1858</width>
+							<height>320</height>
+							<orientation>horizontal</orientation>
+							<preloaditems>1</preloaditems>
+							<scrolltime tween="sine" easing="out">260</scrolltime>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(district.info.late))">SetProperty(district.info.late,1,home)</onfocus>
+							<include>VidInfo_Up_$PARAM[n]</include>
+							<include>VidInfo_Down_$PARAM[n]</include>
+							<!-- endless, as the rows on Home (own id = Kodi wraps around); all rows of films and shows -->
+							<onleft>9405</onleft>
+							<onright>9405</onright>
+							<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
+							<onclick condition="$EXP[DS_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9405).ListItem.Property(tmdb_id)],tmdb_type=person,$VAR[VidInfo_Origin])</onclick>
+							<itemlayout width="172" height="320">
+								<include content="VidInfo_CastItem">
+									<param name="listid" value="9405"/>
+								</include>
+							</itemlayout>
+							<focusedlayout width="172" height="320" infoupdate="100">
+								<include content="VidInfo_CastItem">
+									<param name="listid" value="9405"/>
+									<param name="focused" value="true"/>
+								</include>
+							</focusedlayout>
+							<content target="videos">$VAR[VidInfo_Path_tcast]</content>
+						</control>
+					</control>
+					<control type="group" id="9401">
+						<left>0</left>
+						<top>0</top>
+						<width>page_width</width>
+						<height>388</height>
+						<visible>$EXP[VidInfo_Row_cast]</visible>
+						<control type="label">
+							<left>-40</left>
+							<top>34</top>
+							<width>900</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>serif_28</font>
+							<textcolor>$VAR[DS_Ink]</textcolor>
+							<label>$VAR[VidInfo_CastHeader]</label>
+						</control>
+						<control type="list" id="50">
+							<left>-58</left>
+							<top>58</top>
+							<width>1858</width>
+							<height>320</height>
+							<orientation>horizontal</orientation>
+							<preloaditems>1</preloaditems>
+							<scrolltime tween="sine" easing="out">260</scrolltime>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(district.info.late))">SetProperty(district.info.late,1,home)</onfocus>
+							<include>VidInfo_Up_$PARAM[n]</include>
+							<include>VidInfo_Down_$PARAM[n]</include>
+							<onleft>50</onleft>
+							<onright>50</onright>
+							<itemlayout width="172" height="320">
+								<include content="VidInfo_CastItem">
+									<param name="listid" value="50"/>
+								</include>
+							</itemlayout>
+							<focusedlayout width="172" height="320" infoupdate="100">
+								<include content="VidInfo_CastItem">
+									<param name="listid" value="50"/>
+									<param name="focused" value="true"/>
+								</include>
+							</focusedlayout>
+						</control>
+					</control>
+				</control>
+			</control>
+		</definition>
 	</include>
 	<include name="VidInfo_PlaceRow_crew">
 		<definition>
@@ -6398,8 +6431,8 @@
 	</variable>
 	<expression name="VidInfo_NoVotes">[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0.0)]</expression>
 	<expression name="VidInfo_InRows">!$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</expression>
-	<!-- focus below the topmost row there is (cast; person pages: the first of their rows): the page's art gives way to its blur -->
-	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_tcast] | $EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
+	<!-- focus below the topmost row there is: the page's art gives way to its blur -->
+	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>

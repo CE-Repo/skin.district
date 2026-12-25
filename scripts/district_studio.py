@@ -103,12 +103,14 @@ LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DB
             ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)'
             ' | String.IsEqual(ListItem.DBType,set)]')
 SET_LIST = 9662  # hidden list: the details of a collection's first film (Includes_Views_Video.xml)
-# the info dialog's rows: (list id, id of the card group around it). The cast comes first, the others in the order chosen in the
-# settings (rows_in_order); listed here in the default order, by their name in Skin.String(<prefix>.<place>)
+# the info dialog's rows: (list id, id of the card group around it), in the order chosen in the settings (rows_in_order);
+# listed here in the default order, by their name in Skin.String(<prefix>.<place>). The cast has two lists, TMDb's and
+# Kodi's own, and shows one of them
 CAST_ROWS = ((9405, 9406), (50, 9401))
-TITLE_ROWS = {'crew': (9410, 9411), 'set': (9420, 9421), 'recs': (9430, 9431), 'similar': (9440, 9441),
-              'videos': (9450, 9451), 'images': (9460, 9461), 'reviews': (9470, 9471)}
-PERSON_ROWS = {'pmovies': (9480, 9481), 'ptv': (9485, 9486), 'pcrew': (9490, 9491)}
+CAST_GROUP = 9407  # around both
+TITLE_ROWS = {'cast': CAST_ROWS, 'crew': ((9410, 9411),), 'set': ((9420, 9421),), 'recs': ((9430, 9431),),
+              'similar': ((9440, 9441),), 'videos': ((9450, 9451),), 'images': ((9460, 9461),), 'reviews': ((9470, 9471),)}
+PERSON_ROWS = {'pmovies': ((9480, 9481),), 'ptv': ((9485, 9486),), 'pcrew': ((9490, 9491),)}
 TITLE_ORDER, PERSON_ORDER = 'district.info.order', 'district.info.porder'
 ROWS_SECS = 20.0   # the rows are kept on their first item this long after opening (they load in steps, until 5 s)
 # which title the dialog shows (DialogVideoInfo.xml sets them once when it opens). Not its IMDb number or the show's
@@ -188,27 +190,31 @@ def lazy_pages(home, state, tmdb_type, person, focused):
 
 
 def rows_in_order(prefix, rows):
-    """The rows from top to bottom, as the info page shows them (an empty place: the default order)"""
+    """The rows from top to bottom, as the info page shows them (nothing saved, or an incomplete order: the default one)"""
     chosen = info_labels(*['Skin.String(%s.%d)' % (prefix, place) for place in range(1, len(rows) + 1)])
-    return [rows.get(key) or rows[default] for key, default in zip(chosen, rows)]
+    return [row for key in (chosen if set(chosen) == set(rows) else rows) for row in rows[key]]
+
+
+def row_visible(group_id):
+    """The card group of a row shows. Kodi leaves the two groups of the cast as they were when the one around them hides"""
+    around = 'Control.IsVisible(%d) + ' % CAST_GROUP if group_id in [group for _list, group in CAST_ROWS] else ''
+    return xbmc.getCondVisibility('%sControl.IsVisible(%d)' % (around, group_id))
 
 
 def rescue_focus(focused):
     """Focus sits in a row whose card has just been hidden (it loaded empty): move it up."""
-    rows = list(CAST_ROWS) + rows_in_order(TITLE_ORDER, TITLE_ROWS) + rows_in_order(PERSON_ORDER, PERSON_ROWS)
+    rows = rows_in_order(TITLE_ORDER, TITLE_ROWS) + rows_in_order(PERSON_ORDER, PERSON_ROWS)
     for index, (list_id, group_id) in enumerate(rows):
         if list_id != focused:
             continue
-        if xbmc.getCondVisibility('Control.IsVisible(%d)' % group_id):
+        if row_visible(group_id):
             return
-        for above, above_group in reversed(rows[:index]):
-            if xbmc.getCondVisibility('Control.IsVisible(%d)' % above_group):
-                xbmc.executebuiltin('SetFocus(%d)' % above)
-                return
-        # person pages: nothing above (no buttons), so the next row below
-        for below, below_group in rows[index + 1:]:
-            if xbmc.getCondVisibility('Control.IsVisible(%d)' % below_group):
-                xbmc.executebuiltin('SetFocus(%d)' % below)
+        # the other list of the cast, in the same place
+        same = [row for row in CAST_ROWS if (list_id, group_id) in CAST_ROWS and row[0] != focused]
+        # the rows above; person pages: nothing above (no buttons), so the next row below
+        for other, other_group in same + rows[:index][::-1] + rows[index + 1:]:
+            if row_visible(other_group):
+                xbmc.executebuiltin('SetFocus(%d)' % other)
                 return
         for fallback in (9001, 9002):  # story card, person hero card
             if xbmc.getCondVisibility('Control.IsVisible(%d)' % fallback):
@@ -227,8 +233,8 @@ def row_starts():
         title = [tmdb_id]
     back = _opened.get(kind) == title and _opened.get('last') != title
     _opened[kind] = _opened['last'] = title
-    rows = PERSON_ROWS.values() if kind == 'person' else CAST_ROWS + tuple(TITLE_ROWS.values())
-    return RowStarts(() if back else [list_id for list_id, _group in rows])
+    rows = (PERSON_ROWS if kind == 'person' else TITLE_ROWS).values()
+    return RowStarts(() if back else [list_id for row in rows for list_id, _group in row])
 
 
 def person_focus(state, tmdb_type, person, focused):
@@ -239,7 +245,7 @@ def person_focus(state, tmdb_type, person, focused):
         return False
     if state.get('person') == person:
         return False
-    if focused == BIO_BUTTON or focused in [list_id for list_id, _group in PERSON_ROWS.values()]:
+    if focused == BIO_BUTTON or focused in [row[0][0] for row in PERSON_ROWS.values()]:
         state['person'] = person
         return False
     now = time.time()
