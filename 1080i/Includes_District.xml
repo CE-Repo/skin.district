@@ -76,13 +76,13 @@
 	     for 15 s (with every tick), and every few seconds Cycle fanart on. Video OSD lists (district_streams.py) and search (district_search.py): their window is open -->
 	<variable name="DSPy_Idle15"><value condition="System.IdleTime(15)">1</value></variable>
 	<!-- District: the fanart Home shows now, for Home's ambient background (district_host.py, Ambient) -->
-	<variable name="DSPy_AmbientArt"><value condition="Window.IsActive(home) + !Skin.HasSetting(district.home.noambient) + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]">$VAR[Home_HeroArtNow]</value></variable>
+	<variable name="DSPy_AmbientArt"><value condition="Window.IsActive(home) + !$EXP[DS_NoAmbient] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]">$VAR[Home_HeroArtNow]</value></variable>
 	<!-- the fanart the video info shows now, for its blurred art (district_host.py, InfoBlur) -->
 	<variable name="DSPy_InfoArt"><value condition="Window.IsActive(movieinformation) + !$EXP[VidInfo_IsPerson]">$VAR[VidInfo_Fanart]</value><value condition="Window.IsActive(movieinformation)">$VAR[VidInfo_PersonArtNow]</value></variable>
 	<!-- the picture behind the library: the focused item's (district_host.py, LibBlur); in Spotlight the fanart it shows, in the
 	     search that of a hit (Includes_Search.xml) -->
 	<variable name="DSPy_LibArt">
-		<value condition="Skin.HasSetting(district.lib.noblur)"/>
+		<value condition="$EXP[DS_NoLibBlur]"/>
 		<value condition="Window.IsActive(1150)">$VAR[Search_BackArt]</value>
 		<value condition="$EXP[DSPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
 		<value condition="$EXP[DSPyE_LibFront]">$VAR[VidView_BackArt]</value>
@@ -603,6 +603,10 @@
 	     background colour's accent below, always). With Film colour that is only the default: it shows until a cover gives
 	     a colour (and for colourless covers); after that the last film's colour stays, except where the page has no fanart (DSPy_Plain) -->
 	<expression name="DS_FixedMode">String.IsEqual(Skin.String(district.colour.mode),fixed)</expression>
+	<!-- with Fixed colour nothing takes its colour from the focused item: no blurred picture behind the lists and the search, none
+	     beside Home's fanart, whatever their own settings say -->
+	<expression name="DS_NoLibBlur">Skin.HasSetting(district.lib.noblur) | $EXP[DS_FixedMode]</expression>
+	<expression name="DS_NoAmbient">Skin.HasSetting(district.home.noambient) | $EXP[DS_FixedMode]</expression>
 	<!-- Home's picture for the film colour, next to the clearlogo (DSPy_Logo): while the spotlight's buttons show, the
 	     fanart behind them; without buttons the cover - on a row the focused card's (empty here: the script reads it
 	     itself), else (menu bar) the spotlight's. The search: the focused hit's cover -->
