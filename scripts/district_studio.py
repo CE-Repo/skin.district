@@ -103,10 +103,13 @@ LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DB
             ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)'
             ' | String.IsEqual(ListItem.DBType,set)]')
 SET_LIST = 9662  # hidden list: the details of a collection's first film (Includes_Views_Video.xml)
-# the info dialog's rows, top to bottom: (list id, id of the card group around it)
-ROWS = ((9405, 9406), (50, 9401), (9410, 9411), (9420, 9421), (9430, 9431), (9440, 9441), (9450, 9451),
-        (9460, 9461), (9470, 9471), (9480, 9481), (9485, 9486), (9490, 9491))
-PERSON_ROWS = ((9480, 9481), (9485, 9486), (9490, 9491))
+# the info dialog's rows: (list id, id of the card group around it). The cast comes first, the others in the order chosen in the
+# settings (rows_in_order); listed here in the default order, by their name in Skin.String(<prefix>.<place>)
+CAST_ROWS = ((9405, 9406), (50, 9401))
+TITLE_ROWS = {'crew': (9410, 9411), 'set': (9420, 9421), 'recs': (9430, 9431), 'similar': (9440, 9441),
+              'videos': (9450, 9451), 'images': (9460, 9461), 'reviews': (9470, 9471)}
+PERSON_ROWS = {'pmovies': (9480, 9481), 'ptv': (9485, 9486), 'pcrew': (9490, 9491)}
+TITLE_ORDER, PERSON_ORDER = 'district.info.order', 'district.info.porder'
 ROWS_SECS = 20.0   # the rows are kept on their first item this long after opening (they load in steps, until 5 s)
 # which title the dialog shows (DialogVideoInfo.xml sets them once when it opens). Not its IMDb number or the show's
 # name: TMDb Helper leaves them out when it opens the title again on the way back from a person
@@ -184,19 +187,26 @@ def lazy_pages(home, state, tmdb_type, person, focused):
             home.setProperty(LAZY + row, str(pages + 1))
 
 
+def rows_in_order(prefix, rows):
+    """The rows from top to bottom, as the info page shows them (an empty place: the default order)"""
+    chosen = info_labels(*['Skin.String(%s.%d)' % (prefix, place) for place in range(1, len(rows) + 1)])
+    return [rows.get(key) or rows[default] for key, default in zip(chosen, rows)]
+
+
 def rescue_focus(focused):
     """Focus sits in a row whose card has just been hidden (it loaded empty): move it up."""
-    for index, (list_id, group_id) in enumerate(ROWS):
+    rows = list(CAST_ROWS) + rows_in_order(TITLE_ORDER, TITLE_ROWS) + rows_in_order(PERSON_ORDER, PERSON_ROWS)
+    for index, (list_id, group_id) in enumerate(rows):
         if list_id != focused:
             continue
         if xbmc.getCondVisibility('Control.IsVisible(%d)' % group_id):
             return
-        for above, above_group in reversed(ROWS[:index]):
+        for above, above_group in reversed(rows[:index]):
             if xbmc.getCondVisibility('Control.IsVisible(%d)' % above_group):
                 xbmc.executebuiltin('SetFocus(%d)' % above)
                 return
         # person pages: nothing above (no buttons), so the next row below
-        for below, below_group in ROWS[index + 1:]:
+        for below, below_group in rows[index + 1:]:
             if xbmc.getCondVisibility('Control.IsVisible(%d)' % below_group):
                 xbmc.executebuiltin('SetFocus(%d)' % below)
                 return
@@ -217,7 +227,7 @@ def row_starts():
         title = [tmdb_id]
     back = _opened.get(kind) == title and _opened.get('last') != title
     _opened[kind] = _opened['last'] = title
-    rows = PERSON_ROWS if kind == 'person' else [row for row in ROWS if row not in PERSON_ROWS]
+    rows = PERSON_ROWS.values() if kind == 'person' else CAST_ROWS + tuple(TITLE_ROWS.values())
     return RowStarts(() if back else [list_id for list_id, _group in rows])
 
 
@@ -229,7 +239,7 @@ def person_focus(state, tmdb_type, person, focused):
         return False
     if state.get('person') == person:
         return False
-    if focused == BIO_BUTTON or focused in [list_id for list_id, _group in PERSON_ROWS]:
+    if focused == BIO_BUTTON or focused in [list_id for list_id, _group in PERSON_ROWS.values()]:
         state['person'] = person
         return False
     now = time.time()
@@ -237,7 +247,7 @@ def person_focus(state, tmdb_type, person, focused):
         state['opened'] = (person, now)
     targets = [(BIO_BUTTON, BIO_BUTTON)]
     if now - state['opened'][1] >= BIO_WAIT:
-        targets += PERSON_ROWS
+        targets += rows_in_order(PERSON_ORDER, PERSON_ROWS)
     for control_id, shown_id in targets:
         if xbmc.getCondVisibility('Control.IsVisible(%d)' % shown_id):
             xbmc.executebuiltin('SetFocus(%d)' % control_id)

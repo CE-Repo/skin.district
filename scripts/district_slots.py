@@ -13,6 +13,8 @@ RunScript(special://skin/scripts/district_slots.py,<arg>)
   cmenu:<n>                   place n of the own menu items: choose what a new one opens, or the options of the one there
   pill:<n> / pill2:<n>        choose what place n of the info line's row 1 / row 2 shows (home hero, library, info page, video OSD)
   pill:pack                   info line: the chosen entries of both rows in the first places
+  info:<n> / pinfo:<n>        choose the widget in place n of the info page of a film or show / of a person
+  info:pack                   info page: the chosen widgets of both in the first places
   probe                       check which plugin custom rows have their add-on installed
 """
 import json
@@ -74,16 +76,27 @@ RATING_CHOICES = [
     ('trakt', 'Trakt', 'color/trakt', 31891), ('letterboxd', 'Letterboxd', 'color/letterboxd', 31891),
     ('rogerebert', 'Roger Ebert', 'rogerebert_m', 31892), ('myanimelist', 'MyAnimeList', 'color/mal', 31893),
 ]
-# the two rows of the info line: order prefix, tile of place n = tiles + n, default order: key, name, what it shows, picture
-PILL_HIDE = 'district.hero.hide.%s'
-PILL_ROWS = {
-    'pill': ('district.pill', 9630, [
+# rows of places in the settings: order prefix, hide setting, tile of place n = tiles + n, default order: key, name, what it
+# shows, picture. The two rows of the info line, the widgets on the info page of a film or show (below its cast) and of a person
+# (Includes_VideoInfo.xml, VidInfo_TitlePlace / VidInfo_PersonPlace)
+PLACE_ROWS = {
+    'pill': ('district.pill', 'district.hero.hide.%s', 9630, [
         ('res', 31131, 31924, 'resolution_l'), ('hdr', 31132, 31925, 'sun_l'), ('audio', 31133, 31926, 'audio_l'),
         ('atmos', 'Dolby Atmos', 31927, 'surround_l'),
     ]),
-    'pill2': ('district.pill2', 9640, [
+    'pill2': ('district.pill2', 'district.hero.hide.%s', 9640, [
         ('runtime', 31134, 31928, 'clock_l'), ('age', 31135, 31929, 'age_l'), ('year', 31136, 31930, 'calendar_l'),
         ('genre', 31140, 31931, 'tag_l'), ('end', 31659, 31932, 'flag_l'),
+    ]),
+    'info': ('district.info.order', 'district.info.hide.%s', 9750, [
+        ('crew', 31820, 31902, 'clapper_l'), ('set', 31821, 31903, 'stack_l'),
+        ('recs', 31822, 31904, 'thumb_l'), ('similar', 31823, 31905, 'similar_l'),
+        ('videos', 31824, 31906, 'play_l'), ('images', 31825, 31907, 'picture_l'),
+        ('reviews', 31826, 31908, 'chat_l'),
+    ]),
+    'pinfo': ('district.info.porder', 'district.info.hide.%s', 9757, [
+        ('pmovies', 31331, 31909, 'film_l'), ('ptv', 31332, 31910, 'tv_l'),
+        ('pcrew', 31851, 31911, 'camera_l'),
     ]),
 }
 
@@ -676,8 +689,8 @@ def rating(place):
 SLOT_SCAN = 13  # saved orders may hold keys that were dropped later
 
 
-def pill_order(kind):
-    prefix, _tiles, choices = PILL_ROWS[kind]
+def places_order(kind):
+    prefix, _hide, _tiles, choices = PLACE_ROWS[kind]
     default = [choice[0] for choice in choices]
     stored = [skin_string('%s.%d' % (prefix, i)) for i in range(1, SLOT_SCAN + 1)]
     order = []
@@ -694,42 +707,42 @@ def pill_order(kind):
     return order
 
 
-def pill_shown(key):
-    return not xbmc.getCondVisibility('Skin.HasSetting(%s)' % (PILL_HIDE % key))
+def places_shown(kind, key):
+    return not xbmc.getCondVisibility('Skin.HasSetting(%s)' % (PLACE_ROWS[kind][1] % key))
 
 
-def pill_chosen(kind):
+def places_chosen(kind):
     """The entries of the row that show, in their order: place 1, 2, ..."""
-    return [key for key in pill_order(kind) if pill_shown(key)]
+    return [key for key in places_order(kind) if places_shown(kind, key)]
 
 
-def pill_save(kind, chosen):
+def places_save(kind, chosen):
     """Put these entries in the first places of the row and hide the others"""
-    prefix = PILL_ROWS[kind][0]
-    order = chosen + [key for key in pill_order(kind) if key not in chosen]
+    prefix, hide = PLACE_ROWS[kind][:2]
+    order = chosen + [key for key in places_order(kind) if key not in chosen]
     for i in range(1, SLOT_SCAN + 1):
         name, key = '%s.%d' % (prefix, i), order[i - 1] if i <= len(order) else ''
         if skin_string(name) != key:
             set_string(name, key)
     for key in order:
-        if pill_shown(key) != (key in chosen):
-            builtin(('Skin.Reset(%s)' if key in chosen else 'Skin.SetBool(%s)') % (PILL_HIDE % key))
+        if places_shown(kind, key) != (key in chosen):
+            builtin(('Skin.Reset(%s)' if key in chosen else 'Skin.SetBool(%s)') % (hide % key))
 
 
-def pill_pack():
-    for kind in PILL_ROWS:
-        pill_save(kind, pill_chosen(kind))
+def places_pack(*kinds):
+    for kind in kinds:
+        places_save(kind, places_chosen(kind))
 
 
-def pill(kind, place):
-    _prefix, tiles, choices = PILL_ROWS[kind]
+def places(kind, place):
+    _prefix, _hide, tiles, choices = PLACE_ROWS[kind]
     if not 1 <= place <= len(choices):
         return
-    chosen = pill_chosen(kind)
+    chosen = places_chosen(kind)
     place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
                                          for key, name, text, picture in choices])
     if place:
-        pill_save(kind, chosen)
+        places_save(kind, chosen)
         builtin('SetFocus(%d)' % (tiles + place))
 
 
@@ -748,9 +761,11 @@ def main(args):
     elif parts[0] == 'rating' and len(parts) == 2:
         rating(int(parts[1]))
     elif parts[0] == 'pill' and len(parts) == 2 and parts[1] == 'pack':
-        pill_pack()
-    elif parts[0] in PILL_ROWS and len(parts) == 2:
-        pill(parts[0], int(parts[1]))
+        places_pack('pill', 'pill2')
+    elif parts[0] == 'info' and len(parts) == 2 and parts[1] == 'pack':
+        places_pack('info', 'pinfo')
+    elif parts[0] in PLACE_ROWS and len(parts) == 2:
+        places(parts[0], int(parts[1]))
     elif parts[0] == 'probe':
         probe()
     elif parts[0] == 'remove' and len(parts) == 3:
