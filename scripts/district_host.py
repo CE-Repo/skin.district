@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py) and change the number in
 # $EXP[DS_PyHostDown] with it
-REV = '87'
+REV = '88'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -82,7 +82,7 @@ class OnlineFanart:
     once per show in the library), and the fanart TMDb Helper had for them is remembered (KNOWN_MAX items):
     back on one, a random picture of it is shown without waiting for TMDb Helper.
     On Home (hold) the picture stays as long as its item has the focus, and coming back to the item brings another one;
-    elsewhere it changes every CYCLE_SECS."""
+    elsewhere it changes every CYCLE_SECS. Not called while Home's item cannot be read (run, gone)."""
 
     def __init__(self, home):
         self.home = home
@@ -90,7 +90,6 @@ class OnlineFanart:
         self.since = 0.0
         self.decks = {}       # id: its pictures still to come
         self.last = {}        # id: the picture it showed last
-        self.before = None    # (ident, picture) from before the item was gone for a moment
         self.shown = None
         self.waiting = False  # a new item: its first picture is taken as soon as its fanart is known
         self.shown_key = None  # the item key the shown picture belongs to
@@ -148,16 +147,6 @@ class OnlineFanart:
             # a new item (or back on an earlier one). As Arctic Fuse 3 with TMDb Helper's cycle: the picture
             # shown stays until the new item's random one is there. Without an id, or with extra fanart in
             # Kodi (TMDb Helper's own cycle shows those), it goes at once
-            if not item_id and not dbtype:  # no item: its list is loading again, maybe with the same one
-                if self.shown and self.id and self.shown_key == self.id[0]:
-                    self.before = (self.id, self.shown)
-            elif self.before:
-                back, picture = self.before
-                self.before = None
-                if hold and back == ident and not extras:  # the same one: the same picture
-                    self.id, self.since, self.waiting = ident, now, False
-                    self.show_picture(picture, key, show if own else '')
-                    return
             self.id, self.since, self.waiting = ident, now, bool(key) and not extras
             if not self.waiting:
                 self.drop()
@@ -658,7 +647,8 @@ NOT_FILMS = {99, 10763, 10764, 10767}  # TMDb genres: documentary, news, reality
 
 
 def known_for(credits, department=''):
-    """The backdrops of what a person is best known for (the most votes on TMDb), best known first. credits: TMDb's
+    """The backdrops of what a person is best known for (the most votes on TMDb), best known first, as {picture: its title,
+    'movie/<id>' or 'tv/<id>'}. credits: TMDb's
     person/<id>/combined_credits. Leading parts in films and shows (or, for a director, a writer ..., the work of that
     department); no documentaries, talk shows or appearances as oneself. Small parts only when there is little else."""
     leading, small = [], []
@@ -677,14 +667,14 @@ def known_for(credits, department=''):
             else:
                 lead = not acting and entry.get('department') == department
             (leading if lead else small).append(entry)
-    found = []
+    found = {}
     for entries in (leading, small):
         if len(found) >= PERSON_ENOUGH:
             break
         for entry in sorted(entries, key=lambda e: e.get('vote_count') or 0, reverse=True):
             picture = IMAGE_URL + entry['backdrop_path']
             if picture not in found and len(found) < PERSON_PICTURES:
-                found.append(picture)
+                found[picture] = '%s/%s' % ('tv' if entry.get('media_type') == 'tv' else 'movie', entry.get('id'))
     return found
 
 
@@ -695,16 +685,19 @@ class PersonFanart:
     from TMDb: the fanart of the page's film row, as soon as that has loaded."""
     PROP = 'district.personfanart'
     IDENT = window_labels('district.origin.tmdb_id') + ('ListItem.Property(department)',)
-    ROW = tuple('Container(9480).ListItemAbsolute(%d).Art(fanart)' % i for i in range(20))
+    ROW = tuple('Container(9480).ListItemAbsolute(%d).%s' % (i, part) for i in range(20)
+                for part in ('Art(fanart)', 'DBType', 'UniqueID(tmdb)'))
     SETTLE = 0.3      # the page (without TMDb: the row) stands still this long
     STALE_MAX = 3.0   # how long the last person's pictures are taken for a row not refreshed yet
     API_WAIT = 5.0    # how long TMDb's answer is awaited
 
-    def __init__(self, home):
+    def __init__(self, home, titles):
+        """titles: {picture: 'movie/<tmdb id>'}, filled here: the title gives the page its colour (TitleLogos)."""
         self.home = home
+        self.titles = titles
         self.since = None
         self.read = None   # (person, pictures) last drawn from the row
-        self.known = {}    # person: their pictures; None while TMDb is asked, [] without an answer
+        self.known = {}    # person: their pictures {picture: title}; None while TMDb is asked, {} without an answer
         self.decks = {}
         self.last = {}
 
@@ -714,7 +707,7 @@ class PersonFanart:
         if not state:
             if self.since is not None:
                 self.since = None
-                self.known = {person: pictures for person, pictures in self.known.items() if pictures != []}  # ask again
+                self.known = {person: pictures for person, pictures in self.known.items() if pictures != {}}  # ask again
             return
         if self.since is None:
             self.since = now
@@ -735,12 +728,12 @@ class PersonFanart:
         if pictures is None and now - self.since < self.API_WAIT:
             return
         if not pictures:
-            pictures = self.row(person, now) if state == 'rows' else []
+            pictures = self.row(person, now) if state == 'rows' else {}
         if pictures:
             self.draw(person, pictures)
 
     def ask(self, person, department):
-        pictures = []
+        pictures = {}
         try:
             from district_studio import reviews_api_key, reviews_get
             key = reviews_api_key()
@@ -752,18 +745,23 @@ class PersonFanart:
             self.known[person] = pictures
 
     def row(self, person, now):
-        pictures = list(dict.fromkeys(v for v in info_labels(*self.ROW) if v))
+        values = info_labels(*self.ROW)
+        pictures = {fanart: '%s/%s' % (kind, tmdb_id)
+                    for fanart, kind, tmdb_id in zip(values[::3], values[1::3], values[2::3]) if fanart}
         if self.read and self.read[0] != person and self.read[1] == pictures and now - self.since < self.STALE_MAX:
-            return []
+            return {}
         if pictures:
             self.read = (person, pictures)
         return pictures
 
     def draw(self, person, pictures):
-        deck = [p for p in self.decks.get(person, ()) if p in pictures] or pictures
+        deck = [p for p in self.decks.get(person, ()) if p in pictures] or list(pictures)
         picture = random.choice([p for p in deck if p != self.last.get(person)] or deck)
         self.decks[person] = [p for p in deck if p != picture]
         self.last[person] = picture
+        if len(self.titles) > KNOWN_MAX:
+            self.titles.clear()
+        self.titles[picture] = pictures[picture]
         self.home.setProperty(self.PROP, picture)
 
 
@@ -843,13 +841,13 @@ def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
     next_info = NextInfoFanart(home)
-    person = PersonFanart(home)
     ambient = Ambient(home)
     info_blur = InfoBlur(home)
     info_tile = InfoTile(home)
     lib_blur = LibBlur(home)
     light_logo = LightLogo(home)
     film = district_filmcolour.FilmColour(home)
+    person = PersonFanart(home, film.logos.titles)
     layer = PlayerLayer(home)
     sun = SunBar(home)
     sun.update()
@@ -904,11 +902,15 @@ def run(home, token, tasks=None):
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             key = fanart[-6:]
-            if key != last_key:
-                last_key, moved = key, now
-            if settled:
-                online.update(fanart[:-6], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now, on_home)
-            next_info.update(online, fanart[-1], info_open, now - moved)
+            # Home's item reads as nothing while a menu or dialog is open over it (Kodi looks for the list in the dialog), or
+            # while its list loads again: it keeps its pictures
+            gone = on_home and not info_open and not (fanart[-6] or fanart[-5] or fanart[-1])
+            if not gone:
+                if key != last_key:
+                    last_key, moved = key, now
+                if settled:
+                    online.update(fanart[:-6], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now, on_home)
+                next_info.update(online, fanart[-1], info_open, now - moved)
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK

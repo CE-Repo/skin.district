@@ -28,7 +28,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),87)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),88)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -117,7 +117,7 @@
 	     a cover has the focus, the chosen one on the keys, filters and recent searches -->
 	<expression name="DSPyE_PageWin">Window.IsActive(favouritesbrowser) | Window.IsActive(games) | Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)</expression>
 	<!-- the menus and dialogs with a panel of their own: they have the colour of the title behind them, or on a page without one
-	     that of the last title (DS_DlgPalette). Not here: the video and music info (the film's own page), the OSD's panels, and what only lies over
+	     that of the last title (DS_DlgPalette, DS_FilmPanels). Not here: the video and music info (the film's own page), the OSD's panels, and what only lies over
 	     the page (notification, busy, volume, seek bar).
 	     IsVisible, not IsActive: also while one fades out -->
 	<expression name="DSPyE_Menu">$EXP[DSPyE_MenuSkin] | $EXP[DSPyE_MenuKodi] | $EXP[DSPyE_MenuEdit] | $EXP[DSPyE_MenuTv]</expression>
@@ -130,23 +130,13 @@
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow) | Window.IsActive(1170)"/>
 		<value condition="Window.IsActive(1150) + [Control.HasFocus(9101) | Control.HasFocus(9103) | Control.HasFocus(9104) | Control.HasFocus(9105) | Control.HasFocus(9106) | Control.HasFocus(9107) | Control.HasFocus(9120) | Control.HasFocus(9121) | Control.HasFocus(9171) | Control.HasFocus(9172)]"/>
 		<value condition="Window.IsActive(1150)">1</value>
-		<!-- live TV has a colour of its own (DSPy_HomeFanart, the channel's logo), else the last one -->
+		<!-- live TV has a colour of its own (DSPy_ColourArt, the channel's logo), else the last one -->
 		<value condition="Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)">film</value>
 		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_PageWin]] + Container.IsUpdating"/>
 		<value condition="Window.IsActive(videos) + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
 		<value condition="Window.IsActive(music) + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(artist.fanart)) | String.StartsWith(ListItem.Art(artist.fanart),Default)] + [String.IsEmpty(ListItem.Art(albumartist.fanart)) | String.StartsWith(ListItem.Art(albumartist.fanart),Default)] + [String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)]]]">1</value>
 		<value condition="[$EXP[DSPyE_PageWin]] + [ListItem.IsParentFolder | [!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(fanart))]]">1</value>
 		<value condition="![Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_PageWin]]">1</value>
-	</variable>
-	<!-- the clearlogo the video info or, while its buttons show, Home's spotlight shows: the accent takes its
-	     colour (district_filmcolour.py). The original first, the cropped one of TMDb Helper comes later -->
-	<variable name="DSPy_Logo">
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfoEp]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + $EXP[Home_HeroFocused] + $EXP[DS_LogoHeroEp]">$INFO[Container(9101).ListItem.Art(tvshow.clearlogo)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + $EXP[Home_HeroFocused] + $EXP[DS_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + $EXP[Home_HeroFocused] + $EXP[DS_LogoHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<!-- the clearlogo the Video OSD shows, for the colour during playback (district_filmcolour.py, player_colour): the video's
 	     own first, as TMDb Helper's cropped copy (DS_LogoImgOSD) comes later -->
@@ -155,12 +145,29 @@
 		<value condition="$EXP[DS_OsdLogoOn] + Player.HasVideo + !$EXP[DSOSD_IsPVR] + !String.IsEmpty(Player.Art(clearlogo))">$INFO[Player.Art(clearlogo)]</value>
 		<value condition="$EXP[DS_OsdLogoOn] + Player.HasVideo + !$EXP[DSOSD_IsPVR] + !String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage))">$INFO[Window(Home).Property(TMDbHelper.Player.CropImage)]</value>
 	</variable>
-	<!-- the buttons of Home's spotlight and of the video info: the clearlogo and the fanart shown beside them (on Home the
-	     spotlight's or the focused card's), for their own colour: the clearlogo's, the fanart's only without a logo or
-	     when that is white, grey or black (district_filmcolour.py, ButtonColour).
-	     Person pages have no logo: the fanart's, once it is there -->
-	<variable name="DSPy_BtnOn"><value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(district.personfanart))">1</value><value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">1</value><value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value></variable>
-	<variable name="DSPy_BtnLogo">
+	<!-- the title the page shows, its clearlogo (DSPy_TitleLogo) and fanart (DSPy_TitleArt): on Home the spotlight's or the focused
+	     card's, on the video info its own, on a person page that of the title whose fanart it shows. The accent (widgets, buttons, dialogs)
+	     takes its colour from them: the clearlogo's, the fanart's only without a logo or when that is white, grey or
+	     black (district_filmcolour.py). DSPy_TitleOn: 1 = there is one; person = a person page, the script finds the logo of
+	     DSPy_PersonTitle; lib = the video library, its clearlogo is DSPy_ShownLogo, the artwork is read by the script; wait = none yet, or a
+	     dialog lies over the page: the colour stays -->
+	<variable name="DSPy_TitleOn">
+		<value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">1</value>
+		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_PersonCard] | !String.IsEmpty(Window(Home).Property(district.personfanart))] + $EXP[DS_LogoOn]">person</value>
+		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_PersonCard] | !String.IsEmpty(Window(Home).Property(district.personfanart))]">1</value>
+		<value condition="Window.IsActive(movieinformation)">wait</value>
+		<value condition="Window.IsActive(musicinformation)"/>
+		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value>
+		<value condition="Window.IsActive(home) + !$EXP[DSPyE_HomeFront]">wait</value>
+		<value condition="$EXP[DSPyE_LibFront]">lib</value>
+		<value condition="Window.IsActive(videos)">wait</value>
+	</variable>
+	<!-- the focused title of a person page, movie/<tmdb id> or tvshow/<tmdb id> -->
+	<variable name="DSPy_PersonTitle">
+		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonTitleNow]</value>
+	</variable>
+	<variable name="DSPy_TitleLogo">
+		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonLogoNow]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfoEp]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
@@ -174,13 +181,18 @@
 	<!-- the clearlogo on screen, as it is (district_host.py, LightLogo: a black one gets a light copy, DS_LogoImg*): the
 	     Video OSD's, the info page's or Home's, the library's -->
 	<variable name="DSPy_ShownLogo">
+		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]"/>
 		<value condition="Window.IsActive(fullscreenvideo) + !Window.IsActive(movieinformation)">$VAR[DSPy_PlayerLogo]</value>
-		<value condition="Window.IsActive(movieinformation) | Window.IsActive(home)">$VAR[DSPy_BtnLogo]</value>
+		<value condition="Window.IsActive(movieinformation) | Window.IsActive(home)">$VAR[DSPy_TitleLogo]</value>
 		<value condition="$EXP[DSPyE_LibFront] + $EXP[DS_LogoSub]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 		<value condition="$EXP[DSPyE_LibFront] + $EXP[DS_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 		<value condition="$EXP[DSPyE_LibFront] + $EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
-	<variable name="DSPy_BtnFanart"><value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(district.personfanart))">$VAR[VidInfo_PersonArtNow]</value><value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">$VAR[VidInfo_Fanart]</value><value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value></variable>
+	<variable name="DSPy_TitleArt">
+		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonArtNow]</value>
+		<value condition="$EXP[DSPyE_InfoFront]">$VAR[VidInfo_Fanart]</value>
+		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value>
+	</variable>
 	<!-- a person page is open and has no picture yet; "rows": its film row has loaded as well (district_host.py, PersonFanart) -->
 	<variable name="DSPy_PersonArtWait"><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation) + Integer.IsGreater(Container(9480).NumItems,0) + !Container(9480).IsUpdating">rows</value><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation)">open</value></variable>
 	<variable name="DSPy_FanartCycle"><value condition="$EXP[DS_FanartCycleOn]">1</value></variable>
@@ -190,16 +202,15 @@
 	<variable name="DS_PanelTex">
 		<value>dialogs/panel_w_2x.png</value>
 	</variable>
-	<!-- with Film colour the panels are dark in the film's hue as well (district_filmcolour.py). The notifications and the OSD:
-	     always the same film as the accent's (DS_FilmPanels, district.film.*). The menus and dialogs (DSPyE_Menu) have a colour of their own,
-	     panels and accent (DS_DlgPalette, district.dlg.*): that of the title on the page behind them, taken from its clearlogo as for the
-	     buttons on Home (DialogColour). It is ready before one opens. A dialog that fills the whole screen has its ground in it too: DS_FilmGround.
+	<!-- with Film colour the panels of the menus, dialogs, notifications and the OSD are dark in the film's hue as well, always
+	     the same film as the accent's (district_filmcolour.py): DS_FilmPanels. The page's own ground only where a
+	     dialog fills the whole screen: DS_FilmGround. The menus and dialogs (DSPyE_Menu) show the last film's colour also over a page with
+	     the chosen accent, panels and accent (DS_DlgPalette, district.dlg.*).
 	     Window.IsVisible, not Window.Is: Kodi evaluates a colour once per frame for all windows, so the page behind takes it as well meanwhile -->
 	<expression name="DS_DlgPalette">!String.IsEmpty(Window(Home).Property(district.dlg.accent)) + !$EXP[DS_FixedMode] + [$EXP[DSPyE_Menu]]</expression>
-	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !$EXP[DS_FixedMode] + !String.IsEmpty(Window(Home).Property(district.film.on))</expression>
-	<expression name="DS_FilmGround">!String.IsEmpty(Window(Home).Property(district.dlg.ground)) + !$EXP[DS_FixedMode] + [Window.IsVisible(addonsettings) | Window.IsVisible(addoninformation) | Window.IsVisible(pictureinfo) | Window.IsVisible(subtitlesearch)]</expression>
+	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !$EXP[DS_FixedMode] + [$EXP[DSPyE_Menu] | !String.IsEmpty(Window(Home).Property(district.film.on))]</expression>
+	<expression name="DS_FilmGround">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !$EXP[DS_FixedMode] + [Window.IsVisible(addonsettings) | Window.IsVisible(addoninformation) | Window.IsVisible(pictureinfo) | Window.IsVisible(subtitlesearch)]</expression>
 	<variable name="DS_PanelTint">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.surface)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.surface)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
 		<value>d_surface</value>
@@ -230,30 +241,28 @@
 		<value>#$INFO[Skin.String(district.bg.colour)]</value>
 	</variable>
 	<variable name="DS_Ground">
-		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.dlg.ground)]</value>
+		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.film.ground)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.ground)]</value>
 		<value>d_ground</value>
 	</variable>
 	<variable name="DS_Glow">
-		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.dlg.glow)]</value>
+		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.film.glow)]</value>
 		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.glow))">$INFO[Skin.String(district.bg.glow)]</value>
 		<value condition="$EXP[DS_BgPalette]">00000000</value>
 		<value>d_glow</value>
 	</variable>
 	<variable name="DS_Glow2">
-		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.dlg.glow2)]</value>
+		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.film.glow2)]</value>
 		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.glow2))">$INFO[Skin.String(district.bg.glow2)]</value>
 		<value condition="$EXP[DS_BgPalette]">00000000</value>
 		<value>d_glow2</value>
 	</variable>
 	<variable name="DS_Surface">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.surface)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.surface)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
 		<value>d_surface</value>
 	</variable>
 	<variable name="DS_Raised">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.raised)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.raised)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.raised)]</value>
 		<value>d_raised</value>
@@ -274,13 +283,11 @@
 		<value>d_disabled</value>
 	</variable>
 	<variable name="DS_Line">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.line)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.line)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.line)]</value>
 		<value>d_line</value>
 	</variable>
 	<variable name="DS_Line2">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.line2)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.line2)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.line2)]</value>
 		<value>d_line2</value>
@@ -309,19 +316,16 @@
 		<value>d_ground</value>
 	</variable>
 	<variable name="DS_ScrimTrack">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.scrimtrack)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.scrimtrack)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.scrimtrack)]</value>
 		<value>d_scrimtrack</value>
 	</variable>
 	<variable name="DS_DimDialog">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.dimdialog)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.dimdialog)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.dimdialog)]</value>
 		<value>d_dimdialog</value>
 	</variable>
 	<variable name="DS_Shadow">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.shadow)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.shadow)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.shadow)]</value>
 		<value>d_shadow</value>
@@ -339,7 +343,6 @@
 		<value>d_rain</value>
 	</variable>
 	<variable name="DS_Panel">
-		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.panel)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.panel)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.panel)]</value>
 		<value>d_panel</value>
@@ -575,34 +578,20 @@
 		<value>15ffffff</value>
 	</variable>
 	<variable name="DS_SurfaceOsd">
-		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_OsdAlphaHex]$INFO[Window(Home).Property(district.dlg.surface.rgb)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$VAR[DS_OsdAlphaHex]$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
 		<value condition="$EXP[DS_BgPalette]">$VAR[DS_OsdAlphaHex]$INFO[Skin.String(district.bg.surface.rgb)]</value>
 		<value>$VAR[DS_OsdAlphaHex]0f1a28</value>
 	</variable>
 	<variable name="DS_RaisedOsd">
-		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_OsdAlphaHex]$INFO[Window(Home).Property(district.dlg.raised.rgb)]</value>
 		<value condition="$EXP[DS_FilmPanels]">$VAR[DS_OsdAlphaHex]$INFO[Window(Home).Property(district.film.raised.rgb)]</value>
 		<value condition="$EXP[DS_BgPalette]">$VAR[DS_OsdAlphaHex]$INFO[Skin.String(district.bg.raised.rgb)]</value>
 		<value>$VAR[DS_OsdAlphaHex]1a2431</value>
-	</variable>
-	<!-- the buttons of Home's spotlight and of the video info: the clearlogo's colour (district_filmcolour.py, ButtonColour), until it is there the accent -->
-	<variable name="DS_BtnAccent">
-		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.btn.accent))">$INFO[Window(Home).Property(district.btn.accent)]</value>
-		<value>$VAR[DS_Accent]</value>
-	</variable>
-	<variable name="DS_BtnText">
-		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.btn.accenttext))">$INFO[Window(Home).Property(district.btn.accenttext)]</value>
-		<value condition="$EXP[DS_FixPalette] + !String.IsEmpty(Skin.String(district.fix.d.btntext))">$INFO[Skin.String(district.fix.d.btntext)]</value>
-		<value condition="$EXP[DS_ArtPalette] | $EXP[DS_FixPalette]">$VAR[DS_Accent]</value>
-		<value>ffb8d2f7</value>
 	</variable>
 	<!-- every button of the skin is glass like the badges (DS_BadgeGlass); with the focus the glass is the accent colour,
 	     see-through as its slider says (district.btn.glass, 20-100 % for an alpha of 25-50 %, empty = 25, 27 %; the alpha
 	     byte as .hex next to it), the text a lighter shade of it (button_text() in the colour scripts).
 	     DS_BtnGlass, DS_BtnInk = without the focus, DS_BtnGlassOn = the chosen one of several without the focus;
-	     with the focus DS_BtnGlassFocus, DS_BtnText on Home, the info page and person pages (the clearlogo's colour),
-	     DS_GlassFocus, DS_GlassText (DS_Accent) everywhere else, also for the focused row of lists and menus -->
+	     with the focus DS_GlassFocus, DS_GlassText (the accent), also for the focused row of lists and menus -->
 	<variable name="DS_BtnGlass">
 		<value>15ffffff</value>
 	</variable>
@@ -623,12 +612,6 @@
 	<variable name="DS_BtnAlphaFill">
 		<value condition="Control.HasFocus(9561)">$VAR[DS_Accent]</value>
 		<value>$VAR[DS_Ink2]</value>
-	</variable>
-	<variable name="DS_BtnGlassFocus">
-		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.btn.accent.rgb))">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.btn.accent.rgb)]</value>
-		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
-		<value condition="$EXP[DS_FixPalette]">$VAR[DS_BtnAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_BtnAlphaHex]7eadf0</value>
 	</variable>
 	<!-- the glass with the focus in the interface's colour (DS_Accent; in the Video OSD that of the playing video, as its seek bar) -->
 	<variable name="DS_GlassFocus">
@@ -654,23 +637,19 @@
 	<expression name="DS_DesatOn">Skin.HasSetting(district.hero.desat)</expression>
 	<!-- Interface colour (Skin settings > Colours, Skin.String(district.colour.mode)): empty = Film colour (the accent
 	     follows the focused film, scripts/district_filmcolour.py in the host loop), fixed = Fixed colour (the
-	     background colour's accent below, always). With Film colour that is only the default: it shows until a cover gives
-	     a colour (and for colourless covers); after that the last film's colour stays, except where the page has no fanart (DSPy_Plain) -->
+	     background colour's accent below, always). With Film colour that is only the default: it shows until a title gives
+	     a colour (and for colourless ones); after that the last film's colour stays, except where the page has no fanart (DSPy_Plain) -->
 	<expression name="DS_FixedMode">String.IsEqual(Skin.String(district.colour.mode),fixed)</expression>
 	<!-- with Fixed colour nothing takes its colour from the focused item: no blurred picture behind the lists and the search, none
 	     beside Home's fanart, whatever their own settings say -->
 	<expression name="DS_NoLibBlur">Skin.HasSetting(district.lib.noblur) | $EXP[DS_FixedMode]</expression>
 	<expression name="DS_NoAmbient">Skin.HasSetting(district.home.noambient) | $EXP[DS_FixedMode]</expression>
-	<!-- Home's picture for the film colour, next to the clearlogo (DSPy_Logo): while the spotlight's buttons show, the
-	     fanart behind them; without buttons the cover - on a row the focused card's (empty here: the script reads it
-	     itself), else (menu bar) the spotlight's. The search: the focused hit's cover -->
-	<variable name="DSPy_HomeFanart">
+	<!-- the picture the accent takes its colour from where the script does not read the focused item's own: in the search the
+	     focused hit's cover, in live TV the programme's fanart (without one the channel's logo gives the colour) -->
+	<variable name="DSPy_ColourArt">
 		<value condition="System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
 		<value condition="Window.IsActive(1150)">$VAR[Search_ColourArt]</value>
-		<!-- live TV: the programme's fanart; without one the channel's logo gives the colour -->
 		<value condition="$EXP[DS_TvArt]">$VAR[DS_PageArt]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + $EXP[Home_HeroFocused]">$VAR[Home_HeroArtNow]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + !$EXP[Home_CardHero]">$INFO[Container(9101).ListItem.Art(poster)]</value>
 	</variable>
 	<!-- Colour intensity slider (Skin settings > Colours): value text and fill colour (accent while focused) -->
 	<variable name="DS_IntensityLabel">
