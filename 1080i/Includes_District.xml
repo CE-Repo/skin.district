@@ -95,7 +95,6 @@
 	<expression name="DS_TvArt">[Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch)] + !ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | [$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.fanart))]]</expression>
 	<variable name="DSPy_LibWin">
 		<value condition="Container.IsUpdating | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
-		<value condition="Window.IsActive(1150) + $EXP[Search_Loading]"/>
 		<value condition="Window.IsActive(1150)">search</value>
 		<value condition="Window.IsActive(videos)">videos</value>
 		<value condition="Window.IsActive(music)">music</value>
@@ -108,12 +107,14 @@
 	</variable>
 	<!-- the page has the plain ground, no fanart (as DSPy_LibArt and DS_PageBackground, whether or not the blurred background
 	     is on): the accent is the chosen one there, not the last film's (district_filmcolour.py, plain). film: the last film's
-	     colour all the same: the slider Colour intensity shows what it does to it, the search keeps it while one types -->
+	     colour all the same: the slider Colour intensity shows what it does to it. The search: the film's colour only while
+	     a cover has the focus, the chosen one on the keys, filters and recent searches -->
 	<expression name="DSPyE_PageWin">Window.IsActive(favouritesbrowser) | Window.IsActive(games) | Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)</expression>
 	<variable name="DSPy_Plain">
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow) | Window.IsActive(1170)"/>
 		<value condition="Window.IsActive(skinsettings) + Control.HasFocus(9526)">film</value>
-		<value condition="Window.IsActive(1150)">film</value>
+		<value condition="Window.IsActive(1150) + [Control.HasFocus(9101) | Control.HasFocus(9103) | Control.HasFocus(9104) | Control.HasFocus(9105) | Control.HasFocus(9106) | Control.HasFocus(9107) | Control.HasFocus(9120) | Control.HasFocus(9121) | Control.HasFocus(9171) | Control.HasFocus(9172)]"/>
+		<value condition="Window.IsActive(1150)">1</value>
 		<!-- live TV has a colour of its own (DSPy_HomeFanart, the channel's logo), else the last one -->
 		<value condition="Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)">film</value>
 		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_PageWin]] + Container.IsUpdating"/>

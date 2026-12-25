@@ -173,8 +173,8 @@
 		<value condition="String.StartsWith(System.Language,German)">ß</value>
 		<value>!</value>
 	</variable>
-	<!-- the picture the page's background is blurred from (DSPy_LibArt): of the hit with the focus, else of the first row that has
-	     one; without a query of the new films or a genre -->
+	<!-- the picture the page's background is blurred from (DSPy_LibArt): the fanart of the hit with the focus, without one its
+	     cover; none while no cover has the focus (keys, filters, recent searches): the plain ground of the settings -->
 	<variable name="Search_BackArt">
 		<value condition="Control.HasFocus(9101) + !String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
 		<value condition="Control.HasFocus(9105) + !String.IsEmpty(Container(9105).ListItem.Art(fanart))">$INFO[Container(9105).ListItem.Art(fanart)]</value>
@@ -182,16 +182,10 @@
 		<value condition="Control.HasFocus(9120) + !String.IsEmpty(Container(9120).ListItem.Art(fanart))">$INFO[Container(9120).ListItem.Art(fanart)]</value>
 		<value condition="Control.HasFocus(9121) + !String.IsEmpty(Container(9121).ListItem.Art(fanart))">$INFO[Container(9121).ListItem.Art(fanart)]</value>
 		<value condition="Control.HasFocus(9172) + !String.IsEmpty(Container(9172).ListItem.Art(fanart))">$INFO[Container(9172).ListItem.Art(fanart)]</value>
-		<value condition="Control.HasFocus(9171) + !String.IsEmpty(Container(9171).ListItem.Icon)">$INFO[Container(9171).ListItem.Icon]</value>
-		<value condition="$EXP[Search_HasQuery] + !String.IsEmpty(Container(9101).ListItem.Art(fanart))">$INFO[Container(9101).ListItem.Art(fanart)]</value>
-		<value condition="$EXP[Search_HasQuery] + !String.IsEmpty(Container(9105).ListItem.Art(fanart))">$INFO[Container(9105).ListItem.Art(fanart)]</value>
-		<value condition="$EXP[Search_HasQuery] + !String.IsEmpty(Container(9106).ListItem.Art(fanart))">$INFO[Container(9106).ListItem.Art(fanart)]</value>
-		<value condition="$EXP[Search_HasQuery]"/>
-		<value condition="!String.IsEmpty(Container(9172).ListItem.Art(fanart))">$INFO[Container(9172).ListItem.Art(fanart)]</value>
-		<value>$INFO[Container(9171).ListItem.Icon]</value>
+		<value>$VAR[Search_ColourArt]</value>
 	</variable>
-	<!-- the cover the accent takes its colour from (DSPy_HomeFanart): of the hit with the focus; empty elsewhere (keys, filters), the
-	     last one's colour stays there -->
+	<!-- the cover the accent takes its colour from (DSPy_HomeFanart): of the hit with the focus; empty elsewhere (keys, filters):
+	     the chosen accent there (DSPy_Plain) -->
 	<variable name="Search_ColourArt">
 		<value condition="Control.HasFocus(9101) + !String.IsEmpty(Container(9101).ListItem.Art(poster))">$INFO[Container(9101).ListItem.Art(poster)]</value>
 		<value condition="Control.HasFocus(9105) + !String.IsEmpty(Container(9105).ListItem.Art(poster))">$INFO[Container(9105).ListItem.Art(poster)]</value>
@@ -295,7 +289,9 @@
 				<top>0</top>
 				<width>74</width>
 				<height>52</height>
-				<texture border="20" colordiffuse="$PARAM[tex]">district/card16.png</texture>
+				<!-- not at the texture: in a list Kodi would keep the colour of the last film there until the item changes -->
+				<colordiffuse>$PARAM[tex]</colordiffuse>
+				<texture border="20">district/card16.png</texture>
 				<visible>$PARAM[visible]</visible>
 			</control>
 			<control type="label">
@@ -772,7 +768,8 @@
 						<top>0</top>
 						<width>504</width>
 						<height>40</height>
-						<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
+						<colordiffuse>$VAR[DS_GlassFocus]</colordiffuse>
+						<texture border="20">district/card16.png</texture>
 						<visible>Control.HasFocus(9320)</visible>
 					</control>
 					<include content="Search_Recent">
@@ -855,7 +852,8 @@
 				<top>8</top>
 				<width>24</width>
 				<height>24</height>
-				<texture colordiffuse="$PARAM[icon]">district/icons/clock_l.png</texture>
+				<colordiffuse>$PARAM[icon]</colordiffuse>
+				<texture>district/icons/clock_l.png</texture>
 				<visible>$PARAM[visible]</visible>
 			</control>
 			<control type="label">
