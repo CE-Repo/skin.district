@@ -501,16 +501,12 @@
 	</variable>
 	<variable name="VidView_EpLine">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Genre,  ·  ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Genre,  ·  ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
 	<variable name="VidView_EpKicker">
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)">$INFO[ListItem.Year]$VAR[VidView_SeasonsWord]  ·  $INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31544]]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[VidView_SeasonsWord]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31544]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[VidView_SeasonsWord]$VAR[PL_TotalEpisodes_Episode]$INFO[ListItem.Studio,  ·  ,]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Property(UnWatchedEpisodes),  ·  , $LOCALIZE[31544]]</value>
 	</variable>
 	<!-- spoiler protection (skin setting; district_spoiler.py): an unwatched episode shows the show's fanart, in the episode
 	     rows its own still blurred (VidView_SpoilerArt, a file per episode) -->
@@ -943,7 +939,8 @@
 			<top>vv_top</top>
 			<width>1120</width>
 			<height>112</height>
-			<visible>!$EXP[VidView_Wide]</visible>
+			<!-- not over the episodes of a show: its name is on the left, the numbers are beside the seasons (VidView_SeasonBar) -->
+			<visible>!$EXP[VidView_Wide] + ![$EXP[VidView_NoHead]]</visible>
 			<control type="grouplist">
 				<left>20</left>
 				<top>4</top>
@@ -983,7 +980,7 @@
 					<label>$VAR[VidView_Title]</label>
 					<visible>[$EXP[VidView_HeadWide]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				</control>
-				<!-- the caption may run on while the buttons are faded out or there are none -->
+				<!-- beside the title only while the buttons are there; else at the right edge, see below -->
 				<control type="label">
 					<width max="300">auto</width>
 					<top>-3</top>
@@ -995,19 +992,24 @@
 					<visible>![$EXP[VidView_HeadFull]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 					<include>Anim_FadeVisible</include>
 				</control>
-				<control type="label">
-					<width max="720">auto</width>
-					<top>-3</top>
-					<height>48</height>
-					<font>ui_22_semibold</font>
-					<aligny>center</aligny>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$VAR[VidView_Caption]</label>
-					<visible>$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]</visible>
-				</control>
+			</control>
+			<!-- the numbers at the right edge, where the buttons are while they have the focus -->
+			<control type="label">
+				<left>740</left>
+				<top>1</top>
+				<width>380</width>
+				<height>48</height>
+				<font>ui_22_semibold</font>
+				<align>right</align>
+				<aligny>center</aligny>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$VAR[VidView_Caption]</label>
+				<visible>$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]</visible>
+				<!-- the buttons fade out first -->
+				<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
 			</control>
 		</control>
-		<!-- runs up to just before the buttons (they start near x 1230, or ~1060 with the in-progress pill) -->
+		<!-- the caption is beside the title only while the buttons are there, else at the right edge (below). It runs up to just before the buttons (they start near x 1230, or ~1060 with the in-progress pill) -->
 		<control type="grouplist">
 			<left>120</left>
 			<top>172</top>
@@ -1034,7 +1036,7 @@
 				<aligny>center</aligny>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<label>$VAR[VidView_WideCaption]</label>
-				<visible>![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
+				<visible>![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
 			<control type="label">
@@ -1045,8 +1047,23 @@
 				<aligny>center</aligny>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<label>$VAR[VidView_WideCaption]</label>
-				<visible>$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]</visible>
+				<visible>[$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+				<include>Anim_FadeVisible</include>
 			</control>
+		</control>
+		<control type="label">
+			<left>640</left>
+			<top>173</top>
+			<width>1160</width>
+			<height>48</height>
+			<font>ui_22_semibold</font>
+			<align>right</align>
+			<aligny>center</aligny>
+			<textcolor>$VAR[DS_Ink2]</textcolor>
+			<label>$VAR[VidView_WideCaption]</label>
+			<visible>$EXP[VidView_Wide] + !Control.IsVisible(502) + [$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+			<!-- the buttons fade out first -->
+			<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
 		</control>
 		<control type="grouplist" id="9000">
 			<left>1040</left>
@@ -1276,9 +1293,6 @@
 	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
 	     grouplist holding [invisible twin of everything above + credits]; when the panel is too full the twin
 	     keeps the credits below the ratings instead of on top of them -->
-	<!-- the name of a season or episode under its show's logo; not in List and Episodes, whose rows name it: there the logo
-	     takes that room, as a film's or show's does. In Grid only a season's, as its posters have no name -->
-	<expression name="VidView_SubOn">$EXP[DS_LogoSub] + [!Control.IsVisible(500) | String.IsEqual(ListItem.DBType,season)] + !Control.IsVisible(50) + !Control.IsVisible(503)</expression>
 	<!-- the focused item has the facts card: length, end time, progress -->
 	<expression name="VidView_FactsOn">[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<include name="VidView_Detail">
@@ -1445,8 +1459,7 @@
 					<include content="T_VidView_Title">
 						<param name="logo" value="$EXP[DS_LogoView]"/>
 						<param name="logoimg" value="$VAR[DS_LogoImgView]"/>
-						<param name="sub" value="$EXP[VidView_SubOn]"/>
-						<param name="sublabel" value="$VAR[DS_LogoSubLabel]"/>
+						<!-- no name of the season or episode under the logo (sub): the rows and the posters name it -->
 						<param name="label" value="$VAR[VidView_ItemTitle]"/>
 						<param name="color" value="$VAR[DS_Ink]"/>
 					</include>
@@ -1917,6 +1930,7 @@
 		</control>
 	</include>
 	<!-- View 503 -->
+	<expression name="VidView_RowNamed">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<include name="VidView_EpisodeRow">
 		<param name="focused">false</param>
 		<param name="id">503</param>
@@ -1973,15 +1987,41 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
+			<!-- the name on top, under it a show's year, seasons, episodes and studio, a season's episodes or an episode's number; ".."
+			     has only its name, lower -->
 			<control type="label">
 				<left>236</left>
-				<top>16</top>
+				<top>51</top>
 				<width>886</width>
 				<height>26</height>
 				<font>small_20_bold</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<label>$VAR[VidView_EpKicker]</label>
+				<visible>$EXP[VidView_RowNamed]</visible>
 			</control>
+			<control type="label">
+				<left>236</left>
+				<top>16</top>
+				<width>886</width>
+				<height>34</height>
+				<font>ui_26_semibold</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$VAR[VidView_ItemTitle]</label>
+				<visible>[$EXP[VidView_RowNamed]] + [!$PARAM[focused] | !Control.HasFocus($PARAM[id])]</visible>
+			</control>
+			<include content="DS_Nest" condition="$PARAM[focused]">
+				<control type="label">
+					<left>236</left>
+					<top>16</top>
+					<width>886</width>
+					<height>34</height>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[DS_AccentText]</textcolor>
+					<selectedcolor>$VAR[DS_AccentText]</selectedcolor>
+					<label>$VAR[VidView_ItemTitle]</label>
+					<visible>[$EXP[VidView_RowNamed]] + Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>236</left>
 				<top>40</top>
@@ -1990,7 +2030,7 @@
 				<font>ui_26_semibold</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$VAR[VidView_ItemTitle]</label>
-				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
+				<visible>![$EXP[VidView_RowNamed]] + [!$PARAM[focused] | !Control.HasFocus($PARAM[id])]</visible>
 			</control>
 			<include content="DS_Nest" condition="$PARAM[focused]">
 				<control type="label">
@@ -2002,7 +2042,7 @@
 					<textcolor>$VAR[DS_AccentText]</textcolor>
 					<selectedcolor>$VAR[DS_AccentText]</selectedcolor>
 					<label>$VAR[VidView_ItemTitle]</label>
-					<visible>Control.HasFocus($PARAM[id])</visible>
+					<visible>![$EXP[VidView_RowNamed]] + Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
 			<control type="label">
@@ -2013,9 +2053,9 @@
 				<font>small_20</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<label>$VAR[VidView_EpLine]</label>
-				<visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+				<visible>![$EXP[VidView_RowNamed]]</visible>
 			</control>
-			<!-- an episode has no such line (length and air date are in the card on the left): two lines of its plot, down to the picture's bottom edge -->
+			<!-- a show, season or episode has no such line (the rest is in the cards on the left): two lines of its plot, down to the picture's bottom edge -->
 			<control type="textbox">
 				<left>236</left>
 				<top>76</top>
@@ -2024,7 +2064,7 @@
 				<font>ui_22_reg</font>
 				<textcolor>$VAR[DS_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
-				<visible>String.IsEqual(ListItem.DBType,episode)</visible>
+				<visible>$EXP[VidView_RowNamed]</visible>
 			</control>
 			<control type="textbox">
 				<left>236</left>
@@ -2034,7 +2074,7 @@
 				<font>ui_22_reg</font>
 				<textcolor>$VAR[DS_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
-				<visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+				<visible>![$EXP[VidView_RowNamed]]</visible>
 			</control>
 		</definition>
 	</include>
@@ -2043,8 +2083,6 @@
 			<visible>Control.IsVisible(503)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="list" id="503">
-				<!-- the season bar above: the rows a little smaller, so five still fit -->
-				<animation effect="zoom" start="100" end="92.8" center="678,1018" time="0" condition="$EXP[VidView_SeasonBar]">Conditional</animation>
 				<left>678</left>
 				<top>vv_list_y</top>
 				<width>1146</width>
@@ -2077,9 +2115,11 @@
 	<include name="VidView_SeasonBar">
 		<control type="list" id="9661">
 			<animation effect="slide" start="0,0" end="0,-2000" time="0" condition="!$EXP[VidView_SeasonBar]">Conditional</animation>
+			<!-- the buttons (9000) come in at the same height -->
+			<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="out" condition="!$EXP[VidView_BarHidden]">Conditional</animation>
 			<left>700</left>
-			<top>232</top>
-			<width>1096</width>
+			<top>176</top>
+			<width>822</width>
 			<height>40</height>
 			<orientation>horizontal</orientation>
 			<onup>9400</onup>
@@ -2101,6 +2141,21 @@
 			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">SetProperty(district.seasons.path,$VAR[VidView_SeasonsPath],home)</onclick>
 			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">SetProperty(district.seasons.open,$INFO[Container(9661).ListItem.Season],home)</onclick>
 			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">Container.Update($INFO[Container(9661).ListItem.FolderPath],replace)</onclick>
+		</control>
+		<!-- how many episodes, how many of them unwatched -->
+		<control type="label">
+			<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="out" condition="!$EXP[VidView_BarHidden]">Conditional</animation>
+			<left>1512</left>
+			<top>176</top>
+			<width>288</width>
+			<height>40</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<font>small_20_semibold</font>
+			<textcolor>$VAR[DS_Ink2]</textcolor>
+			<label>$VAR[VidView_Caption]</label>
+			<visible>$EXP[VidView_NoHead]</visible>
+			<include>Anim_FadeVisible</include>
 		</control>
 	</include>
 	<include name="VidView_SeasonChip">
@@ -2190,6 +2245,8 @@
 	<!-- the episodes of a show (a season or all of them), not a list across shows such as the newest episodes.
 	     Container(503), not Container.: that is the bar itself while it has the focus -->
 	<expression name="VidView_ShowEpisodes">Container.Content(episodes) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)] + !String.IsEmpty(Container(503).ListItemAbsolute(1).TvShowDBID)</expression>
+	<!-- the same by the path alone, so that the header does not flash up before the episodes are there -->
+	<expression name="VidView_NoHead">Control.IsVisible(503) + Container.Content(episodes) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)]</expression>
 	<!-- a show with one season has no bar (more than one: Kodi lists "all seasons" too) -->
 	<expression name="VidView_SeasonBar">Control.IsVisible(503) + $EXP[VidView_ShowEpisodes] + Integer.IsGreater(Container(9661).NumItems,1)</expression>
 	<!-- in a season's chip. The open season comes from a property (district_studio.py, season_bar; a click sets it at once):
