@@ -107,13 +107,13 @@
 		<value condition="Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)">playlist</value>
 	</variable>
 	<!-- the page has the plain ground, no fanart (as DSPy_LibArt and DS_PageBackground, whether or not the blurred background
-	     is on), or is the search, whose picture changes while one types: the accent is the chosen one there, not the last film's
-	     (district_filmcolour.py, plain). film: the slider
-	     Colour intensity shows what it does to the last film's colour -->
+	     is on): the accent is the chosen one there, not the last film's (district_filmcolour.py, plain). film: the last film's
+	     colour all the same: the slider Colour intensity shows what it does to it, the search keeps it while one types -->
 	<expression name="DSPyE_PageWin">Window.IsActive(favouritesbrowser) | Window.IsActive(games) | Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)</expression>
 	<variable name="DSPy_Plain">
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(slideshow) | Window.IsActive(1170)"/>
 		<value condition="Window.IsActive(skinsettings) + Control.HasFocus(9526)">film</value>
+		<value condition="Window.IsActive(1150)">film</value>
 		<!-- live TV has a colour of its own (DSPy_HomeFanart, the channel's logo), else the last one -->
 		<value condition="Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)">film</value>
 		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_PageWin]] + Container.IsUpdating"/>
@@ -605,8 +605,9 @@
 	<expression name="DS_FixedMode">String.IsEqual(Skin.String(district.colour.mode),fixed)</expression>
 	<!-- Home's picture for the film colour, next to the clearlogo (DSPy_Logo): while the spotlight's buttons show, the
 	     fanart behind them; without buttons the cover - on a row the focused card's (empty here: the script reads it
-	     itself), else (menu bar) the spotlight's -->
+	     itself), else (menu bar) the spotlight's. The search: the focused hit's cover -->
 	<variable name="DSPy_HomeFanart">
+		<value condition="Window.IsActive(1150) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation)">$VAR[Search_ColourArt]</value>
 		<!-- live TV: the programme's fanart; without one the channel's logo gives the colour -->
 		<value condition="$EXP[DS_TvArt] + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation)">$VAR[DS_PageArt]</value>
 		<value condition="Window.IsActive(home) + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + $EXP[Home_HeroFocused]">$VAR[Home_HeroArtNow]</value>
