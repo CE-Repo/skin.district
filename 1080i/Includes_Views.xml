@@ -17,6 +17,8 @@
 	<include name="DS_LibBlurImage">
 		<param name="empty">false</param>
 		<param name="own"/>
+		<param name="dim">d_backdropdim</param>
+		<param name="cached">true</param>
 		<definition>
 			<control type="image">
 				<left>0</left>
@@ -27,15 +29,18 @@
 				<!-- off in Skin settings > Display (district.lib.noblur) -->
 				<visible>!Skin.HasSetting(district.lib.noblur) + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(district.libblur)) + String.IsEqual(Window(Home).Property(district.libblur.win),$PARAM[own])</visible>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" colordiffuse="d_backdropdim">$INFO[Window(Home).Property(district.libblur)]</texture>
+				<texture background="$PARAM[cached]" colordiffuse="$PARAM[dim]">$INFO[Window(Home).Property(district.libblur)]</texture>
 			</control>
 		</definition>
 	</include>
 	<!-- the other windows' page (favourites, programs, TV ...): the blurred fanart of the window's own focused item; without
-	     one the plain ground, never the picture of another window (own: its name in DSPy_LibWin) -->
+	     one the plain ground, never the picture of another window (own: its name in DSPy_LibWin). dim: how dark it is; cached: from Kodi's
+	     thumbnails, in which it is a coarse JPEG, its squares to be seen unless it is as dark as here -->
 	<include name="DS_PageBackground">
 		<param name="empty">false</param>
 		<param name="own"/>
+		<param name="dim">d_backdropdim</param>
+		<param name="cached">true</param>
 		<definition>
 			<control type="image">
 				<left>0</left>
@@ -47,6 +52,8 @@
 			<include content="DS_LibBlurImage">
 				<param name="empty" value="$PARAM[empty]"/>
 				<param name="own" value="$PARAM[own]"/>
+				<param name="dim" value="$PARAM[dim]"/>
+				<param name="cached" value="$PARAM[cached]"/>
 			</include>
 			<include>DS_RainOverlay</include>
 		</definition>

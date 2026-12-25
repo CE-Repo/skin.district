@@ -79,9 +79,11 @@
 	<variable name="DSPy_AmbientArt"><value condition="Window.IsActive(home) + !Skin.HasSetting(district.home.noambient) + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]">$VAR[Home_HeroArtNow]</value></variable>
 	<!-- the fanart the video info shows now, for its blurred art (district_host.py, InfoBlur) -->
 	<variable name="DSPy_InfoArt"><value condition="Window.IsActive(movieinformation) + !$EXP[VidInfo_IsPerson]">$VAR[VidInfo_Fanart]</value><value condition="Window.IsActive(movieinformation)">$VAR[VidInfo_PersonArtNow]</value></variable>
-	<!-- the picture behind the library: the focused item's (district_host.py, LibBlur); in Spotlight the fanart it shows -->
+	<!-- the picture behind the library: the focused item's (district_host.py, LibBlur); in Spotlight the fanart it shows, in the
+	     search that of a hit (Includes_Search.xml) -->
 	<variable name="DSPy_LibArt">
 		<value condition="Skin.HasSetting(district.lib.noblur)"/>
+		<value condition="Window.IsActive(1150)">$VAR[Search_BackArt]</value>
 		<value condition="$EXP[DSPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
 		<value condition="$EXP[DSPyE_LibFront]">$VAR[VidView_BackArt]</value>
 		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + Control.IsVisible(507) + $EXP[MusicView_SpotHasFanart]">$VAR[MusicView_SpotFanart]</value>
@@ -93,6 +95,8 @@
 	<expression name="DS_TvArt">[Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch)] + !ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | [$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.fanart))]]</expression>
 	<variable name="DSPy_LibWin">
 		<value condition="Container.IsUpdating | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
+		<value condition="Window.IsActive(1150) + $EXP[Search_Loading]"/>
+		<value condition="Window.IsActive(1150)">search</value>
 		<value condition="Window.IsActive(videos)">videos</value>
 		<value condition="Window.IsActive(music)">music</value>
 		<value condition="Window.IsActive(favouritesbrowser)">favourites</value>
@@ -103,7 +107,8 @@
 		<value condition="Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)">playlist</value>
 	</variable>
 	<!-- the page has the plain ground, no fanart (as DSPy_LibArt and DS_PageBackground, whether or not the blurred background
-	     is on): the accent is the chosen one there, not the last film's (district_filmcolour.py, plain). film: the slider
+	     is on), or is the search, whose picture changes while one types: the accent is the chosen one there, not the last film's
+	     (district_filmcolour.py, plain). film: the slider
 	     Colour intensity shows what it does to the last film's colour -->
 	<expression name="DSPyE_PageWin">Window.IsActive(favouritesbrowser) | Window.IsActive(games) | Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)</expression>
 	<variable name="DSPy_Plain">
