@@ -34,9 +34,9 @@ log = logger('district_host')
 
 TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
-# raise with every change to the instance's code (this file, district_service.py) and change the number in
+# raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they import) and change the number in
 # $EXP[DS_PyHostDown] with it
-REV = '89'
+REV = '90'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)

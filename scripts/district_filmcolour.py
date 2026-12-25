@@ -24,7 +24,7 @@ Where the colour comes from
     special://profile/addon_data/skin.district/filmcolour.json.
 
 The menus and dialogs (Includes_District.xml, DSPyE_Menu) always have the accent of the background colour, also over a page with the
-film's: it has properties of its own (Window(Home).Property(district.dlg.*)). While one is open nothing changes.
+film's: it has properties of its own (Window(Home).Property(district.menu.*)). While one is open nothing changes.
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
@@ -62,7 +62,7 @@ log = logger('district_filmcolour')
 PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
-DIALOGS = 'district.dlg.'  # the same tokens for the menus and dialogs: the chosen accent on every page
+DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
 RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
