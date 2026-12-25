@@ -24,6 +24,7 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
 from district_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
+from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
 PALETTE_VERSION = '2'
@@ -57,7 +58,7 @@ DIM = 0.63          # behind dialogs: the ground at 63 %
 TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2')
 RGB_TOKENS = ('surface', 'raised')
 
-# picker tiles: neutral greys, then each hue as a dark and a deeper tone
+# picker tiles, Home: neutral greys, then each hue as a dark and a deeper tone; the global colour: tones()
 GREYS = [(31334, 0.07), (31334, 0.11), (31334, 0.15)]
 FAMILIES = [
     (31278, 0, 0.70), (31279, 345, 0.60), (31281, 24, 0.70), (31282, 44, 0.60), (31284, 80, 0.50),
@@ -65,6 +66,7 @@ FAMILIES = [
     (31291, 200, 0.70), (31292, 215, 0.70), (31293, 235, 0.55), (31294, 258, 0.60), (31295, 280, 0.55),
     (31296, 300, 0.55), (31297, 330, 0.60), (31298, 350, 0.40), (31299, 25, 0.38), (31333, 38, 0.30),
 ]
+MUTED = (31285, 31298, 31299, 31333)   # sage, dusty rose, brown, sand: they stay less colourful in tones()
 SHADES = [(None, 0.12), (31187, 0.07)]
 
 
@@ -160,16 +162,29 @@ def apply(mode, colour, label=''):
         rederive_accent()
 
 
+def tones():
+    """(name, rrggbb) of a grey and each hue, all as light and, where sRGB has it, as colourful to the eye as DEFAULT (OKLCH)."""
+    light, chroma, _ = lch(lab(DEFAULT))
+    out = [(loc(31334), lab_hex(from_lch(light, 0.0, 0.0)))]
+    for family, hue, sat in FAMILIES:
+        turned = lch(lab(hls_hex(hue / 360.0, 0.12, sat)))[2]
+        want = chroma * (sat / 0.7 if family in MUTED else 1.0)
+        out.append((loc(family), lab_hex(from_lch(light, want, turned))))
+    return out
+
+
 def palette_tiles(mode):
-    """(name, rrggbb) in picker order: the default first, then black / District, greys, each hue dark and deeper."""
+    """(name, rrggbb) in picker order: the default first, then black / District, then the greys and hues."""
     first = MODES[mode]['default']
     tiles = [('%s %s' % (loc(MODES[mode]['default_name']), loc(31185)), first)]
     tiles += [(loc(31635), BLACK), (loc(31637), DISTRICT)]
-    for family, light in GREYS:
+    for family, light in GREYS if mode == 'home' else ():
         tiles.append((loc(family), hls_hex(0, light, 0)))
-    for family, hue, sat in FAMILIES:
+    for family, hue, sat in FAMILIES if mode == 'home' else ():
         for shade, light in SHADES:
             tiles.append(((loc(family) + ' ' + loc(shade)) if shade else loc(family), hls_hex(hue / 360.0, light, sat)))
+    if mode == 'global':
+        tiles += [(name, dark_enough(rgb)) for name, rgb in tones() if name != loc(31292)]
     out, seen = [], set()
     for name, rgb in tiles:
         if rgb not in seen:
