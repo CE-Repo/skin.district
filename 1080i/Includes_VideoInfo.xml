@@ -1575,7 +1575,6 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<include content="VidInfo_PlotMoreText">
 					<param name="top" value="0"/>
-					<param name="from" value="100"/>
 					<param name="h" value="$PARAM[h]"/>
 					<param name="when" value="$PARAM[when]"/>
 				</include>
@@ -1588,9 +1587,11 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
+				<!-- when the ratings have made room (300 ms, half of the way after 150). On the piece, not on the text: the texts of both
+				     pieces are shown and hidden in the same moment, so they scroll in step -->
+				<animation effect="fade" start="0" end="100" time="260" delay="150" tween="sine" easing="inout" condition="$PARAM[when]">Conditional</animation>
 				<include content="VidInfo_PlotMoreText">
 					<param name="top" value="-$PARAM[seam]"/>
-					<param name="from" value="0"/>
 					<param name="h" value="$PARAM[h]"/>
 					<param name="when" value="$PARAM[when]"/>
 				</include>
@@ -1598,7 +1599,7 @@
 		</definition>
 	</include>
 	<!-- the condition is the text's own, not that of a group around it: Kodi only takes a scrolled text back to its first line when
-	     it is hidden itself. No delay and no fade out: both texts have to start and stop in the same moment -->
+	     it is hidden itself. The same animation in both pieces: the texts have to start and stop in the same moment -->
 	<include name="VidInfo_PlotMoreText">
 		<definition>
 			<control type="grouplist">
@@ -1615,9 +1616,7 @@
 					<textcolor>D1FFFFFF</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
 					<visible>!String.IsEmpty(ListItem.Plot) + $PARAM[when]</visible>
-					<animation type="Visible" reversible="false">
-						<effect type="fade" start="$PARAM[from]" end="100" time="450" tween="sine" easing="inout"/>
-					</animation>
+					<include>Anim_HeroPlotLine</include>
 					<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
 				</control>
 				<control type="grouplist">
@@ -1626,9 +1625,7 @@
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<visible>$PARAM[when]</visible>
-					<animation type="Visible" reversible="false">
-						<effect type="fade" start="$PARAM[from]" end="100" time="450" tween="sine" easing="inout"/>
-					</animation>
+					<include>Anim_HeroPlotLine</include>
 					<include content="Plot_FillLines">
 						<param name="li" value="ListItem"/>
 						<param name="set" value="Info"/>
@@ -1982,6 +1979,7 @@
 							<orientation>vertical</orientation>
 							<itemgap>0</itemgap>
 							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
+							<include>Anim_HeroPlotLine</include>
 							<control type="textbox">
 								<width>640</width>
 								<height max="166">auto</height>
@@ -2001,6 +1999,7 @@
 							<orientation>vertical</orientation>
 							<itemgap>0</itemgap>
 							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
+							<include>Anim_HeroPlotLine</include>
 							<control type="textbox">
 								<width>640</width>
 								<height max="206">auto</height>
@@ -2020,6 +2019,7 @@
 							<orientation>vertical</orientation>
 							<itemgap>0</itemgap>
 							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
+							<include>Anim_HeroPlotLine</include>
 							<control type="textbox">
 								<width>640</width>
 								<height max="206">auto</height>
@@ -2089,8 +2089,8 @@
 			<!-- ratings bottom left, under the poster (like the home hero) -->
 			<control type="grouplist">
 				<!-- as high as Home's with the spotlight focused. While the buttons are gone (focus in the rows) a line (40) lower when the plot takes its fifth line, two with its sixth (without a slogan: sixth, seventh) -->
-				<animation effect="slide" start="0,0" end="0,40" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,40" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,40" time="300" tween="sine" easing="inout" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,40" time="300" tween="sine" easing="inout" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
 				<left>-40</left>
 				<top>564</top>
 				<width>1140</width>
@@ -2212,6 +2212,8 @@
 		<control type="grouplist" id="9000">
 			<!-- fade (not hide) while the focus is further down or in the row behind "More" (9100), which takes their place: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
+			<!-- back from the rows: when the ratings gliding up are out of their place -->
+			<animation effect="fade" start="0" end="100" time="170" delay="150" tween="sine" easing="inout" reversible="false" condition="!$EXP[VidInfo_InRows]">Conditional</animation>
 			<!-- person pages: right under the biography -->
 			<animation effect="slide" start="0,0" end="0,-102" time="0" condition="$EXP[VidInfo_IsPerson]">Conditional</animation>
 			<!-- vi_margin - 54 + 14 (the edge of the face) = 80 -->

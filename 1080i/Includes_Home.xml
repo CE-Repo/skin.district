@@ -546,6 +546,7 @@
 				<param name="tid" value="773"/>
 				<param name="cid" value="7820"/>
 				<param name="nobtn" value="[!$EXP[Home_BtnsShown]]"/>
+				<param name="back" value="!$EXP[Home_CardHero]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="extra" value="$EXP[Home_HeroLandExtra]"/>
@@ -627,6 +628,86 @@
 			</control>
 		</definition>
 	</include>
+	<!-- the plot without buttons in two pieces, the same text twice (as VidInfo_PlotMore on the info page): above the seam as many
+	     lines as beside the buttons, below it the two more, which fade in when the focus comes down into the rows. low: 440 + seam -->
+	<include name="Home_HeroPlotMore">
+		<definition>
+			<control type="grouplist">
+				<left>0</left>
+				<top>440</top>
+				<width>640</width>
+				<height>$PARAM[seam]</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-46" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
+				<include content="Home_HeroPlotMoreText">
+					<param name="top" value="0"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="when" value="$PARAM[when]"/>
+					<param name="li" value="$PARAM[li]"/>
+					<param name="set" value="$PARAM[set]"/>
+				</include>
+			</control>
+			<control type="grouplist">
+				<left>0</left>
+				<top>$PARAM[low]</top>
+				<width>640</width>
+				<height>86</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-46" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
+				<!-- on the piece, not on the text: the texts of both pieces are shown and hidden in the same moment, so they scroll in step -->
+				<animation effect="fade" start="0" end="100" time="260" delay="150" tween="sine" easing="inout" reversible="false" condition="[$PARAM[when]] + [$PARAM[on]]">Conditional</animation>
+				<include content="Home_HeroPlotMoreText">
+					<param name="top" value="-$PARAM[seam]"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="when" value="$PARAM[when]"/>
+					<param name="li" value="$PARAM[li]"/>
+					<param name="set" value="$PARAM[set]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="Home_HeroPlotMoreText">
+		<definition>
+			<control type="grouplist">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>640</width>
+				<height>$PARAM[h]</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<control type="textbox">
+					<width>640</width>
+					<height max="$PARAM[h]">auto</height>
+					<font>district_plot_26</font>
+					<textcolor>D1FFFFFF</textcolor>
+					<label>$INFO[$PARAM[li].Plot]</label>
+					<visible>!String.IsEmpty($PARAM[li].Plot) + $PARAM[when]</visible>
+					<include>Anim_HeroPlotLine</include>
+					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+				</control>
+				<control type="grouplist">
+					<width>640</width>
+					<height>$PARAM[h]</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<visible>$PARAM[when]</visible>
+					<include>Anim_HeroPlotLine</include>
+					<include content="Plot_FillLines">
+						<param name="li" value="$PARAM[li]"/>
+						<param name="set" value="$PARAM[set]"/>
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<!-- invisible: does the plot fit in h px (Container(id).NumPages) -->
 	<include name="Home_HeroPlotMeasure">
 		<definition>
@@ -658,6 +739,11 @@
 				<!-- with the buttons hidden or the extra line their place changes in more steps, so they fade in at the new one -->
 				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsStay] + $PARAM[spot]">Conditional</animation>
 				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsStay] + ![$PARAM[spot]]">Conditional</animation>
+				<!-- without buttons they glide between their place above the buttons and the one below the longer plot, as on the info page:
+				     down when the focus comes into the rows, up when it goes back to the spotlight. down / up: the way (px), one row of
+				     ratings for each length, so nothing glides from card to card -->
+				<animation effect="slide" start="0,$PARAM[down]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="Skin.HasSetting(district.hero.hidebuttons) + $PARAM[nobtn] + $PARAM[spot] + [$PARAM[on]]">Conditional</animation>
+				<animation effect="slide" start="0,$PARAM[up]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="Skin.HasSetting(district.hero.hidebuttons) + $PARAM[back]">Conditional</animation>
 				<width>1260</width>
 				<height>36</height>
 				<orientation>horizontal</orientation>
@@ -667,17 +753,16 @@
 				<!-- right under the plot: one line (40 px) up for each line the plot does not need (measured by the
 				     invisible textboxes $PARAM[tid]3-4: one page = the plot fits in 2 / 1 lines), the gap as well
 				     without a plot -->
-				<!-- without buttons the plot may take five lines: two lines lower, one back up for each it does not need -->
-				<animation effect="slide" start="0,0" end="0,80" time="0" condition="$PARAM[nobtn]">Conditional</animation>
+				<!-- without buttons the plot may take four lines: a line lower, back up when it does not need it (short) -->
+				<animation effect="slide" start="0,0" end="0,40" time="0" condition="$PARAM[nobtn]">Conditional</animation>
 				<!-- a single row of chips: a row (46) higher, the plot a line (40) longer; the menu bar hidden: 52 higher, a line longer
 				     (these 6 and the 6 above) -->
 				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[onerow]">Conditional</animation>
-				<!-- District: without buttons and with a single row of chips (or the menu bar hidden) seven lines: a line lower,
-				     back up when the plot fits in six -->
+				<!-- District: without buttons and with a single row of chips (or the menu bar hidden) six lines: a line lower,
+				     one back up for each the plot does not need -->
 				<animation effect="slide" start="0,0" end="0,40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$EXP[Home_RatingsStay] + $PARAM[short] + $PARAM[single]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[short] + [$PARAM[nobtn] | $PARAM[onerow]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)">Conditional</animation>
@@ -687,8 +772,8 @@
 				<animation effect="slide" start="0,0" end="0,40" time="0" condition="$PARAM[extra]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + ![$PARAM[nobtn]] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + ![$PARAM[onerow]] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[extra] + $PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
 				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="1"/>
@@ -741,6 +826,8 @@
 	<include name="Home_HeroFace">
 		<param name="v"/>
 		<param name="nobtn">false</param>
+		<!-- the focus came back from the rows (the spotlight's face only) -->
+		<param name="back">false</param>
 		<param name="extra">false</param>
 		<param name="onerow">false</param>
 		<!-- District: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
@@ -826,7 +913,7 @@
 					</control>
 					<!-- District: without a ratings row ($PARAM[ratings]) the plot takes its place: one line more; with the buttons
 					     (spotlight focused, a single row of chips) two, down to the buttons -->
-					<!-- plot: up to three lines of 40 px with the buttons, five without them, one more with a single row of chips
+					<!-- plot: up to three lines of 40 px with the buttons, four without them; with a single row of chips (or the menu bar hidden) four and six
 					     (one line higher without a tagline, a row higher with a single row of chips) -->
 					<include content="Home_HeroPlotBox"><param name="h" value="126"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[extra]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
@@ -836,14 +923,15 @@
 					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="246"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="246"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="246"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="286"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="286"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="326"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="326"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="366"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="246"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<!-- the longest ones, with their fill lines: what is more than beside the buttons fades in (Home_HeroPlotMore) -->
+					<include content="Home_HeroPlotMore"><param name="h" value="246"/><param name="seam" value="160"/><param name="low" value="600"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + [$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="li" value="$PARAM[li]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotMore"><param name="h" value="286"/><param name="seam" value="200"/><param name="low" value="640"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="li" value="$PARAM[li]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotMore"><param name="h" value="286"/><param name="seam" value="200"/><param name="low" value="640"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="li" value="$PARAM[li]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotMore"><param name="h" value="326"/><param name="seam" value="240"/><param name="low" value="680"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="li" value="$PARAM[li]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<!-- invisible: does the plot fit in 6 / 5 / 4 / 3 lines (for the longer plots: without buttons, single row of chips) -->
 					<!-- short plots: director, writer ... below, as many lines as fit (Plot_FillBox, Includes_Common.xml) -->
 					<include content="Plot_FillBox">
@@ -860,7 +948,7 @@
 						<param name="height" value="166"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
-						<param name="visible" value="[![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
+						<param name="visible" value="[![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]] + [$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
 					</include>
 					<include content="Plot_FillBox">
 						<param name="li" value="$PARAM[li]"/>
@@ -868,7 +956,7 @@
 						<param name="height" value="206"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
-						<param name="visible" value="[![$PARAM[nobtn]] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
+						<param name="visible" value="[![$PARAM[nobtn]] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]]"/>
 					</include>
 					<include content="Plot_FillBox">
 						<param name="li" value="$PARAM[li]"/>
@@ -876,45 +964,21 @@
 						<param name="height" value="246"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="single" value="$PARAM[single]"/>
-						<param name="visible" value="[![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + [$PARAM[ratings]]]"/>
-					</include>
-					<include content="Plot_FillBox">
-						<param name="li" value="$PARAM[li]"/>
-						<param name="set" value="Hero$PARAM[v]"/>
-						<param name="height" value="286"/>
-						<param name="spot" value="$PARAM[spot]"/>
-						<param name="single" value="$PARAM[single]"/>
-						<param name="visible" value="[$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + [$PARAM[ratings]]]"/>
-					</include>
-					<include content="Plot_FillBox">
-						<param name="li" value="$PARAM[li]"/>
-						<param name="set" value="Hero$PARAM[v]"/>
-						<param name="height" value="326"/>
-						<param name="spot" value="$PARAM[spot]"/>
-						<param name="single" value="$PARAM[single]"/>
-						<param name="visible" value="[$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[extra]] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + [$PARAM[ratings]]]"/>
-					</include>
-					<include content="Plot_FillBox">
-						<param name="li" value="$PARAM[li]"/>
-						<param name="set" value="Hero$PARAM[v]"/>
-						<param name="height" value="366"/>
-						<param name="spot" value="$PARAM[spot]"/>
-						<param name="single" value="$PARAM[single]"/>
-						<param name="visible" value="[$PARAM[nobtn] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]]"/>
+						<param name="visible" value="[![$PARAM[nobtn]] + $PARAM[onerow] + $PARAM[extra] + ![$PARAM[ratings]]] | [$PARAM[nobtn] + ![$PARAM[onerow]] + $PARAM[extra] + ![$PARAM[ratings]]]"/>
 					</include>
 					<include content="Plot_Counter">
 						<param name="id" value="$PARAM[cid]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 					</include>
 					<!-- the textboxes from here on measure the plot with those lines (Plot_Total_*) -->
-					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]0"/><param name="h" value="286"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]9"/><param name="h" value="246"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]8"/><param name="h" value="206"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]6"/><param name="h" value="166"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]7"/><param name="h" value="126"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]3"/><param name="h" value="82"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]4"/><param name="h" value="42"/><param name="v" value="$PARAM[v]"/></include>
-					<!-- ratings right under the plot: one row for a plot of up to three lines, one for a longer one -->
+					<!-- ratings right under the plot: one row for a plot of up to three lines, one for a longer one, one each when it is
+					     one / two lines longer than beside the buttons -->
 					<include content="Home_HeroRatings">
 						<param name="short" value="true"/>
 						<param name="when" value="!Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)"/>
@@ -924,19 +988,61 @@
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
+						<param name="down" value="0"/>
+						<param name="up" value="0"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="extra" value="$PARAM[extra]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
 					<include content="Home_HeroRatings">
 						<param name="short" value="false"/>
-						<param name="when" value="Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)"/>
+						<param name="when" value="Integer.IsGreater(Container($PARAM[tid]7).NumPages,1) + ![[![$PARAM[extra]] + Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)] | [$PARAM[extra] + Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)]]"/>
 						<param name="li" value="$PARAM[li]"/>
 						<param name="tid" value="$PARAM[tid]"/>
 						<param name="cid" value="$PARAM[cid]"/>
 						<param name="spot" value="$PARAM[spot]"/>
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
+						<param name="down" value="0"/>
+						<param name="up" value="0"/>
+						<param name="single" value="$PARAM[single]"/>
+						<param name="extra" value="$PARAM[extra]"/>
+						<param name="ratings" value="$PARAM[ratings]"/>
+					</include>
+					<include content="Home_HeroRatings">
+						<param name="short" value="false"/>
+						<param name="when" value="[[![$PARAM[extra]] + Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)] | [$PARAM[extra] + Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)]] + ![[![$PARAM[extra]] + Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)] | [$PARAM[extra] + Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)]]"/>
+						<param name="li" value="$PARAM[li]"/>
+						<param name="tid" value="$PARAM[tid]"/>
+						<param name="cid" value="$PARAM[cid]"/>
+						<param name="spot" value="$PARAM[spot]"/>
+						<param name="onerow" value="$PARAM[onerow]"/>
+						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
+						<param name="down" value="-40"/>
+						<param name="up" value="40"/>
+						<param name="single" value="$PARAM[single]"/>
+						<param name="extra" value="$PARAM[extra]"/>
+						<param name="ratings" value="$PARAM[ratings]"/>
+					</include>
+					<include content="Home_HeroRatings">
+						<param name="short" value="false"/>
+						<param name="when" value="[[![$PARAM[extra]] + Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)] | [$PARAM[extra] + Integer.IsGreater(Container($PARAM[tid]9).NumPages,1)]]"/>
+						<param name="li" value="$PARAM[li]"/>
+						<param name="tid" value="$PARAM[tid]"/>
+						<param name="cid" value="$PARAM[cid]"/>
+						<param name="spot" value="$PARAM[spot]"/>
+						<param name="onerow" value="$PARAM[onerow]"/>
+						<param name="nobtn" value="$PARAM[nobtn]"/>
+						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
+						<param name="down" value="-80"/>
+						<param name="up" value="80"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="extra" value="$PARAM[extra]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
@@ -1051,6 +1157,8 @@
 				<include content="Anim_HeroFaceSwap">
 					<param name="on" value="$EXP[Home_BtnsShown]"/>
 				</include>
+				<!-- back from the rows: when the ratings gliding up are out of their place -->
+				<animation effect="fade" start="0" end="100" time="170" delay="150" tween="sine" easing="inout" reversible="false" condition="Skin.HasSetting(district.hero.hidebuttons) + !$EXP[Home_CardHero]">Conditional</animation>
 				<!-- glass like the badges: with the focus in the accent colour, its text too, without it white; the two fade over -->
 				<control type="grouplist">
 					<left>-14</left>
