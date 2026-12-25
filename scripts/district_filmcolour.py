@@ -1,5 +1,5 @@
 """Film colour: the accent follows the focused film on Home, the info and person pages, in the fullscreen video with its OSD, the
-libraries and the add-on pages. Every other page has the accent of the background colour ($VAR[DSPy_Plain]).
+libraries and the add-on pages. Every other page has the accent of the background colour, as the menus.
 
 It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
 and the OSD. Backgrounds, cards and text stay as they are.
@@ -23,7 +23,7 @@ Where the colour comes from
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
 
-The menus and dialogs (Includes_District.xml, DSPyE_Menu) always have the accent of the background colour, also over a page with the
+The menus and dialogs (Includes_District.xml, DSPyE_Menu) and the pages without the film colour (DS_BlueNow) always have the accent of the background colour, also over a page with the
 film's: it has properties of its own (Window(Home).Property(district.menu.*)). While one is open nothing changes.
 
 How the accent is built (palette)
@@ -37,8 +37,7 @@ How the accent is built (palette)
     reads better.
 
 The chosen accent colour is the default: it shows until the first title gives a colour (and for colourless ones).
-It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN: settings,
-weather, favourites ...) until an item with a colour has the focus again. Otherwise the last film's colour stays until
+It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN) until an item with a colour has the focus again. Otherwise the last film's colour stays until
 another title brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
 
@@ -95,8 +94,8 @@ BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defau
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'  # in the library the focused item's
-# '1': a page without the film colour, or without fanart, on the plain ground: the chosen accent;
-# 'menu': a menu or dialog is open, nothing changes
+# '1': a page without fanart, on the plain ground: the chosen accent;
+# 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
 PLAIN = '$VAR[DSPy_Plain]'
 # the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'player', 'wait' or '' (a page without one), its clearlogo,
 # its fanart, and a person page's focused title

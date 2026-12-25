@@ -28,7 +28,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),90)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),91)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -116,9 +116,10 @@
 	</variable>
 	<!-- the film colour (district_filmcolour.py) is only on Home, the video, music and person info, in the fullscreen video with its OSD, the
 	     video and music library (also an add-on's lists) and the add-on pages; there not on the plain ground, where
-	     the item has no fanart or picture. 1: every other page, the accent that goes with the background colour -->
+	     the item has no fanart or picture (1). Every other page has the accent that goes with the background colour (DS_BlueNow) -->
+	<expression name="DSPyE_FilmPage">Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(1170) | Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_AddonWin]</expression>
 	<expression name="DSPyE_AddonWin">Window.IsActive(programs) | Window.IsActive(addonbrowser)</expression>
-	<!-- the menus and dialogs with a panel of their own: they are in the colours of the background colour (DS_MenuOpen), and while one is
+	<!-- the menus and dialogs with a panel of their own: they are in the colours of the background colour (DS_BlueNow), and while one is
 	     open the film colour does not change. Not here: the video and music info (pages of their own), the OSD's panels, and what only lies over the page
 	     (notification, busy, volume, seek bar).
 	     IsVisible, not IsActive: also while one fades out -->
@@ -128,9 +129,9 @@
 	<expression name="DSPyE_MenuEdit">Window.IsVisible(mediasource) | Window.IsVisible(contentsettings) | Window.IsVisible(infoprovidersettings) | Window.IsVisible(libexportsettings) | Window.IsVisible(mediafilter) | Window.IsVisible(networksetup) | Window.IsVisible(profilesettings) | Window.IsVisible(locksettings) | Window.IsVisible(peripherals) | Window.IsVisible(peripheralsettings) | Window.IsVisible(smartplaylisteditor) | Window.IsVisible(smartplaylistrule) | Window.IsVisible(managevideoversions) | Window.IsVisible(managevideoextras)</expression>
 	<expression name="DSPyE_MenuTv">Window.IsVisible(pvrguideinfo) | Window.IsVisible(pvrrecordinginfo) | Window.IsVisible(pvrtimersetting) | Window.IsVisible(pvrguidesearch) | Window.IsVisible(pvrgroupmanager) | Window.IsVisible(pvrchannelmanager) | Window.IsVisible(pvrradiordsinfo)</expression>
 	<variable name="DSPy_Plain">
-		<value condition="$EXP[DSPyE_Menu]">menu</value>
+		<!-- the script keeps the last film's colour meanwhile: it is there at once on the way back -->
+		<value condition="[$EXP[DSPyE_Menu]] | ![$EXP[DSPyE_FilmPage]]">menu</value>
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(1170)"/>
-		<value condition="![Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_AddonWin]]">1</value>
 		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_AddonWin]] + Container.IsUpdating"/>
 		<value condition="Window.IsActive(videos) + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
 		<value condition="Window.IsActive(music) + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(artist.fanart)) | String.StartsWith(ListItem.Art(artist.fanart),Default)] + [String.IsEmpty(ListItem.Art(albumartist.fanart)) | String.StartsWith(ListItem.Art(albumartist.fanart),Default)] + [String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)]]]">1</value>
@@ -202,14 +203,14 @@
 	<variable name="DS_PanelTex">
 		<value>dialogs/panel_w_2x.png</value>
 	</variable>
-	<!-- the menus and dialogs always have the accent and panels of the background colour (district.menu.*, district_filmcolour.py), also
-	     over a page with the film colour. A list beside the Video OSD (OSD_SidePanel) belongs to that.
+	<!-- the pages without the film colour (DSPyE_FilmPage) as well as the menus and dialogs always have the accent and panels of the background colour (district.menu.*, district_filmcolour.py), also
+	     over a page with the film colour. Decided here, not in the script: at once with the window. A list beside the Video OSD (OSD_SidePanel) belongs to that.
 	     Window.IsVisible, not Window.Is: Kodi evaluates a colour once per frame for all windows, so the page behind takes it as well meanwhile -->
-	<expression name="DS_MenuOpen">[$EXP[DSPyE_Menu]] + ![$EXP[OSD_SidePanel]]</expression>
-	<expression name="DS_DlgPalette">!String.IsEmpty(Window(Home).Property(district.menu.accent)) + [$EXP[DS_MenuOpen]]</expression>
+	<expression name="DS_BlueNow">![$EXP[DSPyE_FilmPage]] | [[$EXP[DSPyE_AddonWin]] + String.IsEmpty(ListItem.Art(fanart))] | [[$EXP[DSPyE_Menu]] + ![$EXP[OSD_SidePanel]]]</expression>
+	<expression name="DS_DlgPalette">!String.IsEmpty(Window(Home).Property(district.menu.accent)) + [$EXP[DS_BlueNow]]</expression>
 	<!-- on a page with the film colour (DSPy_Plain) the panels of the info pages and the OSD are dark in the film's hue as well,
 	     always the same film as the accent's (district_filmcolour.py) -->
-	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !String.IsEmpty(Window(Home).Property(district.film.on)) + ![$EXP[DS_MenuOpen]]</expression>
+	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !String.IsEmpty(Window(Home).Property(district.film.on)) + ![$EXP[DS_BlueNow]]</expression>
 	<!-- the messages at the edge (DS_ToastFrame) as the dialogs, but the page keeps its colours meanwhile -->
 	<variable name="DS_ToastAccent">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.menu.accent))">$INFO[Window(Home).Property(district.menu.accent)]</value>
@@ -652,7 +653,7 @@
 		<value>$VAR[DS_Ink2]</value>
 	</variable>
 	<!-- the film's accent (Window(Home).Property(district.art.<token>)): comes first in every accent variable -->
-	<expression name="DS_ArtPalette">!String.IsEmpty(Window(Home).Property(district.art.accent)) + ![$EXP[DS_MenuOpen]]</expression>
+	<expression name="DS_ArtPalette">!String.IsEmpty(Window(Home).Property(district.art.accent)) + ![$EXP[DS_BlueNow]]</expression>
 	<!-- the accent that goes with the background colour, stored with it as Skin.String(district.fix.d.<token>)
 	     (scripts/district_ground.py, district_accent.py); empty = that of the default blue -->
 	<expression name="DS_FixPalette">!String.IsEmpty(Skin.String(district.fix.colour))</expression>
