@@ -4,9 +4,10 @@ RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>,<home|g
 
 home:   the page behind Home's artwork (backdrop and its fades). Default black (stores nothing). Stored as
         Skin.String(district.home.bg) (RRGGBB) and district.home.bg.name.
-global: every other window. Default District's #100E0C (stores nothing). The panels, cards and lines are
-        derived from it with the same steps the default palette has (colors/defaults.xml), so a tinted ground gets
-        tinted surfaces; stored as Skin.String(district.bg.<token>) (AARRGGBB) and district.bg.<surface|raised>.rgb.
+global: every other window. Default blue (DEFAULT, stores nothing: colors/defaults.xml holds what derive() gives for it).
+        The colour is the glow of a soft gradient (DS_GroundImage in Includes_Common.xml): a dark ground of it (GROUND), over that
+        the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask (media/district/ground_glow*.png).
+        The panels, cards and lines are derived from it as well (PANELS, OFFSETS); stored as Skin.String(district.bg.<token>) (AARRGGBB) and district.bg.<surface|raised>.rgb.
         Includes_District.xml picks them up while $EXP[DS_BgPalette] is true (district.bg.colour set, last).
         A fixed accent colour is derived again afterwards: its readability and its dark text follow the ground.
 A colour too light for white text is darkened (lightness only) until it reads.
@@ -25,30 +26,35 @@ import district_accent  # noqa: E402
 from district_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '1'
+PALETTE_VERSION = '2'
 DISTRICT = '100e0c'
+DEFAULT = '091b34'    # the picker's blue
 BLACK = '000000'
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
 HEX_TILE_EMPTY = '00000000'
 
 MODES = {
     'home': {'colour': 'district.home.bg', 'name': 'district.home.bg.name', 'default': BLACK, 'default_name': 31635},
-    'global': {'colour': 'district.bg.colour', 'name': 'district.bg.name', 'default': DISTRICT, 'default_name': 31637},
+    'global': {'colour': 'district.bg.colour', 'name': 'district.bg.name', 'default': DEFAULT, 'default_name': 31292},
 }
 BG_PREFIX = 'district.bg.'
 BG_VERSION = 'district.bg.version'
-# token: (alpha, RGB offset from the ground) - the steps of colors/defaults.xml from d_ground ff100e0c
+# the chosen colour's share in the page's ground and in what the panels, cards and lines are stepped from
+GROUND = 0.35
+PANELS = 0.6
+HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's
+# token: (alpha, RGB offset from the PANELS colour)
 OFFSETS = {
-    'ground': ('ff', (0, 0, 0)),
-    'surface': ('ff', (10, 10, 9)),       # 1a1815
-    'raised': ('ff', (21, 20, 18)),       # 25221e
-    'panel': ('f5', (4, 4, 4)),           # 141210
-    'line': ('ff', (30, 28, 25)),         # 2e2a25
-    'line2': ('ff', (51, 48, 43)),        # 433e37
-    'scrimtrack': ('cc', (0, 0, 0)),
-    'shadow': ('a6', (0, 0, 0)),
+    'surface': ('ff', (10, 10, 9)),
+    'raised': ('ff', (21, 20, 18)),
+    'panel': ('f5', (4, 4, 4)),
+    'line': ('ff', (30, 28, 25)),
+    'line2': ('ff', (51, 48, 43)),
 }
-DIM = 0.63          # d_dimdialog d90a0908: the ground at 63 %
+# token: alpha of the ground
+GROUNDS = {'ground': 'ff', 'scrimtrack': 'cc', 'shadow': 'a6'}
+DIM = 0.63          # behind dialogs: the ground at 63 %
+TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2')
 RGB_TOKENS = ('surface', 'raised')
 
 # picker tiles: neutral greys, then each hue as a dark and a deeper tone
@@ -84,9 +90,22 @@ def shift(rgb, offset):
     return ''.join('%02x' % max(0, min(255, int(rgb[i * 2:i * 2 + 2], 16) + offset[i])) for i in range(3))
 
 
-def derive(ground):
-    tokens = {name: alpha + shift(ground, off) for name, (alpha, off) in OFFSETS.items()}
-    tokens['dimdialog'] = 'd9' + ''.join('%02x' % int(round(int(ground[i:i + 2], 16) * DIM)) for i in (0, 2, 4))
+def scale(rgb, share):
+    return ''.join('%02x' % int(round(int(rgb[i:i + 2], 16) * share)) for i in (0, 2, 4))
+
+
+def turn(rgb, step):
+    h, l, s = colorsys.rgb_to_hls(*(int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)))
+    return hls_hex((h + step) % 1.0, l, s)
+
+
+def derive(colour):
+    ground, panels = scale(colour, GROUND), scale(colour, PANELS)
+    tokens = {name: alpha + shift(panels, off) for name, (alpha, off) in OFFSETS.items()}
+    tokens.update((name, alpha + ground) for name, alpha in GROUNDS.items())
+    tokens['dimdialog'] = 'd9' + scale(ground, DIM)
+    tokens['glow'] = 'ff' + colour
+    tokens['glow2'] = 'ff' + turn(colour, HUE_STEP)
     return tokens
 
 
@@ -110,7 +129,7 @@ def reset(mode):
     builtin('Skin.Reset(%s)' % cfg['name'])
     if mode == 'global':
         builtin('Skin.Reset(%s)' % BG_VERSION)
-        for name in list(OFFSETS) + ['dimdialog']:
+        for name in TOKENS:
             builtin('Skin.Reset(%s%s)' % (BG_PREFIX, name))
         for name in RGB_TOKENS:
             builtin('Skin.Reset(%s%s.rgb)' % (BG_PREFIX, name))

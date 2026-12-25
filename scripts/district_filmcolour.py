@@ -81,7 +81,7 @@ GREY_TO = 0.07
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
-BACKS = ('100e0c', '1a1815', '25221e')   # ground, surface, raised (colors/defaults.xml)
+BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 HOME_FANART = '$VAR[DSPy_HomeFanart]'
