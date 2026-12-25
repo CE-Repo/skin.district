@@ -361,6 +361,8 @@
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
 	<expression name="DSOSD_SubsOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70046) | Control.HasFocus(7201) | Control.HasFocus(7203)] + Integer.IsGreater(Container(7201).NumItems,0)</expression>
+	<!-- a list of four rows and more reaches up to weather and clock, which leave then -->
+	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,3)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
 	<!-- black in the strength of the setting "Video OSD opacity" (the pictures are written for its default, 95 %) -->
 	<variable name="DSOSD_FloorInk">
@@ -447,13 +449,56 @@
 			</control>
 		</definition>
 	</include>
-	<!-- badges and clock below a title in text, which is lower than a logo: they move up into the middle between title
-	     and plot; three lines are as high as a logo -->
+	<!-- badges and clock below a title in text, which is lower than a logo: they move up, with one line by a whole line
+	     of plot (DSOSD_Plot shows four then); three lines are as high as a logo -->
 	<include name="DSOSD_BadgeLift">
 		<param name="logo">$EXP[DS_LogoOSD]</param>
 		<definition>
-			<animation effect="slide" end="0,-20" time="0" condition="![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)">Conditional</animation>
+			<animation effect="slide" end="0,-35" time="0" condition="![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)">Conditional</animation>
 			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + Integer.IsGreater(Container(7772).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
+		</definition>
+	</include>
+	<!-- the plot below the badges. A title of one line leaves room for one more line of it (35 px, as DSOSD_BadgeLift) -->
+	<include name="DSOSD_Plot">
+		<param name="left">304</param>
+		<param name="top">662</param>
+		<param name="width">1536</param>
+		<param name="height">108</param>
+		<param name="height_more">143</param>
+		<param name="color">$VAR[DS_Ink]</param>
+		<param name="label">$INFO[VideoPlayer.Plot]</param>
+		<param name="logo">$EXP[DS_LogoOSD]</param>
+		<param name="delay">6000</param>
+		<param name="scroll">!Skin.HasSetting(district.plot.noscroll)</param>
+		<definition>
+			<control type="group">
+				<nested/>
+				<control type="group">
+					<top>$PARAM[top]</top>
+					<control type="textbox">
+						<left>$PARAM[left]</left>
+						<top>0</top>
+						<width>$PARAM[width]</width>
+						<height>$PARAM[height]</height>
+						<font>body_24</font>
+						<textcolor>$PARAM[color]</textcolor>
+						<label>$PARAM[label]</label>
+						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
+						<visible>![![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)]</visible>
+					</control>
+					<control type="textbox">
+						<left>$PARAM[left]</left>
+						<top>-35</top>
+						<width>$PARAM[width]</width>
+						<height>$PARAM[height_more]</height>
+						<font>body_24</font>
+						<textcolor>$PARAM[color]</textcolor>
+						<label>$PARAM[label]</label>
+						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
+						<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)</visible>
+					</control>
+				</control>
+			</control>
 		</definition>
 	</include>
 	<!-- the title without a logo: one large line; too long for that (Container(7772)) two smaller ones; too long for these
