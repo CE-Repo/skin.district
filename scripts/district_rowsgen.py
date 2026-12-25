@@ -16,6 +16,7 @@ FILE = 'Includes_CustomRowsGenerated.xml'
 PILL_BASE = 60001     # control id of the pill of own menu item 1
 ROW_TILES = 9730      # skin settings: the tile of row n is ROW_TILES + n, of own menu item n CMENU_TILES + n (district_slots.py)
 CMENU_TILES = 9680
+MENU_LAST_LINE = 9785  # the first tile of the last line of the skin's own menu entries (SkinSettings.xml)
 
 # focus ids: cell g is custom row g (9741..); 9902.. count the cells shown before cell g, 9930 counts them all.
 # District: one row per line, full width, under the one fixed row of Includes_Home.xml (C, 9140)
@@ -169,15 +170,15 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value></value>
 	</variable>'''
 
-# skin settings: a tile per place, two in a line (Dlg_RTile, Includes_Settings.xml): the taken places and the first free one
+# skin settings: a tile per place (Dlg_RTile, Includes_Settings.xml): the taken places and the first free one
 TILE = '''		<include content="Dlg_RTile">
 			<param name="back" value="{back}"/>
 			<param name="id" value="{id}"/>
 			<param name="left" value="{left}"/>
 			<param name="top" value="{top}"/>
-			<param name="w" value="424"/>
-			<param name="text" value="78"/>
-			<param name="textw" value="330"/>
+			<param name="w" value="{w}"/>
+			<param name="text" value="{text}"/>
+			<param name="textw" value="{textw}"/>
 			<param name="title" value="{title}"/>
 			<param name="value" value="{value}"/>
 			<param name="icon" value="{icon}"/>
@@ -187,6 +188,7 @@ TILE = '''		<include content="Dlg_RTile">
 			<param name="on" value="{on}"/>
 			<param name="show" value="{show}"/>
 			<param name="before" value="{before}"/>
+			<param name="line" value="{line}"/>
 			<param name="onup" value="{onup}"/>
 			<param name="ondown" value="{ondown}"/>
 			<param name="onleft" value="{onleft}"/>
@@ -195,19 +197,55 @@ TILE = '''		<include content="Dlg_RTile">
 		</include>'''
 
 
+def tile_shown(used, n):
+    """place n has a tile: it is taken or the first free one"""
+    return 'true' if n == 1 else '$EXP[%s] | $EXP[%s]' % (used % (n - 1), used % n)
+
+
 def tiles(name, places, base, top, back, up, used, **look):
-    """the include with the tiles of all places: place n is control base + n; up = the controls above the first line"""
+    """the include with the tiles of all places, two in a line: place n is control base + n; up = the controls above the
+    first line"""
     out = ['\t<include name="%s">' % name]
     for n in range(1, places + 1):
         right = n % 2 == 0
-        show = 'true' if n == 1 else '$EXP[%s] | $EXP[%s]' % (used % (n - 1), used % n)
         out += TILE.format(
-            n=n, id=base + n, back=back, left=436 if right else 0, top=top + 84 * ((n - 1) // 2), show=show,
-            before=base + n - 1 if right else 'noop', onup=up[right] if n < 3 else base + n - 2,
-            ondown=base + n + 2 if n + 2 <= places else 'noop',
+            n=n, id=base + n, back=back, left=436 if right else 0, top=top + 84 * ((n - 1) // 2), w=424, text=78, textw=330,
+            show=tile_shown(used, n), before=base + n - 1 if right else 'noop', line='true',
+            onup=up[right] if n < 3 else base + n - 2, ondown=base + n + 2 if n + 2 <= places else 'noop',
             onleft=base + n - 1 if right else 'SetFocus(%d)' % back,
             onright='noop' if right or n == places else base + n + 1,
             **{key: value.replace('#', str(n)) for key, value in look.items()}).split('\n')
+    return out + ['\t</include>']
+
+
+def cmenu_tiles(places):
+    """the own menu items on the page of the menu bar (SkinSettings.xml): lines of three below the places of the skin's
+    entries, in the same list; the first line has the heading"""
+    used = 'CustomMenu%dUsed'
+    out = ['\t<include name="CustomMenu_SettingsTiles">']
+    for first in range(1, places + 1, 3):
+        line = tile_shown(used, first)
+        out += ['\t\t<control type="group">', '\t\t\t<left>6</left>', '\t\t\t<width>860</width>',
+                '\t\t\t<height>%d</height>' % (84 if first > 1 else 124)]
+        if first > 1:
+            out.append('\t\t\t<visible>%s</visible>' % line)
+        else:
+            out += ['\t\t\t<include content="Dlg_RHeading">', '\t\t\t\t<param name="top" value="10"/>',
+                    '\t\t\t\t<param name="label" value="$LOCALIZE[31804]"/>', '\t\t\t</include>']
+        for n in range(first, min(first + 3, places + 1)):
+            col = n - first
+            tile = TILE.format(
+                n=n, id=CMENU_TILES + n, back=9554, left=(0, 291, 582)[col], top=4 if first > 1 else 44, w=278, text=72, textw=196,
+                show=tile_shown(used, n), before=CMENU_TILES + n - 1 if col else 'noop', line=line,
+                onup=CMENU_TILES + n - 3 if first > 1 else MENU_LAST_LINE + col,
+                # below the last whole line there may be fewer tiles
+                ondown=CMENU_TILES + min(n + 3, places) if first + 3 <= places else 'noop',
+                onleft=CMENU_TILES + n - 1 if col else 'SetFocus(9554)',
+                onright=CMENU_TILES + n + 1 if col < 2 and n < places else 'noop',
+                title='$LOCALIZE[31872] %d' % n, value='$VAR[CustomMenu_Value%d]' % n, icon='$VAR[CustomMenu_Icon%d]' % n,
+                iconoff='', tint='$VAR[CustomMenu_Tint%d]' % n, plus='+', on='$EXP[CustomMenu%dUsed]' % n, call='cmenu')
+            out += ['\t' + part for part in tile.split('\n')]
+        out.append('\t\t</control>')
     return out + ['\t</include>']
 
 
@@ -297,18 +335,14 @@ def pills_part():
         out += variable('CustomMenu_Value%d' % n, [
             '\t\t<value condition="$EXP[CustomMenu%dUsed]">$INFO[Skin.String(CustomMenu.%d.Label)]</value>' % (n, n),
             '\t\t<value>$LOCALIZE[31873]</value>'])
-    out += tiles('CustomMenu_SettingsTiles', pills, CMENU_TILES, 360, 9556, (9655, 9655), 'CustomMenu%dUsed',
-                 title='$LOCALIZE[31872] #', value='$VAR[CustomMenu_Value#]', icon='$VAR[CustomMenu_Icon#]', iconoff='',
-                 tint='$VAR[CustomMenu_Tint#]', plus='+', on='$EXP[CustomMenu#Used]', call='cmenu')
-    # in the menu bar's preview OK goes to the category of the items, in their own to the tile
-    for name, base, click in (('CustomMenu_PreviewBar', '96549%02d', 'SetFocus(9556)'), ('CustomMenu_Preview', '9655%02d', 'SetFocus(%d)')):
-        out.append('\t<include name="%s">' % name)
-        for n in range(1, pills + 1):
-            out += ['\t\t<include content="Dlg_NPreview">', '\t\t\t<param name="id" value="%s"/>' % (base % n),
-                    '\t\t\t<param name="label" value="$INFO[Skin.String(CustomMenu.%d.Label)]"/>' % n,
-                    '\t\t\t<param name="onclick" value="%s"/>' % (click % (CMENU_TILES + n) if '%' in click else click),
-                    '\t\t\t<param name="when" value="$EXP[CustomMenu%dUsed]"/>' % n, '\t\t</include>']
-        out.append('\t</include>')
+    out += cmenu_tiles(pills)
+    out.append('\t<include name="CustomMenu_Preview">')
+    for n in range(1, pills + 1):
+        out += ['\t\t<include content="Dlg_NPreview">', '\t\t\t<param name="id" value="96549%02d"/>' % n,
+                '\t\t\t<param name="label" value="$INFO[Skin.String(CustomMenu.%d.Label)]"/>' % n,
+                '\t\t\t<param name="onclick" value="SetFocus(%d)"/>' % (CMENU_TILES + n),
+                '\t\t\t<param name="when" value="$EXP[CustomMenu%dUsed]"/>' % n, '\t\t</include>']
+    out.append('\t</include>')
     return out
 
 

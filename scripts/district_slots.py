@@ -524,7 +524,7 @@ def cmenu_favourite(index):
 
 
 def cmenu_place(num):
-    """place num of the own menu items (Skin settings > Custom menu items)"""
+    """place num of the own menu items (Skin settings > Menu bar)"""
     items = cmenu_load()
     if 1 <= num <= len(items):
         cmenu_edit(num, items)
