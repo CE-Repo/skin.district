@@ -15,7 +15,7 @@ import re
 import xbmc
 import xbmcgui
 
-DEFAULT = '3f90ff'
+DEFAULT = '7eadf0'
 COLOUR = 'district.fix.colour'
 PREFIX = 'district.fix.d.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')

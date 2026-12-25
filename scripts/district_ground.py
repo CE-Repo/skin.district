@@ -8,7 +8,7 @@ the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask 
 The panels, cards and lines are derived from it as well (PANELS, OFFSETS); stored as Skin.String(district.bg.<token>)
 (AARRGGBB) and district.bg.<ground|surface|raised>.rgb. Includes_District.xml picks them up while $EXP[DS_BgPalette] is true
 (district.bg.colour set, last).
-The accent is the same hue, light and as vivid as the screen allows (accent_of), stored by district_accent.py.
+The accent is the same hue, light and soft (accent_of), stored by district_accent.py.
 A colour too light for white text is darkened (lightness only) until it reads.
 """
 import colorsys
@@ -23,10 +23,10 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
 from district_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
-from district_filmcolour import cusp, from_lch, lab, lab_hex, lch, max_chroma  # noqa: E402
+from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '3'
+PALETTE_VERSION = '4'
 DISTRICT = '100e0c'
 DEFAULT = '091b34'    # the picker's blue
 BLACK = '000000'
@@ -54,8 +54,9 @@ GROUNDS = {'ground': 'ff', 'scrimtrack': 'cc', 'shadow': 'a6'}
 DIM = 0.63          # behind dialogs: the ground at 63 %
 TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2')
 RGB_TOKENS = ('ground', 'surface', 'raised')
-# the accent: its lightness is the one its hue is most vivid at, kept in here; that of a grey background, a light grey
-ACCENT_L = (0.66, 0.86)
+# the accent (OKLCH): soft, so that it goes with the dark ground; that of a grey background, a light grey
+ACCENT_L = 0.74
+ACCENT_C = 0.11
 GREY_L = 0.80
 
 # picker tiles: (name, hue in degrees, HLS saturation), see tones()
@@ -110,15 +111,13 @@ def derive(colour):
 
 
 def accent_of(colour):
-    """The accent of a background colour: its hue as light and vivid as it goes; the less colourful the background is
+    """The accent of a background colour: its hue, light and soft; the less colourful the background is
     (against DEFAULT), the closer it is to a light grey."""
     _, chroma, hue = lch(lab(colour))
     share = min(1.0, chroma / lch(lab(DEFAULT))[1])
     if share < 0.15:  # a grey, black: no hue to speak of
         share = 0.0
-    vivid = max(ACCENT_L[0], min(ACCENT_L[1], cusp(hue)))
-    light = GREY_L + (vivid - GREY_L) * share
-    return lab_hex(from_lch(light, share * max_chroma(light, hue), hue))
+    return lab_hex(from_lch(GREY_L + (ACCENT_L - GREY_L) * share, share * ACCENT_C, hue))
 
 
 def current():

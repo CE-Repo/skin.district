@@ -38,8 +38,8 @@ weather, favourites ...) until an item with a colour has the focus again. Otherw
 another cover brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
 
-While Interface colour is Fixed (Skin.String(district.colour.mode) = fixed, $VAR[DSPy_Fixed]) nothing is read or
-computed and the properties are cleared, so the skin shows the fixed colour (district_accent.py).
+While Interface colour is Fixed (Skin.String(district.colour.mode) = fixed, $VAR[DSPy_Fixed]) no picture is read: the chosen
+accent stands everywhere, at the slider's intensity.
 
 The result: Window(Home).Property(district.art.<accent|accenttext|btntext|onaccent|halo>) and district.art.accent.rgb (the
 see-through focus ring). Includes_District.xml picks them up while $EXP[DS_ArtPalette] is true. It runs in the host
@@ -66,7 +66,7 @@ RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
 SAVE_AFTER = 3.0
 # the chosen accent's default (colors/defaults.xml d_accent)
-DEFAULT = '3f90ff'
+DEFAULT = '7eadf0'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
 ACCENT_L = (0.64, 0.86)
@@ -303,7 +303,8 @@ def button_text(rgb, white=0.45):
 def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
     """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
     backgrounds backs (ground, surface, raised), at the colour intensity level (0.0-1.0)."""
-    own = lab(fallback)
+    L, a, b = lab(fallback)
+    own = L, a * level, b * level  # the slider sets how vivid this one is as well
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
     hue = film_hue(film)
     L = max(ACCENT_L[0], min(ACCENT_L[1], cusp(hue)))
@@ -636,10 +637,7 @@ class FilmColour:
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
         self.played_file, self.played_logo, self.played_art, self.player_rgb, self.art_until = '', '', '', None, 0.0
         home.clearProperty(RECHECK)
-        if self.fixed or not self.last:
-            self.fader.clear()
-        else:  # the last film's colour at once (after a restart)
-            self.show(instant=True)
+        self.show(instant=True)  # the last film's colour at once (after a restart)
 
     def read_settings(self):
         fixed, level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
@@ -654,7 +652,7 @@ class FilmColour:
         return self.fallback, self.backs, self.level
 
     def show(self, instant=False):
-        colours = palette(NEUTRAL if self.plain else self.last, *self.look())
+        colours = palette(NEUTRAL if self.plain or self.fixed or not self.last else self.last, *self.look())
         colours['btntext'] = button_text(colours['accent'][2:])  # the Video OSD's glass buttons
         self.fader.go(colours, instant)
 
@@ -672,22 +670,17 @@ class FilmColour:
         if recheck:
             self.home.clearProperty(RECHECK)
         fixed, level, fallback, backs = self.read_settings()
-        if fixed != self.fixed:
-            self.fixed = fixed
-            if fixed:
-                self.fader.clear()
-                self.buttons.clear()
-                self.seen, self.done = None, False
-                return
+        look = level, fallback, backs
+        if (fixed, *look) == (self.fixed, self.level, self.fallback, self.backs):
+            return
+        if fixed and not self.fixed:
+            self.buttons.clear()
+            self.seen, self.done = None, False
         self.fixed = fixed
-        if (level, fallback, backs) != (self.level, self.fallback, self.backs):
-            self.level, self.fallback, self.backs = level, fallback, backs
-            if self.last and not fixed:
-                self.show()
-            if not fixed:
-                self.buttons.show(self.look())
-        elif not fixed and self.last and not self.fader.shown:  # back from Fixed: the last film's colour at once
-            self.show(instant=True)
+        self.level, self.fallback, self.backs = look
+        self.show()
+        if not fixed:
+            self.buttons.show(self.look())
 
     def art(self, values):
         """(clearlogo shown or '', artwork) to take the colour from, None without any."""
@@ -721,7 +714,8 @@ class FilmColour:
     def update(self, values, now):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
         if self.fixed:
-            return False
+            self.fader.step()
+            return self.fader.busy
         moving = False
         plain = ''
         if values:
@@ -767,7 +761,7 @@ class FilmColour:
         if rgb and rgb != self.last:
             self.last, self.changed = rgb, now
             self.show()
-        elif self.plain != was and self.last:
+        elif self.plain != was:
             self.show()
         if self.last and self.last != self.saved and now - self.changed > SAVE_AFTER:
             self.saved = self.last
