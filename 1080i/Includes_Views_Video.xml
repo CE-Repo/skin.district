@@ -503,7 +503,6 @@
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Genre,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Genre,  ·  ,]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[DS_DurItem]$INFO[ListItem.Premiered,  ·  $LOCALIZE[31711] ,]$INFO[ListItem.Rating,  ·  $LOCALIZE[31712] ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
@@ -1502,7 +1501,7 @@
 				<control type="group">
 					<animation effect="zoom" start="94.545" end="94.545" center="433,134" time="0" condition="true">Conditional</animation>
 					<!-- on the left, large, when a film or episode ends, or how many episodes / films are still to watch, over a bar of
-					     how much is seen; on the right three rows: Länge / Gesehen / Hinzugefügt, a show or season Gesehen / Staffeln /
+					     how much is seen; on the right three rows: Länge / Gesehen / Hinzugefügt (an episode: Ausgestrahlt), a show or season Gesehen / Staffeln /
 					     Status, a collection Gesehen / Filme / Status. A library show or season with unwatched episodes (VidView_NextOn):
 					     its next episode instead, from the hidden list 9660 -->
 					<control type="image">
@@ -1525,7 +1524,7 @@
 					</control>
 					<control type="label">
 						<left>0</left>
-						<top>113</top>
+						<top>118</top>
 						<width>228</width>
 						<height>70</height>
 						<font>num_56</font>
@@ -1536,7 +1535,7 @@
 					</control>
 					<control type="label">
 						<left>0</left>
-						<top>113</top>
+						<top>118</top>
 						<width>228</width>
 						<height>70</height>
 						<font>num_44</font>
@@ -1549,7 +1548,7 @@
 					<!-- "10:48 PM" -->
 					<control type="label">
 						<left>0</left>
-						<top>113</top>
+						<top>118</top>
 						<width>228</width>
 						<height>70</height>
 						<font>font37</font>
@@ -1560,7 +1559,7 @@
 					</control>
 					<control type="progress">
 						<left>0</left>
-						<top>189</top>
+						<top>197</top>
 						<width>456</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
@@ -1571,7 +1570,7 @@
 					</control>
 					<control type="image">
 						<left>0</left>
-						<top>189</top>
+						<top>197</top>
 						<width>456</width>
 						<height>16</height>
 						<texture border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texture>
@@ -1580,7 +1579,7 @@
 					</control>
 					<control type="image">
 						<left>0</left>
-						<top>189</top>
+						<top>197</top>
 						<width>456</width>
 						<height>16</height>
 						<texture border="8,0,8,0" colordiffuse="$VAR[DS_Accent]">district/track_8_2x.png</texture>
@@ -1589,7 +1588,7 @@
 					</control>
 					<control type="progress">
 						<left>0</left>
-						<top>189</top>
+						<top>197</top>
 						<width>456</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
@@ -1615,7 +1614,7 @@
 					</control>
 					<control type="progress">
 						<left>0</left>
-						<top>189</top>
+						<top>197</top>
 						<width>456</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
@@ -1626,7 +1625,7 @@
 					</control>
 					<control type="progress">
 						<left>0</left>
-						<top>189</top>
+						<top>197</top>
 						<width>456</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
@@ -1665,11 +1664,10 @@
 						<include content="VidView_CardRow">
 							<param name="icon" value="$VAR[VidView_CardIcon3]"/>
 							<param name="value" value="$VAR[VidView_CardVal3]"/>
-							<param name="visible" value="!$EXP[VidView_IsPlayable] | !String.IsEmpty(ListItem.DateAdded)"/>
+							<param name="visible" value="!$EXP[VidView_IsPlayable] | !String.IsEmpty(ListItem.DateAdded) | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)]"/>
 						</include>
 					</control>
-					<!-- the next episode: how long it is, when it ends, and "Press now" with the Play key, without it how many
-					     episodes are left -->
+					<!-- the next episode: how long it is, when it ends, and "Press now" with the Play key -->
 					<control type="grouplist">
 						<left>260</left>
 						<top>73</top>
@@ -1693,12 +1691,7 @@
 						<include content="VidView_CardRow">
 							<param name="icon" value="district/icons/play_l.png"/>
 							<param name="value" value="$LOCALIZE[31429] $LOCALIZE[31515]"/>
-							<param name="visible" value="Skin.HasSetting(district.playnext)"/>
-						</include>
-						<include content="VidView_CardRow">
-							<param name="icon" value="district/icons/eyeoff_l.png"/>
-							<param name="value" value="$VAR[VidView_EpUnwatched]"/>
-							<param name="visible" value="!Skin.HasSetting(district.playnext)"/>
+							<param name="visible" value="true"/>
 						</include>
 					</control>
 				</control>
@@ -1791,6 +1784,7 @@
 		<value>district/icons/tag_l.png</value>
 	</variable>
 	<variable name="VidView_CardVal3">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.DateAdded]</value>
 		<value>$VAR[VidView_Status]</value>
 	</variable>
@@ -2019,6 +2013,18 @@
 				<font>small_20</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<label>$VAR[VidView_EpLine]</label>
+				<visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+			</control>
+			<!-- an episode has no such line (length and air date are in the card on the left): two lines of its plot, down to the picture's bottom edge -->
+			<control type="textbox">
+				<left>236</left>
+				<top>76</top>
+				<width>886</width>
+				<height>54</height>
+				<font>ui_22_reg</font>
+				<textcolor>$VAR[DS_Body]</textcolor>
+				<label>$INFO[ListItem.Plot]</label>
+				<visible>String.IsEqual(ListItem.DBType,episode)</visible>
 			</control>
 			<control type="textbox">
 				<left>236</left>
@@ -2028,6 +2034,7 @@
 				<font>ui_22_reg</font>
 				<textcolor>$VAR[DS_Body]</textcolor>
 				<label>$INFO[ListItem.Plot]</label>
+				<visible>!String.IsEqual(ListItem.DBType,episode)</visible>
 			</control>
 		</definition>
 	</include>

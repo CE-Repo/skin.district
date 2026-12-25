@@ -8,8 +8,7 @@ On its own, RunScript(special://skin/scripts/district_next.py,<command>):
     play        Play key in the video library: on a show or season plays its next episode (from the resume point,
                 if there is one); on anything else, and while something plays, the key does what it always does
     playpause   the same for keys that Kodi maps to PlayPause
-    on / off    writes / removes the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml;
-                skin setting district.playnext)
+    keymap      writes the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml; Home's onload)
 """
 import json
 import re
@@ -110,27 +109,24 @@ def play(action):
     xbmc.executebuiltin('Action(%s)' % action)
 
 
-def keymap(on):
-    if on:
-        play_key, pause_key = SCRIPT % 'play', SCRIPT % 'playpause'
-        text = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<!-- written by the District skin (Skin settings: the Play key starts the next episode) -->\n'
-                '<keymap>\n\t<Videos>\n'
-                '\t\t<keyboard>\n\t\t\t<p>%s</p>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</keyboard>\n'
-                '\t\t<remote>\n\t\t\t<play>%s</play>\n\t\t</remote>\n'
-                '\t\t<appcommand>\n\t\t\t<play>%s</play>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</appcommand>\n'
-                '\t</Videos>\n</keymap>\n') % (play_key, pause_key, pause_key, play_key, pause_key)
-        xbmcvfs.mkdirs('special://profile/keymaps/')
-        with xbmcvfs.File(KEYMAP, 'w') as out:
-            out.write(text)
-    elif xbmcvfs.exists(KEYMAP):
-        xbmcvfs.delete(KEYMAP)
+def keymap():
+    play_key, pause_key = SCRIPT % 'play', SCRIPT % 'playpause'
+    text = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!-- written by the District skin (the Play key starts the next episode) -->\n'
+            '<keymap>\n\t<Videos>\n'
+            '\t\t<keyboard>\n\t\t\t<p>%s</p>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</keyboard>\n'
+            '\t\t<remote>\n\t\t\t<play>%s</play>\n\t\t</remote>\n'
+            '\t\t<appcommand>\n\t\t\t<play>%s</play>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</appcommand>\n'
+            '\t</Videos>\n</keymap>\n') % (play_key, pause_key, pause_key, play_key, pause_key)
+    xbmcvfs.mkdirs('special://profile/keymaps/')
+    with xbmcvfs.File(KEYMAP, 'w') as out:
+        out.write(text)
     xbmc.executebuiltin('Action(reloadkeymaps)')
 
 
 if __name__ == '__main__':
     command = sys.argv[1] if len(sys.argv) > 1 else ''
-    if command in ('on', 'off'):
-        keymap(command == 'on')
+    if command == 'keymap':
+        keymap()
     elif command:
         play('PlayPause' if command == 'playpause' else 'Play')

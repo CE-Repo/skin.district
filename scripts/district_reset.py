@@ -41,7 +41,7 @@ def hides(kind):
 # The settings of each category. Switches and strings apart: asking Kodi for a switch as a string (or the other way
 # round) makes one of that name, and Skin.Reset would then only find that one
 SWITCHES = {
-    'display': ['district.title.text', 'district.hero.desat', 'district.lib.noblur', 'district.playnext', 'district.spoiler',
+    'display': ['district.title.text', 'district.hero.desat', 'district.lib.noblur', 'district.spoiler',
                 'district.spoiler.img', 'district.rain'],
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.hero.hideposter', 'district.trailer',
                   'district.home.postertext', 'district.home.hidelandtext', 'district.home.noambient'],
@@ -71,16 +71,13 @@ STRINGS = {
     'ratings': ['district.rating.%d' % n for n in range(1, RATING_SLOTS + 1)],
     'hero': places('pill') + places('pill2'),
 }
-# switches that are on by default (Home.xml, district.defaults3 and 5)
-ON = {'snow': 'district.nosnow', 'hero': 'district.hero.hide.end', 'display': 'district.playnext'}
-# what goes with one of them when it is turned on
-WITH_ON = {'district.playnext': 'RunScript(special://skin/scripts/district_next.py,on)'}
+# switches that are on by default (Home.xml, district.defaults3)
+ON = {'snow': 'district.nosnow', 'hero': 'district.hero.hide.end'}
 # what goes with a switch when it is turned off, as in its row of SkinSettings.xml
 WITH = {
     'district.title.text': 'Skin.SetBool(TMDbHelper.EnableCrop)',
     'district.osd.text': 'Skin.SetBool(TMDbHelper.EnableCrop)',
     'district.hero.desat': 'Skin.Reset(TMDbHelper.EnableDesaturate)',
-    'district.playnext': 'RunScript(special://skin/scripts/district_next.py,off)',
     'district.spoiler': 'RunScript(special://skin/scripts/district_spoiler.py,plot,off)',
     'district.spoiler.img': 'RunScript(special://skin/scripts/district_spoiler.py,still,off)',
 }
@@ -108,8 +105,6 @@ def reset(category):
                 builtin(WITH[name])
             builtin('Skin.Reset(%s)' % name)
     if on and not switched(on):
-        if on in WITH_ON:
-            builtin(WITH_ON[on])
         builtin('Skin.SetBool(%s)' % on)
     for name in STRINGS.get(category, ()):
         if skin_string(name):

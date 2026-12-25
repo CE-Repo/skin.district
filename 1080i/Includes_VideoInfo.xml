@@ -992,7 +992,7 @@
 	<!-- episodes: the air date takes the year slot (same place and look as the movie date) -->
 	<!-- the library's narrow card: a long genre beside a runtime of an hour or more leaves room for the year only, and
 	     "Action & Adventure" even then only for "Action" -->
-	<expression name="VidMeta_Tight">$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction) | String.StartsWith(ListItem.Genre,Dokumentarfilm) | String.StartsWith(ListItem.Genre,Documentary) | String.StartsWith(ListItem.Genre,Action &amp; Adventure) | String.StartsWith(ListItem.Genre,Sci-Fi &amp; Fantasy) | String.StartsWith(ListItem.Genre,War &amp; Politics)]</expression>
+	<expression name="VidMeta_Tight">$EXP[VidView_DetailOn] + !$EXP[VidMeta_EpBelow] + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction) | String.StartsWith(ListItem.Genre,Dokumentarfilm) | String.StartsWith(ListItem.Genre,Documentary) | String.StartsWith(ListItem.Genre,Action &amp; Adventure) | String.StartsWith(ListItem.Genre,Sci-Fi &amp; Fantasy) | String.StartsWith(ListItem.Genre,War &amp; Politics)]</expression>
 	<variable name="VidMeta_GenreLabel">
 		<value condition="$EXP[VidMeta_Tight] + String.StartsWith(ListItem.Genre,Action &amp; Adventure)">Action</value>
 		<value>$VAR[Home_HeroGenreLI]</value>
@@ -1003,16 +1003,18 @@
 		<value>$VAR[DS_YearLI]</value>
 	</variable>
 	<expression name="VidMeta_Premiered">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)</expression>
-	<expression name="VidMeta_Year">!Skin.HasSetting(district.hero.hide.year) + !$EXP[VidMeta_IsPerson] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
+	<!-- the library's card at the bottom left shows an episode's length and air date already (VidView_CardVal1, 3) -->
+	<expression name="VidMeta_EpBelow">String.IsEqual(ListItem.DBType,episode) + $EXP[VidView_DetailOn] + $EXP[VidView_FactsOn]</expression>
+	<expression name="VidMeta_Year">!Skin.HasSetting(district.hero.hide.year) + !$EXP[VidMeta_IsPerson] + ![$EXP[VidMeta_EpBelow] + $EXP[VidMeta_Premiered]] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
 	<expression name="VidMeta_Age">!Skin.HasSetting(district.hero.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
-	<expression name="VidMeta_Runtime">!Skin.HasSetting(district.hero.hide.runtime) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
+	<expression name="VidMeta_Runtime">!Skin.HasSetting(district.hero.hide.runtime) + !$EXP[VidMeta_EpBelow] + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Duration)</expression>
 	<expression name="VidMeta_Genre">!Skin.HasSetting(district.hero.hide.genre) + !$EXP[VidMeta_IsPerson] + !String.IsEmpty(ListItem.Genre)</expression>
 	<expression name="VidMeta_End">!Skin.HasSetting(district.hero.hide.end) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + [ListItem.IsResumable | Integer.IsGreater(ListItem.Duration(mins),0)]</expression>
 	<expression name="VidMeta_Episodes">String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio)</expression>
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidMeta_Stars">Skin.HasSetting(district.hero.show.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
-	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
+	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched] | $EXP[VidMeta_EpBelow]</expression>
 	<!-- a show or season in the narrow panel: its watched and unwatched episodes (without these counts how many it has) and the
 	     studio in a row of their own (it has no technology row) -->
 	<expression name="VidMeta_Counts">[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.Property(WatchedEpisodes)) + !String.IsEmpty(ListItem.Property(UnWatchedEpisodes))</expression>
@@ -1182,6 +1184,17 @@
 					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
 					<param name="vis_genre" value="$EXP[VidMeta_Genre]"/>
 					<param name="vis_end" value="$EXP[VidMeta_End]"/>
+				</include>
+				<!-- an episode in the library's narrow panel: watched or not -->
+				<include content="DS_BadgeGlass">
+					<param name="pad" value="$PARAM[pad]"/>
+					<param name="label" value="[UPPERCASE]$LOCALIZE[31301][/UPPERCASE]"/>
+					<param name="visible" value="$EXP[VidMeta_EpBelow] + $EXP[ListItemWatched]"/>
+				</include>
+				<include content="DS_BadgeGlass">
+					<param name="pad" value="$PARAM[pad]"/>
+					<param name="label" value="[UPPERCASE]$LOCALIZE[31691][/UPPERCASE]"/>
+					<param name="visible" value="$EXP[VidMeta_EpBelow] + !$EXP[ListItemWatched]"/>
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="pad" value="$PARAM[pad]"/>

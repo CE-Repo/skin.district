@@ -36,7 +36,7 @@ Most online ratings also need an OMDb key in TMDb Helper. The weather needs a we
 3. In Kodi, allow **Unknown sources** under **Settings → System → Add-ons**, then choose **Settings → Add-ons → Install from zip file**.
 4. Choose District under **Settings → Interface → Skin**.
 
-Before uninstalling, switch off *Skin settings → Display → Play key starts the next episode*: it removes the keymap District has written.
+After uninstalling, delete `userdata/keymaps/district_playnext.xml`: the keymap District has written, so that the Play key starts the next episode of a show or season.
 
 ## Development
 
