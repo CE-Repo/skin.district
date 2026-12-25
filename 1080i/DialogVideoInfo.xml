@@ -67,13 +67,14 @@
 	<onload>SetProperty(district.art.info,1,home)</onload>
 	<onunload>ClearProperty(district.art.info,home)</onunload>
 	<onload condition="$EXP[DS_TMDbH] + [[!Skin.HasSetting(district.info.hide.ratings) | $EXP[DS_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
-	<!-- opened with Home's Infos button: at once (VidInfo_Instant). The flag goes 1 s after closing, so nothing swaps while the
+	<!-- opened with Home's Infos button: its pictures are there at once (VidInfo_Instant). The flag goes 1 s after closing, so nothing swaps while the
 	     page fades out -->
 	<onload condition="System.HasAlarm(district_infoinstant)">CancelAlarm(district_infoinstant,true)</onload>
 	<onunload condition="$EXP[VidInfo_Instant]">AlarmClock(district_infoinstant,ClearProperty(district.info.instant,home),00:01,silent)</onunload>
-	<!-- as Anim_DialogOpenClose, but without the fade in for VidInfo_Instant -->
-	<animation effect="fade" start="0" end="100" time="380" tween="sine" easing="inout" condition="!$EXP[VidInfo_Instant]">WindowOpen</animation>
-	<animation effect="fade" start="100" end="0" time="300" tween="sine" easing="inout">WindowClose</animation>
+	<!-- opened from Home (Infos or a widget): a slow crossfade -->
+	<include content="Anim_PageOpen">
+		<param name="soft" value="Window.IsActive(home)"/>
+	</include>
 	<controls>
 		<!-- the mark of the info page ($EXP[VidInfo_IsInfoPage]), before the rating flags: they read it -->
 		<control type="image" id="69900"><width>0</width><height>0</height><texture/></control>
