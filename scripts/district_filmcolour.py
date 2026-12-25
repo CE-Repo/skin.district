@@ -15,7 +15,7 @@ Where the colour comes from
     show's poster, fanart, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
     Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video / music
     info is open (Window(Home).Property(district.art.info)) it is the info's own item.
-    During video playback the pages without a title of their own take the playing video's: the clearlogo the Video OSD shows
+    Only the fullscreen video (with its OSD) takes the playing video's: the clearlogo the Video OSD shows
     ($VAR[DSPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
     picture the chosen accent; taken once at the start of the video.
     A picture is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
@@ -101,7 +101,7 @@ SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'  # in the library the focused item's
 # '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same;
 # 'menu': a menu or dialog is open, nothing changes
 PLAIN = '$VAR[DSPy_Plain]'
-# the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'wait' or '' (a page without one), its clearlogo,
+# the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'player', 'wait' or '' (a page without one), its clearlogo,
 # its fanart, and a person page's focused title
 TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleLogo]', '$VAR[DSPy_TitleArt]', '$VAR[DSPy_PersonTitle]')
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
@@ -716,6 +716,7 @@ class FilmColour:
         self.panels = Panels(home, PANELS)
         self.fixed, self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
+        self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
         self.prefix = 'ListItem.'
@@ -834,7 +835,8 @@ class FilmColour:
         else:
             self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
         pending = page == 'person' and self.logos.waiting
-        if self.player_rgb and not still and not page:  # the playing video's colour, on every page without a title of its own
+        player = bool(self.player_rgb) and page == 'player' and not still  # the video is in front: its colour
+        if player:
             rgb, plain, self.seen = self.player_rgb, '', None
         elif plain == '1':
             if not self.plain_since:
@@ -854,6 +856,12 @@ class FilmColour:
                     pending = True
             elif value:
                 rgb = self.seen_rgb
+        if player:
+            self.from_player = True
+        elif rgb:
+            self.page_rgb, self.from_player = rgb, False
+        elif self.from_player and not still and not pending:  # left the video for a page without a colour: the last page's again
+            rgb, self.from_player = self.page_rgb or NEUTRAL, False
         if plain != '1':
             self.plain_since = 0.0
         was = self.plain
