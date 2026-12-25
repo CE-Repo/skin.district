@@ -83,6 +83,12 @@ GREY_TO = 0.07
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
+# the dark panels of menus, dialogs, notifications and the OSD in the last film's hue: the tokens of district_ground.derive(),
+# as Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
+# while the accent on show is a film's
+PANELS = 'district.film.'
+PANELS_ON = PANELS + 'on'
+GROUND = '091b34'         # district_ground.DEFAULT
 BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
@@ -316,6 +322,24 @@ def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
     dark = backs[0]
     on = dark if contrast(accent, dark) >= contrast(accent, INK) else INK
     return {'accent': 'ff' + accent, 'accenttext': 'ff' + accent, 'onaccent': 'ff' + on, 'halo': HALO_ALPHA + accent}
+
+
+def film_ground(film, ground, level):
+    """The film's colour as a background colour: its hue in the tone of the picker's colours; the greyer the film, the
+    closer to the chosen background colour ground."""
+    import district_ground  # it imports this module
+    light, chroma, _ = lch(lab(district_ground.DEFAULT))
+    weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
+    tinted = from_lch(light, min(level * chroma, max_chroma(light, film_hue(film))), film_hue(film))
+    return district_ground.dark_enough(lab_hex(mix_lab(lab(ground), tinted, weight)))
+
+
+def panel_colours(film, ground, level):
+    import district_ground
+    colours = district_ground.derive(film_ground(film, ground, level))
+    for name in ('surface', 'raised'):
+        colours[name + '.rgb'] = colours[name][2:]
+    return colours
 
 
 def clean(value):
@@ -630,7 +654,8 @@ class FilmColour:
         self.fader = Fader(home)
         self.buttons = ButtonColour(home, self.cache)
         self.player = xbmc.Player()
-        self.fixed, self.level, self.fallback, self.backs = self.read_settings()
+        self.panels = {}  # shown
+        self.fixed, self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
         self.changed = 0.0
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
@@ -649,7 +674,7 @@ class FilmColour:
             stored = tuple(clean(c) for c in (ground, surface, raised))
             if all(stored):
                 backs = stored
-        return fixed == '1', intensity(level), clean(colour) or DEFAULT, backs
+        return fixed == '1', intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
 
     def look(self):
         return self.fallback, self.backs, self.level
@@ -658,6 +683,21 @@ class FilmColour:
         colours = palette(NEUTRAL if self.plain or self.fixed or not self.last else self.last, *self.look())
         colours['btntext'] = button_text(colours['accent'][2:])  # the Video OSD's glass buttons
         self.fader.go(colours, instant)
+        self.show_panels()
+
+    def show_panels(self):
+        film = self.last and not self.fixed
+        colours = panel_colours(self.last, self.ground, self.level) if film else {}
+        for name in set(self.panels) - set(colours):
+            self.home.clearProperty(PANELS + name)
+        for name, value in colours.items():
+            if self.panels.get(name) != value:
+                self.home.setProperty(PANELS + name, value)
+        self.panels = colours
+        if film and not self.plain:
+            self.home.setProperty(PANELS_ON, '1')
+        else:
+            self.home.clearProperty(PANELS_ON)
 
     def labels(self, widget, info_open):
         """The info labels this tick needs: the focused item's artwork and type (none while Fixed)."""
@@ -672,15 +712,14 @@ class FilmColour:
         """Read the settings again (every few seconds, and at once on recheck)."""
         if recheck:
             self.home.clearProperty(RECHECK)
-        fixed, level, fallback, backs = self.read_settings()
-        look = level, fallback, backs
-        if (fixed, *look) == (self.fixed, self.level, self.fallback, self.backs):
+        fixed, *look = self.read_settings()
+        if [fixed, *look] == [self.fixed, self.level, self.fallback, self.backs, self.ground]:
             return
         if fixed and not self.fixed:
             self.buttons.clear()
             self.seen, self.done = None, False
         self.fixed = fixed
-        self.level, self.fallback, self.backs = look
+        self.level, self.fallback, self.backs, self.ground = look
         self.show()
         if not fixed:
             self.buttons.show(self.look())
@@ -735,15 +774,15 @@ class FilmColour:
         else:
             self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
         pending = False
-        menu = plain == 'menu'  # over any page: no list to wait for, no fade (it opens with its colour)
+        menu = plain == 'menu'  # a dialog over any page: the last film's colour, no fade (it opens with it), nothing read
         if menu:
-            plain = '1'
+            plain, values = 'film', ()
         if rgb:  # the playing video's colour, on every page
             plain = ''
         elif plain == '1':
             if not self.plain_since:
                 self.plain_since = now
-            pending = not menu and not self.plain and now - self.plain_since < PLAIN_SETTLE
+            pending = not self.plain and now - self.plain_since < PLAIN_SETTLE
         elif values:
             value = self.art(values)
             if value != self.seen:
@@ -782,3 +821,6 @@ class FilmColour:
         if quitting:
             self.fader.clear()
             self.buttons.clear()
+            self.home.clearProperty(PANELS_ON)
+            for name in self.panels:
+                self.home.clearProperty(PANELS + name)
