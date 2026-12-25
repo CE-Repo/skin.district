@@ -118,8 +118,8 @@
 	     video and music library (also an add-on's lists) and the add-on pages; there not on the plain ground, where
 	     the item has no fanart or picture. 1: every other page, the accent that goes with the background colour -->
 	<expression name="DSPyE_AddonWin">Window.IsActive(programs) | Window.IsActive(addonbrowser)</expression>
-	<!-- the menus and dialogs with a panel of their own: they have the colours of the page they lie over, nothing changes while
-	     one is open. Not here: the video and music info (pages of their own), the OSD's panels, and what only lies over the page
+	<!-- the menus and dialogs with a panel of their own: they are in the colours of the background colour (DS_MenuOpen), and while one is
+	     open the film colour does not change. Not here: the video and music info (pages of their own), the OSD's panels, and what only lies over the page
 	     (notification, busy, volume, seek bar).
 	     IsVisible, not IsActive: also while one fades out -->
 	<expression name="DSPyE_Menu">$EXP[DSPyE_MenuSkin] | $EXP[DSPyE_MenuKodi] | $EXP[DSPyE_MenuEdit] | $EXP[DSPyE_MenuTv]</expression>
@@ -202,11 +202,23 @@
 	<variable name="DS_PanelTex">
 		<value>dialogs/panel_w_2x.png</value>
 	</variable>
-	<!-- on a page with the film colour (DSPy_Plain) the panels of the menus, dialogs, notifications and the OSD are dark in the
-	     film's hue as well, always the same film as the accent's (district_filmcolour.py): DS_FilmPanels. The page's own
-	     ground only where a dialog fills the whole screen: DS_FilmGround -->
-	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !String.IsEmpty(Window(Home).Property(district.film.on))</expression>
-	<expression name="DS_FilmGround">$EXP[DS_FilmPanels] + [Window.IsVisible(addonsettings) | Window.IsVisible(addoninformation) | Window.IsVisible(pictureinfo) | Window.IsVisible(subtitlesearch)]</expression>
+	<!-- the menus and dialogs always have the accent and panels of the background colour (district.dlg.*, district_filmcolour.py), also
+	     over a page with the film colour. A list beside the Video OSD (OSD_SidePanel) belongs to that.
+	     Window.IsVisible, not Window.Is: Kodi evaluates a colour once per frame for all windows, so the page behind takes it as well meanwhile -->
+	<expression name="DS_MenuOpen">[$EXP[DSPyE_Menu]] + ![$EXP[OSD_SidePanel]]</expression>
+	<expression name="DS_DlgPalette">!String.IsEmpty(Window(Home).Property(district.dlg.accent)) + [$EXP[DS_MenuOpen]]</expression>
+	<!-- on a page with the film colour (DSPy_Plain) the panels of the info pages and the OSD are dark in the film's hue as well,
+	     always the same film as the accent's (district_filmcolour.py) -->
+	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !String.IsEmpty(Window(Home).Property(district.film.on)) + ![$EXP[DS_MenuOpen]]</expression>
+	<!-- the messages at the edge (DS_ToastFrame) as the dialogs, but the page keeps its colours meanwhile -->
+	<variable name="DS_ToastAccent">
+		<value condition="!String.IsEmpty(Window(Home).Property(district.dlg.accent))">$INFO[Window(Home).Property(district.dlg.accent)]</value>
+		<value>$VAR[DS_Accent]</value>
+	</variable>
+	<variable name="DS_ToastFace">
+		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
+		<value>d_surface</value>
+	</variable>
 	<variable name="DS_PanelTint">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.surface)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
@@ -238,18 +250,15 @@
 		<value>#$INFO[Skin.String(district.bg.colour)]</value>
 	</variable>
 	<variable name="DS_Ground">
-		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.film.ground)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.ground)]</value>
 		<value>d_ground</value>
 	</variable>
 	<variable name="DS_Glow">
-		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.film.glow)]</value>
 		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.glow))">$INFO[Skin.String(district.bg.glow)]</value>
 		<value condition="$EXP[DS_BgPalette]">00000000</value>
 		<value>d_glow</value>
 	</variable>
 	<variable name="DS_Glow2">
-		<value condition="$EXP[DS_FilmGround]">$INFO[Window(Home).Property(district.film.glow2)]</value>
 		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.glow2))">$INFO[Skin.String(district.bg.glow2)]</value>
 		<value condition="$EXP[DS_BgPalette]">00000000</value>
 		<value>d_glow2</value>
@@ -290,16 +299,19 @@
 		<value>d_line2</value>
 	</variable>
 	<variable name="DS_Accent">
+		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.accent)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.accent)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.accent)]</value>
 		<value>d_accent</value>
 	</variable>
 	<variable name="DS_AccentText">
+		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.accenttext)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.accenttext)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.accenttext)]</value>
 		<value>d_accenttext</value>
 	</variable>
 	<variable name="DS_OnAccent">
+		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.onaccent)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.onaccent)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.onaccent)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.ground)]</value>
@@ -325,6 +337,7 @@
 		<value>d_shadow</value>
 	</variable>
 	<variable name="DS_Halo">
+		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.halo)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.halo)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.halo)]</value>
 		<value>d_halo</value>
@@ -603,17 +616,20 @@
 	</variable>
 	<!-- the glass with the focus in the interface's colour (DS_Accent; in the Video OSD that of the playing video, as its seek bar) -->
 	<variable name="DS_GlassFocus">
+		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.dlg.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_BtnAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>$VAR[DS_BtnAlphaHex]7eadf0</value>
 	</variable>
 	<variable name="DS_GlassText">
+		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.dlg.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.art.btntext))">$INFO[Window(Home).Property(district.art.btntext)]</value>
 		<value condition="$EXP[DS_FixPalette] + !String.IsEmpty(Skin.String(district.fix.d.btntext))">$INFO[Skin.String(district.fix.d.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] | $EXP[DS_FixPalette]">$VAR[DS_Accent]</value>
 		<value>ffb8d2f7</value>
 	</variable>
 	<variable name="DS_AccentRing">
+		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.dlg.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_RingAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>$VAR[DS_RingAlphaHex]7eadf0</value>

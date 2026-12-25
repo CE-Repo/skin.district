@@ -1,8 +1,8 @@
 """Film colour: the accent follows the focused film on Home, the info and person pages, in the fullscreen video with its OSD, the
 libraries and the add-on pages. Every other page has the accent of the background colour ($VAR[DSPy_Plain]).
 
-It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of menus,
-dialogs, notifications and the OSD. Backgrounds, cards and text stay as they are.
+It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
+and the OSD. Backgrounds, cards and text stay as they are.
 
 Where the colour comes from
     On Home, the video info, person pages and in the video library: the clearlogo of the title shown there (logo_colour), its
@@ -23,8 +23,8 @@ Where the colour comes from
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
 
-The menus and dialogs (Includes_District.xml, DSPyE_Menu) have the colours of the page they lie over. While one is open nothing
-changes.
+The menus and dialogs (Includes_District.xml, DSPyE_Menu) always have the accent of the background colour, also over a page with the
+film's: it has properties of its own (Window(Home).Property(district.dlg.*)). While one is open nothing changes.
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
@@ -62,6 +62,7 @@ log = logger('district_filmcolour')
 PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
+DIALOGS = 'district.dlg.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
 RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
@@ -84,7 +85,7 @@ GREY_TO = 0.07
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
-# the dark panels of menus, dialogs, notifications and the OSD in the last film's hue: the tokens of district_ground.derive(), as
+# the dark panels of the info pages and the OSD in the last film's hue: the tokens of district_ground.derive(), as
 # Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
 # while the accent on show is a film's
 PANELS = 'district.film.'
@@ -706,6 +707,7 @@ class FilmColour:
         self.cache = ColourCache()
         self.fader = Fader(home)
         self.logos = TitleLogos()
+        self.dialogs = Fader(home, DIALOGS)
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
         self.level, self.fallback, self.backs, self.ground = self.read_settings()
@@ -738,6 +740,7 @@ class FilmColour:
     def show(self, instant=False):
         look = self.look()
         self.fader.go(interface(NEUTRAL if self.plain or not self.last else self.last, look), instant)
+        self.dialogs.go(interface(NEUTRAL, look), instant=True)
         self.panels.show(panel_colours(self.last, look) if self.last else {})
         if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
@@ -866,5 +869,6 @@ class FilmColour:
         self.cache.save()
         if quitting:
             self.fader.clear()
+            self.dialogs.clear()
             self.home.clearProperty(PANELS_ON)
             self.panels.show({})
