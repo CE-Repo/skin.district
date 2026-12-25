@@ -1,26 +1,29 @@
 """Film colour (Skin settings > Colours > Interface colour: Film colour): the accent follows the focused film.
 
-It colours only the accent tokens. Backgrounds,
-cards and text stay black and white; the accent (buttons, the active menu item, progress lines, focus ring, halo)
-takes the film's hue.
+It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of menus,
+dialogs, notifications and the OSD. Backgrounds, cards and text stay as they are.
 
 Where the colour comes from
-    First the clearlogo the video info or Home's spotlight (while its buttons show) shows ($VAR[DSPy_Logo],
-    logo_colour); the pictures below only without a logo or when that is white, grey or black.
-    On Home ($VAR[DSPy_HomeFanart]): while the spotlight's buttons show, the fanart behind them; without buttons the
-    cover, the focused card's or (menu bar) the spotlight's. Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the show's poster, fanart, thumb; albums, songs and
-    artists: their thumb first). On Home the item is the one of Container(TMDbHelper.WidgetContainer) (the spotlight
-    or the focused row), elsewhere ListItem; while the video / music info is open (Window(Home).Property(district.art.info))
-    it is the info's own item. During video playback it is the playing video's: the clearlogo the Video OSD shows
+    On Home, the video info, person pages and in the video library: the clearlogo of the title shown there (logo_colour), its
+    picture only without a logo or when that is white, grey or black. $VAR[DSPy_TitleOn] says which page it is.
+        Home and the video info: the clearlogo and the fanart on screen ($VAR[DSPy_TitleLogo], $VAR[DSPy_TitleArt]),
+        on Home the spotlight's or the focused card's, so the widgets, the buttons and the menu line have one colour
+        a person page: the title whose fanart it shows, the focused one of its rows or that of the picture of this opening.
+        Its logo is not shown there, TitleLogos finds it
+        the library: the focused item's clearlogo ($VAR[DSPy_ShownLogo]), else its artwork
+    Elsewhere: $VAR[DSPy_ColourArt] (search, live TV) or the focused item's artwork, poster first (SOURCE: poster, the
+    show's poster, fanart, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
+    Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video / music
+    info is open (Window(Home).Property(district.art.info)) it is the info's own item.
+    Only the fullscreen video (with its OSD) takes the playing video's: the clearlogo the Video OSD shows
     ($VAR[DSPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
-    picture the chosen accent; taken once at the start of the video. A cover is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the
-    coloured clusters grouped by hue, the group with the largest share x colourfulness wins) and its colour is kept
-    in memory and in special://profile/addon_data/skin.district/filmcolour.json.
+    picture the chosen accent; taken once at the start of the video.
+    A picture is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
+    group with the largest share x colourfulness wins) and its colour is kept in memory and in
+    special://profile/addon_data/skin.district/filmcolour.json.
 
-The buttons of Home's spotlight and of the video info have a colour of their own (ButtonColour, Window(Home).Property(district.btn.*)): that
-of the clearlogo shown, on Home the spotlight's or the focused card's ($VAR[DSPy_BtnLogo]), without a usable one the
-fanart's ($VAR[DSPy_BtnFanart]), while the rest of Home takes the focused card's cover. Only the
-focused button shows it.
+The menus and dialogs (Includes_District.xml, DSPyE_Menu) always show the last title's colour, also over a page with the chosen
+accent: their accent has properties of its own (Window(Home).Property(district.dlg.*)). While one is open nothing changes.
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
@@ -32,10 +35,10 @@ How the accent is built (palette)
     (also the global background colour of district_ground.py); the text on it is the page colour or white, whichever
     reads better.
 
-The chosen accent colour is the default: it shows until the first cover gives a colour (and for colourless ones).
+The chosen accent colour is the default: it shows until the first title gives a colour (and for colourless ones).
 It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN: settings,
 weather, favourites ...) until an item with a colour has the focus again. Otherwise the last film's colour stays until
-another cover brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
+another title brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
 
 While Interface colour is Fixed (Skin.String(district.colour.mode) = fixed, $VAR[DSPy_Fixed]) no picture is read: the chosen
@@ -48,6 +51,7 @@ per tick and hands the values to FilmColour.update().
 """
 import colorsys
 import math
+import threading
 import time
 
 import xbmc
@@ -60,7 +64,7 @@ log = logger('district_filmcolour')
 PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
-BUTTONS = 'district.btn.'  # the same tokens for the buttons of Home's spotlight (ButtonColour)
+DIALOGS = 'district.dlg.'  # the same tokens for the menus and dialogs: the last title's colour on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
 RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
@@ -83,8 +87,8 @@ GREY_TO = 0.07
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
-# the dark panels of menus, dialogs, notifications and the OSD in the last film's hue: the tokens of district_ground.derive(),
-# as Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
+# the dark panels of menus, dialogs, notifications and the OSD in the last film's hue: the tokens of district_ground.derive(), as
+# Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
 # while the accent on show is a film's
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
@@ -92,12 +96,14 @@ GROUND = '091b34'         # district_ground.DEFAULT
 BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
-HOME_FANART = '$VAR[DSPy_HomeFanart]'
-LOGO = '$VAR[DSPy_Logo]'
-# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same
+COLOUR_ART = '$VAR[DSPy_ColourArt]'
+SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'  # in the library the focused item's
+# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same;
+# 'menu': a menu or dialog is open, nothing changes
 PLAIN = '$VAR[DSPy_Plain]'
-# ButtonColour: Home or the video info shows a title ('1'), its clearlogo, its fanart
-BUTTON_LABELS = ('$VAR[DSPy_BtnOn]', '$VAR[DSPy_BtnLogo]', '$VAR[DSPy_BtnFanart]')
+# the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'player', 'wait' or '' (a page without one), its clearlogo,
+# its fanart, and a person page's focused title
+TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleLogo]', '$VAR[DSPy_TitleArt]', '$VAR[DSPy_PersonTitle]')
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
@@ -305,7 +311,7 @@ def intensity(value):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[DS_BtnText]): the accent mixed with white (as district_accent.button_text)."""
+    """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white (as district_accent.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
@@ -324,6 +330,13 @@ def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
     return {'accent': 'ff' + accent, 'accenttext': 'ff' + accent, 'onaccent': 'ff' + on, 'halo': HALO_ALPHA + accent}
 
 
+def interface(film, look):
+    """palette() at the settings look (FilmColour.look), with the text on the glass buttons ($VAR[DS_GlassText])."""
+    colours = palette(film, *look[:3])
+    colours['btntext'] = button_text(colours['accent'][2:])
+    return colours
+
+
 def film_ground(film, ground, level):
     """The film's colour as a background colour: its hue in the tone of the picker's colours; the greyer the film, the
     closer to the chosen background colour ground."""
@@ -334,8 +347,10 @@ def film_ground(film, ground, level):
     return district_ground.dark_enough(lab_hex(mix_lab(lab(ground), tinted, weight)))
 
 
-def panel_colours(film, ground, level):
+def panel_colours(film, look):
+    """The panels' tokens in the film's hue, at the settings look (FilmColour.look)."""
     import district_ground
+    _, _, level, ground = look
     colours = district_ground.derive(film_ground(film, ground, level))
     for name in ('surface', 'raised'):
         colours[name + '.rgb'] = colours[name][2:]
@@ -541,6 +556,72 @@ def _mix(a, b, t):
     return ''.join('%02x' % int(round(x + (y - x) * t)) for x, y in zip(a, b))
 
 
+class TitleLogos:
+    """The clearlogos for a person page's colour: the titles in its rows rarely come with one (TMDb Helper adds it only for a
+    title it already has the details of). Asked for on TMDb (one request per title), and the logo is loaded
+    into Kodi's texture cache, both in a thread."""
+    URL = 'https://image.tmdb.org/t/p/w300'
+    TYPES = {'movie': 'movie', 'tvshow': 'tv', 'tv': 'tv'}  # Kodi's and TMDb's names
+    WAIT = 3.0    # how long a logo is awaited before the fanart gives the colour
+    KEEP = 300
+
+    def __init__(self):
+        self.titles = {}  # {picture: 'movie/<tmdb id>'}, the pictures behind person pages (district_host.PersonFanart)
+        self.known = {}   # {title: its logo, '' = none, None = on its way}
+        self.title, self.since = '', 0.0
+        self.waiting = False
+
+    def find(self, title, picture, own, now):
+        """The logo of the focused title, without one ('') of the title picture is of; None while it is on its way.
+        own: the logo the title comes with."""
+        self.waiting = False
+        kind, _, tmdb_id = (title.strip('/') or self.titles.get(picture, '')).partition('/')
+        kind = self.TYPES.get(kind)
+        if not kind or not tmdb_id.isdigit():
+            return own
+        title = '%s/%s' % (kind, tmdb_id)
+        if title != self.title:
+            self.title, self.since = title, now
+        if title not in self.known and now - self.since >= DECODE_SETTLE:
+            if len(self.known) > self.KEEP:
+                self.known.clear()
+            self.known[title] = None
+            threading.Thread(target=self.load, args=(title, own)).start()
+        logo = self.known.get(title)
+        if logo is None and now - self.since > self.WAIT:
+            return own
+        self.waiting = logo is None
+        return logo
+
+    def load(self, title, logo):
+        try:
+            logo = logo or self.ask(title)
+            if logo:
+                open_image(logo).close()
+        except Exception as exc:
+            log('no logo for %s: %s' % (title, exc))
+            logo = ''
+        finally:
+            self.known[title] = logo
+
+    @classmethod
+    def ask(cls, title):
+        """The logo TMDb has for 'movie/<id>' or 'tv/<id>': in Kodi's language, else English, else without a language."""
+        from district_studio import reviews_api_key, reviews_get
+        key = reviews_api_key()
+        if not key:
+            return ''
+        languages = list(dict.fromkeys((xbmc.getLanguage(xbmc.ISO_639_1) or 'en', 'en', None)))
+        logos = reviews_get(key, title + '/images', include_image_language=','.join(
+            language or 'null' for language in languages)).get('logos') or ()
+        for language in languages:
+            for logo in logos:
+                path = logo.get('file_path') or ''
+                if path and logo.get('iso_639_1') == language:
+                    return cls.URL + (path[:-4] + '.png' if path.endswith('.svg') else path)  # TMDb has both
+        return ''
+
+
 class Fader:
     """Eases the accent properties from what is shown to a new target (sine in-out)."""
 
@@ -597,52 +678,28 @@ class Fader:
         self.home.clearProperty(self.prefix + RGB)
 
 
+class Panels:
+    """The panel_colours() on show, as properties."""
+
+    def __init__(self, home, prefix):
+        self.home = home
+        self.prefix = prefix
+        self.shown = {}
+
+    def show(self, colours):
+        for name in set(self.shown) - set(colours):
+            self.home.clearProperty(self.prefix + name)
+        for name, value in colours.items():
+            if self.shown.get(name) != value:
+                self.home.setProperty(self.prefix + name, value)
+        self.shown = colours
+
+
 def playing_file(player):
     try:
         return player.getPlayingFile() if player.isPlayingVideo() else ''
     except RuntimeError:
         return ''
-
-
-class ButtonColour:
-    """The colour of the spotlight's buttons on Home: the clearlogo's, else the fanart's, else the default."""
-
-    def __init__(self, home, cache):
-        self.cache = cache
-        self.fader = Fader(home, BUTTONS)
-        self.fader.clear()
-        self.last = ''
-        self.seen, self.since, self.done = None, 0.0, False
-
-    def clear(self):
-        self.fader.clear()
-        self.last, self.seen = '', None
-
-    def update(self, values, now, look):
-        """values: of BUTTON_LABELS; look: palette()'s settings. True while something moves."""
-        pending = False
-        if values[0]:  # else another window or dialog is in front: the colour stays
-            value = tuple(values[1:])
-            if value != self.seen:
-                self.seen, self.since, self.done = value, now, False
-            if not self.done:
-                known = self.cache.known(*value)
-                if now - self.since >= (SETTLE if known else DECODE_SETTLE):
-                    self.done = True
-                    rgb = known or self.cache.pick(*value) or ('' if self.cache.broken else NEUTRAL)
-                    if rgb and rgb != self.last:
-                        self.last = rgb
-                        self.show(look)
-                else:
-                    pending = True
-        self.fader.step()
-        return pending or self.fader.busy
-
-    def show(self, look):
-        if self.last:
-            colours = palette(self.last, *look)
-            colours['accenttext'] = button_text(colours['accent'][2:])
-            self.fader.go(colours)
 
 
 class FilmColour:
@@ -652,16 +709,20 @@ class FilmColour:
         self.home = home
         self.cache = ColourCache()
         self.fader = Fader(home)
-        self.buttons = ButtonColour(home, self.cache)
+        self.dialogs = Fader(home, DIALOGS)
+        self.dialogs.clear()
+        self.logos = TitleLogos()
         self.player = xbmc.Player()
-        self.panels = {}  # shown
+        self.panels = Panels(home, PANELS)
         self.fixed, self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
+        self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
         self.prefix = 'ListItem.'
-        self.title = False  # the focused item is a film, show, album ... (art)
-        # the focused cover, since when it stands, its colour, and whether it is done (nothing more read for it)
+        self.title = False  # the page's title is a film, show, album ... (TITLE_TYPES)
+        # the logo and picture of the page's title (source), since when they stand, their colour, and whether they are done
+        # (nothing more read for them)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
         self.played_file, self.played_logo, self.played_art, self.player_rgb, self.art_until = '', '', '', None, 0.0
         home.clearProperty(RECHECK)
@@ -677,36 +738,31 @@ class FilmColour:
         return fixed == '1', intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
 
     def look(self):
-        return self.fallback, self.backs, self.level
+        """The settings the colours are made with: palette()'s fallback, backs and level, and the background colour."""
+        return self.fallback, self.backs, self.level, self.ground
 
     def show(self, instant=False):
-        colours = palette(NEUTRAL if self.plain or self.fixed or not self.last else self.last, *self.look())
-        colours['btntext'] = button_text(colours['accent'][2:])  # the Video OSD's glass buttons
-        self.fader.go(colours, instant)
-        self.show_panels()
-
-    def show_panels(self):
+        look = self.look()
+        self.fader.go(interface(NEUTRAL if self.plain or self.fixed or not self.last else self.last, look), instant)
         film = self.last and not self.fixed
-        colours = panel_colours(self.last, self.ground, self.level) if film else {}
-        for name in set(self.panels) - set(colours):
-            self.home.clearProperty(PANELS + name)
-        for name, value in colours.items():
-            if self.panels.get(name) != value:
-                self.home.setProperty(PANELS + name, value)
-        self.panels = colours
+        if film:
+            self.dialogs.go(interface(self.last, look), instant=True)
+        else:
+            self.dialogs.clear()
+        self.panels.show(panel_colours(self.last, look) if film else {})
         if film and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
             self.home.clearProperty(PANELS_ON)
 
     def labels(self, widget, info_open):
-        """The info labels this tick needs: the focused item's artwork and type (none while Fixed)."""
+        """The info labels this tick needs: the page's title, the focused item's artwork and type (none while Fixed)."""
         if self.fixed:
             return ()
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
-        # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
-        return (PLAIN, LOGO, HOME_FANART if not info_open else 'Window(Home).Property(district.none)') + tuple(
-            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + BUTTON_LABELS
+        # the info dialog over the search: its own item, not the hit (an empty $INFO[] label stands in)
+        return (PLAIN,) + TITLE_LABELS + (SHOWN_LOGO, COLOUR_ART if not info_open else 'Window(Home).Property(district.none)') + tuple(
+            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
 
     def settings(self, recheck=False):
         """Read the settings again (every few seconds, and at once on recheck)."""
@@ -716,26 +772,29 @@ class FilmColour:
         if [fixed, *look] == [self.fixed, self.level, self.fallback, self.backs, self.ground]:
             return
         if fixed and not self.fixed:
-            self.buttons.clear()
             self.seen, self.done = None, False
         self.fixed = fixed
         self.level, self.fallback, self.backs, self.ground = look
         self.show()
-        if not fixed:
-            self.buttons.show(self.look())
 
-    def art(self, values):
-        """(clearlogo shown or '', artwork) to take the colour from, None without any."""
-        logo, fanart, values = values[0], values[1], values[2:]
-        self.title = values[-1] in TITLE_TYPES
-        if fanart:  # Home: the fanart it shows
-            return logo, fanart
+    def source(self, values, now):
+        """(clearlogo or '', picture) to take the colour from, None without any. values: of labels(), without PLAIN."""
+        page, logo, fanart, person_title, shown_logo, art = values[:6]
+        if page == 'person':
+            logo = self.logos.find(person_title, fanart, logo, now)
+            if logo is None:
+                return None
+        elif page == 'lib':
+            logo = shown_logo
+        values, dbtype = values[6:-1], values[-1]
         n = len(SOURCE)
-        video, music, dbtype = values[:n], values[n:n + len(MUSIC_SOURCE)], values[-1]
-        for value in (music if dbtype in MUSIC_TYPES else video):
-            if value:
-                return logo, value
-        return (logo, '') if logo or self.title else None
+        # the page's fanart, else that of the search or live TV, else the item's own artwork
+        picture = fanart or art or next(filter(None, values[n:] if dbtype in MUSIC_TYPES else values[:n]), '')
+        title = dbtype in TITLE_TYPES
+        if not (logo or picture or title):
+            return None
+        self.title = title
+        return logo, picture
 
     def player_colour(self, now):
         """The playing video's colour (player_rgb): its clearlogo's, else its poster's or fanart's, else the default."""
@@ -758,11 +817,14 @@ class FilmColour:
         if self.fixed:
             self.fader.step()
             return self.fader.busy
-        moving = False
-        plain = ''
+        plain, page, value = '', '', None
         if values:
-            plain, values, buttons = values[0], values[1:-len(BUTTON_LABELS)], values[-len(BUTTON_LABELS):]
-            moving = self.buttons.update(buttons, now, self.look())
+            plain, page = values[0], values[1]
+        still = plain == 'menu' or page == 'wait'  # a dialog over any page, or a title still to come: nothing changes
+        if still:
+            plain = ''
+        elif values and plain != '1':
+            value = self.source(values[1:], now)
         rgb = None
         current = playing_file(self.player)
         if current:
@@ -770,57 +832,60 @@ class FilmColour:
                 self.played_file, self.played_logo, self.played_art, self.player_rgb = current, '', '', None
                 self.art_until = now + PLAYER_ART_WAIT
             self.player_colour(now)
-            rgb = self.player_rgb
         else:
             self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
-        pending = False
-        menu = plain == 'menu'  # a dialog over any page: the last film's colour, no fade (it opens with it), nothing read
-        if menu:
-            plain, values = 'film', ()
-        if rgb:  # the playing video's colour, on every page
-            plain = ''
+        pending = page == 'person' and self.logos.waiting
+        player = bool(self.player_rgb) and page == 'player' and not still  # the video is in front: its colour
+        if player:
+            rgb, plain, self.seen = self.player_rgb, '', None
         elif plain == '1':
             if not self.plain_since:
                 self.plain_since = now
             pending = not self.plain and now - self.plain_since < PLAIN_SETTLE
-        elif values:
-            value = self.art(values)
-            if value != self.seen:
+        else:
+            if value != self.seen and not still:
                 self.seen, self.since, self.seen_rgb, self.done = value, now, None, not value
-            if self.seen and not self.done:  # nothing seen yet: no item since the start (an empty library)
+            if self.seen and not self.done:  # under a dialog too: that of the title focused just before it opened
                 known = self.cache.known(*self.seen)
                 if now - self.since >= (SETTLE if known else DECODE_SETTLE):
-                    self.seen_rgb, self.done = known or self.cache.pick(*self.seen), True
-                    if not self.seen_rgb and self.title and not self.cache.broken:
-                        self.seen_rgb = NEUTRAL
+                    rgb, self.done = known or self.cache.pick(*self.seen), True
+                    if not rgb and self.title and not self.cache.broken:
+                        rgb = NEUTRAL
+                    self.seen_rgb = rgb
                 else:
                     pending = True
-            rgb = self.seen_rgb
+            elif value:
+                rgb = self.seen_rgb
+        if player:
+            self.from_player = True
+        elif rgb:
+            self.page_rgb, self.from_player = rgb, False
+        elif self.from_player and not still and not pending:  # left the video for a page without a colour: the last page's again
+            rgb, self.from_player = self.page_rgb or NEUTRAL, False
         if plain != '1':
             self.plain_since = 0.0
         was = self.plain
         if plain == '1':
             self.plain = was or not pending
-        elif rgb or plain == 'film':  # not before the new item's colour is known: no flash of the last film's
+        elif not still and (rgb or plain == 'film'):  # not before the new item's colour is known: no flash of the last film's
             self.plain = False
         if rgb and rgb != self.last:
             self.last, self.changed = rgb, now
             self.show()
         elif self.plain != was:
-            self.show(instant=menu)
+            self.show()
         if self.last and self.last != self.saved and now - self.changed > SAVE_AFTER:
             self.saved = self.last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, self.last))
         if self.cache.dirty and now - self.cache.touched > CACHE_SAVE_AFTER:
             self.cache.save()
         self.fader.step()
-        return moving or pending or self.fader.busy or (current and not self.played_logo and not self.played_art and now < self.art_until)
+        return pending or self.fader.busy or (current and not self.played_logo and not self.played_art and now < self.art_until)
 
     def close(self, quitting):
         self.cache.save()
         if quitting:
             self.fader.clear()
-            self.buttons.clear()
+            self.dialogs.clear()
             self.home.clearProperty(PANELS_ON)
-            for name in self.panels:
-                self.home.clearProperty(PANELS + name)
+            self.panels.show({})

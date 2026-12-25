@@ -72,7 +72,7 @@ def readable(rgb, grounds=BACKS):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[DS_BtnText]): the accent mixed with white (as district_filmcolour.button_text)."""
+    """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white (as district_filmcolour.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
