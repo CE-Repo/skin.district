@@ -9,7 +9,10 @@
 	<expression name="OSD_HasChapters">Integer.IsGreater(Player.ChapterCount,1)</expression>
 	<expression name="OSD_HasPrevNext">Integer.IsGreater(Player.ChapterCount,1) | Integer.IsGreater(Playlist.Length(video),1) | Player.HasSceneMarkers</expression>
 	<expression name="OSD_SeekActive">Player.Seeking | Player.HasPerformedSeek(3) | !String.IsEmpty(Player.SeekNumeric)</expression>
-	<expression name="OSD_HasNext">!String.IsEmpty(VideoPlayer.offset(1).Title) + Window.IsActive(fullscreenvideo)</expression>
+	<!-- what comes next and when it ends: for live TV from the TV guide, nothing without one. There Kodi's VideoPlayer.offset(1)
+	     is the programme that is on and Player.FinishTime the current time -->
+	<expression name="OSD_HasNext">Window.IsActive(fullscreenvideo) + [[!VideoPlayer.Content(livetv) + !String.IsEmpty(VideoPlayer.offset(1).Title)] | [VideoPlayer.Content(livetv) + !String.IsEmpty(VideoPlayer.NextTitle)]]</expression>
+	<expression name="OSD_HasEnd">[!VideoPlayer.Content(livetv) + !String.IsEmpty(Player.FinishTime)] | [VideoPlayer.Content(livetv) + !String.IsEmpty(VideoPlayer.EndTime)]</expression>
 	<expression name="OSD_OffsetBarBottom">String.IsEqual(Skin.String(district.offsetbar),bottom)</expression>
 	<!-- variables -->
 	<variable name="OSD_Speed">
@@ -63,7 +66,12 @@
 		<value condition="Player.HasAudio + !Player.HasVideo">$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 		<value>$VAR[OSD_Title]</value>
 	</variable>
+	<variable name="OSD_End">
+		<value condition="!VideoPlayer.Content(livetv)">$INFO[Player.FinishTime]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.EndTime)">$INFO[PVR.EpgEventFinishTime]</value>
+	</variable>
 	<variable name="OSD_NextLabel">
+		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.NextTitle]</value>
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.offset(1).Season,S, · ]$INFO[VideoPlayer.offset(1).Episode,E,]$INFO[VideoPlayer.offset(1).Title,  |  ,]</value>
 		<value>$INFO[VideoPlayer.offset(1).Title]$INFO[VideoPlayer.offset(1).Year,  ·  ,]</value>
 	</variable>
