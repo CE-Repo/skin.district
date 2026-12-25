@@ -2925,6 +2925,19 @@
 	<expression name="VidInfo_Place9">Control.IsVisible(69949)</expression>
 	<expression name="VidInfo_Place10">Control.IsVisible(699410)</expression>
 	<expression name="VidInfo_Place11">Control.IsVisible(699411)</expression>
+	<!-- the row in place <n> stands below the focused one (from the buttons: below the first): it is not shown, or its title would look in
+	     at the bottom of the screen under a low row (landscape images, trailers, images, reviews) -->
+	<expression name="VidInfo_Below1">false</expression>
+	<expression name="VidInfo_Below2">!Control.IsVisible(69952) + [$EXP[VidInfo_Place1]]</expression>
+	<expression name="VidInfo_Below3">!Control.IsVisible(69953) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2]]</expression>
+	<expression name="VidInfo_Below4">!Control.IsVisible(69954) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3]]</expression>
+	<expression name="VidInfo_Below5">!Control.IsVisible(69955) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3] | $EXP[VidInfo_Place4]]</expression>
+	<expression name="VidInfo_Below6">!Control.IsVisible(69956) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3] | $EXP[VidInfo_Place4] | $EXP[VidInfo_Place5]]</expression>
+	<expression name="VidInfo_Below7">!Control.IsVisible(69957) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3] | $EXP[VidInfo_Place4] | $EXP[VidInfo_Place5] | $EXP[VidInfo_Place6]]</expression>
+	<expression name="VidInfo_Below8">!Control.IsVisible(69958) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3] | $EXP[VidInfo_Place4] | $EXP[VidInfo_Place5] | $EXP[VidInfo_Place6] | $EXP[VidInfo_Place7]]</expression>
+	<expression name="VidInfo_Below9">!Control.IsVisible(69959) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3] | $EXP[VidInfo_Place4] | $EXP[VidInfo_Place5] | $EXP[VidInfo_Place6] | $EXP[VidInfo_Place7] | $EXP[VidInfo_Place8]]</expression>
+	<expression name="VidInfo_Below10">!Control.IsVisible(699510) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3] | $EXP[VidInfo_Place4] | $EXP[VidInfo_Place5] | $EXP[VidInfo_Place6] | $EXP[VidInfo_Place7] | $EXP[VidInfo_Place8] | $EXP[VidInfo_Place9]]</expression>
+	<expression name="VidInfo_Below11">!Control.IsVisible(699511) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2] | $EXP[VidInfo_Place3] | $EXP[VidInfo_Place4] | $EXP[VidInfo_Place5] | $EXP[VidInfo_Place6] | $EXP[VidInfo_Place7] | $EXP[VidInfo_Place8] | $EXP[VidInfo_Place9] | $EXP[VidInfo_Place10]]</expression>
 	<expression name="VidInfo_Above_cast">Control.IsVisible(699611)</expression>
 	<expression name="VidInfo_Above_crew">Control.IsVisible(69961)</expression>
 	<expression name="VidInfo_Above_set">Control.IsVisible(69962)</expression>
@@ -3542,6 +3555,12 @@
 			</include>
 		</control>
 	</include>
+	<!-- on the group of a row: gone while it stands below the focused one, there again while the page slides (VidInfo_RowSlide) -->
+	<include name="VidInfo_RowBelow">
+		<definition>
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" condition="$EXP[VidInfo_Below$PARAM[n]]">Conditional</animation>
+		</definition>
+	</include>
 	<include name="VidInfo_RowSlide">
 		<definition>
 			<animation type="Conditional" condition="$EXP[VidInfo_Above_$PARAM[row]]" reversible="true">
@@ -3559,6 +3578,16 @@
 				<param name="row" value="$PARAM[row]"/>
 				<param name="y" value="332"/>
 			</include>
+		</definition>
+	</include>
+	<!-- a row lower than one of posters stands y lower while it has the focus, so it ends as near to the bottom of the screen: the text under
+	     landscape cards 8 above where that of posters is, cards without text (images, reviews) 58 above the edge. Not the topmost row: the
+	     buttons are right above it -->
+	<include name="VidInfo_RowSink">
+		<definition>
+			<animation type="Conditional" condition="[$PARAM[focus]] + [$EXP[VidInfo_BelowFirst]]" reversible="true">
+				<effect type="slide" start="0,0" end="0,$PARAM[y]" time="320" tween="sine" easing="out"/>
+			</animation>
 		</definition>
 	</include>
 	<include name="VidInfo_RowsScroll">
@@ -3600,6 +3629,43 @@
 		</include>
 		<include content="VidInfo_TitleRowSlide">
 			<param name="row" value="pcrew"/>
+		</include>
+		<!-- the rows lower than one of posters (VidInfo_RowSink) -->
+		<include content="VidInfo_RowSink">
+			<param name="focus" value="Control.HasFocus(9450)"/>
+			<param name="y" value="58"/>
+		</include>
+		<include content="VidInfo_RowSink">
+			<param name="focus" value="Control.HasFocus(9460) | ControlGroup(9300).HasFocus()"/>
+			<param name="y" value="99"/>
+		</include>
+		<include content="VidInfo_RowSink">
+			<param name="focus" value="Control.HasFocus(9470) | ControlGroup(9310).HasFocus()"/>
+			<param name="y" value="50"/>
+		</include>
+		<include content="VidInfo_RowSink" condition="Skin.HasSetting(district.info.land.set)">
+			<param name="focus" value="Control.HasFocus(9420)"/>
+			<param name="y" value="58"/>
+		</include>
+		<include content="VidInfo_RowSink" condition="Skin.HasSetting(district.info.land.recs)">
+			<param name="focus" value="Control.HasFocus(9430)"/>
+			<param name="y" value="58"/>
+		</include>
+		<include content="VidInfo_RowSink" condition="Skin.HasSetting(district.info.land.similar)">
+			<param name="focus" value="Control.HasFocus(9440)"/>
+			<param name="y" value="58"/>
+		</include>
+		<include content="VidInfo_RowSink" condition="Skin.HasSetting(district.info.land.pmovies)">
+			<param name="focus" value="Control.HasFocus(9480)"/>
+			<param name="y" value="58"/>
+		</include>
+		<include content="VidInfo_RowSink" condition="Skin.HasSetting(district.info.land.ptv)">
+			<param name="focus" value="Control.HasFocus(9485)"/>
+			<param name="y" value="58"/>
+		</include>
+		<include content="VidInfo_RowSink" condition="Skin.HasSetting(district.info.land.pcrew)">
+			<param name="focus" value="Control.HasFocus(9490)"/>
+			<param name="y" value="58"/>
 		</include>
 	</include>
 	<include name="VidInfo_Rows">
@@ -3806,6 +3872,9 @@
 				<top>50</top>
 				<width>vi_width</width>
 				<height>388</height>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_cast]</visible>
 				<control type="group" id="6993$PARAM[n]">
 					<control type="group" id="9406">
@@ -3928,6 +3997,9 @@
 				<top>50</top>
 				<width>vi_width</width>
 				<height>388</height>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_crew]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4011,6 +4083,9 @@
 				<include content="VidInfo_TitleRowHeight">
 					<param name="row" value="set"/>
 				</include>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_set]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4071,6 +4146,9 @@
 				<width>vi_width</width>
 				<include content="VidInfo_TitleRowHeight">
 					<param name="row" value="recs"/>
+				</include>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
 				</include>
 				<visible>$EXP[VidInfo_Show_recs]</visible>
 				<control type="label">
@@ -4133,6 +4211,9 @@
 				<include content="VidInfo_TitleRowHeight">
 					<param name="row" value="similar"/>
 				</include>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_similar]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4192,6 +4273,9 @@
 				<top>50</top>
 				<width>vi_width</width>
 				<height>321</height>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_videos]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4332,6 +4416,9 @@
 				<top>50</top>
 				<width>vi_width</width>
 				<height>266</height>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_images]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4437,6 +4524,9 @@
 				<top>50</top>
 				<width>vi_width</width>
 				<height>306</height>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_reviews]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4528,6 +4618,9 @@
 				<width>vi_width</width>
 				<include content="VidInfo_TitleRowHeight">
 					<param name="row" value="pmovies"/>
+				</include>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
 				</include>
 				<visible>$EXP[VidInfo_Show_pmovies]</visible>
 				<control type="label">
@@ -4625,6 +4718,9 @@
 				<include content="VidInfo_TitleRowHeight">
 					<param name="row" value="ptv"/>
 				</include>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_ptv]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4720,6 +4816,9 @@
 				<width>vi_width</width>
 				<include content="VidInfo_TitleRowHeight">
 					<param name="row" value="pcrew"/>
+				</include>
+				<include content="VidInfo_RowBelow">
+					<param name="n" value="$PARAM[n]"/>
 				</include>
 				<visible>$EXP[VidInfo_Show_pcrew]</visible>
 				<control type="label">
