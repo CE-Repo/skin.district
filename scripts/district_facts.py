@@ -33,7 +33,7 @@ SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
           'episode': ('VideoLibrary.GetEpisodeDetails', 'episodeid', 'episodedetails')}
 NAMES = 4        # names in the cast line (one line, cut at the card's edge)
 WRITERS = 3      # a show's or season's most frequent writers
-TOP = 10         # cast1 is one of the first so many, another one each time the item gets the focus
+TOP = 3          # cast1 is one of the first so many, another one each time the item gets the focus
 KEEP = 300
 LOOK = 0.08      # seconds between two looks at the focused item
 SCROLL = 0.25    # focus changes closer than this are scrolling: an item not read yet waits until it rests
