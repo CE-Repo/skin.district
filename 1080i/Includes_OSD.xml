@@ -5,7 +5,7 @@
 	<expression name="OSD_AutoHideIdle">[System.IdleTime(3) + String.IsEqual(Skin.String(district.osdhide),3)] | [System.IdleTime(5) + !String.IsEqual(Skin.String(district.osdhide),off) + !String.IsEqual(Skin.String(district.osdhide),3) + !String.IsEqual(Skin.String(district.osdhide),10)] | [System.IdleTime(10) + String.IsEqual(Skin.String(district.osdhide),10)]</expression>
 	<expression name="OSD_AutoHideBlocked">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(subtitlesearch) | Window.IsVisible(contextmenu) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(musicplaylist) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide) | !String.IsEmpty(Window(Home).Property(district.osd.chapterwait))</expression>
 	<expression name="OSD_PanelOpen">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(movieinformation) | Window.IsVisible(contextmenu)</expression>
-	<expression name="OSD_SeekBarHidden">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(sliderdialog) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(videobookmarks) | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(movieinformation)</expression>
+	<expression name="OSD_SeekBarHidden">Window.IsVisible(volumebar) | Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(sliderdialog) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(videobookmarks) | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(movieinformation)</expression>
 	<expression name="OSD_SeekBarShown">Window.IsVisible(seekbar) + ![$EXP[OSD_SeekBarHidden]]</expression>
 	<expression name="OSD_HasChapters">Integer.IsGreater(Player.ChapterCount,1)</expression>
 	<!-- live TV: a playlist of before stays filled, but does not belong to it -->
@@ -15,7 +15,6 @@
 	     is the programme that is on and Player.FinishTime the current time -->
 	<expression name="OSD_HasNext">Window.IsActive(fullscreenvideo) + [[!VideoPlayer.Content(livetv) + !String.IsEmpty(VideoPlayer.offset(1).Title)] | [VideoPlayer.Content(livetv) + !String.IsEmpty(VideoPlayer.NextTitle)]]</expression>
 	<expression name="OSD_HasEnd">[!VideoPlayer.Content(livetv) + !String.IsEmpty(Player.FinishTime)] | [VideoPlayer.Content(livetv) + !String.IsEmpty(VideoPlayer.EndTime)]</expression>
-	<expression name="OSD_OffsetBarBottom">String.IsEqual(Skin.String(district.offsetbar),bottom)</expression>
 	<!-- variables -->
 	<variable name="OSD_Speed">
 		<value condition="Player.Forwarding2x | Player.Rewinding2x">2x</value>
@@ -221,141 +220,106 @@
 		<value>SDR</value>
 	</variable>
 	<!-- info rows -->
-	<include name="OSD_InfoRow">
-		<param name="visible">true</param>
-		<definition>
-			<control type="group">
-				<width>840</width>
-				<height>40</height>
-				<visible>$PARAM[visible]</visible>
-				<control type="label">
-					<left>0</left>
-					<top>0</top>
-					<width>200</width>
-					<height>40</height>
-					<font>small_20_semibold</font>
-					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
-					<label>$PARAM[key]</label>
-				</control>
-				<control type="label">
-					<left>220</left>
-					<top>0</top>
-					<width>620</width>
-					<height>40</height>
-					<font>ui_22</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$PARAM[value]</label>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<bottom>0</bottom>
-					<width>840</width>
-					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DS_Line]">common/hairline.png</texture>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<!-- subtitle results -->
 	<include name="OSD_SubtitleRow">
 		<param name="focused">false</param>
 		<definition>
 			<control type="image">
 				<left>16</left>
-				<top>27</top>
+				<top>17</top>
 				<width>52</width>
 				<height>30</height>
-				<texture border="10" colordiffuse="$VAR[DS_Line2]">common/rect_outline_1.png</texture>
+				<texture border="10" colordiffuse="66ffffff">common/rect_outline_1.png</texture>
 			</control>
 			<control type="label">
 				<left>16</left>
-				<top>27</top>
+				<top>17</top>
 				<width>52</width>
 				<height>30</height>
-				<align>center</align>
-				<font>cap_20</font>
+				<font>small_18_semibold</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
-				<label>$INFO[ListItem.Thumb]</label>
+				<align>center</align>
+				<label>[UPPERCASE]$INFO[ListItem.Thumb][/UPPERCASE]</label>
 			</control>
 			<control type="label">
-				<left>86</left>
-				<top>12</top>
-				<width>464</width>
-				<height>32</height>
+				<left>84</left>
+				<top>6</top>
+				<width>360</width>
+				<height>30</height>
 				<font>ui_22_semibold</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
-				<label>$INFO[ListItem.Label2]</label>
 				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.Label2]</label>
 			</control>
 			<control type="label">
-				<left>86</left>
-				<top>46</top>
-				<width>464</width>
-				<height>24</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[DS_Ink3]</textcolor>
+				<left>84</left>
+				<top>34</top>
+				<width>360</width>
+				<height>26</height>
+				<font>small_20</font>
+				<textcolor>$VAR[DSOSD_Ink2]</textcolor>
 				<label>$INFO[ListItem.Label]$INFO[ListItem.ActualIcon,  ·  $LOCALIZE[31607] , / 5]</label>
 			</control>
 			<control type="group">
-				<left>568</left>
-				<top>27</top>
+				<top>17</top>
 				<width>40</width>
 				<height>30</height>
+				<right>88</right>
 				<visible>ListItem.Property(hearing_imp) + ListItem.Property(sync)</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>40</width>
 					<height>30</height>
-					<texture border="10" colordiffuse="$VAR[DS_Line2]">common/rect_outline_1.png</texture>
+					<texture border="10" colordiffuse="66ffffff">common/rect_outline_1.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
 					<width>40</width>
 					<height>30</height>
+					<font>small_18_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<align>center</align>
-					<font>cap_20</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>HI</label>
 				</control>
 			</control>
 			<control type="group">
-				<left>640</left>
-				<top>27</top>
+				<top>17</top>
 				<width>40</width>
 				<height>30</height>
+				<right>16</right>
 				<visible>ListItem.Property(hearing_imp) + !ListItem.Property(sync)</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>40</width>
 					<height>30</height>
-					<texture border="10" colordiffuse="$VAR[DS_Line2]">common/rect_outline_1.png</texture>
+					<texture border="10" colordiffuse="66ffffff">common/rect_outline_1.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
 					<width>40</width>
 					<height>30</height>
+					<font>small_18_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<align>center</align>
-					<font>cap_20</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>HI</label>
 				</control>
 			</control>
 			<control type="group">
-				<left>618</left>
-				<top>27</top>
+				<top>17</top>
 				<width>62</width>
 				<height>30</height>
+				<right>16</right>
 				<visible>ListItem.Property(sync)</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>62</width>
 					<height>30</height>
-					<texture colordiffuse="$VAR[DS_Accent]">common/white.png</texture>
+					<texture border="8" colordiffuse="$VAR[DS_Accent]">district/badge_28.png</texture>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -363,18 +327,11 @@
 					<width>62</width>
 					<height>30</height>
 					<align>center</align>
-					<font>cap_20</font>
+					<font>small_18_semibold</font>
 					<textcolor>$VAR[DS_OnAccent]</textcolor>
 					<selectedcolor>$VAR[DS_OnAccent]</selectedcolor>
 					<label>$LOCALIZE[31237]</label>
 				</control>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<bottom>0</bottom>
-				<width>696</width>
-				<height>rule_h</height>
-				<texture colordiffuse="$VAR[DS_Line]">common/hairline.png</texture>
 			</control>
 		</definition>
 	</include>

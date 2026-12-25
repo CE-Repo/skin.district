@@ -88,6 +88,8 @@
 	<!-- the picture behind the library: the focused item's (district_host.py, LibBlur); in Spotlight the fanart it shows, in the
 	     search that of a hit (Includes_Search.xml) -->
 	<variable name="DSPy_LibArt">
+		<!-- the music page without a fanart: its cover (NP_Backdrop); before the dialogs, the music OSD is one -->
+		<value condition="!$EXP[DS_NoLibBlur] + Window.IsActive(visualisation) + Player.HasAudio + !$EXP[NP_HasFanart]">$INFO[Player.Art(thumb)]</value>
 		<value condition="$EXP[DS_NoLibBlur] | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
 		<value condition="Window.IsActive(1150)">$VAR[Search_BackArt]</value>
 		<value condition="$EXP[DSPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
@@ -100,6 +102,7 @@
 	<!-- live TV has a fanart for the focused programme: Kodi's own, else the one TMDb Helper finds by its title -->
 	<expression name="DS_TvArt">[Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch)] + !ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | [$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.fanart))]]</expression>
 	<variable name="DSPy_LibWin">
+		<value condition="Window.IsActive(visualisation) + Player.HasAudio + !$EXP[NP_HasFanart]">nowplaying</value>
 		<value condition="Container.IsUpdating | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
 		<value condition="Window.IsActive(1150)">search</value>
 		<value condition="Window.IsActive(videos)">videos</value>

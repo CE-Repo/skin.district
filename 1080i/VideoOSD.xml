@@ -31,9 +31,19 @@
 		<include>VidInfo_RatingFlags</include>
 		<include>DSOSD_RatingsList</include>
 		<control type="group">
-			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]</visible>
 			<include>Anim_FadeVisible</include>
 			<include>DSOSD_Floor</include>
+			<!-- behind a side panel, but below the buttons (DSOSD_PanelFrame) -->
+			<control type="image">
+				<left>820</left>
+				<top>0</top>
+				<width>1100</width>
+				<height>screen_h</height>
+				<texture flipx="true" colordiffuse="$VAR[DSOSD_FloorInk]">district/osd_floor_side.png</texture>
+				<visible>$EXP[OSD_SidePanel]</visible>
+				<include>Anim_FadeVisible</include>
+			</control>
 		</control>
 		<!-- cast and crew take the place of everything else.
 		     top: the icons at the bottom end 80 px (page_margin) above the screen's edge, as far as the content is from the sides -->
@@ -141,8 +151,18 @@
 				<onclick>SetFocus(87)</onclick>
 				<onback>87</onback>
 			</control>
-			<include>DSOSD_Controls</include>
 			<include>DSOSD_StreamLists</include>
+		</control>
+		<!-- the buttons stay below a side panel (Includes_OSD_Windows.xml, DSOSD_PanelFrame) -->
+		<control type="group">
+			<top>22</top>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]</visible>
+			<include>Anim_FadeVisible</include>
+			<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
+				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
+				<effect type="slide" start="0,0" end="0,-60" time="300" tween="sine" easing="out"/>
+			</animation>
+			<include>DSOSD_Controls</include>
 		</control>
 		<include>DSOSD_CastRow</include>
 	</controls>

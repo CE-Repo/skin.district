@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Now playing (MusicVisualisation) and music OSD. -->
 <includes>
-	<constant name="np_col_x">810</constant>
-	<constant name="np_col_w">1030</constant>
-	<variable name="NP_Kicker">
-		<value condition="Player.Paused">$LOCALIZE[31536]$INFO[MusicPlayer.PlaylistPosition,  ·  ,]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
-		<value condition="Integer.IsGreater(MusicPlayer.PlaylistLength,1)">$LOCALIZE[31017]  ·  $INFO[MusicPlayer.PlaylistPosition]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
+	<variable name="NP_Lead">
+		<value condition="Player.Paused">$LOCALIZE[31536]</value>
+		<value condition="Integer.IsGreater(MusicPlayer.PlaylistLength,1)">$LOCALIZE[556] $INFO[MusicPlayer.PlaylistPosition]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
 		<value>$LOCALIZE[31017]</value>
 	</variable>
+	<!-- the page's picture: the artist's fanart; without one the blurred cover (district_host.py, LibBlur; DSPy_LibArt) -->
+	<variable name="NP_Fanart">
+		<value condition="!String.IsEmpty(Player.Art(artist.fanart))">$INFO[Player.Art(artist.fanart)]</value>
+		<value condition="!String.IsEmpty(Player.Art(albumartist.fanart))">$INFO[Player.Art(albumartist.fanart)]</value>
+		<value condition="!String.IsEmpty(Player.Art(fanart))">$INFO[Player.Art(fanart)]</value>
+	</variable>
+	<expression name="NP_HasFanart">!String.IsEmpty(Player.Art(artist.fanart)) | !String.IsEmpty(Player.Art(albumartist.fanart)) | !String.IsEmpty(Player.Art(fanart))</expression>
 	<!-- a queued file Kodi has not read yet has no title -->
 	<expression name="NP_HasNext">MusicPlayer.HasNext + !String.IsEmpty(MusicPlayer.offset(1).Title)</expression>
-	<variable name="NP_AlbumLine">
-		<value>$INFO[MusicPlayer.Album]$INFO[MusicPlayer.Year,  ·  ,]</value>
-	</variable>
 	<variable name="NP_Codec">
 		<value condition="!String.IsEmpty(MusicPlayer.Codec)">[UPPERCASE]$INFO[MusicPlayer.Codec][/UPPERCASE]$INFO[MusicPlayer.BitRate,  ·  , kbps]</value>
 	</variable>
@@ -33,165 +35,113 @@
 		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
 		<value>$LOCALIZE[31600]</value>
 	</variable>
-	<!-- cover -->
-	<include name="NP_Cover">
-		<control type="group">
-			<left>page_margin</left>
-			<top>168</top>
-			<width>666</width>
-			<height>666</height>
-			<control type="image">
-				<left>-120</left>
-				<top>-90</top>
-				<right>-120</right>
-				<bottom>-150</bottom>
-				<texture border="120" colordiffuse="$VAR[DS_Shadow]">district/card_shadow.png</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>666</width>
-				<height>666</height>
-				<texture diffuse="district/mask_cover_l.png" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
-			</control>
-			<control type="image">
-				<left>269</left>
-				<top>269</top>
-				<width>128</width>
-				<height>128</height>
-				<texture colordiffuse="$VAR[DS_Ink3]">district/icons/music_l.png</texture>
-				<visible>String.IsEmpty(Player.Art(thumb))</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>666</width>
-				<height>666</height>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<fadetime>340</fadetime>
-				<texture background="true" diffuse="district/mask_cover_l.png">$INFO[Player.Art(thumb)]</texture>
-				<visible>!PVR.IsPlayingRadio</visible>
-			</control>
-			<!-- radio: the station's logo, whole -->
-			<control type="image">
-				<left>60</left>
-				<top>60</top>
-				<width>546</width>
-				<height>546</height>
-				<aspectratio>keep</aspectratio>
-				<texture background="true">$INFO[Player.Art(thumb)]</texture>
-				<visible>PVR.IsPlayingRadio</visible>
-			</control>
+	<include name="DSOSD_BadgesMusic">
+		<control type="grouplist">
+			<left>0</left>
+			<top>0</top>
+			<width>1180</width>
+			<height>28</height>
+			<orientation>horizontal</orientation>
+			<itemgap>10</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<include content="DSOSD_Lead">
+				<param name="label" value="$VAR[NP_Lead]"/>
+			</include>
+			<include content="DSOSD_Badge">
+				<param name="label" value="$INFO[MusicPlayer.Genre]"/>
+				<param name="visible" value="!String.IsEmpty(MusicPlayer.Genre)"/>
+			</include>
+			<include content="DSOSD_Badge">
+				<param name="label" value="$VAR[NP_Codec]"/>
+				<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
+			</include>
+			<include content="DSOSD_Badge">
+				<param name="label" value="$INFO[MusicPlayer.SampleRate,, kHz]"/>
+				<param name="visible" value="!String.IsEmpty(MusicPlayer.SampleRate)"/>
+			</include>
+			<include content="DSOSD_Badge">
+				<param name="label" value="$INFO[MusicPlayer.Year]"/>
+				<param name="visible" value="!String.IsEmpty(MusicPlayer.Year)"/>
+			</include>
+			<include content="DSOSD_Badge">
+				<param name="label" value="$VAR[Music_PlayModes]"/>
+				<param name="visible" value="Playlist.IsRandom | Playlist.IsRepeat | Playlist.IsRepeatOne"/>
+			</include>
 		</control>
 	</include>
-	<!-- text column -->
-	<include name="NP_TextColumn">
-		<control type="group">
-			<left>np_col_x</left>
-			<top>196</top>
-			<width>np_col_w</width>
-			<height>470</height>
-			<control type="image">
-				<left>0</left>
-				<top>9</top>
-				<width>10</width>
-				<height>10</height>
-				<texture colordiffuse="$VAR[DS_Accent]">district/circle_10.png</texture>
-			</control>
-			<control type="label">
-				<left>20</left>
-				<top>0</top>
-				<width>1010</width>
-				<height>28</height>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DS_AccentText]</textcolor>
-				<label>$VAR[NP_Kicker]</label>
-			</control>
-			<control type="grouplist">
-				<left>0</left>
-				<top>44</top>
-				<width>np_col_w</width>
-				<height>420</height>
-				<orientation>vertical</orientation>
-				<itemgap>0</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="T_NowPlaying_Measure">
-					<param name="label" value="$INFO[MusicPlayer.Title]"/>
-				</include>
-				<control type="image">
-					<width>10</width>
-					<height>18</height>
-					<texture/>
-				</control>
-				<control type="label">
-					<width>np_col_w</width>
-					<height>42</height>
-					<font>ui_26_semibold</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$INFO[MusicPlayer.Artist]</label>
-				</control>
-				<control type="label">
-					<width>np_col_w</width>
-					<height>36</height>
-					<font>ui_24</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$VAR[NP_AlbumLine]</label>
-				</control>
-				<control type="image">
-					<width>10</width>
-					<height>22</height>
-					<texture/>
-				</control>
-				<!-- the badges of the Video OSD (DSOSD_BadgeLine) -->
-				<control type="grouplist">
-					<width>np_col_w</width>
-					<height>28</height>
-					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
-					<include content="DS_BadgeGlass">
-						<param name="size" value="Osd"/>
-						<param name="ink" value="ffffffff"/>
-						<param name="label" value="[UPPERCASE]$INFO[MusicPlayer.Genre][/UPPERCASE]"/>
-						<param name="visible" value="!String.IsEmpty(MusicPlayer.Genre)"/>
-						<param name="max" value="420"/>
-					</include>
-					<include content="DS_BadgeGlass">
-						<param name="size" value="Osd"/>
-						<param name="ink" value="ffffffff"/>
-						<param name="label" value="[UPPERCASE]$VAR[NP_Codec][/UPPERCASE]"/>
-						<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
-					</include>
-					<include content="DS_BadgeGlass">
-						<param name="size" value="Osd"/>
-						<param name="ink" value="ffffffff"/>
-						<param name="label" value="[UPPERCASE]$INFO[MusicPlayer.SampleRate,, kHz][/UPPERCASE]"/>
-						<param name="visible" value="!String.IsEmpty(MusicPlayer.SampleRate)"/>
-					</include>
-					<include content="DS_BadgeGlass">
-						<param name="size" value="Osd"/>
-						<param name="ink" value="ffffffff"/>
-						<param name="label" value="[UPPERCASE]$VAR[Music_PlayModes][/UPPERCASE]"/>
-						<param name="visible" value="Playlist.IsRandom | Playlist.IsRepeat | Playlist.IsRepeatOne"/>
-					</include>
-				</control>
-			</control>
-			<control type="group">
-				<left>0</left>
-				<top>44</top>
-				<width>np_col_w</width>
-				<include content="T_NowPlaying_Title">
-					<param name="label" value="$INFO[MusicPlayer.Title]"/>
-					<param name="color" value="$VAR[DS_Ink]"/>
-				</include>
-			</control>
+	<include name="NP_Backdrop">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<aspectratio>scale</aspectratio>
+			<fadetime>340</fadetime>
+			<visible>!$EXP[NP_HasFanart] + !$EXP[DS_NoLibBlur] + !String.IsEmpty(Window(Home).Property(district.libblur)) + String.IsEqual(Window(Home).Property(district.libblur.win),nowplaying)</visible>
+			<texture background="true" colordiffuse="d_backdropdim">$INFO[Window(Home).Property(district.libblur)]</texture>
+		</control>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<aspectratio>scale</aspectratio>
+			<fadetime>340</fadetime>
+			<texture background="true" colordiffuse="ffcccccc">$VAR[NP_Fanart]</texture>
 		</control>
 	</include>
-	<!-- track -->
-	<!-- the Video OSD's bar and time line at the same height, so nothing moves when the music OSD opens. The text column
-	     says that it is paused -->
-	<include name="NP_Progress">
+	<!-- cover, title, badges, artist, bar: as the Video OSD shows a film, and at the same places, so nothing moves when the music OSD opens but up by its buttons -->
+	<include name="NP_Page">
+		<include content="DSOSD_FloorEven">
+			<param name="top" value="180"/>
+			<param name="height" value="900"/>
+		</include>
 		<control type="group">
 			<top>22</top>
+			<animation effect="slide" start="0,0" end="0,-78" time="420" tween="sine" easing="out" condition="Window.IsVisible(musicosd)">Conditional</animation>
+			<animation effect="slide" end="0,78" time="0" condition="true">Conditional</animation>
+			<include content="Anim_VolumeAway">
+				<param name="when" value="!Window.IsVisible(musicosd)"/>
+			</include>
+			<include content="DSOSD_Head">
+				<param name="top" value="518"/>
+				<param name="art" value="DSOSD_ArtMusic"/>
+				<param name="badges" value="DSOSD_BadgesMusic"/>
+				<param name="title" value="$INFO[MusicPlayer.Title]"/>
+			</include>
+			<control type="label">
+				<left>402</left>
+				<top>662</top>
+				<width>1438</width>
+				<height>40</height>
+				<font>ui_26_semibold</font>
+				<label>$INFO[MusicPlayer.Artist]</label>
+			</control>
+			<control type="label">
+				<left>402</left>
+				<top>702</top>
+				<width>1438</width>
+				<height>36</height>
+				<font>ui_24</font>
+				<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+				<label>$INFO[MusicPlayer.Album]</label>
+			</control>
+			<include content="DSOSD_NextLine">
+				<param name="top" value="774"/>
+				<param name="width" value="1438"/>
+				<param name="label" value="$INFO[MusicPlayer.offset(1).Title]$INFO[MusicPlayer.offset(1).Artist,  ·  ,]"/>
+				<param name="visible" value="$EXP[NP_HasNext]"/>
+			</include>
+			<control type="label">
+				<left>402</left>
+				<top>774</top>
+				<width>1438</width>
+				<height>40</height>
+				<font>ui_22</font>
+				<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+				<visible>!MusicPlayer.HasNext + Integer.IsGreater(MusicPlayer.PlaylistLength,1)</visible>
+				<label>$LOCALIZE[31236]</label>
+			</control>
 			<include content="NP_Bar">
 				<param name="state" value="$EXP[DSOSD_HasState] + ![Player.Paused + String.IsEmpty(Player.SeekNumeric) + !$EXP[OSD_HasSkipStep] + !$EXP[DSOSD_Buffering]]"/>
 			</include>
@@ -210,72 +160,12 @@
 			</include>
 		</definition>
 	</include>
-	<!-- up next card -->
-	<!-- where the music OSD has its buttons: what comes next -->
-	<include name="NP_UpNext">
-		<control type="group">
-			<left>page_margin</left>
-			<top>972</top>
-			<width>page_width</width>
-			<height>40</height>
-			<visible>!Window.IsVisible(musicosd)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="grouplist">
-				<left>0</left>
-				<top>0</top>
-				<width>1360</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<itemgap>12</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>$EXP[NP_HasNext]</visible>
-				<control type="image">
-					<top>8</top>
-					<width>24</width>
-					<height>24</height>
-					<texture colordiffuse="$VAR[DS_AccentText]">district/icons/nextup.png</texture>
-				</control>
-				<control type="label">
-					<width max="860">auto</width>
-					<height>40</height>
-					<font>ui_22_semibold</font>
-					<label>$LOCALIZE[31126]  ·  $INFO[MusicPlayer.offset(1).Title]</label>
-				</control>
-				<control type="label">
-					<width max="440">auto</width>
-					<height>40</height>
-					<font>ui_22</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$INFO[MusicPlayer.offset(1).Artist]$INFO[MusicPlayer.offset(1).Duration,  ·  ,]</label>
-				</control>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>0</top>
-				<width>1360</width>
-				<height>40</height>
-				<font>ui_22</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$LOCALIZE[31236]</label>
-				<visible>!MusicPlayer.HasNext + Integer.IsGreater(MusicPlayer.PlaylistLength,1)</visible>
-			</control>
-			<control type="label">
-				<right>0</right>
-				<top>0</top>
-				<width>380</width>
-				<height>40</height>
-				<align>right</align>
-				<font>small_20</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$LOCALIZE[31602]</label>
-			</control>
-		</control>
-	</include>
 	<!-- over a visualisation: the seek bar's lines (DialogSeekBar) with the cover before them -->
 	<include name="NP_VisCard">
 		<control type="group">
 			<visible>Visualisation.Enabled + !Player.ShowInfo + !Window.IsVisible(musicosd) + !Window.IsVisible(playerprocessinfo)</visible>
 			<include>Anim_FadeVisible</include>
+			<include>Anim_VolumeAway</include>
 			<include content="DSOSD_FloorEven">
 				<param name="top" value="400"/>
 				<param name="height" value="900"/>

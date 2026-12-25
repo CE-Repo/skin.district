@@ -359,8 +359,8 @@
 	<!-- The Video OSD (VideoOSD.xml): no card, everything lies on a gradient that darkens the picture from the bottom.
 	     The content is as wide as every other window (page_margin, page_width) -->
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
-	<expression name="DSOSD_AudioOpen">[Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
-	<expression name="DSOSD_SubsOpen">[Control.HasFocus(70046) | Control.HasFocus(7201) | Control.HasFocus(7203)] + Integer.IsGreater(Container(7201).NumItems,0)</expression>
+	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
+	<expression name="DSOSD_SubsOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70046) | Control.HasFocus(7201) | Control.HasFocus(7203)] + Integer.IsGreater(Container(7201).NumItems,0)</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
 	<!-- black in the strength of the setting "Video OSD opacity" (the pictures are written for its default, 95 %) -->
 	<variable name="DSOSD_FloorInk">
@@ -368,11 +368,6 @@
 	</variable>
 	<!-- the grey of the second lines. On a gradient the user made thin (below 75 %) a bright film swallows it: white then -->
 	<expression name="DSOSD_ThinFloor">!String.IsEmpty(Skin.String(district.osd.alpha)) + Integer.IsLess(Skin.String(district.osd.alpha),75)</expression>
-	<!-- text on a marked list row -->
-	<variable name="DSOSD_InkFocus">
-		<value condition="$EXP[DSOSD_ThinFloor]">$VAR[DS_Ink]</value>
-		<value>$VAR[DS_GlassText]</value>
-	</variable>
 	<variable name="DSOSD_Ink2">
 		<value condition="$EXP[DSOSD_ThinFloor]">$VAR[DS_Ink]</value>
 		<value>$VAR[DS_Ink2]</value>
@@ -455,67 +450,72 @@
 	<!-- the title without a logo: one large line; too long for that (Container(7772)) two smaller ones; too long for these
 	     as well (Container(7773)) three small ones, which scroll if even they are not enough -->
 	<include name="DSOSD_Headline">
-		<control type="textbox" id="7772">
-			<left>0</left>
-			<top>0</top>
-			<width>1060</width>
-			<height>62</height>
-			<font>title_info_50</font>
-			<textcolor>00ffffff</textcolor>
-			<label>$VAR[OSD_Title]</label>
-		</control>
-		<control type="textbox" id="7773">
-			<left>0</left>
-			<top>0</top>
-			<width>1060</width>
-			<height>80</height>
-			<font>title_info_36</font>
-			<textcolor>00ffffff</textcolor>
-			<label>$VAR[OSD_Title]</label>
-		</control>
-		<control type="label">
-			<left>0</left>
-			<top>0</top>
-			<width>1060</width>
-			<height>94</height>
-			<font>title_info_50</font>
-			<textcolor>$VAR[DS_Ink]</textcolor>
-			<label>$VAR[OSD_Title]</label>
-			<visible>!$EXP[DS_LogoOSD] + !Integer.IsGreater(Container(7772).NumPages,1)</visible>
-		</control>
-		<control type="textbox">
-			<left>0</left>
-			<top>8</top>
-			<width>1060</width>
-			<height>80</height>
-			<font>title_info_36</font>
-			<textcolor>$VAR[DS_Ink]</textcolor>
-			<aligny>center</aligny>
-			<label>$VAR[OSD_Title]</label>
-			<visible>!$EXP[DS_LogoOSD] + Integer.IsGreater(Container(7772).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)</visible>
-		</control>
-		<control type="textbox">
-			<left>0</left>
-			<top>6</top>
-			<width>1060</width>
-			<height>84</height>
-			<font>display_40</font>
-			<textcolor>$VAR[DS_Ink]</textcolor>
-			<aligny>center</aligny>
-			<autoscroll delay="6000" time="2000" repeat="10000">true</autoscroll>
-			<label>$VAR[OSD_Title]</label>
-			<visible>!$EXP[DS_LogoOSD] + Integer.IsGreater(Container(7773).NumPages,1)</visible>
-		</control>
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>705</width>
-			<height>94</height>
-			<aspectratio align="left" aligny="bottom">keep</aspectratio>
-			<fadetime>280</fadetime>
-			<texture background="true">$VAR[DS_LogoImgOSD]</texture>
-			<visible>$EXP[DS_LogoOSD]</visible>
-		</control>
+		<param name="label">$VAR[OSD_Title]</param>
+		<param name="logo">$EXP[DS_LogoOSD]</param>
+		<param name="width">1060</param>
+		<definition>
+			<control type="textbox" id="7772">
+				<left>0</left>
+				<top>0</top>
+				<width>$PARAM[width]</width>
+				<height>62</height>
+				<font>title_info_50</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+			<control type="textbox" id="7773">
+				<left>0</left>
+				<top>0</top>
+				<width>$PARAM[width]</width>
+				<height>80</height>
+				<font>title_info_36</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>0</top>
+				<width>$PARAM[width]</width>
+				<height>94</height>
+				<font>title_info_50</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)</visible>
+			</control>
+			<control type="textbox">
+				<left>0</left>
+				<top>8</top>
+				<width>$PARAM[width]</width>
+				<height>80</height>
+				<font>title_info_36</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<aligny>center</aligny>
+				<label>$PARAM[label]</label>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7772).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)</visible>
+			</control>
+			<control type="textbox">
+				<left>0</left>
+				<top>6</top>
+				<width>$PARAM[width]</width>
+				<height>84</height>
+				<font>display_40</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<aligny>center</aligny>
+				<autoscroll delay="6000" time="2000" repeat="10000">true</autoscroll>
+				<label>$PARAM[label]</label>
+				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7773).NumPages,1)</visible>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>705</width>
+				<height>94</height>
+				<aspectratio align="left" aligny="bottom">keep</aspectratio>
+				<fadetime>280</fadetime>
+				<texture background="true">$VAR[DS_LogoImgOSD]</texture>
+				<visible>$PARAM[logo]</visible>
+			</control>
+		</definition>
 	</include>
 	<!-- poster | logo or title, badges with weather and time, (plot: VideoOSD.xml), ratings -->
 	<include name="DSOSD_TitleBlock">
@@ -534,6 +534,12 @@
 		<param name="line_w">1306</param>
 		<!-- streams: this block is the one beside the stream lists -->
 		<param name="streams">true</param>
+		<!-- full: all badges of the film; else those of the include "badges" -->
+		<param name="full">true</param>
+		<param name="badges">DSOSD_BadgesTech</param>
+		<param name="clock">true</param>
+		<param name="ratings">true</param>
+		<param name="head_w">1060</param>
 		<definition>
 			<control type="group">
 				<left>page_margin</left>
@@ -583,101 +589,73 @@
 				<control type="group">
 					<left>$PARAM[text_x]</left>
 					<top>-8</top>
-					<include>DSOSD_Headline</include>
-				</control>
-				<!-- all badges; too many of them: without the genre; beside an open stream list only the technical ones, if all
-				     together would reach into it (the list 7312 only measures that) -->
-				<control type="group">
-					<left>$PARAM[text_x]</left>
-					<top>100</top>
-					<visible>$EXP[DSOSD_HasPills]</visible>
-					<include content="DSOSD_BadgeLine">
-						<param name="id" value="$PARAM[line]"/>
-						<param name="width" value="$PARAM[line_w]"/>
-						<param name="hide" value="Container($PARAM[line]).HasNext | [$PARAM[streams] + $EXP[DSOSD_StreamsOpen] + Container(7312).HasNext]"/>
+					<include content="DSOSD_Headline">
+						<param name="width" value="$PARAM[head_w]"/>
 					</include>
+				</control>
+				<include content="DS_Nest" condition="$PARAM[full]">
+					<!-- all badges; too many of them: without the genre; beside an open stream list only the technical ones, if all
+					     together would reach into it (the list 7312 only measures that) -->
 					<control type="group">
-						<visible>Container($PARAM[line]).HasNext + ![$PARAM[streams] + $EXP[DSOSD_StreamsOpen] + Container(7312).HasNext]</visible>
+						<left>$PARAM[text_x]</left>
+						<top>100</top>
+						<visible>$EXP[DSOSD_HasPills]</visible>
 						<include content="DSOSD_BadgeLine">
+							<param name="id" value="$PARAM[line]"/>
 							<param name="width" value="$PARAM[line_w]"/>
-							<param name="genre" value="false"/>
-						</include>
-					</control>
-					<include content="DS_Nest" condition="$PARAM[streams]">
-						<include content="DSOSD_BadgeLine">
-							<param name="id" value="7312"/>
-							<param name="width" value="1072"/>
-							<param name="hide" value="true"/>
+							<param name="hide" value="Container($PARAM[line]).HasNext | [$PARAM[streams] + $EXP[DSOSD_StreamsOpen] + Container(7312).HasNext]"/>
 						</include>
 						<control type="group">
-							<visible>$EXP[DSOSD_StreamsOpen] + Container(7312).HasNext</visible>
+							<visible>Container($PARAM[line]).HasNext + ![$PARAM[streams] + $EXP[DSOSD_StreamsOpen] + Container(7312).HasNext]</visible>
 							<include content="DSOSD_BadgeLine">
-								<param name="width" value="1072"/>
-								<param name="meta" value="false"/>
+								<param name="width" value="$PARAM[line_w]"/>
+								<param name="genre" value="false"/>
 							</include>
 						</control>
-					</include>
-				</control>
-				<!-- weather | time, at the end of the badges' line -->
-				<control type="grouplist">
-					<left>1260</left>
-					<top>94</top>
-					<width>500</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<itemgap>14</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<include>Anim_OSDStreamsAway</include>
-					<control type="image">
-						<top>9</top>
-						<width>22</width>
-						<height>22</height>
-						<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DS_WeatherIcon22]</texture>
-						<visible>$EXP[DS_HasWeather]</visible>
+						<include content="DS_Nest" condition="$PARAM[streams]">
+							<include content="DSOSD_BadgeLine">
+								<param name="id" value="7312"/>
+								<param name="width" value="1072"/>
+								<param name="hide" value="true"/>
+							</include>
+							<control type="group">
+								<visible>$EXP[DSOSD_StreamsOpen] + Container(7312).HasNext</visible>
+								<include content="DSOSD_BadgeLine">
+									<param name="width" value="1072"/>
+									<param name="meta" value="false"/>
+								</include>
+							</control>
+						</include>
 					</control>
-					<control type="label">
-						<left>-6</left>
-						<width>auto</width>
-						<height>40</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$VAR[DS_WeatherShort]</label>
-						<visible>$EXP[DS_HasWeather]</visible>
+				</include>
+				<include content="DS_Nest" condition="![$PARAM[full]]">
+					<control type="group">
+						<left>$PARAM[text_x]</left>
+						<top>100</top>
+						<include>$PARAM[badges]</include>
 					</control>
-					<control type="image">
-						<top>10</top>
-						<width>2</width>
-						<height>20</height>
-						<texture colordiffuse="59ffffff">common/white.png</texture>
-						<visible>$EXP[DS_HasWeather]</visible>
+				</include>
+				<include content="DSOSD_Clock" condition="$PARAM[clock]"/>
+				<include content="DS_Nest" condition="$PARAM[ratings]">
+					<control type="group">
+						<left>$PARAM[text_x]</left>
+						<top>$PARAM[ratings_top]</top>
+						<visible>!$EXP[OSD_HasNext]</visible>
+						<include>Anim_FadeVisible</include>
+						<include content="VidView_RatingsBar">
+							<param name="width" value="$PARAM[ratings_w]"/>
+						</include>
 					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>40</height>
-						<font>ui_24</font>
-						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$VAR[ClockLabel]</label>
+					<control type="group">
+						<left>$PARAM[text_x]</left>
+						<top>$PARAM[ratings_top]</top>
+						<visible>$EXP[OSD_HasNext]</visible>
+						<include>Anim_FadeVisible</include>
+						<include content="VidView_RatingsBar">
+							<param name="width" value="$PARAM[withnext_w]"/>
+						</include>
 					</control>
-				</control>
-				<control type="group">
-					<left>$PARAM[text_x]</left>
-					<top>$PARAM[ratings_top]</top>
-					<visible>!$EXP[OSD_HasNext]</visible>
-					<include>Anim_FadeVisible</include>
-					<include content="VidView_RatingsBar">
-						<param name="width" value="$PARAM[ratings_w]"/>
-					</include>
-				</control>
-				<control type="group">
-					<left>$PARAM[text_x]</left>
-					<top>$PARAM[ratings_top]</top>
-					<visible>$EXP[OSD_HasNext]</visible>
-					<include>Anim_FadeVisible</include>
-					<include content="VidView_RatingsBar">
-						<param name="width" value="$PARAM[withnext_w]"/>
-					</include>
-				</control>
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -977,86 +955,14 @@
 			</control>
 		</definition>
 	</include>
+	<variable name="DSOSD_CardTitle">
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
 	<variable name="DSOSD_PVRTitle">
 		<value condition="!String.IsEmpty(Container(11).ListItem.Title)">$INFO[Container(11).ListItem.Title]</value>
 		<value>$INFO[Container(11).ListItem.Label]</value>
 	</variable>
-	<!-- live TV: channel list and programme guide lie at the left on a gradient, the picture stays free at the right -->
-	<include name="DSOSD_FloorSide">
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>1560</width>
-			<height>screen_h</height>
-			<texture colordiffuse="$VAR[DSOSD_FloorInk]">district/osd_floor_side.png</texture>
-		</control>
-	</include>
-	<!-- below the list (id 11): the channel's logo and the programme in focus -->
-	<include name="DSOSD_PVRDetails">
-		<definition>
-			<control type="group">
-				<left>page_margin</left>
-				<top>812</top>
-				<width>920</width>
-				<height>188</height>
-				<visible>Integer.IsGreater(Container(11).NumItems,0)</visible>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>188</width>
-					<height>188</height>
-					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
-				</control>
-				<control type="image">
-					<left>20</left>
-					<top>20</top>
-					<width>148</width>
-					<height>148</height>
-					<aspectratio>keep</aspectratio>
-					<fadetime>170</fadetime>
-					<texture background="true" fallback="district/osd_channel_sq.png">$INFO[Container(11).ListItem.Icon]</texture>
-				</control>
-				<control type="label">
-					<left>216</left>
-					<top>-4</top>
-					<width>704</width>
-					<height>40</height>
-					<font>ui_26_semibold</font>
-					<label>$PARAM[title]</label>
-				</control>
-				<control type="label">
-					<left>216</left>
-					<top>36</top>
-					<width>704</width>
-					<height>32</height>
-					<font>small_20_semibold</font>
-					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
-					<label>$PARAM[line]</label>
-				</control>
-				<control type="textbox">
-					<left>216</left>
-					<top>78</top>
-					<width>704</width>
-					<height>108</height>
-					<font>body_24</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$INFO[Container(11).ListItem.Plot]</label>
-					<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-				</control>
-				<control type="label">
-					<left>216</left>
-					<top>78</top>
-					<width>704</width>
-					<height>36</height>
-					<font>body_24</font>
-					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
-					<label>$LOCALIZE[31776]</label>
-					<visible>String.IsEmpty(Container(11).ListItem.Plot)</visible>
-					<animation effect="slide" end="0,-42" time="0" condition="String.IsEmpty(Container(11).ListItem.StartTime)">Conditional</animation>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<include name="DSOSD_Bubble">
 		<param name="visible">true</param>
 		<definition>
@@ -1799,6 +1705,7 @@
 	<!-- statistics button: TinyPPI when it is installed and enabled (its service opens the overlay), else Kodi's player process info -->
 	<!-- a button with words on the gradient: only the one in focus gets a face, as DSOSD_Button. As wide as its text -->
 	<include name="DSOSD_TextButton">
+		<param name="pad">28</param>
 		<param name="visible">true</param>
 		<param name="onleft_if">true</param>
 		<param name="onleft2">noop</param>
@@ -1813,7 +1720,7 @@
 				<label>$PARAM[label]</label>
 				<font>ui_22_semibold</font>
 				<align>center</align>
-				<textoffsetx>28</textoffsetx>
+				<textoffsetx>$PARAM[pad]</textoffsetx>
 				<textcolor>$VAR[DS_BtnInk]</textcolor>
 				<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
 				<texturefocus border="32,0,32,0" colordiffuse="$VAR[DS_GlassFocus]">district/btn_64.png</texturefocus>
@@ -2017,6 +1924,7 @@
 			<width>page_width</width>
 			<height>372</height>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<include>Anim_VolumeAway</include>
 			<animation type="Conditional" condition="[!Control.HasFocus(7100) + !Control.HasFocus(7110)]" reversible="true">
 				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 			</animation>
