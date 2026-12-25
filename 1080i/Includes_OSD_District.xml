@@ -19,7 +19,7 @@
 	<expression name="DSOSD_On_age">!Skin.HasSetting(district.hero.hide.age) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.mpaa) + !String.IsEqual(VideoPlayer.mpaa,Rated)</expression>
 	<expression name="DSOSD_On_year">!Skin.HasSetting(district.hero.hide.year) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)</expression>
 	<expression name="DSOSD_On_genre">!Skin.HasSetting(district.hero.hide.genre) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre)</expression>
-	<expression name="DSOSD_On_end">!Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd]</expression>
+	<expression name="DSOSD_On_end">!Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
 	<!-- the end time below the bar (DSOSD_TimeRow): only while the info line has no "Ends at" badge -->
 	<expression name="DSOSD_RowEnd">Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd]</expression>
 	<expression name="DSOSD_HasPills">$EXP[DSOSD_On_res] | $EXP[DSOSD_On_hdr] | $EXP[DSOSD_On_audio] | $EXP[DSOSD_On_atmos] | $EXP[DSOSD_On_stars] | $EXP[DSOSD_On_episode] | $EXP[DSOSD_On_eptitle] | $EXP[DSOSD_On_artist] | $EXP[DSOSD_On_album] | $EXP[DSOSD_On_age] | $EXP[DSOSD_On_year] | $EXP[DSOSD_On_genre] | $EXP[DSOSD_On_end]</expression>
@@ -735,6 +735,19 @@
 					<texturesliderbar>osd/slider_bg_80.png</texturesliderbar>
 					<textureslidernib colordiffuse="$VAR[DS_Ink]">district/osd_nib_$PARAM[size].png</textureslidernib>
 					<textureslidernibfocus colordiffuse="$VAR[DS_Ink]">district/osd_nib_$PARAM[size].png</textureslidernibfocus>
+					<visible>!$EXP[OSD_LiveEvent]</visible>
+					<include>DS_Half</include>
+				</control>
+				<control type="slider">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>80</height>
+					<info>PVR.EpgEventProgress</info>
+					<texturesliderbar>osd/slider_bg_80.png</texturesliderbar>
+					<textureslidernib colordiffuse="$VAR[DS_Ink]">district/osd_nib_$PARAM[size].png</textureslidernib>
+					<textureslidernibfocus colordiffuse="$VAR[DS_Ink]">district/osd_nib_$PARAM[size].png</textureslidernibfocus>
+					<visible>$EXP[OSD_LiveEvent]</visible>
 					<include>DS_Half</include>
 				</control>
 			</control>
@@ -754,6 +767,7 @@
 				<info>Player.ProgressCache</info>
 				<texturebg border="6,0,6,0" colordiffuse="40ffffff">district/track_6_2x.png</texturebg>
 				<midtexture border="6,0,6,0" colordiffuse="33ffffff">district/track_6_2x.png</midtexture>
+				<visible>!$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
 			<control type="progress">
@@ -764,6 +778,18 @@
 				<info>Player.SeekBar</info>
 				<texturebg border="6,0,6,0" colordiffuse="clear">district/track_6_2x.png</texturebg>
 				<midtexture border="6,0,6,0" colordiffuse="$VAR[DS_Accent]">district/track_6_2x.png</midtexture>
+				<visible>!$EXP[OSD_LiveEvent]</visible>
+				<include>DS_Half</include>
+			</control>
+			<control type="progress">
+				<left>0</left>
+				<top>0</top>
+				<width>200%</width>
+				<height>200%</height>
+				<info>PVR.EpgEventProgress</info>
+				<texturebg border="6,0,6,0" colordiffuse="40ffffff">district/track_6_2x.png</texturebg>
+				<midtexture border="6,0,6,0" colordiffuse="$VAR[DS_Accent]">district/track_6_2x.png</midtexture>
+				<visible>$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
 			<control type="group">
@@ -822,7 +848,7 @@
 					<font>num_22</font>
 					<textcolor>$PARAM[ink]</textcolor>
 					<label>$VAR[OSD_SeekTimeLabel]</label>
-					<visible>!Integer.IsGreater(Player.Duration,3599)</visible>
+					<visible>!Integer.IsGreater(Player.Duration,3599) + !$EXP[OSD_LiveEvent]</visible>
 				</control>
 				<control type="label">
 					<width min="104" max="180">auto</width>
@@ -830,7 +856,15 @@
 					<font>num_22</font>
 					<textcolor>$PARAM[ink]</textcolor>
 					<label>$VAR[OSD_SeekTimeLabel]</label>
-					<visible>Integer.IsGreater(Player.Duration,3599)</visible>
+					<visible>Integer.IsGreater(Player.Duration,3599) + !$EXP[OSD_LiveEvent]</visible>
+				</control>
+				<control type="label">
+					<width max="180">auto</width>
+					<height>40</height>
+					<font>num_22</font>
+					<textcolor>$PARAM[ink]</textcolor>
+					<label>$INFO[VideoPlayer.StartTime]</label>
+					<visible>$EXP[OSD_LiveEvent]</visible>
 				</control>
 				<control type="button">
 					<top>6</top>
@@ -892,21 +926,28 @@
 					<font>ui_22</font>
 					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
 					<label>$LOCALIZE[31659] $VAR[OSD_End]</label>
-					<visible>[$PARAM[end]]</visible>
+					<visible>[$PARAM[end]] + !$EXP[OSD_LiveEvent]</visible>
 				</control>
 				<control type="image">
 					<top>10</top>
 					<width>2</width>
 					<height>20</height>
 					<texture colordiffuse="59ffffff">common/white.png</texture>
-					<visible>[$PARAM[end]] + !String.IsEmpty(Player.Duration)</visible>
+					<visible>[$PARAM[end]] + !String.IsEmpty(Player.Duration) + !$EXP[OSD_LiveEvent]</visible>
 				</control>
 				<control type="label">
 					<width>auto</width>
 					<height>40</height>
 					<font>num_22</font>
 					<label>$INFO[Player.Duration]</label>
-					<visible>!String.IsEmpty(Player.Duration)</visible>
+					<visible>!String.IsEmpty(Player.Duration) + !$EXP[OSD_LiveEvent]</visible>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>40</height>
+					<font>num_22</font>
+					<label>$INFO[VideoPlayer.EndTime]</label>
+					<visible>$EXP[OSD_LiveEvent]</visible>
 				</control>
 			</control>
 		</definition>
@@ -1019,6 +1060,22 @@
 	<include name="DSOSD_Bubble">
 		<param name="visible">true</param>
 		<definition>
+			<include content="DSOSD_BubbleBox">
+				<param name="visible" value="[$PARAM[visible]] + !$EXP[OSD_LiveEvent]"/>
+			</include>
+			<!-- live TV: the time of day the picture is from -->
+			<include content="DSOSD_BubbleBox">
+				<param name="visible" value="[$PARAM[visible]] + $EXP[OSD_LiveEvent]"/>
+				<param name="info" value="PVR.EpgEventProgress"/>
+				<param name="label" value="$INFO[PVR.TimeShiftCur(hh:mm:ss)]"/>
+			</include>
+		</definition>
+	</include>
+	<include name="DSOSD_BubbleBox">
+		<param name="visible">true</param>
+		<param name="info">Player.SeekBar</param>
+		<param name="label">$VAR[OSD_SeekTimeLabel]</param>
+		<definition>
 			<control type="group">
 				<!-- its middle at the bar's start; with each percent it goes a hundredth of the bar further -->
 				<left>20</left>
@@ -1026,7 +1083,9 @@
 				<width>120</width>
 				<height>32</height>
 				<visible>$PARAM[visible]</visible>
-				<include>DSOSD_BubbleSlide</include>
+				<include content="DSOSD_BubbleSlide">
+					<param name="info" value="$PARAM[info]"/>
+				</include>
 				<!-- glass in the accent over the card's colour, as the state badge (DSOSD_TimeLine) -->
 				<control type="image">
 					<left>0</left>
@@ -1053,114 +1112,115 @@
 					<font>num_20</font>
 					<textcolor>$VAR[DS_GlassText]</textcolor>
 					<selectedcolor>$VAR[DS_GlassText]</selectedcolor>
-					<label>$VAR[OSD_SeekTimeLabel]</label>
+					<label>$PARAM[label]</label>
 				</control>
 			</control>
 		</definition>
 	</include>
 	<include name="DSOSD_BubbleSlide">
 		<param name="step">17.6</param>
+		<param name="info">Player.SeekBar</param>
 		<definition>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,0)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,1)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,2)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,3)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,4)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,5)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,6)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,7)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,8)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,9)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,10)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,11)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,12)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,13)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,14)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,15)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,16)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,17)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,18)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,19)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,20)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,21)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,22)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,23)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,24)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,25)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,26)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,27)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,28)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,29)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,30)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,31)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,32)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,33)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,34)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,35)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,36)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,37)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,38)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,39)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,40)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,41)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,42)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,43)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,44)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,45)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,46)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,47)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,48)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,49)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,50)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,51)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,52)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,53)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,54)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,55)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,56)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,57)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,58)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,59)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,60)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,61)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,62)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,63)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,64)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,65)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,66)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,67)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,68)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,69)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,70)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,71)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,72)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,73)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,74)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,75)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,76)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,77)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,78)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,79)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,80)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,81)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,82)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,83)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,84)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,85)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,86)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,87)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,88)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,89)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,90)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,91)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,92)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,93)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,94)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,95)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,96)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,97)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,98)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,99)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],0)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],1)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],2)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],3)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],4)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],5)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],6)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],7)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],8)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],9)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],10)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],11)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],12)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],13)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],14)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],15)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],16)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],17)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],18)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],19)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],20)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],21)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],22)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],23)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],24)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],25)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],26)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],27)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],28)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],29)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],30)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],31)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],32)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],33)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],34)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],35)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],36)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],37)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],38)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],39)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],40)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],41)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],42)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],43)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],44)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],45)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],46)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],47)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],48)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],49)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],50)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],51)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],52)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],53)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],54)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],55)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],56)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],57)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],58)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],59)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],60)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],61)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],62)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],63)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],64)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],65)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],66)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],67)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],68)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],69)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],70)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],71)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],72)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],73)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],74)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],75)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],76)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],77)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],78)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],79)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],80)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],81)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],82)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],83)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],84)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],85)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],86)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],87)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],88)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],89)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],90)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],91)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],92)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],93)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],94)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],95)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],96)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],97)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],98)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater($PARAM[info],99)">Conditional</animation>
 		</definition>
 	</include>
 	<!-- ratings + media flags row (Video OSD, fullscreen info) -->

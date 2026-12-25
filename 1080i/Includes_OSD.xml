@@ -62,6 +62,8 @@
 		<value>$VAR[OSD_MPAA]$INFO[VideoPlayer.Director,  ·  ,]</value>
 	</variable>
 	<!-- live TV or radio (not a recording, not an EPG tag): up / down switch the channel -->
+	<!-- live TV or radio with guide data: bar and times are the programme's, from its start to its end -->
+	<expression name="OSD_LiveEvent">[PVR.IsPlayingTV | PVR.IsPlayingRadio] + !String.IsEmpty(VideoPlayer.StartTime) + !String.IsEmpty(VideoPlayer.EndTime)</expression>
 	<expression name="OSD_LiveChannel">PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
 	<!-- live: the channel first, so a channel preview (up / down, Player.ChannelPreviewActive) shows where you are -->
 	<variable name="OSD_ShortTitle">
@@ -78,6 +80,15 @@
 		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.NextTitle]</value>
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.offset(1).Season,S, · ]$INFO[VideoPlayer.offset(1).Episode,E,]$INFO[VideoPlayer.offset(1).Title,  |  ,]</value>
 		<value>$INFO[VideoPlayer.offset(1).Title]$INFO[VideoPlayer.offset(1).Year,  ·  ,]</value>
+	</variable>
+	<!-- both ends of the bar in the player controls -->
+	<variable name="OSD_BarLeft">
+		<value condition="$EXP[OSD_LiveEvent]">$INFO[VideoPlayer.StartTime]</value>
+		<value>$VAR[OSD_SeekTimeLabel]</value>
+	</variable>
+	<variable name="OSD_BarRight">
+		<value condition="$EXP[OSD_LiveEvent]">$INFO[VideoPlayer.EndTime]</value>
+		<value>$INFO[Player.TimeRemaining,−,]$VAR[OSD_End,  ·  $LOCALIZE[31540] ,]</value>
 	</variable>
 	<variable name="OSD_SeekTimeLabel">
 		<value condition="!String.IsEmpty(Player.SeekNumeric)">$INFO[Player.SeekNumeric]</value>
