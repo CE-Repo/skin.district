@@ -26,7 +26,7 @@ How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
     with a chroma of Skin.String(district.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
     empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is the clearest colour the screen can show, 0 %
-    a grey. How much the film's hue shows follows its colourfulness:
+    a pale one (LOWEST_INTENSITY of it), never a grey. How much the film's hue shows follows its colourfulness:
     a black and white or grey poster leaves the chosen accent colour (it goes with the background colour:
     district_ground.accent_of). Last, the accent is lightened where it would read below 3:1 on the backgrounds
     (also the global background colour of district_ground.py); the text on it is the page colour or white, whichever
@@ -70,9 +70,11 @@ DEFAULT = '7eadf0'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
 ACCENT_L = (0.64, 0.86)
-# colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue
+# colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue, from LOWEST_INTENSITY
+# (0 %) to all of it (100 %)
 INTENSITY = 'district.colour.intensity'
 DEFAULT_INTENSITY = 1.0
+LOWEST_INTENSITY = 0.3
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
 # stays, above GREY_TO the film's hue shows fully, in between they are blended
 GREY_FROM = 0.02
@@ -288,11 +290,12 @@ def cusp(h):
 
 
 def intensity(value):
-    """The slider's value (Skin.String(district.colour.intensity)) as 0.0-1.0."""
+    """The slider's value (Skin.String(district.colour.intensity)) as LOWEST_INTENSITY-1.0."""
     try:
-        return max(0.0, min(1.0, int(value) / 100.0))
+        share = max(0.0, min(1.0, int(value) / 100.0))
     except (TypeError, ValueError):
         return DEFAULT_INTENSITY
+    return LOWEST_INTENSITY + (1.0 - LOWEST_INTENSITY) * share
 
 
 def button_text(rgb, white=0.45):
@@ -302,7 +305,7 @@ def button_text(rgb, white=0.45):
 
 def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
     """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
-    backgrounds backs (ground, surface, raised), at the colour intensity level (0.0-1.0)."""
+    backgrounds backs (ground, surface, raised), at the colour intensity level (LOWEST_INTENSITY-1.0)."""
     L, a, b = lab(fallback)
     own = L, a * level, b * level  # the slider sets how vivid this one is as well
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
