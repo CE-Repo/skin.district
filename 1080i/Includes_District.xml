@@ -212,9 +212,9 @@
 	     dialog fills the whole screen: DS_FilmGround. The menus and dialogs (DSPyE_Menu) show the last film's colour also over a page with
 	     the chosen accent, panels and accent (DS_DlgPalette, district.dlg.*).
 	     Window.IsVisible, not Window.Is: Kodi evaluates a colour once per frame for all windows, so the page behind takes it as well meanwhile -->
-	<expression name="DS_DlgPalette">!String.IsEmpty(Window(Home).Property(district.dlg.accent)) + !$EXP[DS_FixedMode] + [$EXP[DSPyE_Menu]]</expression>
-	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !$EXP[DS_FixedMode] + [$EXP[DSPyE_Menu] | !String.IsEmpty(Window(Home).Property(district.film.on))]</expression>
-	<expression name="DS_FilmGround">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !$EXP[DS_FixedMode] + [Window.IsVisible(addonsettings) | Window.IsVisible(addoninformation) | Window.IsVisible(pictureinfo) | Window.IsVisible(subtitlesearch)]</expression>
+	<expression name="DS_DlgPalette">!String.IsEmpty(Window(Home).Property(district.dlg.accent)) + [$EXP[DSPyE_Menu]]</expression>
+	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + [$EXP[DSPyE_Menu] | !String.IsEmpty(Window(Home).Property(district.film.on))]</expression>
+	<expression name="DS_FilmGround">!String.IsEmpty(Window(Home).Property(district.film.surface)) + [Window.IsVisible(addonsettings) | Window.IsVisible(addoninformation) | Window.IsVisible(pictureinfo) | Window.IsVisible(subtitlesearch)]</expression>
 	<variable name="DS_PanelTint">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.surface)]</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
@@ -635,15 +635,11 @@
 	</variable>
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="DS_DesatOn">Skin.HasSetting(district.hero.desat)</expression>
-	<!-- Interface colour (Skin settings > Colours, Skin.String(district.colour.mode)): empty = Film colour (the accent
-	     follows the focused film, scripts/district_filmcolour.py in the host loop), fixed = Fixed colour (the
-	     background colour's accent below, always). With Film colour that is only the default: it shows until a title gives
-	     a colour (and for colourless ones); after that the last film's colour stays, except where the page has no fanart (DSPy_Plain) -->
-	<expression name="DS_FixedMode">String.IsEqual(Skin.String(district.colour.mode),fixed)</expression>
-	<!-- with Fixed colour nothing takes its colour from the focused item: no blurred picture behind the lists and the search, none
-	     beside Home's fanart, whatever their own settings say -->
-	<expression name="DS_NoLibBlur">Skin.HasSetting(district.lib.noblur) | $EXP[DS_FixedMode]</expression>
-	<expression name="DS_NoAmbient">Skin.HasSetting(district.home.noambient) | $EXP[DS_FixedMode]</expression>
+	<!-- the accent follows the focused film (scripts/district_filmcolour.py in the host loop). The background colour's accent
+	     below is the default: it shows until a title gives a colour (and for colourless ones); after that the last film's
+	     colour stays, except where the page has no fanart (DSPy_Plain) -->
+	<expression name="DS_NoLibBlur">Skin.HasSetting(district.lib.noblur)</expression>
+	<expression name="DS_NoAmbient">Skin.HasSetting(district.home.noambient)</expression>
 	<!-- the picture the accent takes its colour from where the script does not read the focused item's own: in the search the
 	     focused hit's cover, in live TV the programme's fanart (without one the channel's logo gives the colour) -->
 	<variable name="DSPy_ColourArt">
@@ -660,7 +656,6 @@
 		<value condition="Control.HasFocus(9526)">$VAR[DS_Accent]</value>
 		<value>$VAR[DS_Ink2]</value>
 	</variable>
-	<variable name="DSPy_Fixed"><value condition="$EXP[DS_FixedMode]">1</value></variable>
 	<!-- the film's accent (Window(Home).Property(district.art.<token>)): comes first in every accent variable -->
 	<expression name="DS_ArtPalette">!String.IsEmpty(Window(Home).Property(district.art.accent))</expression>
 	<!-- the accent that goes with the background colour, stored with it as Skin.String(district.fix.d.<token>)

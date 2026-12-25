@@ -55,7 +55,7 @@ SWITCHES = {
                                               'district.pill.yearonly'],
 }
 STRINGS = {
-    'colours': ['district.colour.mode', 'district.colour.intensity', 'district.home.cardalpha', 'district.home.cardalpha.hex',
+    'colours': ['district.colour.intensity', 'district.home.cardalpha', 'district.home.cardalpha.hex',
                 'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.glass', 'district.btn.glass.hex'],
     'display': ['district.watchedmarkers'],
     'snow': ['district.snow.density', 'district.snow.speed', 'district.snow.start', 'district.snow.end', 'district.snow.range'],

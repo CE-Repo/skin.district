@@ -1,4 +1,4 @@
-"""Film colour (Skin settings > Colours > Interface colour: Film colour): the accent follows the focused film.
+"""Film colour: the accent follows the focused film.
 
 It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of menus,
 dialogs, notifications and the OSD. Backgrounds, cards and text stay as they are.
@@ -40,9 +40,6 @@ It also shows for a title without any usable picture (TITLE_TYPES), and on every
 weather, favourites ...) until an item with a colour has the focus again. Otherwise the last film's colour stays until
 another title brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
-
-While Interface colour is Fixed (Skin.String(district.colour.mode) = fixed, $VAR[DSPy_Fixed]) no picture is read: the chosen
-accent stands everywhere, at the slider's intensity.
 
 The result: Window(Home).Property(district.art.<accent|accenttext|btntext|onaccent|halo>) and district.art.accent.rgb (the
 see-through focus ring). Includes_District.xml picks them up while $EXP[DS_ArtPalette] is true. It runs in the host
@@ -128,8 +125,8 @@ PLAIN_SETTLE = 0.15  # a list passes through a state without items while it chan
 FADE = 0.3
 FRAME = 0.075
 
-# the settings, read every few seconds in one call: Interface colour Fixed, the chosen accent, the global background
-SETTINGS_LABELS = ('$VAR[DSPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
+# the settings, read every few seconds in one call: the intensity, the chosen accent, the global background
+SETTINGS_LABELS = ('Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
                    'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)')
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
@@ -714,7 +711,7 @@ class FilmColour:
         self.logos = TitleLogos()
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
-        self.fixed, self.level, self.fallback, self.backs, self.ground = self.read_settings()
+        self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
@@ -729,13 +726,13 @@ class FilmColour:
         self.show(instant=True)  # the last film's colour at once (after a restart)
 
     def read_settings(self):
-        fixed, level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
+        level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
         backs = BACKS
         if bg:
             stored = tuple(clean(c) for c in (ground, surface, raised))
             if all(stored):
                 backs = stored
-        return fixed == '1', intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
+        return intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
 
     def look(self):
         """The settings the colours are made with: palette()'s fallback, backs and level, and the background colour."""
@@ -743,22 +740,19 @@ class FilmColour:
 
     def show(self, instant=False):
         look = self.look()
-        self.fader.go(interface(NEUTRAL if self.plain or self.fixed or not self.last else self.last, look), instant)
-        film = self.last and not self.fixed
-        if film:
+        self.fader.go(interface(NEUTRAL if self.plain or not self.last else self.last, look), instant)
+        if self.last:
             self.dialogs.go(interface(self.last, look), instant=True)
         else:
             self.dialogs.clear()
-        self.panels.show(panel_colours(self.last, look) if film else {})
-        if film and not self.plain:
+        self.panels.show(panel_colours(self.last, look) if self.last else {})
+        if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
             self.home.clearProperty(PANELS_ON)
 
     def labels(self, widget, info_open):
-        """The info labels this tick needs: the page's title, the focused item's artwork and type (none while Fixed)."""
-        if self.fixed:
-            return ()
+        """The info labels this tick needs: the page's title, the focused item's artwork and type."""
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         # the info dialog over the search: its own item, not the hit (an empty $INFO[] label stands in)
         return (PLAIN,) + TITLE_LABELS + (SHOWN_LOGO, COLOUR_ART if not info_open else 'Window(Home).Property(district.none)') + tuple(
@@ -768,12 +762,9 @@ class FilmColour:
         """Read the settings again (every few seconds, and at once on recheck)."""
         if recheck:
             self.home.clearProperty(RECHECK)
-        fixed, *look = self.read_settings()
-        if [fixed, *look] == [self.fixed, self.level, self.fallback, self.backs, self.ground]:
+        look = self.read_settings()
+        if look == (self.level, self.fallback, self.backs, self.ground):
             return
-        if fixed and not self.fixed:
-            self.seen, self.done = None, False
-        self.fixed = fixed
         self.level, self.fallback, self.backs, self.ground = look
         self.show()
 
@@ -814,9 +805,6 @@ class FilmColour:
 
     def update(self, values, now):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
-        if self.fixed:
-            self.fader.step()
-            return self.fader.busy
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
