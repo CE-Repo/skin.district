@@ -297,7 +297,7 @@
 				<width>571</width>
 				<height>118</height>
 				<aspectratio align="center" aligny="center">keep</aspectratio>
-				<fadetime>280</fadetime>
+				<fadetime>120</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
 				<visible>$PARAM[logo] + ![$PARAM[sub]]</visible>
 			</control>
@@ -308,7 +308,7 @@
 				<width>571</width>
 				<height>84</height>
 				<aspectratio align="center" aligny="center">keep</aspectratio>
-				<fadetime>280</fadetime>
+				<fadetime>120</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
 				<visible>$PARAM[logo] + $PARAM[sub]</visible>
 			</control>
@@ -578,7 +578,7 @@
 				<width>480</width>
 				<height>116</height>
 				<aspectratio align="left" aligny="top">keep</aspectratio>
-				<fadetime>280</fadetime>
+				<fadetime>120</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
 				<visible>$PARAM[logo] + ![$PARAM[sub]]</visible>
 			</control>
@@ -589,7 +589,7 @@
 				<width>480</width>
 				<height>86</height>
 				<aspectratio align="left" aligny="top">keep</aspectratio>
-				<fadetime>280</fadetime>
+				<fadetime>120</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
 				<visible>$PARAM[logo] + $PARAM[sub]</visible>
 			</control>
@@ -641,7 +641,7 @@
 	     only used while it belongs to the item shown (same source logo or same TMDb id), else the raw logo -->
 	<!-- a black logo, unreadable on the dark ground: its light copy (district_host.py, LightLogo), only while that is of this very logo -->
 	<expression name="DS_LogoOn">!Skin.HasSetting(district.title.text)</expression>
-	<!-- Home: the raw logo has see-through edges, so it would show small first and grow once the crop is there. The place
+	<!-- Home and the library views: the raw logo has see-through edges, so it would show small first and grow once the crop is there. The place
 	     stays empty until then; the raw one comes only when no crop came for a second (district.logo.raw, set by
 	     district_host.py, LightLogo), or at once when none can come -->
 	<expression name="DS_LogoNoWait">!$EXP[DS_TMDbH] | !Skin.HasSetting(TMDbHelper.EnableCrop) | String.IsEmpty(Window(Home).Property(district.host.token))</expression>
@@ -673,10 +673,12 @@
 	</variable>
 	<expression name="DS_CropOKInfo">!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.CropImage)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.CropImage.Original),ListItem.Art(clearlogo)) | [!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))]]</expression>
 	<expression name="DS_LogoInfo">$EXP[DS_LogoOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,season) + !$EXP[VidInfo_IsPerson] + [$EXP[DS_CropOKInfo] | !String.IsEmpty(ListItem.Art(clearlogo))]</expression>
+	<!-- the library views wait for the crop as Home does; the info page does not -->
+	<expression name="DS_LogoNoWaitView">$EXP[DS_LogoNoWait] | Window.IsActive(movieinformation)</expression>
 	<variable name="DS_LogoImgInfo">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.logo.src)) + [String.IsEqual(Window(Home).Property(district.logo.src),ListItem.Art(clearlogo)) | [$EXP[DS_CropOKInfo] + String.IsEqual(Window(Home).Property(district.logo.src),Window(Home).Property(TMDbHelper.ListItem.CropImage))]]">$INFO[Window(Home).Property(district.logo)]</value>
-		<value condition="$EXP[DS_CropOKInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
-		<value>$INFO[ListItem.Art(clearlogo)]</value>
+		<value condition="$EXP[DS_CropOKInfo] + [String.IsEmpty(ListItem.Art(clearlogo)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.CropImage.Original),ListItem.Art(clearlogo)) | $EXP[DS_LogoNoWaitView] | String.IsEqual(Window(Home).Property(district.logo.raw),ListItem.Art(clearlogo))]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+		<value condition="$EXP[DS_LogoNoWaitView] | String.IsEqual(Window(Home).Property(district.logo.raw),ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 	</variable>
 	<!-- District, video library views: a season or episode shows its show's clearlogo (TMDb Helper's crop only while it was
 	     made from that very logo), a little smaller, with the season / episode name in a line under it (DS_LogoSub) -->
@@ -690,7 +692,8 @@
 	<variable name="DS_LogoImgView">
 		<value condition="$EXP[DS_LogoSub] + !String.IsEmpty(Window(Home).Property(district.logo.src)) + [String.IsEqual(Window(Home).Property(district.logo.src),ListItem.Art(tvshow.clearlogo))]">$INFO[Window(Home).Property(district.logo)]</value>
 		<value condition="$EXP[DS_LogoSub] + $EXP[DS_CropOKShow]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
-		<value condition="$EXP[DS_LogoSub]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="$EXP[DS_LogoSub] + [$EXP[DS_LogoNoWaitView] | String.IsEqual(Window(Home).Property(district.logo.raw),ListItem.Art(tvshow.clearlogo))]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="$EXP[DS_LogoSub]"/>
 		<value>$VAR[DS_LogoImgInfo]</value>
 	</variable>
 	<variable name="DS_LogoSubLabel">

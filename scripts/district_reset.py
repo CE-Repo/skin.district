@@ -42,7 +42,7 @@ def hides(kind):
 # round) makes one of that name, and Skin.Reset would then only find that one
 SWITCHES = {
     'display': ['district.title.text', 'district.hero.desat', 'district.lib.noblur', 'district.spoiler',
-                'district.spoiler.img', 'district.rain'],
+                'district.spoiler.img', 'district.plot.noscroll', 'district.tag.scroll', 'district.rain'],
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.hero.hideposter', 'district.trailer',
                   'district.home.postertext', 'district.home.hidelandtext', 'district.home.noambient'],
     'playback': ['district.osd.text'],

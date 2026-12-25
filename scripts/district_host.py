@@ -458,7 +458,7 @@ class LightLogo(Ambient):
     stay as they are, and nothing is set for them. Which are dark is remembered (LOGO_CACHE); a new one is looked at once
     the focus rests.
 
-    Also tells Home when to stop waiting for TMDb Helper's crop of the logo (DS_LogoImgHero*): district.logo.raw is the logo
+    Also tells Home and the library views when to stop waiting for TMDb Helper's crop of the logo (DS_LogoImg*): district.logo.raw is the logo
     whose crop has not come for RAW_AFTER seconds; that one is shown as it is."""
     PROP = 'district.logo'
     SRC = 'district.logo.src'
