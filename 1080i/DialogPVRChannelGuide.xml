@@ -3,33 +3,32 @@
 	<defaultcontrol always="true">11</defaultcontrol>
 	<include>Anim_DialogOpenClose</include>
 	<controls>
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<include>Anim_DialogFade</include>
-			<texture colordiffuse="$VAR[DS_DimDialog]">common/white.png</texture>
-		</control>
+		<include>DSOSD_FloorSide</include>
 		<control type="label" id="2">
 			<description>header label</description>
 			<left>page_margin</left>
-			<top>topbar_item_top</top>
-			<width>1300</width>
-			<height>topbar_item_h</height>
-			<font>serif_34</font>
+			<top>68</top>
+			<width>780</width>
+			<height>40</height>
+			<font>serif_28</font>
 			<label>$LOCALIZE[19069]$INFO[Container(11).ListItem.StartDate,  ·  ,]</label>
 		</control>
-		<include>DS_Clock</include>
-		<include content="DS_Rule">
-			<param name="top" value="topbar_rule_y"/>
-			<param name="color" value="$VAR[DS_Line]"/>
-		</include>
+		<control type="label">
+			<left>880</left>
+			<top>68</top>
+			<width>120</width>
+			<height>40</height>
+			<align>right</align>
+			<font>num_22</font>
+			<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+			<label>$INFO[System.Time]</label>
+		</control>
+		<!-- nine rows of list_row_h -->
 		<control type="list" id="11">
 			<left>page_margin</left>
-			<top>168</top>
-			<width>list_w</width>
-			<height>858</height>
+			<top>132</top>
+			<width>920</width>
+			<height>648</height>
 			<onup>11</onup>
 			<ondown>11</ondown>
 			<onleft>noop</onleft>
@@ -38,61 +37,32 @@
 			<scrolltime tween="sine" easing="out">240</scrolltime>
 			<include content="Misc_PVRRowLayouts">
 				<param name="list_id" value="11"/>
-				<param name="width" value="1120"/>
+				<param name="width" value="920"/>
+				<param name="rule_w" value="888"/>
 				<param name="number" value="$INFO[ListItem.StartTime]"/>
-				<param name="text_x" value="120"/>
+				<param name="number_w" value="100"/>
+				<param name="text_x" value="144"/>
 				<param name="label" value="$INFO[ListItem.Label]"/>
 				<param name="label2" value="$INFO[ListItem.Genre]"/>
-				<param name="progress" value="ListItem.HasEpg + !ListItem.IsRecording"/>
+				<param name="progress" value="ListItem.HasEpg + !ListItem.IsRecording + Integer.IsGreater(ListItem.Progress,0) + Integer.IsLess(ListItem.Progress,100)"/>
+				<param name="label_right" value="330"/>
+				<param name="label2_w" value="210"/>
+				<param name="ink2" value="$VAR[DSOSD_Ink2]"/>
+				<param name="ink3" value="$VAR[DSOSD_Ink3]"/>
+				<param name="ink_focus" value="$VAR[DSOSD_InkFocus]"/>
 			</include>
 		</control>
 		<include content="DS_Scrollbar">
 			<param name="id" value="60"/>
-			<param name="left" value="1196"/>
-			<param name="top" value="168"/>
-			<param name="height" value="858"/>
+			<param name="left" value="1016"/>
+			<param name="top" value="132"/>
+			<param name="height" value="648"/>
 			<param name="onleft" value="11"/>
 			<param name="onright" value="11"/>
 		</include>
-		<control type="group">
-			<left>1280</left>
-			<top>168</top>
-			<width>list_panel_w</width>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>list_panel_w</width>
-				<height>300</height>
-				<aspectratio align="left" aligny="top">keep</aspectratio>
-				<fadetime>170</fadetime>
-				<texture background="true">$INFO[Container(11).ListItem.Icon]</texture>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>320</top>
-				<width>list_panel_w</width>
-				<height>40</height>
-				<font>ui_22_bold</font>
-				<label>$INFO[Container(11).ListItem.Label]$INFO[Container(11).ListItem.EpisodeName,  ·  ,]</label>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<top>364</top>
-				<width>list_panel_w</width>
-				<height>28</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[DS_Ink3]</textcolor>
-				<label>$INFO[Container(11).ListItem.StartTime]$INFO[Container(11).ListItem.EndTime, - ,]$INFO[Container(11).ListItem.Duration,  ·  ,]</label>
-			</control>
-			<control type="textbox">
-				<left>0</left>
-				<top>408</top>
-				<width>list_panel_w</width>
-				<height>424</height>
-				<font>body_24</font>
-				<label>$INFO[Container(11).ListItem.Plot]</label>
-				<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-			</control>
-		</control>
+		<include content="DSOSD_PVRDetails">
+			<param name="title" value="$INFO[Container(11).ListItem.Label]$INFO[Container(11).ListItem.EpisodeName,  ·  ,]"/>
+			<param name="line" value="$INFO[Container(11).ListItem.StartTime]$INFO[Container(11).ListItem.EndTime,  –  ,]$INFO[Container(11).ListItem.Duration,  ·  ,]"/>
+		</include>
 	</controls>
 </window>

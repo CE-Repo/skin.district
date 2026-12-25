@@ -368,6 +368,11 @@
 	</variable>
 	<!-- the grey of the second lines. On a gradient the user made thin (below 75 %) a bright film swallows it: white then -->
 	<expression name="DSOSD_ThinFloor">!String.IsEmpty(Skin.String(district.osd.alpha)) + Integer.IsLess(Skin.String(district.osd.alpha),75)</expression>
+	<!-- text on a marked list row -->
+	<variable name="DSOSD_InkFocus">
+		<value condition="$EXP[DSOSD_ThinFloor]">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_GlassText]</value>
+	</variable>
 	<variable name="DSOSD_Ink2">
 		<value condition="$EXP[DSOSD_ThinFloor]">$VAR[DS_Ink]</value>
 		<value>$VAR[DS_Ink2]</value>
@@ -678,30 +683,35 @@
 	</include>
 	<!-- the next episode, right-aligned beside the ratings -->
 	<include name="DSOSD_NextUp">
-		<control type="grouplist">
-			<left>page_margin</left>
-			<top>774</top>
-			<width>page_width</width>
-			<height>40</height>
-			<orientation>horizontal</orientation>
-			<align>right</align>
-			<itemgap>12</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<visible>$EXP[OSD_HasNext]</visible>
-			<include>Anim_OSDStreamsAway</include>
-			<control type="image">
-				<top>8</top>
-				<width>24</width>
-				<height>24</height>
-				<texture colordiffuse="$VAR[DS_AccentText]">district/icons/nextup.png</texture>
-			</control>
-			<control type="label">
-				<width max="640">auto</width>
+		<param name="visible">$EXP[OSD_HasNext]</param>
+		<param name="label">$VAR[OSD_NextLabel]</param>
+		<param name="max">640</param>
+		<definition>
+			<control type="grouplist">
+				<left>page_margin</left>
+				<top>774</top>
+				<width>page_width</width>
 				<height>40</height>
-				<font>ui_22_semibold</font>
-				<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>12</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$PARAM[visible]</visible>
+				<include>Anim_OSDStreamsAway</include>
+				<control type="image">
+					<top>8</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="$VAR[DS_AccentText]">district/icons/nextup.png</texture>
+				</control>
+				<control type="label">
+					<width max="$PARAM[max]">auto</width>
+					<height>40</height>
+					<font>ui_22_semibold</font>
+					<label>$LOCALIZE[31126]  ·  $PARAM[label]</label>
+				</control>
 			</control>
-		</control>
+		</definition>
 	</include>
 	<!-- the seek bar of the Video OSD: 6 px, chapters as gaps, a larger knob while it is in focus (87). Everything is
 	     drawn twice as large and halved (DS_Half); a slider's bar texture is as tall as the control and the knob -->
@@ -793,6 +803,7 @@
 		<param name="chip">$VAR[DS_GlassFocus]</param>
 		<param name="chip_ink">$VAR[DS_GlassText]</param>
 		<param name="chapter">true</param>
+		<param name="state">$EXP[DSOSD_HasState]</param>
 		<param name="visible">true</param>
 		<definition>
 			<control type="grouplist">
@@ -833,7 +844,7 @@
 					<texturenofocus border="8" colordiffuse="$PARAM[chip]">district/badge_28.png</texturenofocus>
 					<texturefocus border="8" colordiffuse="$PARAM[chip]">district/badge_28.png</texturefocus>
 					<enable>false</enable>
-					<visible>$EXP[DSOSD_HasState]</visible>
+					<visible>$PARAM[state]</visible>
 				</control>
 				<include content="DS_Nest" condition="$PARAM[chapter]">
 					<control type="label">
@@ -852,15 +863,20 @@
 	<include name="DSOSD_TimeRow">
 		<!-- end: in the Video OSD only while the badges do not show it -->
 		<param name="end">$EXP[DSOSD_RowEnd]</param>
+		<!-- state: the badge beside the time (paused, fast forward ...) -->
+		<param name="state">$EXP[DSOSD_HasState]</param>
 		<definition>
 			<include content="DSOSD_TimeLine">
 				<param name="ink" value="00ffffff"/>
 				<param name="chip" value="$VAR[DS_SurfaceOsd]"/>
 				<param name="chip_ink" value="00ffffff"/>
 				<param name="chapter" value="false"/>
-				<param name="visible" value="$EXP[DSOSD_HasState]"/>
+				<param name="state" value="$PARAM[state]"/>
+				<param name="visible" value="$PARAM[state]"/>
 			</include>
-			<include>DSOSD_TimeLine</include>
+			<include content="DSOSD_TimeLine">
+				<param name="state" value="$PARAM[state]"/>
+			</include>
 			<control type="grouplist">
 				<left>1040</left>
 				<top>872</top>
@@ -920,21 +936,83 @@
 			</control>
 		</definition>
 	</include>
-	<include name="DSOSD_Panel">
-		<param name="left">page_margin</param>
-		<param name="width">page_width</param>
-		<param name="top">686</param>
-		<param name="height">330</param>
+	<variable name="DSOSD_PVRTitle">
+		<value condition="!String.IsEmpty(Container(11).ListItem.Title)">$INFO[Container(11).ListItem.Title]</value>
+		<value>$INFO[Container(11).ListItem.Label]</value>
+	</variable>
+	<!-- live TV: channel list and programme guide lie at the left on a gradient, the picture stays free at the right -->
+	<include name="DSOSD_FloorSide">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1560</width>
+			<height>screen_h</height>
+			<texture colordiffuse="$VAR[DSOSD_FloorInk]">district/osd_floor_side.png</texture>
+		</control>
+	</include>
+	<!-- below the list (id 11): the channel's logo and the programme in focus -->
+	<include name="DSOSD_PVRDetails">
 		<definition>
 			<control type="group">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
-				<include>Anim_DialogFade</include>
-				<include content="DS_Card">
-					<param name="osd" value="true"/>
-				</include>
+				<left>page_margin</left>
+				<top>812</top>
+				<width>920</width>
+				<height>188</height>
+				<visible>Integer.IsGreater(Container(11).NumItems,0)</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>188</width>
+					<height>188</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+				</control>
+				<control type="image">
+					<left>20</left>
+					<top>20</top>
+					<width>148</width>
+					<height>148</height>
+					<aspectratio>keep</aspectratio>
+					<fadetime>170</fadetime>
+					<texture background="true" fallback="district/osd_channel_sq.png">$INFO[Container(11).ListItem.Icon]</texture>
+				</control>
+				<control type="label">
+					<left>216</left>
+					<top>-4</top>
+					<width>704</width>
+					<height>40</height>
+					<font>ui_26_semibold</font>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="label">
+					<left>216</left>
+					<top>36</top>
+					<width>704</width>
+					<height>32</height>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+					<label>$PARAM[line]</label>
+				</control>
+				<control type="textbox">
+					<left>216</left>
+					<top>78</top>
+					<width>704</width>
+					<height>108</height>
+					<font>body_24</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$INFO[Container(11).ListItem.Plot]</label>
+					<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
+				</control>
+				<control type="label">
+					<left>216</left>
+					<top>78</top>
+					<width>704</width>
+					<height>36</height>
+					<font>body_24</font>
+					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+					<label>$LOCALIZE[31776]</label>
+					<visible>String.IsEmpty(Container(11).ListItem.Plot)</visible>
+					<animation effect="slide" end="0,-42" time="0" condition="String.IsEmpty(Container(11).ListItem.StartTime)">Conditional</animation>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1115,24 +1193,6 @@
 			<param name="condition" value="[!Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.osd.hideratings) + !$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[DSOSD_PlayerDone]]"/>
 		</include>
 		<onload condition="![!Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.osd.hideratings) + !$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]]">ClearProperty(district.rt.osdpath,home)</onload>
-	</include>
-	<include name="DSOSD_Flag">
-		<param name="visible">true</param>
-		<definition>
-			<control type="button">
-				<width>auto</width>
-				<height>40</height>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<disabledcolor>$VAR[DS_Ink2]</disabledcolor>
-				<textoffsetx>16</textoffsetx>
-				<texturefocus border="20,0,20,0" colordiffuse="$VAR[DS_Line2]">district/pill_40_line.png</texturefocus>
-				<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DS_Line2]">district/pill_40_line.png</texturenofocus>
-				<label>$PARAM[label]</label>
-				<enable>false</enable>
-				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
 	</include>
 	<include name="DSOSD_Circle">
 		<param name="visible">true</param>
@@ -1525,9 +1585,13 @@
 		<param name="onleft_if">true</param>
 		<param name="onleft2">noop</param>
 		<param name="onleft2_if">false</param>
+		<param name="onleft3">noop</param>
+		<param name="onleft3_if">false</param>
 		<param name="onright_if">true</param>
 		<param name="onright2">noop</param>
 		<param name="onright2_if">false</param>
+		<param name="onright3">noop</param>
+		<param name="onright3_if">false</param>
 		<param name="onup">87</param>
 		<param name="onup_if">Player.SeekEnabled</param>
 		<param name="onup2_if">false</param>
@@ -1550,8 +1614,10 @@
 					<onclick condition="$PARAM[onclick2_if]">$PARAM[onclick3]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
 					<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
+					<onleft condition="$PARAM[onleft3_if]">$PARAM[onleft3]</onleft>
 					<onright condition="$PARAM[onright_if]">$PARAM[onright]</onright>
 					<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
+					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="$PARAM[onup_if]">$PARAM[onup]</onup>
 					<onup condition="$PARAM[onup2_if]">87</onup>
 					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DSOSD_IsPVR]">7100</ondown>
