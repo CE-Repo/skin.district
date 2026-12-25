@@ -1558,6 +1558,85 @@
 	</include>
 	<!-- page sections -->
 	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus()</expression>
+	<!-- four lines of plot beside the buttons, else five -->
+	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</expression>
+	<!-- the longer plot in two pieces, the same text twice: above the seam what stands there already, below it the lines that are
+	     new and fade in. Each piece is a grouplist, which cuts off at its box; both texts scroll in step. seam: between two lines
+	     (40.3 to 41 px each), rest: h less seam -->
+	<include name="VidInfo_PlotMore">
+		<definition>
+			<control type="grouplist">
+				<left>0</left>
+				<top>0</top>
+				<width>640</width>
+				<height>$PARAM[seam]</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="VidInfo_PlotMoreText">
+					<param name="top" value="0"/>
+					<param name="from" value="100"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="when" value="$PARAM[when]"/>
+				</include>
+			</control>
+			<control type="grouplist">
+				<left>0</left>
+				<top>$PARAM[seam]</top>
+				<width>640</width>
+				<height>$PARAM[rest]</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="VidInfo_PlotMoreText">
+					<param name="top" value="-$PARAM[seam]"/>
+					<param name="from" value="0"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="when" value="$PARAM[when]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- the condition is the text's own, not that of a group around it: Kodi only takes a scrolled text back to its first line when
+	     it is hidden itself. No delay and no fade out: both texts have to start and stop in the same moment -->
+	<include name="VidInfo_PlotMoreText">
+		<definition>
+			<control type="grouplist">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>640</width>
+				<height>$PARAM[h]</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<control type="textbox">
+					<width>640</width>
+					<height max="$PARAM[h]">auto</height>
+					<font>district_plot_26</font>
+					<textcolor>D1FFFFFF</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<visible>!String.IsEmpty(ListItem.Plot) + $PARAM[when]</visible>
+					<animation type="Visible" reversible="false">
+						<effect type="fade" start="$PARAM[from]" end="100" time="450" tween="sine" easing="inout"/>
+					</animation>
+					<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
+				</control>
+				<control type="grouplist">
+					<width>640</width>
+					<height>$PARAM[h]</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<visible>$PARAM[when]</visible>
+					<animation type="Visible" reversible="false">
+						<effect type="fade" start="$PARAM[from]" end="100" time="450" tween="sine" easing="inout"/>
+					</animation>
+					<include content="Plot_FillLines">
+						<param name="li" value="ListItem"/>
+						<param name="set" value="Info"/>
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="VidInfo_Hero">
 		<control type="group">
 			<left>vi_margin</left>
@@ -1602,7 +1681,7 @@
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
 				</control>
-				<!-- more than 4, 5 lines (7793: more than 3) -->
+				<!-- more than 4, 5, 6 lines (7793: more than 3) -->
 				<control type="textbox" id="7796">
 					<left>0</left>
 					<top>0</top>
@@ -1617,6 +1696,15 @@
 					<top>0</top>
 					<width>640</width>
 					<height>206</height>
+					<font>district_plot_26</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$VAR[Plot_Total_Info]</label>
+				</control>
+				<control type="textbox" id="7798">
+					<left>0</left>
+					<top>0</top>
+					<width>640</width>
+					<height>246</height>
 					<font>district_plot_26</font>
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
@@ -1885,149 +1973,124 @@
 					</control>
 					<include content="DS_GapIf"><param name="h" value="8"/><param name="when" value="$EXP[VidInfo_HasTag]"/></include>
 					<!-- four lines, as Home with the focus on the spotlight; five with a single info line under a title without a logo and without info lines -->
-					<control type="grouplist">
+					<control type="group">
 						<width>640</width>
-						<height>166</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
-						<control type="textbox">
+						<height>288</height>
+						<control type="grouplist">
 							<width>640</width>
-							<height max="166">auto</height>
-							<font>district_plot_26</font>
-							<textcolor>D1FFFFFF</textcolor>
-							<label>$INFO[ListItem.Plot]</label>
-							<visible>!String.IsEmpty(ListItem.Plot)</visible>
+							<height>166</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
+							<control type="textbox">
+								<width>640</width>
+								<height max="166">auto</height>
+								<font>district_plot_26</font>
+								<textcolor>D1FFFFFF</textcolor>
+								<label>$INFO[ListItem.Plot]</label>
+								<visible>!String.IsEmpty(ListItem.Plot)</visible>
+							</control>
+							<include content="Plot_FillLines">
+								<param name="li" value="ListItem"/>
+								<param name="set" value="Info"/>
+							</include>
 						</control>
-						<include content="Plot_FillLines">
-							<param name="li" value="ListItem"/>
-							<param name="set" value="Info"/>
+						<control type="grouplist">
+							<width>640</width>
+							<height>206</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
+							<control type="textbox">
+								<width>640</width>
+								<height max="206">auto</height>
+								<font>district_plot_26</font>
+								<textcolor>D1FFFFFF</textcolor>
+								<label>$INFO[ListItem.Plot]</label>
+								<visible>!String.IsEmpty(ListItem.Plot)</visible>
+							</control>
+							<include content="Plot_FillLines">
+								<param name="li" value="ListItem"/>
+								<param name="set" value="Info"/>
+							</include>
+						</control>
+						<control type="grouplist">
+							<width>640</width>
+							<height>206</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
+							<control type="textbox">
+								<width>640</width>
+								<height max="206">auto</height>
+								<font>district_plot_26</font>
+								<textcolor>D1FFFFFF</textcolor>
+								<label>$INFO[ListItem.Plot]</label>
+								<visible>!String.IsEmpty(ListItem.Plot)</visible>
+							</control>
+							<include content="Plot_FillLines">
+								<param name="li" value="ListItem"/>
+								<param name="set" value="Info"/>
+							</include>
+						</control>
+						<!-- while the buttons are gone (focus in the rows): two lines more, without ratings and without a slogan one more each. The
+						     lines that were there stay, those below fade in -->
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="246"/>
+							<param name="seam" value="160"/>
+							<param name="rest" value="86"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
 						</include>
-					</control>
-					<control type="grouplist">
-						<width>640</width>
-						<height>206</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
-						<control type="textbox">
-							<width>640</width>
-							<height max="206">auto</height>
-							<font>district_plot_26</font>
-							<textcolor>D1FFFFFF</textcolor>
-							<label>$INFO[ListItem.Plot]</label>
-							<visible>!String.IsEmpty(ListItem.Plot)</visible>
-						</control>
-						<include content="Plot_FillLines">
-							<param name="li" value="ListItem"/>
-							<param name="set" value="Info"/>
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="246"/>
+							<param name="seam" value="200"/>
+							<param name="rest" value="46"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
 						</include>
-					</control>
-					<control type="grouplist">
-						<width>640</width>
-						<height>206</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + ![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
-						<control type="textbox">
-							<width>640</width>
-							<height max="206">auto</height>
-							<font>district_plot_26</font>
-							<textcolor>D1FFFFFF</textcolor>
-							<label>$INFO[ListItem.Plot]</label>
-							<visible>!String.IsEmpty(ListItem.Plot)</visible>
-						</control>
-						<include content="Plot_FillLines">
-							<param name="li" value="ListItem"/>
-							<param name="set" value="Info"/>
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="287"/>
+							<param name="seam" value="160"/>
+							<param name="rest" value="127"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
 						</include>
-					</control>
-					<control type="grouplist">
-						<width>640</width>
-						<height>206</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
-						<control type="textbox">
-							<width>640</width>
-							<height max="206">auto</height>
-							<font>district_plot_26</font>
-							<textcolor>D1FFFFFF</textcolor>
-							<label>$INFO[ListItem.Plot]</label>
-							<visible>!String.IsEmpty(ListItem.Plot)</visible>
-							<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
-						</control>
-						<include content="Plot_FillLines">
-							<param name="li" value="ListItem"/>
-							<param name="set" value="Info"/>
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="287"/>
+							<param name="seam" value="200"/>
+							<param name="rest" value="87"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
 						</include>
-					</control>
-					<control type="grouplist">
-						<width>640</width>
-						<height>246</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
-						<control type="textbox">
-							<width>640</width>
-							<height max="246">auto</height>
-							<font>district_plot_26</font>
-							<textcolor>D1FFFFFF</textcolor>
-							<label>$INFO[ListItem.Plot]</label>
-							<visible>!String.IsEmpty(ListItem.Plot)</visible>
-							<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
-						</control>
-						<include content="Plot_FillLines">
-							<param name="li" value="ListItem"/>
-							<param name="set" value="Info"/>
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="287"/>
+							<param name="seam" value="160"/>
+							<param name="rest" value="127"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
 						</include>
-					</control>
-					<control type="grouplist">
-						<width>640</width>
-						<height>246</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag]</visible>
-						<control type="textbox">
-							<width>640</width>
-							<height max="246">auto</height>
-							<font>district_plot_26</font>
-							<textcolor>D1FFFFFF</textcolor>
-							<label>$INFO[ListItem.Plot]</label>
-							<visible>!String.IsEmpty(ListItem.Plot)</visible>
-							<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
-						</control>
-						<include content="Plot_FillLines">
-							<param name="li" value="ListItem"/>
-							<param name="set" value="Info"/>
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="287"/>
+							<param name="seam" value="200"/>
+							<param name="rest" value="87"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
 						</include>
-					</control>
-					<control type="grouplist">
-						<width>640</width>
-						<height>286</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<visible>$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag]</visible>
-						<control type="textbox">
-							<width>640</width>
-							<height max="286">auto</height>
-							<font>district_plot_26</font>
-							<textcolor>D1FFFFFF</textcolor>
-							<label>$INFO[ListItem.Plot]</label>
-							<visible>!String.IsEmpty(ListItem.Plot)</visible>
-							<autoscroll delay="5000" time="2500" repeat="8000">true</autoscroll>
-						</control>
-						<include content="Plot_FillLines">
-							<param name="li" value="ListItem"/>
-							<param name="set" value="Info"/>
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="328"/>
+							<param name="seam" value="160"/>
+							<param name="rest" value="168"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
+						</include>
+						<include content="VidInfo_PlotMore">
+							<param name="h" value="328"/>
+							<param name="seam" value="200"/>
+							<param name="rest" value="128"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
 						</include>
 					</control>
 				</control>
 			</control>
 			<!-- ratings bottom left, under the poster (like the home hero) -->
 			<control type="grouplist">
-				<!-- as high as Home's with the spotlight focused. While the buttons are gone (focus in the rows) a line (40) lower when the plot takes its fifth line -->
+				<!-- as high as Home's with the spotlight focused. While the buttons are gone (focus in the rows) a line (40) lower when the plot takes its fifth line, two with its sixth (without a slogan: sixth, seventh) -->
 				<animation effect="slide" start="0,0" end="0,40" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,40" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
 				<left>-40</left>
 				<top>564</top>
 				<width>1140</width>
