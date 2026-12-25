@@ -71,8 +71,10 @@ STRINGS = {
     'ratings': ['district.rating.%d' % n for n in range(1, RATING_SLOTS + 1)],
     'hero': places('pill') + places('pill2'),
 }
-# switches that are on by default (Home.xml, district.defaults3)
-ON = {'snow': 'district.nosnow', 'hero': 'district.hero.hide.end'}
+# switches that are on by default (Home.xml, district.defaults3 and 5)
+ON = {'snow': 'district.nosnow', 'hero': 'district.hero.hide.end', 'display': 'district.playnext'}
+# what goes with one of them when it is turned on
+WITH_ON = {'district.playnext': 'RunScript(special://skin/scripts/district_next.py,on)'}
 # what goes with a switch when it is turned off, as in its row of SkinSettings.xml
 WITH = {
     'district.title.text': 'Skin.SetBool(TMDbHelper.EnableCrop)',
@@ -106,6 +108,8 @@ def reset(category):
                 builtin(WITH[name])
             builtin('Skin.Reset(%s)' % name)
     if on and not switched(on):
+        if on in WITH_ON:
+            builtin(WITH_ON[on])
         builtin('Skin.SetBool(%s)' % on)
     for name in STRINGS.get(category, ()):
         if skin_string(name):

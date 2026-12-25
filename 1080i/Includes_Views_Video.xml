@@ -1277,6 +1277,9 @@
 	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
 	     grouplist holding [invisible twin of everything above + credits]; when the panel is too full the twin
 	     keeps the credits below the ratings instead of on top of them -->
+	<!-- the name of a season or episode under its show's logo; not in List and Episodes, whose rows name it: there the logo
+	     takes that room, as a film's or show's does. In Grid only a season's, as its posters have no name -->
+	<expression name="VidView_SubOn">$EXP[DS_LogoSub] + [!Control.IsVisible(500) | String.IsEqual(ListItem.DBType,season)] + !Control.IsVisible(50) + !Control.IsVisible(503)</expression>
 	<!-- the focused item has the facts card: length, end time, progress -->
 	<expression name="VidView_FactsOn">[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<include name="VidView_Detail">
@@ -1443,7 +1446,7 @@
 					<include content="T_VidView_Title">
 						<param name="logo" value="$EXP[DS_LogoView]"/>
 						<param name="logoimg" value="$VAR[DS_LogoImgView]"/>
-						<param name="sub" value="$EXP[DS_LogoSub]"/>
+						<param name="sub" value="$EXP[VidView_SubOn]"/>
 						<param name="sublabel" value="$VAR[DS_LogoSubLabel]"/>
 						<param name="label" value="$VAR[VidView_ItemTitle]"/>
 						<param name="color" value="$VAR[DS_Ink]"/>
@@ -1502,12 +1505,21 @@
 					     how much is seen; on the right three rows: Länge / Gesehen / Hinzugefügt, a show or season Gesehen / Staffeln /
 					     Status, a collection Gesehen / Filme / Status. A library show or season with unwatched episodes (VidView_NextOn):
 					     its next episode instead, from the hidden list 9660 -->
-					<control type="label">
+					<control type="image">
 						<left>0</left>
-						<top>87</top>
-						<width>228</width>
-						<height>28</height>
-						<font>ui_22_semibold</font>
+						<top>84</top>
+						<width>24</width>
+						<height>24</height>
+						<aspectratio>keep</aspectratio>
+						<texture colordiffuse="$VAR[DS_Body]">$VAR[VidView_CardBigIcon]</texture>
+					</control>
+					<control type="label">
+						<left>34</left>
+						<top>78</top>
+						<width>204</width>
+						<height>36</height>
+						<aligny>center</aligny>
+						<font>ui_24_reg</font>
 						<textcolor>$VAR[DS_Body]</textcolor>
 						<label>$VAR[VidView_CardBigCap]</label>
 					</control>
@@ -1634,143 +1646,88 @@
 					<control type="grouplist">
 						<left>260</left>
 						<top>73</top>
-						<width>240</width>
+						<width>250</width>
 						<height>144</height>
 						<orientation>vertical</orientation>
 						<align>center</align>
 						<itemgap>0</itemgap>
 						<visible>!$EXP[VidView_NextOn]</visible>
 						<include content="VidView_CardRow">
-							<param name="caption" value="$VAR[VidView_CardCap1]"/>
+							<param name="icon" value="$VAR[VidView_CardIcon1]"/>
 							<param name="value" value="$VAR[VidView_CardVal1]"/>
 							<param name="visible" value="true"/>
 						</include>
 						<include content="VidView_CardRow">
-							<param name="caption" value="$VAR[VidView_CardCap2]"/>
+							<param name="icon" value="$VAR[VidView_CardIcon2]"/>
 							<param name="value" value="$VAR[VidView_CardVal2]"/>
 							<param name="visible" value="$EXP[VidView_IsPlayable] | $EXP[VidView_CardMid]"/>
 						</include>
 						<include content="VidView_CardRow">
-							<param name="caption" value="$VAR[VidView_CardCap3]"/>
+							<param name="icon" value="$VAR[VidView_CardIcon3]"/>
 							<param name="value" value="$VAR[VidView_CardVal3]"/>
 							<param name="visible" value="!$EXP[VidView_IsPlayable] | !String.IsEmpty(ListItem.DateAdded)"/>
 						</include>
 					</control>
-					<control type="group">
+					<!-- the next episode: how long it is, when it ends, and "Press now" with the Play key, without it how many
+					     episodes are left -->
+					<control type="grouplist">
 						<left>260</left>
 						<top>73</top>
-						<width>240</width>
+						<width>250</width>
 						<height>144</height>
+						<orientation>vertical</orientation>
+						<align>center</align>
+						<itemgap>0</itemgap>
 						<visible>$EXP[VidView_NextOn] + $EXP[VidView_NextHere]</visible>
 						<include>Anim_FadeVisible</include>
-						<!-- the name, on two lines when it is too long for one: 7749, one line high, then has two pages -->
-						<control type="textbox" id="7749">
-							<left>0</left>
-							<top>0</top>
-							<width>240</width>
-							<height>30</height>
-							<font>ui_22_semibold</font>
-							<textcolor>00ffffff</textcolor>
-							<label>$INFO[Container(9660).ListItem.Title]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<top>4</top>
-							<width>240</width>
-							<height>56</height>
-							<aligny>center</aligny>
-							<font>ui_22_semibold</font>
-							<textcolor>$VAR[DS_Ink]</textcolor>
-							<label>$INFO[Container(9660).ListItem.Title]</label>
-							<wrapmultiline>true</wrapmultiline>
-							<animation effect="slide" end="0,-5" time="0" condition="Integer.IsGreater(Container(7749).NumPages,1)">Conditional</animation>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<top>52</top>
-							<width>250</width>
-							<height>40</height>
-							<aligny>center</aligny>
-							<font>small_20_semibold</font>
-							<textcolor>$VAR[DS_Ink2]</textcolor>
-							<label>$VAR[VidView_NextLine]</label>
-							<animation effect="slide" end="0,4" time="0" condition="Integer.IsGreater(Container(7749).NumPages,1)">Conditional</animation>
-						</control>
-						<!-- "Press (play) now" -->
-						<control type="grouplist">
-							<left>0</left>
-							<top>92</top>
-							<width>240</width>
-							<height>40</height>
-							<orientation>horizontal</orientation>
-							<itemgap>8</itemgap>
-							<visible>Skin.HasSetting(district.playnext)</visible>
-							<control type="label">
-								<width max="200">auto</width>
-								<height>40</height>
-								<aligny>center</aligny>
-								<font>ui_22_semibold</font>
-								<textcolor>$VAR[DS_Ink]</textcolor>
-								<label>$LOCALIZE[31429]</label>
-							</control>
-							<control type="image">
-								<width>22</width>
-								<height>40</height>
-								<aspectratio>keep</aspectratio>
-								<texture colordiffuse="$VAR[DS_Ink]">district/icons/22/play.png</texture>
-							</control>
-							<control type="label">
-								<width max="200">auto</width>
-								<height>40</height>
-								<aligny>center</aligny>
-								<font>ui_22_semibold</font>
-								<textcolor>$VAR[DS_Ink]</textcolor>
-								<label>$LOCALIZE[31515]</label>
-							</control>
-						</control>
-						<!-- without the Play key: how many episodes are left -->
-						<control type="label">
-							<left>0</left>
-							<top>92</top>
-							<width>240</width>
-							<height>40</height>
-							<aligny>center</aligny>
-							<font>small_20_semibold</font>
-							<textcolor>$VAR[DS_Ink2]</textcolor>
-							<label>$LOCALIZE[31424]: $VAR[VidView_EpUnwatched]</label>
-							<visible>!Skin.HasSetting(district.playnext)</visible>
-						</control>
+						<include content="VidView_CardRow">
+							<param name="icon" value="district/icons/clock_l.png"/>
+							<param name="value" value="$INFO[Container(9660).ListItem.Duration(mins),, $LOCALIZE[31090]]"/>
+							<param name="visible" value="Integer.IsGreater(Container(9660).ListItem.Duration(mins),0)"/>
+						</include>
+						<include content="VidView_CardRow">
+							<param name="icon" value="district/icons/22/finish.png"/>
+							<param name="value" value="$VAR[VidView_NextEnd]"/>
+							<param name="visible" value="Integer.IsGreater(Container(9660).ListItem.Duration(mins),0) | Container(9660).ListItem.IsResumable"/>
+						</include>
+						<include content="VidView_CardRow">
+							<param name="icon" value="district/icons/play_l.png"/>
+							<param name="value" value="$LOCALIZE[31429] $LOCALIZE[31515]"/>
+							<param name="visible" value="Skin.HasSetting(district.playnext)"/>
+						</include>
+						<include content="VidView_CardRow">
+							<param name="icon" value="district/icons/eyeoff_l.png"/>
+							<param name="value" value="$VAR[VidView_EpUnwatched]"/>
+							<param name="visible" value="!Skin.HasSetting(district.playnext)"/>
+						</include>
 					</control>
 				</control>
 			</control>
 		</control>
 	</include>
-	<!-- one row of the facts card: caption left, value right -->
+	<!-- one row of the facts card: an icon and the value, like VidView_FactLine -->
 	<include name="VidView_CardRow">
 		<param name="visible">true</param>
 		<definition>
 			<control type="group">
-				<width>240</width>
+				<width>250</width>
 				<height>40</height>
 				<visible>$PARAM[visible]</visible>
-				<control type="label">
+				<control type="image">
 					<left>0</left>
-					<top>0</top>
-					<width>130</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<font>district_row_21</font>
-					<textcolor>$VAR[DS_Body]</textcolor>
-					<label>$PARAM[caption]</label>
+					<top>8</top>
+					<width>24</width>
+					<height>24</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="$VAR[DS_Body]">$PARAM[icon]</texture>
 				</control>
 				<control type="label">
-					<left>56</left>
+					<left>34</left>
 					<top>0</top>
-					<width>184</width>
+					<width>216</width>
 					<height>40</height>
-					<align>right</align>
 					<aligny>center</aligny>
-					<font>district_row_21_semibold</font>
+					<font>ui_24_reg</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$PARAM[value]</label>
 				</control>
@@ -1784,14 +1741,19 @@
 		<value condition="$EXP[VidView_NextOn]">$LOCALIZE[31427]</value>
 		<value>$LOCALIZE[31424]</value>
 	</variable>
+	<variable name="VidView_CardBigIcon">
+		<value condition="$EXP[VidView_IsPlayable]">district/icons/22/finish.png</value>
+		<value condition="$EXP[VidView_NextOn]">district/icons/play_l.png</value>
+		<value>district/icons/eyeoff_l.png</value>
+	</variable>
 	<!-- a show or season of Kodi's library with episodes left: the card names the next one (district_studio.py, next_episode).
 	     NextFor: what the loop has found belongs to the focused item -->
 	<expression name="VidView_NextFor">!String.IsEmpty(Window(Home).Property(district.next.for)) + String.IsEqual(Window(Home).Property(district.next.for),ListItem.FolderPath)</expression>
 	<expression name="VidView_NextOn">$EXP[VidView_IsTVType] + String.StartsWith(ListItem.FolderPath,videodb://) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0) + ![$EXP[VidView_NextFor] + !String.IsEmpty(Window(Home).Property(district.next.none))]</expression>
 	<expression name="VidView_NextHere">$EXP[VidView_NextFor] + !Container(9660).IsUpdating + Integer.IsGreater(Container(9660).NumItems,0)</expression>
-	<variable name="VidView_NextLine">
-		<value condition="Container(9660).ListItem.IsResumable">$INFO[Container(9660).ListItem.Duration(mins),, $LOCALIZE[31090]  ·  ]$LOCALIZE[31428] $INFO[Container(9660).ListItem.EndTimeResume]</value>
-		<value condition="Integer.IsGreater(Container(9660).ListItem.Duration(mins),0)">$INFO[Container(9660).ListItem.Duration(mins),, $LOCALIZE[31090]  ·  ]$LOCALIZE[31428] $INFO[Container(9660).ListItem.EndTime]</value>
+	<variable name="VidView_NextEnd">
+		<value condition="Container(9660).ListItem.IsResumable">$INFO[Container(9660).ListItem.EndTimeResume]</value>
+		<value>$INFO[Container(9660).ListItem.EndTime]</value>
 	</variable>
 	<variable name="VidView_CardBig">
 		<value condition="$EXP[VidView_IsPlayable] + $EXP[DS_LIResumable]">$INFO[ListItem.EndTimeResume]</value>
@@ -1800,9 +1762,9 @@
 		<value condition="$EXP[VidView_IsTVType] + $EXP[VidView_EpKnown]">$VAR[VidView_EpUnwatched]</value>
 		<value>–</value>
 	</variable>
-	<variable name="VidView_CardCap1">
-		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31176]</value>
-		<value>$LOCALIZE[31301]</value>
+	<variable name="VidView_CardIcon1">
+		<value condition="$EXP[VidView_IsPlayable]">district/icons/clock_l.png</value>
+		<value>district/icons/eye_l.png</value>
 	</variable>
 	<variable name="VidView_CardVal1">
 		<value condition="$EXP[VidView_IsPlayable]">$VAR[DS_DurFocus]</value>
@@ -1810,11 +1772,11 @@
 		<value condition="$EXP[VidView_EpKnown]">$VAR[VidView_EpWatched] / $VAR[VidView_EpTotal]</value>
 		<value>–</value>
 	</variable>
-	<variable name="VidView_CardCap2">
-		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31301]</value>
-		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31331]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$LOCALIZE[20373]</value>
-		<value>$LOCALIZE[31063]</value>
+	<variable name="VidView_CardIcon2">
+		<value condition="$EXP[VidView_IsPlayable]">district/icons/eye_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">district/icons/film_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">district/icons/stack_l.png</value>
+		<value>district/icons/stack_l.png</value>
 	</variable>
 	<variable name="VidView_CardVal2">
 		<value condition="$EXP[VidView_IsPlayable] + $EXP[DS_LIResumable]">$INFO[ListItem.PercentPlayed,,%]</value>
@@ -1824,9 +1786,9 @@
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Season]</value>
 		<value>$VAR[VidView_Seasons]</value>
 	</variable>
-	<variable name="VidView_CardCap3">
-		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31425]</value>
-		<value>$LOCALIZE[31426]</value>
+	<variable name="VidView_CardIcon3">
+		<value condition="$EXP[VidView_IsPlayable]">district/icons/calendar_l.png</value>
+		<value>district/icons/tag_l.png</value>
 	</variable>
 	<variable name="VidView_CardVal3">
 		<value condition="$EXP[VidView_IsPlayable]">$INFO[ListItem.DateAdded]</value>

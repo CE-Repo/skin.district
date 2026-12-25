@@ -1013,8 +1013,10 @@
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidMeta_Stars">Skin.HasSetting(district.hero.show.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
 	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched]</expression>
-	<!-- a show in the narrow panel: its episodes and studio in a row of their own (it has no technology row) -->
-	<expression name="VidMeta_ShowRow2">[$EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio]] + [$EXP[VidMeta_Stars] | $EXP[VidMeta_Year] | $EXP[VidMeta_Genre]] + !$EXP[VidInfo_HasMedia]</expression>
+	<!-- a show or season in the narrow panel: its watched and unwatched episodes (without these counts how many it has) and the
+	     studio in a row of their own (it has no technology row) -->
+	<expression name="VidMeta_Counts">[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.Property(WatchedEpisodes)) + !String.IsEmpty(ListItem.Property(UnWatchedEpisodes))</expression>
+	<expression name="VidMeta_ShowRow2">[$EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Counts]] + [$EXP[VidMeta_Stars] | $EXP[VidMeta_Year] | $EXP[VidMeta_Genre]] + !$EXP[VidInfo_HasMedia]</expression>
 	<!-- loading placeholder of a poster row: eleven cards with two text bars, as one static list (one layout
 	     of three images instead of 33 separate controls). Disabled: it never takes the focus -->
 	<include name="VidInfo_SkeletonPosters">
@@ -1189,7 +1191,7 @@
 				<include content="DS_BadgeGlass">
 					<param name="pad" value="$PARAM[pad]"/>
 					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Watched]"/>
+					<param name="visible" value="$EXP[VidMeta_Watched] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2] + $EXP[VidMeta_Counts]]"/>
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="pad" value="$PARAM[pad]"/>
@@ -1217,14 +1219,30 @@
 				<visible>[$PARAM[visible]] + $PARAM[showrow2] + $EXP[VidMeta_ShowRow2]</visible>
 				<include content="DS_BadgeGlass">
 					<param name="pad" value="$PARAM[pad]"/>
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
+					<param name="visible" value="$EXP[VidMeta_Counts]"/>
+				</include>
+				<include content="DS_BadgeGlass">
+					<param name="pad" value="$PARAM[pad]"/>
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31691]][/UPPERCASE]"/>
+					<param name="visible" value="$EXP[VidMeta_Counts]"/>
+				</include>
+				<include content="DS_BadgeGlass">
+					<param name="pad" value="$PARAM[pad]"/>
 					<param name="label" value="[UPPERCASE]$VAR[PL_TotalEpisodes_Episode3][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Episodes]"/>
+					<param name="visible" value="$EXP[VidMeta_Episodes] + ![$EXP[VidMeta_Counts]]"/>
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="pad" value="$PARAM[pad]"/>
 					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio]"/>
+					<param name="visible" value="$EXP[VidMeta_Studio] + ![$EXP[VidMeta_Counts]]"/>
 					<param name="max" value="320"/>
+				</include>
+				<include content="DS_BadgeGlass">
+					<param name="pad" value="$PARAM[pad]"/>
+					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
+					<param name="visible" value="$EXP[VidMeta_Studio] + $EXP[VidMeta_Counts]"/>
+					<param name="max" value="155"/>
 				</include>
 			</control>
 		</definition>
