@@ -1585,7 +1585,9 @@
 		</definition>
 	</include>
 	<!-- page sections -->
-	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus()</expression>
+	<!-- the buttons: always there (but for the row behind "More", 9100, in their place), or with "Always show the buttons" off
+	     (district.hero.hidebuttons) only while they have the focus -->
+	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | [!Skin.HasSetting(district.hero.hidebuttons) + !ControlGroup(9100).HasFocus()]</expression>
 	<!-- four lines of plot beside the buttons, else five -->
 	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</expression>
 	<!-- the longer plot in two pieces, the same text twice: above the seam what stands there already, below it the lines that are
@@ -2414,7 +2416,7 @@
 	</include>
 	<include name="VidInfo_Buttons">
 		<control type="grouplist" id="9000">
-			<!-- fade (not hide) while the focus is further down or in the row behind "More" (9100), which takes their place: a hidden group could not take the focus back -->
+			<!-- fade (not hide) while they are not shown (VidInfo_ButtonsShown): the focus further down or in the row behind "More" (9100), which takes their place: a hidden group could not take the focus back -->
 			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
 			<!-- back from the rows: when the ratings gliding up are out of their place -->
 			<animation effect="fade" start="0" end="100" time="170" delay="150" tween="sine" easing="inout" reversible="false" condition="!$EXP[VidInfo_InRows]">Conditional</animation>
@@ -6796,7 +6798,8 @@
 		<value>$INFO[ListItem.Mpaa]</value>
 	</variable>
 	<expression name="VidInfo_NoVotes">[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0.0)]</expression>
-	<expression name="VidInfo_InRows">!$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</expression>
+	<!-- the focus in the rows and the buttons gone: room for a longer plot -->
+	<expression name="VidInfo_InRows">Skin.HasSetting(district.hero.hidebuttons) + !$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</expression>
 	<!-- focus below the topmost row there is: the page's art gives way to its blur -->
 	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
