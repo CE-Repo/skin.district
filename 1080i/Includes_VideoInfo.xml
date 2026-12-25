@@ -568,7 +568,23 @@
 	</variable>
 	<!-- person page (TMDb Helper person item) -->
 	<!-- person hero: "60 Jahre  ·  Schauspiel" (either part alone when the other is missing) -->
-	<expression name="VidInfo_PersonHasAge">!String.IsEmpty(ListItem.Property(age)) | !String.IsEmpty(ListItem.Property(deathday))</expression>
+	<!-- day of birth and of death as the region writes them (district_studio.py, region_date). The badges wait for that a moment; without
+	     it they show TMDb's own form after 2 s -->
+	<variable name="VidInfo_PersonBorn">
+		<value condition="String.IsEqual(Window(Home).Property(district.person.born.src),ListItem.Property(birthday))">$INFO[Window(Home).Property(district.person.born)]</value>
+		<value>$INFO[ListItem.Property(birthday)]</value>
+	</variable>
+	<expression name="VidInfo_PersonHasBorn">!String.IsEmpty(ListItem.Property(birthday)) + [String.IsEqual(Window(Home).Property(district.person.born.src),ListItem.Property(birthday)) | !String.IsEmpty(Window(Home).Property(district.info.late))]</expression>
+	<variable name="VidInfo_PersonDied">
+		<value condition="String.IsEqual(Window(Home).Property(district.person.died.src),ListItem.Property(deathday))">$INFO[Window(Home).Property(district.person.died)]</value>
+		<value>$INFO[ListItem.Property(deathday)]</value>
+	</variable>
+	<expression name="VidInfo_PersonHasDied">!String.IsEmpty(ListItem.Property(deathday)) + [String.IsEqual(Window(Home).Property(district.person.died.src),ListItem.Property(deathday)) | !String.IsEmpty(Window(Home).Property(district.info.late))]</expression>
+	<!-- the age after the day of birth; who has died has it after the day of death -->
+	<variable name="VidInfo_PersonAgeNow">
+		<value condition="String.IsEmpty(ListItem.Property(deathday))">$INFO[ListItem.Property(age), (, $LOCALIZE[31845])]</value>
+	</variable>
+	<expression name="VidInfo_PersonHasLife">!String.IsEmpty(ListItem.Property(birthday)) | !String.IsEmpty(ListItem.Property(deathday))</expression>
 	<expression name="VidInfo_PersonHasDept">!String.IsEmpty(ListItem.Property(department)) + !String.IsEqual(ListItem.Property(department),Acting)</expression>
 	<variable name="VidInfo_PersonDept">
 		<value condition="String.IsEqual(ListItem.Property(department),Acting)">$LOCALIZE[31840]</value>
@@ -1634,6 +1650,49 @@
 			</control>
 		</definition>
 	</include>
+	<!-- a badge with an icon at its start, in a list with usecontrolcoords and a gap of 11: the icon is an item of its own before the
+	     badge, which stands 34 (11 + 12 and the gap) back over it; the label starts with hard spaces as room for it -->
+	<include name="VidInfo_PersonIconBadge">
+		<definition>
+			<control type="image">
+				<left>11</left>
+				<top>8</top>
+				<width>12</width>
+				<height>16</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="e6ffffff">district/icons/$PARAM[icon].png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="button">
+				<left>-34</left>
+				<width max="520">auto</width>
+				<include>DS_BadgeFaceBig</include>
+				<textcolor>e6ffffff</textcolor>
+				<disabledcolor>e6ffffff</disabledcolor>
+				<textoffsetx>11</textoffsetx>
+				<aligny>center</aligny>
+				<label>$PARAM[label]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- the biography of a person page, h px high -->
+	<include name="VidInfo_PersonBio">
+		<definition>
+			<control type="textbox">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>640</width>
+				<height>$PARAM[h]</height>
+				<font>district_plot</font>
+				<textcolor>D1FFFFFF</textcolor>
+				<label>$INFO[ListItem.Plot]</label>
+				<autoscroll delay="6000" time="3000" repeat="8000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
+				<visible>$EXP[VidInfo_IsPerson] + $PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="VidInfo_Hero">
 		<control type="group">
 			<left>vi_margin</left>
@@ -1751,71 +1810,128 @@
 						<param name="logoimg" value=""/>
 					</include>
 				</control>
-				<!-- a glass badge each: age, films, series (and the department TMDb knows the person for, when it is not acting) -->
+				<!-- two lines of badges, size and gaps of the info lines of the title pages: day of birth (star) and, for who has died, day of death
+				     (cross), the last of them with the age; below films, series (and the department TMDb knows the person for, when it is not acting) -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>130</top>
-					<width>700</width>
-					<height>28</height>
+					<width>900</width>
+					<height>32</height>
 					<orientation>horizontal</orientation>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
-					<itemgap>10</itemgap>
-					<include content="DS_BadgeGlass">
-						<param name="label" value="[UPPERCASE]$VAR[VidView_WhenBig][/UPPERCASE]"/>
-						<param name="visible" value="$EXP[VidInfo_PersonHasAge]"/>
+					<itemgap>11</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="VidInfo_PersonIconBadge">
+						<param name="icon" value="born"/>
+						<param name="label" value="[UPPERCASE]$VAR[VidInfo_PersonBorn,&#160;&#160;&#160;,]$VAR[VidInfo_PersonAgeNow][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidInfo_PersonHasBorn]"/>
 					</include>
+					<include content="VidInfo_PersonIconBadge">
+						<param name="icon" value="cross"/>
+						<param name="label" value="[UPPERCASE]$VAR[VidInfo_PersonDied,&#160;&#160;&#160;,]$INFO[ListItem.Property(age), (, $LOCALIZE[31845])][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidInfo_PersonHasDied]"/>
+					</include>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>176</top>
+					<width>900</width>
+					<height>32</height>
+					<orientation>horizontal</orientation>
+					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="0,-46" time="0" condition="![$EXP[VidInfo_PersonHasLife]]">Conditional</animation>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+					<itemgap>11</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
 					<include content="DS_BadgeGlass">
+						<param name="size" value="Big"/>
+						<param name="pad" value="11"/>
 						<param name="label" value="[UPPERCASE]$VAR[VidInfo_PersonDept][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidInfo_PersonHasDept]"/>
 					</include>
 					<include content="DS_BadgeGlass">
+						<param name="size" value="Big"/>
+						<param name="pad" value="11"/>
 						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidMeta_PMovies]"/>
 					</include>
 					<include content="DS_BadgeGlass">
+						<param name="size" value="Big"/>
+						<param name="pad" value="11"/>
 						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidMeta_PShows]"/>
 					</include>
 					<include content="DS_BadgeGlass">
+						<param name="size" value="Big"/>
+						<param name="pad" value="11"/>
 						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]][/UPPERCASE]"/>
 						<param name="visible" value="$EXP[VidMeta_PCrew]"/>
 					</include>
 				</control>
-				<!-- biography, as the plot of the title pages (36 px a line + 6): 10 lines under a name of one line, 9 when it takes two -->
+				<!-- biography (36 px a line + 6) down to the button: starts higher without a birthplace and without the first line of badges,
+				     lower when the birthplace takes two lines; one line less under a name of two lines -->
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="126"/>
+					<param name="h" value="366"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + ![$EXP[VidInfo_PersonHasLife]]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="172"/>
+					<param name="h" value="330"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + [$EXP[VidInfo_PersonHasLife]]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="222"/>
+					<param name="h" value="294"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + !$EXP[VidInfo_PersonLineTwo]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="258"/>
+					<param name="h" value="258"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + $EXP[VidInfo_PersonLineTwo]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="178"/>
+					<param name="h" value="330"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + ![$EXP[VidInfo_PersonHasLife]]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="224"/>
+					<param name="h" value="294"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + [$EXP[VidInfo_PersonHasLife]]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="274"/>
+					<param name="h" value="258"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + !$EXP[VidInfo_PersonLineTwo]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="310"/>
+					<param name="h" value="222"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + $EXP[VidInfo_PersonLineTwo]"/>
+				</include>
+				<!-- measures the line with the birthplace: more than one line (VidInfo_PersonLineTwo) -->
+				<control type="textbox" id="7799">
+					<left>0</left>
+					<top>0</top>
+					<width>640</width>
+					<height>42</height>
+					<font>district_plot</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$INFO[ListItem.Property(born),$LOCALIZE[31846] ,]</label>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+				</control>
+				<!-- birthplace: one line or two -->
 				<control type="textbox">
 					<left>0</left>
-					<top>156</top>
+					<top>226</top>
 					<width>640</width>
-					<height>366</height>
-					<font>district_plot</font>
-					<textcolor>D1FFFFFF</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<autoscroll delay="6000" time="3000" repeat="8000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-					<visible>$EXP[VidInfo_IsPerson] + $EXP[VidInfo_PersonNameShort]</visible>
-				</control>
-				<control type="textbox">
-					<left>0</left>
-					<top>208</top>
-					<width>640</width>
-					<height>330</height>
-					<font>district_plot</font>
-					<textcolor>D1FFFFFF</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-					<autoscroll delay="6000" time="3000" repeat="8000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-					<visible>$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_PersonNameShort]</visible>
-				</control>
-				<control type="label">
-					<left>0</left>
-					<top>166</top>
-					<width>640</width>
-					<height>34</height>
+					<height>78</height>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
-					<aligny>center</aligny>
 					<font>district_plot</font>
 					<textcolor>D1FFFFFF</textcolor>
-					<scroll>true</scroll>
-					<label>$VAR[VidView_WhenSmall]</label>
+					<label>$INFO[ListItem.Property(born),$LOCALIZE[31846] ,]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
 				<!-- as wide as the info lines: a grouplist cuts off what is wider -->
@@ -6567,6 +6683,7 @@
 	<!-- focus below the topmost row there is: the page's art gives way to its blur -->
 	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
+	<expression name="VidInfo_PersonLineTwo">Integer.IsGreater(Container(7799).NumPages,1)</expression>
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
 	<expression name="VidInfo_HasTag">$EXP[DS_LogoInfoEp] | !String.IsEmpty(ListItem.Tagline) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.TVShowTitle)]</expression>

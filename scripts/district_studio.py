@@ -45,6 +45,7 @@ main      info dialog: a task of district_service.py (DialogVideoInfo.xml, DS_Py
 videos    video library: task "videos" (MyVideoNav.xml)
 On their own, as before: RunScript(special://skin/scripts/district_studio.py[,videos])
 """
+import datetime
 import json
 import re
 import sys
@@ -95,7 +96,7 @@ LIB_TICK = ('$VAR[DSPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderP
 INFO_TICK = ('$VAR[DSPy_InfoTop]', 'System.CurrentControlId', '$VAR[DSPy_InfoRowGone]') + WATCH_LABELS
 # info dialog: the item's labels read when the focus rests (one info label call)
 ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
-               'ListItem.Director')
+               'ListItem.Director', 'ListItem.Property(birthday)', 'ListItem.Property(deathday)')
 # the video library in front (DSPy_LibFront): Window.IsTopMost only knows dialogs (always false for the library
 # window), so Window.IsActive(videos) without a modal dialog
 # library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
@@ -260,6 +261,17 @@ def person_focus(state, tmdb_type, person, focused):
             state['person'] = person
             return True
     return False
+
+
+def region_date(stamp):
+    """TMDb's date (1954-03-04) as the region set in Kodi writes it (04.03.1954); anything else stays as it is."""
+    match = re.match(r'(\d{4})-(\d{2})-(\d{2})$', stamp)
+    if not match:
+        return stamp
+    try:
+        return datetime.date(*map(int, match.groups())).strftime(xbmc.getRegion('dateshort')) or stamp
+    except ValueError:
+        return stamp
 
 
 def first_studio(studio):
@@ -584,6 +596,9 @@ def main():
                             else:
                                 home.clearProperty('district.%s.first' % key)
                                 home.clearProperty('district.%s.src' % key)
+                        for key, value in zip(('born', 'died'), labels[3:]):  # person pages (VidInfo_PersonBorn)
+                            home.setProperty('district.person.%s' % key, region_date(value))
+                            home.setProperty('district.person.%s.src' % key, value)
                 if item is not None:
                     lazy_pages(home, lazy_state, tmdb_type, uid, focused)
                     if person_focus(focus_state, tmdb_type, uid, focused):
