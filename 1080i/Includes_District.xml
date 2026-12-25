@@ -28,7 +28,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),80)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),81)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -179,28 +179,23 @@
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
 		<value>d_surface</value>
 	</variable>
-	<!-- colour tokens. District: the background colours (Skin settings > Colours, scripts/district_ground.py). Global: empty =
+	<!-- colour tokens. District: the background colour (Skin settings > Colours, scripts/district_ground.py): empty =
 	     blue (colors/defaults.xml), else the ground, its two glows (DS_GroundImage) and the panels, cards, lines and chips derived from it,
-	     stored as Skin.String(district.bg.<token>) (district.bg.colour is set last). Home: its page behind the artwork,
-	     Skin.String(district.home.bg), empty = black -->
+	     stored as Skin.String(district.bg.<token>) (district.bg.colour is set last) -->
 	<expression name="DS_BgPalette">!String.IsEmpty(Skin.String(district.bg.colour))</expression>
-	<variable name="DS_HomeGround">
-		<value condition="!String.IsEmpty(Skin.String(district.home.bg))">ff$INFO[Skin.String(district.home.bg)]</value>
-		<value>ff000000</value>
-	</variable>
 	<!-- the lower part of Home (DS_HomeGroundFloor) and of the video info (DS_InfoGroundFloor), over the blurred fanart: the
 	     first two digits, higher is darker and less of its colour -->
 	<variable name="DS_HomeGroundFloor">
-		<value condition="!String.IsEmpty(Skin.String(district.home.bg))">be$INFO[Skin.String(district.home.bg)]</value>
-		<value>be000000</value>
+		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.ground.rgb))">be$INFO[Skin.String(district.bg.ground.rgb)]</value>
+		<value>be030912</value>
 	</variable>
 	<variable name="DS_InfoGroundFloor">
-		<value condition="!String.IsEmpty(Skin.String(district.home.bg))">be$INFO[Skin.String(district.home.bg)]</value>
-		<value>be000000</value>
+		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.ground.rgb))">be$INFO[Skin.String(district.bg.ground.rgb)]</value>
+		<value>be030912</value>
 	</variable>
 	<variable name="DS_HomeGroundLeft">
-		<value condition="!String.IsEmpty(Skin.String(district.home.bg))">59$INFO[Skin.String(district.home.bg)]</value>
-		<value>59000000</value>
+		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.ground.rgb))">59$INFO[Skin.String(district.bg.ground.rgb)]</value>
+		<value>59030912</value>
 	</variable>
 	<variable name="DS_BgColour">
 		<value condition="$EXP[DS_BgPalette]">ff$INFO[Skin.String(district.bg.colour)]</value>
@@ -210,11 +205,6 @@
 		<value condition="!$EXP[DS_BgPalette]">$LOCALIZE[31292]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.bg.name))">$INFO[Skin.String(district.bg.name)]</value>
 		<value>#$INFO[Skin.String(district.bg.colour)]</value>
-	</variable>
-	<variable name="DS_HomeBgName">
-		<value condition="String.IsEmpty(Skin.String(district.home.bg))">$LOCALIZE[31635]</value>
-		<value condition="!String.IsEmpty(Skin.String(district.home.bg.name))">$INFO[Skin.String(district.home.bg.name)]</value>
-		<value>#$INFO[Skin.String(district.home.bg)]</value>
 	</variable>
 	<variable name="DS_Ground">
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.ground)]</value>
@@ -555,7 +545,7 @@
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.btn.accenttext))">$INFO[Window(Home).Property(district.btn.accenttext)]</value>
 		<value condition="$EXP[DS_FixPalette] + !String.IsEmpty(Skin.String(district.fix.d.btntext))">$INFO[Skin.String(district.fix.d.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] | $EXP[DS_FixPalette]">$VAR[DS_Accent]</value>
-		<value>ff8deedc</value>
+		<value>ff95c2ff</value>
 	</variable>
 	<!-- every button of the skin is glass like the badges (DS_BadgeGlass); with the focus the glass is the accent colour,
 	     see-through as its slider says (district.btn.glass, 20-100 % for an alpha of 25-50 %, empty = 25, 27 %; the alpha
@@ -588,30 +578,30 @@
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.btn.accent.rgb))">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.btn.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_BtnAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_BtnAlphaHex]2fe0c0</value>
+		<value>$VAR[DS_BtnAlphaHex]3f90ff</value>
 	</variable>
 	<!-- the glass with the focus in the interface's colour (DS_Accent; in the Video OSD that of the playing video, as its seek bar) -->
 	<variable name="DS_GlassFocus">
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_BtnAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_BtnAlphaHex]2fe0c0</value>
+		<value>$VAR[DS_BtnAlphaHex]3f90ff</value>
 	</variable>
 	<variable name="DS_GlassText">
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.art.btntext))">$INFO[Window(Home).Property(district.art.btntext)]</value>
 		<value condition="$EXP[DS_FixPalette] + !String.IsEmpty(Skin.String(district.fix.d.btntext))">$INFO[Skin.String(district.fix.d.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] | $EXP[DS_FixPalette]">$VAR[DS_Accent]</value>
-		<value>ff8deedc</value>
+		<value>ff95c2ff</value>
 	</variable>
 	<variable name="DS_AccentRing">
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_RingAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_RingAlphaHex]2fe0c0</value>
+		<value>$VAR[DS_RingAlphaHex]3f90ff</value>
 	</variable>
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="DS_DesatOn">Skin.HasSetting(district.hero.desat)</expression>
 	<!-- Interface colour (Skin settings > Colours, Skin.String(district.colour.mode)): empty = Film colour (the accent
-	     follows the focused film, scripts/district_filmcolour.py in the host loop), fixed = Fixed colour (the accent
-	     colour below, always). With Film colour the accent colour is only the default: it shows until a cover gives
+	     follows the focused film, scripts/district_filmcolour.py in the host loop), fixed = Fixed colour (the
+	     background colour's accent below, always). With Film colour that is only the default: it shows until a cover gives
 	     a colour (and for colourless covers); after that the last film's colour stays, except where the page has no fanart (DSPy_Plain) -->
 	<expression name="DS_FixedMode">String.IsEqual(Skin.String(district.colour.mode),fixed)</expression>
 	<!-- Home's picture for the film colour, next to the clearlogo (DSPy_Logo): while the spotlight's buttons show, the
@@ -636,23 +626,9 @@
 	<variable name="DSPy_Fixed"><value condition="$EXP[DS_FixedMode]">1</value></variable>
 	<!-- the film's accent (Window(Home).Property(district.art.<token>)): comes first in every accent variable -->
 	<expression name="DS_ArtPalette">!String.IsEmpty(Window(Home).Property(district.art.accent)) + !$EXP[DS_FixedMode]</expression>
-	<!-- Accent colour (Skin settings > Colours): empty = turquoise, else one colour of your choice, derived once by
-	     scripts/district_accent.py and stored as Skin.String(district.fix.d.<token>) -->
+	<!-- the accent that goes with the background colour, stored with it as Skin.String(district.fix.d.<token>)
+	     (scripts/district_ground.py, district_accent.py); empty = that of the default blue -->
 	<expression name="DS_FixPalette">!String.IsEmpty(Skin.String(district.fix.colour))</expression>
-	<variable name="DS_FixColourLabel"><value>$LOCALIZE[31177]</value></variable>
-	<variable name="DS_FixColourHint">
-		<value condition="$EXP[DS_FixedMode]">$LOCALIZE[31183]</value>
-		<value>$LOCALIZE[31337]</value>
-	</variable>
-	<variable name="DS_FixColour">
-		<value condition="!String.IsEmpty(Skin.String(district.fix.colour))">ff$INFO[Skin.String(district.fix.colour)]</value>
-		<value>d_accent</value>
-	</variable>
-	<variable name="DS_FixColourName">
-		<value condition="String.IsEmpty(Skin.String(district.fix.colour))">$LOCALIZE[31335]</value>
-		<value condition="!String.IsEmpty(Skin.String(district.fix.name))">$INFO[Skin.String(district.fix.name)]</value>
-		<value>#$INFO[Skin.String(district.fix.colour)]</value>
-	</variable>
 	<!-- weather (any weather add-on set in Kodi) -->
 	<expression name="DS_HasWeatherAddon">!String.IsEmpty(Weather.Plugin)</expression>
 	<expression name="DS_HasWeather">!String.IsEmpty(Weather.Plugin) + Weather.IsFetched + !String.IsEmpty(Weather.Conditions) + !String.IsEqual(Weather.Conditions,$LOCALIZE[503]) + !String.StartsWith(Weather.Temperature,$LOCALIZE[503])</expression>

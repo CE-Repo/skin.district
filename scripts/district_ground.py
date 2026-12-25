@@ -1,15 +1,14 @@
-"""Background colours (Skin settings > Colours): Home's and the global one, each from Kodi's colour picker.
+"""Background colour (Skin settings > Colours), from Kodi's colour picker: the colour of every window and, with it, the accent.
 
-RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>,<home|global>)
+RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>)
 
-home:   the page behind Home's artwork (backdrop and its fades). Default black (stores nothing). Stored as
-        Skin.String(district.home.bg) (RRGGBB) and district.home.bg.name.
-global: every other window. Default blue (DEFAULT, stores nothing: colors/defaults.xml holds what derive() gives for it).
-        The colour is the glow of a soft gradient (DS_GroundImage in Includes_Common.xml): a dark ground of it (GROUND), over that
-        the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask (media/district/ground_glow*.png).
-        The panels, cards and lines are derived from it as well (PANELS, OFFSETS); stored as Skin.String(district.bg.<token>) (AARRGGBB) and district.bg.<surface|raised>.rgb.
-        Includes_District.xml picks them up while $EXP[DS_BgPalette] is true (district.bg.colour set, last).
-        A fixed accent colour is derived again afterwards: its readability and its dark text follow the ground.
+Default blue (DEFAULT, stores nothing: colors/defaults.xml holds what derive() and accent_of() give for it).
+The colour is the glow of a soft gradient (DS_GroundImage in Includes_Common.xml): a dark ground of it (GROUND), over that
+the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask (media/district/ground_glow*.png).
+The panels, cards and lines are derived from it as well (PANELS, OFFSETS); stored as Skin.String(district.bg.<token>)
+(AARRGGBB) and district.bg.<ground|surface|raised>.rgb. Includes_District.xml picks them up while $EXP[DS_BgPalette] is true
+(district.bg.colour set, last).
+The accent is the same hue, light and as vivid as the screen allows (accent_of), stored by district_accent.py.
 A colour too light for white text is darkened (lightness only) until it reads.
 """
 import colorsys
@@ -24,20 +23,18 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
 from district_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
-from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
+from district_filmcolour import cusp, from_lch, lab, lab_hex, lch, max_chroma  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '2'
+PALETTE_VERSION = '3'
 DISTRICT = '100e0c'
 DEFAULT = '091b34'    # the picker's blue
 BLACK = '000000'
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
 HEX_TILE_EMPTY = '00000000'
 
-MODES = {
-    'home': {'colour': 'district.home.bg', 'name': 'district.home.bg.name', 'default': BLACK, 'default_name': 31635},
-    'global': {'colour': 'district.bg.colour', 'name': 'district.bg.name', 'default': DEFAULT, 'default_name': 31292},
-}
+COLOUR = 'district.bg.colour'
+NAME = 'district.bg.name'
 BG_PREFIX = 'district.bg.'
 BG_VERSION = 'district.bg.version'
 # the chosen colour's share in the page's ground and in what the panels, cards and lines are stepped from
@@ -56,10 +53,12 @@ OFFSETS = {
 GROUNDS = {'ground': 'ff', 'scrimtrack': 'cc', 'shadow': 'a6'}
 DIM = 0.63          # behind dialogs: the ground at 63 %
 TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2')
-RGB_TOKENS = ('surface', 'raised')
+RGB_TOKENS = ('ground', 'surface', 'raised')
+# the accent: its lightness is the one its hue is most vivid at, kept in here; that of a grey background, a light grey
+ACCENT_L = (0.66, 0.86)
+GREY_L = 0.80
 
-# picker tiles, Home: neutral greys, then each hue as a dark and a deeper tone; the global colour: tones()
-GREYS = [(31334, 0.07), (31334, 0.11), (31334, 0.15)]
+# picker tiles: (name, hue in degrees, HLS saturation), see tones()
 FAMILIES = [
     (31278, 0, 0.70), (31279, 345, 0.60), (31281, 24, 0.70), (31282, 44, 0.60), (31284, 80, 0.50),
     (31285, 95, 0.25), (31286, 120, 0.40), (31287, 145, 0.50), (31289, 176, 0.55), (31290, 188, 0.65),
@@ -67,7 +66,6 @@ FAMILIES = [
     (31296, 300, 0.55), (31297, 330, 0.60), (31298, 350, 0.40), (31299, 25, 0.38), (31333, 38, 0.30),
 ]
 MUTED = (31285, 31298, 31299, 31333)   # sage, dusty rose, brown, sand: they stay less colourful in tones()
-SHADES = [(None, 0.12), (31187, 0.07)]
 
 
 def skin_string(key):
@@ -111,55 +109,51 @@ def derive(colour):
     return tokens
 
 
-def current(mode):
-    return clean(skin_string(MODES[mode]['colour'])) or MODES[mode]['default']
+def accent_of(colour):
+    """The accent of a background colour: its hue as light and vivid as it goes; the less colourful the background is
+    (against DEFAULT), the closer it is to a light grey."""
+    _, chroma, hue = lch(lab(colour))
+    share = min(1.0, chroma / lch(lab(DEFAULT))[1])
+    if share < 0.15:  # a grey, black: no hue to speak of
+        share = 0.0
+    vivid = max(ACCENT_L[0], min(ACCENT_L[1], cusp(hue)))
+    light = GREY_L + (vivid - GREY_L) * share
+    return lab_hex(from_lch(light, share * max_chroma(light, hue), hue))
 
 
-def rederive_accent():
-    """the fixed accent reads against the ground and uses it for its dark text: derive it again (the film colour,
-    district_filmcolour.py, too: at once)"""
-    xbmcgui.Window(10000).setProperty('district.art.recheck', '1')
-    accent = clean(skin_string('district.fix.colour'))
-    if not accent:
-        return
-    district_accent.apply(accent, skin_string('district.fix.name'))
+def current():
+    return clean(skin_string(COLOUR)) or DEFAULT
 
 
-def reset(mode):
-    cfg = MODES[mode]
-    builtin('Skin.Reset(%s)' % cfg['colour'])
-    builtin('Skin.Reset(%s)' % cfg['name'])
-    if mode == 'global':
-        builtin('Skin.Reset(%s)' % BG_VERSION)
-        for name in TOKENS:
-            builtin('Skin.Reset(%s%s)' % (BG_PREFIX, name))
-        for name in RGB_TOKENS:
-            builtin('Skin.Reset(%s%s.rgb)' % (BG_PREFIX, name))
-        rederive_accent()
+def reset():
+    for key in (COLOUR, NAME, BG_VERSION):
+        builtin('Skin.Reset(%s)' % key)
+    for name in TOKENS:
+        builtin('Skin.Reset(%s%s)' % (BG_PREFIX, name))
+    for name in RGB_TOKENS:
+        builtin('Skin.Reset(%s%s.rgb)' % (BG_PREFIX, name))
+    district_accent.reset()
 
 
-def apply(mode, colour, label=''):
-    cfg = MODES[mode]
+def apply(colour, label=''):
     colour = dark_enough(colour.lower())
-    if colour == cfg['default']:
-        reset(mode)
+    if colour == DEFAULT:
+        reset()
         return
     # the colour key last: the skin uses the stored colours only once it is set
-    builtin('Skin.Reset(%s)' % cfg['colour'])
-    if mode == 'global':
-        tokens = derive(colour)
-        for name, value in tokens.items():
-            builtin('Skin.SetString(%s%s,%s)' % (BG_PREFIX, name, value))
-        for name in RGB_TOKENS:
-            builtin('Skin.SetString(%s%s.rgb,%s)' % (BG_PREFIX, name, tokens[name][2:]))
-        builtin('Skin.SetString(%s,%s)' % (BG_VERSION, PALETTE_VERSION))
+    builtin('Skin.Reset(%s)' % COLOUR)
+    tokens = derive(colour)
+    for name, value in tokens.items():
+        builtin('Skin.SetString(%s%s,%s)' % (BG_PREFIX, name, value))
+    for name in RGB_TOKENS:
+        builtin('Skin.SetString(%s%s.rgb,%s)' % (BG_PREFIX, name, tokens[name][2:]))
+    builtin('Skin.SetString(%s,%s)' % (BG_VERSION, PALETTE_VERSION))
     if label:
-        builtin('Skin.SetString(%s,"%s")' % (cfg['name'], label.replace('"', '')))
+        builtin('Skin.SetString(%s,"%s")' % (NAME, label.replace('"', '')))
     else:
-        builtin('Skin.Reset(%s)' % cfg['name'])
-    builtin('Skin.SetString(%s,%s)' % (cfg['colour'], colour))
-    if mode == 'global':
-        rederive_accent()
+        builtin('Skin.Reset(%s)' % NAME)
+    builtin('Skin.SetString(%s,%s)' % (COLOUR, colour))
+    district_accent.apply(accent_of(colour))  # after the ground: it must read on it
 
 
 def tones():
@@ -173,18 +167,10 @@ def tones():
     return out
 
 
-def palette_tiles(mode):
-    """(name, rrggbb) in picker order: the default first, then black / District, then the greys and hues."""
-    first = MODES[mode]['default']
-    tiles = [('%s %s' % (loc(MODES[mode]['default_name']), loc(31185)), first)]
-    tiles += [(loc(31635), BLACK), (loc(31637), DISTRICT)]
-    for family, light in GREYS if mode == 'home' else ():
-        tiles.append((loc(family), hls_hex(0, light, 0)))
-    for family, hue, sat in FAMILIES if mode == 'home' else ():
-        for shade, light in SHADES:
-            tiles.append(((loc(family) + ' ' + loc(shade)) if shade else loc(family), hls_hex(hue / 360.0, light, sat)))
-    if mode == 'global':
-        tiles += [(name, dark_enough(rgb)) for name, rgb in tones() if name != loc(31292)]
+def palette_tiles():
+    """(name, rrggbb) in picker order: the default first, then black / District, then the grey and the hues."""
+    tiles = [('%s %s' % (loc(31292), loc(31185)), DEFAULT), (loc(31635), BLACK), (loc(31637), DISTRICT)]
+    tiles += [(name, dark_enough(rgb)) for name, rgb in tones() if name != loc(31292)]
     out, seen = [], set()
     for name, rgb in tiles:
         if rgb not in seen:
@@ -193,64 +179,58 @@ def palette_tiles(mode):
     return out
 
 
-def heading(mode):
-    return loc(31612 if mode == 'home' else 31615)
-
-
-def ask(mode):
-    value = current(mode)
+def ask():
+    value = current()
     while True:
-        value = xbmcgui.Dialog().input(heading(mode), value.upper())
+        value = xbmcgui.Dialog().input(loc(31615), value.upper())
         if not value:
             return
         colour = clean(value)
         if colour:
-            apply(mode, colour)
+            apply(colour)
             return
-        xbmcgui.Dialog().ok(heading(mode), loc(31190))
+        xbmcgui.Dialog().ok(loc(31615), loc(31190))
 
 
-def pick(mode):
+def pick():
     """Kodi's colour picker with the tiles; the first tile types a HEX colour."""
     dialog = xbmcgui.Dialog()
     if not hasattr(dialog, 'colorpicker'):
-        ask(mode)
+        ask()
         return
-    colour = current(mode)
-    tiles = palette_tiles(mode)
+    colour = current()
+    tiles = palette_tiles()
     known = {rgb: name for name, rgb in reversed(tiles)}
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]
     selected = ('ff' + colour) if colour in known else hex_tile
-    chosen = dialog.colorpicker(heading(mode), selected, colorlist=items)
+    chosen = dialog.colorpicker(loc(31615), selected, colorlist=items)
     if not chosen:
         return
     chosen = chosen.lower()
     if chosen == hex_tile.lower():
-        ask(mode)
+        ask()
         return
     rgb = chosen[-6:]
     if rgb in known:
-        apply(mode, rgb, '' if rgb == MODES[mode]['default'] else known[rgb])
+        apply(rgb, '' if rgb == DEFAULT else known[rgb])
 
 
 def refresh():
-    colour = clean(skin_string(MODES['global']['colour']))
-    if not colour or skin_string(BG_VERSION) == PALETTE_VERSION:
-        return
-    apply('global', colour, skin_string(MODES['global']['name']))
+    """At start-up: the settings of before go (an accent colour of its own), a stored colour is derived again after an update."""
+    for key in ('district.fix.name', 'district.fix.version'):
+        if skin_string(key):
+            builtin('Skin.Reset(%s)' % key)
+    colour = clean(skin_string(COLOUR))
+    if not colour:
+        district_accent.reset()
+    elif skin_string(BG_VERSION) != PALETTE_VERSION:
+        apply(colour, skin_string(NAME))
 
 
 def main(args):
-    arg = args[0] if args else 'pick'
-    mode = args[1] if len(args) > 1 and args[1] in MODES else 'global'
-    if arg == 'pick':
-        pick(mode)
-    elif arg == 'reset':
-        reset(mode)
-    elif arg == 'refresh':
-        refresh()
+    {'pick': pick, 'reset': reset, 'refresh': refresh}.get(args[0] if args else 'pick', pick)()
 
 
 if __name__ == '__main__':

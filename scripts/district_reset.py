@@ -14,7 +14,6 @@ import xbmcgui
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-import district_accent  # noqa: E402
 import district_ground  # noqa: E402
 from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NAV_BOOL, NAV_DEFAULT,  # noqa: E402
                             PLACE_FIXED, PLACE_FORMATS, PLACE_LAND, PLACE_ROWS, RATING_DEFAULT, RATING_SLOTS, SLOT_FIELDS,
@@ -110,12 +109,7 @@ def reset(category):
         if skin_string(name):
             builtin('Skin.Reset(%s)' % name)
     if category == 'colours':
-        if skin_string(district_accent.COLOUR):
-            district_accent.reset()
-        for mode, cfg in district_ground.MODES.items():
-            if skin_string(cfg['colour']):
-                district_ground.reset(mode)
-        district_accent.recheck()
+        district_ground.reset()
     elif category == 'online' and not skin_string('district.fanart.cycle'):  # on by default (district.defaults4)
         builtin('Skin.SetBool(TMDbHelper.EnableBlur)')
         builtin('Skin.SetString(district.fanart.cycle,on)')

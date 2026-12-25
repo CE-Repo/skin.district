@@ -27,8 +27,8 @@ How the accent is built (palette)
     with a chroma of Skin.String(district.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
     empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is the clearest colour the screen can show, 0 %
     a grey. How much the film's hue shows follows its colourfulness:
-    a black and white or grey poster leaves the chosen accent colour (Skin settings > Colours > Default colour, turquoise
-    unless another is chosen). Last, the accent is lightened where it would read below 3:1 on the backgrounds
+    a black and white or grey poster leaves the chosen accent colour (it goes with the background colour:
+    district_ground.accent_of). Last, the accent is lightened where it would read below 3:1 on the backgrounds
     (also the global background colour of district_ground.py); the text on it is the page colour or white, whichever
     reads better.
 
@@ -66,7 +66,7 @@ RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
 SAVE_AFTER = 3.0
 # the chosen accent's default (colors/defaults.xml d_accent)
-DEFAULT = '2fe0c0'
+DEFAULT = '3f90ff'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
 ACCENT_L = (0.64, 0.86)
