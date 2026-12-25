@@ -13,7 +13,9 @@ import sys
 MAX_ROWS = 10
 MAX_PILLS = 10
 FILE = 'Includes_CustomRowsGenerated.xml'
-PILL_BASE = 60001     # control id of the pill of own menu item 1 (district_slots.py uses it too)
+PILL_BASE = 60001     # control id of the pill of own menu item 1
+ROW_TILES = 9730      # skin settings: the tile of row n is ROW_TILES + n, of own menu item n CMENU_TILES + n (district_slots.py)
+CMENU_TILES = 9680
 
 # focus ids: cell g is custom row g (9741..); 9902.. count the cells shown before cell g, 9930 counts them all.
 # District: one row per line, full width, under the one fixed row of Includes_Home.xml (C, 9140)
@@ -137,11 +139,20 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Label))">$INFO[Skin.String(CustomRow.{n}.Label)]</value>
 		<value>$LOCALIZE[31951]</value>
 	</variable>
+	<!-- settings: the tile of place {n} -->
+	<variable name="CustomRow_Place{n}">
+		<value condition="!$EXP[CustomRow{n}Used]">$LOCALIZE[31872] {n}</value>
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))">$LOCALIZE[31872] {n}  ·  $LOCALIZE[31786]</value>
+		<value condition="$EXP[Home_LandCustom{n}]">$LOCALIZE[31872] {n}  ·  $LOCALIZE[31816]</value>
+		<value>$LOCALIZE[31872] {n}  ·  $LOCALIZE[31009]</value>
+	</variable>
 	<variable name="CustomRow_Value{n}">
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Path)) + !String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))">$INFO[Skin.String(CustomRow.{n}.Label),,  ·  ]$LOCALIZE[31786]</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Path)) + !String.IsEmpty(Skin.String(CustomRow.{n}.Label))">$INFO[Skin.String(CustomRow.{n}.Label)]</value>
-		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Path))">$INFO[Skin.String(CustomRow.{n}.Path)]</value>
-		<value>$LOCALIZE[31944]</value>
+		<value condition="$EXP[CustomRow{n}Used]">$VAR[CustomRow_Title{n}]</value>
+		<value>$LOCALIZE[31873]</value>
+	</variable>
+	<variable name="CustomRow_Plus{n}">
+		<value condition="$EXP[CustomRow{n}Used]"></value>
+		<value>+</value>
 	</variable>
 	<!-- second page: no path (no query) before Home's spotlight is there, for a hidden row or an empty slot.
 	     Add-on rows reload once TMDb Helper reports a library update / finished playback; TMDb Helper rows
@@ -158,27 +169,91 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value></value>
 	</variable>'''
 
-SETTINGS_ITEM = '''		<item>
-			<label>$LOCALIZE[31000] {n}</label>
-			<label2>$VAR[CustomRow_Value{n}]</label2>
-			<include content="CustomRows_SettingsClick">
-				<param name="row" value="{n}"/>
-			</include>
-			<visible>$EXP[CustomRow{n}Used]</visible>
-		</item>'''
+# skin settings: a tile per place, two in a line (Dlg_RTile, Includes_Settings.xml): the taken places and the first free one
+TILE = '''		<include content="Dlg_RTile">
+			<param name="back" value="{back}"/>
+			<param name="id" value="{id}"/>
+			<param name="left" value="{left}"/>
+			<param name="top" value="{top}"/>
+			<param name="w" value="424"/>
+			<param name="text" value="78"/>
+			<param name="textw" value="330"/>
+			<param name="title" value="{title}"/>
+			<param name="value" value="{value}"/>
+			<param name="icon" value="{icon}"/>
+			<param name="iconoff" value="{iconoff}"/>
+			<param name="tint" value="{tint}"/>
+			<param name="plus" value="{plus}"/>
+			<param name="on" value="{on}"/>
+			<param name="show" value="{show}"/>
+			<param name="before" value="{before}"/>
+			<param name="onup" value="{onup}"/>
+			<param name="ondown" value="{ondown}"/>
+			<param name="onleft" value="{onleft}"/>
+			<param name="onright" value="{onright}"/>
+			<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,{call}:{n})"/>
+		</include>'''
+
+
+def tiles(name, places, base, top, back, up, used, **look):
+    """the include with the tiles of all places: place n is control base + n; up = the controls above the first line"""
+    out = ['\t<include name="%s">' % name]
+    for n in range(1, places + 1):
+        right = n % 2 == 0
+        show = 'true' if n == 1 else '$EXP[%s] | $EXP[%s]' % (used % (n - 1), used % n)
+        out += TILE.format(
+            n=n, id=base + n, back=back, left=436 if right else 0, top=top + 84 * ((n - 1) // 2), show=show,
+            before=base + n - 1 if right else 'noop', onup=up[right] if n < 3 else base + n - 2,
+            ondown=base + n + 2 if n + 2 <= places else 'noop',
+            onleft=base + n - 1 if right else 'SetFocus(%d)' % back,
+            onright='noop' if right or n == places else base + n + 1,
+            **{key: value.replace('#', str(n)) for key, value in look.items()}).split('\n')
+    return out + ['\t</include>']
+
+
+def icon_part(kind, n, plain):
+    """the picture of a taken place: the one of its source, else a symbol for what it opens"""
+    path = 'Skin.String(%s.%d.Path)' % (kind, n)
+    out = ['\t<variable name="%s_Icon%d">' % (kind, n),
+           '\t\t<value condition="!String.IsEmpty(Skin.String(%s.%d.Icon))">$INFO[Skin.String(%s.%d.Icon)]</value>' % (kind, n, kind, n)]
+    for symbol, tests in (
+            ('playlist', ['String.Contains(%s,.xsp)', 'String.Contains(%s,.m3u)', 'String.StartsWith(%s,special://)']),
+            ('film', ['String.Contains(%s,db://movies)', 'String.Contains(%s,db://recentlyaddedmovies)', 'String.Contains(%s,video/movies)']),
+            ('tv', ['String.Contains(%s,db://tvshows)', 'String.Contains(%s,db://recentlyaddedepisodes)',
+                    'String.Contains(%s,db://inprogresstvshows)', 'String.Contains(%s,video/tvshows)']),
+            ('music', ['String.StartsWith(%s,musicdb://)', 'String.StartsWith(%s,library://music)']),
+            ('addon', ['String.StartsWith(%s,plugin://)', 'String.StartsWith(%s,addons://)', 'String.StartsWith(%s,Run)'])):
+        out.append('\t\t<value condition="%s">district/icons/%s_l.png</value>' % (' | '.join(t % path for t in tests), symbol))
+    out += ['\t\t<value>district/icons/%s_l.png</value>' % plain, '\t</variable>',
+            '\t<variable name="%s_Tint%d">' % (kind, n),
+            '\t\t<value condition="!String.IsEmpty(Skin.String(%s.%d.Icon))">FFFFFFFF</value>' % (kind, n),
+            '\t\t<value>$VAR[DS_Body]</value>', '\t</variable>']
+    return out
 
 
 def rows_part():
-    """per-row variables and settings items: always all MAX_ROWS rows"""
+    """per-row variables, settings tiles and their preview: always all MAX_ROWS rows"""
     rows = MAX_ROWS
     out = []
     for n in range(1, rows + 1):
         out += ROW.format(n=n, id=9740 + n).split('\n')
-    out += expression('CustomRows_Full', '$EXP[CustomRow%dUsed]' % rows)
+        out += icon_part('CustomRow', n, 'folder')
     out += expression('CustomRows_ProbeStale', ' | '.join('$EXP[CustomRow%d_ProbeStale]' % n for n in range(1, rows + 1)))
-    out.append('\t<include name="CustomRows_SettingsItems">')
+    out += tiles('CustomRows_SettingsTiles', rows, ROW_TILES, 530, 9555, (9721, 9722), 'CustomRow%dUsed',
+                 title='$VAR[CustomRow_Place#]', value='$VAR[CustomRow_Value#]', icon='$VAR[CustomRow_Icon#]',
+                 iconoff='$VAR[CustomRow_IconOff#]', tint='$VAR[CustomRow_Tint#]', plus='$VAR[CustomRow_Plus#]',
+                 on='$EXP[CustomRow#Used] + String.IsEmpty(Skin.String(CustomRow.#.Hidden))', call='row')
     for n in range(1, rows + 1):
-        out += SETTINGS_ITEM.format(n=n).split('\n')
+        out += variable('CustomRow_IconOff%d' % n, ['\t\t<value condition="$EXP[CustomRow%dUsed]">$VAR[CustomRow_Icon%d]</value>' % (n, n)])
+    out.append('\t<include name="CustomRows_Preview">')
+    for n in range(1, rows + 1):
+        out += ['\t\t<include content="Dlg_WPreview">', '\t\t\t<param name="id" value="9656%02d"/>' % (n + 2),
+                '\t\t\t<param name="left" value="9656%02d"/>' % (n + 1),
+                '\t\t\t<param name="right" value="%s"/>' % ('9656%02d' % (n + 3) if n < rows else 'noop'),
+                '\t\t\t<param name="down" value="9721"/>', '\t\t\t<param name="onclick" value="SetFocus(%d)"/>' % (ROW_TILES + n),
+                '\t\t\t<param name="label" value="$VAR[CustomRow_Title%d]"/>' % n,
+                '\t\t\t<param name="when" value="$EXP[CustomRow%dUsed] + String.IsEmpty(Skin.String(CustomRow.%d.Hidden))"/>' % (n, n),
+                '\t\t\t<param name="land" value="$EXP[Home_LandCustom%d]"/>' % n, '\t\t</include>']
     out.append('\t</include>')
     return out
 
@@ -194,13 +269,6 @@ PILL = '''			<control type="button" id="{id}">
 				<ondown>$PARAM[ondown]</ondown>
 				<visible>$EXP[CustomMenu{n}Used]</visible>
 			</control>'''
-
-CMENU_ITEM = '''		<item>
-			<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
-			<onclick>RunScript(special://skin/scripts/district_slots.py,cmenu:edit:{n})</onclick>
-			<visible>$EXP[CustomMenu{n}Used]</visible>
-		</item>'''
-
 
 def pills_part():
     """the own main-menu items: pill n (1-based) is control PILL_BASE + n - 1, shown while item n is set
@@ -223,11 +291,24 @@ def pills_part():
     for n in range(1, pills + 1):
         out.append('\t\t<value condition="$EXP[CustomMenu%dLast]">SetFocus(%d)</value>' % (n, PILL_BASE + n - 1))
     out.append('\t</variable>')
-    # skin settings: the items in their order
-    out.append('\t<include name="CustomMenu_SettingsItems">')
+    # skin settings: the tiles and the preview
     for n in range(1, pills + 1):
-        out += CMENU_ITEM.format(n=n).split('\n')
-    out.append('\t</include>')
+        out += icon_part('CustomMenu', n, 'app')
+        out += variable('CustomMenu_Value%d' % n, [
+            '\t\t<value condition="$EXP[CustomMenu%dUsed]">$INFO[Skin.String(CustomMenu.%d.Label)]</value>' % (n, n),
+            '\t\t<value>$LOCALIZE[31873]</value>'])
+    out += tiles('CustomMenu_SettingsTiles', pills, CMENU_TILES, 360, 9556, (9655, 9655), 'CustomMenu%dUsed',
+                 title='$LOCALIZE[31872] #', value='$VAR[CustomMenu_Value#]', icon='$VAR[CustomMenu_Icon#]', iconoff='',
+                 tint='$VAR[CustomMenu_Tint#]', plus='+', on='$EXP[CustomMenu#Used]', call='cmenu')
+    # in the menu bar's preview OK goes to the category of the items, in their own to the tile
+    for name, base, click in (('CustomMenu_PreviewBar', '96549%02d', 'SetFocus(9556)'), ('CustomMenu_Preview', '9655%02d', 'SetFocus(%d)')):
+        out.append('\t<include name="%s">' % name)
+        for n in range(1, pills + 1):
+            out += ['\t\t<include content="Dlg_NPreview">', '\t\t\t<param name="id" value="%s"/>' % (base % n),
+                    '\t\t\t<param name="label" value="$INFO[Skin.String(CustomMenu.%d.Label)]"/>' % n,
+                    '\t\t\t<param name="onclick" value="%s"/>' % (click % (CMENU_TILES + n) if '%' in click else click),
+                    '\t\t\t<param name="when" value="$EXP[CustomMenu%dUsed]"/>' % n, '\t\t</include>']
+        out.append('\t</include>')
     return out
 
 

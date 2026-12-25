@@ -6,6 +6,8 @@
 	<onload>ClearProperty(district.resetarmed,home)</onload>
 	<!-- ratings: the chosen ones (6 at most) in the first places, awards last (once; again after a reset of the skin settings) -->
 	<onload condition="!Skin.HasSetting(district.rating.places)">RunScript(special://skin/scripts/district_slots.py,rating:migrate)</onload>
+	<!-- menu bar: no empty place before a taken one -->
+	<onload condition="$EXP[Dlg_NGap]">RunScript(special://skin/scripts/district_slots.py,menu:pack)</onload>
 	<!-- info line: no empty place before a taken one -->
 	<onload condition="$EXP[Dlg_PGap]">RunScript(special://skin/scripts/district_slots.py,pill:pack)</onload>
 	<!-- nothing here for TMDb Helper's focus monitor to look up -->
@@ -182,7 +184,7 @@
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31330]"/>
 					<param name="key" value="menu"/>
-					<param name="onright" value="9560"/>
+					<param name="onright" value="9770"/>
 					<param name="onup" value="9548"/>
 					<param name="ondown" value="9556"/>
 					<param name="h" value="56"/>
@@ -197,7 +199,7 @@
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31980]"/>
 					<param name="key" value="menuitems"/>
-					<param name="onright" value="9590"/>
+					<param name="onright" value="9681"/>
 					<param name="onup" value="9554"/>
 					<param name="ondown" value="9555"/>
 					<param name="h" value="56"/>
@@ -212,7 +214,7 @@
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31173]"/>
 					<param name="key" value="rows"/>
-					<param name="onright" value="9580"/>
+					<param name="onright" value="9721"/>
 					<param name="onup" value="9556"/>
 					<param name="ondown" value="9558"/>
 					<param name="h" value="56"/>
@@ -248,7 +250,7 @@
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31828]"/>
 					<param name="key" value="inforows"/>
-					<param name="onright" value="9575"/>
+					<param name="onright" value="9751"/>
 					<param name="onup" value="9555"/>
 					<param name="ondown" value="9559"/>
 					<param name="h" value="56"/>
@@ -4582,312 +4584,1103 @@
 				<left>600</left>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),menu)</visible>
 				<include>Anim_FadeVisible</include>
-				<control type="list" id="9560">
-					<left>-24</left>
-					<top>192</top>
-					<width>908</width>
-					<height>792</height>
+				<!-- preview: the menu bar of Home with what it shows right now, then the own menu items -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="204"/>
+					<param name="label" value="$LOCALIZE[31870]"/>
+				</include>
+				<control type="image">
+					<left>0</left>
+					<top>238</top>
+					<width>860</width>
+					<height>64</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+				</control>
+				<control type="grouplist" id="9654">
+					<left>24</left>
+					<top>244</top>
+					<width>800</width>
+					<height>52</height>
+					<orientation>horizontal</orientation>
+					<itemgap>40</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<onup>noop</onup>
+					<ondown>9770</ondown>
 					<onleft>SetFocus(9554)</onleft>
 					<onright>noop</onright>
-					<onback>9554</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<!-- no infoupdate on the unfocused rows (here and in the other order lists): static items, whose $VAR labels Kodi
-					     re-reads itself and then redraws the row; the rest are text colours, which follow the palette every frame -->
-					<itemlayout width="908" height="88">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="false"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="908" height="88" infoupdate="100">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="true"/>
-						</include>
-					</focusedlayout>
-					<content>
-						<item>
-							<label>$VAR[DS_NavName1]</label>
-							<label2>$VAR[DS_NavState1]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:1)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName2]</label>
-							<label2>$VAR[DS_NavState2]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:2)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName3]</label>
-							<label2>$VAR[DS_NavState3]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:3)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName4]</label>
-							<label2>$VAR[DS_NavState4]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:4)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName5]</label>
-							<label2>$VAR[DS_NavState5]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:5)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName6]</label>
-							<label2>$VAR[DS_NavState6]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:6)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName7]</label>
-							<label2>$VAR[DS_NavState7]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:7)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName8]</label>
-							<label2>$VAR[DS_NavState8]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:8)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName9]</label>
-							<label2>$VAR[DS_NavState9]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:9)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName10]</label>
-							<label2>$VAR[DS_NavState10]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:10)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName11]</label>
-							<label2>$VAR[DS_NavState11]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:11)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName12]</label>
-							<label2>$VAR[DS_NavState12]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:12)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName13]</label>
-							<label2>$VAR[DS_NavState13]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:13)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName14]</label>
-							<label2>$VAR[DS_NavState14]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:14)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName15]</label>
-							<label2>$VAR[DS_NavState15]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:15)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName16]</label>
-							<label2>$VAR[DS_NavState16]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:16)</onclick>
-						</item>
-						<item>
-							<label>$VAR[DS_NavName17]</label>
-							<label2>$VAR[DS_NavState17]</label2>
-							<onclick>RunScript(special://skin/scripts/district_slots.py,menu:17)</onclick>
-						</item>
-						<!-- search: no place in the order (fixed at the far left of the bar, hidden until focused), only on / off -->
-						<item>
-							<label>$LOCALIZE[31302]  ·  $LOCALIZE[31023]</label>
-							<label2>$VAR[DS_NavStateSearch]</label2>
-							<onclick>Skin.ToggleSetting(HideMenu.Search)</onclick>
-						</item>
-					</content>
+					<!-- no focus, but an id: Left from the first entry goes on through it -->
+					<control type="image" id="965400">
+						<width>24</width>
+						<height>52</height>
+						<aspectratio>keep</aspectratio>
+						<texture colordiffuse="$VAR[DS_Ink2]">district/icons/search_l.png</texture>
+						<visible>!Skin.HasSetting(HideMenu.Search)</visible>
+					</control>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965401"/>
+						<param name="label" value="$VAR[DS_NavName1]"/>
+						<param name="onclick" value="SetFocus(9771)"/>
+						<param name="when" value="$EXP[DS_NavShown1]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965402"/>
+						<param name="label" value="$VAR[DS_NavName2]"/>
+						<param name="onclick" value="SetFocus(9772)"/>
+						<param name="when" value="$EXP[DS_NavShown2]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965403"/>
+						<param name="label" value="$VAR[DS_NavName3]"/>
+						<param name="onclick" value="SetFocus(9773)"/>
+						<param name="when" value="$EXP[DS_NavShown3]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965404"/>
+						<param name="label" value="$VAR[DS_NavName4]"/>
+						<param name="onclick" value="SetFocus(9774)"/>
+						<param name="when" value="$EXP[DS_NavShown4]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965405"/>
+						<param name="label" value="$VAR[DS_NavName5]"/>
+						<param name="onclick" value="SetFocus(9775)"/>
+						<param name="when" value="$EXP[DS_NavShown5]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965406"/>
+						<param name="label" value="$VAR[DS_NavName6]"/>
+						<param name="onclick" value="SetFocus(9776)"/>
+						<param name="when" value="$EXP[DS_NavShown6]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965407"/>
+						<param name="label" value="$VAR[DS_NavName7]"/>
+						<param name="onclick" value="SetFocus(9777)"/>
+						<param name="when" value="$EXP[DS_NavShown7]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965408"/>
+						<param name="label" value="$VAR[DS_NavName8]"/>
+						<param name="onclick" value="SetFocus(9778)"/>
+						<param name="when" value="$EXP[DS_NavShown8]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965409"/>
+						<param name="label" value="$VAR[DS_NavName9]"/>
+						<param name="onclick" value="SetFocus(9779)"/>
+						<param name="when" value="$EXP[DS_NavShown9]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965410"/>
+						<param name="label" value="$VAR[DS_NavName10]"/>
+						<param name="onclick" value="SetFocus(9780)"/>
+						<param name="when" value="$EXP[DS_NavShown10]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965411"/>
+						<param name="label" value="$VAR[DS_NavName11]"/>
+						<param name="onclick" value="SetFocus(9781)"/>
+						<param name="when" value="$EXP[DS_NavShown11]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965412"/>
+						<param name="label" value="$VAR[DS_NavName12]"/>
+						<param name="onclick" value="SetFocus(9782)"/>
+						<param name="when" value="$EXP[DS_NavShown12]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965413"/>
+						<param name="label" value="$VAR[DS_NavName13]"/>
+						<param name="onclick" value="SetFocus(9783)"/>
+						<param name="when" value="$EXP[DS_NavShown13]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965414"/>
+						<param name="label" value="$VAR[DS_NavName14]"/>
+						<param name="onclick" value="SetFocus(9784)"/>
+						<param name="when" value="$EXP[DS_NavShown14]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965415"/>
+						<param name="label" value="$VAR[DS_NavName15]"/>
+						<param name="onclick" value="SetFocus(9785)"/>
+						<param name="when" value="$EXP[DS_NavShown15]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965416"/>
+						<param name="label" value="$VAR[DS_NavName16]"/>
+						<param name="onclick" value="SetFocus(9786)"/>
+						<param name="when" value="$EXP[DS_NavShown16]"/>
+					</include>
+					<include content="Dlg_NPreview">
+						<param name="id" value="965417"/>
+						<param name="label" value="$VAR[DS_NavName17]"/>
+						<param name="onclick" value="SetFocus(9787)"/>
+						<param name="when" value="$EXP[DS_NavShown17]"/>
+					</include>
+					<include>CustomMenu_PreviewBar</include>
 				</control>
+				<include content="Dlg_PreviewMore">
+					<param name="id" value="9654"/>
+					<param name="top" value="238"/>
+					<param name="h" value="64"/>
+				</include>
+				<!-- the search (fixed at the far left of the bar), then the places: the taken ones and the first free one -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="326"/>
+					<param name="label" value="$LOCALIZE[31788]"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9770"/>
+					<param name="left" value="0"/>
+					<param name="top" value="360"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$LOCALIZE[31302]"/>
+					<param name="value" value="$VAR[Dlg_NSearch]"/>
+					<param name="icon" value="district/icons/search_l.png"/>
+					<param name="iconoff" value="district/icons/search_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(HideMenu.Search)"/>
+					<param name="onup" value="9654"/>
+					<param name="ondown" value="9773"/>
+					<param name="onleft" value="SetFocus(9554)"/>
+					<param name="onright" value="9771"/>
+					<param name="onclick" value="Skin.ToggleSetting(HideMenu.Search)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9771"/>
+					<param name="left" value="291"/>
+					<param name="top" value="360"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle1]"/>
+					<param name="value" value="$VAR[Dlg_NName1]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon1]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet1]"/>
+					<param name="before" value="9770"/>
+					<param name="onup" value="9654"/>
+					<param name="ondown" value="9774"/>
+					<param name="onleft" value="9770"/>
+					<param name="onright" value="9772"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:1)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9772"/>
+					<param name="left" value="582"/>
+					<param name="top" value="360"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle2]"/>
+					<param name="value" value="$VAR[Dlg_NName2]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon2]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet2]"/>
+					<param name="show" value="$EXP[Dlg_NSet1] | $EXP[Dlg_NSet2]"/>
+					<param name="before" value="9771"/>
+					<param name="onup" value="9654"/>
+					<param name="ondown" value="9775"/>
+					<param name="onleft" value="9771"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:2)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9773"/>
+					<param name="left" value="0"/>
+					<param name="top" value="444"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle3]"/>
+					<param name="value" value="$VAR[Dlg_NName3]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon3]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet3]"/>
+					<param name="show" value="$EXP[Dlg_NSet2] | $EXP[Dlg_NSet3]"/>
+					<param name="onup" value="9770"/>
+					<param name="ondown" value="9776"/>
+					<param name="onleft" value="SetFocus(9554)"/>
+					<param name="onright" value="9774"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:3)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9774"/>
+					<param name="left" value="291"/>
+					<param name="top" value="444"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle4]"/>
+					<param name="value" value="$VAR[Dlg_NName4]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon4]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet4]"/>
+					<param name="show" value="$EXP[Dlg_NSet3] | $EXP[Dlg_NSet4]"/>
+					<param name="before" value="9773"/>
+					<param name="onup" value="9771"/>
+					<param name="ondown" value="9777"/>
+					<param name="onleft" value="9773"/>
+					<param name="onright" value="9775"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:4)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9775"/>
+					<param name="left" value="582"/>
+					<param name="top" value="444"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle5]"/>
+					<param name="value" value="$VAR[Dlg_NName5]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon5]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet5]"/>
+					<param name="show" value="$EXP[Dlg_NSet4] | $EXP[Dlg_NSet5]"/>
+					<param name="before" value="9774"/>
+					<param name="onup" value="9772"/>
+					<param name="ondown" value="9778"/>
+					<param name="onleft" value="9774"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:5)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9776"/>
+					<param name="left" value="0"/>
+					<param name="top" value="528"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle6]"/>
+					<param name="value" value="$VAR[Dlg_NName6]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon6]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet6]"/>
+					<param name="show" value="$EXP[Dlg_NSet5] | $EXP[Dlg_NSet6]"/>
+					<param name="onup" value="9773"/>
+					<param name="ondown" value="9779"/>
+					<param name="onleft" value="SetFocus(9554)"/>
+					<param name="onright" value="9777"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:6)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9777"/>
+					<param name="left" value="291"/>
+					<param name="top" value="528"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle7]"/>
+					<param name="value" value="$VAR[Dlg_NName7]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon7]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet7]"/>
+					<param name="show" value="$EXP[Dlg_NSet6] | $EXP[Dlg_NSet7]"/>
+					<param name="before" value="9776"/>
+					<param name="onup" value="9774"/>
+					<param name="ondown" value="9780"/>
+					<param name="onleft" value="9776"/>
+					<param name="onright" value="9778"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:7)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9778"/>
+					<param name="left" value="582"/>
+					<param name="top" value="528"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle8]"/>
+					<param name="value" value="$VAR[Dlg_NName8]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon8]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet8]"/>
+					<param name="show" value="$EXP[Dlg_NSet7] | $EXP[Dlg_NSet8]"/>
+					<param name="before" value="9777"/>
+					<param name="onup" value="9775"/>
+					<param name="ondown" value="9781"/>
+					<param name="onleft" value="9777"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:8)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9779"/>
+					<param name="left" value="0"/>
+					<param name="top" value="612"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle9]"/>
+					<param name="value" value="$VAR[Dlg_NName9]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon9]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet9]"/>
+					<param name="show" value="$EXP[Dlg_NSet8] | $EXP[Dlg_NSet9]"/>
+					<param name="onup" value="9776"/>
+					<param name="ondown" value="9782"/>
+					<param name="onleft" value="SetFocus(9554)"/>
+					<param name="onright" value="9780"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:9)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9780"/>
+					<param name="left" value="291"/>
+					<param name="top" value="612"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle10]"/>
+					<param name="value" value="$VAR[Dlg_NName10]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon10]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet10]"/>
+					<param name="show" value="$EXP[Dlg_NSet9] | $EXP[Dlg_NSet10]"/>
+					<param name="before" value="9779"/>
+					<param name="onup" value="9777"/>
+					<param name="ondown" value="9783"/>
+					<param name="onleft" value="9779"/>
+					<param name="onright" value="9781"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:10)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9781"/>
+					<param name="left" value="582"/>
+					<param name="top" value="612"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle11]"/>
+					<param name="value" value="$VAR[Dlg_NName11]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon11]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet11]"/>
+					<param name="show" value="$EXP[Dlg_NSet10] | $EXP[Dlg_NSet11]"/>
+					<param name="before" value="9780"/>
+					<param name="onup" value="9778"/>
+					<param name="ondown" value="9784"/>
+					<param name="onleft" value="9780"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:11)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9782"/>
+					<param name="left" value="0"/>
+					<param name="top" value="696"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle12]"/>
+					<param name="value" value="$VAR[Dlg_NName12]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon12]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet12]"/>
+					<param name="show" value="$EXP[Dlg_NSet11] | $EXP[Dlg_NSet12]"/>
+					<param name="onup" value="9779"/>
+					<param name="ondown" value="9785"/>
+					<param name="onleft" value="SetFocus(9554)"/>
+					<param name="onright" value="9783"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:12)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9783"/>
+					<param name="left" value="291"/>
+					<param name="top" value="696"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle13]"/>
+					<param name="value" value="$VAR[Dlg_NName13]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon13]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet13]"/>
+					<param name="show" value="$EXP[Dlg_NSet12] | $EXP[Dlg_NSet13]"/>
+					<param name="before" value="9782"/>
+					<param name="onup" value="9780"/>
+					<param name="ondown" value="9786"/>
+					<param name="onleft" value="9782"/>
+					<param name="onright" value="9784"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:13)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9784"/>
+					<param name="left" value="582"/>
+					<param name="top" value="696"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle14]"/>
+					<param name="value" value="$VAR[Dlg_NName14]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon14]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet14]"/>
+					<param name="show" value="$EXP[Dlg_NSet13] | $EXP[Dlg_NSet14]"/>
+					<param name="before" value="9783"/>
+					<param name="onup" value="9781"/>
+					<param name="ondown" value="9787"/>
+					<param name="onleft" value="9783"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:14)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9785"/>
+					<param name="left" value="0"/>
+					<param name="top" value="780"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle15]"/>
+					<param name="value" value="$VAR[Dlg_NName15]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon15]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet15]"/>
+					<param name="show" value="$EXP[Dlg_NSet14] | $EXP[Dlg_NSet15]"/>
+					<param name="onup" value="9782"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="SetFocus(9554)"/>
+					<param name="onright" value="9786"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:15)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9786"/>
+					<param name="left" value="291"/>
+					<param name="top" value="780"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle16]"/>
+					<param name="value" value="$VAR[Dlg_NName16]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon16]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet16]"/>
+					<param name="show" value="$EXP[Dlg_NSet15] | $EXP[Dlg_NSet16]"/>
+					<param name="before" value="9785"/>
+					<param name="onup" value="9783"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="9785"/>
+					<param name="onright" value="9787"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:16)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9554"/>
+					<param name="id" value="9787"/>
+					<param name="left" value="582"/>
+					<param name="top" value="780"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$VAR[Dlg_NTitle17]"/>
+					<param name="value" value="$VAR[Dlg_NName17]"/>
+					<param name="icon" value="$VAR[Dlg_NIcon17]"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="plus" value="+"/>
+					<param name="on" value="$EXP[Dlg_NSet17]"/>
+					<param name="show" value="$EXP[Dlg_NSet16] | $EXP[Dlg_NSet17]"/>
+					<param name="before" value="9786"/>
+					<param name="onup" value="9784"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="9786"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,menu:17)"/>
+				</include>
 			</control>
 			<control type="group">
 				<left>600</left>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),rows)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- used rows only (they stay packed from slot 1), then "+ Add row" while a slot is free -->
-				<control type="list" id="9580">
-					<left>-24</left>
-					<top>192</top>
-					<width>908</width>
-					<height>792</height>
+				<!-- preview: Home from top to bottom, without the hidden widgets -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="204"/>
+					<param name="label" value="$LOCALIZE[31870]"/>
+				</include>
+				<control type="image">
+					<left>0</left>
+					<top>238</top>
+					<width>860</width>
+					<height>108</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+				</control>
+				<control type="grouplist" id="9656">
+					<left>24</left>
+					<top>238</top>
+					<width>800</width>
+					<height>108</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<onup>noop</onup>
+					<ondown>9721</ondown>
 					<onleft>SetFocus(9555)</onleft>
 					<onright>noop</onright>
-					<onback>9555</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<itemlayout width="908" height="88">
-						<include content="Dlg_MenuOrderItem">
-							<param name="list" value="9580"/>
-							<param name="focused" value="false"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="908" height="88" infoupdate="100">
-						<include content="Dlg_MenuOrderItem">
-							<param name="list" value="9580"/>
-							<param name="focused" value="true"/>
-						</include>
-					</focusedlayout>
-					<content>
-						<!-- what the spotlight and the fixed row of Home show (Includes_CustomRows.xml, CustomRows_SourceClick);
-						     with the row below always two items, district_slots.py counts them (ROWS_LIST_FIRST). Format
-						     and caption of the cards and the format of every widget are in their OK menus (district_slots.py) -->
-						<item>
-							<label>$LOCALIZE[31163]</label>
-							<label2>$VAR[Home_SrcValueHero]</label2>
-							<include content="CustomRows_SourceClick">
-								<param name="row" value="Hero"/>
-							</include>
-						</item>
-						<item>
-							<label>$LOCALIZE[31164]</label>
-							<label2>$VAR[Home_SrcValueC]</label2>
-							<include content="CustomRows_SourceClick">
-								<param name="row" value="CardC"/>
-							</include>
-						</item>
-						<!-- one item per row slot (Includes_CustomRowsGenerated.xml, scripts/district_rowsgen.py) -->
-						<include>CustomRows_SettingsItems</include>
-						<item>
-							<label>$LOCALIZE[31019]</label>
-							<label2>$LOCALIZE[31955]</label2>
-							<include>CustomRows_AddClick</include>
-							<visible>!$EXP[CustomRows_Full]</visible>
-						</item>
-					</content>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965601"/>
+						<param name="left" value="SetFocus(9555)"/>
+						<param name="right" value="965602"/>
+						<param name="down" value="9721"/>
+						<param name="onclick" value="SetFocus(9721)"/>
+						<param name="label" value="$LOCALIZE[31163]"/>
+						<param name="spot" value="true"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965602"/>
+						<param name="left" value="965601"/>
+						<param name="right" value="965603"/>
+						<param name="down" value="9721"/>
+						<param name="onclick" value="SetFocus(9722)"/>
+						<param name="label" value="$LOCALIZE[31164]"/>
+						<param name="land" value="$EXP[Home_LandC]"/>
+					</include>
+					<include>CustomRows_Preview</include>
 				</control>
+				<include content="Dlg_PreviewMore">
+					<param name="id" value="9656"/>
+					<param name="top" value="238"/>
+					<param name="h" value="108"/>
+				</include>
+				<!-- the spotlight and the fixed widget: the choice of the skin or a source of their own -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="366"/>
+					<param name="label" value="$LOCALIZE[31827]"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9555"/>
+					<param name="id" value="9721"/>
+					<param name="left" value="0"/>
+					<param name="top" value="400"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31163]"/>
+					<param name="value" value="$VAR[Home_SrcValueHero]"/>
+					<param name="icon" value="district/icons/sparkle_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="onup" value="9656"/>
+					<param name="ondown" value="9731"/>
+					<param name="onleft" value="SetFocus(9555)"/>
+					<param name="onright" value="9722"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,source:Hero)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9555"/>
+					<param name="id" value="9722"/>
+					<param name="left" value="436"/>
+					<param name="top" value="400"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$VAR[Dlg_WTitleC]"/>
+					<param name="value" value="$VAR[Home_SrcValueC]"/>
+					<param name="icon" value="district/icons/cards_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="onup" value="9656"/>
+					<param name="ondown" value="9732"/>
+					<param name="onleft" value="9721"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,source:CardC)"/>
+				</include>
+				<!-- ten places: the taken ones and the first free one (Includes_CustomRowsGenerated.xml, scripts/district_rowsgen.py) -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="496"/>
+					<param name="label" value="$LOCALIZE[31832]"/>
+				</include>
+				<include>CustomRows_SettingsTiles</include>
 			</control>
 			<control type="group">
 				<left>600</left>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),menuitems)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- "+ Add menu item", then the items (up to 10, Skin.String(CustomMenu.<n>.*)) in their order -->
-				<control type="group">
-					<top>196</top>
-					<include content="Dlg_SkinRowChrome">
-						<param name="id" value="9590"/>
-						<param name="label" value="$LOCALIZE[31021]"/>
-						<param name="hint" value="$LOCALIZE[31985]"/>
-					</include>
-					<control type="button" id="9590">
-						<include>Dlg_SkinRowButton</include>
-						<onup>9591</onup>
-						<ondown>9591</ondown>
-						<onback>9556</onback>
-						<onclick>RunScript(special://skin/scripts/district_slots.py,cmenu:add)</onclick>
-						<onleft>SetFocus(9556)</onleft>
-						<onright>noop</onright>
-					</control>
-				</control>
-				<control type="list" id="9591">
-					<left>-24</left>
-					<top>304</top>
-					<width>908</width>
-					<height>704</height>
-					<onup>9590</onup>
-					<ondown>9590</ondown>
-					<onleft>SetFocus(9556)</onleft>
-					<onright>noop</onright>
-					<onback>9556</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<itemlayout width="908" height="88">
-						<include content="CustomMenu_SettingsItem">
-							<param name="focused" value="false"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="908" height="88" infoupdate="100">
-						<include content="CustomMenu_SettingsItem">
-							<param name="focused" value="true"/>
-						</include>
-					</focusedlayout>
-					<content>
-						<include>CustomMenu_SettingsItems</include>
-					</content>
+				<!-- preview: the own items, which follow the entries of the skin in the bar of Home -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="204"/>
+					<param name="label" value="$LOCALIZE[31870]"/>
+				</include>
+				<control type="image">
+					<left>0</left>
+					<top>238</top>
+					<width>860</width>
+					<height>64</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
 				</control>
 				<control type="label">
-					<top>320</top>
-					<width>860</width>
-					<height>60</height>
+					<left>24</left>
+					<top>238</top>
+					<width>812</width>
+					<height>64</height>
+					<aligny>center</aligny>
 					<font>small_20</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$LOCALIZE[31033]</label>
 					<visible>!$EXP[CustomMenu_Has]</visible>
 				</control>
+				<control type="grouplist" id="9655">
+					<left>24</left>
+					<top>244</top>
+					<width>800</width>
+					<height>52</height>
+					<orientation>horizontal</orientation>
+					<itemgap>40</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<onup>noop</onup>
+					<ondown>9681</ondown>
+					<onleft>SetFocus(9556)</onleft>
+					<onright>noop</onright>
+					<visible>$EXP[CustomMenu_Has]</visible>
+					<!-- no focus, but an id: Left from the first item goes on through it -->
+					<control type="label" id="965500">
+						<width>auto</width>
+						<height>52</height>
+						<aligny>center</aligny>
+						<font>district_caps_18</font>
+						<textcolor>$VAR[DS_Ink3]</textcolor>
+						<label>…</label>
+					</control>
+					<include>CustomMenu_Preview</include>
+				</control>
+				<include content="Dlg_PreviewMore">
+					<param name="id" value="9655"/>
+					<param name="top" value="238"/>
+					<param name="h" value="64"/>
+				</include>
+				<!-- ten places: the taken ones and the first free one (Includes_CustomRowsGenerated.xml, scripts/district_rowsgen.py) -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="326"/>
+					<param name="label" value="$LOCALIZE[31804]"/>
+				</include>
+				<include>CustomMenu_SettingsTiles</include>
 			</control>
 			<control type="group">
 				<left>600</left>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),inforows)</visible>
 				<include>Anim_FadeVisible</include>
-				<control type="list" id="9575">
-					<left>-24</left>
-					<top>192</top>
-					<width>908</width>
-					<height>792</height>
+				<!-- preview: the widgets of a film or show from top to bottom; with the focus on the tiles of a person, those of a person -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="204"/>
+					<param name="label" value="$LOCALIZE[31870]"/>
+				</include>
+				<control type="image">
+					<left>0</left>
+					<top>238</top>
+					<width>860</width>
+					<height>108</height>
+					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>238</top>
+					<width>812</width>
+					<height>108</height>
+					<aligny>center</aligny>
+					<font>small_20</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$LOCALIZE[31837]</label>
+					<visible>!$EXP[DS_TMDbH]</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>238</top>
+					<width>812</width>
+					<height>108</height>
+					<aligny>center</aligny>
+					<font>small_20</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$LOCALIZE[31839]</label>
+					<visible>$EXP[DS_TMDbH] + $EXP[Dlg_IPerson] + ![$EXP[Dlg_IAnyP]]</visible>
+				</control>
+				<control type="grouplist" id="9657">
+					<left>24</left>
+					<top>238</top>
+					<width>800</width>
+					<height>108</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<onup>noop</onup>
+					<ondown>9751</ondown>
 					<onleft>SetFocus(9558)</onleft>
 					<onright>noop</onright>
-					<onback>9558</onback>
-					<scrolltime tween="sine" easing="out">240</scrolltime>
-					<itemlayout width="908" height="88">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="false"/>
-							<param name="list" value="9575"/>
-						</include>
-					</itemlayout>
-					<focusedlayout width="908" height="88" infoupdate="100">
-						<include content="Dlg_MenuOrderItem">
-							<param name="focused" value="true"/>
-							<param name="list" value="9575"/>
-						</include>
-					</focusedlayout>
-					<content>
-						<item>
-							<label>$LOCALIZE[31820]</label>
-							<label2>$VAR[Dlg_InfoRow_crew]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.crew)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31821]</label>
-							<label2>$VAR[Dlg_InfoRow_set]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.set)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31822]</label>
-							<label2>$VAR[Dlg_InfoRow_recs]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.recs)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31823]</label>
-							<label2>$VAR[Dlg_InfoRow_similar]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.similar)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31824]</label>
-							<label2>$VAR[Dlg_InfoRow_videos]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.videos)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31825]</label>
-							<label2>$VAR[Dlg_InfoRow_images]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.images)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31826]</label>
-							<label2>$VAR[Dlg_InfoRow_reviews]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.reviews)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31859]</label>
-							<label2>$VAR[Dlg_InfoRow_pmovies]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.pmovies)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31860]</label>
-							<label2>$VAR[Dlg_InfoRow_ptv]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.ptv)</onclick>
-						</item>
-						<item>
-							<label>$LOCALIZE[31861]</label>
-							<label2>$VAR[Dlg_InfoRow_pcrew]</label2>
-							<onclick>Skin.ToggleSetting(district.info.hide.pcrew)</onclick>
-						</item>
-					</content>
+					<visible>$EXP[DS_TMDbH] + ![$EXP[Dlg_IPerson]]</visible>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965701"/>
+						<param name="left" value="SetFocus(9558)"/>
+						<param name="right" value="965702"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="noop"/>
+						<param name="label" value="$LOCALIZE[31372]"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965702"/>
+						<param name="left" value="965701"/>
+						<param name="right" value="965703"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9751)"/>
+						<param name="label" value="$LOCALIZE[31820]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.crew)"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965703"/>
+						<param name="left" value="965702"/>
+						<param name="right" value="965704"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9752)"/>
+						<param name="label" value="$LOCALIZE[31821]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.set)"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965704"/>
+						<param name="left" value="965703"/>
+						<param name="right" value="965705"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9753)"/>
+						<param name="label" value="$LOCALIZE[31822]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.recs)"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965705"/>
+						<param name="left" value="965704"/>
+						<param name="right" value="965706"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9754)"/>
+						<param name="label" value="$LOCALIZE[31823]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.similar)"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965706"/>
+						<param name="left" value="965705"/>
+						<param name="right" value="965707"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9755)"/>
+						<param name="label" value="$LOCALIZE[31824]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.videos)"/>
+						<param name="land" value="true"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965707"/>
+						<param name="left" value="965706"/>
+						<param name="right" value="965708"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9756)"/>
+						<param name="label" value="$LOCALIZE[31825]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.images)"/>
+						<param name="land" value="true"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965708"/>
+						<param name="left" value="965707"/>
+						<param name="right" value="noop"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9757)"/>
+						<param name="label" value="$LOCALIZE[31826]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.reviews)"/>
+						<param name="land" value="true"/>
+					</include>
 				</control>
+				<include content="Dlg_PreviewMore">
+					<param name="id" value="9657"/>
+					<param name="top" value="238"/>
+					<param name="h" value="108"/>
+				</include>
+				<control type="grouplist" id="9658">
+					<left>24</left>
+					<top>238</top>
+					<width>800</width>
+					<height>108</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<onup>noop</onup>
+					<ondown>9751</ondown>
+					<onleft>SetFocus(9558)</onleft>
+					<onright>noop</onright>
+					<visible>$EXP[DS_TMDbH] + $EXP[Dlg_IPerson]</visible>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965801"/>
+						<param name="left" value="SetFocus(9558)"/>
+						<param name="right" value="965802"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9758)"/>
+						<param name="label" value="$LOCALIZE[31331]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.pmovies)"/>
+						<param name="w" value="176"/>
+						<param name="textw" value="172"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965802"/>
+						<param name="left" value="965801"/>
+						<param name="right" value="965803"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9759)"/>
+						<param name="label" value="$LOCALIZE[31332]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.ptv)"/>
+						<param name="w" value="176"/>
+						<param name="textw" value="172"/>
+					</include>
+					<include content="Dlg_WPreview">
+						<param name="id" value="965803"/>
+						<param name="left" value="965802"/>
+						<param name="right" value="noop"/>
+						<param name="down" value="9751"/>
+						<param name="onclick" value="SetFocus(9760)"/>
+						<param name="label" value="$LOCALIZE[31851]"/>
+						<param name="when" value="!Skin.HasSetting(district.info.hide.pcrew)"/>
+						<param name="w" value="176"/>
+						<param name="textw" value="172"/>
+					</include>
+				</control>
+				<include content="Dlg_PreviewMore">
+					<param name="id" value="9658"/>
+					<param name="top" value="238"/>
+					<param name="h" value="108"/>
+				</include>
+				<!-- films and shows, in the order of the page -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="366"/>
+					<param name="label" value="$LOCALIZE[31834]"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9751"/>
+					<param name="left" value="0"/>
+					<param name="top" value="400"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31820]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_crew]"/>
+					<param name="icon" value="district/icons/clapper_l.png"/>
+					<param name="iconoff" value="district/icons/clapper_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.crew)"/>
+					<param name="onup" value="9657"/>
+					<param name="ondown" value="9753"/>
+					<param name="onleft" value="SetFocus(9558)"/>
+					<param name="onright" value="9752"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.crew)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9752"/>
+					<param name="left" value="436"/>
+					<param name="top" value="400"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31821]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_set]"/>
+					<param name="icon" value="district/icons/stack_l.png"/>
+					<param name="iconoff" value="district/icons/stack_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.set)"/>
+					<param name="onup" value="9657"/>
+					<param name="ondown" value="9754"/>
+					<param name="onleft" value="9751"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.set)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9753"/>
+					<param name="left" value="0"/>
+					<param name="top" value="484"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31822]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_recs]"/>
+					<param name="icon" value="district/icons/thumb_l.png"/>
+					<param name="iconoff" value="district/icons/thumb_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.recs)"/>
+					<param name="onup" value="9751"/>
+					<param name="ondown" value="9755"/>
+					<param name="onleft" value="SetFocus(9558)"/>
+					<param name="onright" value="9754"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.recs)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9754"/>
+					<param name="left" value="436"/>
+					<param name="top" value="484"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31823]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_similar]"/>
+					<param name="icon" value="district/icons/similar_l.png"/>
+					<param name="iconoff" value="district/icons/similar_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.similar)"/>
+					<param name="onup" value="9752"/>
+					<param name="ondown" value="9756"/>
+					<param name="onleft" value="9753"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.similar)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9755"/>
+					<param name="left" value="0"/>
+					<param name="top" value="568"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31824]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_videos]"/>
+					<param name="icon" value="district/icons/play_l.png"/>
+					<param name="iconoff" value="district/icons/play_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.videos)"/>
+					<param name="onup" value="9753"/>
+					<param name="ondown" value="9757"/>
+					<param name="onleft" value="SetFocus(9558)"/>
+					<param name="onright" value="9756"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.videos)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9756"/>
+					<param name="left" value="436"/>
+					<param name="top" value="568"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31825]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_images]"/>
+					<param name="icon" value="district/icons/picture_l.png"/>
+					<param name="iconoff" value="district/icons/picture_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.images)"/>
+					<param name="onup" value="9754"/>
+					<param name="ondown" value="9757"/>
+					<param name="onleft" value="9755"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.images)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9757"/>
+					<param name="left" value="0"/>
+					<param name="top" value="652"/>
+					<param name="w" value="424"/>
+					<param name="text" value="78"/>
+					<param name="textw" value="330"/>
+					<param name="title" value="$LOCALIZE[31826]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_reviews]"/>
+					<param name="icon" value="district/icons/chat_l.png"/>
+					<param name="iconoff" value="district/icons/chat_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.reviews)"/>
+					<param name="onup" value="9755"/>
+					<param name="ondown" value="9758"/>
+					<param name="onleft" value="SetFocus(9558)"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.reviews)"/>
+				</include>
+				<!-- a person -->
+				<include content="Dlg_RHeading">
+					<param name="top" value="748"/>
+					<param name="label" value="$LOCALIZE[31835]"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9758"/>
+					<param name="left" value="0"/>
+					<param name="top" value="782"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$LOCALIZE[31331]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_pmovies]"/>
+					<param name="icon" value="district/icons/film_l.png"/>
+					<param name="iconoff" value="district/icons/film_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.pmovies)"/>
+					<param name="onup" value="9757"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="SetFocus(9558)"/>
+					<param name="onright" value="9759"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.pmovies)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9759"/>
+					<param name="left" value="291"/>
+					<param name="top" value="782"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$LOCALIZE[31332]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_ptv]"/>
+					<param name="icon" value="district/icons/tv_l.png"/>
+					<param name="iconoff" value="district/icons/tv_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.ptv)"/>
+					<param name="onup" value="9757"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="9758"/>
+					<param name="onright" value="9760"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.ptv)"/>
+				</include>
+				<include content="Dlg_RTile">
+					<param name="back" value="9558"/>
+					<param name="id" value="9760"/>
+					<param name="left" value="582"/>
+					<param name="top" value="782"/>
+					<param name="w" value="278"/>
+					<param name="text" value="72"/>
+					<param name="textw" value="196"/>
+					<param name="title" value="$LOCALIZE[31851]"/>
+					<param name="value" value="$VAR[Dlg_InfoRow_pcrew]"/>
+					<param name="icon" value="district/icons/camera_l.png"/>
+					<param name="iconoff" value="district/icons/camera_l.png"/>
+					<param name="tint" value="$VAR[DS_Body]"/>
+					<param name="on" value="!Skin.HasSetting(district.info.hide.pcrew)"/>
+					<param name="onup" value="9757"/>
+					<param name="ondown" value="noop"/>
+					<param name="onleft" value="9759"/>
+					<param name="onright" value="noop"/>
+					<param name="onclick" value="Skin.ToggleSetting(district.info.hide.pcrew)"/>
+				</include>
 			</control>
 			<control type="group">
 				<left>600</left>

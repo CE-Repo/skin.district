@@ -1,18 +1,16 @@
 """Order of the main menu, the ratings row, the info line and the custom rows / menu items.
 
 RunScript(special://skin/scripts/district_slots.py,<arg>)
-  menu:<n>                    move / show / hide main menu item n
+  menu:<n>                    choose the entry for place n of the main menu
+  menu:pack                   main menu: the chosen entries in the first places
   menu:migrate                complete a saved order from before a button was added (Home's onload)
   rating:<n>                  choose the rating for place n (1 to RATING_MAX) of the ratings row
   rating:migrate              chosen ratings in the first places (no more than RATING_MAX), awards last
-  move:<kind>:<n>:<up|down>   swap custom slot n with its neighbour (kind = CustomRow)
   remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
   reset:<Hero|CardC>          the Home spotlight / the fixed row shows the skin's own choice again
-  row:<n>                     options of custom row n (what it shows, rename, hide, remove, move)
-  row:add                     + Add row: choose what a new row shows
+  row:<n>                     place n of the own widgets: choose what a new one shows, or the options of the one there
   source:<Hero|CardC>         what the Home spotlight / the fixed row shows
-  cmenu:add                   add an item to the own main menu items (up to 10)
-  cmenu:edit:<n>              options of own menu item n (1-based)
+  cmenu:<n>                   place n of the own menu items: choose what a new one opens, or the options of the one there
   pill:<n> / pill2:<n>        choose what place n of the info line's row 1 / row 2 shows (home hero, library, info page, video OSD)
   pill:pack                   info line: the chosen entries of both rows in the first places
   probe                       check which plugin custom rows have their add-on installed
@@ -43,15 +41,24 @@ NAV_BOOL = {
     'videoaddons': ('ShowMenu.VideoAddons', False), 'musicaddons': ('ShowMenu.MusicAddons', False),
     'pictureaddons': ('ShowMenu.PictureAddons', False), 'gameaddons': ('ShowMenu.GameAddons', False),
 }
+NAV_FIXED = ('home',)  # always in the menu, only its place can change
+NAV_TILES = 9770  # settings: the tile of place n is NAV_TILES + n
+# the entries to choose from: key, name, what it opens, picture (as Dlg_NIcon<n>, Includes_Settings.xml)
+NAV_CHOICES = [
+    ('home', 31408, 31791, 'home_l'), ('films', 31331, 31792, 'film_l'), ('shows', 31332, 31793, 'tv_l'),
+    ('livetv', 31201, 31794, 'antenna_l'), ('weather', 8, 31795, 'sun_l'), ('radio', 19021, 31796, 'radio_l'),
+    ('music', 31305, 31797, 'music_l'), ('musicvideos', 20389, 31798, 'musicvideo_l'), ('pictures', 1, 31799, 'picture_l'),
+    ('games', 15016, 31800, 'gamepad_l'), ('programs', 10001, 31801, 'app_l'), ('videoaddons', 1037, 31801, 'addon_l'),
+    ('musicaddons', 1038, 31801, 'addon_l'), ('pictureaddons', 1039, 31801, 'addon_l'),
+    ('gameaddons', 35049, 31801, 'addon_l'), ('favourites', 10134, 31802, 'star_l'), ('files', 744, 31803, 'folder_l'),
+]
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
 KIND_SLOTS = {'CustomRow': 10}  # scripts/district_rowsgen.py, MAX_ROWS
-ROWS_LIST = 9580  # settings: spotlight and the two cards, then one item per used row, packed from slot 1
-ROWS_LIST_FIRST = 2  # items above the rows in ROWS_LIST (spotlight, the fixed row)
+ROW_TILES = 9730  # settings: the tile of row n is ROW_TILES + n (scripts/district_rowsgen.py)
 SOURCES = ('Hero', 'CardC')  # own sources of the Home spotlight and the fixed row (Skin.String(CustomRow.<name>.*))
-# format and caption of the fixed row (Includes_Home.xml: Home_LandC, Home_CaptionTitleC): posters and the title
+# format and caption of the fixed row (Includes_Home.xml: Home_LandC, Home_CaptionTitleC): landscape images and the title
 # unless set otherwise
 CARD_KEYS = {'CardC': 'C'}
-MENU_LIST = 9560
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
 RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
@@ -129,7 +136,8 @@ def nav_migrate():
 
 def save_nav(order):
     for i, key in enumerate(order, 1):
-        builtin('Skin.SetString(district.nav.%d,%s)' % (i, key))
+        if skin_string('district.nav.%d' % i) != key:
+            builtin('Skin.SetString(district.nav.%d,%s)' % (i, key))
 
 
 def nav_shown(key):
@@ -146,37 +154,28 @@ def nav_toggle(key):
     builtin(('Skin.Reset(%s)' if on else 'Skin.SetBool(%s)') % name)
 
 
-def menu(pos):
-    """Move or switch the item at slot pos."""
-    order = nav_order()
-    if not 1 <= pos <= len(order):
+def nav_choose(chosen):
+    """Put these entries in the first places of the menu and switch the others off"""
+    save_nav(chosen + [key for key in nav_order() if key not in chosen])
+    for key in NAV_BOOL:
+        if nav_shown(key) != (key in chosen):
+            nav_toggle(key)
+
+
+def nav_chosen():
+    """The entries switched on, in their order: place 1, 2, ..."""
+    return [key for key in nav_order() if nav_shown(key)]
+
+
+def menu(place):
+    if not 1 <= place <= len(NAV_CHOICES):
         return
-    key = order[pos - 1]
-    listed = list(range(1, len(order) + 1))
-    at = listed.index(pos)
-    options, actions = [], []
-    if at > 0:
-        options.append(loc(31001))
-        actions.append('up')
-    if at < len(listed) - 1:
-        options.append(loc(31002))
-        actions.append('down')
-    if key in NAV_BOOL:
-        options.append(loc(31341) if nav_shown(key) else loc(31340))
-        actions.append('toggle')
-    heading = xbmc.getInfoLabel('Container(%d).ListItem.Label' % MENU_LIST) or loc(31330)
-    choice = xbmcgui.Dialog().select(heading, options)
-    if choice < 0:
-        return
-    action = actions[choice]
-    if action == 'toggle':
-        nav_toggle(key)
-        return
-    to = at - 1 if action == 'up' else at + 1
-    other = listed[to]
-    order[pos - 1], order[other - 1] = order[other - 1], order[pos - 1]
-    save_nav(order)
-    builtin('SetFocus(%d,%d,absolute)' % (MENU_LIST, to))
+    chosen = nav_chosen()
+    place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
+                                         for key, name, text, picture in NAV_CHOICES], NAV_FIXED)
+    if place:
+        nav_choose(chosen)
+        builtin('SetFocus(%d)' % (NAV_TILES + place))
 
 
 def read_slot(kind, num):
@@ -186,20 +185,6 @@ def read_slot(kind, num):
 def write_slot(kind, num, values):
     for f in SLOT_FIELDS:
         set_string('%s.%d.%s' % (kind, num, f), values.get(f, ''))
-
-
-def move(kind, num, direction):
-    other = num - 1 if direction == 'up' else num + 1
-    slots = KIND_SLOTS.get(kind, 0)
-    if not (1 <= num <= slots and 1 <= other <= slots):
-        return
-    a, b = read_slot(kind, num), read_slot(kind, other)
-    if not a['Path'] or not b['Path']:
-        return  # rows stay packed: never move into an empty slot
-    write_slot(kind, num, b)
-    write_slot(kind, other, a)
-    if kind == 'CustomRow':
-        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, other - 1 + ROWS_LIST_FIRST))
 
 
 def remove(kind, num):
@@ -214,9 +199,6 @@ def remove(kind, num):
             break
     else:
         write_slot(kind, slots, {})
-    if kind == 'CustomRow':
-        used = sum(1 for n in range(1, slots + 1) if skin_string('CustomRow.%d.Path' % n))
-        builtin('SetFocus(%d,%d,absolute)' % (ROWS_LIST, min(num, max(used, 1)) - 1 + ROWS_LIST_FIRST))
 
 
 def reset_source(name):
@@ -280,13 +262,38 @@ def row_favourite(name):
     return True
 
 
-def row_choose(name, options, actions):
-    """the options every row and source starts with: browse, a favourite"""
-    options.append(loc(31945))
-    actions.append('pick')
+def option_choose(heading, options):
+    """Settings: the options of one place (action, name, second line, picture; names and lines are strings or their
+    numbers). Returns the chosen action, '' = none."""
+    rows = []
+    for _action, name, text, picture in options:
+        li = xbmcgui.ListItem(name if isinstance(name, str) else loc(name), text if isinstance(text, str) else loc(text))
+        picture = 'district/icons/%s.png' % picture
+        li.setArt({'icon': picture, 'thumb': picture})
+        rows.append(li)
+    choice = xbmcgui.Dialog().select(heading, rows, useDetails=True)
+    return options[choice][0] if choice >= 0 else ''
+
+
+def source_choices():
+    """the options every place starts with: browse, a favourite"""
+    options = [('pick', 31806, 31945, 'folder_l')]
     if favourites():
-        options.append(loc(31946))
-        actions.append('fav')
+        options.append(('fav', 31946, 31807, 'star_l'))
+    return options
+
+
+def swap_choose(place, items):
+    """Settings: the place that swaps with this one (items: name and picture of the taken places), 0 = none"""
+    others = [n for n in range(1, len(items) + 1) if n != place]
+    rows = []
+    for n in others:
+        name, picture = items[n - 1]
+        li = xbmcgui.ListItem(name, loc(31894) % n)
+        li.setArt({'icon': picture, 'thumb': picture})
+        rows.append(li)
+    choice = xbmcgui.Dialog().select(items[place - 1][0], rows, useDetails=True)
+    return others[choice] if choice >= 0 else 0
 
 
 def row_run(name, action):
@@ -306,44 +313,66 @@ def row_run(name, action):
         reset_source(name)
     elif action.startswith('format:'):
         key = action[7:]
-        set_string(key, 'poster' if skin_string(key) == 'landscape' else 'landscape')
+        set_string(key, 'poster' if format_land(key) else 'landscape')
     elif action.startswith('caption:'):
         key = action[8:]
         set_string(key, '' if skin_string(key) == 'info' else 'info')
 
 
-def format_option(key, options, actions):
-    """posters / landscape images of a card or widget (stored 'landscape', else posters; new widgets start landscape)"""
-    options.append(loc(31139) if skin_string(key) == 'landscape' else loc(31138))
-    actions.append('format:' + key)
+def format_land(key):
+    """landscape images or posters: the fixed row is landscape unless stored 'poster' (Home_LandC), an own widget only
+    when stored 'landscape' (Home_LandCustom<n>; new ones start with it)"""
+    value = skin_string(key)
+    return value != 'poster' if key.startswith('district.rowart.') else value == 'landscape'
 
 
-def row_options(num):
-    """options of used custom row num (Skin settings > Custom rows)"""
-    if not 1 <= num <= KIND_SLOTS['CustomRow'] or not skin_string('CustomRow.%d.Path' % num):
-        return
-    options, actions = [], []
-    row_choose(num, options, actions)
-    options += [loc(31947), loc(31785) if skin_string('CustomRow.%d.Hidden' % num) else loc(31784)]
-    actions += ['rename', 'hide']
-    format_option('CustomRow.%d.Art' % num, options, actions)
-    options.append(loc(31032))
-    actions.append('remove')
-    if num > 1:
-        options.append(loc(31001))
-        actions.append('up')
-    if num < KIND_SLOTS['CustomRow'] and skin_string('CustomRow.%d.Path' % (num + 1)):
-        options.append(loc(31002))
-        actions.append('down')
-    choice = xbmcgui.Dialog().select(row_heading(num), options)
-    if choice < 0:
-        return
-    action = actions[choice]
+def format_option(key):
+    """the option that switches between posters and landscape images"""
+    if format_land(key):
+        return 'format:' + key, 31139, 31808, 'poster_l'
+    return 'format:' + key, 31138, 31809, 'landscape_l'
+
+
+def row_used():
+    """the number of used custom rows: they are packed from slot 1"""
+    for n in range(1, KIND_SLOTS['CustomRow'] + 1):
+        if not skin_string('CustomRow.%d.Path' % n):
+            return n - 1
+    return KIND_SLOTS['CustomRow']
+
+
+def row_place(num):
+    """place num of the own widgets (Skin settings > Widgets)"""
+    used = row_used()
+    if 1 <= num <= used:
+        row_options(num, used)
+    elif num <= KIND_SLOTS['CustomRow']:
+        row_add(used + 1)
+
+
+def row_options(num, used):
+    """options of used custom row num"""
+    label = skin_string('CustomRow.%d.Label' % num) or loc(31951)
+    options = source_choices() + [('rename', 31947, label, 'edit_l')]
+    if skin_string('CustomRow.%d.Hidden' % num):
+        options.append(('hide', 31785, 31811, 'eye_l'))
+    else:
+        options.append(('hide', 31784, 31810, 'eyeoff_l'))
+    options.append(format_option('CustomRow.%d.Art' % num))
+    if used > 1:
+        options.append(('swap', 31812, 31813, 'swap_l'))
+    options.append(('remove', 31032, 31814, 'trash_l'))
+    action = option_choose('%s %d  \u00b7  %s' % (loc(31872), num, label), options)
     if action == 'remove':
         remove('CustomRow', num)
-    elif action in ('up', 'down'):
-        move('CustomRow', num, action)
-    else:
+    elif action == 'swap':
+        rows = [read_slot('CustomRow', n) for n in range(1, used + 1)]
+        other = swap_choose(num, [(row['Label'] or loc(31951), row['Icon'] or 'district/icons/cards_l.png') for row in rows])
+        if other:
+            write_slot('CustomRow', num, rows[other - 1])
+            write_slot('CustomRow', other, rows[num - 1])
+            builtin('SetFocus(%d)' % (ROW_TILES + other))
+    elif action:
         row_run(str(num), action)
 
 
@@ -352,43 +381,34 @@ def source_options(name):
     the skin's choice"""
     if name not in SOURCES:
         return
-    options, actions = [], []
-    row_choose(name, options, actions)
+    options = source_choices()
     has = bool(skin_string('CustomRow.%s.Path' % name))
     if has and name != 'Hero':
-        options.append(loc(31947))
-        actions.append('rename')
+        options.append(('rename', 31947, skin_string('CustomRow.%s.Label' % name), 'edit_l'))
     if name in CARD_KEYS:
-        format_option('district.rowart.' + CARD_KEYS[name], options, actions)
+        options.append(format_option('district.rowart.' + CARD_KEYS[name]))
         caption = 'district.caption.' + CARD_KEYS[name]
-        options.append(loc(31161) if skin_string(caption) == 'info' else loc(31171))
-        actions.append('caption:' + caption)
+        options.append(('caption:' + caption, 31161 if skin_string(caption) == 'info' else 31171, 31815, 'caption_l'))
     if has:
-        options.append(loc(31167))
-        actions.append('reset')
-    choice = xbmcgui.Dialog().select(row_heading(name), options)
-    if choice >= 0:
-        row_run(name, actions[choice])
+        options.append(('reset', 31167, 31817, 'back_l'))
+    action = option_choose(row_heading(name), options)
+    if action:
+        row_run(name, action)
 
 
-def row_add():
-    """+ Add row: what the new row shows; it goes into the first free slot"""
-    free = [n for n in range(1, KIND_SLOTS['CustomRow'] + 1) if not skin_string('CustomRow.%d.Path' % n)]
-    if not free:
-        return
-    num = free[0]
-    options, actions = [], []
-    row_choose(num, options, actions)
-    choice = xbmcgui.Dialog().select(row_heading(num), options)
+def row_add(num):
+    """a free place: what the new row shows"""
+    action = option_choose('%s %d' % (loc(31872), num), source_choices())
     # District: a new widget shows landscape images by default (Poster in its options)
-    if choice >= 0 and row_run(str(num), actions[choice]):
+    if action and row_run(str(num), action):
         set_string('CustomRow.%d.Art' % num, 'landscape')
+        builtin('SetFocus(%d)' % (ROW_TILES + num))
 
 
 # own main menu items: up to CMENU_SLOTS, packed from 1, in Skin.String(CustomMenu.<n>.Path / Label / ...).
 # Home holds a pill for every slot (Includes_CustomRowsGenerated.xml), so nothing here needs a skin reload.
 CMENU_SLOTS = 10  # scripts/district_rowsgen.py, MAX_PILLS
-CMENU_LIST = 9591  # settings list of the items
+CMENU_TILES = 9680  # settings: the tile of item n is CMENU_TILES + n (scripts/district_rowsgen.py)
 CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
 
 
@@ -411,15 +431,8 @@ def cmenu_save(items, focus=None):
             value = item.get(f.lower(), '')
             if value != skin_string(name):
                 set_string(name, value)
-    if focus is not None and items:
-        builtin('SetFocus(%d,%d,absolute)' % (CMENU_LIST, max(0, min(focus, len(items) - 1))))
-
-
-def cmenu_full():
-    if len(cmenu_load()) < CMENU_SLOTS:
-        return False
-    xbmcgui.Dialog().notification(loc(31021), loc(31094) % CMENU_SLOTS)
-    return True
+    if focus is not None:
+        builtin('SetFocus(%d)' % (CMENU_TILES + focus + 1))
 
 
 def addon_of(path):
@@ -510,61 +523,46 @@ def cmenu_favourite(index):
     cmenu_save(items, index)
 
 
-def cmenu_add():
-    if cmenu_full():
-        return
-    options, actions = [loc(31945)], ['pick']
-    if favourites():
-        options.append(loc(31946))
-        actions.append('fav')
-    choice = xbmcgui.Dialog().select(loc(31021), options)
-    if choice < 0:
-        return
-    if actions[choice] == 'pick':
-        cmenu_pick('new')
-    else:
-        cmenu_favourite(None)
+def cmenu_place(num):
+    """place num of the own menu items (Skin settings > Custom menu items)"""
+    items = cmenu_load()
+    if 1 <= num <= len(items):
+        cmenu_edit(num, items)
+    elif len(items) < CMENU_SLOTS:
+        action = option_choose('%s %d' % (loc(31872), len(items) + 1), source_choices())
+        if action == 'pick':
+            cmenu_pick('new')
+        elif action == 'fav':
+            cmenu_favourite(None)
 
 
-def cmenu_edit(num):
+def cmenu_edit(num, items):
     """options of own menu item num (1-based)"""
     index = num - 1
-    items = cmenu_load()
-    if not 0 <= index < len(items):
-        return
     item = items[index]
-    options, actions = [loc(31945)], ['pick']
-    if favourites():
-        options.append(loc(31946))
-        actions.append('fav')
-    options += [loc(31947), loc(31032)]
-    actions += ['rename', 'remove']
-    if index > 0:
-        options.append(loc(31001))
-        actions.append('up')
-    if index < len(items) - 1:
-        options.append(loc(31002))
-        actions.append('down')
-    choice = xbmcgui.Dialog().select(item.get('label') or loc(31987), options)
-    if choice < 0:
-        return
-    action = actions[choice]
+    label = item['label'] or loc(31987)
+    options = source_choices() + [('rename', 31947, label, 'edit_l')]
+    if len(items) > 1:
+        options.append(('swap', 31812, 31813, 'swap_l'))
+    options.append(('remove', 31032, 31814, 'trash_l'))
+    action = option_choose('%s %d  \u00b7  %s' % (loc(31872), num, label), options)
     if action == 'pick':
         cmenu_pick(num)
     elif action == 'fav':
         cmenu_favourite(index)
     elif action == 'rename':
-        label = xbmcgui.Dialog().input(loc(31947), item.get('label', ''))
-        if label:
-            item['label'] = label
+        name = xbmcgui.Dialog().input(loc(31947), item['label'])
+        if name:
+            item['label'] = name
             cmenu_save(items, index)
     elif action == 'remove':
         items.pop(index)
         cmenu_save(items, index)
-    else:
-        other = index - 1 if action == 'up' else index + 1
-        items[index], items[other] = items[other], items[index]
-        cmenu_save(items, other)
+    elif action == 'swap':
+        other = swap_choose(num, [(i['label'] or loc(31987), i['icon'] or 'district/icons/app_l.png') for i in items])
+        if other:
+            items[index], items[other - 1] = items[other - 1], items[index]
+            cmenu_save(items, other - 1)
 
 
 def rating_order():
@@ -625,9 +623,10 @@ def rating_migrate():
     builtin('Skin.SetBool(district.rating.places)')
 
 
-def place_choose(place, chosen, choices):
+def place_choose(place, chosen, choices, fixed=()):
     """Settings: the list for one place of a row (choices: key, name, second line, picture; names and lines are strings or
-    their numbers). Changes chosen and returns the place that has the choice now, 0 = nothing changed."""
+    their numbers; fixed: the keys that never leave the row). Changes chosen and returns the place that has the choice
+    now, 0 = nothing changed."""
     current = chosen[place - 1] if place <= len(chosen) else ''
     keys, rows = [], []
     for key, name, text, picture in choices:
@@ -640,7 +639,7 @@ def place_choose(place, chosen, choices):
         li.setArt({'icon': picture, 'thumb': picture})
         keys.append(key)
         rows.append(li)
-    if current:
+    if current and current not in fixed:
         keys.append('')
         rows.append(xbmcgui.ListItem(loc(31895)))
     choice = xbmcgui.Dialog().select('%s %d' % (loc(31872), place), rows, useDetails=True,
@@ -653,6 +652,8 @@ def place_choose(place, chosen, choices):
     elif key in chosen:  # swap the two places
         other = chosen.index(key)
         chosen[place - 1], chosen[other] = key, current
+    elif current in fixed:  # it stays, one place further on
+        chosen.insert(place - 1, key)
     elif current:
         chosen[place - 1] = key
     else:  # a free place: the first one
@@ -738,6 +739,8 @@ def main(args):
     parts = args[0].split(':')
     if parts[0] == 'menu' and len(parts) == 2 and parts[1] == 'migrate':
         nav_migrate()
+    elif parts[0] == 'menu' and len(parts) == 2 and parts[1] == 'pack':
+        nav_choose(nav_chosen())
     elif parts[0] == 'menu' and len(parts) == 2:
         menu(int(parts[1]))
     elif parts[0] == 'rating' and len(parts) == 2 and parts[1] == 'migrate':
@@ -750,23 +753,16 @@ def main(args):
         pill(parts[0], int(parts[1]))
     elif parts[0] == 'probe':
         probe()
-    elif parts[0] == 'move' and len(parts) == 4:
-        move(parts[1], int(parts[2]), parts[3])
     elif parts[0] == 'remove' and len(parts) == 3:
         remove(parts[1], int(parts[2]))
     elif parts[0] == 'reset' and len(parts) == 2:
         reset_source(parts[1])
-    elif parts[0] == 'row' and len(parts) == 2 and parts[1].isdigit():
-        row_options(int(parts[1]))
-    elif parts[0] == 'row' and len(parts) == 2 and parts[1] == 'add':
-        row_add()
+    elif parts[0] == 'row' and len(parts) == 2:
+        row_place(int(parts[1]))
     elif parts[0] == 'source' and len(parts) == 2:
         source_options(parts[1])
-    elif parts[0] == 'cmenu' and len(parts) >= 2:
-        if parts[1] == 'add':
-            cmenu_add()
-        elif parts[1] == 'edit' and len(parts) == 3 and parts[2].isdigit():
-            cmenu_edit(int(parts[2]))
+    elif parts[0] == 'cmenu' and len(parts) == 2:
+        cmenu_place(int(parts[1]))
 
 
 if __name__ == '__main__':
