@@ -584,6 +584,9 @@
 	     longer. 7738: one line high, so its pages are the lines gone (tagline, ratings ...) plus one -->
 	<!-- its lines go at once and fade in like the card below; with a next episode there (VidView_NextOn) both come together -->
 	<expression name="VidView_FactsShow">$EXP[VidView_FactsMine] + [!$EXP[VidView_NextOn] | $EXP[VidView_NextHere]]</expression>
+	<!-- the lower cards wait: the middle one for district_facts.py, the bottom one for the next episode -->
+	<expression name="VidView_FactsWait">$EXP[VidView_DetailOn] + $EXP[VidView_PartsOn] + ![$EXP[VidView_FactsShow]]</expression>
+	<expression name="VidView_NextWait">$EXP[VidView_DetailOn] + $EXP[VidView_NextOn] + ![$EXP[VidView_NextHere]]</expression>
 	<!-- the card's four values; one that is not known is named as such, dimmed, once nobody is asked any more (district.facts.done) -->
 	<variable name="VidView_Fact_director1">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.director1))">$INFO[Window(Home).Property(district.facts.director1)]</value>
@@ -703,6 +706,10 @@
 					<textcolor>$VAR[VidView_FactInk_$PARAM[name]]</textcolor>
 					<label>$VAR[VidView_Fact_$PARAM[name]]</label>
 				</control>
+				<include content="VidView_WaitGroup">
+					<param name="cond" value="$EXP[VidView_FactsShow] + String.IsEmpty(Window(Home).Property(district.facts.$PARAM[name])) + String.IsEmpty(Window(Home).Property(district.facts.done))"/>
+					<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="11"/><param name="w" value="240"/><param name="h" value="28"/></include>
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -1502,6 +1509,17 @@
 						<include content="VidView_FactLine"><param name="icon" value="person_l"/><param name="name" value="cast1"/><param name="w" value="240"/><param name="namew" value="206"/></include>
 						<include content="VidView_FactLine"><param name="icon" value="flag_l"/><param name="name" value="country1"/><param name="w" value="240"/><param name="namew" value="206"/></include>
 					</control>
+					<include content="VidView_WaitGroup">
+						<param name="cond" value="$EXP[VidView_FactsWait]"/>
+						<include content="VidView_Wait"><param name="x" value="2"/><param name="y" value="22"/><param name="w" value="40"/><param name="h" value="40"/></include>
+						<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="25"/><param name="w" value="300"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="2"/><param name="y" value="58"/><param name="w" value="40"/><param name="h" value="40"/></include>
+						<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="61"/><param name="w" value="240"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="262"/><param name="y" value="22"/><param name="w" value="40"/><param name="h" value="40"/></include>
+						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="25"/><param name="w" value="280"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="262"/><param name="y" value="58"/><param name="w" value="40"/><param name="h" value="40"/></include>
+						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="61"/><param name="w" value="220"/><param name="h" value="28"/></include>
+					</include>
 				</control>
 			</control>
 			<control type="group">
@@ -1680,6 +1698,16 @@
 							<param name="visible" value="!$EXP[VidView_IsPlayable] | !String.IsEmpty(ListItem.DateAdded) | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)]"/>
 						</include>
 					</control>
+					<include content="VidView_WaitGroup">
+						<param name="cond" value="$EXP[VidView_NextWait]"/>
+						<include content="VidView_Wait"><param name="x" value="0"/><param name="y" value="137"/><param name="w" value="300"/><param name="h" value="64"/></include>
+						<include content="VidView_Wait"><param name="x" value="262"/><param name="y" value="95"/><param name="w" value="40"/><param name="h" value="40"/></include>
+						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="98"/><param name="w" value="160"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="262"/><param name="y" value="135"/><param name="w" value="40"/><param name="h" value="40"/></include>
+						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="138"/><param name="w" value="120"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="262"/><param name="y" value="175"/><param name="w" value="40"/><param name="h" value="40"/></include>
+						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="178"/><param name="w" value="280"/><param name="h" value="28"/></include>
+					</include>
 					<!-- the next episode: how long it is, when it ends, and "Press now" with the Play key -->
 					<control type="grouplist">
 						<left>260</left>
@@ -1710,6 +1738,37 @@
 				</control>
 			</control>
 		</control>
+	</include>
+	<!-- placeholders of the two lower cards until their contents are there: the shapes of what is to come, pulsing. They come in a
+	     little later, so that they do not flash up over what is there at once. x, y in px, w and h doubled (DS_Half) -->
+	<include name="VidView_WaitGroup">
+		<definition>
+			<control type="group">
+				<visible>$PARAM[cond]</visible>
+				<animation type="Visible">
+					<effect type="fade" start="0" end="100" time="200" delay="50" tween="sine" easing="inout"/>
+				</animation>
+				<animation type="Hidden">
+					<effect type="fade" start="100" end="0" time="150" tween="sine" easing="inout"/>
+				</animation>
+				<include content="Anim_SkeletonPulse">
+					<param name="cond" value="$PARAM[cond]"/>
+				</include>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<include name="VidView_Wait">
+		<definition>
+			<control type="image">
+				<left>$PARAM[x]</left>
+				<top>$PARAM[y]</top>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<texture border="14" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill_2x.png</texture>
+				<include>DS_Half</include>
+			</control>
+		</definition>
 	</include>
 	<!-- one row of the facts card: an icon and the value, like VidView_FactLine -->
 	<include name="VidView_CardRow">
