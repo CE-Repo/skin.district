@@ -587,38 +587,22 @@
 	<!-- the lower cards wait: the middle one for district_facts.py, the bottom one for the next episode -->
 	<expression name="VidView_FactsWait">$EXP[VidView_DetailOn] + $EXP[VidView_PartsOn] + ![$EXP[VidView_FactsShow]]</expression>
 	<expression name="VidView_NextWait">$EXP[VidView_DetailOn] + $EXP[VidView_NextOn] + ![$EXP[VidView_NextHere]]</expression>
-	<!-- the card's four values; one that is not known is named as such, dimmed, once nobody is asked any more (district.facts.done) -->
+	<!-- the card's four values; one that is not known is named as such, once nobody is asked any more (district.facts.done) -->
 	<variable name="VidView_Fact_director1">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.director1))">$INFO[Window(Home).Property(district.facts.director1)]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.done))">$LOCALIZE[31525]</value>
-	</variable>
-	<variable name="VidView_FactInk_director1">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.director1))">$VAR[DS_Ink]</value>
-		<value>$VAR[DS_Ink3]</value>
 	</variable>
 	<variable name="VidView_Fact_writer1">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.writer1))">$INFO[Window(Home).Property(district.facts.writer1)]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.done))">$LOCALIZE[31525]</value>
 	</variable>
-	<variable name="VidView_FactInk_writer1">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.writer1))">$VAR[DS_Ink]</value>
-		<value>$VAR[DS_Ink3]</value>
-	</variable>
 	<variable name="VidView_Fact_cast1">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.cast1))">$INFO[Window(Home).Property(district.facts.cast1)]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.done))">$LOCALIZE[31525]</value>
 	</variable>
-	<variable name="VidView_FactInk_cast1">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.cast1))">$VAR[DS_Ink]</value>
-		<value>$VAR[DS_Ink3]</value>
-	</variable>
 	<variable name="VidView_Fact_country1">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.country1))">$INFO[Window(Home).Property(district.facts.country1)]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.done))">$LOCALIZE[31525]</value>
-	</variable>
-	<variable name="VidView_FactInk_country1">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.country1))">$VAR[DS_Ink]</value>
-		<value>$VAR[DS_Ink3]</value>
 	</variable>
 	<!-- nothing known about a title: no card. district_facts.py says so (district.facts.none) once it has looked; an
 	     add-on's title brings its names itself, or TMDb Helper's service has them a little later -->
@@ -703,12 +687,19 @@
 					<height>36</height>
 					<aligny>center</aligny>
 					<font>ui_24_reg</font>
-					<textcolor>$VAR[VidView_FactInk_$PARAM[name]]</textcolor>
+					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$VAR[VidView_Fact_$PARAM[name]]</label>
 				</control>
 				<include content="VidView_WaitGroup">
 					<param name="cond" value="$EXP[VidView_FactsShow] + String.IsEmpty(Window(Home).Property(district.facts.$PARAM[name])) + String.IsEmpty(Window(Home).Property(district.facts.done))"/>
-					<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="11"/><param name="w" value="240"/><param name="h" value="28"/></include>
+					<!-- at its real size, not halved like VidView_Wait: this line is in a grouplist, which cuts by the size before the zoom -->
+					<control type="image">
+						<left>34</left>
+						<top>11</top>
+						<width>190</width>
+						<height>14</height>
+						<texture border="7" colordiffuse="$VAR[DS_BtnGlass]">district/rr6_fill.png</texture>
+					</control>
 				</include>
 			</control>
 		</definition>
@@ -940,6 +931,16 @@
 		</definition>
 	</include>
 	<!-- window pieces -->
+	<!-- Grid names the focused item beside the title, as Wall does. The narrower the title, the more room it gets, and more again
+	     over Kodi's films and shows, whose numbers on the right are short (HeadRoom): hidden textboxes of one line hold the title
+	     (7800-7803) and the item (7804); more than one page = it is wider -->
+	<expression name="VidView_GridNamed">Control.IsVisible(500) + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder</expression>
+	<expression name="VidView_HeadOver130">Integer.IsGreater(Container(7800).NumPages,1)</expression>
+	<expression name="VidView_HeadOver200">Integer.IsGreater(Container(7801).NumPages,1)</expression>
+	<expression name="VidView_HeadOver260">Integer.IsGreater(Container(7802).NumPages,1)</expression>
+	<expression name="VidView_HeadOver320">Integer.IsGreater(Container(7803).NumPages,1)</expression>
+	<expression name="VidView_HeadItemLong">Integer.IsGreater(Container(7804).NumPages,1)</expression>
+	<expression name="VidView_HeadRoom">$EXP[VidView_IsLibMovies] | $EXP[VidView_IsLibShows]</expression>
 	<include name="VidView_Header">
 		<control type="group">
 			<left>680</left>
@@ -948,6 +949,51 @@
 			<height>112</height>
 			<!-- not over the episodes of a show: its name is on the left, the numbers are beside the seasons (VidView_SeasonBar) -->
 			<visible>!$EXP[VidView_Wide] + ![$EXP[VidView_NoHead]]</visible>
+			<control type="textbox" id="7800">
+				<left>0</left>
+				<top>0</top>
+				<width>130</width>
+				<height>40</height>
+				<font>serif_38</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$VAR[VidView_Title]</label>
+			</control>
+			<control type="textbox" id="7801">
+				<left>0</left>
+				<top>0</top>
+				<width>200</width>
+				<height>40</height>
+				<font>serif_38</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$VAR[VidView_Title]</label>
+			</control>
+			<control type="textbox" id="7802">
+				<left>0</left>
+				<top>0</top>
+				<width>260</width>
+				<height>40</height>
+				<font>serif_38</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$VAR[VidView_Title]</label>
+			</control>
+			<control type="textbox" id="7803">
+				<left>0</left>
+				<top>0</top>
+				<width>320</width>
+				<height>40</height>
+				<font>serif_38</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$VAR[VidView_Title]</label>
+			</control>
+			<control type="textbox" id="7804">
+				<left>0</left>
+				<top>0</top>
+				<width>200</width>
+				<height>32</height>
+				<font>ui_22_semibold</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+			</control>
 			<control type="grouplist">
 				<left>20</left>
 				<top>4</top>
@@ -965,7 +1011,27 @@
 					<aligny>center</aligny>
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
-					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + ![$EXP[VidView_GridNamed]]</visible>
+				</control>
+				<control type="label">
+					<width max="400">auto</width>
+					<top>-4</top>
+					<height>48</height>
+					<font>serif_38</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$VAR[VidView_Title]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadItemLong]</visible>
+				</control>
+				<control type="label">
+					<width max="490">auto</width>
+					<top>-4</top>
+					<height>48</height>
+					<font>serif_38</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$VAR[VidView_Title]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + !$EXP[VidView_HeadItemLong]</visible>
 				</control>
 				<control type="label">
 					<width max="300">auto</width>
@@ -986,6 +1052,107 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$VAR[VidView_Title]</label>
 					<visible>[$EXP[VidView_HeadWide]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+				</control>
+				<!-- Grid: the focused item and its year -->
+				<control type="label">
+					<width max="665">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + !$EXP[VidView_HeadOver130] + [$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="560">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + !$EXP[VidView_HeadOver130] + ![$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="595">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver130] + !$EXP[VidView_HeadOver200] + [$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="490">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver130] + !$EXP[VidView_HeadOver200] + ![$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="535">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver200] + !$EXP[VidView_HeadOver260] + [$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="430">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver200] + !$EXP[VidView_HeadOver260] + ![$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="475">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver260] + !$EXP[VidView_HeadOver320] + [$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="370">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver260] + !$EXP[VidView_HeadOver320] + ![$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="395">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver320] + [$EXP[VidView_HeadRoom]]</visible>
+				</control>
+				<control type="label">
+					<width max="290">auto</width>
+					<top>-3</top>
+					<height>48</height>
+					<font>ui_22_semibold</font>
+					<aligny>center</aligny>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver320] + ![$EXP[VidView_HeadRoom]]</visible>
 				</control>
 				<!-- beside the title only while the buttons are there; else at the right edge, see below -->
 				<control type="label">
@@ -1036,7 +1203,27 @@
 				<label>$VAR[VidView_Title]</label>
 			</control>
 			<control type="label">
-				<width max="920">auto</width>
+				<width max="700">auto</width>
+				<top>-3</top>
+				<height>48</height>
+				<font>ui_22_semibold</font>
+				<aligny>center</aligny>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+				<visible>[$EXP[VidView_WallItem]] + ![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
+			</control>
+			<control type="label">
+				<width max="490">auto</width>
+				<top>-3</top>
+				<height>48</height>
+				<font>ui_22_semibold</font>
+				<aligny>center</aligny>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
+				<visible>[$EXP[VidView_WallItem]] + [$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
+			</control>
+			<control type="label">
+				<width max="380">auto</width>
 				<top>-3</top>
 				<height>48</height>
 				<font>ui_22_semibold</font>
@@ -1047,7 +1234,7 @@
 				<include>Anim_FadeVisible</include>
 			</control>
 			<control type="label">
-				<width max="752">auto</width>
+				<width max="380">auto</width>
 				<top>-3</top>
 				<height>48</height>
 				<font>ui_22_semibold</font>
@@ -1059,15 +1246,15 @@
 			</control>
 		</control>
 		<control type="label">
-			<left>640</left>
+			<left>1420</left>
 			<top>173</top>
-			<width>1160</width>
+			<width>380</width>
 			<height>48</height>
 			<font>ui_22_semibold</font>
 			<align>right</align>
 			<aligny>center</aligny>
 			<textcolor>$VAR[DS_Ink2]</textcolor>
-			<label>$VAR[VidView_WideCaption]</label>
+			<label>$VAR[VidView_Caption]</label>
 			<visible>$EXP[VidView_Wide] + !Control.IsVisible(502) + [$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 			<!-- the buttons fade out first -->
 			<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
@@ -1149,8 +1336,10 @@
 			<include>DS_Hidden</include>
 		</control>
 	</include>
+	<!-- Wall names the focused item beside the title, as its posters have no name -->
+	<expression name="VidView_WallItem">Control.IsVisible(501) + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder</expression>
 	<variable name="VidView_WideCaption">
-		<value condition="Control.IsVisible(501) + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder">$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]  ·  $VAR[VidView_Caption]</value>
+		<value condition="$EXP[VidView_WallItem]">·  $VAR[VidView_Caption]</value>
 		<value>$VAR[VidView_Caption]</value>
 	</variable>
 	<variable name="VidView_InProgressLabel">
@@ -1512,13 +1701,13 @@
 					<include content="VidView_WaitGroup">
 						<param name="cond" value="$EXP[VidView_FactsWait]"/>
 						<include content="VidView_Wait"><param name="x" value="2"/><param name="y" value="22"/><param name="w" value="40"/><param name="h" value="40"/></include>
-						<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="25"/><param name="w" value="300"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="25"/><param name="w" value="380"/><param name="h" value="28"/></include>
 						<include content="VidView_Wait"><param name="x" value="2"/><param name="y" value="58"/><param name="w" value="40"/><param name="h" value="40"/></include>
-						<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="61"/><param name="w" value="240"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="34"/><param name="y" value="61"/><param name="w" value="380"/><param name="h" value="28"/></include>
 						<include content="VidView_Wait"><param name="x" value="262"/><param name="y" value="22"/><param name="w" value="40"/><param name="h" value="40"/></include>
-						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="25"/><param name="w" value="280"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="25"/><param name="w" value="380"/><param name="h" value="28"/></include>
 						<include content="VidView_Wait"><param name="x" value="262"/><param name="y" value="58"/><param name="w" value="40"/><param name="h" value="40"/></include>
-						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="61"/><param name="w" value="220"/><param name="h" value="28"/></include>
+						<include content="VidView_Wait"><param name="x" value="294"/><param name="y" value="61"/><param name="w" value="380"/><param name="h" value="28"/></include>
 					</include>
 				</control>
 			</control>
