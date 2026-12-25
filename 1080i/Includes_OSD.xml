@@ -6,8 +6,10 @@
 	<expression name="OSD_AutoHideBlocked">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(subtitlesearch) | Window.IsVisible(contextmenu) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(musicplaylist) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide) | !String.IsEmpty(Window(Home).Property(district.osd.chapterwait))</expression>
 	<expression name="OSD_PanelOpen">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(movieinformation) | Window.IsVisible(contextmenu)</expression>
 	<expression name="OSD_SeekBarHidden">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(sliderdialog) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(videobookmarks) | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(movieinformation)</expression>
+	<expression name="OSD_SeekBarShown">Window.IsVisible(seekbar) + ![$EXP[OSD_SeekBarHidden]]</expression>
 	<expression name="OSD_HasChapters">Integer.IsGreater(Player.ChapterCount,1)</expression>
-	<expression name="OSD_HasPrevNext">Integer.IsGreater(Player.ChapterCount,1) | Integer.IsGreater(Playlist.Length(video),1) | Player.HasSceneMarkers</expression>
+	<!-- live TV: a playlist of before stays filled, but does not belong to it -->
+	<expression name="OSD_HasPrevNext">Integer.IsGreater(Player.ChapterCount,1) | [Integer.IsGreater(Playlist.Length(video),1) + !VideoPlayer.Content(livetv)] | Player.HasSceneMarkers</expression>
 	<expression name="OSD_SeekActive">Player.Seeking | Player.HasPerformedSeek(3) | !String.IsEmpty(Player.SeekNumeric)</expression>
 	<!-- what comes next and when it ends: for live TV from the TV guide, nothing without one. There Kodi's VideoPlayer.offset(1)
 	     is the programme that is on and Player.FinishTime the current time -->
@@ -34,6 +36,8 @@
 		<value condition="VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value condition="Player.HasAudio + !Player.HasVideo">$INFO[MusicPlayer.Title]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.Title)">$INFO[VideoPlayer.Title]</value>
+		<!-- live TV without a TV guide -->
+		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.ChannelName]</value>
 		<value>$INFO[Player.Title]</value>
 	</variable>
 	<variable name="OSD_EpisodeCode">
@@ -61,7 +65,7 @@
 	<expression name="OSD_LiveChannel">PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
 	<!-- live: the channel first, so a channel preview (up / down, Player.ChannelPreviewActive) shows where you are -->
 	<variable name="OSD_ShortTitle">
-		<value condition="$EXP[OSD_LiveChannel] + !String.IsEmpty(VideoPlayer.ChannelName)">$INFO[VideoPlayer.ChannelNumberLabel,,  ]$INFO[VideoPlayer.ChannelName]$VAR[OSD_Title,  ·  ,]</value>
+		<value condition="$EXP[OSD_LiveChannel] + !String.IsEmpty(VideoPlayer.ChannelName)">$INFO[VideoPlayer.ChannelNumberLabel,,  ]$INFO[VideoPlayer.ChannelName]$INFO[VideoPlayer.Title,  ·  ,]</value>
 		<value condition="VideoPlayer.Content(episodes)">$VAR[OSD_Title]$VAR[OSD_EpisodeCode,  ·  ,]</value>
 		<value condition="Player.HasAudio + !Player.HasVideo">$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 		<value>$VAR[OSD_Title]</value>
@@ -368,17 +372,17 @@
 		<param name="label_color">$VAR[DS_Ink2]</param>
 		<definition>
 			<control type="image">
-				<left>8</left>
+				<left>12</left>
 				<top>12</top>
-				<width>320</width>
-				<height>180</height>
-				<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+				<width>332</width>
+				<height>187</height>
+				<texture diffuse="district/mask_land_368x207.png" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
 			</control>
 			<control type="label">
-				<left>8</left>
+				<left>12</left>
 				<top>12</top>
-				<width>320</width>
-				<height>180</height>
+				<width>332</width>
+				<height>187</height>
 				<align>center</align>
 				<font>num_20</font>
 				<textcolor>$VAR[DS_Ink3]</textcolor>
@@ -386,28 +390,36 @@
 				<visible>String.IsEmpty(ListItem.Art(thumb))</visible>
 			</control>
 			<control type="image">
-				<left>8</left>
+				<left>12</left>
 				<top>12</top>
-				<width>320</width>
-				<height>180</height>
-				<aspectratio>scale</aspectratio>
+				<width>332</width>
+				<height>187</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
 				<fadetime>170</fadetime>
-				<texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+				<texture background="true" diffuse="district/mask_land_368x207.png">$INFO[ListItem.Art(thumb)]</texture>
 				<visible>!String.IsEmpty(ListItem.Art(thumb))</visible>
 			</control>
+			<!-- a fine edge: a dark picture would vanish in the gradient -->
+			<control type="image">
+				<left>11</left>
+				<top>11</top>
+				<width>334</width>
+				<height>189</height>
+				<texture border="28" colordiffuse="2effffff">district/ring_14.png</texture>
+			</control>
 			<control type="label">
-				<left>8</left>
-				<top>206</top>
-				<width>320</width>
+				<left>12</left>
+				<top>212</top>
+				<width>332</width>
 				<height>30</height>
 				<font>ui_22_bold</font>
 				<textcolor>$PARAM[label_color]</textcolor>
 				<label>$INFO[ListItem.Label]</label>
 			</control>
 			<control type="label">
-				<left>8</left>
-				<top>238</top>
-				<width>320</width>
+				<left>12</left>
+				<top>242</top>
+				<width>332</width>
 				<height>26</height>
 				<font>num_20</font>
 				<textcolor>$VAR[DS_Ink3]</textcolor>

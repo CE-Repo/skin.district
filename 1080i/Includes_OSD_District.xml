@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Video OSD and fullscreen info pieces. -->
 <includes>
-	<constant name="dlosd_track_x">252</constant>
-	<constant name="dlosd_track_w">1410</constant>
-	<constant name="dlosd_panel_x">80</constant>
-	<constant name="dlosd_panel_w">1760</constant>
 	<expression name="DSOSD_SegAtmos">String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="DSOSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
 	<expression name="DSOSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
@@ -24,7 +20,7 @@
 	<expression name="DSOSD_On_year">!Skin.HasSetting(district.hero.hide.year) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)</expression>
 	<expression name="DSOSD_On_genre">!Skin.HasSetting(district.hero.hide.genre) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre)</expression>
 	<expression name="DSOSD_On_end">!Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd]</expression>
-	<!-- the end time in the info row (DSOSD_InfoRow): only while the info line has no "Ends at" badge -->
+	<!-- the end time below the bar (DSOSD_TimeRow): only while the info line has no "Ends at" badge -->
 	<expression name="DSOSD_RowEnd">Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd]</expression>
 	<expression name="DSOSD_HasPills">$EXP[DSOSD_On_res] | $EXP[DSOSD_On_hdr] | $EXP[DSOSD_On_audio] | $EXP[DSOSD_On_atmos] | $EXP[DSOSD_On_stars] | $EXP[DSOSD_On_episode] | $EXP[DSOSD_On_eptitle] | $EXP[DSOSD_On_artist] | $EXP[DSOSD_On_album] | $EXP[DSOSD_On_age] | $EXP[DSOSD_On_year] | $EXP[DSOSD_On_genre] | $EXP[DSOSD_On_end]</expression>
 	<!-- the badges' texts: the same as on Home and in the library (DS_BadgeRes..., DS_MarkCodec..., Home_HeroGenre,
@@ -335,12 +331,15 @@
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<expression name="DSOSD_NoPoster">String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster)) + String.IsEmpty(Player.Art(thumb))</expression>
+	<expression name="DSOSD_ChannelLogo">VideoPlayer.Content(livetv) + String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster))</expression>
 	<variable name="DSOSD_SleepLabel">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.sleepafter))">$LOCALIZE[31608]</value>
 		<value>$LOCALIZE[31609]</value>
 	</variable>
+	<!-- not in the moment after a jump: the player always fills its buffer anew there -->
+	<expression name="DSOSD_Buffering">Player.Caching + !$EXP[OSD_SeekActive]</expression>
 	<variable name="DSOSD_State">
-		<value condition="Player.Caching">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
+		<value condition="$EXP[DSOSD_Buffering]">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
 		<value condition="!String.IsEmpty(Player.SeekNumeric)">$LOCALIZE[31610] $INFO[Player.SeekNumeric]</value>
 		<value condition="$EXP[OSD_HasSkipStep]">$LOCALIZE[31611] $VAR[OSD_SkipValue]</value>
 		<value condition="Player.Forwarding">$LOCALIZE[31125] $VAR[OSD_Speed]</value>
@@ -352,8 +351,8 @@
 		<value>district/icons/26/pause.png</value>
 	</variable>
 	<variable name="PC_Kicker">
-		<value condition="[Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[DSOSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
-		<value condition="Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding | $EXP[OSD_HasSkipStep]">$VAR[DSOSD_State]</value>
+		<value condition="[$EXP[DSOSD_HasState]] + Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$VAR[DSOSD_State]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
+		<value condition="$EXP[DSOSD_HasState]">$VAR[DSOSD_State]</value>
 		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
@@ -395,6 +394,21 @@
 			<visible>Control.HasFocus(88)</visible>
 			<include>Anim_FadeVisible</include>
 		</control>
+	</include>
+	<!-- the same gradient, even over the whole width: seek bar, full screen info and chapters. top and height: how far
+	     it reaches up; it may end below the screen, so that it is as soft for a low window as for a high one -->
+	<include name="DSOSD_FloorEven">
+		<param name="top">100</param>
+		<param name="height">980</param>
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>$PARAM[top]</top>
+				<width>screen_w</width>
+				<height>$PARAM[height]</height>
+				<texture colordiffuse="$VAR[DSOSD_FloorInk]">district/osd_floor_full.png</texture>
+			</control>
+		</definition>
 	</include>
 	<!-- one line of badges in the Video OSD: brighter than on a card. id: to ask whether it is wider than its place -->
 	<include name="DSOSD_BadgeLine">
@@ -525,6 +539,23 @@
 					<height>$PARAM[poster_h]</height>
 					<aspectratio scalediffuse="false">scale</aspectratio>
 					<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_ArtDim]">$VAR[DSOSD_Poster]</texture>
+					<visible>!$EXP[DSOSD_ChannelLogo]</visible>
+				</control>
+				<!-- live TV: the channel's logo, whole -->
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[poster_w]</width>
+					<height>$PARAM[poster_h]</height>
+					<visible>$EXP[DSOSD_ChannelLogo]</visible>
+					<control type="image">
+						<left>20</left>
+						<top>20</top>
+						<right>20</right>
+						<bottom>20</bottom>
+						<aspectratio>keep</aspectratio>
+						<texture background="true" fallback="district/osd_channel.png">$INFO[Player.Art(thumb)]</texture>
+					</control>
 				</control>
 				<control type="image">
 					<left>$PARAM[ph_x]</left>
@@ -746,7 +777,7 @@
 		</control>
 	</include>
 	<!-- below the bar: position, "Paused" / "Skip +30" ..., chapter | when it ends, total length. The badge's dark ground
-	     is a line of its own under it, with the same texts unseen for the same places (as DSOSD_StateChip) -->
+	     is a line of its own under it, with the same texts unseen for the same places -->
 	<include name="DSOSD_TimeLine">
 		<param name="ink">$VAR[DS_Ink]</param>
 		<param name="chip">$VAR[DS_GlassFocus]</param>
@@ -807,48 +838,52 @@
 			</control>
 		</definition>
 	</include>
-	<expression name="DSOSD_HasState">$EXP[OSD_HasSkipStep] | Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding</expression>
+	<expression name="DSOSD_HasState">$EXP[OSD_HasSkipStep] | Player.Paused | $EXP[DSOSD_Buffering] | Player.Forwarding | Player.Rewinding</expression>
 	<include name="DSOSD_TimeRow">
-		<include content="DSOSD_TimeLine">
-			<param name="ink" value="00ffffff"/>
-			<param name="chip" value="$VAR[DS_SurfaceOsd]"/>
-			<param name="chip_ink" value="00ffffff"/>
-			<param name="chapter" value="false"/>
-			<param name="visible" value="$EXP[DSOSD_HasState]"/>
-		</include>
-		<include>DSOSD_TimeLine</include>
-		<control type="grouplist">
-			<left>1040</left>
-			<top>872</top>
-			<width>800</width>
-			<height>40</height>
-			<orientation>horizontal</orientation>
-			<align>right</align>
-			<itemgap>16</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<control type="label">
-				<width>auto</width>
+		<!-- end: in the Video OSD only while the badges do not show it -->
+		<param name="end">$EXP[DSOSD_RowEnd]</param>
+		<definition>
+			<include content="DSOSD_TimeLine">
+				<param name="ink" value="00ffffff"/>
+				<param name="chip" value="$VAR[DS_SurfaceOsd]"/>
+				<param name="chip_ink" value="00ffffff"/>
+				<param name="chapter" value="false"/>
+				<param name="visible" value="$EXP[DSOSD_HasState]"/>
+			</include>
+			<include>DSOSD_TimeLine</include>
+			<control type="grouplist">
+				<left>1040</left>
+				<top>872</top>
+				<width>800</width>
 				<height>40</height>
-				<font>ui_22</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$LOCALIZE[31659] $VAR[OSD_End]</label>
-				<visible>$EXP[DSOSD_RowEnd]</visible>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>16</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="label">
+					<width>auto</width>
+					<height>40</height>
+					<font>ui_22</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$LOCALIZE[31659] $VAR[OSD_End]</label>
+					<visible>[$PARAM[end]]</visible>
+				</control>
+				<control type="image">
+					<top>10</top>
+					<width>2</width>
+					<height>20</height>
+					<texture colordiffuse="59ffffff">common/white.png</texture>
+					<visible>[$PARAM[end]] + !String.IsEmpty(Player.Duration)</visible>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>40</height>
+					<font>num_22</font>
+					<label>$INFO[Player.Duration]</label>
+					<visible>!String.IsEmpty(Player.Duration)</visible>
+				</control>
 			</control>
-			<control type="image">
-				<top>10</top>
-				<width>2</width>
-				<height>20</height>
-				<texture colordiffuse="59ffffff">common/white.png</texture>
-				<visible>$EXP[DSOSD_RowEnd] + !String.IsEmpty(Player.Duration)</visible>
-			</control>
-			<control type="label">
-				<width>auto</width>
-				<height>40</height>
-				<font>num_22</font>
-				<label>$INFO[Player.Duration]</label>
-				<visible>!String.IsEmpty(Player.Duration)</visible>
-			</control>
-		</control>
+		</definition>
 	</include>
 	<!-- pieces -->
 	<include name="DSOSD_Scrims">
@@ -893,277 +928,18 @@
 			</control>
 		</definition>
 	</include>
-	<include name="DSOSD_TitleRow">
-		<param name="top">722</param>
-		<param name="poster_w">72</param>
-		<param name="poster_h">108</param>
-		<param name="poster_mask">district/mask_poster_72x108.png</param>
-		<param name="ph_x">20</param>
-		<param name="ph_y">38</param>
-		<param name="ph_size">32</param>
-		<param name="ph_icon">district/icons/32/film.png</param>
-		<param name="text_x">100</param>
-		<param name="logo_top">4</param>
-		<param name="logo_w">480</param>
-		<param name="logo_h">64</param>
-		<param name="pills_top">78</param>
-		<param name="text_w">900</param>
-		<param name="sub_w">900</param>
-		<!-- split: codec pills left, the rest right-aligned at the right edge -->
-		<param name="split">false</param>
-		<definition>
-			<control type="group">
-				<left>128</left>
-				<top>$PARAM[top]</top>
-				<width>1664</width>
-				<height>108</height>
-				<control type="group">
-					<width>$PARAM[poster_w]</width>
-					<height>$PARAM[poster_h]</height>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>$PARAM[poster_w]</width>
-						<height>$PARAM[poster_h]</height>
-						<texture diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
-					</control>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>$PARAM[poster_w]</width>
-						<height>$PARAM[poster_h]</height>
-						<aspectratio scalediffuse="false">scale</aspectratio>
-						<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_ArtDim]">$VAR[DSOSD_Poster]</texture>
-					</control>
-					<control type="image">
-						<left>$PARAM[ph_x]</left>
-						<top>$PARAM[ph_y]</top>
-						<width>$PARAM[ph_size]</width>
-						<height>$PARAM[ph_size]</height>
-						<texture colordiffuse="$VAR[DS_Ink3]">$PARAM[ph_icon]</texture>
-						<visible>$EXP[DSOSD_NoPoster]</visible>
-					</control>
-				</control>
-				<control type="group">
-					<left>$PARAM[text_x]</left>
-					<top>4</top>
-					<width>$PARAM[text_w]</width>
-					<include content="T_OSD_Title">
-						<param name="label" value="$VAR[OSD_Title]"/>
-						<param name="logo" value="$EXP[DS_LogoOSD]"/>
-						<param name="logoimg" value="$VAR[DS_LogoImgOSD]"/>
-						<param name="logo_top" value="$PARAM[logo_top]"/>
-						<param name="logo_w" value="$PARAM[logo_w]"/>
-						<param name="logo_h" value="$PARAM[logo_h]"/>
-						<param name="color" value="$VAR[DS_Ink]"/>
-					</include>
-				</control>
-				<control type="grouplist">
-					<left>$PARAM[text_x]</left>
-					<top>$PARAM[pills_top]</top>
-					<width>$PARAM[sub_w]</width>
-					<height>28</height>
-					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[DSOSD_HasPills] + ![$PARAM[split]]</visible>
-					<include>DSOSD_Pills</include>
-				</control>
-				<!-- split: codecs on the left ... -->
-				<control type="grouplist">
-					<left>$PARAM[text_x]</left>
-					<top>$PARAM[pills_top]</top>
-					<width>$PARAM[sub_w]</width>
-					<height>28</height>
-					<orientation>horizontal</orientation>
-					<itemgap>10</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[DSOSD_HasPills] + $PARAM[split]</visible>
-					<include content="DSOSD_Pills">
-						<param name="meta" value="false"/>
-					</include>
-				</control>
-				<!-- ... everything from the stars on right-aligned at the right edge (1664) -->
-				<control type="grouplist">
-					<left>$PARAM[text_x]</left>
-					<top>$PARAM[pills_top]</top>
-					<right>0</right>
-					<height>28</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<itemgap>10</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[DSOSD_HasPills] + $PARAM[split]</visible>
-					<include content="DSOSD_Pills">
-						<param name="codec" value="false"/>
-					</include>
-				</control>
-				<!-- top right: the time, a little larger than the temperature (DSOSD_InfoRow) -->
-				<control type="grouplist">
-					<left>980</left>
-					<top>16</top>
-					<width>684</width>
-					<height>40</height>
-					<orientation>horizontal</orientation>
-					<align>right</align>
-					<itemgap>12</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<control type="image">
-						<top>8</top>
-						<width>24</width>
-						<height>24</height>
-						<texture colordiffuse="$VAR[DS_Ink2]">district/icons/28/clock.png</texture>
-					</control>
-					<control type="label">
-						<left>-8</left>
-						<width max="560">auto</width>
-						<height>40</height>
-						<font>ui_26</font>
-						<textcolor>$VAR[DS_Ink2]</textcolor>
-						<label>$VAR[ClockLabel]</label>
-					</control>
-				</control>
-			</control>
-		</definition>
-	</include>
-	<include name="DSOSD_ProgressRow">
-		<param name="top">860</param>
-		<definition>
-			<control type="group">
-				<left>0</left>
-				<top>$PARAM[top]</top>
-				<width>screen_w</width>
-				<height>30</height>
-				<control type="label">
-					<left>128</left>
-					<top>0</top>
-					<width>110</width>
-					<height>30</height>
-					<font>num_22</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$VAR[OSD_SeekTimeLabel]</label>
-				</control>
-				<control type="label">
-					<left>1676</left>
-					<top>0</top>
-					<width>116</width>
-					<height>30</height>
-					<align>right</align>
-					<font>num_22</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$INFO[Player.TimeRemaining,−,]</label>
-				</control>
-				<include>DSOSD_Track</include>
-			</control>
-		</definition>
-	</include>
-	<include name="DSOSD_Track">
-		<control type="group">
-			<left>dlosd_track_x</left>
-			<top>9</top>
-			<width>dlosd_track_w</width>
-			<height>12</height>
-			<control type="group">
-				<left>0</left>
-				<top>0</top>
-				<width>dlosd_track_w</width>
-				<height>12</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<texture border="12,0,12,0" colordiffuse="$VAR[DS_Line2]">district/track_12_2x.png</texture>
-					<include>DS_Half</include>
-				</control>
-			</control>
-			<control type="group">
-				<left>0</left>
-				<top>0</top>
-				<width>dlosd_track_w</width>
-				<height>12</height>
-				<control type="progress">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<info>Player.ProgressCache</info>
-					<texturebg border="12,0,12,0" colordiffuse="clear">district/track_12_2x.png</texturebg>
-					<midtexture border="12,0,12,0" colordiffuse="$VAR[DS_Line2]">district/track_12_2x.png</midtexture>
-					<visible>Player.SeekEnabled</visible>
-					<include>DS_Half</include>
-				</control>
-			</control>
-			<control type="group">
-				<left>0</left>
-				<top>0</top>
-				<width>dlosd_track_w</width>
-				<height>12</height>
-				<control type="progress">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<info>Player.SeekBar</info>
-					<texturebg border="12,0,12,0" colordiffuse="clear">district/track_12_2x.png</texturebg>
-					<midtexture border="12,0,12,0" colordiffuse="$VAR[DS_Accent]">district/track_12_2x.png</midtexture>
-					<include>DS_Half</include>
-				</control>
-			</control>
-			<control type="ranges">
-				<left>0</left>
-				<top>-6</top>
-				<width>dlosd_track_w</width>
-				<height>24</height>
-				<texturebg>osd/slider_bg.png</texturebg>
-				<lefttexture/>
-				<midtexture/>
-				<righttexture colordiffuse="$VAR[DS_Ink2]">osd/tick.png</righttexture>
-				<info>Player.Chapters</info>
-				<visible>$EXP[OSD_HasChapters]</visible>
-			</control>
-			<control type="slider">
-				<left>-12</left>
-				<top>-14</top>
-				<width>1434</width>
-				<height>40</height>
-				<info>Player.SeekBar</info>
-				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
-				<textureslidernib colordiffuse="$VAR[DS_Surface]">district/nib_36_mask.png</textureslidernib>
-				<textureslidernibfocus colordiffuse="$VAR[DS_Surface]">district/nib_36_mask.png</textureslidernibfocus>
-				<visible>Player.SeekEnabled</visible>
-			</control>
-			<control type="slider">
-				<left>-12</left>
-				<top>-14</top>
-				<width>1434</width>
-				<height>40</height>
-				<info>Player.SeekBar</info>
-				<!-- bar texture must be as tall as the control and the nib (Kodi scales the nib by it) -->
-				<texturesliderbar>osd/slider_bg_40.png</texturesliderbar>
-				<textureslidernib colordiffuse="$VAR[DS_Ink]">district/nib_36.png</textureslidernib>
-				<textureslidernibfocus colordiffuse="$VAR[DS_Ink]">district/nib_36.png</textureslidernibfocus>
-				<visible>Player.SeekEnabled</visible>
-			</control>
-		</control>
-	</include>
 	<include name="DSOSD_Bubble">
-		<param name="top">0</param>
 		<param name="visible">true</param>
-		<!-- left: its place at the start, step: how far it goes with each percent -->
-		<param name="left">192</param>
-		<param name="step">14.1</param>
 		<definition>
 			<control type="group">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
+				<!-- its middle at the bar's start; with each percent it goes a hundredth of the bar further -->
+				<left>20</left>
+				<top>818</top>
 				<width>120</width>
 				<height>32</height>
 				<visible>$PARAM[visible]</visible>
-				<include content="DSOSD_BubbleSlide">
-					<param name="step" value="$PARAM[step]"/>
-				</include>
-				<!-- glass in the accent over the card's colour, as the state chip (DSOSD_StateChip) -->
+				<include>DSOSD_BubbleSlide</include>
+				<!-- glass in the accent over the card's colour, as the state badge (DSOSD_TimeLine) -->
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -1195,7 +971,7 @@
 		</definition>
 	</include>
 	<include name="DSOSD_BubbleSlide">
-		<param name="step">14.1</param>
+		<param name="step">17.6</param>
 		<definition>
 			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,0)">Conditional</animation>
 			<animation effect="slide" end="$PARAM[step],0" time="0" condition="Integer.IsGreater(Player.SeekBar,1)">Conditional</animation>
@@ -1330,100 +1106,6 @@
 		</include>
 		<onload condition="![!Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.osd.hideratings) + !$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]]">ClearProperty(district.rt.osdpath,home)</onload>
 	</include>
-	<include name="DSOSD_InfoRow">
-		<param name="weather">true</param>
-		<definition>
-			<control type="group">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>40</height>
-				<control type="group">
-					<top>4</top>
-					<visible>!$EXP[OSD_HasNext]</visible>
-					<include>Anim_FadeVisible</include>
-					<include content="VidView_RatingsBar">
-						<param name="width" value="$PARAM[ratings_w]"/>
-					</include>
-				</control>
-				<control type="group">
-					<top>4</top>
-					<visible>$EXP[OSD_HasNext]</visible>
-					<include>Anim_FadeVisible</include>
-					<include content="VidView_RatingsBar">
-						<param name="width" value="$PARAM[withnext_w]"/>
-					</include>
-				</control>
-			</control>
-			<control type="grouplist">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<itemgap>12</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>$EXP[OSD_HasNext] | [$PARAM[weather] + $EXP[DS_HasWeather]] | $EXP[DSOSD_RowEnd]</visible>
-				<control type="image">
-					<top>8</top>
-					<width>24</width>
-					<height>24</height>
-					<texture colordiffuse="$VAR[DS_AccentText]">district/icons/nextup.png</texture>
-					<visible>$EXP[OSD_HasNext]</visible>
-				</control>
-				<control type="label">
-					<width max="480">auto</width>
-					<height>40</height>
-					<font>ui_22_semibold</font>
-					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
-					<visible>$EXP[OSD_HasNext]</visible>
-				</control>
-				<!-- weather | when it ends (chequered flag), right-aligned at the end of the ratings row -->
-				<control type="image">
-					<top>9</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[DS_Ink2]">$VAR[DS_WeatherIcon22]</texture>
-					<visible>$PARAM[weather] + $EXP[DS_HasWeather]</visible>
-				</control>
-				<control type="label">
-					<left>-8</left>
-					<width>auto</width>
-					<height>40</height>
-					<font>ui_24</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$VAR[DS_WeatherShort]</label>
-					<visible>$PARAM[weather] + $EXP[DS_HasWeather]</visible>
-				</control>
-				<control type="image">
-					<left>8</left>
-					<top>9</top>
-					<width>2</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[DS_Line2]">common/white.png</texture>
-					<visible>$EXP[DSOSD_RowEnd] + [$EXP[OSD_HasNext] | [$PARAM[weather] + $EXP[DS_HasWeather]]]</visible>
-				</control>
-				<control type="image">
-					<left>8</left>
-					<top>9</top>
-					<width>22</width>
-					<height>22</height>
-					<texture colordiffuse="$VAR[DS_Ink2]">district/icons/22/finish.png</texture>
-					<visible>$EXP[DSOSD_RowEnd]</visible>
-				</control>
-				<control type="label">
-					<left>-8</left>
-					<width>auto</width>
-					<height>40</height>
-					<font>ui_24</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$VAR[OSD_End]</label>
-					<visible>$EXP[DSOSD_RowEnd]</visible>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<include name="DSOSD_Flag">
 		<param name="visible">true</param>
 		<definition>
@@ -1439,44 +1121,6 @@
 				<label>$PARAM[label]</label>
 				<enable>false</enable>
 				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
-	</include>
-	<!-- "Paused", "Skip +30" ...: glass in the accent colour. It lies on the video, so the dark of the OSD's card is under it
-	     (a layer of its own, with the same text unseen for the same width) -->
-	<include name="DSOSD_StateChip">
-		<definition>
-			<control type="grouplist">
-				<width>800</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<control type="button">
-					<width>auto</width>
-					<height>40</height>
-					<label>$VAR[DSOSD_State]</label>
-					<font>small_20_bold</font>
-					<textoffsetx>18</textoffsetx>
-					<disabledcolor>00ffffff</disabledcolor>
-					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DS_SurfaceOsd]">district/pill_40.png</texturenofocus>
-					<texturefocus border="20,0,20,0" colordiffuse="$VAR[DS_SurfaceOsd]">district/pill_40.png</texturefocus>
-					<enable>false</enable>
-				</control>
-			</control>
-			<control type="grouplist">
-				<width>800</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<control type="button">
-					<width>auto</width>
-					<height>40</height>
-					<label>$VAR[DSOSD_State]</label>
-					<font>small_20_bold</font>
-					<textoffsetx>18</textoffsetx>
-					<disabledcolor>$VAR[DS_GlassText]</disabledcolor>
-					<texturenofocus border="20,0,20,0" colordiffuse="$VAR[DS_GlassFocus]">district/pill_40.png</texturenofocus>
-					<texturefocus border="20,0,20,0" colordiffuse="$VAR[DS_GlassFocus]">district/pill_40.png</texturefocus>
-					<enable>false</enable>
-				</control>
 			</control>
 		</definition>
 	</include>
@@ -2017,6 +1661,37 @@
 		</definition>
 	</include>
 	<!-- statistics button: TinyPPI when it is installed and enabled (its service opens the overlay), else Kodi's player process info -->
+	<!-- a button with words on the gradient: only the one in focus gets a face, as DSOSD_Button. As wide as its text -->
+	<include name="DSOSD_TextButton">
+		<param name="visible">true</param>
+		<param name="onleft_if">true</param>
+		<param name="onleft2">noop</param>
+		<param name="onleft2_if">false</param>
+		<param name="onright_if">true</param>
+		<param name="onright2">noop</param>
+		<param name="onright2_if">false</param>
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>auto</width>
+				<height>64</height>
+				<label>$PARAM[label]</label>
+				<font>ui_22_semibold</font>
+				<align>center</align>
+				<textoffsetx>28</textoffsetx>
+				<textcolor>$VAR[DS_BtnInk]</textcolor>
+				<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
+				<texturefocus border="32,0,32,0" colordiffuse="$VAR[DS_GlassFocus]">district/btn_64.png</texturefocus>
+				<texturenofocus border="32,0,32,0" colordiffuse="clear">district/btn_64.png</texturenofocus>
+				<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
+				<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
+				<onright condition="$PARAM[onright_if]">$PARAM[onright]</onright>
+				<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
 	<variable name="DSOSD_StatsAction">
 		<value condition="System.AddonIsEnabled(script.tinyppi)">RunAddon(script.tinyppi)</value>
 		<value>Action(PlayerProcessInfo)</value>
