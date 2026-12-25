@@ -1,8 +1,7 @@
 """Film colour (Skin settings > Colours > Interface colour: Film colour): the accent follows the focused film.
 
-It colours only the accent tokens. Backgrounds,
-cards and text stay black and white; the accent (buttons, the active menu item, progress lines, focus ring, halo)
-takes the film's hue.
+It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of menus,
+dialogs, notifications and the OSD. Backgrounds, cards and text stay as they are.
 
 Where the colour comes from
     First the clearlogo the video info or Home's spotlight (while its buttons show) shows ($VAR[DSPy_Logo],
@@ -21,6 +20,11 @@ The buttons of Home's spotlight and of the video info have a colour of their own
 of the clearlogo shown, on Home the spotlight's or the focused card's ($VAR[DSPy_BtnLogo]), without a usable one the
 fanart's ($VAR[DSPy_BtnFanart]), while the rest of Home takes the focused card's cover. Only the
 focused button shows it.
+
+The menus and dialogs (Includes_District.xml, DSPyE_Menu) have one too, panels and accent (DialogColour,
+Window(Home).Property(district.dlg.*)): on Home and the video info that of the buttons, elsewhere that of the focused
+item's clearlogo ($VAR[DSPy_ShownLogo]), without a usable one its artwork's, during video playback the playing video's.
+It follows the page, so it is there before a dialog opens; while one is open, and on pages without a title, it stays.
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
@@ -61,6 +65,7 @@ PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
 BUTTONS = 'district.btn.'  # the same tokens for the buttons of Home's spotlight (ButtonColour)
+DIALOGS = 'district.dlg.'  # the same tokens and those of the panels (PANELS) for the menus and dialogs (DialogColour)
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
 RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
@@ -83,8 +88,8 @@ GREY_TO = 0.07
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
-# the dark panels of menus, dialogs, notifications and the OSD in the last film's hue: the tokens of district_ground.derive(),
-# as Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
+# the dark panels of notifications and the OSD in the last film's hue: the tokens of district_ground.derive(), as
+# Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
 # while the accent on show is a film's
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
@@ -94,7 +99,9 @@ BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defau
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 HOME_FANART = '$VAR[DSPy_HomeFanart]'
 LOGO = '$VAR[DSPy_Logo]'
-# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same
+SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'  # in the library the focused item's (DialogColour)
+# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same;
+# 'menu': a menu or dialog is open, nothing changes
 PLAIN = '$VAR[DSPy_Plain]'
 # ButtonColour: Home or the video info shows a title ('1'), its clearlogo, its fanart
 BUTTON_LABELS = ('$VAR[DSPy_BtnOn]', '$VAR[DSPy_BtnLogo]', '$VAR[DSPy_BtnFanart]')
@@ -324,6 +331,13 @@ def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
     return {'accent': 'ff' + accent, 'accenttext': 'ff' + accent, 'onaccent': 'ff' + on, 'halo': HALO_ALPHA + accent}
 
 
+def interface(film, look):
+    """palette() at the settings look (FilmColour.look), with the text on the glass buttons ($VAR[DS_GlassText])."""
+    colours = palette(film, *look[:3])
+    colours['btntext'] = button_text(colours['accent'][2:])
+    return colours
+
+
 def film_ground(film, ground, level):
     """The film's colour as a background colour: its hue in the tone of the picker's colours; the greyer the film, the
     closer to the chosen background colour ground."""
@@ -334,8 +348,10 @@ def film_ground(film, ground, level):
     return district_ground.dark_enough(lab_hex(mix_lab(lab(ground), tinted, weight)))
 
 
-def panel_colours(film, ground, level):
+def panel_colours(film, look):
+    """The panels' tokens in the film's hue, at the settings look (FilmColour.look)."""
     import district_ground
+    _, _, level, ground = look
     colours = district_ground.derive(film_ground(film, ground, level))
     for name in ('surface', 'raised'):
         colours[name + '.rgb'] = colours[name][2:]
@@ -597,6 +613,23 @@ class Fader:
         self.home.clearProperty(self.prefix + RGB)
 
 
+class Panels:
+    """The panel_colours() on show, as properties."""
+
+    def __init__(self, home, prefix):
+        self.home = home
+        self.prefix = prefix
+        self.shown = {}
+
+    def show(self, colours):
+        for name in set(self.shown) - set(colours):
+            self.home.clearProperty(self.prefix + name)
+        for name, value in colours.items():
+            if self.shown.get(name) != value:
+                self.home.setProperty(self.prefix + name, value)
+        self.shown = colours
+
+
 def playing_file(player):
     try:
         return player.getPlayingFile() if player.isPlayingVideo() else ''
@@ -607,9 +640,11 @@ def playing_file(player):
 class ButtonColour:
     """The colour of the spotlight's buttons on Home: the clearlogo's, else the fanart's, else the default."""
 
+    PREFIX = BUTTONS
+
     def __init__(self, home, cache):
         self.cache = cache
-        self.fader = Fader(home, BUTTONS)
+        self.fader = Fader(home, self.PREFIX)
         self.fader.clear()
         self.last = ''
         self.seen, self.since, self.done = None, 0.0, False
@@ -619,30 +654,55 @@ class ButtonColour:
         self.last, self.seen = '', None
 
     def update(self, values, now, look):
-        """values: of BUTTON_LABELS; look: palette()'s settings. True while something moves."""
+        """values: of BUTTON_LABELS; look: the settings (FilmColour.look). True while something moves."""
         pending = False
-        if values[0]:  # else another window or dialog is in front: the colour stays
+        if values[0]:  # else another window or dialog is in front: the last title's colour comes and stays
             value = tuple(values[1:])
             if value != self.seen:
                 self.seen, self.since, self.done = value, now, False
-            if not self.done:
-                known = self.cache.known(*value)
-                if now - self.since >= (SETTLE if known else DECODE_SETTLE):
-                    self.done = True
-                    rgb = known or self.cache.pick(*value) or ('' if self.cache.broken else NEUTRAL)
-                    if rgb and rgb != self.last:
-                        self.last = rgb
-                        self.show(look)
-                else:
-                    pending = True
+        if self.seen and not self.done:
+            known = self.cache.known(*self.seen)
+            if now - self.since >= (SETTLE if known else DECODE_SETTLE):
+                self.done = True
+                rgb = known or self.cache.pick(*self.seen) or ('' if self.cache.broken else NEUTRAL)
+                if rgb and rgb != self.last:
+                    self.last = rgb
+                    self.show(look)
+            else:
+                pending = True
         self.fader.step()
         return pending or self.fader.busy
 
     def show(self, look):
         if self.last:
-            colours = palette(self.last, *look)
+            colours = palette(self.last, *look[:3])
             colours['accenttext'] = button_text(colours['accent'][2:])
             self.fader.go(colours)
+
+
+class DialogColour(ButtonColour):
+    """The colour of the menus and dialogs, panels and accent: found as the buttons' (update), or given (take). Not
+    eased: none of them is open while it changes, or one has only just opened."""
+    PREFIX = DIALOGS
+
+    def __init__(self, home, cache):
+        super().__init__(home, cache)
+        self.panels = Panels(home, self.PREFIX)
+
+    def clear(self):
+        super().clear()
+        self.panels.show({})
+
+    def take(self, rgb, look):
+        self.seen = None  # update() looks again, also at the title it had last
+        if rgb and rgb != self.last:
+            self.last = rgb
+            self.show(look)
+
+    def show(self, look):
+        if self.last:
+            self.panels.show(panel_colours(self.last, look))
+            self.fader.go(interface(self.last, look), instant=True)
 
 
 class FilmColour:
@@ -653,8 +713,9 @@ class FilmColour:
         self.cache = ColourCache()
         self.fader = Fader(home)
         self.buttons = ButtonColour(home, self.cache)
+        self.dialogs = DialogColour(home, self.cache)
         self.player = xbmc.Player()
-        self.panels = {}  # shown
+        self.panels = Panels(home, PANELS)
         self.fixed, self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
         self.changed = 0.0
@@ -666,6 +727,8 @@ class FilmColour:
         self.played_file, self.played_logo, self.played_art, self.player_rgb, self.art_until = '', '', '', None, 0.0
         home.clearProperty(RECHECK)
         self.show(instant=True)  # the last film's colour at once (after a restart)
+        if not self.fixed:
+            self.dialogs.take(self.last, self.look())  # until the page shows a title
 
     def read_settings(self):
         fixed, level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
@@ -677,23 +740,16 @@ class FilmColour:
         return fixed == '1', intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
 
     def look(self):
-        return self.fallback, self.backs, self.level
+        """The settings the colours are made with: palette()'s fallback, backs and level, and the background colour."""
+        return self.fallback, self.backs, self.level, self.ground
 
     def show(self, instant=False):
-        colours = palette(NEUTRAL if self.plain or self.fixed or not self.last else self.last, *self.look())
-        colours['btntext'] = button_text(colours['accent'][2:])  # the Video OSD's glass buttons
-        self.fader.go(colours, instant)
+        self.fader.go(interface(NEUTRAL if self.plain or self.fixed or not self.last else self.last, self.look()), instant)
         self.show_panels()
 
     def show_panels(self):
         film = self.last and not self.fixed
-        colours = panel_colours(self.last, self.ground, self.level) if film else {}
-        for name in set(self.panels) - set(colours):
-            self.home.clearProperty(PANELS + name)
-        for name, value in colours.items():
-            if self.panels.get(name) != value:
-                self.home.setProperty(PANELS + name, value)
-        self.panels = colours
+        self.panels.show(panel_colours(self.last, self.look()) if film else {})
         if film and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
@@ -705,7 +761,7 @@ class FilmColour:
             return ()
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         # the info dialog over Home: its own item, not Home's fanart (an empty $INFO[] label stands in)
-        return (PLAIN, LOGO, HOME_FANART if not info_open else 'Window(Home).Property(district.none)') + tuple(
+        return (PLAIN, SHOWN_LOGO, LOGO, HOME_FANART if not info_open else 'Window(Home).Property(district.none)') + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + BUTTON_LABELS
 
     def settings(self, recheck=False):
@@ -717,12 +773,17 @@ class FilmColour:
             return
         if fixed and not self.fixed:
             self.buttons.clear()
+            self.dialogs.clear()
             self.seen, self.done = None, False
         self.fixed = fixed
         self.level, self.fallback, self.backs, self.ground = look
         self.show()
         if not fixed:
             self.buttons.show(self.look())
+            if self.dialogs.last:
+                self.dialogs.show(self.look())
+            else:
+                self.dialogs.take(self.last, self.look())
 
     def art(self, values):
         """(clearlogo shown or '', artwork) to take the colour from, None without any."""
@@ -759,10 +820,14 @@ class FilmColour:
             self.fader.step()
             return self.fader.busy
         moving = False
-        plain = ''
+        plain, shown_logo, titled = '', '', ''  # titled: Home or the video info shows a title
         if values:
-            plain, values, buttons = values[0], values[1:-len(BUTTON_LABELS)], values[-len(BUTTON_LABELS):]
+            buttons = values[-len(BUTTON_LABELS):]
+            plain, shown_logo, values = values[0], values[1], values[2:-len(BUTTON_LABELS)]
+            titled = buttons[0]
             moving = self.buttons.update(buttons, now, self.look())
+            if titled or plain == 'menu':
+                moving = self.dialogs.update(buttons, now, self.look()) or moving
         rgb = None
         current = playing_file(self.player)
         if current:
@@ -774,17 +839,21 @@ class FilmColour:
         else:
             self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
         pending = False
-        menu = plain == 'menu'  # a dialog over any page: the last film's colour, no fade (it opens with it), nothing read
+        menu = plain == 'menu'  # a dialog over any page: it has its own colour (DialogColour), the page keeps its accent
         if menu:
-            plain, values = 'film', ()
+            plain, values = '', ()
         if rgb:  # the playing video's colour, on every page
             plain = ''
+            if not menu and not titled:
+                self.dialogs.take(rgb, self.look())
         elif plain == '1':
             if not self.plain_since:
                 self.plain_since = now
             pending = not self.plain and now - self.plain_since < PLAIN_SETTLE
         elif values:
             value = self.art(values)
+            if value and not titled:  # the library: its clearlogo first, the page itself takes the artwork's colour
+                moving = self.dialogs.update(('1', shown_logo or value[0], value[1]), now, self.look()) or moving
             if value != self.seen:
                 self.seen, self.since, self.seen_rgb, self.done = value, now, None, not value
             if self.seen and not self.done:  # nothing seen yet: no item since the start (an empty library)
@@ -807,7 +876,7 @@ class FilmColour:
             self.last, self.changed = rgb, now
             self.show()
         elif self.plain != was:
-            self.show(instant=menu)
+            self.show()
         if self.last and self.last != self.saved and now - self.changed > SAVE_AFTER:
             self.saved = self.last
             xbmc.executebuiltin('Skin.SetString(%s,%s)' % (LAST, self.last))
@@ -821,6 +890,6 @@ class FilmColour:
         if quitting:
             self.fader.clear()
             self.buttons.clear()
+            self.dialogs.clear()
             self.home.clearProperty(PANELS_ON)
-            for name in self.panels:
-                self.home.clearProperty(PANELS + name)
+            self.panels.show({})

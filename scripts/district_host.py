@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py) and change the number in
 # $EXP[DS_PyHostDown] with it
-REV = '86'
+REV = '87'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -486,7 +486,7 @@ class LightLogo(Ambient):
 
     def await_crop(self, source, now):
         """Before rest, which takes note of the new source."""
-        cropped = not source or self.home.getProperty(self.CROP_OF) == source
+        cropped = self.home.getProperty(self.CROP_OF) == source
         if cropped or source != self.seen:
             self.raw_since = now
             if self.raw:
@@ -498,11 +498,15 @@ class LightLogo(Ambient):
         self.waiting = not cropped and not self.raw
 
     def rest(self, source, now):
-        self.await_crop(source, now)
-        if source != self.seen:
-            self.seen, self.since = source, now
-        if source and (source in self.cache.data or now - self.since >= self.SETTLE):
-            self.update(source)
+        if source:
+            self.await_crop(source, now)
+            if source != self.seen:
+                self.seen, self.since = source, now
+            if source in self.cache.data or now - self.since >= self.SETTLE:
+                self.update(source)
+        else:  # no logo, or a dialog over the page: all stays, the page still shows the last one behind the dialog
+            self.raw_since = now
+            self.waiting = False
         if self.cache.dirty and not self.busy and now - self.cache.touched > district_filmcolour.CACHE_SAVE_AFTER:
             self.cache.save()
 
