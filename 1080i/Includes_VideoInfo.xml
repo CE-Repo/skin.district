@@ -584,6 +584,18 @@
 	<variable name="VidInfo_PersonAgeNow">
 		<value condition="String.IsEmpty(ListItem.Property(deathday))">$INFO[ListItem.Property(age), (, $LOCALIZE[31845])]</value>
 	</variable>
+	<!-- birthplace, and below it where who has died did (district_studio.py, death_place): "..." until the answer is there, at most 2 s -->
+	<expression name="VidInfo_PersonHasDeathLine">!String.IsEmpty(ListItem.Property(deathday)) + [[String.IsEqual(Window(Home).Property(district.person.place.id),ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(district.person.place))] | [!String.IsEqual(Window(Home).Property(district.person.place.id),ListItem.UniqueID(tmdb)) + String.IsEmpty(Window(Home).Property(district.info.late))]]</expression>
+	<expression name="VidInfo_PersonHasPlaces">!String.IsEmpty(ListItem.Property(born)) | [$EXP[VidInfo_PersonHasDeathLine]]</expression>
+	<variable name="VidInfo_PersonDeathLine">
+		<value condition="String.IsEqual(Window(Home).Property(district.person.place.id),ListItem.UniqueID(tmdb))">$INFO[Window(Home).Property(district.person.place),$LOCALIZE[31853] ,]</value>
+		<value>$LOCALIZE[31853] …</value>
+	</variable>
+	<variable name="VidInfo_PersonPlaces">
+		<value condition="!String.IsEmpty(ListItem.Property(born)) + [$EXP[VidInfo_PersonHasDeathLine]]">$INFO[ListItem.Property(born),$LOCALIZE[31846] ,][CR]$VAR[VidInfo_PersonDeathLine]</value>
+		<value condition="$EXP[VidInfo_PersonHasDeathLine]">$VAR[VidInfo_PersonDeathLine]</value>
+		<value>$INFO[ListItem.Property(born),$LOCALIZE[31846] ,]</value>
+	</variable>
 	<expression name="VidInfo_PersonHasLife">!String.IsEmpty(ListItem.Property(birthday)) | !String.IsEmpty(ListItem.Property(deathday))</expression>
 	<expression name="VidInfo_PersonHasDept">!String.IsEmpty(ListItem.Property(department)) + !String.IsEqual(ListItem.Property(department),Acting)</expression>
 	<variable name="VidInfo_PersonDept">
@@ -1869,49 +1881,59 @@
 						<param name="visible" value="$EXP[VidMeta_PCrew]"/>
 					</include>
 				</control>
-				<!-- biography (36 px a line + 6) down to the button: starts higher without a birthplace and without the first line of badges,
-				     lower when the birthplace takes two lines; one line less under a name of two lines -->
+				<!-- biography (36 px a line + 6) down to the button: starts higher without places and without the first line of badges, lower
+				     with each more line the places take; one line less under a name of two lines -->
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="126"/>
 					<param name="h" value="366"/>
-					<param name="when" value="$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + ![$EXP[VidInfo_PersonHasLife]]"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + ![$EXP[VidInfo_PersonHasPlaces]] + ![$EXP[VidInfo_PersonHasLife]]"/>
 				</include>
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="172"/>
 					<param name="h" value="330"/>
-					<param name="when" value="$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + [$EXP[VidInfo_PersonHasLife]]"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + ![$EXP[VidInfo_PersonHasPlaces]] + [$EXP[VidInfo_PersonHasLife]]"/>
 				</include>
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="222"/>
 					<param name="h" value="294"/>
-					<param name="when" value="$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + !$EXP[VidInfo_PersonLineTwo]"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + [$EXP[VidInfo_PersonHasPlaces]] + !$EXP[VidInfo_PersonLineTwo]"/>
 				</include>
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="258"/>
 					<param name="h" value="258"/>
-					<param name="when" value="$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + $EXP[VidInfo_PersonLineTwo]"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + [$EXP[VidInfo_PersonHasPlaces]] + $EXP[VidInfo_PersonLineTwo] + !$EXP[VidInfo_PersonLineThree]"/>
+				</include>
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="294"/>
+					<param name="h" value="222"/>
+					<param name="when" value="$EXP[VidInfo_PersonNameShort] + [$EXP[VidInfo_PersonHasPlaces]] + $EXP[VidInfo_PersonLineThree]"/>
 				</include>
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="178"/>
 					<param name="h" value="330"/>
-					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + ![$EXP[VidInfo_PersonHasLife]]"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + ![$EXP[VidInfo_PersonHasPlaces]] + ![$EXP[VidInfo_PersonHasLife]]"/>
 				</include>
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="224"/>
 					<param name="h" value="294"/>
-					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + String.IsEmpty(ListItem.Property(born)) + [$EXP[VidInfo_PersonHasLife]]"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + ![$EXP[VidInfo_PersonHasPlaces]] + [$EXP[VidInfo_PersonHasLife]]"/>
 				</include>
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="274"/>
 					<param name="h" value="258"/>
-					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + !$EXP[VidInfo_PersonLineTwo]"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + [$EXP[VidInfo_PersonHasPlaces]] + !$EXP[VidInfo_PersonLineTwo]"/>
 				</include>
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="310"/>
 					<param name="h" value="222"/>
-					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + !String.IsEmpty(ListItem.Property(born)) + $EXP[VidInfo_PersonLineTwo]"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + [$EXP[VidInfo_PersonHasPlaces]] + $EXP[VidInfo_PersonLineTwo] + !$EXP[VidInfo_PersonLineThree]"/>
 				</include>
-				<!-- measures the line with the birthplace: more than one line (VidInfo_PersonLineTwo) -->
+				<include content="VidInfo_PersonBio">
+					<param name="top" value="346"/>
+					<param name="h" value="186"/>
+					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + [$EXP[VidInfo_PersonHasPlaces]] + $EXP[VidInfo_PersonLineThree]"/>
+				</include>
+				<!-- these measure the places: more than one line, more than two (VidInfo_PersonLineTwo, VidInfo_PersonLineThree) -->
 				<control type="textbox" id="7799">
 					<left>0</left>
 					<top>0</top>
@@ -1919,19 +1941,29 @@
 					<height>42</height>
 					<font>district_plot</font>
 					<textcolor>00ffffff</textcolor>
-					<label>$INFO[ListItem.Property(born),$LOCALIZE[31846] ,]</label>
+					<label>$VAR[VidInfo_PersonPlaces]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
-				<!-- birthplace: one line or two -->
+				<control type="textbox" id="7789">
+					<left>0</left>
+					<top>0</top>
+					<width>640</width>
+					<height>78</height>
+					<font>district_plot</font>
+					<textcolor>00ffffff</textcolor>
+					<label>$VAR[VidInfo_PersonPlaces]</label>
+					<visible>$EXP[VidInfo_IsPerson]</visible>
+				</control>
+				<!-- where born and where died: up to three lines -->
 				<control type="textbox">
 					<left>0</left>
 					<top>226</top>
 					<width>640</width>
-					<height>78</height>
+					<height>114</height>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<font>district_plot</font>
 					<textcolor>D1FFFFFF</textcolor>
-					<label>$INFO[ListItem.Property(born),$LOCALIZE[31846] ,]</label>
+					<label>$VAR[VidInfo_PersonPlaces]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
 				<!-- as wide as the info lines: a grouplist cuts off what is wider -->
@@ -6684,6 +6716,7 @@
 	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
 	<expression name="VidInfo_PersonLineTwo">Integer.IsGreater(Container(7799).NumPages,1)</expression>
+	<expression name="VidInfo_PersonLineThree">Integer.IsGreater(Container(7789).NumPages,1)</expression>
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
 	<expression name="VidInfo_HasTag">$EXP[DS_LogoInfoEp] | !String.IsEmpty(ListItem.Tagline) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.TVShowTitle)]</expression>

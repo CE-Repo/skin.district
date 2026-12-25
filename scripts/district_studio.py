@@ -52,7 +52,7 @@ import sys
 import threading
 import time
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import xbmc
 import xbmcgui
@@ -272,6 +272,62 @@ def region_date(stamp):
         return datetime.date(*map(int, match.groups())).strftime(xbmc.getRegion('dateshort')) or stamp
     except ValueError:
         return stamp
+
+
+# where a person died: TMDb does not know it, Wikidata does (found by the person's TMDb id, P4985)
+WIKIDATA = 'https://query.wikidata.org/sparql?'
+WIKIDATA_TIMEOUT = 10
+# place (P20), the state / province / part of the UK it is in, country; in English, as TMDb writes the birthplaces
+DEATH_PLACE = """SELECT ?placeLabel ?stateLabel ?countryLabel WHERE {
+  ?person wdt:P4985 "%s"; wdt:P20 ?place.
+  OPTIONAL { ?place wdt:P17 ?country. }
+  OPTIONAL { ?place wdt:P131* ?state. VALUES ?kind { wd:Q35657 wd:Q11828004 wd:Q3336843 } ?state wdt:P31 ?kind. }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }
+} LIMIT 1"""
+COUNTRY_SHORT = {'United States': 'USA', 'United States of America': 'USA', 'United Kingdom': 'UK'}
+DEATH_CACHE = 'district.person.places'  # {TMDb id: place, '' = not known}, for this Kodi session
+DEATH_CACHE_ITEMS = 100
+
+
+def death_place(person):
+    """Palo Alto, California, USA; '' when Wikidata does not know it."""
+    request = Request(WIKIDATA + urlencode({'query': DEATH_PLACE % person, 'format': 'json'}),
+                      headers={'User-Agent': 'Kodi skin script/1.0'})
+    with urlopen(request, timeout=WIKIDATA_TIMEOUT) as response:
+        rows = json.loads(response.read().decode('utf-8'))['results']['bindings']
+    parts = []
+    for name in ('placeLabel', 'stateLabel', 'countryLabel') if rows else ():
+        value = rows[0].get(name, {}).get('value', '')
+        value = COUNTRY_SHORT.get(value, value)
+        if re.match(r'(Q\d+$|https?:)', value):  # no name for it
+            value = ''
+        if name == 'placeLabel' and not value:
+            break
+        if value and value not in parts:
+            parts.append(value)
+    return ', '.join(parts)
+
+
+def show_death_place(home, person):
+    """Window(Home).Property(district.person.place) for the person in district.person.place.id (VidInfo_PersonDeathLine).
+    Runs in a thread of its own; a failed request is shown as not known and asked again next time."""
+    try:
+        cache = json.loads(home.getProperty(DEATH_CACHE) or '{}')
+    except ValueError:
+        cache = {}
+    place = cache.get(person)
+    if place is None:
+        try:
+            place = death_place(person)
+            cache[person] = place
+            home.setProperty(DEATH_CACHE, json.dumps(dict(list(cache.items())[-DEATH_CACHE_ITEMS:])))
+        except Exception as exc:
+            logger('district_studio')('death place: %s' % exc, xbmc.LOGWARNING)
+            place = ''
+        if xbmc.getInfoLabel('ListItem.UniqueID(tmdb)') != person:  # another page meanwhile
+            return
+    home.setProperty('district.person.place', place)
+    home.setProperty('district.person.place.id', person)
 
 
 def first_studio(studio):
@@ -599,6 +655,9 @@ def main():
                         for key, value in zip(('born', 'died'), labels[3:]):  # person pages (VidInfo_PersonBorn)
                             home.setProperty('district.person.%s' % key, region_date(value))
                             home.setProperty('district.person.%s.src' % key, value)
+                        if (tmdb_type == 'person' and labels[4] and uid.isdigit()
+                                and home.getProperty('district.person.place.id') != uid):
+                            threading.Thread(target=show_death_place, args=(home, uid), daemon=True).start()
                 if item is not None:
                     lazy_pages(home, lazy_state, tmdb_type, uid, focused)
                     if person_focus(focus_state, tmdb_type, uid, focused):
