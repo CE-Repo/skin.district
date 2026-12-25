@@ -100,6 +100,8 @@ PLACE_ROWS = {
     ]),
 }
 PLACE_FIXED = ('cast',)  # always on its page, only its place can change
+PLACE_LAND = 'district.info.land.%s'  # the row shows landscape images instead of posters
+PLACE_FORMATS = ('set', 'recs', 'similar', 'pmovies', 'ptv', 'pcrew')  # the rows that have both
 
 
 def builtin(cmd):
@@ -340,11 +342,13 @@ def format_land(key):
     return value != 'poster' if key.startswith('district.rowart.') else value == 'landscape'
 
 
+def format_text(land):
+    """what switches between posters and landscape images: name, second line, picture"""
+    return (31139, 31808, 'poster_l') if land else (31138, 31809, 'landscape_l')
+
+
 def format_option(key):
-    """the option that switches between posters and landscape images"""
-    if format_land(key):
-        return 'format:' + key, 31139, 31808, 'poster_l'
-    return 'format:' + key, 31138, 31809, 'landscape_l'
+    return ('format:' + key, *format_text(format_land(key)))
 
 
 def row_used():
@@ -637,10 +641,11 @@ def rating_migrate():
     builtin('Skin.SetBool(district.rating.places)')
 
 
-def place_choose(place, chosen, choices, fixed=()):
+def place_choose(place, chosen, choices, fixed=(), option=None):
     """Settings: the list for one place of a row (choices: key, name, second line, picture; names and lines are strings or
-    their numbers; fixed: the keys that never leave the row). Changes chosen and returns the place that has the choice
-    now, 0 = nothing changed."""
+    their numbers; fixed: the keys that never leave the row; option: name, second line and picture of a setting of the
+    entry that has the place). Changes chosen and returns the place that has the choice now, 0 = nothing changed,
+    -1 = the option."""
     current = chosen[place - 1] if place <= len(chosen) else ''
     keys, rows = [], []
     for key, name, text, picture in choices:
@@ -653,6 +658,11 @@ def place_choose(place, chosen, choices, fixed=()):
         li.setArt({'icon': picture, 'thumb': picture})
         keys.append(key)
         rows.append(li)
+    if option:
+        li = xbmcgui.ListItem(loc(option[0]), loc(option[1]))
+        li.setArt({'icon': option[2], 'thumb': option[2]})
+        keys.append(None)
+        rows.append(li)
     if current and current not in fixed:
         keys.append('')
         rows.append(xbmcgui.ListItem(loc(31895)))
@@ -661,6 +671,8 @@ def place_choose(place, chosen, choices, fixed=()):
     if choice < 0 or keys[choice] == current:
         return 0
     key = keys[choice]
+    if key is None:
+        return -1
     if not key:
         chosen.remove(current)
     elif key in chosen:  # swap the two places
@@ -740,9 +752,16 @@ def places(kind, place):
     if not 1 <= place <= len(choices):
         return
     chosen = places_chosen(kind)
+    option, setting = None, ''
+    if place <= len(chosen) and chosen[place - 1] in PLACE_FORMATS:
+        setting = PLACE_LAND % chosen[place - 1]
+        name, text, picture = format_text(xbmc.getCondVisibility('Skin.HasSetting(%s)' % setting))
+        option = name, text, 'district/icons/%s.png' % picture
     place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
-                                         for key, name, text, picture in choices], PLACE_FIXED)
-    if place:
+                                         for key, name, text, picture in choices], PLACE_FIXED, option)
+    if place < 0:
+        builtin('Skin.ToggleSetting(%s)' % setting)
+    elif place:
         places_save(kind, chosen)
         builtin('SetFocus(%d)' % (tiles + place))
 

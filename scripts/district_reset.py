@@ -17,8 +17,8 @@ if SCRIPTS_DIR not in sys.path:
 import district_accent  # noqa: E402
 import district_ground  # noqa: E402
 from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NAV_BOOL, NAV_DEFAULT,  # noqa: E402
-                            PLACE_FIXED, PLACE_ROWS, RATING_DEFAULT, RATING_SLOTS, SLOT_FIELDS, SLOT_SCAN, SOURCES,
-                            builtin, cmenu_load, loc, rating_bool, rating_migrate, row_used, skin_string)
+                            PLACE_FIXED, PLACE_FORMATS, PLACE_LAND, PLACE_ROWS, RATING_DEFAULT, RATING_SLOTS, SLOT_FIELDS,
+                            SLOT_SCAN, SOURCES, builtin, cmenu_load, loc, rating_bool, rating_migrate, row_used, skin_string)
 
 EVERYTHING = 'motion'  # the category with the row that resets all of them
 NAMES = {
@@ -49,7 +49,7 @@ SWITCHES = {
     'search': ['district.search.nokeyboard', 'district.kb.nosuggest'],
     'online': ['district.tmdbh.off'],
     'menu': ['HideMenu.Search'] + [name for name, _hides in NAV_BOOL.values()],
-    'inforows': hides('info') + hides('pinfo'),
+    'inforows': hides('info') + hides('pinfo') + [PLACE_LAND % key for key in PLACE_FORMATS],
     'ratings': ['district.info.hide.ratings', 'district.home.hideratings', 'district.osd.hideratings', 'district.ratings.color',
                 'district.rating.hide.top250'] + [rating_bool(key)[0] for key in RATING_DEFAULT],
     'hero': hides('pill') + hides('pill2') + ['district.hero.show.stars', 'district.hdr.dvclassic', 'district.runtime.minutes',

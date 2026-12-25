@@ -11,7 +11,7 @@ A skin for Kodi 22 "Piers" and later in English and German, built on [Moonrise](
 - **Home:** spotlight, recently added films, up to 10 widgets of your own and a menu bar you arrange yourself
 - **Colours:** accent from the artwork or a fixed colour, own background colours, adjustable opacity
 - **Library:** several views for films, shows and music, progress rings, season bar, next episode, optional spoiler protection
-- **Info page:** cast and crew, film series, recommendations, trailers, images, reviews and pages for people
+- **Info page:** cast and crew, film series, recommendations, trailers, images, reviews and pages for people; the rows of films and shows as posters or landscape images
 - **Ratings:** IMDb, TMDb, Metacritic, Rotten Tomatoes and more, plus awards
 - **Player:** its own Video OSD, *Sleep after this* and Up Next popups in District's look
 - **Search:** library and TMDb, with keyboard suggestions

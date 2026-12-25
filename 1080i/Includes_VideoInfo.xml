@@ -3213,41 +3213,65 @@
 			</include>
 		</control>
 	</include>
+	<include name="VidInfo_RowSlide">
+		<definition>
+			<animation type="Conditional" condition="$EXP[VidInfo_Above_$PARAM[row]]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-$PARAM[y]" time="320" tween="sine" easing="out"/>
+			</animation>
+		</definition>
+	</include>
+	<include name="VidInfo_TitleRowSlide">
+		<definition>
+			<include content="VidInfo_RowSlide" condition="!Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="row" value="$PARAM[row]"/>
+				<param name="y" value="398"/>
+			</include>
+			<include content="VidInfo_RowSlide" condition="Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="row" value="$PARAM[row]"/>
+				<param name="y" value="332"/>
+			</include>
+		</definition>
+	</include>
 	<include name="VidInfo_RowsScroll">
 		<!-- one slide per row above the focused one, as high as that row; the order of the rows does not matter here -->
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_cast]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_crew]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_set]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_recs]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_similar]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_videos]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-331" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_images]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-276" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_reviews]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-316" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_pmovies]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_ptv]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
-		<animation type="Conditional" condition="$EXP[VidInfo_Above_pcrew]" reversible="true">
-			<effect type="slide" start="0,0" end="0,-398" time="320" tween="sine" easing="out"/>
-		</animation>
+		<include content="VidInfo_RowSlide">
+			<param name="row" value="cast"/>
+			<param name="y" value="398"/>
+		</include>
+		<include content="VidInfo_RowSlide">
+			<param name="row" value="crew"/>
+			<param name="y" value="398"/>
+		</include>
+		<include content="VidInfo_TitleRowSlide">
+			<param name="row" value="set"/>
+		</include>
+		<include content="VidInfo_TitleRowSlide">
+			<param name="row" value="recs"/>
+		</include>
+		<include content="VidInfo_TitleRowSlide">
+			<param name="row" value="similar"/>
+		</include>
+		<include content="VidInfo_RowSlide">
+			<param name="row" value="videos"/>
+			<param name="y" value="331"/>
+		</include>
+		<include content="VidInfo_RowSlide">
+			<param name="row" value="images"/>
+			<param name="y" value="276"/>
+		</include>
+		<include content="VidInfo_RowSlide">
+			<param name="row" value="reviews"/>
+			<param name="y" value="316"/>
+		</include>
+		<include content="VidInfo_TitleRowSlide">
+			<param name="row" value="pmovies"/>
+		</include>
+		<include content="VidInfo_TitleRowSlide">
+			<param name="row" value="ptv"/>
+		</include>
+		<include content="VidInfo_TitleRowSlide">
+			<param name="row" value="pcrew"/>
+		</include>
 	</include>
 	<include name="VidInfo_Rows">
 		<control type="grouplist" id="9400">
@@ -3315,6 +3339,136 @@
 				<param name="p" value="3"/>
 			</include>
 		</control>
+	</include>
+	<!-- a row of films or shows: posters, or landscape images (district.info.land.<row>, Skin settings > Info page): 272 x 153
+	     every 292 as the trailers. The conditions are of the includes: Kodi builds the page anew when one has changed.
+	     The page slides by the height of the row + 10 (VidInfo_TitleRowSlide) -->
+	<include name="VidInfo_RowHeight">
+		<definition>
+			<height>$PARAM[h]</height>
+		</definition>
+	</include>
+	<include name="VidInfo_TitleRowHeight">
+		<definition>
+			<include content="VidInfo_RowHeight" condition="!Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="h" value="388"/>
+			</include>
+			<include content="VidInfo_RowHeight" condition="Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="h" value="322"/>
+			</include>
+		</definition>
+	</include>
+	<include name="VidInfo_TitleRowSkeleton">
+		<definition>
+			<include content="VidInfo_TitleSkeleton" condition="!Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="id" value="$PARAM[id]"/>
+			</include>
+			<include content="VidInfo_TitleSkeleton" condition="Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="id" value="$PARAM[id]"/>
+				<param name="w" value="272"/>
+				<param name="h" value="153"/>
+				<param name="step" value="292"/>
+				<param name="row_h" value="254"/>
+				<param name="bar1_top" value="181"/>
+				<param name="bar2_top" value="211"/>
+				<param name="r" value="14"/>
+			</include>
+		</definition>
+	</include>
+	<include name="VidInfo_TitleSkeleton">
+		<param name="w">146</param>
+		<param name="h">219</param>
+		<param name="step">172</param>
+		<param name="row_h">320</param>
+		<param name="bar1_top">247</param>
+		<param name="bar2_top">277</param>
+		<param name="r">16</param>
+		<definition>
+			<include content="VidInfo_SkeletonPosters">
+				<param name="w" value="$PARAM[w]"/>
+				<param name="h" value="$PARAM[h]"/>
+				<param name="step" value="$PARAM[step]"/>
+				<param name="row_h" value="$PARAM[row_h]"/>
+				<param name="bar1_top" value="$PARAM[bar1_top]"/>
+				<param name="bar2_top" value="$PARAM[bar2_top]"/>
+			</include>
+			<include content="DS_FocusRingAt">
+				<param name="left" value="18"/>
+				<param name="top" value="18"/>
+				<param name="width" value="$PARAM[w]"/>
+				<param name="height" value="$PARAM[h]"/>
+				<param name="r" value="$PARAM[r]"/>
+				<param name="visible" value="Control.HasFocus($PARAM[id])"/>
+			</include>
+		</definition>
+	</include>
+	<include name="VidInfo_TitleRowCards">
+		<definition>
+			<include content="VidInfo_TitleCards" condition="!Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="id" value="$PARAM[id]"/>
+			</include>
+			<include content="VidInfo_TitleCards" condition="Skin.HasSetting(district.info.land.$PARAM[row])">
+				<param name="id" value="$PARAM[id]"/>
+				<param name="art" value="$VAR[Home_LandArtCustom]"/>
+				<param name="w" value="272"/>
+				<param name="h" value="153"/>
+				<param name="step" value="292"/>
+				<param name="row_h" value="254"/>
+				<param name="mask" value="district/mask_land_304x171.png"/>
+				<param name="r" value="14"/>
+				<param name="line1_top" value="177"/>
+				<param name="line2_top" value="205"/>
+				<param name="textdown" value="5"/>
+			</include>
+		</definition>
+	</include>
+	<include name="VidInfo_TitleCards">
+		<param name="art">$INFO[ListItem.Art(poster)]</param>
+		<param name="w">146</param>
+		<param name="h">219</param>
+		<param name="step">172</param>
+		<param name="row_h">320</param>
+		<param name="mask">district/mask_poster_146x219.png</param>
+		<param name="r">16</param>
+		<param name="line1_top">243</param>
+		<param name="line2_top">271</param>
+		<param name="textdown">7</param>
+		<definition>
+			<height>$PARAM[row_h]</height>
+			<itemlayout width="$PARAM[step]" height="$PARAM[row_h]">
+				<include content="VidInfo_CastItem">
+					<param name="listid" value="$PARAM[id]"/>
+					<param name="art" value="$PARAM[art]"/>
+					<param name="line2" value="$INFO[ListItem.Year]"/>
+					<param name="placeholder" value="false"/>
+					<param name="fallback_label" value="false"/>
+					<param name="w" value="$PARAM[w]"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="mask" value="$PARAM[mask]"/>
+					<param name="r" value="$PARAM[r]"/>
+					<param name="line1_top" value="$PARAM[line1_top]"/>
+					<param name="line2_top" value="$PARAM[line2_top]"/>
+					<param name="textdown" value="$PARAM[textdown]"/>
+				</include>
+			</itemlayout>
+			<focusedlayout width="$PARAM[step]" height="$PARAM[row_h]" infoupdate="100">
+				<include content="VidInfo_CastItem">
+					<param name="listid" value="$PARAM[id]"/>
+					<param name="art" value="$PARAM[art]"/>
+					<param name="line2" value="$INFO[ListItem.Year]"/>
+					<param name="placeholder" value="false"/>
+					<param name="fallback_label" value="false"/>
+					<param name="w" value="$PARAM[w]"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="mask" value="$PARAM[mask]"/>
+					<param name="r" value="$PARAM[r]"/>
+					<param name="line1_top" value="$PARAM[line1_top]"/>
+					<param name="line2_top" value="$PARAM[line2_top]"/>
+					<param name="textdown" value="$PARAM[textdown]"/>
+					<param name="focused" value="true"/>
+				</include>
+			</focusedlayout>
+		</definition>
 	</include>
 	<include name="VidInfo_PlaceRow_cast">
 		<definition>
@@ -3527,7 +3681,9 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>388</height>
+				<include content="VidInfo_TitleRowHeight">
+					<param name="row" value="set"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_set]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3550,14 +3706,9 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9420).NumItems,0) + Container(9420).IsUpdating"/>
 					</include>
-					<include>VidInfo_SkeletonPosters</include>
-					<include content="DS_FocusRingAt">
-						<param name="left" value="18"/>
-						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
-						<param name="r" value="16"/>
-						<param name="visible" value="Control.HasFocus(9420)"/>
+					<include content="VidInfo_TitleRowSkeleton">
+						<param name="row" value="set"/>
+						<param name="id" value="9420"/>
 					</include>
 				</control>
 				<control type="group" id="6993$PARAM[n]">
@@ -3565,7 +3716,6 @@
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
-						<height>320</height>
 						<orientation>horizontal</orientation>
 						<preloaditems>1</preloaditems>
 						<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3576,25 +3726,10 @@
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [String.IsEqual(Container(9420).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [!String.IsEqual(Container(9420).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9420).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-						<itemlayout width="172" height="320">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9420"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-							</include>
-						</itemlayout>
-						<focusedlayout width="172" height="320" infoupdate="100">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9420"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-								<param name="focused" value="true"/>
-							</include>
-						</focusedlayout>
+						<include content="VidInfo_TitleRowCards">
+							<param name="row" value="set"/>
+							<param name="id" value="9420"/>
+						</include>
 						<content target="videos" limit="40">$VAR[VidInfo_Path_set]</content>
 					</control>
 				</control>
@@ -3607,7 +3742,9 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>388</height>
+				<include content="VidInfo_TitleRowHeight">
+					<param name="row" value="recs"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_recs]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3630,14 +3767,9 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9430).NumItems,0) + [Container(9430).IsUpdating | $EXP[VidInfo_Wake_recs]]"/>
 					</include>
-					<include>VidInfo_SkeletonPosters</include>
-					<include content="DS_FocusRingAt">
-						<param name="left" value="18"/>
-						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
-						<param name="r" value="16"/>
-						<param name="visible" value="Control.HasFocus(9430)"/>
+					<include content="VidInfo_TitleRowSkeleton">
+						<param name="row" value="recs"/>
+						<param name="id" value="9430"/>
 					</include>
 				</control>
 				<control type="group" id="6993$PARAM[n]">
@@ -3645,7 +3777,6 @@
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
-						<height>320</height>
 						<orientation>horizontal</orientation>
 						<preloaditems>1</preloaditems>
 						<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3656,25 +3787,10 @@
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [String.IsEqual(Container(9430).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [!String.IsEqual(Container(9430).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9430).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-						<itemlayout width="172" height="320">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9430"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-							</include>
-						</itemlayout>
-						<focusedlayout width="172" height="320" infoupdate="100">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9430"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-								<param name="focused" value="true"/>
-							</include>
-						</focusedlayout>
+						<include content="VidInfo_TitleRowCards">
+							<param name="row" value="recs"/>
+							<param name="id" value="9430"/>
+						</include>
 						<content target="videos" limit="40">$VAR[VidInfo_Path_recs]</content>
 					</control>
 				</control>
@@ -3687,7 +3803,9 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>388</height>
+				<include content="VidInfo_TitleRowHeight">
+					<param name="row" value="similar"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_similar]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -3710,14 +3828,9 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9440).NumItems,0) + [Container(9440).IsUpdating | $EXP[VidInfo_Wake_similar]]"/>
 					</include>
-					<include>VidInfo_SkeletonPosters</include>
-					<include content="DS_FocusRingAt">
-						<param name="left" value="18"/>
-						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
-						<param name="r" value="16"/>
-						<param name="visible" value="Control.HasFocus(9440)"/>
+					<include content="VidInfo_TitleRowSkeleton">
+						<param name="row" value="similar"/>
+						<param name="id" value="9440"/>
 					</include>
 				</control>
 				<control type="group" id="6993$PARAM[n]">
@@ -3725,7 +3838,6 @@
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
-						<height>320</height>
 						<orientation>horizontal</orientation>
 						<preloaditems>1</preloaditems>
 						<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -3736,25 +3848,10 @@
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [String.IsEqual(Container(9440).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [!String.IsEqual(Container(9440).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9440).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-						<itemlayout width="172" height="320">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9440"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-							</include>
-						</itemlayout>
-						<focusedlayout width="172" height="320" infoupdate="100">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9440"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-								<param name="focused" value="true"/>
-							</include>
-						</focusedlayout>
+						<include content="VidInfo_TitleRowCards">
+							<param name="row" value="similar"/>
+							<param name="id" value="9440"/>
+						</include>
 						<content target="videos" limit="40">$VAR[VidInfo_Path_similar]</content>
 					</control>
 				</control>
@@ -4102,7 +4199,9 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>388</height>
+				<include content="VidInfo_TitleRowHeight">
+					<param name="row" value="pmovies"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_pmovies]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4125,14 +4224,9 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9480).NumItems,0) + Container(9480).IsUpdating"/>
 					</include>
-					<include>VidInfo_SkeletonPosters</include>
-					<include content="DS_FocusRingAt">
-						<param name="left" value="18"/>
-						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
-						<param name="r" value="16"/>
-						<param name="visible" value="Control.HasFocus(9480)"/>
+					<include content="VidInfo_TitleRowSkeleton">
+						<param name="row" value="pmovies"/>
+						<param name="id" value="9480"/>
 					</include>
 				</control>
 				<control type="group" id="6993$PARAM[n]">
@@ -4140,7 +4234,6 @@
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
-						<height>320</height>
 						<orientation>horizontal</orientation>
 						<preloaditems>1</preloaditems>
 						<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -4172,25 +4265,10 @@
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [String.IsEqual(Container(9480).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [!String.IsEqual(Container(9480).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9480).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-						<itemlayout width="172" height="320">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9480"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-							</include>
-						</itemlayout>
-						<focusedlayout width="172" height="320" infoupdate="100">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9480"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-								<param name="focused" value="true"/>
-							</include>
-						</focusedlayout>
+						<include content="VidInfo_TitleRowCards">
+							<param name="row" value="pmovies"/>
+							<param name="id" value="9480"/>
+						</include>
 						<content target="videos">$VAR[VidInfo_Path_pmovies_1]</content>
 						<content target="videos">$VAR[VidInfo_Path_pmovies_2]</content>
 						<content target="videos">$VAR[VidInfo_Path_pmovies_3]</content>
@@ -4217,7 +4295,9 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>388</height>
+				<include content="VidInfo_TitleRowHeight">
+					<param name="row" value="ptv"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_ptv]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4240,14 +4320,9 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9485).NumItems,0) + Container(9485).IsUpdating"/>
 					</include>
-					<include>VidInfo_SkeletonPosters</include>
-					<include content="DS_FocusRingAt">
-						<param name="left" value="18"/>
-						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
-						<param name="r" value="16"/>
-						<param name="visible" value="Control.HasFocus(9485)"/>
+					<include content="VidInfo_TitleRowSkeleton">
+						<param name="row" value="ptv"/>
+						<param name="id" value="9485"/>
 					</include>
 				</control>
 				<control type="group" id="6993$PARAM[n]">
@@ -4255,7 +4330,6 @@
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
-						<height>320</height>
 						<orientation>horizontal</orientation>
 						<preloaditems>1</preloaditems>
 						<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -4287,25 +4361,10 @@
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [String.IsEqual(Container(9485).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [!String.IsEqual(Container(9485).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9485).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-						<itemlayout width="172" height="320">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9485"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-							</include>
-						</itemlayout>
-						<focusedlayout width="172" height="320" infoupdate="100">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9485"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-								<param name="focused" value="true"/>
-							</include>
-						</focusedlayout>
+						<include content="VidInfo_TitleRowCards">
+							<param name="row" value="ptv"/>
+							<param name="id" value="9485"/>
+						</include>
 						<content target="videos">$VAR[VidInfo_Path_ptv_1]</content>
 						<content target="videos">$VAR[VidInfo_Path_ptv_2]</content>
 						<content target="videos">$VAR[VidInfo_Path_ptv_3]</content>
@@ -4332,7 +4391,9 @@
 				<left>page_margin</left>
 				<top>50</top>
 				<width>page_width</width>
-				<height>388</height>
+				<include content="VidInfo_TitleRowHeight">
+					<param name="row" value="pcrew"/>
+				</include>
 				<visible>$EXP[VidInfo_Show_pcrew]</visible>
 				<control type="label">
 					<left>-40</left>
@@ -4355,14 +4416,9 @@
 					<include content="Anim_SkeletonPulse">
 						<param name="cond" value="!Integer.IsGreater(Container(9490).NumItems,0) + Container(9490).IsUpdating"/>
 					</include>
-					<include>VidInfo_SkeletonPosters</include>
-					<include content="DS_FocusRingAt">
-						<param name="left" value="18"/>
-						<param name="top" value="18"/>
-						<param name="width" value="146"/>
-						<param name="height" value="219"/>
-						<param name="r" value="16"/>
-						<param name="visible" value="Control.HasFocus(9490)"/>
+					<include content="VidInfo_TitleRowSkeleton">
+						<param name="row" value="pcrew"/>
+						<param name="id" value="9490"/>
 					</include>
 				</control>
 				<control type="group" id="6993$PARAM[n]">
@@ -4370,7 +4426,6 @@
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
-						<height>320</height>
 						<orientation>horizontal</orientation>
 						<preloaditems>1</preloaditems>
 						<scrolltime tween="sine" easing="out">260</scrolltime>
@@ -4402,25 +4457,10 @@
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [String.IsEqual(Container(9490).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=tv,$VAR[VidInfo_Origin])</onclick>
 						<onclick condition="$EXP[DS_TMDbH] + [!String.IsEqual(Container(9490).ListItem.DBType,tvshow)]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(9490).ListItem.UniqueID(tmdb)],tmdb_type=movie,$VAR[VidInfo_Origin])</onclick>
-						<itemlayout width="172" height="320">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9490"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-							</include>
-						</itemlayout>
-						<focusedlayout width="172" height="320" infoupdate="100">
-							<include content="VidInfo_CastItem">
-								<param name="listid" value="9490"/>
-								<param name="art" value="$INFO[ListItem.Art(poster)]"/>
-								<param name="line2" value="$INFO[ListItem.Year]"/>
-								<param name="placeholder" value="false"/>
-								<param name="fallback_label" value="false"/>
-								<param name="focused" value="true"/>
-							</include>
-						</focusedlayout>
+						<include content="VidInfo_TitleRowCards">
+							<param name="row" value="pcrew"/>
+							<param name="id" value="9490"/>
+						</include>
 						<content target="videos">$VAR[VidInfo_Path_pcrew_1]</content>
 						<content target="videos">$VAR[VidInfo_Path_pcrew_2]</content>
 						<content target="videos">$VAR[VidInfo_Path_pcrew_3]</content>
@@ -5516,6 +5556,7 @@
 		<param name="w">146</param>
 		<param name="h">219</param>
 		<param name="mask">district/mask_poster_146x219.png</param>
+		<param name="r">16</param>
 		<param name="line1_top">243</param>
 		<param name="line2_top">271</param>
 		<param name="textdown">7</param>
@@ -5555,7 +5596,7 @@
 				</control>
 				<include>DS_WatchedMarkers</include>
 				<include content="DS_FocusRing" condition="$PARAM[focused]">
-					<param name="r" value="16"/>
+					<param name="r" value="$PARAM[r]"/>
 					<param name="visible" value="Control.HasFocus($PARAM[listid])"/>
 				</include>
 			</control>
