@@ -619,7 +619,7 @@
 				<top>440</top>
 				<width>640</width>
 				<height>$PARAM[h]</height>
-				<font>district_plot_26</font>
+				<font>district_plot_28</font>
 				<textcolor>D1FFFFFF</textcolor>
 				<label>$INFO[$PARAM[li].Plot]</label>
 				<autoscroll delay="6000" time="3000" repeat="8000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
@@ -689,7 +689,7 @@
 				<control type="textbox">
 					<width>640</width>
 					<height max="$PARAM[h]">auto</height>
-					<font>district_plot_26</font>
+					<font>district_plot_28</font>
 					<textcolor>D1FFFFFF</textcolor>
 					<label>$INFO[$PARAM[li].Plot]</label>
 					<visible>!String.IsEmpty($PARAM[li].Plot) + $PARAM[when]</visible>
@@ -719,7 +719,7 @@
 				<top>440</top>
 				<width>640</width>
 				<height>$PARAM[h]</height>
-				<font>district_plot_26</font>
+				<font>district_plot_28</font>
 				<textcolor>00ffffff</textcolor>
 				<label>$VAR[Plot_Total_Hero$PARAM[v]]</label>
 			</control>
@@ -903,7 +903,7 @@
 						<width>640</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>district_tag_26</font>
+						<font>district_tag_28</font>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<label>$VAR[Home_HeroTag$PARAM[v]]</label>
 						<include condition="Skin.HasSetting(district.tag.scroll)">DS_TagScroll</include>
@@ -1027,71 +1027,101 @@
 			</control>
 		</definition>
 	</include>
-	<!-- hero title: one line in the big face when it fits, else one line a size smaller, else two lines smaller still
-	     (measured by the invisible textboxes tid1 / tid2: a second page means it did not fit). Clearlogo instead
-	     when "Titles: Clearlogo" is on -->
+	<!-- hero title as text (no clearlogo): one or two lines in 64, else two lines in 45, else three lines in 37, scrolling when longer.
+	     Measured by invisible controls: textboxes tid1 (one line of 64), tid5 (two), tid2 (two of 45), a second page means it did
+	     not fit, and the list tid9. Wider than the plot (840), so that a long word fits; centred on the clearlogo's box, up with it
+	     while the menu bar is hidden (Home_SpotFocus) -->
 	<include name="Home_HeroTitle">
 		<param name="logo">false</param>
 		<param name="logodown">false</param>
 		<definition>
-			<!-- District: the title as text (no clearlogo) in the clearlogo's place and width (640, the plot's): one line in
-			     54 when it fits, else two lines in 45, else three lines in 37, scrolling when longer (measured by the invisible textboxes tid1 /
-			     tid2: a second page means it did not fit); centred on the clearlogo's box, up with it while the menu bar
-			     is hidden (Home_SpotFocus) -->
 			<control type="textbox" id="$PARAM[tid]1">
 				<left>0</left>
 				<top>0</top>
-				<width>640</width>
-				<height>66</height>
-				<font>district_hero_54</font>
+				<width>840</width>
+				<height>98</height>
+				<font>title_64</font>
+				<textcolor>00ffffff</textcolor>
+				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+			</control>
+			<control type="textbox" id="$PARAM[tid]5">
+				<left>0</left>
+				<top>0</top>
+				<width>840</width>
+				<height>146</height>
+				<font>title_64</font>
 				<textcolor>00ffffff</textcolor>
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 			</control>
 			<control type="textbox" id="$PARAM[tid]2">
 				<left>0</left>
 				<top>0</top>
-				<width>640</width>
+				<width>840</width>
 				<height>112</height>
 				<font>display_72</font>
 				<textcolor>00ffffff</textcolor>
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 			</control>
+			<!-- a single word that is too wide does not wrap: then the label is wider than this list (HasNext) -->
+			<control type="grouplist" id="$PARAM[tid]9">
+				<left>0</left>
+				<top>0</top>
+				<width>840</width>
+				<height>70</height>
+				<orientation>horizontal</orientation>
+				<control type="label">
+					<width>auto</width>
+					<height>70</height>
+					<font>title_64</font>
+					<textcolor>00ffffff</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+				</control>
+			</control>
 			<control type="group">
 				<visible>![$PARAM[logo]]</visible>
 				<animation effect="slide" start="0,0" end="0,-57" time="320" tween="sine" easing="inout" condition="$EXP[Home_SpotFocus]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,28" time="320" tween="sine" easing="inout" condition="$PARAM[logodown]">Conditional</animation>
-				<control type="label">
+				<control type="textbox">
 					<left>0</left>
-					<top>153</top>
-					<width>640</width>
-					<height>66</height>
-					<aligny>center</aligny>
-					<font>district_hero_54</font>
+					<top>152</top>
+					<width>840</width>
+					<height>72</height>
+					<font>title_64</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
-					<visible>!Integer.IsGreater(Container($PARAM[tid]1).NumPages,1)</visible>
+					<visible>!Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + !Container($PARAM[tid]9).HasNext</visible>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>119</top>
+					<width>840</width>
+					<height>146</height>
+					<font>title_64</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + !Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)</visible>
 				</control>
 				<control type="textbox">
 					<left>0</left>
 					<top>131</top>
-					<width>640</width>
+					<width>840</width>
 					<height>112</height>
 					<font>display_72</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
-					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + !Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
+					<visible>[[!Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Container($PARAM[tid]9).HasNext] | Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)] + !Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
 				</control>
 				<control type="textbox">
 					<left>0</left>
 					<top>129</top>
-					<width>640</width>
+					<width>840</width>
 					<height>124</height>
 					<font>display_60</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 					<!-- three lines at most: a longer title scrolls -->
 					<autoscroll delay="3000" time="2500" repeat="6000">true</autoscroll>
-					<visible>Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
+					<visible>[[!Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Container($PARAM[tid]9).HasNext] | Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)] + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
 				</control>
 			</control>
 		</definition>
