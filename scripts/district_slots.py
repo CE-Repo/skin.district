@@ -65,7 +65,7 @@ RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacri
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
 RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_AWARDS = ('oscar', 'globe', 'bafta', 'emmy')  # always the last of the row, in this order
-RATING_MAX = 6  # places of the row; awards come on top here, the row then drops the last others
+RATING_MAX = 5  # places of the row; awards come on top here, the row then drops the last others
 RATING_SLOTS = 15  # slots a saved order may use (15 while the own Kodi rating was a source of its own)
 RATING_TILES = 9600  # settings: the tile of place n is RATING_TILES + n
 # the ratings to choose from, best known first: key, name, picture, who rates (string)
