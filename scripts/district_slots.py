@@ -13,6 +13,7 @@ RunScript(special://skin/scripts/district_slots.py,<arg>)
   cmenu:<n>                   place n of the own menu items: choose what a new one opens, or the options of the one there
   pill:<n> / pill2:<n>        choose what place n of the info line's row 1 / row 2 shows (Home, library, info page, video OSD)
   pill:pack                   info line: the chosen entries of both rows in the first places
+  pill:stars                  info line: the stars on or off; they take the last place of row 2
   info:<n> / pinfo:<n>        choose the widget in place n of the info page of a film or show / of a person
   info:pack                   info page: the chosen widgets of both in the first places
   probe                       check which plugin custom rows have their add-on installed
@@ -871,23 +872,61 @@ def places_save(kind, chosen):
             builtin(('Skin.Reset(%s)' if key in chosen else 'Skin.SetBool(%s)') % (hide % key))
 
 
+# row 2 of the info line has a place less than entries: the last one is for the genre or the end time. With the stars in front
+# of the row it is off; what it showed is kept in STARS_KEPT until the stars go
+PLACE_MAX = {'pill2': 4}
+PLACE_ONLY = {('pill2', 4): ('genre', 'end')}
+STARS = 'district.hero.show.stars'
+STARS_KEPT = 'district.pill2.kept'
+
+
+def places_max(kind):
+    most = PLACE_MAX.get(kind, len(PLACE_ROWS[kind][3]))
+    return most - 1 if kind == 'pill2' and xbmc.getCondVisibility('Skin.HasSetting(%s)' % STARS) else most
+
+
 def places_pack(*kinds):
     for kind in kinds:
-        places_save(kind, places_chosen(kind))
+        chosen, most = places_chosen(kind), places_max(kind)
+        if kind == 'pill2' and len(chosen) > most:
+            set_string(STARS_KEPT, chosen[most])
+        places_save(kind, chosen[:most])
+
+
+def stars():
+    chosen = places_chosen('pill2')
+    last = PLACE_MAX['pill2'] - 1
+    if xbmc.getCondVisibility('Skin.HasSetting(%s)' % STARS):
+        kept = skin_string(STARS_KEPT)
+        builtin('Skin.Reset(%s)' % STARS)
+        # its place is free again: what was there, or the other one when that has another place by now
+        back = [key for key in (kept, *PLACE_ONLY['pill2', 4]) if key not in chosen] if kept else []
+        places_save('pill2', chosen[:last] + back[:1])
+        set_string(STARS_KEPT, '')
+    else:
+        set_string(STARS_KEPT, chosen[last] if len(chosen) > last else '')
+        builtin('Skin.SetBool(%s)' % STARS)
+        places_save('pill2', chosen[:last])
 
 
 def places(kind, place):
     _prefix, _hide, tiles, choices = PLACE_ROWS[kind]
-    if not 1 <= place <= len(choices):
+    most = places_max(kind)
+    if not 1 <= place <= most:
         return
-    chosen = places_chosen(kind)
+    chosen = places_chosen(kind)[:most]
+    only = PLACE_ONLY.get((kind, place), ())
+    if place > len(chosen) and all(key in chosen for key in only):
+        only = ()  # both have another place
+    elif only:  # what has the place now stays in the list
+        only += tuple(chosen[place - 1:place])
     option, setting = None, ''
     if place <= len(chosen) and chosen[place - 1] in PLACE_FORMATS:
         setting = PLACE_LAND % chosen[place - 1]
         name, text, picture = format_text(xbmc.getCondVisibility('Skin.HasSetting(%s)' % setting))
         option = name, text, 'district/icons/%s.png' % picture
     place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
-                                         for key, name, text, picture in choices], PLACE_FIXED, option)
+                                         for key, name, text, picture in choices if not only or key in only], PLACE_FIXED, option)
     if place < 0:
         builtin('Skin.ToggleSetting(%s)' % setting)
     elif place:
@@ -911,6 +950,8 @@ def main(args):
         rating(int(parts[1]))
     elif parts[0] == 'pill' and len(parts) == 2 and parts[1] == 'pack':
         places_pack('pill', 'pill2')
+    elif parts[0] == 'pill' and len(parts) == 2 and parts[1] == 'stars':
+        stars()
     elif parts[0] == 'info' and len(parts) == 2 and parts[1] == 'pack':
         places_pack('info', 'pinfo')
     elif parts[0] in PLACE_ROWS and len(parts) == 2:

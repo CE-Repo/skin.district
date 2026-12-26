@@ -19,7 +19,7 @@ import district_spoiler  # noqa: E402
 from district_common import builtin, loc, skin_string  # noqa: E402
 from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NAV_BOOL, NAV_DEFAULT,  # noqa: E402
                             PLACE_FIXED, PLACE_FORMATS, PLACE_LAND, PLACE_ROWS, RATING_DEFAULT, RATING_SLOTS, SLOT_FIELDS,
-                            SLOT_SCAN, SOURCES, cmenu_load, rating_bool, rating_migrate, row_used)
+                            SLOT_SCAN, SOURCES, STARS_KEPT, cmenu_load, rating_bool, rating_migrate, row_used)
 
 EVERYTHING = 'all'  # the category with the row that resets all of them
 NAMES = {
@@ -72,7 +72,7 @@ STRINGS = {
             + ['district.%s.%s' % (what, key) for what in ('rowart', 'caption') for key in CARD_KEYS.values()],
     'inforows': places('info') + places('pinfo'),
     'ratings': ['district.rating.%d' % n for n in range(1, RATING_SLOTS + 1)],
-    'hero': places('pill') + places('pill2'),
+    'hero': places('pill') + places('pill2') + [STARS_KEPT],
 }
 # switches that are on by default (Home.xml, district.defaults3)
 ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end'}
