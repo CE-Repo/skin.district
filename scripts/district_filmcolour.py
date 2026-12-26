@@ -90,8 +90,8 @@ INK = 'ffffff'
 # while the accent on show is a film's
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
-GROUND = '0b3032'         # district_ground.DEFAULT
-BACKS = ('041112', '112727', '1c3130')   # ground, surface, raised (colors/defaults.xml)
+GROUND = '071d1f'         # district_ground.DEFAULT
+BACKS = ('020a0b', '0e1b1c', '192525')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 COLOUR_ART = '$VAR[DSPy_ColourArt]'

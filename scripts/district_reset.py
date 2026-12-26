@@ -58,7 +58,7 @@ SWITCHES = {
                                               'district.pill.yearonly'],
 }
 STRINGS = {
-    'colours': ['district.colour.intensity', 'district.home.cardalpha', 'district.home.cardalpha.hex',
+    'colours': ['district.colour.intensity',
                 'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.glass', 'district.btn.glass.hex'],
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate'],

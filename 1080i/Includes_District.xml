@@ -368,14 +368,6 @@
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.panel)]</value>
 		<value>d_panel</value>
 	</variable>
-	<variable name="DS_PageCardAlphaLabel">
-		<value condition="String.IsEmpty(Skin.String(district.home.cardalpha))">100 %</value>
-		<value>$INFO[Skin.String(district.home.cardalpha)] %</value>
-	</variable>
-	<variable name="DS_PageCardAlphaFill">
-		<value condition="Control.HasFocus(9529)">$VAR[DS_Accent]</value>
-		<value>$VAR[DS_Ink2]</value>
-	</variable>
 	<variable name="DS_RingAlphaLabel">
 		<value condition="String.IsEmpty(Skin.String(district.ring.alpha))">60 %</value>
 		<value>$INFO[Skin.String(district.ring.alpha)] %</value>
@@ -384,31 +376,13 @@
 		<value condition="Control.HasFocus(9520)">$VAR[DS_Accent]</value>
 		<value>$VAR[DS_Ink2]</value>
 	</variable>
-	<!-- see-through colours: the cards' (Skin.String(district.home.cardalpha), 40-100 %, empty = 100) and
-	     the focus ring's (district.ring.alpha, 25-70 %, empty = 60)
+	<!-- the see-through colour of the focus ring (district.ring.alpha, 25-70 %, empty = 60)
 	     opacity is the alpha byte of the colour itself (alpha in front of the token's RGB), not one conditional fade per
 	     step, which Kodi checked on every card in every frame. The sliders (SkinSettings.xml) write that byte as
 	     Skin.String(<setting>.hex) next to the percent; while it is empty (update, reset) the percent is looked up here.
 	     Each byte is the one Kodi's fade gave: int(255 * (percent * 0.01f)), so 40 % = 65, 55 % = 8c.
 	     The RGB repeats colors/defaults.xml (d_surface, d_raised, d_accent): keep both in step; with a global background
 	     colour the stored district.bg.<surface|raised>.rgb -->
-	<variable name="DS_CardAlphaHex">
-		<value condition="!String.IsEmpty(Skin.String(district.home.cardalpha.hex))">$INFO[Skin.String(district.home.cardalpha.hex)]</value>
-		<value condition="String.IsEmpty(Skin.String(district.home.cardalpha))">ff</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),45)">65</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),50)">72</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),55)">7f</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),60)">8c</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),65)">98</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),70)">a5</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),75)">b2</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),80)">bf</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),85)">cb</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),90)">d8</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),95)">e5</value>
-		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),100)">f2</value>
-		<value>ff</value>
-	</variable>
 	<variable name="DS_RingAlphaHex">
 		<value condition="!String.IsEmpty(Skin.String(district.ring.alpha.hex))">$INFO[Skin.String(district.ring.alpha.hex)]</value>
 		<value condition="String.IsEmpty(Skin.String(district.ring.alpha))">98</value>
@@ -423,28 +397,15 @@
 		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),70)">a5</value>
 		<value>b2</value>
 	</variable>
-	<!-- the windows' cards are glass like the buttons (DS_BtnGlass), whatever the background colour. Their slider (40-100 %) scales
-	     the glass; it moves in steps of 5, any other value counts as 100 -->
+	<!-- the windows' cards are glass like the buttons (DS_BtnGlass), whatever the background colour. Half as strong
+	     as the buttons' (fixed, no setting) -->
 	<variable name="DS_SurfaceCard">
-		<value condition="String.IsEmpty(Skin.String(district.home.cardalpha))">15ffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),95)">14ffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),90)">13ffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),85)">12ffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),80)">11ffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),75)">10ffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),70)">0fffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),65)">0effffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),60)">0dffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),55)">0cffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),50)">0bffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),45)">09ffffff</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),40)">08ffffff</value>
-		<value>15ffffff</value>
+		<value>0bffffff</value>
 	</variable>
 	<variable name="DS_SurfaceOsd">
 		<value condition="$EXP[DS_FilmPanels]">ff$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
 		<value condition="$EXP[DS_BgPalette]">ff$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>ff112727</value>
+		<value>ff0e1b1c</value>
 	</variable>
 	<!-- every button of the skin is glass like the badges (DS_BadgeGlass); with the focus the glass is the accent colour,
 	     see-through as its slider says (district.btn.glass, 20-100 % for an alpha of 25-50 %, empty = 25, 27 %; the alpha

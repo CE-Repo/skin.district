@@ -29,7 +29,7 @@ from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
 PALETTE_VERSION = '4'
 DISTRICT = '100e0c'
-DEFAULT = '0b3032'    # a petrol that goes with the mint of the District logo (district_accent.DEFAULT)
+DEFAULT = '071d1f'    # nearly black, a dark petrol that goes with the mint of the District logo (district_accent.DEFAULT)
 TONE = '091b34'       # the picker's blue: the other colours are as light and colourful as this one
 BLACK = '000000'
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
