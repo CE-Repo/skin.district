@@ -54,7 +54,8 @@ NAV_CHOICES = [
     ('musicaddons', 1038, 31801, 'addon_l'), ('pictureaddons', 1039, 31801, 'addon_l'),
     ('gameaddons', 35049, 31801, 'addon_l'), ('favourites', 10134, 31802, 'star_l'), ('files', 744, 31803, 'folder_l'),
 ]
-SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden', 'SortBy', 'SortOrder', 'Limit']
+SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden', 'SortBy', 'SortOrder', 'Limit',
+               'Text', 'Caption', 'More']
 KIND_SLOTS = {'CustomRow': 10}  # scripts/district_rowsgen.py, MAX_ROWS
 ROW_TILES = 9730  # settings: the tile of row n is ROW_TILES + n (scripts/district_rowsgen.py)
 SOURCES = ('Hero', 'CardC')  # own sources of the Home spotlight and the fixed row (Skin.String(CustomRow.<name>.*))
@@ -206,10 +207,12 @@ def remove(kind, num):
 
 
 def reset_source(name):
-    """the Home spotlight / a card goes back to the skin's own contextual choice"""
+    """the Home spotlight / a card goes back to the skin's own contextual choice; whether and how it shows stays"""
     if name not in SOURCES:
         return
     for f in SLOT_FIELDS:
+        if f in ('Hidden', 'Text', 'More'):
+            continue
         set_string('CustomRow.%s.%s' % (name, f), '')
 
 
@@ -306,9 +309,37 @@ def limit_default(name):
     return LIMIT_DEFAULT.get(name, LIMIT_ROW)
 
 
+def format_key(name):
+    return 'district.rowart.' + CARD_KEYS[name] if name in CARD_KEYS else 'CustomRow.%s.Art' % name
+
+
+def caption_key(name):
+    return 'district.caption.' + CARD_KEYS[name] if name in CARD_KEYS else 'CustomRow.%s.Caption' % name
+
+
+def on_off(value):
+    return loc(31548 if value else 31072)
+
+
+def look_options(name):
+    """format and text of a row (Includes_Home.xml, Home_TextC; district_rowsgen.py, Home_TextCustom<n>)"""
+    text = skin_string('CustomRow.%s.Text' % name) != 'off'
+    options = [format_option(format_key(name)), ('text', 31088, loc(31035) % on_off(text), 'caption_l')]
+    if text:
+        key = caption_key(name)
+        options.append(('caption:' + key, 31161 if skin_string(key) == 'info' else 31171, 31815, 'edit_l'))
+    return options
+
+
+def hide_option(name):
+    if skin_string('CustomRow.%s.Hidden' % name):
+        return ('hide', 31785, 31811, 'eye_l')
+    return ('hide', 31784, 31810, 'eyeoff_l')
+
+
 def limit_choices(name):
     """the numbers to choose from: a row of posters starts with LIMIT_POSTER, the spotlight has no row"""
-    if name == 'Hero' or format_land('district.rowart.' + CARD_KEYS[name] if name in CARD_KEYS else 'CustomRow.%s.Art' % name):
+    if name == 'Hero' or format_land(format_key(name)):
         return LIMITS
     return tuple(count for count in LIMITS if count >= LIMIT_POSTER)
 
@@ -325,11 +356,14 @@ def content_options(name):
     if sort and sort[2]:
         options.append(('order', 31023, loc(31035) % sort_order(name, sort)[1], 'order_l'))
     options.append(('limit', 31033, loc(31035) % (limit_current(name) or limit_default(name)), 'stack_l'))
+    if name != 'Hero':
+        more = skin_string('CustomRow.%s.More' % name) != 'off'
+        options.append(('more', 31094, '%s  \u00b7  %s' % (loc(31035) % on_off(more), loc(31119)), 'cards_l'))
     return options
 
 
 def content_run(name, action):
-    """True when action was one of content_options: the options open again, the next one may follow"""
+    """True when action was one of content_options or the text of look_options: the options open again, the next one may follow"""
     prefix = 'CustomRow.%s.' % name
     if action == 'sort':
         sort = sort_current(name)
@@ -352,6 +386,9 @@ def content_run(name, action):
         choice = xbmcgui.Dialog().select(loc(31033), rows, preselect=limits.index(now) + 1 if now in limits else 0)
         if choice >= 0:
             set_string(prefix + 'Limit', str(limits[choice - 1]) if choice else '')
+    elif action in ('more', 'text'):  # on unless stored 'off'
+        key = prefix + action.capitalize()
+        set_string(key, '' if skin_string(key) == 'off' else 'off')
     else:
         return False
     return True
@@ -379,13 +416,14 @@ def source_choices():
     return options
 
 
-def swap_choose(place, items):
-    """Settings: the place that swaps with this one (items: name and picture of the taken places), 0 = none"""
+def swap_choose(place, items, text=31894):
+    """Settings: the place that swaps with this one or that it moves to (items: name and picture of the taken places; text:
+    their second line), 0 = none"""
     others = [n for n in range(1, len(items) + 1) if n != place]
     rows = []
     for n in others:
         name, picture = items[n - 1]
-        li = xbmcgui.ListItem(name, loc(31894) % n)
+        li = xbmcgui.ListItem(name, loc(text) % n)
         li.setArt({'icon': picture, 'thumb': picture})
         rows.append(li)
     choice = xbmcgui.Dialog().select(items[place - 1][0], rows, useDetails=True)
@@ -452,27 +490,38 @@ def row_options(num, used, last=''):
     """options of used custom row num"""
     label = skin_string('CustomRow.%d.Label' % num) or loc(31951)
     options = source_choices() + [('rename', 31947, label, 'edit_l')]
-    if skin_string('CustomRow.%d.Hidden' % num):
-        options.append(('hide', 31785, 31811, 'eye_l'))
-    else:
-        options.append(('hide', 31784, 31810, 'eyeoff_l'))
-    options.append(format_option('CustomRow.%d.Art' % num))
-    options += content_options(str(num))
+    options.append(hide_option(num))
+    options += look_options(str(num)) + content_options(str(num))
     if used > 1:
+        options.append(('move', 31076, 31078, 'order_l'))
         options.append(('swap', 31812, 31813, 'swap_l'))
+    if used < KIND_SLOTS['CustomRow']:
+        options.append(('copy', 31083, 31084, 'stack_l'))
     options.append(('remove', 31032, 31814, 'trash_l'))
     action = option_choose('%s %d  \u00b7  %s' % (loc(31872), num, label), options, last)
     if content_run(str(num), action):
         row_options(num, used, action)
     elif action == 'remove':
         remove('CustomRow', num)
-    elif action == 'swap':
+    elif action in ('swap', 'move', 'copy'):
         rows = [read_slot('CustomRow', n) for n in range(1, used + 1)]
-        other = swap_choose(num, [(row['Label'] or loc(31951), row['Icon'] or 'district/icons/cards_l.png') for row in rows])
-        if other:
-            write_slot('CustomRow', num, rows[other - 1])
-            write_slot('CustomRow', other, rows[num - 1])
-            builtin('SetFocus(%d)' % (ROW_TILES + other))
+        order = list(rows)
+        if action == 'copy':
+            other = num + 1
+            order.insert(num, rows[num - 1])
+        else:
+            other = swap_choose(num, [(row['Label'] or loc(31951), row['Icon'] or 'district/icons/cards_l.png') for row in rows],
+                                31894 if action == 'swap' else 31079)
+            if not other:
+                return
+            if action == 'swap':
+                order[num - 1], order[other - 1] = order[other - 1], order[num - 1]
+            else:
+                order.insert(other - 1, order.pop(num - 1))
+        for n, row in enumerate(order, 1):
+            if n > used or row != rows[n - 1]:
+                write_slot('CustomRow', n, row)
+        builtin('SetFocus(%d)' % (ROW_TILES + other))
     elif action:
         row_run(str(num), action)
 
@@ -487,9 +536,8 @@ def source_options(name, last=''):
     if has and name != 'Hero':
         options.append(('rename', 31947, skin_string('CustomRow.%s.Label' % name), 'edit_l'))
     if name in CARD_KEYS:
-        options.append(format_option('district.rowart.' + CARD_KEYS[name]))
-        caption = 'district.caption.' + CARD_KEYS[name]
-        options.append(('caption:' + caption, 31161 if skin_string(caption) == 'info' else 31171, 31815, 'caption_l'))
+        options.append(hide_option(name))
+        options += look_options(name)
     options += content_options(name)
     if has:
         options.append(('reset', 31167, 31817, 'back_l'))

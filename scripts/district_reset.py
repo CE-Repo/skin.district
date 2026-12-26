@@ -42,7 +42,7 @@ def hides(kind):
 # The settings of each category. Switches and strings apart: asking Kodi for a switch as a string (or the other way
 # round) makes one of that name, and Skin.Reset would then only find that one
 SWITCHES = {
-    'display': ['district.title.text', 'district.home.postertext', 'district.home.hidelandtext', 'district.lib.noblur',
+    'display': ['district.title.text', 'district.lib.noblur',
                 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll', 'district.tag.scroll'],
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.trailer', 'district.home.noambient',
                   'district.hero.desat'],

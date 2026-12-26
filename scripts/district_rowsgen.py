@@ -95,6 +95,11 @@ def grid(rows):
         out += variable('Home_GDown%d' % g, focus_values(range(g + 1, cells + 1)) + first + focus_values(range(1, g)) + noop)
         later = ' | '.join('$EXP[Home_GOn%d]' % k for k in range(g + 1, cells + 1))
         out += expression('Home_GHasNext%d' % g, later or 'false')
+    # the row right under the spotlight shows landscape images: the fixed row, else the first own one (Home_HeroLand)
+    out += expression('Home_FirstLand', ' | '.join(
+        ['[$EXP[Home_ShowC] + $EXP[Home_LandC]]']
+        + ['[!$EXP[Home_ShowC] + $EXP[Home_GOn%d] + $EXP[Home_LandCustom%d]%s]'
+           % (g, g, ' + Integer.IsEqual(Container(%d).NumItems,0)' % (9900 + g) if g > 1 else '') for g in range(1, cells + 1)]))
     # a focused row that finished empty is gone: on to the next row, else up (scripts/district_home.py)
     out.append('\t<variable name="Home_RowsRescue">')
     for g in range(1, cells + 1):
@@ -116,9 +121,10 @@ def grid(rows):
                 '\t\t\t</include>', '\t\t</control>']
     out.append('\t</include>')
     out.append('\t<!-- the rows scroll one line (384) per step down, so the focused row always sits where the first row\n'
-               '\t     sits (home_cards_y); the spotlight above stays and shows the focused item -->')
+               '\t     sits (home_cards_y); the spotlight above stays and shows the focused item.\n'
+               '\t     Without the fixed row (Home_ShowC) the first line is there from the start -->')
     out.append('\t<include name="Home_RowsPageAnim">')
-    conds = ['$EXP[Home_RowsFocus]'] + ['$EXP[Home_GLineFrom%d]' % k for k in range(1, cells)]
+    conds = ['$EXP[Home_RowsFocus] | !$EXP[Home_ShowC]'] + ['$EXP[Home_GLineFrom%d]' % k for k in range(1, cells)]
     for cond in conds:
         out.append('\t\t<animation effect="slide" start="0,0" end="0,-%d" time="340" tween="sine" easing="out" condition="%s">Conditional</animation>' % (LINE, cond))
     out.append('\t</include>')
@@ -126,6 +132,8 @@ def grid(rows):
 
 
 ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(CustomRow.{n}.Art),landscape)</expression>
+	<!-- text under its images: on unless switched off, as Home_TextC -->
+	<expression name="Home_TextCustom{n}">!String.IsEqual(Skin.String(CustomRow.{n}.Text),off)</expression>
 	<!-- a row is there while it has items or is still loading: it can take the focus at once and shows
 	     "Loading"; one that stays empty goes (district_home.py moves the focus on, Home_RowsRescue).
 	     CustomRow{n}There: a hidden or removed row goes at once. Kodi keeps a list's items when its path gets empty,
@@ -155,6 +163,22 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.Limit),5) + !$EXP[Home_LandCustom{n}]">10</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Limit))">$INFO[Skin.String(CustomRow.{n}.Limit)]</value>
 		<value>40</value>
+	</variable>
+	<!-- the "See all" card at the end, when there are more titles than that: on unless switched off -->
+	<variable name="CustomRow_Browse{n}">
+		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.More),off)">never</value>
+		<value>auto</value>
+	</variable>
+	<!-- the two lines under its images: the title and details, or only details (Caption = info) -->
+	<variable name="CustomRow_Caption{n}">
+		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.Caption),info) + $EXP[Home_LandCustom{n}]">$VAR[Home_TileInfo]</value>
+		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.Caption),info)">$VAR[Home_PosterInfo]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="CustomRow_Sub{n}">
+		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.Caption),info)"></value>
+		<value condition="$EXP[Home_LandCustom{n}]">$VAR[Home_TileSub]</value>
+		<value>$VAR[DS_DurItem]</value>
 	</variable>
 	<variable name="CustomRow_Title{n}">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Label))">$INFO[Skin.String(CustomRow.{n}.Label)]</value>
