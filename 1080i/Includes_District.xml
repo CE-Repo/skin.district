@@ -3,7 +3,7 @@
 <includes>
 	<!-- TMDb Helper (plugin.video.themoviedb.helper) is optional: everything that asks it (online rows, cast and crew from
 	     TMDb, search online, "Play with", Trakt / artwork / refresh, its service, waiting for its ratings) only runs while
-	     it is enabled and not switched off in Skin settings > Online data (district.tmdbh.off); without it the info dialog
+	     it is enabled and not switched off in Skin settings > Search & online (district.tmdbh.off); without it the info dialog
 	     shows Kodi's own cast and rating, the logo stays uncropped. Keep scripts/district_home.py TMDBH in step -->
 	<expression name="DS_TMDbHInstalled">System.AddonIsEnabled(plugin.video.themoviedb.helper)</expression>
 	<expression name="DS_TMDbH">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(district.tmdbh.off)</expression>
@@ -11,15 +11,14 @@
 		<value condition="!$EXP[DS_TMDbHInstalled]">$LOCALIZE[31111]</value>
 		<value>$LOCALIZE[31110]</value>
 	</variable>
-	<!-- "Cycle fanart" (Skin settings > Online data, district.fanart.cycle): as Arctic Fuse 3's "Extra fanart", TMDb Helper's
+	<!-- "Cycle fanart" (Skin settings > Search & online, district.fanart.cycle): as Arctic Fuse 3's "Extra fanart", TMDb Helper's
 	     extra fanart cycle. Its blur function gets Arctic Fuse 3's source Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)
 	     ||PicturePath (TMDbHelper.Blur.SourceImage, set in Home.xml): TMDb Helper's service
 	     draws a random one of fanart, fanart1-9 as soon as the focus comes to an item and another every 10 seconds (shuffled,
 	     its own timer), and writes the picture it took to TMDbHelper.ListItem.BlurImage.Original. The skin shows that original
 	     as Arctic Fuse 3 does, everywhere: directly, the last picture staying until the new one is there (only with
 	     district.hero.stay do Home's hero and focused card check it is theirs: their container is then not always the one
-	     TMDb Helper watches). The blur
-	     is kept tiny (TMDbHelper.Blur.Size / Radius) so it costs next to nothing.
+	     TMDb Helper watches).
 	     TMDb Helper's cycle only reads the extra fanart stored in Kodi, so scraped videos with a single fanart would not
 	     change: for an item with no fanart1 there, the fanart variables show district.fanart.tmdb instead, TMDb Helper's
 	     online fanart of the item (TMDbHelper.ListItem.fanart1-10), cycled the same way by district_host.py
@@ -28,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),91)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),98)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -36,10 +35,9 @@
 	     (only tasks that take one, see district_service.TASKS) -->
 	<include name="DS_PyRun">
 		<param name="condition">true</param>
-		<param name="value">1</param>
 		<definition>
 			<onload condition="$PARAM[condition] + $EXP[DS_PyHostDown]">RunScript(special://skin/scripts/district_service.py)</onload>
-			<onload condition="$PARAM[condition]">SetProperty(district.run.$PARAM[task],$PARAM[value],home)</onload>
+			<onload condition="$PARAM[condition]">SetProperty(district.run.$PARAM[task],1,home)</onload>
 			<onload condition="$PARAM[condition] + !$EXP[DS_PyHostDown]">NotifyAll(district.run,$PARAM[task])</onload>
 		</definition>
 	</include>
@@ -115,9 +113,10 @@
 		<value condition="Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylisteditor)">playlist</value>
 	</variable>
 	<!-- the film colour (district_filmcolour.py) is only on Home, the video, music and person info, in the fullscreen video with its OSD, the
-	     video and music library (also an add-on's lists) and the add-on pages; there not on the plain ground, where
+	     video and music library (also an add-on's lists), the add-on pages, the search and live TV; there not on the plain ground, where
 	     the item has no fanart or picture (1). Every other page has the accent that goes with the background colour (DS_BlueNow) -->
-	<expression name="DSPyE_FilmPage">Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(1170) | Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_AddonWin]</expression>
+	<expression name="DSPyE_FilmPage">Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(1170) | Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_AddonWin] | Window.IsActive(1150) | $EXP[DSPyE_TvWin]</expression>
+	<expression name="DSPyE_TvWin">Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch) | Window.IsActive(radiochannels) | Window.IsActive(radioguide) | Window.IsActive(radiorecordings) | Window.IsActive(radiotimers) | Window.IsActive(radiotimerrules) | Window.IsActive(radiosearch)</expression>
 	<expression name="DSPyE_AddonWin">Window.IsActive(programs) | Window.IsActive(addonbrowser)</expression>
 	<!-- the menus and dialogs with a panel of their own: they are in the colours of the background colour (DS_BlueNow), and while one is
 	     open the film colour does not change. Not here: the video and music info (pages of their own), the OSD's panels, and what only lies over the page
@@ -132,10 +131,24 @@
 		<!-- the script keeps the last film's colour meanwhile: it is there at once on the way back -->
 		<value condition="[$EXP[DSPyE_Menu]] | ![$EXP[DSPyE_FilmPage]]">menu</value>
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(1170)"/>
+		<!-- the search: only while a hit has the focus (Search_HitArt) -->
+		<value condition="Window.IsActive(1150) + [Control.HasFocus(9101) | Control.HasFocus(9103) | Control.HasFocus(9104) | Control.HasFocus(9105) | Control.HasFocus(9106) | Control.HasFocus(9107) | Control.HasFocus(9120) | Control.HasFocus(9121) | Control.HasFocus(9171) | Control.HasFocus(9172)]"/>
+		<value condition="Window.IsActive(1150)">1</value>
+		<!-- live TV has a colour of its own (DSPy_ColourArt, the channel's logo), else the last one -->
+		<value condition="$EXP[DSPyE_TvWin]">film</value>
 		<value condition="[Window.IsActive(videos) | Window.IsActive(music) | $EXP[DSPyE_AddonWin]] + Container.IsUpdating"/>
 		<value condition="Window.IsActive(videos) + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
 		<value condition="Window.IsActive(music) + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(artist.fanart)) | String.StartsWith(ListItem.Art(artist.fanart),Default)] + [String.IsEmpty(ListItem.Art(albumartist.fanart)) | String.StartsWith(ListItem.Art(albumartist.fanart),Default)] + [String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)]]]">1</value>
 		<value condition="[$EXP[DSPyE_AddonWin]] + [ListItem.IsParentFolder | [!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(fanart))]]">1</value>
+	</variable>
+	<!-- the picture the accent takes its colour from where the script does not read the focused item's own: in the search the
+	     focused hit's cover, in live TV the programme's fanart (without one the channel's logo gives the colour) -->
+	<variable name="DSPy_ColourArt">
+		<value condition="System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
+		<value condition="Window.IsActive(1150)">$VAR[Search_HitArt]</value>
+		<value condition="$EXP[DS_TvArt]">$VAR[DS_PageArt]</value>
+		<!-- a programme in the guide has the logo as its icon only -->
+		<value condition="[Window.IsActive(tvguide) | Window.IsActive(radioguide)] + String.StartsWith(ListItem.Art(icon),image://pvrchannel)">$INFO[ListItem.Art(icon)]</value>
 	</variable>
 	<!-- the clearlogo the Video OSD shows, for the colour during playback (district_filmcolour.py, player_colour): the video's
 	     own first, as TMDb Helper's cropped copy (DS_LogoImgOSD) comes later -->
@@ -227,7 +240,7 @@
 		<value>d_surface</value>
 	</variable>
 	<!-- colour tokens. District: the background colour (Skin settings > Colours, scripts/district_ground.py): empty =
-	     blue (colors/defaults.xml), else the ground, its two glows (DS_GroundImage) and the panels, cards, lines and chips derived from it,
+	     the logo's teal (colors/defaults.xml), else the ground, its two glows (DS_GroundImage) and the panels, cards, lines and chips derived from it,
 	     stored as Skin.String(district.bg.<token>) (district.bg.colour is set last) -->
 	<expression name="DS_BgPalette">!String.IsEmpty(Skin.String(district.bg.colour))</expression>
 	<!-- Home and the video info are black behind their fanart, whatever the background colour is (Home_Background,
@@ -247,7 +260,7 @@
 		<value>d_glow</value>
 	</variable>
 	<variable name="DS_BgColourName">
-		<value condition="!$EXP[DS_BgPalette]">$LOCALIZE[31292]</value>
+		<value condition="!$EXP[DS_BgPalette]">$LOCALIZE[31289]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.bg.name))">$INFO[Skin.String(district.bg.name)]</value>
 		<value>#$INFO[Skin.String(district.bg.colour)]</value>
 	</variable>
@@ -363,14 +376,6 @@
 		<value condition="Control.HasFocus(9529)">$VAR[DS_Accent]</value>
 		<value>$VAR[DS_Ink2]</value>
 	</variable>
-	<variable name="DS_OsdAlphaLabel">
-		<value condition="String.IsEmpty(Skin.String(district.osd.alpha))">95 %</value>
-		<value>$INFO[Skin.String(district.osd.alpha)] %</value>
-	</variable>
-	<variable name="DS_OsdAlphaFill">
-		<value condition="Control.HasFocus(9534)">$VAR[DS_Accent]</value>
-		<value>$VAR[DS_Ink2]</value>
-	</variable>
 	<variable name="DS_RingAlphaLabel">
 		<value condition="String.IsEmpty(Skin.String(district.ring.alpha))">60 %</value>
 		<value>$INFO[Skin.String(district.ring.alpha)] %</value>
@@ -379,8 +384,8 @@
 		<value condition="Control.HasFocus(9520)">$VAR[DS_Accent]</value>
 		<value>$VAR[DS_Ink2]</value>
 	</variable>
-	<!-- see-through colours: the cards' (Skin.String(district.home.cardalpha), 40-100 %, empty = 100), the Video OSD
-	     cards' (district.osd.alpha, 40-100 %, empty = 95) and the focus ring's (district.ring.alpha, 25-70 %, empty = 60)
+	<!-- see-through colours: the cards' (Skin.String(district.home.cardalpha), 40-100 %, empty = 100) and
+	     the focus ring's (district.ring.alpha, 25-70 %, empty = 60)
 	     opacity is the alpha byte of the colour itself (alpha in front of the token's RGB), not one conditional fade per
 	     step, which Kodi checked on every card in every frame. The sliders (SkinSettings.xml) write that byte as
 	     Skin.String(<setting>.hex) next to the percent; while it is empty (update, reset) the percent is looked up here.
@@ -389,183 +394,34 @@
 	     colour the stored district.bg.<surface|raised>.rgb -->
 	<variable name="DS_CardAlphaHex">
 		<value condition="!String.IsEmpty(Skin.String(district.home.cardalpha.hex))">$INFO[Skin.String(district.home.cardalpha.hex)]</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),40)">65</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),41)">68</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),42)">6b</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),43)">6d</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),44)">70</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),45)">72</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),46)">75</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),47)">77</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),48)">7a</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),49)">7c</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),50)">7f</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),51)">82</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),52)">84</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),53)">87</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),54)">89</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),55)">8c</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),56)">8e</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),57)">91</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),58)">93</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),59)">96</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),60)">98</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),61)">9b</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),62)">9e</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),63)">a0</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),64)">a3</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),65)">a5</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),66)">a8</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),67)">aa</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),68)">ad</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),69)">af</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),70)">b2</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),71)">b5</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),72)">b7</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),73)">ba</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),74)">bc</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),75)">bf</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),76)">c1</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),77)">c4</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),78)">c6</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),79)">c9</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),80)">cb</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),81)">ce</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),82)">d1</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),83)">d3</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),84)">d6</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),85)">d8</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),86)">db</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),87)">dd</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),88)">e0</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),89)">e2</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),90)">e5</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),91)">e8</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),92)">ea</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),93)">ed</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),94)">ef</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),95)">f2</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),96)">f4</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),97)">f7</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),98)">f9</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),99)">fc</value>
-		<value condition="String.IsEqual(Skin.String(district.home.cardalpha),100)">ff</value>
+		<value condition="String.IsEmpty(Skin.String(district.home.cardalpha))">ff</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),45)">65</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),50)">72</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),55)">7f</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),60)">8c</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),65)">98</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),70)">a5</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),75)">b2</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),80)">bf</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),85)">cb</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),90)">d8</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),95)">e5</value>
+		<value condition="Integer.IsLess(Skin.String(district.home.cardalpha),100)">f2</value>
 		<value>ff</value>
-	</variable>
-	<variable name="DS_OsdAlphaHex">
-		<value condition="!String.IsEmpty(Skin.String(district.osd.alpha.hex))">$INFO[Skin.String(district.osd.alpha.hex)]</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),40)">65</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),41)">68</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),42)">6b</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),43)">6d</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),44)">70</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),45)">72</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),46)">75</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),47)">77</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),48)">7a</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),49)">7c</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),50)">7f</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),51)">82</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),52)">84</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),53)">87</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),54)">89</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),55)">8c</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),56)">8e</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),57)">91</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),58)">93</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),59)">96</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),60)">98</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),61)">9b</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),62)">9e</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),63)">a0</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),64)">a3</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),65)">a5</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),66)">a8</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),67)">aa</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),68)">ad</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),69)">af</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),70)">b2</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),71)">b5</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),72)">b7</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),73)">ba</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),74)">bc</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),75)">bf</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),76)">c1</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),77)">c4</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),78)">c6</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),79)">c9</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),80)">cb</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),81)">ce</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),82)">d1</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),83)">d3</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),84)">d6</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),85)">d8</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),86)">db</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),87)">dd</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),88)">e0</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),89)">e2</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),90)">e5</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),91)">e8</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),92)">ea</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),93)">ed</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),94)">ef</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),95)">f2</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),96)">f4</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),97)">f7</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),98)">f9</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),99)">fc</value>
-		<value condition="String.IsEqual(Skin.String(district.osd.alpha),100)">ff</value>
-		<value>f2</value>
 	</variable>
 	<variable name="DS_RingAlphaHex">
 		<value condition="!String.IsEmpty(Skin.String(district.ring.alpha.hex))">$INFO[Skin.String(district.ring.alpha.hex)]</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),25)">3f</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),26)">42</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),27)">44</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),28)">47</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),29)">49</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),30)">4c</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),31)">4f</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),32)">51</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),33)">54</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),34)">56</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),35)">59</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),36)">5b</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),37)">5e</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),38)">60</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),39)">63</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),40)">65</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),41)">68</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),42)">6b</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),43)">6d</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),44)">70</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),45)">72</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),46)">75</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),47)">77</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),48)">7a</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),49)">7c</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),50)">7f</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),51)">82</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),52)">84</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),53)">87</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),54)">89</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),55)">8c</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),56)">8e</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),57)">91</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),58)">93</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),59)">96</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),60)">98</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),61)">9b</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),62)">9e</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),63)">a0</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),64)">a3</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),65)">a5</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),66)">a8</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),67)">aa</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),68)">ad</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),69)">af</value>
-		<value condition="String.IsEqual(Skin.String(district.ring.alpha),70)">b2</value>
-		<value>98</value>
+		<value condition="String.IsEmpty(Skin.String(district.ring.alpha))">98</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),30)">3f</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),35)">4c</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),40)">59</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),45)">65</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),50)">72</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),55)">7f</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),60)">8c</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),65)">98</value>
+		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),70)">a5</value>
+		<value>b2</value>
 	</variable>
 	<!-- the windows' cards are glass like the buttons (DS_BtnGlass), whatever the background colour. Their slider (40-100 %) scales
 	     the glass; it moves in steps of 5, any other value counts as 100 -->
@@ -586,9 +442,9 @@
 		<value>15ffffff</value>
 	</variable>
 	<variable name="DS_SurfaceOsd">
-		<value condition="$EXP[DS_FilmPanels]">$VAR[DS_OsdAlphaHex]$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
-		<value condition="$EXP[DS_BgPalette]">$VAR[DS_OsdAlphaHex]$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>$VAR[DS_OsdAlphaHex]0f1a28</value>
+		<value condition="$EXP[DS_FilmPanels]">ff$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
+		<value condition="$EXP[DS_BgPalette]">ff$INFO[Skin.String(district.bg.surface.rgb)]</value>
+		<value>ff112727</value>
 	</variable>
 	<!-- every button of the skin is glass like the badges (DS_BadgeGlass); with the focus the glass is the accent colour,
 	     see-through as its slider says (district.btn.glass, 20-100 % for an alpha of 25-50 %, empty = 25, 27 %; the alpha
@@ -621,20 +477,20 @@
 		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_BtnAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_BtnAlphaHex]7eadf0</value>
+		<value>$VAR[DS_BtnAlphaHex]2fe0c0</value>
 	</variable>
 	<variable name="DS_GlassText">
 		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.menu.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.art.btntext))">$INFO[Window(Home).Property(district.art.btntext)]</value>
 		<value condition="$EXP[DS_FixPalette] + !String.IsEmpty(Skin.String(district.fix.d.btntext))">$INFO[Skin.String(district.fix.d.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] | $EXP[DS_FixPalette]">$VAR[DS_Accent]</value>
-		<value>ffb8d2f7</value>
+		<value>ff8deedc</value>
 	</variable>
 	<variable name="DS_AccentRing">
 		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_RingAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_RingAlphaHex]7eadf0</value>
+		<value>$VAR[DS_RingAlphaHex]2fe0c0</value>
 	</variable>
 	<!-- Artwork settings: watched heroes in greyscale (TMDb Helper image functions) -->
 	<expression name="DS_DesatOn">Skin.HasSetting(district.hero.desat)</expression>
@@ -660,10 +516,6 @@
 	<!-- weather (any weather add-on set in Kodi) -->
 	<expression name="DS_HasWeatherAddon">!String.IsEmpty(Weather.Plugin)</expression>
 	<expression name="DS_HasWeather">!String.IsEmpty(Weather.Plugin) + Weather.IsFetched + !String.IsEmpty(Weather.Conditions) + !String.IsEqual(Weather.Conditions,$LOCALIZE[503]) + !String.StartsWith(Weather.Temperature,$LOCALIZE[503])</expression>
-	<variable name="DS_WeatherHint">
-		<value condition="!$EXP[DS_HasWeatherAddon]">$LOCALIZE[31431]</value>
-		<value>$LOCALIZE[31432]</value>
-	</variable>
 	<expression name="DS_Rain">$EXP[DS_HasWeather] + [Integer.IsEqual(Weather.FanartCode,1) | Integer.IsEqual(Weather.FanartCode,2) | Integer.IsEqual(Weather.FanartCode,3) | Integer.IsEqual(Weather.FanartCode,4) | Integer.IsEqual(Weather.FanartCode,6) | Integer.IsEqual(Weather.FanartCode,8) | Integer.IsEqual(Weather.FanartCode,9) | Integer.IsEqual(Weather.FanartCode,10) | Integer.IsEqual(Weather.FanartCode,11) | Integer.IsEqual(Weather.FanartCode,12) | Integer.IsEqual(Weather.FanartCode,17) | Integer.IsEqual(Weather.FanartCode,18) | Integer.IsEqual(Weather.FanartCode,35) | Integer.IsEqual(Weather.FanartCode,37) | Integer.IsEqual(Weather.FanartCode,38) | Integer.IsEqual(Weather.FanartCode,39) | Integer.IsEqual(Weather.FanartCode,40) | Integer.IsEqual(Weather.FanartCode,45) | Integer.IsEqual(Weather.FanartCode,47) | String.Contains(Weather.Conditions,ain) | String.Contains(Weather.Conditions,hower) | String.Contains(Weather.Conditions,rizzle) | String.Contains(Weather.Conditions,hunder)]</expression>
 	<expression name="DS_RainOverlay">Skin.HasSetting(district.rain) + $EXP[DS_Rain]</expression>
 	<!-- Christmas snow (Custom_1156_Snow.xml, district.nosnow): only between the chosen days, both included.

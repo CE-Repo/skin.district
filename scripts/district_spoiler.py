@@ -1,16 +1,15 @@
-"""Spoiler protection for unwatched episodes, two skin settings of their own: district.spoiler hides the plot,
+"""Spoiler protection for unwatched episodes, two skin settings in one row: district.spoiler hides the plot,
 district.spoiler.img the picture.
 
 The plot: Kodi's own setting (videolibrary.showunwatchedplots) hides it everywhere, in lists, on Home and on the info
-page. RunScript(special://skin/scripts/district_spoiler.py,<plot|still>,<on|off>) sets its option for the episodes' plot or
-picture to go with the skin setting; its other options stay as they are.
+page. RunScript(special://skin/scripts/district_spoiler.py) sets its options for the episodes' plot and picture to go with
+the two skin settings; its other option stays as it is.
 
 The picture: Kodi has no blur, so Stills makes a blurred copy of the still of each episode of the folder opened in the
 video library (a thread of its own; needs PIL), addon_data/skin.district/spoiler/<library id>.jpg, which the skin shows by its
 name (VidView_SpoilerArt) once Window(Home).Property(district.spoiler.ready) is set. Until then, and without PIL, the show's
 fanart stands there: the still itself is never shown.
 """
-import json
 import os
 import re
 import sys
@@ -20,6 +19,12 @@ from concurrent.futures import ThreadPoolExecutor
 import xbmc
 import xbmcvfs
 
+# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from district_common import rpc  # noqa: E402
+
 SETTING = 'videolibrary.showunwatchedplots'
 PLOT, STILL = 1, 2  # its options "episode plot" and "episode thumb" (0: film plot)
 FOLDER = 'special://profile/addon_data/skin.district/spoiler/'
@@ -28,22 +33,24 @@ FIRST = 8       # shown as soon as this many are there; the others follow
 SIZE = (300, 169)
 
 
-def rpc(method, params):
-    query = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
-    try:
-        return json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result') or {}
-    except ValueError:
-        return {}
+def wanted():
+    return tuple(xbmc.getCondVisibility('Skin.HasSetting(%s)' % name) for name in ('district.spoiler', 'district.spoiler.img'))
 
 
-def protect(option, on):
+def protect(plot, still):
     shown = rpc('Settings.GetSettingValue', {'setting': SETTING}).get('value')
-    if not isinstance(shown, list):
-        return
-    shown = [other for other in shown if other != option]
-    if not on:
-        shown.append(option)
-    rpc('Settings.SetSettingValue', {'setting': SETTING, 'value': shown})
+    if isinstance(shown, list):
+        value = [option for option in shown if option not in (PLOT, STILL)]
+        value += [option for option, hidden in ((PLOT, plot), (STILL, still)) if not hidden]
+        rpc('Settings.SetSettingValue', {'setting': SETTING, 'value': value})
+
+
+def follow():
+    """Kodi's setting as the skin's say, also when they change meanwhile (the row moved on)"""
+    done = None
+    while done != wanted():
+        done = wanted()
+        protect(*done)
 
 
 class Stills:
@@ -114,5 +121,4 @@ class Stills:
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 2 and sys.argv[1] in ('plot', 'still'):
-        protect(PLOT if sys.argv[1] == 'plot' else STILL, sys.argv[2] == 'on')
+    follow()

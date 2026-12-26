@@ -2,7 +2,8 @@
 
 RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>)
 
-Default blue (DEFAULT, stores nothing: colors/defaults.xml holds what derive() and accent_of() give for it).
+Default: a petrol that goes with the District logo (DEFAULT, stores nothing: colors/defaults.xml holds what derive() and
+accent_of() give for it).
 The colour is the glow of a soft gradient (DS_GroundImage in Includes_Common.xml): a dark ground of it (GROUND), over that
 the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask (media/district/ground_glow*.png).
 The panels, cards and lines are derived from it as well (PANELS, OFFSETS); stored as Skin.String(district.bg.<token>)
@@ -14,7 +15,6 @@ A colour too light for white text is darkened (lightness only) until it reads.
 import colorsys
 import sys
 
-import xbmc
 import xbmcgui
 import xbmcvfs
 
@@ -22,13 +22,15 @@ SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
-from district_accent import builtin, clean, hls_hex, loc, luminance  # noqa: E402
+from district_accent import clean, hls_hex, luminance  # noqa: E402
+from district_common import builtin, loc, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
 PALETTE_VERSION = '4'
 DISTRICT = '100e0c'
-DEFAULT = '091b34'    # the picker's blue
+DEFAULT = '0b3032'    # a petrol that goes with the mint of the District logo (district_accent.DEFAULT)
+TONE = '091b34'       # the picker's blue: the other colours are as light and colourful as this one
 BLACK = '000000'
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
 HEX_TILE_EMPTY = '00000000'
@@ -40,7 +42,7 @@ BG_VERSION = 'district.bg.version'
 # the chosen colour's share in the page's ground and in what the panels, cards and lines are stepped from
 GROUND = 0.35
 PANELS = 0.6
-HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's
+HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's; DEFAULT has none, it would turn green
 # token: (alpha, RGB offset from the PANELS colour)
 OFFSETS = {
     'surface': ('ff', (10, 10, 9)),
@@ -67,10 +69,6 @@ FAMILIES = [
     (31296, 300, 0.55), (31297, 330, 0.60), (31298, 350, 0.40), (31299, 25, 0.38), (31333, 38, 0.30),
 ]
 MUTED = (31285, 31298, 31299, 31333)   # sage, dusty rose, brown, sand: they stay less colourful in tones()
-
-
-def skin_string(key):
-    return xbmc.getInfoLabel('Skin.String(%s)' % key)
 
 
 def white_contrast(rgb):
@@ -106,15 +104,17 @@ def derive(colour):
     tokens.update((name, alpha + ground) for name, alpha in GROUNDS.items())
     tokens['dimdialog'] = 'd9' + scale(ground, DIM)
     tokens['glow'] = 'ff' + colour
-    tokens['glow2'] = 'ff' + turn(colour, HUE_STEP)
+    tokens['glow2'] = 'ff' + (colour if colour == DEFAULT else turn(colour, HUE_STEP))
     return tokens
 
 
 def accent_of(colour):
     """The accent of a background colour: its hue, light and soft; the less colourful the background is
-    (against DEFAULT), the closer it is to a light grey."""
+    (against TONE), the closer it is to a light grey. That of DEFAULT is the logo's mint itself."""
+    if colour == DEFAULT:
+        return district_accent.DEFAULT
     _, chroma, hue = lch(lab(colour))
-    share = min(1.0, chroma / lch(lab(DEFAULT))[1])
+    share = min(1.0, chroma / lch(lab(TONE))[1])
     if share < 0.15:  # a grey, black: no hue to speak of
         share = 0.0
     return lab_hex(from_lch(GREY_L + (ACCENT_L - GREY_L) * share, share * ACCENT_C, hue))
@@ -156,8 +156,8 @@ def apply(colour, label=''):
 
 
 def tones():
-    """(name, rrggbb) of a grey and each hue, all as light and, where sRGB has it, as colourful to the eye as DEFAULT (OKLCH)."""
-    light, chroma, _ = lch(lab(DEFAULT))
+    """(name, rrggbb) of a grey and each hue, all as light and, where sRGB has it, as colourful to the eye as TONE (OKLCH)."""
+    light, chroma, _ = lch(lab(TONE))
     out = [(loc(31334), lab_hex(from_lch(light, 0.0, 0.0)))]
     for family, hue, sat in FAMILIES:
         turned = lch(lab(hls_hex(hue / 360.0, 0.12, sat)))[2]
@@ -168,8 +168,8 @@ def tones():
 
 def palette_tiles():
     """(name, rrggbb) in picker order: the default first, then black / District, then the grey and the hues."""
-    tiles = [('%s %s' % (loc(31292), loc(31185)), DEFAULT), (loc(31635), BLACK), (loc(31637), DISTRICT)]
-    tiles += [(name, dark_enough(rgb)) for name, rgb in tones() if name != loc(31292)]
+    tiles = [('%s %s' % (loc(31289), loc(31185)), DEFAULT), (loc(31635), BLACK), (loc(31637), DISTRICT)]
+    tiles += [(name, TONE if name == loc(31292) else dark_enough(rgb)) for name, rgb in tones() if name != loc(31289)]
     out, seen = [], set()
     for name, rgb in tiles:
         if rgb not in seen:

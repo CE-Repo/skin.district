@@ -14,8 +14,9 @@ Award counts
 
 TMDb cache
     Ratings (TMDb Helper "details" with ratings=true) of the item the hero shows (the spotlight item,
-    or a focused film, show, season or episode card below) and the spotlight item's trailer are kept in a cache: in memory and on disk (special://profile/addon_data/skin.district/), so a
-    film already seen never starts the TMDb Helper plugin again until the entry has expired.
+    or a focused film, show, season or episode card below) and the spotlight item's trailer are kept in a cache: in memory
+    and on disk (special://profile/addon_data/skin.district/), so a film already seen never starts the TMDb Helper plugin
+    again until the entry has expired.
     The skin reads the result from Window(Home).Property(district.rt.*) / (district.tr.*).
     An item missing from the cache is not looked up by this script: TMDb Helper's service already
     looks up the focused item (the spotlight, TMDbHelper.WidgetContainer 9101, or the focused row,
@@ -41,8 +42,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-import district_next  # noqa: E402
-from district_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items,  # noqa: E402
+from district_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items, rpc,  # noqa: E402
                              window_labels, write_items)
 
 HERO = 9101
@@ -94,7 +94,7 @@ PLUGIN = 'plugin://plugin.video.themoviedb.helper/'
 # --- conditions --------------------------------------------------------------------------------
 # TMDb Helper is optional: without it nothing is asked of it (no plugin calls, no waiting for its
 # service); the skin then shows the Kodi rating and only the item's own trailer
-# (and not switched off in Skin settings > Online data; as $EXP[DS_TMDbH] in Includes_District.xml)
+# (and not switched off in Skin settings > Search & online; as $EXP[DS_TMDbH] in Includes_District.xml)
 # (TMDBH comes from district_common)
 # Cycle fanart runs on TMDb Helper's image monitor, which ServicePause stops too: no pause while it is on
 FANART_CYCLE = TMDBH + ' + !String.IsEmpty(Skin.String(district.fanart.cycle))'
@@ -408,9 +408,10 @@ def first_film(dbid):
         return '', '', ''
     known = SET_FILMS.get(dbid)
     if known is None or time.time() - known[0] > SET_FILMS_TTL:
-        films = (district_next.rpc('VideoLibrary.GetMovieSetDetails', {
+        details = rpc('VideoLibrary.GetMovieSetDetails', {
             'setid': int(dbid), 'movies': {'properties': ['uniqueid', 'title', 'year'], 'limits': {'end': 1},
-                                           'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}).get('movies')
+                                           'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}
+        films = details.get('movies')
         film = films[0] if films else {}
         known = SET_FILMS[dbid] = (time.time(), str((film.get('uniqueid') or {}).get('tmdb') or ''),
                                    film.get('title') or '', str(film.get('year') or ''))
@@ -723,9 +724,9 @@ def home_main():
             elif fetch.key != key and now - fetch.began > 1.0:
                 fetch.stop()  # the spotlight moved on: drop it
 
-        # trailer (only when the item has no trailer of its own)
+        # trailer (only when the item has no trailer of its own; hero_trailer is read from Home only while it is in front)
         if (settled and front and not is_card and done_trailer != key and not trailer.busy and trailer_on
-                and tmdb_type in ('movie', 'tv') and not hero_trailer):  # hero_trailer is read from Home only while it is in front
+                and tmdb_type in ('movie', 'tv') and not hero_trailer):
             trailer.start(key, videos_path(tmdb_type, tmdb_id))
         if trailer.busy and front:
             state = trailer.poll()

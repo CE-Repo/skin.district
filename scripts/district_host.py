@@ -5,12 +5,11 @@ it: $EXP[DS_PyHostDown] in Includes_District.xml starts a new instance only whil
 outdated), hands the windows' task requests to district_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
 one, in Window(Home).Property(district.fanart.tmdb)) and the film colour (district_filmcolour.FilmColour: the accent
-follows the focused film), the playing video's Dolby Vision layer (PlayerLayer) and
-the weather page's day bar (SunBar). A run that ends for any reason clears the token; should two
-start anyway, the newer one takes over and the older loop ends.
+follows the focused film), the playing video's Dolby Vision layer (PlayerLayer),
+the weather page's day bar (SunBar) and the pages of the menu bar (district_nav.NavPages). A run that ends for any reason
+clears the token; should two start anyway, the newer one takes over and the older loop ends.
 """
 import hashlib
-import json
 import os
 import random
 import re
@@ -25,18 +24,19 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, info_labels, logger, open_image, window_labels  # noqa: E402
+from district_common import HOME, info_labels, logger, open_image, rpc, window_labels  # noqa: E402
 from district_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 import district_filmcolour  # noqa: E402
+import district_nav  # noqa: E402
 import district_next  # noqa: E402
 
 log = logger('district_host')
 
 TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
-# raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they import) and change the number in
-# $EXP[DS_PyHostDown] with it
-REV = '91'
+# raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
+# import) and change the number in $EXP[DS_PyHostDown] with it
+REV = '98'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -69,7 +69,8 @@ SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
-                                                           LIB_ART_LABEL, LIB_WIN_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL)
+                                                          LIB_ART_LABEL, LIB_WIN_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL,
+                                                          district_nav.REST_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
@@ -107,10 +108,8 @@ class OnlineFanart:
         if dbid not in self.shows:
             tmdb_id = ''
             try:
-                reply = json.loads(xbmc.executeJSONRPC(json.dumps({
-                    'jsonrpc': '2.0', 'id': 1, 'method': 'VideoLibrary.GetTVShowDetails',
-                    'params': {'tvshowid': int(dbid), 'properties': ['uniqueid']}})))
-                tmdb_id = str(reply['result']['tvshowdetails'].get('uniqueid', {}).get('tmdb') or '')
+                show = rpc('VideoLibrary.GetTVShowDetails', {'tvshowid': int(dbid), 'properties': ['uniqueid']})
+                tmdb_id = str(show['tvshowdetails'].get('uniqueid', {}).get('tmdb') or '')
             except (KeyError, TypeError, ValueError) as exc:
                 log('no tmdb id for show %s (%s)' % (dbid, exc))
             if len(self.shows) > KNOWN_MAX:
@@ -390,9 +389,10 @@ class InfoBlur(InfoTile):
 
 
 class LibBlur(InfoBlur):
-    """The background of the library and the other list windows (Includes_Views.xml, DS_PageBackground): the info page's blur of the focused
-    item's fanart, but bright ones darker (gain), so in files of its own. Made once the focus rests (SETTLE), not for every title passed while scrolling. An item without a picture
-    has none, and a picture is only shown in the window it was made for (WIN, DSPy_LibWin)."""
+    """The background of the library and the other list windows (Includes_Views.xml, DS_PageBackground): the info page's
+    blur of the focused item's fanart, but bright ones darker (gain), so in files of its own. Made once the focus rests
+    (SETTLE), not for every title passed while scrolling. An item without a picture has none, and a picture is only shown
+    in the window it was made for (WIN, DSPy_LibWin)."""
     PROP = 'district.libblur'
     SRC = 'district.libblur.src'
     WIN = 'district.libblur.win'
@@ -447,8 +447,8 @@ class LightLogo(Ambient):
     stay as they are, and nothing is set for them. Which are dark is remembered (LOGO_CACHE); a new one is looked at once
     the focus rests.
 
-    Also tells Home and the library views when to stop waiting for TMDb Helper's crop of the logo (DS_LogoImg*): district.logo.raw is the logo
-    whose crop has not come for RAW_AFTER seconds; that one is shown as it is."""
+    Also tells Home and the library views when to stop waiting for TMDb Helper's crop of the logo (DS_LogoImg*):
+    district.logo.raw is the logo whose crop has not come for RAW_AFTER seconds; that one is shown as it is."""
     PROP = 'district.logo'
     SRC = 'district.logo.src'
     FOLDER = 'logo'
@@ -796,11 +796,9 @@ class PlayerLayer:
     def detail():
         """hdrdetail of the playing item's video stream ('' without one), None while it has no stream details."""
         try:
-            reply = json.loads(xbmc.executeJSONRPC(json.dumps({
-                'jsonrpc': '2.0', 'id': 1, 'method': 'Player.GetItem',
-                'params': {'playerid': 1, 'properties': ['streamdetails']}})))
-            return reply['result']['item']['streamdetails']['video'][0].get('hdrdetail', '').upper()
-        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            playing = rpc('Player.GetItem', {'playerid': 1, 'properties': ['streamdetails']})
+            return playing['item']['streamdetails']['video'][0].get('hdrdetail', '').upper()
+        except (KeyError, IndexError, TypeError, AttributeError):
             return None
 
 
@@ -851,6 +849,9 @@ def run(home, token, tasks=None):
     layer = PlayerLayer(home)
     sun = SunBar(home)
     sun.update()
+    nav = district_nav.NavPages(home)
+    nav.update()
+    was_home = False
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
     last_widget = last_info = ''
@@ -865,8 +866,9 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, ambient_art, info_art, lib_art, lib_win, logo, person_wait, recheck = \
-            values[:len(HOME_LABELS)]
+        run_token, info_open, widget, idle, ambient_art, info_art, lib_art, lib_win, logo, person_wait, nav_rest, \
+            recheck = values[:len(HOME_LABELS)]
+        nav.rest(nav_rest)
         ambient.update(ambient_art)
         layer.update(now)
         person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open; its backdrop has no tile
@@ -881,6 +883,9 @@ def run(home, token, tasks=None):
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)
         on_home = widget.isdigit()
+        if on_home and not was_home:  # back from the settings: other names in the menu bar
+            nav.update()
+        was_home = on_home
         settled = not on_home or not (info_open or last_info or not last_widget)
         last_widget, last_info = widget, info_open
         if tasks:
@@ -891,6 +896,7 @@ def run(home, token, tasks=None):
             slow_due = now + SLOW_EVERY
             film.settings(bool(recheck))
             sun.update()
+            nav.update()
             cycle = info_labels(CYCLE_LABEL)[0] == '1'
             if cycle != cycle_on:
                 cycle_on = cycle

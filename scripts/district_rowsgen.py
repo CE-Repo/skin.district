@@ -16,6 +16,7 @@ FILE = 'Includes_CustomRowsGenerated.xml'
 PILL_BASE = 60001     # control id of the pill of own menu item 1
 ROW_TILES = 9730      # skin settings: the tile of row n is ROW_TILES + n, of own menu item n CMENU_TILES + n (district_slots.py)
 CMENU_TILES = 9680
+CLOCK_TILES = 9790    # below them: beside the clock (SkinSettings.xml)
 MENU_LAST_LINE = 9785  # the first tile of the last line of the skin's own menu entries (SkinSettings.xml)
 
 # focus ids: cell g is custom row g (9741..); 9902.. count the cells shown before cell g, 9930 counts them all.
@@ -75,7 +76,8 @@ def grid(rows):
     for g in range(1, cells + 1):
         out += ['\t<include name="Home_GridCell%d">' % g, '\t\t<left>52</left>', '\t\t<top>home_rows_y</top>']
         for j in range(1, g):
-            out.append('\t\t<animation effect="slide" start="0,0" end="0,%d" time="0" condition="Integer.IsEqual(Container(%d).NumItems,%d)">Conditional</animation>'
+            out.append('\t\t<animation effect="slide" start="0,0" end="0,%d" time="0" '
+                       'condition="Integer.IsEqual(Container(%d).NumItems,%d)">Conditional</animation>'
                        % (LINE * j, 9900 + g, j))
         # a row the focus has gone below fades out, almost in its place (Anim_HomeRowGone, Includes_Animations.xml)
         fades = ['[Integer.IsEqual(Container(%d).NumItems,%d) + $EXP[Home_GLineFrom%d]]' % (9900 + g, j, j + 1)
@@ -193,6 +195,7 @@ TILE = '''		<include content="Dlg_RTile">
 			<param name="show" value="{show}"/>
 			<param name="before" value="{before}"/>
 			<param name="line" value="{line}"/>
+			<param name="below" value="{below}"/>
 			<param name="onup" value="{onup}"/>
 			<param name="ondown" value="{ondown}"/>
 			<param name="onleft" value="{onleft}"/>
@@ -214,7 +217,7 @@ def tiles(name, places, base, top, back, up, used, **look):
         right = n % 2 == 0
         out += TILE.format(
             n=n, id=base + n, back=back, left=436 if right else 0, top=top + 84 * ((n - 1) // 2), w=424, text=78, textw=330,
-            show=tile_shown(used, n), before=base + n - 1 if right else 'noop', line='true',
+            show=tile_shown(used, n), before=base + n - 1 if right else 'noop', line='true', below='noop',
             onup=up[right] if n < 3 else base + n - 2, ondown=base + n + 2 if n + 2 <= places else 'noop',
             onleft=base + n - 1 if right else 'SetFocus(%d)' % back,
             onright='noop' if right or n == places else base + n + 1,
@@ -243,7 +246,8 @@ def cmenu_tiles(places):
                 show=tile_shown(used, n), before=CMENU_TILES + n - 1 if col else 'noop', line=line,
                 onup=CMENU_TILES + n - 3 if first > 1 else MENU_LAST_LINE + col,
                 # below the last whole line there may be fewer tiles
-                ondown=CMENU_TILES + min(n + 3, places) if first + 3 <= places else 'noop',
+                ondown=CMENU_TILES + min(n + 3, places) if first + 3 <= places else CLOCK_TILES + 1 + col,
+                below=CLOCK_TILES + 1 + col,
                 onleft=CMENU_TILES + n - 1 if col else 'SetFocus(9554)',
                 onright=CMENU_TILES + n + 1 if col < 2 and n < places else 'noop',
                 title='$LOCALIZE[31872] %d' % n, value='$VAR[CustomMenu_Value%d]' % n, icon='$VAR[CustomMenu_Icon%d]' % n,
@@ -303,13 +307,16 @@ def rows_part():
 PILL = '''			<control type="button" id="{id}">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
+				<texturenofocus/>
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
-				<textcolor>$VAR[DS_Ink3]</textcolor>
+				<textcolor>$VAR[DS_NavInkOff]</textcolor>
 				<onclick>SetProperty(district.custommenu,{id},home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.{n}.Target)],"$INFO[Skin.String(CustomMenu.{n}.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$INFO[Skin.String(CustomMenu.{n}.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
-				<visible>$EXP[CustomMenu{n}Used]</visible>
+				<onfocus condition="$EXP[DS_NavPaged]">SetProperty(district.nav.page,$INFO[Window(Home).Property(district.nav.o{n})],home)</onfocus>
+				<enable>$EXP[CustomMenu{n}Used]</enable>
+				<visible allowhiddenfocus="true">$EXP[CustomMenu{n}Used] + [!$EXP[DS_NavPaged] | String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}))]</visible>
 			</control>'''
 
 def pills_part():

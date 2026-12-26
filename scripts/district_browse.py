@@ -10,10 +10,10 @@ browse(heading, folders_only)
     Returns {'path', 'label', 'target', 'icon'} or None. target is the window of a folder (videos, music,
     programs, pictures) and empty for a command.
 """
-import json
-
 import xbmc
 import xbmcgui
+
+from district_common import loc, rpc
 
 # group: (string id, path, window, add-on content type or None)
 GROUPS = [
@@ -32,18 +32,6 @@ GROUPS = [
 ]
 MEDIA = {'videos': 'video', 'music': 'music', 'pictures': 'pictures', 'programs': 'files'}
 PLAYLISTS = ('.xsp', '.m3u', '.m3u8', '.pls', '.strm')
-
-
-def loc(num):
-    return xbmc.getLocalizedString(num)
-
-
-def rpc(method, params):
-    query = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
-    try:
-        return json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result') or {}
-    except Exception:
-        return {}
 
 
 def busy(on):

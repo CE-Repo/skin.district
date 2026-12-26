@@ -34,7 +34,6 @@ The lists follow while one types (properties of Window(Home)):
 The window's <onunload> clears the keys. The query and what was handed to the lists stay for the next visit, so
 the hits are there at once, back from a show too.
 """
-import json
 import sys
 import threading
 import traceback
@@ -48,7 +47,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, TMDBH, info_labels, logger, read_items, write_items  # noqa: E402
+from district_common import HOME, TMDBH, info_labels, logger, read_items, rpc, write_items  # noqa: E402
 
 log = logger('district_search')
 
@@ -105,17 +104,6 @@ def encode(text):
     return quote_plus(text.replace('\\', '\\\\').replace('"', '\\"')) if text else ''
 
 
-def rpc(method, **params):
-    """The result of a JSON-RPC call, {} when it failed."""
-    try:
-        answer = json.loads(xbmc.executeJSONRPC(json.dumps(
-            {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params})))
-    except ValueError:
-        return {}
-    result = answer.get('result')
-    return result if isinstance(result, dict) else {}
-
-
 def press(text, keys, recents):
     """The query after the given keys, and whether the recent searches are to be forgotten."""
     forget = False
@@ -139,7 +127,7 @@ def press(text, keys, recents):
 def own_ids(method, answer, text):
     """The TMDb ids of the library's titles that match, for the part of the path that leaves them out."""
     rules = [{'field': field, 'operator': 'contains', 'value': text} for field in ('title', 'originaltitle')]
-    items = rpc(method, properties=['uniqueid'], filter={'or': rules}, limits={'end': OWN_MAX}).get(answer) or []
+    items = rpc(method, {'properties': ['uniqueid'], 'filter': {'or': rules}, 'limits': {'end': OWN_MAX}}).get(answer) or []
     return [item['uniqueid']['tmdb'] for item in items if str((item.get('uniqueid') or {}).get('tmdb', '')).isdigit()]
 
 
@@ -194,10 +182,10 @@ def genres(home):
     session, from a random part of a large library."""
     try:
         ids = {item['label']: item['genreid']
-               for item in rpc('VideoLibrary.GetGenres', type='movie').get('genres') or []}
+               for item in rpc('VideoLibrary.GetGenres', {'type': 'movie'}).get('genres') or []}
         films = {}
-        for movie in rpc('VideoLibrary.GetMovies', properties=['genre', 'art'], limits={'end': GENRE_SAMPLE},
-                         sort={'method': 'random'}).get('movies') or []:
+        for movie in rpc('VideoLibrary.GetMovies', {'properties': ['genre', 'art'], 'limits': {'end': GENRE_SAMPLE},
+                                                    'sort': {'method': 'random'}}).get('movies') or []:
             for name in movie.get('genre') or []:
                 if name in ids:
                     films.setdefault(name, []).append(movie)
@@ -307,7 +295,7 @@ class Search:
         self.remember(focus)
         if focus == '9001':
             if field != self.text:
-                rpc('Input.SendText', text=self.text, done=False)
+                rpc('Input.SendText', {'text': self.text, 'done': False})
                 field = info_labels(FIELD)[0]
             self.field = field
         elif focus in HITS and self.library == self.text:

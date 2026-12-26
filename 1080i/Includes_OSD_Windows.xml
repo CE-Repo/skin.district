@@ -4,22 +4,13 @@
 	<expression name="DSOSD_VolumeShown">Window.IsVisible(volumebar) | Window.IsVisible(sliderdialog)</expression>
 	<!-- a panel at the right beside the title: settings, stream choice, subtitle search. The Video OSD keeps its buttons below it -->
 	<expression name="OSD_SidePanel">[Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | [Window.IsVisible(selectdialog) + Window.IsActive(fullscreenvideo)]] + !Window.IsVisible(sliderdialog)</expression>
-	<!-- what lies at the bottom makes room for the volume and the offset (DSOSD_LowBar) -->
+	<!-- what lies at the bottom makes room for the volume and the offset -->
 	<include name="Anim_VolumeAway">
 		<param name="when">true</param>
 		<definition>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" condition="[$EXP[DSOSD_VolumeShown]] + [$PARAM[when]]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- accent text; white on a gradient the user made thin (DSOSD_ThinFloor) -->
-	<variable name="DSOSD_LeadInk">
-		<value condition="$EXP[DSOSD_ThinFloor]">$VAR[DS_Ink]</value>
-		<value>$VAR[DS_GlassText]</value>
-	</variable>
-	<variable name="DSOSD_CardInk">
-		<value condition="$EXP[DSOSD_ThinFloor]">$VAR[DS_Ink]</value>
-		<value>$VAR[DS_AccentText]</value>
-	</variable>
 	<!-- the first badge of a window, in the accent colour -->
 	<include name="DSOSD_Lead">
 		<param name="label"></param>
@@ -30,8 +21,8 @@
 				<height>28</height>
 				<width max="$PARAM[max]">auto</width>
 				<font>district_caps_16</font>
-				<textcolor>$VAR[DSOSD_LeadInk]</textcolor>
-				<disabledcolor>$VAR[DSOSD_LeadInk]</disabledcolor>
+				<textcolor>$VAR[DS_GlassText]</textcolor>
+				<disabledcolor>$VAR[DS_GlassText]</disabledcolor>
 				<texturefocus border="8" colordiffuse="$VAR[DS_GlassFocus]">district/badge_28.png</texturefocus>
 				<texturenofocus border="8" colordiffuse="$VAR[DS_GlassFocus]">district/badge_28.png</texturenofocus>
 				<textoffsetx>10</textoffsetx>
@@ -45,14 +36,13 @@
 	<include name="DSOSD_Badge">
 		<param name="label"></param>
 		<param name="visible">true</param>
-		<param name="max">420</param>
 		<definition>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="Osd"/>
 				<param name="ink" value="ffffffff"/>
 				<param name="label" value="[UPPERCASE]$PARAM[label][/UPPERCASE]"/>
 				<param name="visible" value="$PARAM[visible]"/>
-				<param name="max" value="$PARAM[max]"/>
+				<param name="max" value="420"/>
 			</include>
 		</definition>
 	</include>
@@ -364,7 +354,7 @@
 					<param name="logo" value="false"/>
 				</include>
 				<font>body_24</font>
-				<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<visible>String.IsEmpty(Container(11).ListItem.Plot)</visible>
 				<label>$LOCALIZE[31776]</label>
 			</control>
@@ -463,8 +453,8 @@
 						<width>332</width>
 						<height>26</height>
 						<font>small_20</font>
-						<textcolor>$VAR[DSOSD_Ink2]</textcolor>
-						<selectedcolor>$VAR[DSOSD_Ink2]</selectedcolor>
+						<textcolor>$VAR[DS_Ink2]</textcolor>
+						<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
 						<label>$PARAM[line]</label>
 					</control>
 				</itemlayout>
@@ -500,8 +490,8 @@
 						<width>332</width>
 						<height>30</height>
 						<font>ui_22_semibold</font>
-						<textcolor>$VAR[DSOSD_CardInk]</textcolor>
-						<selectedcolor>$VAR[DSOSD_CardInk]</selectedcolor>
+						<textcolor>$VAR[DS_AccentText]</textcolor>
+						<selectedcolor>$VAR[DS_AccentText]</selectedcolor>
 						<label>$PARAM[title]</label>
 						<visible>Control.HasFocus(11)</visible>
 					</control>
@@ -522,8 +512,8 @@
 						<width>332</width>
 						<height>26</height>
 						<font>small_20</font>
-						<textcolor>$VAR[DSOSD_Ink2]</textcolor>
-						<selectedcolor>$VAR[DSOSD_Ink2]</selectedcolor>
+						<textcolor>$VAR[DS_Ink2]</textcolor>
+						<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
 						<label>$PARAM[line]</label>
 					</control>
 					<control type="group">
@@ -581,14 +571,14 @@
 					<width>screen_w</width>
 					<height>980</height>
 					<visible>!Window.IsVisible(videoosd)</visible>
-					<texture colordiffuse="$VAR[DSOSD_FloorInk]">district/osd_floor_full.png</texture>
+					<texture colordiffuse="ff000000">district/osd_floor_full.png</texture>
 				</control>
 				<control type="image">
 					<left>820</left>
 					<top>0</top>
 					<width>1100</width>
 					<height>screen_h</height>
-					<texture flipx="true" colordiffuse="$VAR[DSOSD_FloorInk]">district/osd_floor_side.png</texture>
+					<texture flipx="true" colordiffuse="ff000000">district/osd_floor_side.png</texture>
 					<visible>!Window.IsVisible(videoosd)</visible>
 				</control>
 				<control type="group">
@@ -596,7 +586,6 @@
 					<animation effect="slide" end="0,78" time="0" condition="!Window.IsVisible(videoosd)">Conditional</animation>
 					<include content="DSOSD_TitleBlock">
 						<param name="full" value="false"/>
-						<param name="badges" value="DSOSD_BadgesTech"/>
 						<param name="clock" value="false"/>
 						<param name="ratings" value="false"/>
 						<param name="head_w" value="900"/>
@@ -645,7 +634,7 @@
 					<width>340</width>
 					<height>26</height>
 					<font>small_20</font>
-					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$PARAM[key]</label>
 				</control>
 				<control type="label">
@@ -662,19 +651,17 @@
 	<include name="DSOSD_StatLong">
 		<param name="key"></param>
 		<param name="value"></param>
-		<param name="visible">true</param>
 		<definition>
 			<control type="group">
 				<width>360</width>
 				<height>92</height>
-				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
 					<width>340</width>
 					<height>26</height>
 					<font>small_20</font>
-					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$PARAM[key]</label>
 				</control>
 				<control type="textbox">

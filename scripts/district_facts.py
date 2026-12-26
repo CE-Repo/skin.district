@@ -5,8 +5,9 @@ has no directors or writers of its own: those of most of its episodes are taken.
                     names do not wait for the tick (0.5 s when nothing moved for a while)
     Facts.check()   a new item has the focus: sets Window(Home).Property(district.facts.*):
                     cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
-                    flat card, VidView_PartsOn), .tagline ("all seasons": the show's), .none (1: nothing of that is known, no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they
-                    belong to; the skin compares them). An add-on's item brings its names itself (NAMED)
+                    flat card, VidView_PartsOn), .tagline ("all seasons": the show's), .none (1: nothing of that is known,
+                    no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they belong to; the skin
+                    compares them). An add-on's item brings its names itself (NAMED)
                     On a season also Window(Home).Property(district.show.title/.seasons), for the list's header
                     An add-on's list is counted for the header, too (count)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
@@ -21,8 +22,7 @@ from urllib.parse import quote
 
 import xbmc
 
-import district_next
-from district_common import info_labels
+from district_common import info_labels, rpc
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
           'ListItem.Country')
@@ -80,9 +80,10 @@ def most(lists):
 
 def read_set(dbid):
     """A collection: whoever is in most of its films, for the cast among each film's first five."""
-    films = (district_next.rpc('VideoLibrary.GetMovieSetDetails', {
+    details = rpc('VideoLibrary.GetMovieSetDetails', {
         'setid': int(dbid), 'movies': {'properties': ['cast', 'writer', 'director', 'country'],
-                                       'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}).get('movies') or []
+                                       'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}
+    films = details.get('movies') or []
     return {'director1': most(film.get('director') or [] for film in films),
             'writer1': most(film.get('writer') or [] for film in films),
             'top': top(ranked([person['name'] for person in (film.get('cast') or [])[:5]] for film in films)),
@@ -92,7 +93,7 @@ def read_set(dbid):
 def show_tagline(show, title):
     """A show's tagline. GetTVShowDetails has none, the list of shows has: the one of that title and id."""
     xsp = {'type': 'tvshows', 'rules': {'and': [{'field': 'title', 'operator': 'is', 'value': [title]}]}}
-    files = district_next.rpc('Files.GetDirectory', {
+    files = rpc('Files.GetDirectory', {
         'directory': 'videodb://tvshows/titles/?xsp=' + quote(json.dumps(xsp, separators=(',', ':')), safe=''),
         'media': 'video', 'properties': ['tagline']}).get('files') or []
     return next((item.get('tagline') or '' for item in files if item.get('id') == int(show)), '')
@@ -106,7 +107,7 @@ def read(dbtype, dbid, folder, season):
         return read_set(dbid) if valid else {}
     if dbtype in SINGLE and valid:
         method, key, answer = SINGLE[dbtype]
-        item = district_next.rpc(method, {key: int(dbid), 'properties': ['cast', 'writer', 'director']}).get(answer) or {}
+        item = rpc(method, {key: int(dbid), 'properties': ['cast', 'writer', 'director']}).get(answer) or {}
         cast = item.get('cast') or []
         directors = item.get('director') or []
         writers = list(dict.fromkeys(item.get('writer') or []))
@@ -125,19 +126,20 @@ def read(dbtype, dbid, folder, season):
         if not show:
             return {}
         params['tvshowid'] = int(show)
-        item = district_next.rpc('VideoLibrary.GetTVShowDetails',
-                                {'tvshowid': int(show), 'properties': ['cast', 'season']}).get('tvshowdetails') or {}
+        item = rpc('VideoLibrary.GetTVShowDetails',
+                   {'tvshowid': int(show), 'properties': ['cast', 'season']}).get('tvshowdetails') or {}
         cast = item.get('cast') or []
         if dbtype == 'season':
             title, seasons = item.get('label') or '', str(item.get('season') or '')
         if dbtype == 'season' and '/-1/' in folder and item.get('label'):  # "all seasons" shows the show's
             tagline = show_tagline(show, item['label'])
-        episodes = district_next.rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
+        episodes = rpc('VideoLibrary.GetEpisodes', params).get('episodes') or []
         directors, writers = [[name for name, _ in Counter(
             name for episode in episodes for name in dict.fromkeys(episode.get(key) or [])).most_common(WRITERS)]
             for key in ('director', 'writer')]
         several = writers
-    return {'title': title, 'seasons': seasons, 'tagline': tagline, 'cast': names(cast), 'writer': ' / '.join(several), 'director1': pick(directors),
+    return {'title': title, 'seasons': seasons, 'tagline': tagline, 'cast': names(cast),
+            'writer': ' / '.join(several), 'director1': pick(directors),
             'top': top(person.get('name') or '' for person in cast), 'writer1': pick(writers)}
 
 

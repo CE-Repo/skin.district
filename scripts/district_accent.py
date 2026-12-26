@@ -11,25 +11,18 @@ the default background (DEFAULT) stores nothing: colors/defaults.xml.
 import colorsys
 import re
 
-import xbmc
 import xbmcgui
 
-DEFAULT = '7eadf0'
+from district_common import builtin, skin_string
+
+DEFAULT = '2fe0c0'   # the mint of the District logo (icon.png)
 COLOUR = 'district.fix.colour'
 PREFIX = 'district.fix.d.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
-BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defaults.xml); see backs()
+BACKS = ('041112', '112727', '1c3130')   # ground, surface, raised (colors/defaults.xml); see backs()
 INK = 'ffffff'
 NEED = 3.0          # contrast of the accent against those backgrounds
 HALO_ALPHA = '59'
-
-
-def loc(num):
-    return xbmc.getLocalizedString(num)
-
-
-def builtin(cmd):
-    xbmc.executebuiltin(cmd, True)
 
 
 def _linear(c):
@@ -53,9 +46,9 @@ def hls_hex(h, l, s):
 
 def backs():
     """ground, surface, raised: the global background colour's (district_ground.py) while one is set"""
-    if not xbmc.getInfoLabel('Skin.String(district.bg.colour)'):
+    if not skin_string('district.bg.colour'):
         return BACKS
-    stored = tuple(xbmc.getInfoLabel('Skin.String(district.bg.%s)' % name)[-6:].lower()
+    stored = tuple(skin_string('district.bg.' + name)[-6:].lower()
                    for name in ('ground', 'surface', 'raised'))
     return stored if all(re.match(r'^[0-9a-f]{6}$', c) for c in stored) else BACKS
 
@@ -71,7 +64,8 @@ def readable(rgb, grounds=BACKS):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white (as district_filmcolour.button_text)."""
+    """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white
+    (as district_filmcolour.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 

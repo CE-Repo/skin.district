@@ -1,5 +1,5 @@
 """Film colour: the accent follows the focused film on Home, the info and person pages, in the fullscreen video with its OSD, the
-libraries and the add-on pages. Every other page has the accent of the background colour, as the menus.
+libraries, the add-on pages, the search and live TV. Every other page has the accent of the background colour, as the menus.
 
 It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
 and the OSD. Backgrounds, cards and text stay as they are.
@@ -12,7 +12,7 @@ Where the colour comes from
         a person page: the title whose fanart it shows, the focused one of its rows or that of the picture of this opening.
         Its logo is not shown there, TitleLogos finds it
         the library: the focused item's clearlogo ($VAR[DSPy_ShownLogo]), else its artwork
-    Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the
+    Elsewhere: $VAR[DSPy_ColourArt] (search, live TV) or the focused item's artwork, poster first (SOURCE: poster, the
     show's poster, fanart, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
     Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video / music
     info is open (Window(Home).Property(district.art.info)) it is the info's own item.
@@ -23,8 +23,9 @@ Where the colour comes from
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
 
-The menus and dialogs (Includes_District.xml, DSPyE_Menu) and the pages without the film colour (DS_BlueNow) always have the accent of the background colour, also over a page with the
-film's: it has properties of its own (Window(Home).Property(district.menu.*)). While one is open nothing changes.
+The menus and dialogs (Includes_District.xml, DSPyE_Menu) and the pages without the film colour (DS_BlueNow) always have
+the accent of the background colour, also over a page with the film's: it has properties of its own
+(Window(Home).Property(district.menu.*)). While one is open nothing changes.
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
@@ -37,9 +38,9 @@ How the accent is built (palette)
     reads better.
 
 The chosen accent colour is the default: it shows until the first title gives a colour (and for colourless ones).
-It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN) until an item with a colour has the focus again. Otherwise the last film's colour stays until
-another title brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
-once after a restart.
+It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN) until an item
+with a colour has the focus again. Otherwise the last film's colour stays until another title brings a new one; it is saved
+in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at once after a restart.
 
 The result: Window(Home).Property(district.art.<accent|accenttext|btntext|onaccent|halo>) and district.art.accent.rgb (the
 see-through focus ring). Includes_District.xml picks them up while $EXP[DS_ArtPalette] is true. It runs in the host
@@ -54,7 +55,7 @@ import time
 import xbmc
 import xbmcvfs
 
-from district_common import first_label, info_labels, logger, open_image, read_items, window_labels, write_items
+from district_common import first_label, info_labels, logger, open_image, read_items, skin_string, window_labels, write_items
 
 log = logger('district_filmcolour')
 
@@ -67,7 +68,7 @@ RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
 SAVE_AFTER = 3.0
 # the chosen accent's default (colors/defaults.xml d_accent)
-DEFAULT = '7eadf0'
+DEFAULT = '2fe0c0'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
 ACCENT_L = (0.64, 0.86)
@@ -89,16 +90,17 @@ INK = 'ffffff'
 # while the accent on show is a film's
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
-GROUND = '091b34'         # district_ground.DEFAULT
-BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defaults.xml)
+GROUND = '0b3032'         # district_ground.DEFAULT
+BACKS = ('041112', '112727', '1c3130')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
+COLOUR_ART = '$VAR[DSPy_ColourArt]'
 SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'  # in the library the focused item's
-# '1': a page without fanart, on the plain ground: the chosen accent;
+# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same;
 # 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
 PLAIN = '$VAR[DSPy_Plain]'
-# the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'player', 'wait' or '' (a page without one), its clearlogo,
-# its fanart, and a person page's focused title
+# the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'player', 'wait' or '' (a page without one),
+# its clearlogo, its fanart, and a person page's focused title
 TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleLogo]', '$VAR[DSPy_TitleArt]', '$VAR[DSPy_PersonTitle]')
 SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
@@ -307,7 +309,8 @@ def intensity(value):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white (as district_accent.button_text)."""
+    """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white
+    (as district_accent.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
@@ -337,7 +340,7 @@ def film_ground(film, ground, level):
     """The film's colour as a background colour: its hue in the tone of the picker's colours; the greyer the film, the
     closer to the chosen background colour ground."""
     import district_ground  # it imports this module
-    light, chroma, _ = lch(lab(district_ground.DEFAULT))
+    light, chroma, _ = lch(lab(district_ground.TONE))
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
     tinted = from_lch(light, min(level * chroma, max_chroma(light, film_hue(film))), film_hue(film))
     return district_ground.dark_enough(lab_hex(mix_lab(lab(ground), tinted, weight)))
@@ -710,7 +713,7 @@ class FilmColour:
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
         self.level, self.fallback, self.backs, self.ground = self.read_settings()
-        self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
+        self.last = self.saved = clean(skin_string(LAST))
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
@@ -749,7 +752,9 @@ class FilmColour:
     def labels(self, widget, info_open):
         """The info labels this tick needs: the page's title, the focused item's artwork and type."""
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
-        return (PLAIN,) + TITLE_LABELS + (SHOWN_LOGO,) + tuple(
+        # the info dialog over the search: its own item, not the hit (an empty $INFO[] label stands in)
+        art = COLOUR_ART if not info_open else 'Window(Home).Property(district.none)'
+        return (PLAIN,) + TITLE_LABELS + (SHOWN_LOGO, art) + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
 
     def settings(self, recheck=False):
@@ -764,17 +769,17 @@ class FilmColour:
 
     def source(self, values, now):
         """(clearlogo or '', picture) to take the colour from, None without any. values: of labels(), without PLAIN."""
-        page, logo, fanart, person_title, shown_logo = values[:5]
+        page, logo, fanart, person_title, shown_logo, art = values[:6]
         if page == 'person':
             logo = self.logos.find(person_title, fanart, logo, now)
             if logo is None:
                 return None
         elif page == 'lib':
             logo = shown_logo
-        values, dbtype = values[5:-1], values[-1]
+        values, dbtype = values[6:-1], values[-1]
         n = len(SOURCE)
-        # the page's fanart, else the item's own artwork
-        picture = fanart or next(filter(None, values[n:] if dbtype in MUSIC_TYPES else values[:n]), '')
+        # the page's fanart, else that of the search or live TV, else the item's own artwork
+        picture = fanart or art or next(filter(None, values[n:] if dbtype in MUSIC_TYPES else values[:n]), '')
         title = dbtype in TITLE_TYPES
         if not (logo or picture or title):
             return None
@@ -849,7 +854,7 @@ class FilmColour:
         was = self.plain
         if plain == '1':
             self.plain = was or not pending
-        elif not still and rgb:  # not before the new item's colour is known: no flash of the last film's
+        elif not still and (rgb or plain == 'film'):  # not before the new item's colour is known: no flash of the last film's
             self.plain = False
         if rgb and rgb != self.last:
             self.last, self.changed = rgb, now

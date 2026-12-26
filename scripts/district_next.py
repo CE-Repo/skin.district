@@ -11,12 +11,19 @@ On its own, RunScript(special://skin/scripts/district_next.py,<command>):
     keymap      writes the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml; Home's onload)
 """
 import json
+import os
 import re
 import sys
 from urllib.parse import quote
 
 import xbmc
 import xbmcvfs
+
+# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from district_common import rpc  # noqa: E402
 
 KEYMAP = 'special://profile/keymaps/district_playnext.xml'
 # special://home, not special://skin: the keys work on with another skin too
@@ -25,14 +32,6 @@ LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.S
 VIEWS = (50, 500, 501, 502, 503, 505, 509)
 
 SET_SLOTS = 12  # set_ratings: collections per last digit of their id (as in $VAR[DS_SetRating0-9])
-
-
-def rpc(method, params):
-    query = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
-    try:
-        return json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result') or {}
-    except ValueError:
-        return {}
 
 
 def set_ratings(home, folder=''):

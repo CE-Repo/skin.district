@@ -55,10 +55,10 @@
 		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
 	</variable>
 	<expression name="Home_MusicBar">Player.HasAudio + !Player.HasVideo</expression>
-	<!-- a folder without DBID ("See all" of a plugin) or the tile a card adds at its end (Home_PosterCard, district_more) -->
-	<expression name="Home_IsMoreItem">[ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] | !String.IsEmpty(ListItem.Property(district_more))</expression>
+	<!-- a folder without DBID ("See all" of a plugin) -->
+	<expression name="Home_IsMoreItem">ListItem.IsFolder + String.IsEmpty(ListItem.DBID)</expression>
 	<!-- variables -->
-	<!-- own sources for the spotlight and the fixed row (Skin settings > Custom rows: Spotlight, Fixed widget): an
+	<!-- own sources for the spotlight and the fixed row (Skin settings > Widgets: Spotlight, Fixed widget): an
 	     add-on folder / widget, a playlist, a library node or a favourite, picked like a custom row and kept in
 	     Skin.String(CustomRow.Hero / CardC.*). Not set: the skin's own contextual choice -->
 	<expression name="Home_CustomHero">!String.IsEmpty(Skin.String(CustomRow.Hero.Path))</expression>
@@ -134,7 +134,7 @@
 		<value>$VAR[Home_LandArt]</value>
 	</variable>
 	<!-- folders of an add-on (TMDb Helper's shows, ...) are real items there, not a "See all" tile -->
-	<expression name="Home_CardIsMoreC">!String.IsEmpty(ListItem.Property(district_more)) | [!$EXP[Home_CustomC] + $EXP[Home_IsMoreItem]]</expression>
+	<expression name="Home_CardIsMoreC">!$EXP[Home_CustomC] + $EXP[Home_IsMoreItem]</expression>
 	<!-- settings: what the spotlight / a card shows -->
 	<variable name="Home_SrcValueHero">
 		<value condition="$EXP[Home_CustomHero] + !String.IsEmpty(Skin.String(CustomRow.Hero.Label))">$INFO[Skin.String(CustomRow.Hero.Label)]</value>
@@ -169,7 +169,7 @@
 		<value>$INFO[ListItem.Tagline]</value>
 	</variable>
 	<variable name="Home_HeroArt">
-		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
+		<!-- "Watched in greyscale" (Skin settings > Spotlight): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[DS_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
 		<value condition="$EXP[Home_HeroStill]">$INFO[Container(9101).ListItem.Art(thumb)]</value>
 		<value condition="$EXP[DS_FanartCycleOn] + String.IsEmpty(Container(9101).ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[[!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),Container(9101).ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Container(9101).ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),Container(9101).ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(Container(9101).ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),Container(9101).ListItem.TvShowDBID)]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
@@ -374,7 +374,6 @@
 	<!-- caption below the posters of the fixed row: title (default) or runtime / date (district.caption.C = info) -->
 	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(district.caption.C),info)</expression>
 	<variable name="Home_PosterCaptionC">
-		<value condition="!String.IsEmpty(ListItem.Property(district_more))"></value>
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
 		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
 		<value condition="$EXP[Home_CustomC]">$INFO[ListItem.Year]</value>
@@ -398,7 +397,6 @@
 	</variable>
 	<!-- second line under a 16:9 tile (Home_CardLand) -->
 	<variable name="Home_TileSub">
-		<value condition="!String.IsEmpty(ListItem.Property(district_more))"></value>
 		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.TVShowTitle,  |  ,]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]  ·  $VAR[DS_DurItem]</value>
@@ -415,6 +413,14 @@
 				<effect type="fade" start="100" end="0" time="320" tween="sine" easing="inout"/>
 				<effect type="slide" start="0,0" end="0,-40" time="320" tween="sine" easing="inout"/>
 			</animation>
+			<!-- a little darker behind the bar, whatever the fanart is -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>240</height>
+				<texture colordiffuse="c0000000">district/fade_top.png</texture>
+			</control>
 			<include content="DS_NavPills">
 				<param name="gid" value="9000"/>
 				<param name="p" value="900"/>
@@ -511,7 +517,7 @@
 				</control>
 			</focusedlayout>
 			<!-- random films from the whole library, whatever the time of day (a new pick each time Home loads),
-			     or the own source of Skin settings > Custom rows > Spotlight, in its own order -->
+			     or the own source of Skin settings > Widgets > Spotlight, in its own order -->
 			<content target="$VAR[Home_HeroTarget]" limit="10" sortby="$VAR[Home_HeroSort]" browse="never">$VAR[Home_HeroPath]</content>
 		</control>
 	</include>
@@ -1181,7 +1187,6 @@
 						<disabledcolor>00000000</disabledcolor>
 						<texturefocus border="28" colordiffuse="$VAR[DS_GlassFocus]">district/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[DS_GlassFocus]">district/btn_fill.png</texturenofocus>
-						<visible>true</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1235,7 +1240,6 @@
 						<disabledcolor>00000000</disabledcolor>
 						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
 						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-						<visible>true</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1289,7 +1293,6 @@
 						<disabledcolor>$VAR[DS_BtnInk]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
-						<visible>true</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1343,7 +1346,6 @@
 						<disabledcolor>$VAR[DS_GlassText]</disabledcolor>
 						<texturefocus/>
 						<texturenofocus/>
-						<visible>true</visible>
 						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_PlayLit]">Conditional</animation>
 					</control>
 					<control type="button">
@@ -1411,7 +1413,6 @@
 					<onup>9000</onup>
 					<ondown>$VAR[Home_DownFromHero]</ondown>
 					<onback>9000</onback>
-					<visible>true</visible>
 				</control>
 				<control type="button" id="9112">
 					<width>auto</width>
@@ -1578,10 +1579,10 @@
 		<value>$VAR[Home_HeroArt]</value>
 	</variable>
 	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container: 9140 or an own row).
-	     Unless district.hero.stay (Skin settings > Spotlight, "Follows the cards" off; on by default): then the hero keeps the spotlight -->
-	<expression name="Home_CardHero">[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(9140) + !$EXP[Home_CardIsMoreC]] | [$EXP[Home_RowsFocus] + String.IsEmpty(ListItem.Property(district_more))]] + !Skin.HasSetting(district.hero.stay)</expression>
+	     Unless district.hero.stay (Skin settings > Spotlight, "Follow the selection" off; on by default): then the hero keeps the spotlight -->
+	<expression name="Home_CardHero">[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + [$EXP[Home_RowsFocus] | !$EXP[Home_CardIsMoreC]] + !Skin.HasSetting(district.hero.stay)</expression>
 	<variable name="Home_HeroArtLI">
-		<!-- "Watched in greyscale" (Artwork): TMDb Helper's desaturated fanart, only while it is this item's -->
+		<!-- "Watched in greyscale" (Skin settings > Spotlight): TMDb Helper's desaturated fanart, only while it is this item's -->
 		<value condition="$EXP[DS_DesatOn] + Integer.IsGreater(ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
 		<value condition="$EXP[Home_HeroStillLI]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="$EXP[DS_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),ListItem.TvShowDBID)]] | !Skin.HasSetting(district.hero.stay)]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
@@ -1683,18 +1684,11 @@
 			</control>
 		</definition>
 	</include>
-	<!-- label of a "more" tile: the card's own tile names itself (e.g. "All short films"), others read "See all" -->
-	<variable name="Home_MoreLabel">
-		<value condition="!String.IsEmpty(ListItem.Property(district_more))">$INFO[ListItem.Label]</value>
-		<value>$LOCALIZE[31228]</value>
-	</variable>
 	<expression name="Home_PosterText">Skin.HasSetting(district.home.postertext)</expression>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
 		<!-- District: the Home cards grow less (Anim_FocusZoomCard); the title under the poster only with
-	     Skin.HasSetting(district.home.postertext) (Skin settings > Spotlight), left aligned -->
-		<param name="zoom">Anim_FocusZoomCard</param>
-		<param name="textdown">5</param>
+	     Skin.HasSetting(district.home.postertext) (Skin settings > Display > Text under images), left aligned -->
 		<param name="art">$VAR[Home_PosterArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
 		<!-- without a title: 176 x 264 every 196 px; with one (Home_PosterText) as on the info page (VidInfo_CastItem): 146 x 219
@@ -1709,7 +1703,7 @@
 				<top>home_pad</top>
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
-				<include condition="$PARAM[focused]">$PARAM[zoom]</include>
+				<include condition="$PARAM[focused]">Anim_FocusZoomCard</include>
 				<control type="group">
 					<visible>![$PARAM[ismore]]</visible>
 					<include content="DS_Artwork">
@@ -1736,7 +1730,7 @@
 						<align>center</align>
 						<font>ui_22_semibold</font>
 						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$VAR[Home_MoreLabel]</label>
+						<label>$LOCALIZE[31228]</label>
 					</control>
 				</control>
 				<include content="DS_FocusRing" condition="$PARAM[focused]">
@@ -1744,10 +1738,10 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- District: the text moves down with the focused card (it grows: $PARAM[zoom]) -->
+			<!-- District: the text moves down with the focused card (it grows: Anim_FocusZoomCard) -->
 			<control type="group">
 				<visible>$EXP[Home_PosterText] + ![$PARAM[ismore]]</visible>
-				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,5" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
 					<top>239</top>
@@ -1788,8 +1782,6 @@
 	<include name="Home_CardLand">
 		<param name="focused">false</param>
 		<!-- District: the Home cards grow less (Anim_FocusZoomCard), the text moves down 5 -->
-		<param name="zoom">Anim_FocusZoomCard</param>
-		<param name="textdown">5</param>
 		<param name="art">$VAR[Home_LandArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
 		<definition>
@@ -1798,7 +1790,7 @@
 				<top>home_pad</top>
 				<width>368</width>
 				<height>207</height>
-				<include condition="$PARAM[focused]">$PARAM[zoom]</include>
+				<include condition="$PARAM[focused]">Anim_FocusZoomCard</include>
 				<control type="group">
 					<visible>![$PARAM[ismore]]</visible>
 					<include content="DS_Artwork">
@@ -1851,7 +1843,7 @@
 						<align>center</align>
 						<font>district_caps_18</font>
 						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$VAR[Home_MoreLabel]</label>
+						<label>$LOCALIZE[31228]</label>
 					</control>
 				</control>
 				<include content="DS_FocusRing" condition="$PARAM[focused]">
@@ -1859,11 +1851,11 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- District: the text moves down with the focused card (it grows: $PARAM[zoom]); hidden with
-			     Skin.HasSetting(district.home.hidelandtext) (Skin settings > Spotlight) -->
+			<!-- District: the text moves down with the focused card (it grows: Anim_FocusZoomCard); hidden with
+			     Skin.HasSetting(district.home.hidelandtext) (Skin settings > Display > Text under images) -->
 			<control type="group">
 				<visible>!Skin.HasSetting(district.home.hidelandtext)</visible>
-				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,5" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
 				<control type="label">
 					<left>home_pad</left>
 					<top>232</top>
@@ -2048,15 +2040,6 @@
 		<param name="landart">$VAR[Home_LandArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
 		<param name="sortby">none</param>
-		<param name="sortorder">descending</param>
-		<param name="content2"></param>
-		<param name="limit2">20</param>
-		<param name="sortby2">random</param>
-		<param name="sortorder2">descending</param>
-		<!-- optional tile at the end of the list (drawn like "See all", Home_IsMoreItem): label, action, when -->
-		<param name="morelabel">$LOCALIZE[31228]</param>
-		<param name="moreaction">noop</param>
-		<param name="morevisible">false</param>
 		<definition>
 			<control type="group">
 				<left>0</left>
@@ -2160,16 +2143,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="$PARAM[target]" limit="20" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
-					<content target="$PARAM[target]" limit="$PARAM[limit2]" sortby="$PARAM[sortby2]" sortorder="$PARAM[sortorder2]">$PARAM[content2]</content>
-					<content>
-						<item>
-							<label>$PARAM[morelabel]</label>
-							<property name="district_more">1</property>
-							<onclick>$PARAM[moreaction]</onclick>
-							<visible>$PARAM[morevisible]</visible>
-						</item>
-					</content>
+					<content target="$PARAM[target]" limit="20" sortby="$PARAM[sortby]" sortorder="descending">$PARAM[content]</content>
 				</control>
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
@@ -2206,7 +2180,7 @@
 				<top>78</top>
 				<right>28</right>
 				<height>240</height>
-				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder] + String.IsEmpty(Container($PARAM[id]).ListItem.Property(district_more))</visible>
+				<visible>$PARAM[visible] + !Container($PARAM[id]).IsUpdating + ![String.IsEmpty(Container($PARAM[id]).ListItem.DBID) + Container($PARAM[id]).ListItem.IsFolder]</visible>
 				<animation effect="fade" start="0" end="100" time="340" tween="sine" easing="out">Visible</animation>
 				<control type="image">
 					<left>-16</left>
@@ -2286,7 +2260,6 @@
 				<param name="title" value="$VAR[Home_CardTitleC]"/>
 				<param name="target" value="$VAR[Home_CardTargetC]"/>
 				<param name="content" value="$VAR[Home_CardPathC]"/>
-				<param name="sortby2" value="random"/>
 				<param name="sortby" value="$VAR[Home_CardSortC]"/>
 				<param name="caption" value="$VAR[Home_PosterCaptionC]"/>
 				<param name="has" value="$EXP[Home_HasC]"/>
@@ -2307,32 +2280,15 @@
 			<param name="gone" value="$EXP[Home_RowsFocus]"/>
 		</include>
 	</include>
-	<!-- shared with Search -->
-	<include name="Home_Art">
-		<param name="mask_round">masks/poster_round8.png</param>
-		<param name="title">$INFO[ListItem.Label]</param>
-		<param name="icon">$VAR[DS_TypeIcon]</param>
-		<definition>
-			<include content="DS_Artwork">
-				<param name="art" value="$PARAM[art]"/>
-				<param name="mask_round" value="$PARAM[mask_round]"/>
-				<param name="title" value="$PARAM[title]"/>
-				<param name="icon" value="$PARAM[icon]"/>
-			</include>
-		</definition>
-	</include>
 	<!-- one custom row (card + list); the slots, the grid and its navigation are generated:
 	     Includes_CustomRowsGenerated.xml, scripts/district_rowsgen.py -->
 	<include name="Home_CustomRow">
-		<param name="w">home_width</param>
-		<param name="listw">1854</param>
 		<param name="listvis">true</param>
-		<param name="listfade">false</param>
 		<definition>
 			<control type="group">
 				<left>0</left>
 				<top>0</top>
-				<width>$PARAM[w]</width>
+				<width>home_width</width>
 				<height>home_card_h</height>
 				<!-- District: landscape tiles without text under them (district.home.hidelandtext): header and tiles 50 lower -->
 				<animation effect="slide" start="0,0" end="0,50" time="0" condition="Skin.HasSetting(district.home.hidelandtext) + $EXP[Home_LandCustom$PARAM[n]]">Conditional</animation>
@@ -2350,7 +2306,7 @@
 				<control type="list" id="$PARAM[id]">
 					<left>14</left>
 					<top>64</top>
-					<width>$PARAM[listw]</width>
+					<width>1854</width>
 					<height>310</height>
 					<orientation>horizontal</orientation>
 					<onup>$VAR[Home_GUp$PARAM[g]]</onup>
@@ -2365,7 +2321,6 @@
 					<preloaditems>6</preloaditems>
 					<scrolltime tween="sine" easing="out">280</scrolltime>
 					<visible>$PARAM[listvis]</visible>
-					<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[listfade]">Conditional</animation>
 					<itemlayout width="388" height="296" condition="$EXP[Home_LandCustom$PARAM[n]]" infoupdate="100">
 						<include content="Home_CardLand">
 							<param name="id" value="$PARAM[id]"/>
@@ -2379,8 +2334,6 @@
 							<param name="art" value="$VAR[Home_LandArtCustom]"/>
 							<param name="ismore" value="false"/>
 							<param name="focused" value="true"/>
-							<param name="zoom" value="Anim_FocusZoomCard"/>
-							<param name="textdown" value="5"/>
 						</include>
 					</focusedlayout>
 					<itemlayout width="196" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]] + !$EXP[Home_PosterText]" infoupdate="100">
@@ -2408,8 +2361,6 @@
 							<param name="art" value="$VAR[CustomRow_PosterArt]"/>
 							<param name="ismore" value="false"/>
 							<param name="focused" value="true"/>
-							<param name="zoom" value="Anim_FocusZoomCard"/>
-							<param name="textdown" value="5"/>
 						</include>
 					</focusedlayout>
 					<focusedlayout width="172" height="310" condition="!$EXP[Home_LandCustom$PARAM[n]] + $EXP[Home_PosterText]" infoupdate="100">
@@ -2421,8 +2372,6 @@
 							<param name="art" value="$VAR[CustomRow_PosterArt]"/>
 							<param name="ismore" value="false"/>
 							<param name="focused" value="true"/>
-							<param name="zoom" value="Anim_FocusZoomCard"/>
-							<param name="textdown" value="5"/>
 						</include>
 					</focusedlayout>
 					<include content="CustomRow_Content">

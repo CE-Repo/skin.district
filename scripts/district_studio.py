@@ -1,7 +1,8 @@
 """Info dialog helper loop.
 
 - Writes the first studio of the info dialog's item to Window(Home).Property(district.studio.first),
-  the first writer / director to Window(Home).Property(district.writer.first / district.director.first) (each with a .src property: the full label).
+  the first writer / director to Window(Home).Property(district.writer.first / district.director.first)
+  (each with a .src property: the full label).
 - Lazy loading on person pages: the rows "films", "TV shows" and "behind the camera" load page 1
   (20 titles) at once; the next page is only asked for (Window(Home).Property(district.lazy.<row>))
   once the focus comes within PREFETCH titles of the end of what is loaded. Includes_VideoInfo.xml
@@ -62,7 +63,7 @@ import xbmcvfs
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
 import district_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
 import district_next  # noqa: E402  (a show's next episode)
-import district_facts
+import district_facts  # noqa: E402  (names and facts of the focused item)
 import district_spoiler  # noqa: E402  (blurred stills of unwatched episodes)
 from district_common import HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, window_labels  # noqa: E402
 
@@ -217,11 +218,9 @@ def rescue_focus(focused):
             if row_visible(other_group):
                 xbmc.executebuiltin('SetFocus(%d)' % other)
                 return
-        for fallback in (9001, 9002):  # story card, person hero card
-            if xbmc.getCondVisibility('Control.IsVisible(%d)' % fallback):
-                xbmc.executebuiltin('SetFocus(%d)' % fallback)
-                return
-        xbmc.executebuiltin('SetFocus(9000)')
+        # a person's "Read biography" button, else the buttons
+        biography = xbmc.getCondVisibility('Control.IsVisible(9002)')
+        xbmc.executebuiltin('SetFocus(%d)' % (9002 if biography else 9000))
         return
 
 

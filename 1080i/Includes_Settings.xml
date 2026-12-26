@@ -123,10 +123,7 @@
 	</include>
 	<include name="DS_SettingLevelButton">
 		<param name="width">380</param>
-		<param name="onup">3</param>
-		<param name="ondown">3</param>
 		<param name="onleft">5</param>
-		<param name="onright">5</param>
 		<definition>
 			<control type="button" id="20">
 				<width>$PARAM[width]</width>
@@ -142,10 +139,10 @@
 					<param name="flip" value="true"/>
 				</include>
 				<onclick>SettingsLevelChange</onclick>
-				<onup>$PARAM[onup]</onup>
-				<ondown>$PARAM[ondown]</ondown>
+				<onup>3</onup>
+				<ondown>3</ondown>
 				<onleft>$PARAM[onleft]</onleft>
-				<onright>$PARAM[onright]</onright>
+				<onright>5</onright>
 			</control>
 		</definition>
 	</include>
@@ -265,20 +262,15 @@
 	</include>
 	<!-- SkinSettings pieces -->
 	<include name="Dlg_SkinCategory">
-		<param name="onright_skip">false</param>
-		<param name="onright_skipto">noop</param>
-		<param name="h">68</param>
 		<definition>
 			<control type="group">
-				<left>0</left>
-				<top>$PARAM[top]</top>
 				<width>360</width>
-				<height>$PARAM[h]</height>
+				<height>48</height>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>360</width>
-					<height>$PARAM[h]</height>
+					<height>48</height>
 					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
 					<visible>String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key]) + !Control.HasFocus($PARAM[id])</visible>
 				</control>
@@ -286,7 +278,7 @@
 					<left>0</left>
 					<top>0</top>
 					<width>360</width>
-					<height>$PARAM[h]</height>
+					<height>48</height>
 					<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
@@ -294,7 +286,7 @@
 					<left>0</left>
 					<top>0</top>
 					<width>360</width>
-					<height>$PARAM[h]</height>
+					<height>48</height>
 					<label/>
 					<texturefocus/>
 					<texturenofocus/>
@@ -304,14 +296,13 @@
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
 					<onleft>noop</onleft>
-					<onright condition="![$PARAM[onright_skip]]">$PARAM[onright]</onright>
-					<onright condition="$PARAM[onright_skip]">$PARAM[onright_skipto]</onright>
+					<onright>$PARAM[onright]</onright>
 				</control>
 				<control type="label">
 					<left>28</left>
 					<top>0</top>
 					<width>320</width>
-					<height>$PARAM[h]</height>
+					<height>48</height>
 					<aligny>center</aligny>
 					<font>ui_26_semibold</font>
 					<textcolor>$VAR[DS_GlassText]</textcolor>
@@ -323,7 +314,7 @@
 					<left>28</left>
 					<top>0</top>
 					<width>320</width>
-					<height>$PARAM[h]</height>
+					<height>48</height>
 					<aligny>center</aligny>
 					<font>ui_26_semibold</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
@@ -334,12 +325,209 @@
 					<left>28</left>
 					<top>0</top>
 					<width>320</width>
-					<height>$PARAM[h]</height>
+					<height>48</height>
 					<aligny>center</aligny>
 					<font>ui_26</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
 					<visible>!Control.HasFocus($PARAM[id]) + !String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="Dlg_SkinCatHeading">
+		<definition>
+			<control type="label">
+				<left>28</left>
+				<width>320</width>
+				<height>32</height>
+				<aligny>center</aligny>
+				<font>small_20_semibold</font>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+	<include name="Dlg_SkinCatLine">
+		<control type="group">
+			<width>360</width>
+			<height>22</height>
+			<control type="image">
+				<left>28</left>
+				<top>10</top>
+				<width>304</width>
+				<height>2</height>
+				<texture colordiffuse="$VAR[DS_Line]">common/white.png</texture>
+			</control>
+		</control>
+	</include>
+	<!-- the rows of a category (nested); they would scroll with the focus if they did not fit. The frame of the focused row
+	     reaches 22 px outside it, so the list starts 24 px further left and the rows 2 px lower -->
+	<include name="Dlg_SkinPage">
+		<definition>
+			<control type="grouplist">
+				<left>536</left>
+				<top>206</top>
+				<width>908</width>
+				<height>804</height>
+				<orientation>vertical</orientation>
+				<itemgap>12</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<visible>String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key])</visible>
+				<include>Anim_FadeVisible</include>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<!-- one row: name and hint, the button and what shows its value nested -->
+	<include name="Dlg_SkinRow">
+		<param name="enable">true</param>
+		<definition>
+			<control type="group">
+				<left>24</left>
+				<top>2</top>
+				<width>880</width>
+				<height>102</height>
+				<include content="Dlg_SkinRowChrome">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="label" value="$PARAM[label]"/>
+					<param name="hint" value="$PARAM[hint]"/>
+					<param name="enable" value="$PARAM[enable]"/>
+				</include>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<!-- a row On | Off: right turns it off, left turns it on (left again: the categories). on, off: the conditions;
+	     turn_on, turn_off: the actions. Greyed out (enable) it shows Off -->
+	<include name="Dlg_SkinSwitch">
+		<param name="enable">true</param>
+		<definition>
+			<include content="Dlg_SkinRow">
+				<param name="id" value="$PARAM[id]"/>
+				<param name="label" value="$PARAM[label]"/>
+				<param name="hint" value="$PARAM[hint]"/>
+				<param name="enable" value="$PARAM[enable]"/>
+				<control type="button" id="$PARAM[id]">
+					<include>Dlg_SkinRowButton</include>
+					<enable>$PARAM[enable]</enable>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onback>$PARAM[back]</onback>
+					<onclick condition="$PARAM[on]">$PARAM[turn_off]</onclick>
+					<onclick condition="$PARAM[off]">$PARAM[turn_on]</onclick>
+					<onright condition="Control.HasFocus($PARAM[id]) + $PARAM[on]">$PARAM[turn_off]</onright>
+					<onleft condition="Control.HasFocus($PARAM[id]) + $PARAM[off]">$PARAM[turn_on]</onleft>
+					<onleft condition="$PARAM[on]">SetFocus($PARAM[back])</onleft>
+				</control>
+				<include content="Dlg_SegOption">
+					<param name="left" value="730"/>
+					<param name="width" value="62"/>
+					<param name="label" value="$LOCALIZE[31548]"/>
+					<param name="selected" value="[$PARAM[enable]] + $PARAM[on]"/>
+					<param name="row" value="$PARAM[id]"/>
+				</include>
+				<include content="Dlg_SegOption">
+					<param name="left" value="792"/>
+					<param name="width" value="68"/>
+					<param name="label" value="$LOCALIZE[31072]"/>
+					<param name="selected" value="![$PARAM[enable]] | $PARAM[off]"/>
+					<param name="row" value="$PARAM[id]"/>
+				</include>
+				<include content="Dlg_SegFrame">
+					<param name="left" value="730"/>
+					<param name="width" value="130"/>
+				</include>
+			</include>
+		</definition>
+	</include>
+	<!-- the value at the right end of a row -->
+	<include name="Dlg_SkinRowValue">
+		<param name="enable">true</param>
+		<definition>
+			<control type="label">
+				<left>596</left>
+				<top>24</top>
+				<width>264</width>
+				<height>52</height>
+				<align>right</align>
+				<font>ui_22_bold</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[enable]</visible>
+			</control>
+			<control type="label">
+				<left>596</left>
+				<top>24</top>
+				<width>264</width>
+				<height>52</height>
+				<align>right</align>
+				<font>ui_22_bold</font>
+				<textcolor>$VAR[DS_Disabled]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>![$PARAM[enable]]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- a slider (Skin.String(name)): for every two neighbouring steps lo and hi one Dlg_SliderStep in the button, for every
+	     step one Dlg_SliderStop beside it, shown while the setting is in that step (a width or a position cannot follow a
+	     skin string). at_lo, at_hi, default: the unset setting counts as this step. A value between two steps, from an
+	     earlier version, goes to the next one -->
+	<include name="Dlg_SliderStep">
+		<param name="at_lo">false</param>
+		<param name="at_hi">false</param>
+		<definition>
+			<onclick condition="$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]">Skin.SetString($PARAM[name],$PARAM[hi])</onclick>
+			<onright condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name],$PARAM[hi])</onright>
+			<onleft condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_hi] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreater(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLessOrEqual(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name],$PARAM[lo])</onleft>
+		</definition>
+	</include>
+	<!-- the same for an opacity: its alpha byte goes with it as Skin.String(name.hex) (Includes_District.xml) -->
+	<include name="Dlg_SliderStepAlpha">
+		<param name="at_lo">false</param>
+		<param name="at_hi">false</param>
+		<definition>
+			<include content="Dlg_SliderStep">
+				<param name="id" value="$PARAM[id]"/>
+				<param name="name" value="$PARAM[name]"/>
+				<param name="lo" value="$PARAM[lo]"/>
+				<param name="hi" value="$PARAM[hi]"/>
+				<param name="at_lo" value="$PARAM[at_lo]"/>
+				<param name="at_hi" value="$PARAM[at_hi]"/>
+			</include>
+			<onclick condition="$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]">Skin.SetString($PARAM[name].hex,$PARAM[hi_hex])</onclick>
+			<onright condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name].hex,$PARAM[hi_hex])</onright>
+			<onleft condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_hi] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreater(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLessOrEqual(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name].hex,$PARAM[lo_hex])</onleft>
+		</definition>
+	</include>
+	<include name="Dlg_SliderTrack">
+		<control type="image">
+			<left>544</left>
+			<top>44</top>
+			<width>216</width>
+			<height>12</height>
+			<texture border="6,0,6,0" colordiffuse="$VAR[DS_Line2]">district/track_12.png</texture>
+		</control>
+	</include>
+	<include name="Dlg_SliderStop">
+		<param name="default">false</param>
+		<definition>
+			<control type="group">
+				<visible>$PARAM[default] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[from]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[to])]</visible>
+				<control type="image">
+					<left>544</left>
+					<top>44</top>
+					<width>$PARAM[w]</width>
+					<height>12</height>
+					<texture border="6,0,6,0" colordiffuse="$PARAM[color]">district/track_12.png</texture>
+				</control>
+				<control type="image">
+					<left>$PARAM[x]</left>
+					<top>38</top>
+					<width>24</width>
+					<height>24</height>
+					<texture colordiffuse="$PARAM[color]">district/circle_24.png</texture>
 				</control>
 			</control>
 		</definition>
@@ -1131,6 +1319,18 @@
 	</variable>
 	<!-- an empty place before a taken one: the page closes it up (menu:pack) -->
 	<expression name="Dlg_NGap">[!$EXP[Dlg_NSet1] + $EXP[Dlg_NSet2]] | [!$EXP[Dlg_NSet2] + $EXP[Dlg_NSet3]] | [!$EXP[Dlg_NSet3] + $EXP[Dlg_NSet4]] | [!$EXP[Dlg_NSet4] + $EXP[Dlg_NSet5]] | [!$EXP[Dlg_NSet5] + $EXP[Dlg_NSet6]] | [!$EXP[Dlg_NSet6] + $EXP[Dlg_NSet7]] | [!$EXP[Dlg_NSet7] + $EXP[Dlg_NSet8]] | [!$EXP[Dlg_NSet8] + $EXP[Dlg_NSet9]] | [!$EXP[Dlg_NSet9] + $EXP[Dlg_NSet10]] | [!$EXP[Dlg_NSet10] + $EXP[Dlg_NSet11]] | [!$EXP[Dlg_NSet11] + $EXP[Dlg_NSet12]] | [!$EXP[Dlg_NSet12] + $EXP[Dlg_NSet13]] | [!$EXP[Dlg_NSet13] + $EXP[Dlg_NSet14]] | [!$EXP[Dlg_NSet14] + $EXP[Dlg_NSet15]] | [!$EXP[Dlg_NSet15] + $EXP[Dlg_NSet16]] | [!$EXP[Dlg_NSet16] + $EXP[Dlg_NSet17]]</expression>
+	<variable name="Dlg_NClockDay">
+		<value condition="Skin.HasSetting(district.clock.noday)">$LOCALIZE[31072]</value>
+		<value>$LOCALIZE[31548]</value>
+	</variable>
+	<variable name="Dlg_NClockDate">
+		<value condition="Skin.HasSetting(district.clock.nodate)">$LOCALIZE[31072]</value>
+		<value>$LOCALIZE[31548]</value>
+	</variable>
+	<variable name="Dlg_NClockWeather">
+		<value condition="Skin.HasSetting(district.clock.noweather)">$LOCALIZE[31072]</value>
+		<value>$LOCALIZE[31548]</value>
+	</variable>
 	<variable name="Dlg_NSearch">
 		<value condition="Skin.HasSetting(HideMenu.Search)">$LOCALIZE[31072]</value>
 		<value>$LOCALIZE[31548]</value>
@@ -1909,8 +2109,11 @@
 	<include name="Dlg_NPreview">
 		<definition>
 			<control type="button" id="$PARAM[id]">
+				<!-- smaller than in the bar (the first font counts) -->
+				<font>ui_22_semibold</font>
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
+				<texturenofocus/>
 				<label>$PARAM[label]</label>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<onclick>$PARAM[onclick]</onclick>
@@ -2211,6 +2414,7 @@
 		<value condition="ControlGroup(9654).HasFocus | ControlGroup(9656).HasFocus | ControlGroup(9657).HasFocus">$LOCALIZE[31818]</value>
 		<!-- the tiles of a page: any focus but its category -->
 		<value condition="Control.HasFocus(9770)">$LOCALIZE[31790]</value>
+		<value condition="Control.HasFocus(9791) | Control.HasFocus(9792) | Control.HasFocus(9793)">$LOCALIZE[31984]</value>
 		<value condition="Control.HasFocus(9681) | Control.HasFocus(9682) | Control.HasFocus(9683) | Control.HasFocus(9684) | Control.HasFocus(9685) | Control.HasFocus(9686) | Control.HasFocus(9687) | Control.HasFocus(9688) | Control.HasFocus(9689) | Control.HasFocus(9690)">$LOCALIZE[31805]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.skincat),menu) + !Control.HasFocus(9554)">$LOCALIZE[31007]</value>
 		<value condition="Control.HasFocus(9721) | Control.HasFocus(9722)">$LOCALIZE[31169]</value>
@@ -2223,86 +2427,49 @@
 		<value condition="Control.HasFocus(9631) | Control.HasFocus(9632) | Control.HasFocus(9633) | Control.HasFocus(9634) | Control.HasFocus(9641) | Control.HasFocus(9642) | Control.HasFocus(9643) | Control.HasFocus(9644) | Control.HasFocus(9645)">$LOCALIZE[31937]</value>
 		<value condition="Control.HasFocus(9640)">$LOCALIZE[31938]</value>
 		<value condition="Control.HasFocus(9651) | Control.HasFocus(9652) | Control.HasFocus(9653)">$LOCALIZE[31939]</value>
+		<!-- the categories -->
 		<value condition="Control.HasFocus(9550)">$LOCALIZE[31120].[CR][CR]$LOCALIZE[31636].[CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9551)">$LOCALIZE[31121].[CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9540)">$LOCALIZE[31123].[CR][CR]$LOCALIZE[31952]</value>
-		<value condition="Control.HasFocus(9557)">$LOCALIZE[31523].[CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9552)">$LOCALIZE[31638].[CR][CR]$LOCALIZE[31952]</value>
-		<value condition="Control.HasFocus(9553)">$LOCALIZE[31639].[CR][CR]$LOCALIZE[31316].</value>
 		<value condition="Control.HasFocus(9542)">$LOCALIZE[31124].[CR][CR]$LOCALIZE[31952]</value>
-		<value condition="Control.HasFocus(9548)">$LOCALIZE[31137].[CR][CR]$LOCALIZE[31952]</value>
-		<value condition="Control.HasFocus(9500)">$LOCALIZE[31046].</value>
-		<value condition="Control.HasFocus(9501)">$LOCALIZE[31047].</value>
-		<value condition="Control.HasFocus(9502)">$LOCALIZE[31048].</value>
-		<value condition="Control.HasFocus(9513)">$LOCALIZE[31989].[CR][CR]$LOCALIZE[31645].</value>
-		<value condition="Control.HasFocus(9514)">$LOCALIZE[31008].</value>
-		<value condition="Control.HasFocus(9515)">$LOCALIZE[31025].</value>
-		<value condition="Control.HasFocus(9516)">$LOCALIZE[31521].</value>
-		<value condition="Control.HasFocus(9517)">$LOCALIZE[31522].</value>
-		<value condition="Control.HasFocus(9521)">$LOCALIZE[31648].</value>
-		<value condition="Control.HasFocus(9522)">$LOCALIZE[31649].</value>
-		<value condition="Control.HasFocus(9530)">$LOCALIZE[31650].</value>
-		<value condition="Control.HasFocus(9533)">$LOCALIZE[31864]</value>
-		<value condition="Control.HasFocus(9541)">$LOCALIZE[31653].</value>
+		<value condition="Control.HasFocus(9557)">$LOCALIZE[31523].[CR][CR]$LOCALIZE[31952]</value>
+		<value condition="Control.HasFocus(9553)">$LOCALIZE[31639].[CR][CR]$LOCALIZE[31316].</value>
 		<value condition="Control.HasFocus(9554)">$LOCALIZE[31338][CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9555)">$LOCALIZE[31950][CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9558)">$LOCALIZE[31829][CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9559)">$LOCALIZE[31887][CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9549)">$LOCALIZE[31130][CR][CR]$LOCALIZE[31952]</value>
-		<!-- rows without a help text of their own: their name and their whole hint (cut short in the row) -->
-		<value condition="Control.HasFocus(9526)">[B]$LOCALIZE[31175][/B][CR]$LOCALIZE[31322].</value>
+		<!-- the rows: their name and what they do -->
 		<value condition="Control.HasFocus(9544)">[B]$LOCALIZE[31615][/B][CR]$LOCALIZE[31634].</value>
+		<value condition="Control.HasFocus(9526)">[B]$LOCALIZE[31175][/B][CR]$LOCALIZE[31322].</value>
 		<value condition="Control.HasFocus(9529)">[B]$LOCALIZE[31070][/B][CR]$LOCALIZE[31071].</value>
-		<value condition="Control.HasFocus(9520)">[B]$LOCALIZE[31077][/B][CR]$LOCALIZE[31082].</value>
 		<value condition="Control.HasFocus(9561)">[B]$LOCALIZE[31420][/B][CR]$LOCALIZE[31421].</value>
-		<value condition="Control.HasFocus(9523)">[B]$LOCALIZE[31091][/B][CR]$LOCALIZE[31092].</value>
-		<value condition="Control.HasFocus(9527)">[B]$LOCALIZE[31038][/B][CR]$LOCALIZE[31058].</value>
+		<value condition="Control.HasFocus(9520)">[B]$LOCALIZE[31077][/B][CR]$LOCALIZE[31082].</value>
+		<value condition="Control.HasFocus(9500)">[B]$LOCALIZE[31026][/B][CR]$LOCALIZE[31046].</value>
+		<value condition="Control.HasFocus(9521)">[B]$LOCALIZE[31055][/B][CR]$LOCALIZE[31648].</value>
+		<value condition="Control.HasFocus(9525)">[B]$LOCALIZE[31992][/B][CR]$LOCALIZE[31995].</value>
+		<value condition="Control.HasFocus(9539)">[B]$LOCALIZE[31325][/B][CR]$LOCALIZE[31754].</value>
+		<value condition="Control.HasFocus(9546)">[B]$LOCALIZE[31511][/B][CR]$LOCALIZE[31514].</value>
+		<value condition="Control.HasFocus(9563)">[B]$LOCALIZE[31963][/B][CR]$LOCALIZE[31757].</value>
+		<value condition="Control.HasFocus(9523)">[B]$LOCALIZE[31091][/B][CR]$LOCALIZE[31758].</value>
+		<value condition="Control.HasFocus(9527)">[B]$LOCALIZE[31038][/B][CR]$LOCALIZE[31759].</value>
 		<value condition="Control.HasFocus(9538)">[B]$LOCALIZE[31415][/B][CR]$LOCALIZE[31416].</value>
-		<value condition="Control.HasFocus(9524)">[B]$LOCALIZE[31009][/B][CR]$LOCALIZE[31018].</value>
-		<value condition="Control.HasFocus(9534)">[B]$LOCALIZE[31075][/B][CR]$LOCALIZE[31076].</value>
-		<value condition="Control.HasFocus(9532)">[B]$LOCALIZE[31778][/B][CR]$LOCALIZE[31779].</value>
-		<value condition="Control.HasFocus(9503)">[B]$LOCALIZE[31109][/B][CR]$VAR[DS_TMDbHHint].</value>
+		<value condition="Control.HasFocus(9522)">[B]$LOCALIZE[31054][/B][CR]$LOCALIZE[31649].</value>
+		<value condition="Control.HasFocus(9537)">[B]$LOCALIZE[31996][/B][CR]$LOCALIZE[31761].</value>
+		<value condition="Control.HasFocus(9502)">[B]$LOCALIZE[31034][/B][CR]$LOCALIZE[31048].</value>
+		<value condition="Control.HasFocus(9530)">[B]$LOCALIZE[31764][/B][CR]$LOCALIZE[31650].</value>
+		<value condition="Control.HasFocus(9501)">[B]$LOCALIZE[31030][/B][CR]$LOCALIZE[31047].</value>
+		<value condition="Control.HasFocus(9532)">[B]$LOCALIZE[31778][/B][CR]$LOCALIZE[31767].</value>
+		<value condition="Control.HasFocus(9503)">[B]$LOCALIZE[31109][/B][CR]$LOCALIZE[31768].</value>
 		<value condition="Control.HasFocus(9504)">[B]$LOCALIZE[31112][/B][CR]$LOCALIZE[31113].</value>
+		<value condition="Control.HasFocus(9514)">[B]$LOCALIZE[31193][/B][CR]$LOCALIZE[31008].</value>
+		<value condition="Control.HasFocus(9516)">[B]$LOCALIZE[31339][/B][CR]$LOCALIZE[31521].</value>
+		<value condition="Control.HasFocus(9517)">[B]$LOCALIZE[31349][/B][CR]$LOCALIZE[31522].</value>
+		<value condition="Control.HasFocus(9515)">[B]$LOCALIZE[31195][/B][CR]$LOCALIZE[31025].</value>
+		<value condition="Control.HasFocus(9541)">[B]$LOCALIZE[31059][/B][CR]$LOCALIZE[31653].</value>
+		<value condition="Control.HasFocus(9533)">[B]$LOCALIZE[31862][/B][CR]$LOCALIZE[31864]</value>
+		<value condition="Control.HasFocus(9513)">[B]$LOCALIZE[31988][/B][CR]$LOCALIZE[31989].[CR][CR]$LOCALIZE[31645].</value>
 		<value>$LOCALIZE[31654].</value>
 	</variable>
-	<!-- a slider of the skin settings shows its value with one filled track and one knob per step, each while the setting
-	     has that value (when): a width or a position cannot follow a skin string -->
-	<include name="Set_SliderFill">
-		<definition>
-			<control type="image">
-				<left>544</left>
-				<top>44</top>
-				<width>$PARAM[w]</width>
-				<height>12</height>
-				<texture border="6,0,6,0" colordiffuse="$PARAM[color]">district/track_12.png</texture>
-				<visible>$PARAM[when]</visible>
-			</control>
-		</definition>
-	</include>
-	<!-- the same, sharp at a 4K GUI (DS_Half): w is twice the width shown -->
-	<include name="Set_SliderFill2x">
-		<definition>
-			<control type="image">
-				<left>544</left>
-				<top>44</top>
-				<width>$PARAM[w]</width>
-				<height>24</height>
-				<texture border="12,0,12,0" colordiffuse="$PARAM[color]">district/track_12_2x.png</texture>
-				<visible>$PARAM[when]</visible>
-				<include>DS_Half</include>
-			</control>
-		</definition>
-	</include>
-	<include name="Set_SliderKnob">
-		<definition>
-			<control type="image">
-				<left>$PARAM[x]</left>
-				<top>38</top>
-				<width>24</width>
-				<height>24</height>
-				<texture colordiffuse="$PARAM[color]">district/circle_24.png</texture>
-				<visible>$PARAM[when]</visible>
-			</control>
-		</definition>
-	</include>
 </includes>

@@ -16,20 +16,16 @@
 	<onload condition="!Skin.HasSetting(district.defaults3) + Skin.HasSetting(district.hero.endchip)">Skin.SetBool(district.hero.hide.genre)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults3)">Skin.Reset(district.hero.endchip)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults3)">Skin.SetBool(district.defaults3)</onload>
-	<!-- District: Cycle fanart (Online data) on by default, once (as the settings button turns it on) -->
-	<onload condition="!Skin.HasSetting(district.defaults4) + String.IsEmpty(Skin.String(district.fanart.cycle))">SetProperty(TMDbHelper.Blur.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onload>
-	<onload condition="!Skin.HasSetting(district.defaults4) + String.IsEmpty(Skin.String(district.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Size,480)</onload>
-	<onload condition="!Skin.HasSetting(district.defaults4) + String.IsEmpty(Skin.String(district.fanart.cycle))">Skin.SetString(TMDbHelper.Blur.Radius,40)</onload>
-	<onload condition="!Skin.HasSetting(district.defaults4) + String.IsEmpty(Skin.String(district.fanart.cycle))">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
+	<!-- District: Cycle fanart (Skin settings > Search & online) on by default, once -->
 	<onload condition="!Skin.HasSetting(district.defaults4) + String.IsEmpty(Skin.String(district.fanart.cycle))">Skin.SetString(district.fanart.cycle,on)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults4)">Skin.SetBool(district.defaults4)</onload>
 	<!-- District: the Play key starts the next episode (scripts/district_next.py). district.playnext: its keymap is written; again after
 	     a reset of the skin settings -->
 	<onload condition="!Skin.HasSetting(district.playnext)">RunScript(special://skin/scripts/district_next.py,keymap)</onload>
 	<onload condition="!Skin.HasSetting(district.playnext)">Skin.SetBool(district.playnext)</onload>
-	<!-- a saved main menu order from before a button was added: complete it (district_slots.py, nav_order) -->
 	<!-- ratings: the chosen ones (6 at most) in the first places, awards last (once; again after a reset of the skin settings) -->
 	<onload condition="!Skin.HasSetting(district.rating.places)">RunScript(special://skin/scripts/district_slots.py,rating:migrate)</onload>
+	<!-- a saved main menu order from before a button was added: complete it (district_slots.py, nav_order) -->
 	<onload condition="[!String.IsEmpty(Skin.String(district.nav.1)) + String.IsEmpty(Skin.String(district.nav.17))] | String.IsEqual(Skin.String(district.nav.1),search) | String.IsEqual(Skin.String(district.nav.2),search) | String.IsEqual(Skin.String(district.nav.3),search) | String.IsEqual(Skin.String(district.nav.4),search) | String.IsEqual(Skin.String(district.nav.5),search) | String.IsEqual(Skin.String(district.nav.6),search) | String.IsEqual(Skin.String(district.nav.7),search) | String.IsEqual(Skin.String(district.nav.8),search) | String.IsEqual(Skin.String(district.nav.9),search)">RunScript(special://skin/scripts/district_slots.py,menu:migrate)</onload>
 	<!-- the same for the rows of the info page, from before the cast had a place -->
 	<onload condition="$EXP[DS_InfoOld]">RunScript(special://skin/scripts/district_slots.py,info:pack)</onload>
@@ -38,7 +34,9 @@
 	<!-- District: the cards' default is 100 %: a byte left from the old default (55 %) goes -->
 	<onload condition="String.IsEmpty(Skin.String(district.home.cardalpha)) + !String.IsEqual(Skin.String(district.home.cardalpha.hex),ff)">Skin.SetString(district.home.cardalpha.hex,ff)</onload>
 	<onload condition="String.IsEmpty(Skin.String(district.home.cardalpha.hex))">Skin.SetString(district.home.cardalpha.hex,$VAR[DS_CardAlphaHex])</onload>
-	<onload condition="String.IsEmpty(Skin.String(district.osd.alpha.hex))">Skin.SetString(district.osd.alpha.hex,$VAR[DS_OsdAlphaHex])</onload>
+	<!-- the Video OSD is always at 100 %: what its earlier slider left goes -->
+	<onload condition="!String.IsEmpty(Skin.String(district.osd.alpha.hex))">Skin.Reset(district.osd.alpha.hex)</onload>
+	<onload condition="!String.IsEmpty(Skin.String(district.osd.alpha))">Skin.Reset(district.osd.alpha)</onload>
 	<!-- District: the focus ring's default is 60 %: a byte left from the old default (33 %) goes -->
 	<onload condition="String.IsEmpty(Skin.String(district.ring.alpha)) + !String.IsEqual(Skin.String(district.ring.alpha.hex),98)">Skin.SetString(district.ring.alpha.hex,98)</onload>
 	<onload condition="String.IsEmpty(Skin.String(district.ring.alpha.hex))">Skin.SetString(district.ring.alpha.hex,$VAR[DS_RingAlphaHex])</onload>
@@ -46,7 +44,7 @@
 	<onload condition="!String.IsEmpty(Skin.String(district.btn.opacity))">Skin.Reset(district.btn.opacity)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.btn.opacity.hex))">Skin.Reset(district.btn.opacity.hex)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<!-- TMDb Helper's image functions follow the skin settings (Artwork): crop for clearlogos (titles and the player), desaturate for watched heroes -->
+	<!-- TMDb Helper's image functions follow the skin settings (Display, Spotlight): crop for clearlogos (titles and the player), desaturate for watched heroes -->
 	<onload condition="$EXP[DS_TMDbH] + [[$EXP[DS_LogoOn] | $EXP[DS_OsdLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)]">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[DS_LogoOn] + !$EXP[DS_OsdLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
 	<!-- TMDb Helper's focus monitor, kept lean (as Arctic Fuse does): no cast / crew / genre / studio lists

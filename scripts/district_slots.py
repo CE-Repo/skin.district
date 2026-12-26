@@ -11,13 +11,12 @@ RunScript(special://skin/scripts/district_slots.py,<arg>)
   row:<n>                     place n of the own widgets: choose what a new one shows, or the options of the one there
   source:<Hero|CardC>         what the Home spotlight / the fixed row shows
   cmenu:<n>                   place n of the own menu items: choose what a new one opens, or the options of the one there
-  pill:<n> / pill2:<n>        choose what place n of the info line's row 1 / row 2 shows (home hero, library, info page, video OSD)
+  pill:<n> / pill2:<n>        choose what place n of the info line's row 1 / row 2 shows (Home, library, info page, video OSD)
   pill:pack                   info line: the chosen entries of both rows in the first places
   info:<n> / pinfo:<n>        choose the widget in place n of the info page of a film or show / of a person
   info:pack                   info page: the chosen widgets of both in the first places
   probe                       check which plugin custom rows have their add-on installed
 """
-import json
 import os
 import re
 import sys
@@ -30,6 +29,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_browse import browse  # noqa: E402
+from district_common import builtin, loc, rpc, skin_string  # noqa: E402
 
 NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 'musicvideos', 'pictures', 'games',
                'programs', 'videoaddons', 'musicaddons', 'pictureaddons', 'gameaddons', 'favourites', 'files']
@@ -104,24 +104,12 @@ PLACE_LAND = 'district.info.land.%s'  # the row shows landscape images instead o
 PLACE_FORMATS = ('set', 'recs', 'similar', 'pmovies', 'ptv', 'pcrew')  # the rows that have both
 
 
-def builtin(cmd):
-    xbmc.executebuiltin(cmd, True)
-
-
-def skin_string(name):
-    return xbmc.getInfoLabel('Skin.String(%s)' % name)
-
-
 def set_string(name, value):
     if value:
         # quoted so commas, brackets and quotes inside a stored command survive Kodi's parameter split
         builtin('Skin.SetString(%s,"%s")' % (name, value.replace('\\', '\\\\').replace('"', '\\"')))
     else:
         builtin('Skin.Reset(%s)' % name)
-
-
-def loc(num):
-    return xbmc.getLocalizedString(num)
 
 
 def nav_stored():
@@ -486,13 +474,8 @@ def cmenu_pick(num):
 
 
 def favourites():
-    query = {'jsonrpc': '2.0', 'id': 1, 'method': 'Favourites.GetFavourites',
-             'params': {'properties': ['window', 'windowparameter', 'path', 'thumbnail']}}
-    try:
-        result = json.loads(xbmc.executeJSONRPC(json.dumps(query)))
-        return result.get('result', {}).get('favourites') or []
-    except Exception:
-        return []
+    return rpc('Favourites.GetFavourites',
+               {'properties': ['window', 'windowparameter', 'path', 'thumbnail']}).get('favourites') or []
 
 
 def favourite_item(fav):

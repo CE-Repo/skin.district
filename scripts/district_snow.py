@@ -1,4 +1,4 @@
-"""Christmas snow (Skin settings > Snow): the days it snows.
+"""Christmas snow (Skin settings > Rain & snow): the days it snows.
 
 RunScript(special://skin/scripts/district_snow.py,pick)
 
@@ -8,12 +8,19 @@ and Skin.String(district.snow.end) (both days included, a range may run over New
 Includes_District.xml), and the range as text for the settings row in Skin.String(district.snow.range).
 Nothing stored: the default range.
 """
+import os
 import re
 import sys
 import time
 
 import xbmc
 import xbmcgui
+
+# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+from district_common import loc, skin_string  # noqa: E402
 
 START = 'district.snow.start'
 END = 'district.snow.end'
@@ -29,14 +36,6 @@ S_RANGE = 31196     # "Snow from {start} to {end}" (the menu's heading)
 # Kodi's short month names: 51 = Jan ... 62 = Dec
 MONTH_SHORT = 51
 DAYS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-
-
-def loc(num):
-    return xbmc.getLocalizedString(num)
-
-
-def skin_string(name):
-    return xbmc.getInfoLabel('Skin.String(%s)' % name)
 
 
 def valid(mmdd):

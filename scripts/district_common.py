@@ -14,6 +14,9 @@ RowStarts
 read_items / write_items
     The JSON cache files ({'v': version, 'items': {...}}) of the colour and ratings caches.
 
+rpc, loc, builtin, skin_string
+    Kodi's JSON-RPC, a string of the skin or of Kodi, a built-in function (waits until it is done), a skin setting.
+
 HOME, TMDBH, logger
     What every script needs: Window(Home)'s id, the condition "TMDb Helper there and not switched off"
     ($EXP[DS_TMDbH]) and a log function with the script's name.
@@ -31,7 +34,7 @@ import xbmcgui
 import xbmcvfs
 
 HOME = 10000
-# TMDb Helper there and not switched off in Skin settings > Online data (as $EXP[DS_TMDbH] in Includes_District.xml)
+# TMDb Helper there and not switched off in Skin settings > Search & online (as $EXP[DS_TMDbH] in Includes_District.xml)
 TMDBH = 'System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(district.tmdbh.off)'
 
 # between the values of one info_labels call: a control character no title, path or rating holds
@@ -43,6 +46,27 @@ def logger(name):
     def log(msg, level=xbmc.LOGDEBUG):
         xbmc.log('%s: %s' % (name, msg), level)
     return log
+
+
+def rpc(method, params=None):
+    """The result of a JSON-RPC call, {} when it failed or is empty."""
+    query = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params or {}}
+    try:
+        return json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result') or {}
+    except (ValueError, AttributeError):
+        return {}
+
+
+def loc(num):
+    return xbmc.getLocalizedString(num)
+
+
+def builtin(cmd):
+    xbmc.executebuiltin(cmd, True)
+
+
+def skin_string(name):
+    return xbmc.getInfoLabel('Skin.String(%s)' % name)
 
 
 _home = None

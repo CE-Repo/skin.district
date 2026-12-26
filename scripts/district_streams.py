@@ -23,7 +23,6 @@ It also keeps the OSD's rows Besetzung and Regie & Crew on their first item unti
 
 The lists hold MAX fixed items each that show those properties and hide when index is empty.
 """
-import json
 import sys
 
 import xbmc
@@ -34,7 +33,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import RowStarts, info_labels  # noqa: E402
+from district_common import RowStarts, info_labels, rpc  # noqa: E402
 
 MAX = {'audio': 20, 'sub': 30}  # fixed items per list (Includes_OSD_District.xml, DSOSD_AudioSlots / DSOSD_SubSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
@@ -104,16 +103,8 @@ TITLE_PX, DETAIL_PX = 23, 19
 SEP = ' \u00b7 '
 
 
-def rpc(method, params):
-    query = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
-    try:
-        return json.loads(xbmc.executeJSONRPC(json.dumps(query))).get('result')
-    except Exception:
-        return None
-
-
 def player_id():
-    for player in rpc('Player.GetActivePlayers', {}) or []:
+    for player in rpc('Player.GetActivePlayers') or []:
         if player.get('type') == 'video':
             return player.get('playerid')
     return None
@@ -209,8 +200,7 @@ def load(home):
     props = []
     for kind in ('audio', 'sub'):
         props += KEYS[kind]
-    result = rpc('Player.GetProperties', {'playerid': pid, 'properties': props}) if pid is not None else None
-    result = result or {}
+    result = rpc('Player.GetProperties', {'playerid': pid, 'properties': props}) if pid is not None else {}
     for kind in ('audio', 'sub'):
         streams_key, current_key = KEYS[kind]
         current = (result.get(current_key) or {}).get('index')
