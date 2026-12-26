@@ -132,8 +132,8 @@
 				<texture colordiffuse="ff000000">common/white.png</texture>
 			</control>
 			<control type="group">
-				<!-- the blurred art over the whole screen: person pages, and films without art or while the tile of VidInfo_Backdrop is not there -->
-				<visible>$EXP[VidInfo_IsPerson] | $EXP[VidInfo_NoArt] | [!$EXP[DS_NoAmbient] + ![$EXP[VidInfo_HasTile]]]</visible>
+				<!-- the blurred art over the whole screen: films without art, and while the tile of VidInfo_Backdrop is not there -->
+				<visible>[$EXP[VidInfo_IsPerson] + ![$EXP[VidInfo_HasPersonTile]]] | $EXP[VidInfo_NoArt] | [!$EXP[VidInfo_IsPerson] + !$EXP[DS_NoAmbient] + ![$EXP[VidInfo_HasTile]]]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="group">
 					<!-- VidInfo_Instant: the same picture without a fade underneath -->
@@ -170,16 +170,6 @@
 				<include>Anim_FadeVisible</include>
 				<include content="VidInfo_Backdrop">
 					<param name="art" value="$VAR[VidInfo_Fanart]"/>
-					<param name="left" value="650"/>
-					<param name="w" value="1387"/>
-					<param name="h" value="820"/>
-					<param name="tile_left" value="-737"/>
-					<param name="tile_w" value="2774"/>
-					<param name="tile_h" value="1640"/>
-					<param name="dim_w" value="1760"/>
-					<param name="bottom_top" value="150"/>
-					<param name="bottom_h" value="610"/>
-					<param name="floor" value="760"/>
 				</include>
 			</control>
 			<control type="group">
@@ -214,16 +204,14 @@
 				</control>
 			</control>
 			<control type="group">
-				<visible>$EXP[VidInfo_IsPerson]</visible>
-				<control type="image">
-					<left>896</left>
-					<top>0</top>
-					<width>1024</width>
-					<height>576</height>
-					<aspectratio>scale</aspectratio>
-					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="$VAR[DS_ArtDim]" background="true" diffuse="district/art_corner_person.png">$VAR[VidInfo_PersonArtNow]</texture>
-				</control>
+				<!-- person pages: as films and shows, with the art of one of their titles; above the tint, which its tile covers -->
+				<visible>$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.personfanart)) | $EXP[DS_PyHostDown]]</visible>
+				<include>Anim_FadeVisible</include>
+				<include content="VidInfo_Backdrop">
+					<param name="art" value="$VAR[VidInfo_PersonArtNow]"/>
+					<!-- begins further right: the biography ends at 1169 -->
+					<param name="mask" value="fanart_mask_person"/>
+				</include>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -234,32 +222,10 @@
 				<include>Anim_FadeVisible</include>
 				<texture colordiffuse="b0000000">common/white.png</texture>
 			</control>
-			<control type="group">
-				<visible>$EXP[VidInfo_BelowFirst] + $EXP[VidInfo_HasBlur]</visible>
-				<animation type="Visible">
-					<effect type="fade" start="0" end="100" time="450" tween="sine" easing="inout"/>
-				</animation>
-				<animation type="Hidden">
-					<effect type="fade" start="100" end="0" time="600" tween="sine" easing="inout"/>
-				</animation>
-				<control type="image">
-					<left>-60</left>
-					<top>-60</top>
-					<width>2040</width>
-					<height>1200</height>
-					<aspectratio>scale</aspectratio>
-					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="ff9a9a9a" background="true">$VAR[VidInfo_Blur]</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1920</width>
-					<height>1080</height>
-					<!-- how dark the blurred art is behind the rows: the first two digits, higher is darker -->
-					<texture colordiffuse="84000000">common/white.png</texture>
-				</control>
-			</control>
+			<include content="DS_RowsBlur">
+				<param name="on" value="$EXP[VidInfo_BelowFirst] + $EXP[VidInfo_HasBlur]"/>
+				<param name="art" value="$VAR[VidInfo_Blur]"/>
+			</include>
 		</control>
 		<control type="group">
 			<description>page: moves up by exactly one row per step (VidInfo_RowsScroll), so the focused row always stands where the first one did, a low one a little lower (VidInfo_RowSink)</description>

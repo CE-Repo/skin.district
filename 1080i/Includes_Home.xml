@@ -1438,6 +1438,14 @@
 	<variable name="Home_AmbientColor">
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]</value>
 	</variable>
+	<!-- the blurred art behind the rows below the first: of the picture on show (district_host.py, HomeBlur), else TMDb Helper's -->
+	<expression name="Home_HasBlur">!String.IsEmpty(Window(Home).Property(district.homeblur)) | [$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))]</expression>
+	<variable name="Home_Blur">
+		<value condition="!String.IsEmpty(Window(Home).Property(district.homeblur))">$INFO[Window(Home).Property(district.homeblur)]</value>
+		<value condition="$EXP[DS_TMDbH]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
+	</variable>
+	<!-- focus below the topmost row there is -->
+	<expression name="Home_BelowFirst">[$EXP[Home_RowsFocus] + $EXP[Home_HasC]] | $EXP[Home_GLineFrom1]</expression>
 	<!-- the fanart over the whole screen, fading to black on the left (under the text) and at the bottom (shelves) -->
 	<include name="Home_Backdrop">
 		<control type="group">
@@ -1520,6 +1528,11 @@
 				<animation effect="fade" start="100" end="0" time="320" tween="sine" easing="inout" reversible="true" condition="$EXP[Home_SpotFocus]">Conditional</animation>
 				<texture colordiffuse="ff000000">district/fade_top.png</texture>
 			</control>
+			<!-- as on the info page: below the first row the art gives way to its blur -->
+			<include content="DS_RowsBlur">
+				<param name="on" value="[$EXP[Home_BelowFirst]] + !$EXP[DS_NoAmbient] + [$EXP[Home_HasBlur]]"/>
+				<param name="art" value="$VAR[Home_Blur]"/>
+			</include>
 		</control>
 	</include>
 	<variable name="Home_PlayLabel">

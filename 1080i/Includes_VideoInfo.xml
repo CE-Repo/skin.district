@@ -53,7 +53,7 @@
 		<value condition="$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(district.infoblur))]">$INFO[Window(Home).Property(district.infoblur)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
 	</variable>
-	<!-- the backdrop of films and shows (not of person pages), as Home's (Includes_Home.xml, Home_Backdrop): the fanart top right (left, w, h),
+	<!-- the backdrop of films, shows and person pages, as Home's (Includes_Home.xml, Home_Backdrop): the fanart top right (left, w, h),
 	     fading out to the left into its own blurred, mirrored picture (the tile: twice the fanart's size, the blur right behind
 	     the fanart), a little darker under the text, darker at the bottom; the fanart fades out there as well
 	     (fanart_mask_home.png, made for these measures). The measures are Home's, so that both pages look the same: change them
@@ -63,8 +63,11 @@
 	<!-- the tile of the picture on show (district_host.py, InfoTile), never the last page's -->
 	<expression name="VidInfo_OwnTile">!String.IsEmpty(Window(Home).Property(district.infotile)) + !$EXP[VidInfo_IsPerson] + [String.IsEmpty(Window(Home).Property(district.infofanart)) | String.IsEqual(Window(Home).Property(district.infotile.src),Window(Home).Property(district.infofanart))]</expression>
 	<expression name="VidInfo_HelperTile">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(district.infotile)) + $EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</expression>
+	<!-- person pages: of their art (district_host.py, PersonTile), none before there is any -->
+	<expression name="VidInfo_HasPersonTile">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(district.persontile)) + !String.IsEmpty(Window(Home).Property(district.personfanart))</expression>
 	<expression name="VidInfo_HasTile">$EXP[VidInfo_OwnTile] | $EXP[VidInfo_HelperTile]</expression>
 	<variable name="VidInfo_Tile">
+		<value condition="$EXP[VidInfo_HasPersonTile]">$INFO[Window(Home).Property(district.persontile)]</value>
 		<value condition="$EXP[VidInfo_OwnTile]">$INFO[Window(Home).Property(district.infotile)]</value>
 		<value condition="$EXP[VidInfo_HelperTile]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage),,-tiled.jpg]</value>
 	</variable>
@@ -77,6 +80,17 @@
 	     A fadetime also fades the first picture in and takes no condition, so those pictures are there twice -->
 	<expression name="VidInfo_Instant">!String.IsEmpty(Window(Home).Property(district.info.instant))</expression>
 	<include name="VidInfo_Backdrop">
+		<param name="left">650</param>
+		<param name="w">1387</param>
+		<param name="h">820</param>
+		<param name="tile_left">-737</param>
+		<param name="tile_w">2774</param>
+		<param name="tile_h">1640</param>
+		<param name="dim_w">1760</param>
+		<param name="bottom_top">150</param>
+		<param name="bottom_h">610</param>
+		<param name="floor">760</param>
+		<param name="mask">fanart_mask_home</param>
 		<definition>
 			<!-- VidInfo_Instant: the same tile without a fade underneath -->
 			<control type="image">
@@ -129,7 +143,7 @@
 				<!-- the mask fits the frame, not the cropped picture: else it starts partly visible, a line at the left edge -->
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="district/fanart_mask_home.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
+				<texture background="true" diffuse="district/$PARAM[mask].png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
 				<visible>!$EXP[VidInfo_Instant]</visible>
 			</control>
 			<!-- masked, so instead of the one above, not underneath -->
@@ -139,7 +153,7 @@
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="district/fanart_mask_home.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
+				<texture background="true" diffuse="district/$PARAM[mask].png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
 				<visible>$EXP[VidInfo_Instant]</visible>
 			</control>
 		</definition>

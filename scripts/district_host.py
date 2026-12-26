@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '101'
+REV = '104'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -220,6 +220,9 @@ class Ambient:
     QUALITY = 88
     KEEP = 300  # tiles kept in the cache
     DARK = 360   # how dark: lower is darker; bright pictures lose far more than dark ones (darken)
+    LIFT = 0.5   # how much of the picture's own average colour goes over it: no part of a dark film stays black
+    LEVEL = 80   # the average level dark pictures are raised to, BOOST times theirs at most
+    BOOST = 3.0
     FOLDER = 'ambient'
     EXT = '.jpg'
 
@@ -234,7 +237,8 @@ class Ambient:
 
     @classmethod
     def name(cls, source):  # with what changes the picture: Kodi caches it by its path
-        return 'd%d_%s.jpg' % (cls.DARK, hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest())
+        lift = 'l%d_%d_%d_' % (cls.LIFT * 100, cls.LEVEL, cls.BOOST * 10) if cls.LIFT else ''
+        return '%sd%d_%s.jpg' % (lift, cls.DARK, hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest())
 
     def clear(self):
         self.home.clearProperty(self.PROP)
@@ -317,7 +321,10 @@ class Ambient:
 
     @classmethod
     def darken(cls, img):
-        """The text stands on it, whatever the fanart."""
+        """The text stands on it, whatever the fanart: bright ones get darker, dark ones a little brighter (LIFT)."""
+        if cls.LIFT:
+            average = img.resize((1, 1), resample=4).getpixel((0, 0))  # 4: BOX, the mean of all pixels
+            img = img.point([int(value * (1 - cls.LIFT) + colour * cls.LIFT + 0.5) for colour in average for value in range(256)])
         counts = img.convert('L').histogram()
         total = sum(counts)
         mean = sum(value * count for value, count in enumerate(counts)) / total
@@ -326,7 +333,9 @@ class Ambient:
             seen += counts[bright]
             bright += 1
         gain = cls.gain(max(mean, bright * 0.7))
-        return img.point(lambda value: int(value * gain + 0.5))
+        if cls.LIFT and mean * gain < cls.LEVEL:
+            gain = min(cls.LEVEL / max(mean, 1), gain * cls.BOOST)
+        return img.point(lambda value: min(255, int(value * gain + 0.5)))
 
     @staticmethod
     def layout(Image, img):
@@ -369,6 +378,13 @@ class InfoTile(Ambient):
         return super().tile(source) if source else ''  # closed while the last one was made
 
 
+class PersonTile(InfoTile):
+    """The same for a person page (VidInfo_HasPersonTile), of the fanart it shows. Apart from InfoTile, which keeps the
+    tile of the film the page was opened from."""
+    PROP = 'district.persontile'
+    SRC = 'district.persontile.src'
+
+
 class InfoBlur(InfoTile):
     """The video info's blurred art (Includes_VideoInfo.xml, VidInfo_Blur): as InfoTile, softer and not mirrored."""
     PROP = 'district.infoblur'
@@ -388,6 +404,13 @@ class InfoBlur(InfoTile):
         return img
 
 
+class HomeBlur(InfoBlur):
+    """Home's blurred art behind the rows below the first (Includes_Home.xml, Home_Blur): of the picture Home shows, as
+    Ambient, in the info page's files."""
+    PROP = 'district.homeblur'
+    SRC = 'district.homeblur.src'
+
+
 class LibBlur(InfoBlur):
     """The background of the library and the other list windows (Includes_Views.xml, DS_PageBackground): the info page's
     blur of the focused item's fanart, but bright ones darker (gain), so in files of its own. Made once the focus rests
@@ -397,6 +420,7 @@ class LibBlur(InfoBlur):
     SRC = 'district.libblur.src'
     WIN = 'district.libblur.win'
     FOLDER = 'libblur'
+    LIFT = 0     # stays as dark as it was
     SETTLE = 0.25
     CALM = 60    # up to this level (after the info page's darkening) a picture stays as it is
     EXCESS = 0.25  # of what is above it this much is left
@@ -840,8 +864,10 @@ def run(home, token, tasks=None):
     online = OnlineFanart(home)
     next_info = NextInfoFanart(home)
     ambient = Ambient(home)
+    home_blur = HomeBlur(home)
     info_blur = InfoBlur(home)
     info_tile = InfoTile(home)
+    person_tile = PersonTile(home)
     lib_blur = LibBlur(home)
     light_logo = LightLogo(home)
     film = district_filmcolour.FilmColour(home)
@@ -872,9 +898,11 @@ def run(home, token, tasks=None):
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
         ambient.update(ambient_art)
+        home_blur.update(ambient_art)
         layer.update(now)
-        person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open; its backdrop has no tile
+        person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open, with a tile of its own
         info_tile.follow('' if person_art else info_art, info_open)
+        person_tile.follow(info_art if person_art else '', person_art)
         info_blur.follow(info_art, info_open)
         lib_blur.rest(lib_art, lib_win, now)
         light_logo.rest(logo, now)
