@@ -2,7 +2,7 @@
 
 **Cinema after dark. The colour comes only from the film.**
 
-![District](fanart.png)
+![District](fanart.jpg)
 
 A skin for Kodi 22 "Piers" and later in English and German, built on [Moonrise](https://github.com/CE-Repo/skin.moonrise): warm black, white type and one accent that follows the film.
 
