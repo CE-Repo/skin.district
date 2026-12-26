@@ -1,7 +1,8 @@
-"""Film colour (Skin settings > Colours > Interface colour: Film colour): the accent follows the focused film.
+"""Film colour: the accent follows the focused film on Home, the info and person pages, in the fullscreen video with its OSD, the
+libraries and the add-on pages. Every other page has the accent of the background colour, as the menus.
 
-It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of menus,
-dialogs, notifications and the OSD. Backgrounds, cards and text stay as they are.
+It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
+and the OSD. Backgrounds, cards and text stay as they are.
 
 Where the colour comes from
     On Home, the video info, person pages and in the video library: the clearlogo of the title shown there (logo_colour), its
@@ -11,7 +12,7 @@ Where the colour comes from
         a person page: the title whose fanart it shows, the focused one of its rows or that of the picture of this opening.
         Its logo is not shown there, TitleLogos finds it
         the library: the focused item's clearlogo ($VAR[DSPy_ShownLogo]), else its artwork
-    Elsewhere: $VAR[DSPy_ColourArt] (search, live TV) or the focused item's artwork, poster first (SOURCE: poster, the
+    Elsewhere: the focused item's artwork, poster first (SOURCE: poster, the
     show's poster, fanart, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
     Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video / music
     info is open (Window(Home).Property(district.art.info)) it is the info's own item.
@@ -22,8 +23,8 @@ Where the colour comes from
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
 
-The menus and dialogs (Includes_District.xml, DSPyE_Menu) always show the last title's colour, also over a page with the chosen
-accent: their accent has properties of its own (Window(Home).Property(district.dlg.*)). While one is open nothing changes.
+The menus and dialogs (Includes_District.xml, DSPyE_Menu) and the pages without the film colour (DS_BlueNow) always have the accent of the background colour, also over a page with the
+film's: it has properties of its own (Window(Home).Property(district.menu.*)). While one is open nothing changes.
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
@@ -36,13 +37,9 @@ How the accent is built (palette)
     reads better.
 
 The chosen accent colour is the default: it shows until the first title gives a colour (and for colourless ones).
-It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN: settings,
-weather, favourites ...) until an item with a colour has the focus again. Otherwise the last film's colour stays until
+It also shows for a title without any usable picture (TITLE_TYPES), and on every page without fanart (PLAIN) until an item with a colour has the focus again. Otherwise the last film's colour stays until
 another title brings a new one; it is saved in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at
 once after a restart.
-
-While Interface colour is Fixed (Skin.String(district.colour.mode) = fixed, $VAR[DSPy_Fixed]) no picture is read: the chosen
-accent stands everywhere, at the slider's intensity.
 
 The result: Window(Home).Property(district.art.<accent|accenttext|btntext|onaccent|halo>) and district.art.accent.rgb (the
 see-through focus ring). Includes_District.xml picks them up while $EXP[DS_ArtPalette] is true. It runs in the host
@@ -64,7 +61,7 @@ log = logger('district_filmcolour')
 PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
-DIALOGS = 'district.dlg.'  # the same tokens for the menus and dialogs: the last title's colour on every page
+DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
 RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
@@ -87,7 +84,7 @@ GREY_TO = 0.07
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
-# the dark panels of menus, dialogs, notifications and the OSD in the last film's hue: the tokens of district_ground.derive(), as
+# the dark panels of the info pages and the OSD in the last film's hue: the tokens of district_ground.derive(), as
 # Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
 # while the accent on show is a film's
 PANELS = 'district.film.'
@@ -96,10 +93,9 @@ GROUND = '091b34'         # district_ground.DEFAULT
 BACKS = ('030912', '0f1a28', '1a2431')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
-COLOUR_ART = '$VAR[DSPy_ColourArt]'
 SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'  # in the library the focused item's
-# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same;
-# 'menu': a menu or dialog is open, nothing changes
+# '1': a page without fanart, on the plain ground: the chosen accent;
+# 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
 PLAIN = '$VAR[DSPy_Plain]'
 # the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'player', 'wait' or '' (a page without one), its clearlogo,
 # its fanart, and a person page's focused title
@@ -128,8 +124,8 @@ PLAIN_SETTLE = 0.15  # a list passes through a state without items while it chan
 FADE = 0.3
 FRAME = 0.075
 
-# the settings, read every few seconds in one call: Interface colour Fixed, the chosen accent, the global background
-SETTINGS_LABELS = ('$VAR[DSPy_Fixed]', 'Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
+# the settings, read every few seconds in one call: the intensity, the chosen accent, the global background
+SETTINGS_LABELS = ('Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
                    'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)')
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
@@ -709,12 +705,11 @@ class FilmColour:
         self.home = home
         self.cache = ColourCache()
         self.fader = Fader(home)
-        self.dialogs = Fader(home, DIALOGS)
-        self.dialogs.clear()
         self.logos = TitleLogos()
+        self.dialogs = Fader(home, DIALOGS)
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
-        self.fixed, self.level, self.fallback, self.backs, self.ground = self.read_settings()
+        self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(xbmc.getInfoLabel('Skin.String(%s)' % LAST))
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
@@ -729,13 +724,13 @@ class FilmColour:
         self.show(instant=True)  # the last film's colour at once (after a restart)
 
     def read_settings(self):
-        fixed, level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
+        level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
         backs = BACKS
         if bg:
             stored = tuple(clean(c) for c in (ground, surface, raised))
             if all(stored):
                 backs = stored
-        return fixed == '1', intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
+        return intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
 
     def look(self):
         """The settings the colours are made with: palette()'s fallback, backs and level, and the background colour."""
@@ -743,53 +738,43 @@ class FilmColour:
 
     def show(self, instant=False):
         look = self.look()
-        self.fader.go(interface(NEUTRAL if self.plain or self.fixed or not self.last else self.last, look), instant)
-        film = self.last and not self.fixed
-        if film:
-            self.dialogs.go(interface(self.last, look), instant=True)
-        else:
-            self.dialogs.clear()
-        self.panels.show(panel_colours(self.last, look) if film else {})
-        if film and not self.plain:
+        self.fader.go(interface(NEUTRAL if self.plain or not self.last else self.last, look), instant)
+        self.dialogs.go(interface(NEUTRAL, look), instant=True)
+        self.panels.show(panel_colours(self.last, look) if self.last else {})
+        if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
             self.home.clearProperty(PANELS_ON)
 
     def labels(self, widget, info_open):
-        """The info labels this tick needs: the page's title, the focused item's artwork and type (none while Fixed)."""
-        if self.fixed:
-            return ()
+        """The info labels this tick needs: the page's title, the focused item's artwork and type."""
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
-        # the info dialog over the search: its own item, not the hit (an empty $INFO[] label stands in)
-        return (PLAIN,) + TITLE_LABELS + (SHOWN_LOGO, COLOUR_ART if not info_open else 'Window(Home).Property(district.none)') + tuple(
+        return (PLAIN,) + TITLE_LABELS + (SHOWN_LOGO,) + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
 
     def settings(self, recheck=False):
         """Read the settings again (every few seconds, and at once on recheck)."""
         if recheck:
             self.home.clearProperty(RECHECK)
-        fixed, *look = self.read_settings()
-        if [fixed, *look] == [self.fixed, self.level, self.fallback, self.backs, self.ground]:
+        look = self.read_settings()
+        if look == (self.level, self.fallback, self.backs, self.ground):
             return
-        if fixed and not self.fixed:
-            self.seen, self.done = None, False
-        self.fixed = fixed
         self.level, self.fallback, self.backs, self.ground = look
         self.show()
 
     def source(self, values, now):
         """(clearlogo or '', picture) to take the colour from, None without any. values: of labels(), without PLAIN."""
-        page, logo, fanart, person_title, shown_logo, art = values[:6]
+        page, logo, fanart, person_title, shown_logo = values[:5]
         if page == 'person':
             logo = self.logos.find(person_title, fanart, logo, now)
             if logo is None:
                 return None
         elif page == 'lib':
             logo = shown_logo
-        values, dbtype = values[6:-1], values[-1]
+        values, dbtype = values[5:-1], values[-1]
         n = len(SOURCE)
-        # the page's fanart, else that of the search or live TV, else the item's own artwork
-        picture = fanart or art or next(filter(None, values[n:] if dbtype in MUSIC_TYPES else values[:n]), '')
+        # the page's fanart, else the item's own artwork
+        picture = fanart or next(filter(None, values[n:] if dbtype in MUSIC_TYPES else values[:n]), '')
         title = dbtype in TITLE_TYPES
         if not (logo or picture or title):
             return None
@@ -814,9 +799,6 @@ class FilmColour:
 
     def update(self, values, now):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
-        if self.fixed:
-            self.fader.step()
-            return self.fader.busy
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
@@ -867,7 +849,7 @@ class FilmColour:
         was = self.plain
         if plain == '1':
             self.plain = was or not pending
-        elif not still and (rgb or plain == 'film'):  # not before the new item's colour is known: no flash of the last film's
+        elif not still and rgb:  # not before the new item's colour is known: no flash of the last film's
             self.plain = False
         if rgb and rgb != self.last:
             self.last, self.changed = rgb, now

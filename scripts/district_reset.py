@@ -55,12 +55,12 @@ SWITCHES = {
                                               'district.pill.yearonly'],
 }
 STRINGS = {
-    'colours': ['district.colour.mode', 'district.colour.intensity', 'district.home.cardalpha', 'district.home.cardalpha.hex',
+    'colours': ['district.colour.intensity', 'district.home.cardalpha', 'district.home.cardalpha.hex',
                 'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.glass', 'district.btn.glass.hex'],
     'display': ['district.watchedmarkers'],
     'snow': ['district.snow.density', 'district.snow.speed', 'district.snow.start', 'district.snow.end', 'district.snow.range'],
     'spotlight': ['district.herorotate'],
-    'playback': ['district.osdhide', 'district.osd.alpha', 'district.osd.alpha.hex', 'district.offsetbar'],
+    'playback': ['district.osdhide', 'district.osd.alpha', 'district.osd.alpha.hex'],
     'menu': ['district.nav.%d' % n for n in range(1, len(NAV_DEFAULT) + 1)]
             + ['CustomMenu.%d.%s' % (n, field) for n in range(1, CMENU_SLOTS + 1) for field in CMENU_FIELDS],
     'rows': ['CustomRow.%s.%s' % (name, field)

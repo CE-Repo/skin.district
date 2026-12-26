@@ -1,98 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">11</defaultcontrol>
-	<include>Anim_DialogOpenClose</include>
+	<include>Anim_OSDSlideUp</include>
 	<controls>
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<include>Anim_DialogFade</include>
-			<texture colordiffuse="$VAR[DS_DimDialog]">common/white.png</texture>
-		</control>
 		<control type="label" id="2">
-			<description>header label</description>
-			<left>page_margin</left>
-			<top>topbar_item_top</top>
-			<width>1300</width>
-			<height>topbar_item_h</height>
-			<font>serif_34</font>
-			<label>$LOCALIZE[19069]$INFO[Container(11).ListItem.StartDate,  ·  ,]</label>
+			<description>header label (Kodi)</description>
+			<left>offscreen</left>
+			<top>offscreen</top>
+			<width>1</width>
+			<height>1</height>
 		</control>
-		<include>DS_Clock</include>
-		<include content="DS_Rule">
-			<param name="top" value="topbar_rule_y"/>
-			<param name="color" value="$VAR[DS_Line]"/>
-		</include>
-		<control type="list" id="11">
-			<left>page_margin</left>
-			<top>168</top>
-			<width>list_w</width>
-			<height>858</height>
-			<onup>11</onup>
-			<ondown>11</ondown>
-			<onleft>noop</onleft>
-			<onright>60</onright>
-			<pagecontrol>60</pagecontrol>
-			<scrolltime tween="sine" easing="out">240</scrolltime>
-			<include content="Misc_PVRRowLayouts">
-				<param name="list_id" value="11"/>
-				<param name="width" value="1120"/>
-				<param name="number" value="$INFO[ListItem.StartTime]"/>
-				<param name="text_x" value="120"/>
-				<param name="label" value="$INFO[ListItem.Label]"/>
-				<param name="label2" value="$INFO[ListItem.Genre]"/>
-				<param name="progress" value="ListItem.HasEpg + !ListItem.IsRecording"/>
-			</include>
-		</control>
-		<include content="DS_Scrollbar">
-			<param name="id" value="60"/>
-			<param name="left" value="1196"/>
-			<param name="top" value="168"/>
-			<param name="height" value="858"/>
-			<param name="onleft" value="11"/>
-			<param name="onright" value="11"/>
-		</include>
 		<control type="group">
-			<left>1280</left>
-			<top>168</top>
-			<width>list_panel_w</width>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>list_panel_w</width>
-				<height>300</height>
-				<aspectratio align="left" aligny="top">keep</aspectratio>
-				<fadetime>170</fadetime>
-				<texture background="true">$INFO[Container(11).ListItem.Icon]</texture>
-			</control>
+			<include>Anim_VolumeAway</include>
+			<include content="DSOSD_PVRWindow">
+				<param name="badges" value="DSOSD_BadgesGuide"/>
+				<param name="title" value="$INFO[Container(11).ListItem.Label]$INFO[Container(11).ListItem.EpisodeName,  ·  ,]"/>
+			</include>
 			<control type="label">
-				<left>0</left>
-				<top>320</top>
-				<width>list_panel_w</width>
+				<left>402</left>
+				<top>660</top>
+				<width>1000</width>
 				<height>40</height>
-				<font>ui_22_bold</font>
-				<label>$INFO[Container(11).ListItem.Label]$INFO[Container(11).ListItem.EpisodeName,  ·  ,]</label>
+				<font>ui_22</font>
+				<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+				<label>$INFO[Container(11).ListItem.StartDate]</label>
 			</control>
-			<control type="label">
-				<left>0</left>
-				<top>364</top>
-				<width>list_panel_w</width>
-				<height>28</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[DS_Ink3]</textcolor>
-				<label>$INFO[Container(11).ListItem.StartTime]$INFO[Container(11).ListItem.EndTime, - ,]$INFO[Container(11).ListItem.Duration,  ·  ,]</label>
-			</control>
-			<control type="textbox">
-				<left>0</left>
-				<top>408</top>
-				<width>list_panel_w</width>
-				<height>424</height>
-				<font>body_24</font>
-				<label>$INFO[Container(11).ListItem.Plot]</label>
-				<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-			</control>
+			<include content="DSOSD_Cards">
+				<param name="face" value="DSOSD_FaceTime"/>
+				<param name="title" value="$INFO[ListItem.Label]"/>
+				<param name="line" value="$INFO[ListItem.Genre]$INFO[ListItem.Duration(mins),  ·  , $LOCALIZE[31090]]"/>
+				<param name="progress" value="ListItem.HasEpg + Integer.IsGreater(ListItem.Progress,0) + Integer.IsLess(ListItem.Progress,100)"/>
+			</include>
 		</control>
 	</controls>
 </window>

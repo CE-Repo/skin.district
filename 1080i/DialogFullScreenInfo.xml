@@ -26,49 +26,40 @@
 			<onclick condition="!Player.ChannelPreviewActive">OSD</onclick>
 		</control>
 		<control type="group">
-			<visible>!Window.IsVisible(sliderdialog) + !Window.IsVisible(selectdialog) + !Window.IsVisible(osdsubtitlesettings) + !Window.IsVisible(osdaudiosettings) + !Window.IsVisible(osdvideosettings)</visible>
+			<visible>!Window.IsVisible(sliderdialog) + !Window.IsVisible(selectdialog) + !$EXP[OSD_SidePanel]</visible>
 			<include>Anim_FadeVisible</include>
-			<include content="DSOSD_Scrims">
-				<param name="bottomalpha" value="50"/>
+			<include>Anim_VolumeAway</include>
+			<include content="DSOSD_FloorEven">
+				<param name="top" value="178"/>
+				<param name="height" value="902"/>
 			</include>
-			<include>DS_WeatherLine</include>
-			<include>DS_ClockOnly</include>
-			<include content="DSOSD_Panel">
-				<param name="left" value="dlosd_panel_x"/>
-				<param name="width" value="dlosd_panel_w"/>
-				<param name="top" value="574"/>
-				<param name="height" value="426"/>
-			</include>
-			<include content="DSOSD_TitleRow">
-				<param name="top" value="610"/>
-				<param name="sub_w" value="1420"/>
-				<param name="split" value="true"/>
-			</include>
-			<control type="textbox">
-				<left>228</left>
-				<top>740</top>
-				<width>1564</width>
-				<height>108</height>
-				<font>body_24</font>
-				<label>$INFO[VideoPlayer.Plot]</label>
-				<autoscroll delay="6000" time="3000" repeat="10000">true</autoscroll>
+			<!-- the Video OSD without its buttons. top: the last line ends page_margin above the screen's edge -->
+			<control type="group">
+				<top>100</top>
+				<include content="DSOSD_TitleBlock">
+					<param name="streams" value="false"/>
+				</include>
+				<include content="DSOSD_Plot">
+					<param name="scroll" value="true"/>
+				</include>
+				<control type="label">
+					<left>304</left>
+					<top>662</top>
+					<width>1060</width>
+					<height>36</height>
+					<include content="DSOSD_BadgeLift"/>
+					<font>body_24</font>
+					<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+					<label>$LOCALIZE[31776]</label>
+					<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
+				</control>
+				<include>DSOSD_NextUp</include>
+				<include>DSOSD_Bar</include>
+				<include content="DSOSD_Bubble">
+					<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
+				</include>
+				<include>DSOSD_TimeRow</include>
 			</control>
-			<include content="DSOSD_InfoRow">
-				<param name="left" value="228"/>
-				<param name="top" value="864"/>
-				<param name="width" value="1564"/>
-				<param name="ratings_w" value="1400"/>
-				<param name="withnext_w" value="820"/>
-				<param name="slide" value="false"/>
-				<param name="weather" value="false"/>
-			</include>
-			<include content="DSOSD_ProgressRow">
-				<param name="top" value="934"/>
-			</include>
-			<include content="DSOSD_Bubble">
-				<param name="top" value="896"/>
-				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
-			</include>
 		</control>
 	</controls>
 </window>

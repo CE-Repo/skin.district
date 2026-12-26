@@ -1,72 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">11</defaultcontrol>
-	<include>Anim_DialogOpenClose</include>
+	<include>Anim_OSDSlideUp</include>
 	<controls>
+		<control type="label" id="2">
+			<description>header label (Kodi)</description>
+			<left>offscreen</left>
+			<top>offscreen</top>
+			<width>1</width>
+			<height>1</height>
+		</control>
 		<control type="group">
-			<left>0</left>
-			<top>0</top>
-			<width>1040</width>
-			<height>1080</height>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>1040</width>
-				<height>1080</height>
-				<include>Anim_DialogFade</include>
-				<texture colordiffuse="$VAR[DS_DimDialog]">common/white.png</texture>
-			</control>
-			<control type="label" id="2">
-				<description>header label</description>
-				<left>page_margin</left>
-				<top>topbar_item_top</top>
-				<width>920</width>
-				<height>topbar_item_h</height>
-				<font>serif_34</font>
-				<label>$LOCALIZE[19019]$INFO[VideoPlayer.ChannelGroup,  ·  ,]</label>
-			</control>
-			<include content="DS_Rule">
-				<param name="top" value="topbar_rule_y"/>
-				<param name="width" value="920"/>
-				<param name="color" value="$VAR[DS_Line]"/>
+			<include>Anim_VolumeAway</include>
+			<include content="DSOSD_PVRWindow">
+				<param name="badges" value="DSOSD_BadgesChannel"/>
+				<param name="title" value="$VAR[DSOSD_PVRTitle]"/>
+			</include>
+			<include content="DSOSD_NextLine">
+				<param name="label" value="$INFO[Container(11).ListItem.NextStartTime,,  ·  ]$INFO[Container(11).ListItem.NextTitle]"/>
+				<param name="visible" value="!String.IsEmpty(Container(11).ListItem.NextTitle)"/>
 			</include>
 			<control type="label">
-				<left>page_margin</left>
-				<top>below_bar_top</top>
-				<width>920</width>
-				<height>subnav_h</height>
-				<font>cap_20</font>
-				<textcolor>$VAR[DS_Ink3]</textcolor>
-				<label>$LOCALIZE[31210]</label>
+				<left>1340</left>
+				<top>660</top>
+				<width>500</width>
+				<height>40</height>
+				<font>small_20</font>
+				<textcolor>$VAR[DSOSD_Ink2]</textcolor>
+				<align>right</align>
+				<label>$INFO[VideoPlayer.ChannelGroup,,  ·  ]$LOCALIZE[31210]</label>
 			</control>
-			<control type="list" id="11">
-				<left>page_margin</left>
-				<top>200</top>
-				<width>920</width>
-				<height>792</height>
-				<onup>11</onup>
-				<ondown>11</ondown>
-				<onleft>PreviousChannelGroup</onleft>
-				<onright>NextChannelGroup</onright>
-				<pagecontrol>60</pagecontrol>
-				<scrolltime tween="sine" easing="out">240</scrolltime>
-				<include content="Misc_PVRRowLayouts">
-					<param name="list_id" value="11"/>
-					<param name="width" value="920"/>
-					<param name="rule_w" value="888"/>
-					<param name="number" value="$INFO[ListItem.ChannelNumberLabel]"/>
-					<param name="text_x" value="120"/>
-					<param name="label2" value="$INFO[ListItem.Title]"/>
-					<param name="progress" value="ListItem.HasEpg + !ListItem.IsRecording"/>
-				</include>
-			</control>
-			<include content="DS_Scrollbar">
-				<param name="id" value="60"/>
-				<param name="left" value="990"/>
-				<param name="top" value="200"/>
-				<param name="height" value="792"/>
-				<param name="onleft" value="11"/>
-				<param name="onright" value="11"/>
+			<include content="DSOSD_Cards">
+				<param name="onup" value="PreviousChannelGroup"/>
+				<param name="ondown" value="NextChannelGroup"/>
+				<param name="face" value="DSOSD_FaceChannel"/>
+				<param name="title" value="$VAR[DSOSD_CardTitle]"/>
+				<param name="line" value="$INFO[ListItem.ChannelNumberLabel,,  ·  ]$INFO[ListItem.ChannelName]"/>
+				<param name="progress" value="ListItem.HasEpg"/>
 			</include>
 		</control>
 	</controls>

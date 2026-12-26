@@ -10,77 +10,60 @@
 			<visible>!$EXP[OSD_SeekBarHidden]</visible>
 			<visible>!Player.HasGame</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="image">
-				<left>0</left>
-				<top>700</top>
-				<width>screen_w</width>
-				<height>380</height>
-				<include>Anim_DialogFade</include>
-				<animation effect="fade" start="50" end="50" time="0" condition="true">Conditional</animation>
-				<texture colordiffuse="$VAR[DS_Scrim]">district/osd_scrim_bottom.png</texture>
-			</control>
-			<include content="DSOSD_Panel">
-				<param name="left" value="dlosd_panel_x"/>
-				<param name="width" value="dlosd_panel_w"/>
-				<param name="top" value="846"/>
-				<param name="height" value="154"/>
+			<include content="DSOSD_FloorEven">
+				<param name="top" value="500"/>
+				<param name="height" value="800"/>
 			</include>
-			<control type="label">
-				<left>128</left>
-				<top>874</top>
-				<width>900</width>
-				<height>40</height>
-				<font>ui_26_semibold</font>
-				<label>$VAR[OSD_ShortTitle]</label>
-			</control>
-			<control type="grouplist">
-				<left>940</left>
-				<top>874</top>
-				<width>852</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<itemgap>6</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<control type="image">
-					<top>8</top>
-					<width>24</width>
-					<height>24</height>
-					<texture colordiffuse="$VAR[DS_Ink2]">district/icons/22/finish.png</texture>
-					<visible>!String.IsEmpty(Player.FinishTime)</visible>
-				</control>
-				<control type="label">
-					<width max="800">auto</width>
-					<height>40</height>
-					<font>ui_24_semibold</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$INFO[Player.FinishTime]</label>
-				</control>
-			</control>
-			<include content="DSOSD_ProgressRow">
-				<param name="top" value="938"/>
-			</include>
-			<control type="slider" id="401">
-				<left>dlosd_track_x</left>
-				<top>937</top>
-				<width>dlosd_track_w</width>
-				<height>32</height>
-				<texturesliderbar>osd/slider_bg.png</texturesliderbar>
-				<textureslidernib colordiffuse="clear">osd/slider_nib.png</textureslidernib>
-				<textureslidernibfocus colordiffuse="clear">osd/slider_nib.png</textureslidernibfocus>
-			</control>
-			<include content="DSOSD_Bubble">
-				<param name="top" value="798"/>
-				<param name="visible" value="Player.SeekEnabled + [$EXP[OSD_SeekActive] | Player.Forwarding | Player.Rewinding]"/>
-			</include>
+			<!-- bar and time line of the Video OSD. top: the last line ends page_margin above the screen's edge -->
 			<control type="group">
-				<left>128</left>
-				<top>799</top>
-				<width>800</width>
-				<height>40</height>
-				<visible>!$EXP[OSD_SeekActive] + [Player.Paused | Player.Forwarding | Player.Rewinding | Player.Caching]</visible>
-				<include>Anim_FadeVisible</include>
-				<include>DSOSD_StateChip</include>
+				<top>100</top>
+				<control type="label">
+					<left>page_margin</left>
+					<top>774</top>
+					<width>1300</width>
+					<height>40</height>
+					<font>ui_26_semibold</font>
+					<visible>![$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]]</visible>
+					<label>$VAR[OSD_ShortTitle]</label>
+				</control>
+				<control type="image">
+					<left>page_margin</left>
+					<top>720</top>
+					<width>645</width>
+					<height>86</height>
+					<aspectratio align="left" aligny="bottom">keep</aspectratio>
+					<visible>$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]</visible>
+					<texture background="true">$VAR[DS_LogoImgOSD]</texture>
+				</control>
+				<!-- what goes on: paused, a jump, fast forward ... -->
+				<control type="label">
+					<left>1390</left>
+					<top>774</top>
+					<width>450</width>
+					<height>40</height>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[DSOSD_CardInk]</textcolor>
+					<align>right</align>
+					<visible>$EXP[DSOSD_HasState]</visible>
+					<label>$VAR[DSOSD_State]</label>
+				</control>
+				<include>DSOSD_Bar</include>
+				<control type="slider" id="401">
+					<left>page_margin</left>
+					<top>847</top>
+					<width>page_width</width>
+					<height>32</height>
+					<texturesliderbar>osd/slider_bg.png</texturesliderbar>
+					<textureslidernib colordiffuse="clear">osd/slider_nib.png</textureslidernib>
+					<textureslidernibfocus colordiffuse="clear">osd/slider_nib.png</textureslidernibfocus>
+				</control>
+				<include content="DSOSD_Bubble">
+					<param name="visible" value="Player.SeekEnabled + [$EXP[OSD_SeekActive] | Player.Forwarding | Player.Rewinding]"/>
+				</include>
+				<include content="DSOSD_TimeRow">
+					<param name="end" value="$EXP[OSD_HasEnd]"/>
+					<param name="state" value="false"/>
+				</include>
 			</control>
 		</control>
 	</controls>

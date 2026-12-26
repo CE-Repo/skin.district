@@ -5,7 +5,7 @@ it: $EXP[DS_PyHostDown] in Includes_District.xml starts a new instance only whil
 outdated), hands the windows' task requests to district_service.Tasks, and runs Cycle fanart for items with a
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
 one, in Window(Home).Property(district.fanart.tmdb)) and the film colour (district_filmcolour.FilmColour: the accent
-follows the focused film while Interface colour is Film colour), the playing video's Dolby Vision layer (PlayerLayer) and
+follows the focused film), the playing video's Dolby Vision layer (PlayerLayer) and
 the weather page's day bar (SunBar). A run that ends for any reason clears the token; should two
 start anyway, the newer one takes over and the older loop ends.
 """
@@ -34,9 +34,9 @@ log = logger('district_host')
 
 TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
-# raise with every change to the instance's code (this file, district_service.py) and change the number in
+# raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they import) and change the number in
 # $EXP[DS_PyHostDown] with it
-REV = '89'
+REV = '91'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -897,8 +897,8 @@ def run(home, token, tasks=None):
                 if not cycle_on:
                     online.clear()
                     next_info.clear()
-        # the film colour, with the labels read this tick (none when the settings above just left Fixed)
-        film_busy = film.update(values[TICK_BASE + len(extra):] if film_labels else (), now)
+        # the film colour, with the labels read this tick
+        film_busy = film.update(values[TICK_BASE + len(extra):], now)
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             key = fanart[-6:]
@@ -916,7 +916,7 @@ def run(home, token, tasks=None):
             wait = REST_TICK
         if film_busy:
             wait = district_filmcolour.FRAME
-        elif film_labels and wait == REST_TICK and idle != '1':
+        elif wait == REST_TICK and idle != '1':
             wait = IDLE_TICK  # a new focus is coloured quickly
         if light_logo.waiting:
             wait = min(wait, IDLE_TICK)  # the raw logo comes in time

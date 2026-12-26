@@ -1610,13 +1610,12 @@
 	<include name="DS_Half">
 		<animation effect="zoom" start="100" end="50" time="0" condition="true">Conditional</animation>
 	</include>
-	<!-- see-through cards: every window's card (page = true) is glass without a shadow, DS_SurfaceCard, the Video OSD's (osd = true) DS_SurfaceOsd or,
-	     with tone = Raised, DS_RaisedOsd (Includes_District.xml): the card colour with the opacity of its setting
+	<!-- see-through cards: every window's card (page = true) is glass without a shadow, DS_SurfaceCard, the player windows' (osd = true) DS_SurfaceOsd
+	     (Includes_District.xml): the card colour with the opacity of its setting
 	     (Skin settings: Colours, Playback) as its alpha. Dialogs (no param) stay opaque in color. No fades in the
 	     card's colour over a list's bottom edge: on glass they show as a band -->
 	<include name="DS_Card">
 		<param name="color">$VAR[DS_Surface]</param>
-		<param name="tone">Surface</param>
 		<param name="shadow">true</param>
 		<param name="page">false</param>
 		<param name="osd">false</param>
@@ -1633,25 +1632,24 @@
 			</control>
 			<!-- the card 4K-sharp (DS_Half); inlist="true" for a card inside a list or grouplist: Kodi cuts a texture off
 			     at the list's edge before the zoom, so there the twice-as-big image would lose its right/bottom half -->
-			<!-- the face's colour: color as given, or see-through (page: DS_<tone>Card, osd: DS_<tone>Osd; tone is
-			     Surface, or Raised for the OSD) -->
+			<!-- the face's colour: color as given, or see-through (page: DS_SurfaceCard, osd: DS_SurfaceOsd) -->
 			<include content="DS_CardFace" condition="!$PARAM[inlist] + !$PARAM[page] + !$PARAM[osd]">
 				<param name="color" value="$PARAM[color]"/>
 			</include>
 			<include content="DS_CardFace" condition="!$PARAM[inlist] + $PARAM[page] + !$PARAM[osd]">
-				<param name="color" value="$VAR[DS_$PARAM[tone]Card]"/>
+				<param name="color" value="$VAR[DS_SurfaceCard]"/>
 			</include>
 			<include content="DS_CardFace" condition="!$PARAM[inlist] + $PARAM[osd]">
-				<param name="color" value="$VAR[DS_$PARAM[tone]Osd]"/>
+				<param name="color" value="$VAR[DS_SurfaceOsd]"/>
 			</include>
 			<include content="DS_CardFace1x" condition="$PARAM[inlist] + !$PARAM[page] + !$PARAM[osd]">
 				<param name="color" value="$PARAM[color]"/>
 			</include>
 			<include content="DS_CardFace1x" condition="$PARAM[inlist] + $PARAM[page] + !$PARAM[osd]">
-				<param name="color" value="$VAR[DS_$PARAM[tone]Card]"/>
+				<param name="color" value="$VAR[DS_SurfaceCard]"/>
 			</include>
 			<include content="DS_CardFace1x" condition="$PARAM[inlist] + $PARAM[osd]">
-				<param name="color" value="$VAR[DS_$PARAM[tone]Osd]"/>
+				<param name="color" value="$VAR[DS_SurfaceOsd]"/>
 			</include>
 		</definition>
 	</include>
@@ -1984,56 +1982,6 @@
 		</definition>
 	</include>
 	<!-- action buttons -->
-	<include name="DS_ButtonSecondary">
-		<param name="visible">true</param>
-		<param name="top">0</param>
-		<param name="onclick2">noop</param>
-		<param name="onclick3">noop</param>
-		<param name="onup">noop</param>
-		<param name="ondown">noop</param>
-		<param name="onleft">noop</param>
-		<param name="onright">noop</param>
-		<param name="onback">noop</param>
-		<param name="onleft_if">true</param>
-		<param name="onright_if">true</param>
-		<param name="onleft_pre">noop</param>
-		<param name="onleft_pre_if">false</param>
-		<param name="onright_pre">noop</param>
-		<param name="onright_pre_if">false</param>
-		<param name="onfocus">noop</param>
-		<definition>
-			<control type="group">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height>button_h</height>
-				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
-					<effect type="zoom" start="100" end="105" center="auto" time="250" tween="sine" easing="out"/>
-				</animation>
-				<control type="button" id="$PARAM[id]">
-					<label>$PARAM[label]</label>
-					<font>button_22_semibold</font>
-					<textcolor>$VAR[DS_BtnInk]</textcolor>
-					<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
-					<align>center</align>
-					<textoffsetx>0</textoffsetx>
-					<include>DS_Tex_ButtonPrimary</include>
-					<onclick>$PARAM[onclick]</onclick>
-					<onclick>$PARAM[onclick2]</onclick>
-					<onclick>$PARAM[onclick3]</onclick>
-					<onup>$PARAM[onup]</onup>
-					<ondown>$PARAM[ondown]</ondown>
-					<onleft condition="$PARAM[onleft_pre_if]">$PARAM[onleft_pre]</onleft>
-					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
-					<onright condition="$PARAM[onright_pre_if]">$PARAM[onright_pre]</onright>
-					<onright condition="$PARAM[onright_if]">$PARAM[onright]</onright>
-					<onback>$PARAM[onback]</onback>
-					<onfocus>$PARAM[onfocus]</onfocus>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<include name="DS_SubNavButton">
 		<param name="visible">true</param>
 		<param name="onclick">noop</param>
@@ -2087,6 +2035,7 @@
 		<!-- bg: the chip's texture, 28 or 32 -->
 		<param name="bg">28</param>
 		<param name="border">8</param>
+		<param name="glass">15ffffff</param>
 		<param name="left">10</param>
 		<param name="top">3</param>
 		<param name="stars_w">122</param>
@@ -2099,7 +2048,7 @@
 				<control type="image">
 					<width>$PARAM[w]</width>
 					<height>$PARAM[h]</height>
-					<texture border="$PARAM[border]" colordiffuse="15ffffff">district/badge_$PARAM[bg].png</texture>
+					<texture border="$PARAM[border]" colordiffuse="$PARAM[glass]">district/badge_$PARAM[bg].png</texture>
 				</control>
 				<control type="image">
 					<left>$PARAM[left]</left>
@@ -2255,18 +2204,26 @@
 		<texturefocus border="8" colordiffuse="15ffffff">district/badge_28.png</texturefocus>
 		<texturenofocus border="8" colordiffuse="15ffffff">district/badge_28.png</texturenofocus>
 	</include>
+	<!-- the Video OSD has no card under its badges, only the darkened picture: the glass is brighter there -->
+	<include name="DS_BadgeFaceOsd">
+		<height>28</height>
+		<font>district_caps_16</font>
+		<texturefocus border="8" colordiffuse="33ffffff">district/badge_28.png</texturefocus>
+		<texturenofocus border="8" colordiffuse="33ffffff">district/badge_28.png</texturenofocus>
+	</include>
 	<include name="DS_BadgeGlass">
 		<param name="label"></param>
 		<param name="visible">false</param>
 		<param name="max">520</param>
 		<param name="pad">10</param>
 		<param name="size"></param>
+		<param name="ink">e6ffffff</param>
 		<definition>
 			<control type="button">
 				<width max="$PARAM[max]">auto</width>
 				<include>DS_BadgeFace$PARAM[size]</include>
-				<textcolor>e6ffffff</textcolor>
-				<disabledcolor>e6ffffff</disabledcolor>
+				<textcolor>$PARAM[ink]</textcolor>
+				<disabledcolor>$PARAM[ink]</disabledcolor>
 				<textoffsetx>$PARAM[pad]</textoffsetx>
 				<aligny>center</aligny>
 				<label>$PARAM[label]</label>

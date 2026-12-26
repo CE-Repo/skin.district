@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">5553</defaultcontrol>
-	<include content="Anim_SidePanel"/>
+	<include>Anim_OSDSlideUp</include>
 	<controls>
 		<control type="button" id="5553">
 			<description>focus holder: OK closes</description>
@@ -13,100 +13,227 @@
 			<onright>noop</onright>
 		</control>
 		<control type="group">
-			<left>dlosd_panel_x</left>
-			<top>80</top>
-			<width>960</width>
-			<height>700</height>
-			<include>Anim_DialogFade</include>
-			<include content="DS_Card">
-				<param name="osd" value="true"/>
-			</include>
-			<control type="label">
-				<left>40</left>
-				<top>32</top>
-				<width>880</width>
-				<height>30</height>
-				<font>small_20_bold</font>
-				<textcolor>$VAR[DS_AccentText]</textcolor>
-				<label>$LOCALIZE[31215]</label>
+			<include>Anim_VolumeAway</include>
+			<control type="group">
+				<visible>Player.HasVideo</visible>
+				<include content="DSOSD_FloorEven">
+					<param name="top" value="120"/>
+					<param name="height" value="960"/>
+				</include>
+				<include content="DSOSD_TitleBlock">
+					<param name="top" value="472"/>
+					<param name="poster_w" value="294"/>
+					<param name="poster_h" value="441"/>
+					<param name="poster_mask" value="district/mask_poster_info_316x474.png"/>
+					<param name="ph_x" value="111"/>
+					<param name="ph_y" value="184"/>
+					<param name="text_x" value="322"/>
+					<param name="full" value="false"/>
+					<param name="badges" value="DSOSD_BadgesStats"/>
+					<param name="ratings" value="false"/>
+					<param name="streams" value="false"/>
+				</include>
+				<control type="grouplist">
+					<left>402</left>
+					<top>634</top>
+					<include content="DSOSD_BadgeLift"/>
+					<width>1438</width>
+					<height>320</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31396]"/>
+							<param name="value" value="$INFO[Player.Process(videowidth),,×]$INFO[Player.Process(videoheight)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps),  ·  , fps]"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31398]"/>
+							<param name="value" value="$VAR[OSD_FlagVideoCodec]$INFO[VideoPlayer.VideoBitrate,  ·  , kb/s]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31399]"/>
+							<param name="value" value="$INFO[Player.Process(videodecoder)]  ·  $VAR[OSD_DecoderType]"/>
+							<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder))"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31401]"/>
+							<param name="value" value="$INFO[Player.Process(deintmethod)]"/>
+							<param name="visible" value="!String.IsEmpty(Player.Process(deintmethod))"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31402]"/>
+							<param name="value" value="$INFO[System.ScreenResolution]"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31397]"/>
+							<param name="value" value="$VAR[OSD_DynamicRange]"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31400]"/>
+							<param name="value" value="$INFO[Player.Process(pixformat)]"/>
+							<param name="visible" value="!String.IsEmpty(Player.Process(pixformat))"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31980]"/>
+							<param name="value" value="$INFO[Player.Process(videodar),, : 1]"/>
+							<param name="visible" value="!String.IsEmpty(Player.Process(videodar))"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31128]"/>
+							<param name="value" value="$VAR[OSD_FlagAudio]$INFO[VideoPlayer.AudioLanguage,  ·  ,]$INFO[VideoPlayer.AudioBitrate,  ·  , kb/s]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31403]"/>
+							<param name="value" value="$INFO[Player.Process(audiodecoder)]$INFO[Player.Process(audiochannels),  ·  ,]"/>
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder))"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31979]"/>
+							<param name="value" value="$INFO[Player.Process(audiosamplerate),, Hz]$INFO[Player.Process(audiobitspersample),  ·  , bit]"/>
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiosamplerate))"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31127]"/>
+							<param name="value" value="$VAR[OSD_SubtitleValue]"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31404]"/>
+							<param name="value" value="$INFO[System.FPS,, fps]"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31977]"/>
+							<param name="value" value="$INFO[System.Memory(used.percent)]"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31978]"/>
+							<param name="value" value="$INFO[Player.CacheLevel,, %]"/>
+							<param name="visible" value="!String.IsEmpty(Player.CacheLevel)"/>
+						</include>
+						<include content="DSOSD_StatLong">
+							<param name="key" value="CPU"/>
+							<param name="value" value="$INFO[System.CpuUsage]"/>
+						</include>
+					</control>
+				</control>
 			</control>
-			<control type="label">
-				<left>40</left>
-				<top>64</top>
-				<width>880</width>
-				<height>48</height>
-				<font>serif_34</font>
-				<label>$VAR[OSD_Title]</label>
+			<control type="group">
+				<visible>!Player.HasVideo</visible>
+				<include content="DSOSD_FloorEven">
+					<param name="top" value="280"/>
+					<param name="height" value="800"/>
+				</include>
+				<include content="DSOSD_Head">
+					<param name="top" value="618"/>
+					<param name="art" value="DSOSD_ArtMusic"/>
+					<param name="badges" value="DSOSD_BadgesStatsMusic"/>
+					<param name="title" value="$INFO[MusicPlayer.Title]"/>
+				</include>
+				<control type="grouplist">
+					<left>402</left>
+					<top>780</top>
+					<include content="DSOSD_BadgeLift">
+						<param name="logo" value="false"/>
+					</include>
+					<width>1438</width>
+					<height>320</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31128]"/>
+							<param name="value" value="$VAR[NP_Codec]"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31402]"/>
+							<param name="value" value="$INFO[System.ScreenResolution]"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31403]"/>
+							<param name="value" value="$INFO[Player.Process(audiodecoder)]$INFO[Player.Process(audiochannels),  ·  ,]"/>
+							<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder))"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31979]"/>
+							<param name="value" value="$INFO[MusicPlayer.SampleRate,, kHz]$INFO[MusicPlayer.BitsPerSample,  ·  , bit]"/>
+							<param name="visible" value="!String.IsEmpty(MusicPlayer.SampleRate)"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31404]"/>
+							<param name="value" value="$INFO[System.FPS,, fps]"/>
+						</include>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31977]"/>
+							<param name="value" value="$INFO[System.Memory(used.percent)]"/>
+						</include>
+					</control>
+					<control type="grouplist">
+						<width>360</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<include content="DSOSD_Stat">
+							<param name="key" value="$LOCALIZE[31978]"/>
+							<param name="value" value="$INFO[Player.CacheLevel,, %]"/>
+							<param name="visible" value="!String.IsEmpty(Player.CacheLevel)"/>
+						</include>
+						<include content="DSOSD_StatLong">
+							<param name="key" value="CPU"/>
+							<param name="value" value="$INFO[System.CpuUsage]"/>
+						</include>
+					</control>
+				</control>
 			</control>
-			<control type="label">
-				<left>40</left>
-				<top>648</top>
-				<width>880</width>
-				<height>30</height>
-				<font>small_20</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$LOCALIZE[31216]</label>
+			<!-- bar and time line of the Video OSD. top: the last line ends page_margin above the screen's edge -->
+			<control type="group">
+				<top>100</top>
+				<include>DSOSD_Bar</include>
+				<include content="DSOSD_Bubble">
+					<param name="visible" value="Player.SeekEnabled + [$EXP[OSD_SeekActive] | Player.Forwarding | Player.Rewinding]"/>
+				</include>
+				<include content="DSOSD_TimeRow">
+					<param name="end" value="$EXP[OSD_HasEnd] + !String.IsEmpty(Player.Duration)"/>
+				</include>
 			</control>
-		</control>
-		<control type="grouplist">
-			<left>120</left>
-			<top>210</top>
-			<width>880</width>
-			<height>520</height>
-			<orientation>vertical</orientation>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31396]"/>
-				<param name="value" value="$INFO[Player.Process(videowidth),,x]$INFO[Player.Process(videoheight)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps),  ·  , fps]$INFO[Player.Process(videodar),  ·  , AR]"/>
-				<param name="visible" value="Player.HasVideo"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31397]"/>
-				<param name="value" value="$VAR[OSD_DynamicRange]"/>
-				<param name="visible" value="Player.HasVideo"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31398]"/>
-				<param name="value" value="$VAR[OSD_FlagVideoCodec]$INFO[VideoPlayer.VideoBitrate,  ·  , kb/s]"/>
-				<param name="visible" value="Player.HasVideo + !String.IsEmpty(VideoPlayer.VideoCodec)"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31399]"/>
-				<param name="value" value="$INFO[Player.Process(videodecoder)]  ·  $VAR[OSD_DecoderType]"/>
-				<param name="visible" value="Player.HasVideo + !String.IsEmpty(Player.Process(videodecoder))"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31400]"/>
-				<param name="value" value="$INFO[Player.Process(pixformat)]"/>
-				<param name="visible" value="Player.HasVideo + !String.IsEmpty(Player.Process(pixformat))"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31401]"/>
-				<param name="value" value="$INFO[Player.Process(deintmethod)]"/>
-				<param name="visible" value="Player.HasVideo + !String.IsEmpty(Player.Process(deintmethod))"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31402]"/>
-				<param name="value" value="$INFO[System.ScreenResolution]"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31128]"/>
-				<param name="value" value="$VAR[OSD_FlagAudio]$INFO[VideoPlayer.AudioLanguage,  ·  ,]$INFO[VideoPlayer.AudioBitrate,  ·  , kb/s]"/>
-				<param name="visible" value="Player.HasVideo + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31403]"/>
-				<param name="value" value="$INFO[Player.Process(audiodecoder)]$INFO[Player.Process(audiochannels),  ·  ,]$INFO[Player.Process(audiosamplerate),  ·  , Hz]$INFO[Player.Process(audiobitspersample),  ·  , bit]"/>
-				<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder))"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31127]"/>
-				<param name="value" value="$VAR[OSD_SubtitleValue]"/>
-				<param name="visible" value="Player.HasVideo"/>
-			</include>
-			<include content="OSD_InfoRow">
-				<param name="key" value="$LOCALIZE[31404]"/>
-				<param name="value" value="$INFO[System.FPS,, fps]$INFO[System.CpuUsage,  ·  CPU ,]$INFO[System.Memory(used.percent),  ·  $LOCALIZE[31405] ,]"/>
-			</include>
 		</control>
 	</controls>
 </window>

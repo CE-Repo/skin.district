@@ -31,141 +31,93 @@
 		<include>VidInfo_RatingFlags</include>
 		<include>DSOSD_RatingsList</include>
 		<control type="group">
-			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]</visible>
 			<include>Anim_FadeVisible</include>
-			<include content="DSOSD_Scrims">
-				<param name="top" value="false"/>
-				<param name="bottomalpha" value="50"/>
-			</include>
+			<include>DSOSD_Floor</include>
+			<!-- behind a side panel, but below the buttons (DSOSD_PanelFrame) -->
+			<control type="image">
+				<left>820</left>
+				<top>0</top>
+				<width>1100</width>
+				<height>screen_h</height>
+				<texture flipx="true" colordiffuse="$VAR[DSOSD_FloorInk]">district/osd_floor_side.png</texture>
+				<visible>$EXP[OSD_SidePanel]</visible>
+				<include>Anim_FadeVisible</include>
+			</control>
 		</control>
-		<!-- 16 px up: the card is as far from the bottom edge as from the sides (80 px) -->
+		<!-- cast and crew take the place of everything else.
+		     top: the icons at the bottom end 80 px (page_margin) above the screen's edge, as far as the content is from the sides -->
 		<control type="group">
-			<top>-16</top>
+			<top>22</top>
 			<visible>!$EXP[OSD_PanelOpen]</visible>
 			<include>Anim_FadeVisible</include>
 			<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
-				<effect type="slide" start="0,0" end="0,-420" time="340" tween="sine" easing="out"/>
+				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
+				<effect type="slide" start="0,0" end="0,-60" time="300" tween="sine" easing="out"/>
 			</animation>
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
-				<include content="Anim_OSDPanelSwap"><param name="from" value="134.2"/></include>
-				<include content="DSOSD_Panel">
-					<param name="left" value="dlosd_panel_x"/>
-					<param name="width" value="dlosd_panel_w"/>
-					<param name="top" value="490"/>
-					<param name="height" value="526"/>
-				</include>
-			</control>
-			<control type="group">
-				<visible>Control.HasFocus(88)</visible>
-				<include content="Anim_OSDPanelSwap"><param name="from" value="74.5"/></include>
-				<include content="DSOSD_Panel">
-					<param name="left" value="dlosd_panel_x"/>
-					<param name="width" value="dlosd_panel_w"/>
-					<param name="top" value="310"/>
-					<param name="height" value="706"/>
-				</include>
-			</control>
-			<control type="group">
-				<visible>!Control.HasFocus(88)</visible>
 				<include content="Anim_OSDContentSwap"><param name="from" value="0,-180"/></include>
-				<include content="DSOSD_TitleRow">
-					<param name="top" value="526"/>
-					<param name="split" value="true"/>
-					<param name="poster_w" value="196"/>
-					<param name="poster_h" value="294"/>
-					<param name="poster_mask" value="district/mask_poster_196x294.png"/>
-					<param name="ph_x" value="62"/>
-					<param name="ph_y" value="111"/>
-					<param name="ph_size" value="72"/>
-					<param name="ph_icon" value="district/icons/film_l.png"/>
-					<param name="text_x" value="224"/>
-					<param name="text_w" value="736"/>
-					<param name="logo_top" value="-8"/>
-					<param name="logo_w" value="705"/>
-					<param name="logo_h" value="94"/>
-					<param name="pills_top" value="98"/>
-					<param name="sub_w" value="1300"/>
+				<include>DSOSD_TitleBlock</include>
+				<include content="DSOSD_Plot">
+					<param name="label" value="$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]"/>
+					<include>Anim_OSDStreamsAway</include>
 				</include>
+				<!-- beside an open stream list: weaker and only as wide as the room there -->
+				<include content="DSOSD_Plot">
+					<param name="width" value="1060"/>
+					<param name="color" value="bfffffff"/>
+					<param name="label" value="$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]"/>
+					<param name="scroll" value="!Skin.HasSetting(district.plot.noscroll) + [Control.HasFocus(70046) | Control.HasFocus(70049) | Control.HasFocus(7201) | Control.HasFocus(7202) | Control.HasFocus(7203)]"/>
+					<visible>$EXP[DSOSD_StreamsOpen]</visible>
+					<animation effect="fade" start="0" end="100" delay="140" time="220" tween="sine" easing="out">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120" tween="sine" easing="in">Hidden</animation>
+				</include>
+				<control type="label">
+					<left>304</left>
+					<top>662</top>
+					<width>1060</width>
+					<height>36</height>
+					<include content="DSOSD_BadgeLift"/>
+					<font>body_24</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$LOCALIZE[31776]</label>
+					<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
+				</control>
 			</control>
 			<control type="group">
 				<visible>Control.HasFocus(88)</visible>
 				<include content="Anim_OSDContentSwap"><param name="from" value="0,180"/></include>
-				<include content="DSOSD_TitleRow">
-					<param name="top" value="346"/>
-					<param name="split" value="true"/>
+				<include content="DSOSD_TitleBlock">
+					<param name="top" value="338"/>
 					<param name="poster_w" value="316"/>
 					<param name="poster_h" value="474"/>
 					<param name="poster_mask" value="district/mask_poster_info_316x474.png"/>
 					<param name="ph_x" value="122"/>
 					<param name="ph_y" value="201"/>
-					<param name="ph_size" value="96"/>
-					<param name="ph_icon" value="district/icons/film_l.png"/>
 					<param name="text_x" value="344"/>
-					<param name="text_w" value="616"/>
-					<param name="logo_top" value="-8"/>
-					<param name="logo_w" value="705"/>
-					<param name="logo_h" value="94"/>
-					<param name="pills_top" value="98"/>
-					<param name="sub_w" value="1180"/>
+					<param name="ratings_top" value="440"/>
+					<param name="withnext_w" value="716"/>
+					<param name="line" value="7313"/>
+					<param name="line_w" value="1186"/>
+					<param name="streams" value="false"/>
+				</include>
+				<include content="DSOSD_Plot">
+					<param name="left" value="424"/>
+					<param name="top" value="482"/>
+					<param name="width" value="1416"/>
+					<param name="height" value="283"/>
+					<param name="height_more" value="318"/>
+					<param name="label" value="$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]"/>
+					<param name="delay" value="8000"/>
 				</include>
 			</control>
-			<control type="textbox">
-				<left>352</left>
-				<top>668</top>
-				<width>1440</width>
-				<height>108</height>
-				<font>body_24</font>
-				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]</label>
-				<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-				<visible>!Control.HasFocus(88)</visible>
-				<include content="Anim_OSDContentSwap"><param name="from" value="0,-180"/></include>
-			</control>
-			<control type="textbox">
-				<left>472</left>
-				<top>488</top>
-				<width>1320</width>
-				<height>288</height>
-				<font>body_24</font>
-				<label>$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-				<visible>Control.HasFocus(88)</visible>
-				<include content="Anim_OSDContentSwap"><param name="from" value="0,180"/></include>
-			</control>
-			<control type="label">
-				<left>352</left>
-				<top>668</top>
-				<width>1440</width>
-				<height>36</height>
-				<font>body_24</font>
-				<textcolor>$VAR[DS_Ink3]</textcolor>
-				<label>$LOCALIZE[31776]</label>
-				<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
-			</control>
-			<include content="DSOSD_InfoRow">
-				<param name="left" value="352"/>
-				<param name="top" value="787"/>
-				<param name="width" value="1440"/>
-				<param name="ratings_w" value="1060"/>
-				<param name="withnext_w" value="540"/>
-				<param name="slide" value="true"/>
-			</include>
-			<include>DSOSD_ProgressRow</include>
+			<include>DSOSD_NextUp</include>
+			<include>DSOSD_Bar</include>
 			<include content="DSOSD_Bubble">
-				<param name="top" value="824"/>
 				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
 			</include>
-			<control type="group">
-				<left>128</left>
-				<top>443</top>
-				<width>800</width>
-				<height>40</height>
-				<animation type="Conditional" condition="Control.HasFocus(88)" reversible="true">
-					<effect type="slide" start="0,0" end="0,-180" time="460" tween="sine" easing="out"/>
-				</animation>
-				<visible>$EXP[OSD_HasSkipStep] | Player.Paused | Player.Caching | Player.Forwarding | Player.Rewinding</visible>
-				<include>DSOSD_StateChip</include>
-			</control>
+			<include>DSOSD_TimeRow</include>
 			<control type="button" id="87">
 				<description>seek stepper</description>
 				<include>DS_Hidden</include>
@@ -188,35 +140,18 @@
 				<onclick>SetFocus(87)</onclick>
 				<onback>87</onback>
 			</control>
-			<control type="image">
-				<left>242</left>
-				<top>859</top>
-				<width>2860</width>
-				<height>64</height>
-				<texture border="32,0,32,0" colordiffuse="$VAR[DS_Halo]">district/seek_ring_2x.png</texture>
-				<visible>Control.HasFocus(87)</visible>
-				<include>Anim_FadeVisible</include>
-				<include>DS_Half</include>
-			</control>
-			<control type="group">
-				<left>dlosd_panel_x</left>
-				<top>490</top>
-				<width>dlosd_panel_w</width>
-				<height>526</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<texture border="80" colordiffuse="$VAR[DS_DimDialog]">district/card_2x.png</texture>
-					<visible>[Control.HasFocus(70046) + Integer.IsGreater(Container(7201).NumItems,0)] | [Control.HasFocus(70049) + Integer.IsGreater(Container(7202).NumItems,0)] | Control.HasFocus(7201) | Control.HasFocus(7202) | Control.HasFocus(7203)</visible>
-					<include>Anim_FadeVisible</include>
-					<animation effect="fade" start="85" end="85" time="0" condition="true">Conditional</animation>
-					<include>DS_Half</include>
-				</control>
-			</control>
+			<include>DSOSD_StreamLists</include>
+		</control>
+		<!-- the buttons stay below a side panel (Includes_OSD_Windows.xml, DSOSD_PanelFrame) -->
+		<control type="group">
+			<top>22</top>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]</visible>
+			<include>Anim_FadeVisible</include>
+			<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
+				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
+				<effect type="slide" start="0,0" end="0,-60" time="300" tween="sine" easing="out"/>
+			</animation>
 			<include>DSOSD_Controls</include>
-			<include>DSOSD_StreamPopups</include>
 		</control>
 		<include>DSOSD_CastRow</include>
 	</controls>

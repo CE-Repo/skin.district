@@ -1,7 +1,6 @@
 """The accent that goes with the background colour (Skin settings > Colours > Background colour): its colour maths and storage.
 
-With Interface colour: Fixed colour it is the accent always; with Film colour it is only the default, shown until a
-cover gives a colour (and for colourless covers; district_filmcolour.py blends it in there).
+It is only the default, shown until a cover gives a colour (and for colourless covers; district_filmcolour.py blends it in there).
 
 district_ground.py makes the accent out of the background colour (accent_of) and has it stored here: only the accent tokens,
 as Skin.String(district.fix.d.<accent|accenttext|btntext|onaccent|halo>) and district.fix.d.accent.rgb (for the see-through
