@@ -5,7 +5,7 @@ It colours the accent (buttons, the active menu item, progress lines, focus ring
 and the OSD. Backgrounds, cards and text stay as they are.
 
 Where the colour comes from
-    On Home, the video info, person pages and in the video library: the fanart on screen or, in the library, blurred behind
+    On Home, the video info, person pages, in the video library and queue: the fanart on screen or, in the lists, blurred behind
     it ($VAR[DSPy_TitleArt]; with Cycle fanart the one that is on now); without one the title's poster. $VAR[DSPy_TitleOn] says
     whether there is a title.
     Elsewhere: $VAR[DSPy_ColourArt] (search, live TV) or the focused item's artwork, fanart first (SOURCE: fanart, the

@@ -73,6 +73,9 @@
 	<variable name="DSPy_InfoTop"><value condition="Window.IsTopMost(movieinformation)">1</value></variable>
 	<variable name="DSPy_InfoRowGone"><value condition="[[Control.HasFocus(9405) | Control.HasFocus(50)] + !Control.IsVisible(9407)] | [Control.HasFocus(9405) + !Control.IsVisible(9406)] | [Control.HasFocus(50) + !Control.IsVisible(9401)] | [Control.HasFocus(9410) + !Control.IsVisible(9411)] | [Control.HasFocus(9420) + !Control.IsVisible(9421)] | [Control.HasFocus(9430) + !Control.IsVisible(9431)] | [Control.HasFocus(9440) + !Control.IsVisible(9441)] | [Control.HasFocus(9450) + !Control.IsVisible(9451)] | [Control.HasFocus(9460) + !Control.IsVisible(9461)] | [Control.HasFocus(9470) + !Control.IsVisible(9471)] | [Control.HasFocus(9480) + !Control.IsVisible(9481)] | [Control.HasFocus(9485) + !Control.IsVisible(9486)] | [Control.HasFocus(9490) + !Control.IsVisible(9491)]">1</value></variable>
 	<expression name="DSPyE_LibFront">Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog</expression>
+	<!-- the video library and the video queue: one background and one colour, the fanart's (VidView_BackArt) -->
+	<expression name="DSPyE_VideoWin">Window.IsActive(videos) | Window.IsActive(videoplaylist)</expression>
+	<expression name="DSPyE_VideoFront">[$EXP[DSPyE_VideoWin]] + !System.HasActiveModalDialog + !System.HasVisibleModalDialog</expression>
 	<variable name="DSPy_LibFront"><value condition="$EXP[DSPyE_LibFront]">1</value></variable>
 	<variable name="DSPy_LibRest"><value condition="System.IdleTime(15) + $EXP[DSPyE_LibFront] + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))">1</value></variable>
 	<expression name="DS_FanartCycleOn">$EXP[DS_TMDbH] + !String.IsEmpty(Skin.String(district.fanart.cycle))</expression>
@@ -91,10 +94,10 @@
 		<value condition="$EXP[DS_NoLibBlur] | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
 		<value condition="Window.IsActive(1150)">$VAR[Search_BackArt]</value>
 		<value condition="$EXP[DSPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
-		<value condition="$EXP[DSPyE_LibFront]">$VAR[VidView_BackArt]</value>
+		<value condition="$EXP[DSPyE_VideoFront]">$VAR[VidView_BackArt]</value>
 		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + Control.IsVisible(507) + $EXP[MusicView_SpotHasFanart]">$VAR[MusicView_SpotFanart]</value>
 		<value condition="[$EXP[DSPyE_MusicWin]] + !System.HasActiveModalDialog + !System.HasVisibleModalDialog">$VAR[MusicView_BackArt]</value>
-		<value condition="![Window.IsActive(videos) | $EXP[DSPyE_MusicWin]]">$VAR[DS_PageArt]</value>
+		<value condition="![$EXP[DSPyE_VideoWin] | $EXP[DSPyE_MusicWin]]">$VAR[DS_PageArt]</value>
 	</variable>
 	<!-- the window that picture belongs to: only there it is shown (DS_PageBackground); none while its list loads or a dialog is up -->
 	<!-- live TV has a fanart for the focused programme: Kodi's own, else the one TMDb Helper finds by its title -->
@@ -103,20 +106,19 @@
 		<value condition="Window.IsActive(visualisation) + Player.HasAudio + !$EXP[NP_HasFanart]">nowplaying</value>
 		<value condition="Container.IsUpdating | System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
 		<value condition="Window.IsActive(1150)">search</value>
-		<value condition="Window.IsActive(videos)">videos</value>
+		<value condition="$EXP[DSPyE_VideoWin]">videos</value>
 		<value condition="$EXP[DSPyE_MusicWin]">music</value>
 		<value condition="Window.IsActive(favouritesbrowser)">favourites</value>
 		<value condition="Window.IsActive(games)">games</value>
 		<value condition="Window.IsActive(pictures)">pictures</value>
 		<value condition="Window.IsActive(programs)">programs</value>
 		<value condition="Window.IsActive(addonbrowser)">addons</value>
-		<value condition="Window.IsActive(videoplaylist)">playlist</value>
 	</variable>
 	<!-- the film colour (district_filmcolour.py) is only on Home, the video, music and person info, in the fullscreen video with its OSD, on the playing song's page with the music OSD, the
-	     video and music library (also an add-on's lists), the music queue and playlist editor, the add-on pages, the search and
+	     video and music library (also an add-on's lists), the queues, the playlist editor, the add-on pages, the search and
 	     live TV; there not on the plain ground, where
 	     the item has no fanart or picture (1). Every other page has the accent that goes with the background colour (DS_BlueNow) -->
-	<expression name="DSPyE_FilmPage">Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(1170) | Window.IsActive(videos) | $EXP[DSPyE_MusicWin] | $EXP[DSPyE_AddonWin] | Window.IsActive(1150) | $EXP[DSPyE_TvWin]</expression>
+	<expression name="DSPyE_FilmPage">Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(1170) | $EXP[DSPyE_VideoWin] | $EXP[DSPyE_MusicWin] | $EXP[DSPyE_AddonWin] | Window.IsActive(1150) | $EXP[DSPyE_TvWin]</expression>
 	<!-- the music library, its queue and the playlist editor: one background and one colour, the cover's (MusicView_BackArt). In the
 	     editor it is that of the list with the focus: ListItem is the left one's (50) there, also while the right one (100) has it -->
 	<expression name="DSPyE_MusicWin">Window.IsActive(music) | Window.IsActive(musicplaylist) | Window.IsActive(musicplaylisteditor)</expression>
@@ -141,8 +143,8 @@
 		<value condition="Window.IsActive(1150)">1</value>
 		<!-- live TV has a colour of its own (DSPy_ColourArt, the channel's logo), else the last one -->
 		<value condition="$EXP[DSPyE_TvWin]">film</value>
-		<value condition="[Window.IsActive(videos) | $EXP[DSPyE_MusicWin] | $EXP[DSPyE_AddonWin]] + Container.IsUpdating"/>
-		<value condition="Window.IsActive(videos) + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
+		<value condition="[$EXP[DSPyE_VideoWin] | $EXP[DSPyE_MusicWin] | $EXP[DSPyE_AddonWin]] + Container.IsUpdating"/>
+		<value condition="[$EXP[DSPyE_VideoWin]] + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(tvshow.fanart)) | String.StartsWith(ListItem.Art(tvshow.fanart),Default)] + [String.IsEmpty(ListItem.Art(landscape)) | String.StartsWith(ListItem.Art(landscape),Default)] + [String.IsEmpty(ListItem.Art(poster)) | String.StartsWith(ListItem.Art(poster),Default)]]]">1</value>
 		<value condition="$EXP[DSPyE_EditorRight] + [String.IsEmpty(Container(100).ListItem.Art(thumb)) | String.StartsWith(Container(100).ListItem.Art(thumb),Default)]">1</value>
 		<value condition="$EXP[DSPyE_EditorRight]"/>
 		<value condition="[$EXP[DSPyE_MusicWin]] + [$EXP[DS_ListEmpty] | ListItem.IsParentFolder | [!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Label) + [String.IsEmpty(ListItem.Art(fanart)) | String.StartsWith(ListItem.Art(fanart),Default)] + [String.IsEmpty(ListItem.Art(artist.fanart)) | String.StartsWith(ListItem.Art(artist.fanart),Default)] + [String.IsEmpty(ListItem.Art(albumartist.fanart)) | String.StartsWith(ListItem.Art(albumartist.fanart),Default)] + [String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)]]]">1</value>
@@ -165,7 +167,7 @@
 		<value condition="$EXP[DS_OsdLogoOn] + Player.HasVideo + !$EXP[DSOSD_IsPVR] + !String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage))">$INFO[Window(Home).Property(TMDbHelper.Player.CropImage)]</value>
 	</variable>
 	<!-- the title the page shows and its fanart (DSPy_TitleArt): on Home the spotlight's or the focused card's, on the video info its
-	     own, on a person page the one shown there, in the video library the one behind it, in music the cover. The accent (widgets, buttons) takes its colour
+	     own, on a person page the one shown there, in the video library and queue the one behind it, in music the cover. The accent (widgets, buttons) takes its colour
 	     from it (district_filmcolour.py). DSPy_TitleOn: 1 = there is one; player = the
 	     fullscreen video, the only page with the playing video's colour; cover, song = the music library, queue,
 	     playlist editor or info, the playing song's page: the cover's colour; wait = none yet, or a
@@ -180,8 +182,8 @@
 		<value condition="Window.IsActive(visualisation)">wait</value>
 		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value>
 		<value condition="Window.IsActive(home) + !$EXP[DSPyE_HomeFront]">wait</value>
-		<value condition="$EXP[DSPyE_LibFront]">1</value>
-		<value condition="Window.IsActive(videos)">wait</value>
+		<value condition="$EXP[DSPyE_VideoFront]">1</value>
+		<value condition="$EXP[DSPyE_VideoWin]">wait</value>
 		<value condition="[$EXP[DSPyE_MusicWin]] + !System.HasActiveModalDialog + !System.HasVisibleModalDialog">cover</value>
 		<value condition="$EXP[DSPyE_MusicWin]">wait</value>
 	</variable>
@@ -212,7 +214,7 @@
 		<value condition="$EXP[DSPyE_InfoFront]">$VAR[VidInfo_Fanart]</value>
 		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value>
 		<value condition="$EXP[DSPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
-		<value condition="$EXP[DSPyE_LibFront]">$VAR[VidView_BackArt]</value>
+		<value condition="$EXP[DSPyE_VideoFront]">$VAR[VidView_BackArt]</value>
 		<!-- the music info: the script takes its item's own -->
 		<value condition="Window.IsActive(musicinformation)"/>
 		<value condition="Window.IsActive(visualisation) + Player.HasAudio">$INFO[Player.Art(thumb)]</value>

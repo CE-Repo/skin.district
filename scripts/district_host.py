@@ -551,8 +551,8 @@ class Resting(InfoTile):
 
 
 class LibTile(Resting):
-    """The background of the video and music library (with it the music queue and playlist editor), the search
-    and the playing song's page (Includes_Views.xml, DS_LibBackground): Home's mirrored tile, of the focused item's fanart, in
+    """The background of the video and music library (with them their queues and the playlist editor), the
+    search and the playing song's page (Includes_Views.xml, DS_LibBackground): Home's mirrored tile, of the focused item's fanart, in
     music of the cover, but more blurred, so in files of its own."""
     PROP = 'district.libtile'
     SRC = 'district.libtile.src'
