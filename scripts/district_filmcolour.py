@@ -16,6 +16,11 @@ Where the colour comes from
     picture the chosen accent; taken once at the start of the video.
     What counts is the picture as the blurred background shows it (blurred): blurred like Home's tile (district_host.Ambient),
     so the accent is a colour one sees there. Pictures with see-through parts (channel logos, icons) are taken as they are.
+    Two more colours have sources of their own (Tint); without a colour there they are the accent:
+        the clearlogo's (district.tint.logo.*): Home's buttons and the line in the menu bar, of the logo on screen
+        ($VAR[DSPy_ShownLogo]); a white, grey or black one has no colour
+        the poster's (district.tint.poster.*): the focus ring of the cards, poster and landscape, on every page with the
+        film colour: the focused card's poster, else its show's, else its thumb (CARD), as it is, not blurred
     A picture is decoded once (small, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
@@ -46,6 +51,7 @@ per tick and hands the values to FilmColour.update().
 """
 import colorsys
 import math
+import threading
 import time
 
 import xbmc
@@ -98,6 +104,10 @@ PLAIN = '$VAR[DSPy_Plain]'
 # the title the page shows (Includes_District.xml): '1', 'player', 'wait' or '' (a page without one), and its fanart
 TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleArt]')
 SOURCE = ('Art(fanart)', 'Art(tvshow.fanart)', 'Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
+# the focused card (the container with the focus, on any page): its poster, else its show's, else its thumb (Tint)
+FOCUS = 'System.CurrentControlId'
+SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'
+CARD = ('Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
 # a title of these types without a picture to take a colour from shows the chosen accent; anything else without
@@ -111,6 +121,7 @@ PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once:
 # not in the cache a little longer, so no picture is decoded for a film only passed over
 SETTLE = 0.08
 DECODE_SETTLE = 0.25
+TINT_WAIT = 4.0     # how long a logo's or poster's colour is awaited (Tint)
 PLAIN_SETTLE = 0.15  # a list passes through a state without items while it changes
 # the accent is eased from one colour to the next in FADE seconds, FRAME seconds per step
 FADE = 0.3
@@ -142,8 +153,11 @@ LIGHT_L = 0.95
 COLOURFUL_C = 0.025
 HUE_GROUP = math.radians(32)
 CHROMA_BIAS = 0.03
-# clearlogos (logo_dark): only what is not see-through counts
+# clearlogos: only what is not see-through counts, and so much of it must be coloured (else white, grey or black)
 LOGO_SIZE = 160
+LOGO_COLOURED = 0.12
+LOGO_GREY = 0.05         # chroma below which a logo's colour counts as grey
+NO_COLOUR = '-'          # in the cache: a logo without colour
 # a logo is dark (logo_dark) when less than LOGO_READ of it has at least this lightness
 LOGO_READ_L = 0.36
 LOGO_READ = 0.15
@@ -419,6 +433,15 @@ def logo_dark(img):
     return bool(total) and sum(c[0] for c in clusters if c[1][0] >= LOGO_READ_L) < LOGO_READ * total
 
 
+def logo_colour(img):
+    """The main colour of a clearlogo (a PIL image) as rrggbb, NO_COLOUR when it is (nearly) all white, grey or black."""
+    clusters = logo_clusters(img)
+    groups = [g for g in hue_groups(clusters) if math.hypot(g[4], g[5]) / g[2] >= LOGO_GREY]
+    if not groups or max(groups, key=lambda g: g[1])[2] < LOGO_COLOURED * sum(c[0] for c in clusters):
+        return NO_COLOUR
+    return group_colour(groups)
+
+
 def blurred(img):
     """An RGB image as the blurred background shows it, small."""
     from PIL import Image, ImageFilter, ImageStat
@@ -430,8 +453,8 @@ def blurred(img):
     return img.point(lambda value: int(round(value * gain)))
 
 
-def main_colour(img):
-    """The main colour of a PIL image as rrggbb."""
+def main_colour(img, blur=True):
+    """The main colour of a PIL image as rrggbb, blur: of its blurred background."""
     from PIL import Image
     vivid = 1.0
     if img.mode in ('RGBA', 'LA', 'PA') or (img.mode == 'P' and 'transparency' in img.info):
@@ -439,6 +462,8 @@ def main_colour(img):
         back = Image.new('RGBA', img.size, (0, 0, 0, 255))
         back.alpha_composite(img)
         img = back.convert('RGB')
+    elif not blur:
+        img = img.convert('RGB')
     else:
         img, vivid = blurred(img.convert('RGB')), VIVID
     if max(img.size) > ANALYSE_SIZE:
@@ -465,12 +490,16 @@ def main_colour(img):
     return lab_hex(_lab_linear(*mean))
 
 
-def image_colour(path):
+def poster_colour(img):
+    return main_colour(img, blur=False)
+
+
+def image_colour(path, find=main_colour):
     try:
         img = open_image(path)
         img.draft('RGB', (BLUR_SIZE, BLUR_SIZE))
         try:
-            return main_colour(img)
+            return find(img)
         finally:
             img.close()
     except Exception as exc:  # no PIL, unreadable picture, ...
@@ -502,15 +531,19 @@ class ColourCache:
         value = self.get(key)
         if value is None and not self.broken:
             value = image_colour(key)
-            if not value:
-                self.failed += 1
-                if self.failed >= BROKEN_AFTER:
-                    log('no colours from pictures in this session: cached ones only', xbmc.LOGWARNING)
-                    self.broken = True
-            if value:
-                self.failed = 0
-                self.put(key, value)
+            self.learn(key, value)
         return value
+
+    def learn(self, key, value):
+        """Keep the colour value of the picture key, None: it gave none."""
+        if value:
+            self.failed = 0
+            self.put(key, value)
+            return
+        self.failed += 1
+        if self.failed >= BROKEN_AFTER and not self.broken:
+            log('no colours from pictures in this session: cached ones only', xbmc.LOGWARNING)
+            self.broken = True
 
     def put(self, key, value):
         self.data[key] = value
@@ -599,6 +632,70 @@ class Fader:
         self.home.clearProperty(self.prefix + RGB)
 
 
+class Tint:
+    """A colour of its own next to the accent, of the picture rest() is told, as Window(Home).Property(<prefix><token>). The
+    accent's film colour stands in without a picture, or for one without a colour. Read in a thread: a poster that is not on
+    screen (a landscape card's) may have to be loaded first."""
+
+    def __init__(self, home, cache, prefix, kind, find, none_settle):
+        self.cache = cache
+        self.kind = kind          # the cache key's start: the same picture may have another colour as the background
+        self.find = find          # logo_colour or poster_colour
+        self.none_settle = none_settle  # how long there must be no picture before the accent stands in
+        self.fader = Fader(home, prefix)
+        self.seen, self.since = None, 0.0
+        self.rgb = None
+        self.shown = None
+        self.reading = ''
+        self.found = None         # (picture, colour), from the thread
+        self.bad = set()          # pictures that could not be read: not tried again
+
+    def read(self, picture):
+        colour = None
+        try:
+            colour = image_colour(picture, self.find)
+        finally:
+            self.found = picture, colour
+
+    def rest(self, picture, now):
+        """The picture on show, '' for none; returns True while its colour is still to come."""
+        if self.found:
+            (done, colour), self.found, self.reading = self.found, None, ''
+            if colour:
+                self.cache.put(self.kind + done, colour)
+            else:
+                self.bad.add(done)
+        if picture != self.seen:
+            self.seen, self.since = picture, now
+        rested = now - self.since
+        if not picture:
+            if rested >= self.none_settle:
+                self.rgb = None
+            return self.rgb is not None
+        colour = self.cache.get(self.kind + picture)
+        if colour:
+            if rested >= SETTLE:
+                self.rgb = None if colour == NO_COLOUR else colour
+            return rested < SETTLE
+        if self.cache.broken or picture in self.bad:
+            self.rgb = None
+            return False
+        if rested >= DECODE_SETTLE and not self.reading and rested < TINT_WAIT:
+            self.reading = picture
+            threading.Thread(target=self.read, args=(picture,)).start()
+        elif rested >= TINT_WAIT:
+            self.rgb = None
+        return rested < TINT_WAIT
+
+    def show(self, film, look, instant=False):
+        """film: the accent's film colour."""
+        target = self.rgb or film, look
+        if target != self.shown:
+            self.shown = target
+            self.fader.go(interface(*target), instant)
+        self.fader.step()
+
+
 class Panels:
     """The panel_colours() on show, as properties."""
 
@@ -633,6 +730,10 @@ class FilmColour:
         self.dialogs = Fader(home, DIALOGS)
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
+        # a new logo often comes in two steps (TMDb Helper's crop): no accent in between
+        self.logo = Tint(home, self.cache, 'district.tint.logo.', 'logo:', logo_colour, 0.6)
+        self.poster = Tint(home, self.cache, 'district.tint.poster.', 'poster:', poster_colour, DECODE_SETTLE)
+        self.focus = ''
         self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(skin_string(LAST))
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
@@ -660,9 +761,33 @@ class FilmColour:
         """The settings the colours are made with: palette()'s fallback, backs and level, and the background colour."""
         return self.fallback, self.backs, self.level, self.ground
 
+    def film(self):
+        """The colour the accent shows."""
+        return NEUTRAL if self.plain or not self.last else self.last
+
+    def show_tints(self, instant=False):
+        for tint in (self.logo, self.poster):
+            tint.show(self.film(), self.look(), instant)
+
+    def tints(self, values, still, now):
+        """The colours of the clearlogo and the focused card; values: the last of labels(), without them nothing changes."""
+        if not values:
+            waiting = False
+        else:
+            self.focus = values[0] if values[0].isdigit() else ''
+            waiting = False
+            if not still:
+                # Kodi's own pictures (DefaultVideo.png) have no colour to take
+                card = next((art for art in values[2:] if art and not art.startswith('Default')), '')
+                waiting = self.logo.rest(values[1], now)
+                waiting = self.poster.rest(card, now) or waiting
+        self.show_tints()
+        return waiting or self.logo.fader.busy or self.poster.fader.busy
+
     def show(self, instant=False):
         look = self.look()
-        self.fader.go(interface(NEUTRAL if self.plain or not self.last else self.last, look), instant)
+        self.fader.go(interface(self.film(), look), instant)
+        self.show_tints(instant)
         self.dialogs.go(interface(NEUTRAL, look), instant=True)
         self.panels.show(panel_colours(self.last, look) if self.last else {})
         if self.last and not self.plain:
@@ -676,7 +801,8 @@ class FilmColour:
         # the info dialog over the search: its own item, not the hit (an empty $INFO[] label stands in)
         art = COLOUR_ART if not info_open else 'Window(Home).Property(district.none)'
         return (PLAIN,) + TITLE_LABELS + (art,) + tuple(
-            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
+            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + (FOCUS, SHOWN_LOGO) + tuple(
+            'Container(%s).ListItem.%s' % (self.focus or '0', part) for part in CARD)
 
     def settings(self, recheck=False):
         """Read the settings again (every few seconds, and at once on recheck)."""
@@ -718,7 +844,14 @@ class FilmColour:
 
     def update(self, values, now, hold=False):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast). hold: another
-        picture of the title is about to come (Cycle fanart); nothing changes until then."""
+        picture of the title is about to come (Cycle fanart); the accent stays until then."""
+        extra = 2 + len(CARD)
+        values, tints = values[:-extra], values[-extra:]
+        busy = self.accent(values, now, hold)
+        still = not values or values[0] == 'menu' or values[1] == 'wait'
+        return self.tints(tints, still, now) or busy
+
+    def accent(self, values, now, hold):
         if hold:
             self.fader.step()
             return self.fader.busy
@@ -792,5 +925,7 @@ class FilmColour:
         if quitting:
             self.fader.clear()
             self.dialogs.clear()
+            self.logo.fader.clear()
+            self.poster.fader.clear()
             self.home.clearProperty(PANELS_ON)
             self.panels.show({})

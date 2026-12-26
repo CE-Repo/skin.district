@@ -2065,12 +2065,12 @@
 	</include>
 	<!-- the line under the focused menu item -->
 	<variable name="DS_NavLine">
-		<value>$VAR[DS_Accent]</value>
+		<value>$VAR[DS_LogoAccent]</value>
 	</variable>
-	<!-- the line under the page shown: the accent as well; none while the focus moves through the menu bar, so that only the focused item has a line -->
+	<!-- the line under the page shown: the clearlogo's colour as well; none while the focus moves through the menu bar, so that only the focused item has a line -->
 	<variable name="DS_NavLineOn">
 		<value condition="ControlGroup(9000).HasFocus | ControlGroup(9400).HasFocus">00ffffff</value>
-		<value>$VAR[DS_Accent]</value>
+		<value>$VAR[DS_LogoAccent]</value>
 	</variable>
 	<variable name="DS_ClockLine">
 		<value condition="Control.HasFocus(9006) | Control.HasFocus(9406)">$VAR[DS_NavLine]</value>
@@ -2465,7 +2465,7 @@
 	<!-- info pills in the user order: row 1 district.pill.1-4, row 2 district.pill2.1-3 after the fixed stars (district_slots.py pill:<n> / pill2:<n>); pass lbl_/vis_ only for the pills a row shows -->
 	<!-- year pill: date + year of the premiere by default (formatted by Kodi's region settings), or the plain year (district.pill.yearonly) -->
 	<variable name="DS_YearLI">
-		<value condition="!Skin.HasSetting(district.pill.yearonly) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
+		<value condition="!Skin.HasSetting(district.pill.yearonly) + !String.IsEmpty(ListItem(0).Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<variable name="DS_YearHero">
@@ -2562,7 +2562,7 @@
 		<value>$VAR[Home_HeroAudioCodec]</value>
 	</variable>
 	<variable name="DS_MarkCodecHLI">
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(ListItem(0).AudioCodec,truehd) | String.IsEqual(ListItem(0).AudioCodec,truehd_atmos)">Dolby TrueHD</value>
 		<value>$VAR[Home_HeroAudioCodecLI]</value>
 	</variable>
 	<expression name="DS_BadgeRes2H">String.IsEqual(Container(9101).ListItem.VideoResolution,8K) | String.IsEqual(Container(9101).ListItem.VideoResolution,4K) | String.IsEqual(Container(9101).ListItem.VideoResolution,2160)</expression>
@@ -2597,14 +2597,14 @@
 	<variable name="DS_BadgeSndBH">
 		<value>$VAR[Home_HeroAudioChannels]</value>
 	</variable>
-	<expression name="DS_BadgeRes2HLI">String.IsEqual(ListItem.VideoResolution,8K) | String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)</expression>
-	<expression name="DS_BadgeHdr2HLI">String.IsEqual(ListItem.HdrType,dolbyvision) + !String.IsEmpty(ListItem.HdrDetail)</expression>
-	<expression name="DS_BadgeSnd2HLI">!String.IsEmpty(ListItem.AudioChannels)</expression>
+	<expression name="DS_BadgeRes2HLI">String.IsEqual(ListItem(0).VideoResolution,8K) | String.IsEqual(ListItem(0).VideoResolution,4K) | String.IsEqual(ListItem(0).VideoResolution,2160)</expression>
+	<expression name="DS_BadgeHdr2HLI">String.IsEqual(ListItem(0).HdrType,dolbyvision) + !String.IsEmpty(ListItem(0).HdrDetail)</expression>
+	<expression name="DS_BadgeSnd2HLI">!String.IsEmpty(ListItem(0).AudioChannels)</expression>
 	<variable name="DS_BadgeResHLI">
-		<value condition="String.IsEqual(ListItem.VideoResolution,8K)">8K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160)">4K</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,1080)">FULL HD</value>
-		<value condition="String.IsEqual(ListItem.VideoResolution,720)">HD</value>
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,8K)">8K</value>
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,4K) | String.IsEqual(ListItem(0).VideoResolution,2160)">4K</value>
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,1080)">FULL HD</value>
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,720)">HD</value>
 		<value>SD</value>
 	</variable>
 	<variable name="DS_BadgeResBHLI">
@@ -2612,15 +2612,15 @@
 	</variable>
 	<!-- Dolby Vision, with its profile when known (DS_BadgeHdrBHLI): PROFILE 7 FEL, short (P7 FEL) for a title with Atmos: the row has one badge more -->
 	<variable name="DS_BadgeHdrHLI">
-		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">DV</value>
+		<value condition="String.IsEqual(ListItem(0).HdrType,dolbyvision)">DV</value>
 		<value>[UPPERCASE]$VAR[Home_HeroHDRLongLI][/UPPERCASE]</value>
 	</variable>
 	<variable name="DS_BadgeHdrBHLI">
-		<value condition="![String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)] + String.Contains(ListItem.HdrDetail,FEL)">PROFILE 7 FEL</value>
-		<value condition="![String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)] + String.Contains(ListItem.HdrDetail,MEL)">PROFILE 7 MEL</value>
-		<value condition="![String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]">PROFILE $INFO[ListItem.HdrDetail]</value>
-		<value condition="String.Contains(ListItem.HdrDetail,FEL)">P7 FEL</value>
-		<value condition="String.Contains(ListItem.HdrDetail,MEL)">P7 MEL</value>
+		<value condition="![String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)] + String.Contains(ListItem(0).HdrDetail,FEL)">PROFILE 7 FEL</value>
+		<value condition="![String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)] + String.Contains(ListItem(0).HdrDetail,MEL)">PROFILE 7 MEL</value>
+		<value condition="![String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]">PROFILE $INFO[ListItem.HdrDetail]</value>
+		<value condition="String.Contains(ListItem(0).HdrDetail,FEL)">P7 FEL</value>
+		<value condition="String.Contains(ListItem(0).HdrDetail,MEL)">P7 MEL</value>
 		<value>P$INFO[ListItem.HdrDetail]</value>
 	</variable>
 	<variable name="DS_BadgeSndHLI">
@@ -2631,9 +2631,9 @@
 	</variable>
 	<!-- the library's narrow panel: the shorter sound names (Dolby Digital+); with the Atmos badge beside it only DD+ fits -->
 	<variable name="DS_BadgeSndSHLI">
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)">DOLBY TRUEHD</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos) + $EXP[VidInfo_HasAtmos]">DD+</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">DOLBY DIGITAL+</value>
+		<value condition="String.IsEqual(ListItem(0).AudioCodec,truehd) | String.IsEqual(ListItem(0).AudioCodec,truehd_atmos)">DOLBY TRUEHD</value>
+		<value condition="String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos) + $EXP[VidInfo_HasAtmos]">DD+</value>
+		<value condition="String.IsEqual(ListItem(0).AudioCodec,eac3) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)">DOLBY DIGITAL+</value>
 		<value>[UPPERCASE]$VAR[Home_HeroAudioCodecLI][/UPPERCASE]</value>
 	</variable>
 	<variable name="DS_BadgeSndSBHLI">
@@ -2641,9 +2641,9 @@
 	</variable>
 	<!-- the card on the left: beside the Dolby Vision or Atmos badge there is only room for the short Dolby names -->
 	<variable name="DS_BadgeSndCHLI">
-		<value condition="[String.IsEqual(ListItem.HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem.AudioCodec,truehd) | String.IsEqual(ListItem.AudioCodec,truehd_atmos)]">TRUEHD</value>
-		<value condition="[String.IsEqual(ListItem.HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem.AudioCodec,eac3) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]">DD+</value>
-		<value condition="[String.IsEqual(ListItem.HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem.AudioCodec,ac3) | String.IsEqual(ListItem.AudioCodec,dolbydigital)]">DD</value>
+		<value condition="[String.IsEqual(ListItem(0).HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem(0).AudioCodec,truehd) | String.IsEqual(ListItem(0).AudioCodec,truehd_atmos)]">TRUEHD</value>
+		<value condition="[String.IsEqual(ListItem(0).HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem(0).AudioCodec,eac3) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]">DD+</value>
+		<value condition="[String.IsEqual(ListItem(0).HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem(0).AudioCodec,ac3) | String.IsEqual(ListItem(0).AudioCodec,dolbydigital)]">DD</value>
 		<value>$VAR[DS_BadgeSndSHLI]</value>
 	</variable>
 	<variable name="DS_BadgeSndCBHLI">
@@ -3068,16 +3068,16 @@
 		<value condition="[[Integer.IsGreater(Container(9101).ListItem.UserRating,0) + Integer.IsGreaterOrEqual(Container(9101).ListItem.UserRating,1)] | [!Integer.IsGreater(Container(9101).ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(Container(9101).ListItem.Rating,1) | [Integer.IsEqual(Container(9101).ListItem.Rating,0) + [String.Contains(Container(9101).ListItem.Rating,.5) | String.Contains(Container(9101).ListItem.Rating,.6) | String.Contains(Container(9101).ListItem.Rating,.7) | String.Contains(Container(9101).ListItem.Rating,.8) | String.Contains(Container(9101).ListItem.Rating,.9)]]]]]">district/stars/1.png</value>
 	</variable>
 	<variable name="DS_StarsTexHLI">
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,10)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,10) | [Integer.IsEqual(ListItem.Rating,9) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/10.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,9)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,9) | [Integer.IsEqual(ListItem.Rating,8) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/9.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,8)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,8) | [Integer.IsEqual(ListItem.Rating,7) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/8.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,7)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,7) | [Integer.IsEqual(ListItem.Rating,6) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/7.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,6)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,6) | [Integer.IsEqual(ListItem.Rating,5) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/6.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,5)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,5) | [Integer.IsEqual(ListItem.Rating,4) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/5.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,4)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,4) | [Integer.IsEqual(ListItem.Rating,3) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/4.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,3)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,3) | [Integer.IsEqual(ListItem.Rating,2) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/3.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,2)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,2) | [Integer.IsEqual(ListItem.Rating,1) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/2.png</value>
-		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,1)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,1) | [Integer.IsEqual(ListItem.Rating,0) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/1.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,10)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,10) | [Integer.IsEqual(ListItem(0).Rating,9) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/10.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,9)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,9) | [Integer.IsEqual(ListItem(0).Rating,8) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/9.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,8)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,8) | [Integer.IsEqual(ListItem(0).Rating,7) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/8.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,7)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,7) | [Integer.IsEqual(ListItem(0).Rating,6) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/7.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,6)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,6) | [Integer.IsEqual(ListItem(0).Rating,5) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/6.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,5)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,5) | [Integer.IsEqual(ListItem(0).Rating,4) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/5.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,4)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,4) | [Integer.IsEqual(ListItem(0).Rating,3) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/4.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,3)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,3) | [Integer.IsEqual(ListItem(0).Rating,2) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/3.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,2)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,2) | [Integer.IsEqual(ListItem(0).Rating,1) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/2.png</value>
+		<value condition="[[Integer.IsGreater(ListItem(0).UserRating,0) + Integer.IsGreaterOrEqual(ListItem(0).UserRating,1)] | [!Integer.IsGreater(ListItem(0).UserRating,0) + [Integer.IsGreaterOrEqual(ListItem(0).Rating,1) | [Integer.IsEqual(ListItem(0).Rating,0) + [String.Contains(ListItem(0).Rating,.5) | String.Contains(ListItem(0).Rating,.6) | String.Contains(ListItem(0).Rating,.7) | String.Contains(ListItem(0).Rating,.8) | String.Contains(ListItem(0).Rating,.9)]]]]]">district/stars/1.png</value>
 	</variable>
 	<variable name="DS_StarsTexVP">
 		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,10)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,10) | [Integer.IsEqual(VideoPlayer.Rating,9) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">district/stars/10.png</value>
@@ -3177,10 +3177,10 @@
 		<value condition="String.IsEqual(Control.GetLabel(7820),xx)">x[CR]x</value>
 		<value condition="String.IsEqual(Control.GetLabel(7820),x)">x</value>
 	</variable>
-	<expression name="Plot_Svc_HeroLI">$EXP[DS_TMDbH] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))</expression>
-	<expression name="Plot_Has_dir_HeroLI">!String.IsEmpty(ListItem.Director) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
+	<expression name="Plot_Svc_HeroLI">$EXP[DS_TMDbH] + !String.IsEmpty(ListItem(0).UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem(0).UniqueID(tmdb))</expression>
+	<expression name="Plot_Has_dir_HeroLI">!String.IsEmpty(ListItem(0).Director) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
 	<variable name="Plot_Line_dir_HeroLI">
-		<value condition="!String.IsEmpty(ListItem.Director)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[ListItem.Director]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Director)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[ListItem.Director]</value>
 		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[DS_Ink]]$LOCALIZE[31371]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.director)]</value>
 	</variable>
 	<variable name="Plot_X_dir_HeroLI">
@@ -3189,9 +3189,9 @@
 	<variable name="Plot_R_dir_HeroLI">
 		<value condition="$EXP[Plot_Has_dir_HeroLI]">[CR]x</value>
 	</variable>
-	<expression name="Plot_Has_cast_HeroLI">!String.IsEmpty(ListItem.Cast(comma))</expression>
+	<expression name="Plot_Has_cast_HeroLI">!String.IsEmpty(ListItem(0).Cast(comma))</expression>
 	<variable name="Plot_Line_cast_HeroLI">
-		<value condition="!String.IsEmpty(ListItem.Cast(comma))">[COLOR $VAR[DS_Ink]]$LOCALIZE[31714]:[/COLOR] $INFO[ListItem.Cast(comma)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Cast(comma))">[COLOR $VAR[DS_Ink]]$LOCALIZE[31714]:[/COLOR] $INFO[ListItem.Cast(comma)]</value>
 	</variable>
 	<variable name="Plot_X_cast_HeroLI">
 		<value condition="$EXP[Plot_Has_cast_HeroLI]">x</value>
@@ -3199,9 +3199,9 @@
 	<variable name="Plot_R_cast_HeroLI">
 		<value condition="$EXP[Plot_Has_cast_HeroLI]">[CR]x</value>
 	</variable>
-	<expression name="Plot_Has_wri_HeroLI">[!String.IsEmpty(ListItem.Writer) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer))]] + [String.IsEmpty(ListItem.Writer) | !String.IsEqual(ListItem.Writer,ListItem.Director)]</expression>
+	<expression name="Plot_Has_wri_HeroLI">[!String.IsEmpty(ListItem(0).Writer) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer))]] + [String.IsEmpty(ListItem(0).Writer) | !String.IsEqual(ListItem(0).Writer,ListItem(0).Director)]</expression>
 	<variable name="Plot_Line_wri_HeroLI">
-		<value condition="!String.IsEmpty(ListItem.Writer)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[ListItem.Writer]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Writer)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[ListItem.Writer]</value>
 		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[DS_Ink]]$LOCALIZE[31962]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.writer)]</value>
 	</variable>
 	<variable name="Plot_X_wri_HeroLI">
@@ -3210,9 +3210,9 @@
 	<variable name="Plot_R_wri_HeroLI">
 		<value condition="$EXP[Plot_Has_wri_HeroLI]">[CR]x</value>
 	</variable>
-	<expression name="Plot_Has_genre_HeroLI">[!String.IsEmpty(ListItem.Genre) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]] + Skin.HasSetting(district.hero.hide.genre) + !Skin.HasSetting(district.hero.show.stars)</expression>
+	<expression name="Plot_Has_genre_HeroLI">[!String.IsEmpty(ListItem(0).Genre) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.genre))]] + Skin.HasSetting(district.hero.hide.genre) + !Skin.HasSetting(district.hero.show.stars)</expression>
 	<variable name="Plot_Line_genre_HeroLI">
-		<value condition="!String.IsEmpty(ListItem.Genre)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[ListItem.Genre]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Genre)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[ListItem.Genre]</value>
 		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[DS_Ink]]$LOCALIZE[31140]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.genre)]</value>
 	</variable>
 	<variable name="Plot_X_genre_HeroLI">
@@ -3221,9 +3221,9 @@
 	<variable name="Plot_R_genre_HeroLI">
 		<value condition="$EXP[Plot_Has_genre_HeroLI]">[CR]x</value>
 	</variable>
-	<expression name="Plot_Has_studio_HeroLI">!String.IsEmpty(ListItem.Studio) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]</expression>
+	<expression name="Plot_Has_studio_HeroLI">!String.IsEmpty(ListItem(0).Studio) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]</expression>
 	<variable name="Plot_Line_studio_HeroLI">
-		<value condition="!String.IsEmpty(ListItem.Studio)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[ListItem.Studio]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Studio)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[ListItem.Studio]</value>
 		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[DS_Ink]]$LOCALIZE[31961]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.studio)]</value>
 	</variable>
 	<variable name="Plot_X_studio_HeroLI">
@@ -3232,9 +3232,9 @@
 	<variable name="Plot_R_studio_HeroLI">
 		<value condition="$EXP[Plot_Has_studio_HeroLI]">[CR]x</value>
 	</variable>
-	<expression name="Plot_Has_country_HeroLI">!String.IsEmpty(ListItem.Country) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]</expression>
+	<expression name="Plot_Has_country_HeroLI">!String.IsEmpty(ListItem(0).Country) | [$EXP[Plot_Svc_HeroLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]</expression>
 	<variable name="Plot_Line_country_HeroLI">
-		<value condition="!String.IsEmpty(ListItem.Country)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[ListItem.Country]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Country)">[COLOR $VAR[DS_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[ListItem.Country]</value>
 		<value condition="$EXP[Plot_Svc_HeroLI]">[COLOR $VAR[DS_Ink]]$LOCALIZE[31960]:[/COLOR] $INFO[Window(Home).Property(TMDbHelper.ListItem.country)]</value>
 	</variable>
 	<variable name="Plot_X_country_HeroLI">
@@ -3244,7 +3244,7 @@
 		<value condition="$EXP[Plot_Has_country_HeroLI]">[CR]x</value>
 	</variable>
 	<variable name="Plot_Total_HeroLI">
-		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]$VAR[Plot_R_dir_HeroLI]$VAR[Plot_R_cast_HeroLI]$VAR[Plot_R_wri_HeroLI]$VAR[Plot_R_genre_HeroLI]$VAR[Plot_R_studio_HeroLI]$VAR[Plot_R_country_HeroLI]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Plot)">$INFO[ListItem.Plot]$VAR[Plot_R_dir_HeroLI]$VAR[Plot_R_cast_HeroLI]$VAR[Plot_R_wri_HeroLI]$VAR[Plot_R_genre_HeroLI]$VAR[Plot_R_studio_HeroLI]$VAR[Plot_R_country_HeroLI]</value>
 		<value condition="String.IsEqual(Control.GetLabel(7821),xxxxxx)">x[CR]x[CR]x[CR]x[CR]x[CR]x</value>
 		<value condition="String.IsEqual(Control.GetLabel(7821),xxxxx)">x[CR]x[CR]x[CR]x[CR]x</value>
 		<value condition="String.IsEqual(Control.GetLabel(7821),xxxx)">x[CR]x[CR]x[CR]x</value>
