@@ -7,6 +7,8 @@ properties; a button is called by its number, "38" (place 8) or "60003" (own ite
     district.nav.first        the first names (for the search)
     district.nav.move         how the bar got there (DS_NavMoves): r / l, a / b in turn, the px as powers of two: "ra.128.32.4."
     district.nav.gone         the name that went
+    district.nav.ready        set once this has run; until then the bar shows the names in Skin.String(district.nav.start), the first
+                              ones when Kodi ran last (empty: all), so that it looks right from the first picture on
     district.nav.faded        1 .. 4 once Home has loaded: so many of the fades from the first name to the last are on (NavFade)
 and for the button in place 1 .. 17 (p1 .. p17) and own item 1 .. 10 (o1 .. o10), with district.nav.<p1>. in front:
     right                     the names on show once the focus came to it from the left: it is the last one
@@ -19,9 +21,10 @@ Runs in the host loop (district_host.py), which calls update() every few seconds
 """
 import os
 
+import xbmc
 import xbmcvfs
 
-from district_common import info_labels, logger
+from district_common import info_labels, logger, skin_string
 
 log = logger('district_nav')
 
@@ -42,6 +45,7 @@ REST_LABEL = '$VAR[DSPy_NavRest]'
 # has Home loaded: '1' yes, '0' not yet, '' another window is shown
 LOADED_LABEL = '$VAR[DSPy_NavLoaded]'
 FADED = PREFIX + 'faded'
+START = PREFIX + 'start'
 STEPS = 4          # the fades in DS_NavFade
 STEP_EVERY = 0.4   # secs from one to the next; each takes 0.5
 PAUSE = 2.0        # secs from the last list that loaded to the first fade
@@ -166,12 +170,21 @@ class NavPages:
             for name in NAMES:
                 self.set('%s.%s' % (key, name), state.get('%s.%s' % (key, name), ''))
         self.set('first', shows[0] if last > 0 else '')
+        self.keep(shows[0] if last > 0 else '', bool(items))
         if last <= 0:
             self.set('page', '')
+            self.set('ready', '1' if items else '')
             return
         if self.home.getProperty(PREFIX + 'page') not in shows:
             self.set('page', shows[0])
         self.set('pages', str(len(items)))
+        self.set('ready', '1')  # last: until now the bar showed the names of the last time
+
+    @staticmethod
+    def keep(first, known):
+        """The first names, for the next start of Kodi. Not while the skin has no names yet (known)."""
+        if known and skin_string(START) != first:
+            xbmc.executebuiltin('Skin.SetString(%s,%s)' % (START, first) if first else 'Skin.Reset(%s)' % START)
 
     def rest(self, page):
         """page: what REST_LABEL just read."""

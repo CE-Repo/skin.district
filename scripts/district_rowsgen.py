@@ -325,7 +325,7 @@ PILL = '''			<control type="button" id="{id}">
 				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + !String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.move,$INFO[Window(Home).Property(district.nav.o{n}.rightmove)],home)</onfocus>
 				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + !String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.page,$INFO[Window(Home).Property(district.nav.o{n}.right)],home)</onfocus>
 				<enable>$EXP[CustomMenu{n}Used]</enable>
-				<visible allowhiddenfocus="true">$EXP[CustomMenu{n}Used] + [!$EXP[DS_NavPaged] | String.Contains(Window(Home).Property(district.nav.page),.{id}.)]</visible>
+				<visible allowhiddenfocus="true">$EXP[CustomMenu{n}Used] + [[$EXP[DS_NavAll]] | String.Contains(Window(Home).Property(district.nav.page),.{id}.) | [$EXP[DS_NavStarting] + [String.Contains(Skin.String(district.nav.start),.{id}.) | Control.HasFocus({id})]]]</visible>
 			</control>'''
 
 def pills_part():
