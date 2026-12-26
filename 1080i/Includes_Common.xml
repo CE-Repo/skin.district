@@ -1046,14 +1046,16 @@
 		<value>45ffffff</value>
 	</variable>
 	<!-- key: p1 .. p17, o1 .. o10; at2 .. at5: the names on show with this one there, pos: its place when all show (scripts/district_nav.py).
-	     One fade more for each place, over those before: 78, 58, 41, 27 %. They glide when the bar moves on -->
+	     One fade more for each place, over those before: 78, 58, 41, 27 %. They glide when the bar moves on.
+	     After Kodi has started only once Home has loaded; until then all are bright. Then district.nav.faded counts
+	     up from 1 to 4, one fade after the other, so it runs softly from the first name to the last -->
 	<include name="DS_NavFade">
 		<param name="lit">false</param>
 		<definition>
-			<animation effect="fade" start="100" end="78" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at2),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at3),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),1)]]">Conditional</animation>
-			<animation effect="fade" start="100" end="74" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at3),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),2)]]">Conditional</animation>
-			<animation effect="fade" start="100" end="71" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),3)]]">Conditional</animation>
-			<animation effect="fade" start="100" end="66" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),4)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="78" time="500" tween="sine" easing="inout" condition="Integer.IsGreater(Window(Home).Property(district.nav.faded),0) + ![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at2),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at3),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),1)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="74" time="500" tween="sine" easing="inout" condition="Integer.IsGreater(Window(Home).Property(district.nav.faded),1) + ![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at3),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),2)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="71" time="500" tween="sine" easing="inout" condition="Integer.IsGreater(Window(Home).Property(district.nav.faded),2) + ![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),3)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="66" time="500" tween="sine" easing="inout" condition="Integer.IsGreater(Window(Home).Property(district.nav.faded),3) + ![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),4)]]">Conditional</animation>
 		</definition>
 	</include>
 	<variable name="DS_NavOnSearch">
@@ -1062,6 +1064,12 @@
 	</variable>
 	<!-- not all names show: more than five, or too wide (scripts/district_nav.py) -->
 	<expression name="DS_NavPaged">!String.IsEmpty(Window(Home).Property(district.nav.pages))</expression>
+	<!-- has Home loaded, for district_nav.py: 1 when the spotlight and every row are there, 0 while one still loads, empty without Home -->
+	<variable name="DSPy_NavLoaded">
+		<value condition="!Window.IsVisible(Home)"/>
+		<value condition="!String.IsEmpty(Window(Home).Property(district.home.rows)) + ![Window.IsVisible(BusyDialog) | Window.IsVisible(BusyDialogNoCancel)] + [Integer.IsGreater(Container(9101).NumItems,0) | Integer.IsGreater(Container(9140).NumItems,0)] + !Container(9101).IsUpdating + !Container(9140).IsUpdating + !Container(9741).IsUpdating + !Container(9742).IsUpdating + !Container(9743).IsUpdating + !Container(9744).IsUpdating + !Container(9745).IsUpdating + !Container(9746).IsUpdating + !Container(9747).IsUpdating + !Container(9748).IsUpdating + !Container(9749).IsUpdating + !Container(9750).IsUpdating">1</value>
+		<value>0</value>
+	</variable>
 	<!-- the names on show with that of the page shown, for district_nav.py: the bar goes back to it once it has lost the focus (empty: it has it, or a
 	     dialog is open) -->
 	<variable name="DSPy_NavRest">

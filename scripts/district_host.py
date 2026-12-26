@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '98'
+REV = '100'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -70,7 +70,7 @@ SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
                                                           LIB_ART_LABEL, LIB_WIN_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL,
-                                                          district_nav.REST_LABEL)
+                                                          district_nav.REST_LABEL, district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
@@ -851,6 +851,7 @@ def run(home, token, tasks=None):
     sun.update()
     nav = district_nav.NavPages(home)
     nav.update()
+    nav_fade = district_nav.NavFade(home)
     was_home = False
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
@@ -867,8 +868,9 @@ def run(home, token, tasks=None):
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
         run_token, info_open, widget, idle, ambient_art, info_art, lib_art, lib_win, logo, person_wait, nav_rest, \
-            recheck = values[:len(HOME_LABELS)]
+            nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
+        nav_fade.update(nav_loaded, now)
         ambient.update(ambient_art)
         layer.update(now)
         person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open; its backdrop has no tile
@@ -926,6 +928,8 @@ def run(home, token, tasks=None):
             wait = IDLE_TICK  # a new focus is coloured quickly
         if light_logo.waiting:
             wait = min(wait, IDLE_TICK)  # the raw logo comes in time
+        if nav_fade.waiting:
+            wait = min(wait, TICK)  # the menu bar's fades follow each other evenly
         if monitor.waitForAbort(wait):
             break
     quitting = home.getProperty(TOKEN) == token  # no newer run took over (Kodi quits)
