@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '117'
+REV = '120'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -46,11 +46,11 @@ INFO_OPEN = 'district.art.info'
 CYCLE_SECS = 10.0
 KNOWN_MAX = 300   # items whose online fanart is remembered
 FIRST_WAIT = 5.0  # how long a new item's online fanart is awaited for its random first picture
-LIB_WAIT = 1.5    # the same in the library, before its own fanart is shown
 CYCLE_PICTURE = 'district.fanart.tmdb'
 CYCLE_ID = 'district.fanart.tmdb.id'
 CYCLE_SHOW = 'district.fanart.tmdb.show'
-# poll fast while the focus moves, slower when it rests, slowest without Cycle fanart
+# poll fast while the focus moves, slower when it rests, slowest without Cycle fanart; on a page with a blurred background
+# fast as long as keys are pressed (a new item is to get its own at once), never slowest
 TICK = 0.1
 IDLE_AFTER = 3.0
 IDLE_TICK = 0.25
@@ -69,9 +69,12 @@ LIB_WIN_LABEL = '$VAR[DSPy_LibWin]'
 SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
+# the focused item's place in its list (Ahead)
+PLACE_LABEL = 'Container.CurrentItem'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', AMBIENT_LABEL, INFO_ART_LABEL,
-                                                          LIB_ART_LABEL, LIB_WIN_LABEL, SHOWN_LOGO_LABEL, PERSON_WAIT_LABEL,
-                                                          district_nav.REST_LABEL, district_nav.LOADED_LABEL)
+                                                          LIB_ART_LABEL, LIB_WIN_LABEL, PLACE_LABEL, SHOWN_LOGO_LABEL,
+                                                          PERSON_WAIT_LABEL, district_nav.REST_LABEL,
+                                                          district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
@@ -84,7 +87,9 @@ class OnlineFanart:
     once per show in the library), and the fanart TMDb Helper had for them is remembered (KNOWN_MAX items):
     back on one, a random picture of it is shown without waiting for TMDb Helper.
     On Home (hold) the picture stays as long as its item has the focus, and coming back to the item brings another one;
-    elsewhere it changes every CYCLE_SECS. Not called while Home's item cannot be read (run, gone)."""
+    elsewhere the item's own fanart is shown at once, without waiting for TMDb Helper, and an online one takes its place every
+    CYCLE_SECS (first: the item has none of its own, so the online one comes as soon as it is known). Not called while
+    Home's item cannot be read (run, gone)."""
 
     def __init__(self, home):
         self.home = home
@@ -118,10 +123,11 @@ class OnlineFanart:
             self.shows[dbid] = tmdb_id
         return self.shows[dbid]
 
-    def update(self, values, item_id, dbtype, show_dbid, extras, now, hold=False):
+    def update(self, values, item_id, dbtype, show_dbid, extras, now, hold=False, first=False):
         """values: what the loop read for FANART_LABELS this tick; item_id, dbtype, show_dbid: the focused
         item's UniqueID(tmdb), DBType and TvShowDBID in Kodi; extras: whether Kodi has extra fanart for it
-        (Art(fanart1) or Art(tvshow.fanart1)), which TMDb Helper's own cycle goes through; hold: on Home."""
+        (Art(fanart1) or Art(tvshow.fanart1)), which TMDb Helper's own cycle goes through; hold: on Home;
+        first: no fanart of its own."""
         helper_id = values[0]
         show = show_dbid if dbtype in ('season', 'episode') and show_dbid.isdigit() else ''
         self.show = show
@@ -145,9 +151,9 @@ class OnlineFanart:
         ident = (key, item_id, dbtype)  # each episode of a show is an item of its own, with the show's fanart
         if ident != self.id:
             # a new item (or back on an earlier one). As Arctic Fuse 3 with TMDb Helper's cycle: the picture
-            # shown stays until the new item's random one is there. Without an id, or with extra fanart in
-            # Kodi (TMDb Helper's own cycle shows those), it goes at once
-            self.id, self.since, self.waiting = ident, now, bool(key) and not extras
+            # shown stays until the new item's random one is there. Without an id, with extra fanart in
+            # Kodi (TMDb Helper's own cycle shows those), or where the item's own is shown first, it goes at once
+            self.id, self.since, self.waiting = ident, now, bool(key) and not extras and (hold or first)
             if not self.waiting:
                 self.drop()
         if not self.waiting and (not key or extras):
@@ -226,16 +232,21 @@ class Ambient:
     BOOST = 3.0
     FINE = True          # made in floating point (fine), else as it is (LibBlur)
     SMALL = (48, 27)     # enough for what the blur leaves
-    FULL = (1920, 1080)  # the whole tile
-    STEPS = 4    # parts of a colour step told apart
+    PIECE = (480, 270)   # a quarter of the tile: the rest is its mirror image
+    STEPS = 2    # parts of a colour step told apart
     GRAIN = 1.5  # fine noise, hides the last steps
+    NOISE = 720  # the size of the noise, enough for the largest piece (sizes)
+    noise = None  # (masks, grain), made once: it takes far longer than a picture
     FOLDER = 'ambient'
     EXT = '.jpg'
+    WORKERS = 3  # tiles made at once: one whose picture Kodi has to load first does not keep the next item waiting
 
     def __init__(self, home):
         self.home = home
         self.wanted = ''
-        self.busy = False
+        self.shown = ''      # the picture the properties are about
+        self.making = set()  # the pictures whose tile is being made
+        self.lock = threading.RLock()
         # the fine ones under special://temp: from there Kodi shows them as they are. From elsewhere it puts a copy of its own
         # into its picture cache, compressed so much that the blocks are back (CTextureCache::IsCachedImage)
         root = 'special://temp/skin.district' if self.FINE else 'special://profile/addon_data/skin.district'
@@ -247,69 +258,94 @@ class Ambient:
     @classmethod
     def name(cls, source):  # with what changes the picture: Kodi caches it by its path
         lift = 'l%d_%d_%d_' % (cls.LIFT * 100, cls.LEVEL, cls.BOOST * 10) if cls.LIFT else ''
-        return '%s%sd%d_%s.jpg' % ('f_' if cls.FINE else '', lift, cls.DARK, hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest())
+        return '%s%sd%d_%s.jpg' % ('q_' if cls.FINE else '', lift, cls.DARK, hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest())
+
+    @property
+    def busy(self):
+        return bool(self.making)
 
     def clear(self):
-        self.home.clearProperty(self.PROP)
-        self.home.clearProperty(self.SRC)
+        with self.lock:
+            self.shown = ''
+            self.home.clearProperty(self.PROP)
+            self.home.clearProperty(self.SRC)
 
-    def update(self, source):
-        if not source or source == self.wanted:
-            return
-        if self.broken:  # no PIL here: only tiles made before, else TMDb Helper's
-            self.wanted = source
-            path = os.path.join(self.dir, self.name(source))
-            if os.path.exists(path):
+    def show(self, source, path):
+        """The tile of the wanted picture; '': none could be made, TMDb Helper's is shown instead of the last picture's."""
+        with self.lock:
+            if source != self.wanted:
+                return
+            if path:
                 self.home.setProperty(self.PROP, path)
                 self.home.setProperty(self.SRC, source)
             else:
                 self.clear()
+            self.shown = source
+
+    def update(self, source):
+        if not source or source == self.wanted:
             return
         self.wanted = source
-        if not self.busy:
-            self.busy = True
-            threading.Thread(target=self.work).start()
+        path = os.path.join(self.dir, self.name(source))
+        if os.path.exists(path):  # at once, whatever else is being made
+            self.show(source, path)
+        elif self.broken:  # no PIL here: only tiles made before, else TMDb Helper's
+            self.show(source, '')
+        else:
+            self.start()
 
-    def work(self):
+    def start(self):
+        """Have the wanted tile made; with all WORKERS busy the first one that is done sees to it (finish)."""
+        with self.lock:
+            source = self.wanted
+            if not source or source == self.shown or source in self.making or len(self.making) >= self.WORKERS:
+                return
+            self.making.add(source)
+        threading.Thread(target=self.work, args=(source,)).start()
+
+    def work(self, source):
+        path = ''
         try:
-            done = None
-            while done != self.wanted:
-                done = self.wanted
-                path = self.tile(done)
-                if done != self.wanted:
-                    continue
-                if path:
-                    self.failed = 0
-                    self.home.setProperty(self.PROP, path)
-                    self.home.setProperty(self.SRC, done)
-                else:  # TMDb Helper's tile instead of the last picture's
-                    self.clear()
+            path = self.tile(source)
+            if path:
+                self.failed = 0
         finally:
-            self.busy = False
-            if self.wanted != done:  # a new picture came while the last one was saved
-                self.busy = True
-                threading.Thread(target=self.work).start()
+            self.finish(source, path)
+
+    def finish(self, source, path):
+        with self.lock:
+            self.making.discard(source)
+            self.show(source, path)
+        self.start()
+
+    def prepare(self, source):
+        """Make the tile of a picture that is not on show yet (Ahead); one that cannot be made says nothing about PIL."""
+        path = os.path.join(self.dir, self.name(source))
+        with self.lock:
+            if os.path.exists(path) or source in self.making or len(self.making) >= self.WORKERS:
+                return
+            self.making.add(source)
+        done = ''
+        try:
+            self.build(source, path)
+            done = path
+        except Exception as exc:
+            log('ahead: %s (%s)' % (exc, source))
+        finally:
+            self.finish(source, done)  # shown if the focus has come to it meanwhile
 
     def tile(self, source):
         path = os.path.join(self.dir, self.name(source))
         if os.path.exists(path):
             return path
         try:
-            from PIL import Image, ImageFilter
+            from PIL import Image  # noqa: F401
         except Exception as exc:  # no PIL, or PIL not usable in this interpreter (after a skin reload)
             log('ambient off: no PIL (%s)' % exc, xbmc.LOGWARNING)
             self.broken = True
             return ''
         try:
-            os.makedirs(self.dir, exist_ok=True)
-            img = open_image(source)
-            img.draft('RGB', (self.SIZE, self.SIZE))
-            img.thumbnail((self.SIZE // 4, self.SIZE // 4))  # blurred at a quarter of the size, then scaled up
-            tile = self.make(Image, img.convert('RGB').filter(ImageFilter.GaussianBlur(self.RADIUS / 4)))
-            temp = '%s.%d.tmp' % (path, id(self))  # Home and the video info may make the same one at once
-            tile.save(temp, 'JPEG', quality=self.QUALITY, subsampling=0 if self.FINE else -1)
-            os.replace(temp, path)
-            self.prune()
+            self.build(source, path)
             return path
         except Exception as exc:  # unreadable picture, or PIL broken in this interpreter
             if os.path.exists(path):  # made by the other one meanwhile
@@ -321,6 +357,19 @@ class Ambient:
                 self.broken = True
             return ''
 
+    def build(self, source, path):
+        from PIL import Image, ImageFilter
+        os.makedirs(self.dir, exist_ok=True)
+        img = open_image(source)
+        img.draft('RGB', (self.SIZE // 2, self.SIZE // 2))  # a JPEG is decoded at the smallest size that will do
+        img = img.convert('RGB')
+        img.thumbnail((self.SIZE // 4, self.SIZE // 4))  # blurred at a quarter of the size, then scaled up
+        tile = self.make(Image, img.filter(ImageFilter.GaussianBlur(self.RADIUS / 4)))
+        temp = '%s.%d.tmp' % (path, threading.get_ident())  # Home, the video info and Ahead may make the same one at once
+        tile.save(temp, 'JPEG', quality=self.QUALITY, subsampling=0 if self.FINE else -1)
+        os.replace(temp, path)
+        self.prune()
+
     def make(self, Image, img):
         """The picture to save, of the blurred one at a quarter of the size."""
         if self.FINE:
@@ -329,30 +378,43 @@ class Ambient:
         return self.layout(Image, self.darken(img))
 
     def sizes(self, img):
-        """(what the blurred picture is shrunk to, the size of the one to save)"""
-        return self.SMALL, self.FULL
+        """(what the blurred picture is shrunk to, the size of the piece to make of it)"""
+        return self.SMALL, self.PIECE
+
+    @classmethod
+    def grains(cls, Image):
+        """(masks, grain): the masks that pick the parts of a colour step at random, and the fine noise."""
+        if Ambient.noise is None:
+            size = (cls.NOISE, cls.NOISE)
+            dice = Image.frombytes('L', size, os.urandom(size[0] * size[1]))
+            masks = [dice.point([255 if value * cls.STEPS // 256 == step else 0 for value in range(256)])
+                     for step in range(1, cls.STEPS)]
+            Ambient.noise = masks, Image.effect_noise(size, cls.GRAIN)
+        return Ambient.noise
 
     def fine(self, Image, img):
-        """Shrunk, darkened, laid out and enlarged in floating point, only then rounded to whole colour values, at random
-        up or down (dithering): rounded any earlier the soft gradients turn into visible bands and blocks."""
+        """Shrunk, darkened and enlarged in floating point, only then rounded to whole colour values, at random up or down
+        (dithering): rounded any earlier the soft gradients turn into visible bands and blocks. Only the piece the layout
+        repeats is made, and laid out as the last step: TV boxes are slow."""
         from PIL import ImageChops
-        small, full = self.sizes(img)
+        small, piece = self.sizes(img)
         _img, average, gain = self.shade(img)
-        noise = Image.frombytes('L', full, os.urandom(full[0] * full[1]))
-        masks = [noise.point([255 if value * self.STEPS // 256 == step else 0 for value in range(256)])
-                 for step in range(self.STEPS)]
-        grain = Image.effect_noise(full, self.GRAIN)
+        masks, grain = self.grains(Image)
+        area = (0, 0) + piece
+        masks, grain = [mask.crop(area) for mask in masks], grain.crop(area)
         bands = []
         for band, colour in zip(img.split(), average):
             scale, offset = (1 - self.LIFT) * gain, colour * self.LIFT * gain
             band = band.convert('F').resize(small, Image.BOX).point(lambda value: value * scale + offset)
-            band = self.layout(Image, band).resize(full, Image.BICUBIC)
-            out = Image.new('L', full)
-            for step, mask in enumerate(masks):
-                part = (step + 0.5) / self.STEPS
+            around = self.layout(Image, band)  # the piece is its top right corner: it goes on smoothly at the seams
+            band = around.resize(piece, Image.BICUBIC, box=(around.width - band.width, 0, around.width, band.height))
+            half = 0.5 / self.STEPS
+            out = band.point(lambda value: value * 1 + half).convert('L')
+            for step, mask in enumerate(masks, 1):
+                part = step / self.STEPS + half
                 out.paste(band.point(lambda value: value * 1 + part).convert('L'), (0, 0), mask)
             bands.append(ImageChops.add(out, grain, 1, -128))
-        return Image.merge('RGB', bands)
+        return self.layout(Image, Image.merge('RGB', bands))
 
     @classmethod
     def gain(cls, level):
@@ -400,7 +462,7 @@ class Ambient:
             files = [os.path.join(self.dir, f) for f in os.listdir(self.dir) if f.endswith(self.EXT)]
             if len(files) > self.KEEP:
                 files.sort(key=os.path.getmtime)
-                for f in files[:len(files) - self.KEEP]:
+                for f in files[:len(files) - self.KEEP * 9 // 10]:  # some more, so that not every new one has to do this
                     os.remove(f)
         except OSError:
             pass
@@ -419,9 +481,6 @@ class InfoTile(Ambient):
         elif self.wanted:
             self.wanted = ''
             self.clear()
-
-    def tile(self, source):
-        return super().tile(source) if source else ''  # closed while the last one was made
 
 
 class PersonTile(InfoTile):
@@ -446,7 +505,7 @@ class InfoBlur(InfoTile):
         return '%d_%s' % (cls.RADIUS, super().name(source))
 
     def sizes(self, img):  # in its own shape: DialogVideoInfo.xml crops it; little blurred, so not shrunk
-        return img.size, (img.width * 12, img.height * 12)
+        return img.size, (img.width * 6, img.height * 6)
 
     @staticmethod
     def layout(Image, img):
@@ -454,10 +513,12 @@ class InfoBlur(InfoTile):
 
 
 class Resting(InfoTile):
-    """The background of a list window: made once the focus rests (SETTLE), not for every title passed while scrolling.
-    An item without a picture has none, and a picture is only shown in the window it was made for (WIN, DSPy_LibWin)."""
+    """The background of a list window: made once the focus rests (SETTLE), not for every title passed while scrolling; one
+    that is there already (Ahead) is shown at once. An item without a picture has none (after NONE_SETTLE), and a picture
+    is only shown in the window it was made for (WIN, DSPy_LibWin)."""
     WIN = ''
-    SETTLE = 0.25
+    SETTLE = 0.07  # still there with the next tick
+    NONE_SETTLE = 0.25
 
     def __init__(self, home):
         super().__init__(home)
@@ -469,8 +530,7 @@ class Resting(InfoTile):
         self.wanted = ''
         self.clear()
 
-    def rest(self, source, win, now, hold=False):
-        """hold: another picture of the item is about to come (Cycle fanart); the one shown stays until then."""
+    def rest(self, source, win, now):
         if not win:  # another window, a dialog, or the list still loads: nothing to tell
             return
         if win != self.win:  # the last window's picture goes before this one may show its own
@@ -480,23 +540,26 @@ class Resting(InfoTile):
             self.home.setProperty(self.WIN, win)
         elif source != self.seen:
             self.seen, self.since = source, now
-        elif now - self.since >= self.SETTLE and not (hold and self.wanted):
-            if source:
+        if source == self.wanted:
+            return
+        rested = now - self.since
+        if source:
+            if rested >= self.SETTLE or os.path.exists(os.path.join(self.dir, self.name(source))):
                 self.update(source)
-            elif self.wanted:
-                self.drop()
+        elif rested >= self.NONE_SETTLE:
+            self.drop()
 
 
 class LibTile(Resting):
-    """The background of the video and music library and the search (Includes_Views.xml, DS_LibBackground): Home's mirrored
-    tile, of the focused item's fanart, but more blurred, so in files of its own."""
+    """The background of the video and music library (with them their queues and the playlist editor), the
+    search and the playing song's page (Includes_Views.xml, DS_LibBackground): Home's mirrored tile, of the focused item's fanart, in
+    music of the cover, but more blurred, so in files of its own."""
     PROP = 'district.libtile'
     SRC = 'district.libtile.src'
     WIN = 'district.libtile.win'
-    WINDOWS = ('videos', 'music', 'search')
+    WINDOWS = ('videos', 'music', 'search', 'nowplaying')
     FOLDER = 'libtile'
     RADIUS = 64  # Home's is 40
-    KEEP = 150
 
     @classmethod
     def name(cls, source):  # with the radius: another one makes new pictures (Kodi caches them by path too)
@@ -528,6 +591,55 @@ class LibBlur(Resting, InfoBlur):
         if shown > cls.CALM:
             gain *= (cls.CALM + (shown - cls.CALM) * cls.EXCESS) / shown
         return gain
+
+
+class Ahead:
+    """The backgrounds of the items around the focused one, made while the focus rests on it (REST), so that the next step shows
+    its own at once; loading them also brings their fanart into Kodi's picture cache. The items beside it, and the one
+    the last step would lead to again (in a grid of posters the one below). In one thread that ends when the focus moves on."""
+    REST = 0.3
+    ART = ('fanart', 'tvshow.fanart', 'artist.fanart', 'albumartist.fanart')
+    COVERS = ('thumb', 'fanart', 'artist.fanart', 'albumartist.fanart')  # as MusicView_BackArt
+    FAR = 12  # a longer way is not a step (a jump, another list)
+
+    def __init__(self):
+        self.seen = None
+        self.since = 0.0
+        self.done = True
+        self.place = 0
+        self.step = 1
+        self.thread = None
+
+    def update(self, page, prefix, place, now, covers=False):
+        """page: the Ambient of the page on show, None without one; prefix: 'Container(<id>).' of Home's focused list, else
+        ''; place: the focused item's in its list; covers: the page shows the items' covers, not their fanart."""
+        place = int(place) if place.isdigit() else 0
+        if place != self.place:
+            step = place - self.place if place and self.place else 1
+            self.step, self.place = step if abs(step) <= self.FAR else 1, place
+        seen = page, page.wanted if page else '', place
+        if seen != self.seen:
+            self.seen, self.since, self.done = seen, now, False
+            return
+        if (self.done or not seen[1] or page.busy or page.broken or now - self.since < self.REST
+                or self.thread and self.thread.is_alive()):
+            return
+        self.done = True
+        steps = list(dict.fromkeys((self.step, 1, -1, -self.step)))
+        kinds = self.COVERS if covers else self.ART
+        found = info_labels(*('%sListItem(%d).Art(%s)' % (prefix, step, art) for step in steps for art in kinds))
+        size = len(kinds)
+        sources = [next(filter(None, found[i:i + size]), '') for i in range(0, len(found), size)]
+        sources = [source for source in dict.fromkeys(sources) if source and source != seen[1]]
+        if sources:
+            self.thread = threading.Thread(target=self.work, args=(page, seen, sources))
+            self.thread.start()
+
+    def work(self, page, seen, sources):
+        for source in sources:
+            if self.seen != seen:
+                return
+            page.prepare(source)
 
 
 class LightLogo(Ambient):
@@ -648,6 +760,7 @@ def main(tasks=None):
     home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
     home.setProperty(REV_PROP, REV)
     threading.Thread(target=district_next.set_ratings, args=(home,), daemon=True).start()
+    threading.Thread(target=district_next.keymap, daemon=True).start()
     try:
         run(home, token, tasks)
     finally:
@@ -930,6 +1043,7 @@ def run(home, token, tasks=None):
     person_tile = PersonTile(home)
     lib_blur = LibBlur(home)
     lib_tile = LibTile(home)
+    ahead = Ahead()
     light_logo = LightLogo(home)
     film = district_filmcolour.FilmColour(home)
     person = PersonFanart(home)
@@ -948,13 +1062,14 @@ def run(home, token, tasks=None):
         now = time.time()
         item = 'Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info else 'ListItem.'
         if cycle_on:
-            extra = FANART_LABELS + (item + 'UniqueID(tmdb)', item + 'DBType', item + 'TvShowDBID',
+            extra = FANART_LABELS + (item + 'Art(fanart)', item + 'Art(tvshow.fanart)',
+                                     item + 'UniqueID(tmdb)', item + 'DBType', item + 'TvShowDBID',
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)', item + 'Label')
         else:
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, ambient_art, info_art, lib_art, lib_win, logo, person_wait, nav_rest, \
+        run_token, info_open, widget, idle, ambient_art, info_art, lib_art, lib_win, place, logo, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
@@ -966,8 +1081,13 @@ def run(home, token, tasks=None):
         info_blur.follow(info_art, info_open)
         in_library = lib_win in LibTile.WINDOWS
         lib_blur.rest('' if in_library else lib_art, lib_win, now)
-        coming = in_library and lib_win != 'search' and cycle_on and online.waiting and now - online.since < LIB_WAIT
-        lib_tile.rest(lib_art if in_library else '', lib_win, now, coming and bool(lib_art))
+        lib_tile.rest(lib_art if in_library else '', lib_win, now)
+        if lib_win:
+            page, page_art = values[TICK_BASE + len(extra) + 1:TICK_BASE + len(extra) + 3]  # film.labels(): TITLE_LABELS
+            ahead.update(lib_tile if in_library else lib_blur, '', place, now, page == 'cover' and page_art == lib_art)
+        else:  # Home, unless its pictures are the random ones of Cycle fanart
+            on_show = ambient if ambient_art and widget.isdigit() and not cycle_on else None
+            ahead.update(on_show, 'Container(%s).' % widget, '', now)
         light_logo.rest(logo, now)
         if (person_art and info_art and home.getProperty(InfoBlur.SRC) == info_art
                 and home.getProperty(PERSON_BLUR) != person_art):
@@ -997,7 +1117,7 @@ def run(home, token, tasks=None):
                     online.clear()
                     next_info.clear()
         # the film colour, with the labels read this tick
-        film_busy = film.update(values[TICK_BASE + len(extra):], now, coming and bool(lib_tile.wanted))
+        film_busy = film.update(values[TICK_BASE + len(extra):], now)
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             key = fanart[-6:]
@@ -1008,7 +1128,8 @@ def run(home, token, tasks=None):
                 if key != last_key:
                     last_key, moved = key, now
                 if settled:
-                    online.update(fanart[:-6], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now, on_home)
+                    online.update(fanart[:-8], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now, on_home,
+                                  not (fanart[-8] or fanart[-7]))
                 next_info.update(online, fanart[-1], info_open, now - moved)
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
@@ -1017,12 +1138,15 @@ def run(home, token, tasks=None):
             wait = district_filmcolour.FRAME
         elif wait == REST_TICK and idle != '1':
             wait = IDLE_TICK  # a new focus is coloured quickly
+        if ambient_art or info_art or lib_win:  # a page with a blurred background
+            wait = min(wait, IDLE_TICK if idle == '1' else TICK)
         if light_logo.waiting:
             wait = min(wait, IDLE_TICK)  # the raw logo comes in time
         if nav_fade.waiting:
             wait = min(wait, TICK)  # the menu bar's fades follow each other evenly
         if monitor.waitForAbort(wait):
             break
+    ahead.seen = None  # its thread ends
     quitting = home.getProperty(TOKEN) == token  # no newer run took over (Kodi quits)
     film.close(quitting)
     if quitting:

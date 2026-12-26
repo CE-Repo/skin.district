@@ -603,6 +603,7 @@
 				<width>vv_panel_w</width>
 				<height max="$PARAM[max]">auto</height>
 				<font>district_plot_card</font>
+				<align>center</align>
 				<textcolor>$VAR[DS_Body]</textcolor>
 				<label>$VAR[VidView_Plot]</label>
 				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling + $PARAM[long]</autoscroll>
@@ -723,15 +724,15 @@
 		</definition>
 	</include>
 	<!-- shows and seasons with unwatched episodes: the progress ring (Includes_Common.xml) fills with the share of
-	     episodes watched, the number of unwatched ones inside (99+ above 99); a show watched to the end, or a set:
-	     the full disc with a check -->
+	     episodes watched, the number of unwatched ones inside (99+ above 99); a set with unwatched films: their number in
+	     the empty ring (Kodi gives no share of it); a show or set watched to the end: the full disc with a check -->
 	<include name="VidView_TVMarkers">
 		<control type="group">
 			<right>5</right>
 			<top>5</top>
 			<width>30</width>
 			<height>30</height>
-			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)</visible>
+			<visible>$EXP[ShowUnwatchedMarkers] + [[$EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)] | [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(UnWatched),0)]]</visible>
 			<include>DS_RingBase</include>
 			<include content="DS_RingArcs">
 				<param name="value" value="ListItem.Property(WatchedEpisodePercent)"/>
@@ -754,6 +755,7 @@
 		</include>
 	</include>
 	<variable name="VidView_RingCount">
+		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)">99+</value>
 		<value>$INFO[ListItem.Property(UnWatchedEpisodes)]</value>
 	</variable>
@@ -1230,11 +1232,12 @@
 			</control>
 			<!-- District: only one row of chips (no codecs, or no details): the row's room (36 px) goes to the plot, one line
 			     more; each box below has a twin for that (VidView_PillsTwo) -->
-			<!-- tagline above the plot: the plot's size and colour, only bold (like the home hero); the plot gives up one line for it (district_plot_card = 35 px per line) -->
+			<!-- tagline above the plot, both centred as the logo and the badges: the plot's size and colour, only bold (like the home hero); the plot gives up one line for it (district_plot_card = 35 px per line) -->
 			<control type="label">
 				<width>vv_panel_w</width>
 				<height>32</height>
 				<font>district_tag_27</font>
+				<align>center</align>
 				<textcolor>$VAR[DS_Body]</textcolor>
 				<label>$VAR[VidView_Tagline]</label>
 				<include condition="Skin.HasSetting(district.tag.scroll)">DS_TagScroll</include>

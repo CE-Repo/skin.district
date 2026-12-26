@@ -37,10 +37,7 @@
 	<expression name="DSOSD_DvFEL">String.Contains(VideoPlayer.HdrDetail,FEL) | [String.StartsWith(VideoPlayer.HdrDetail,7) + String.IsEqual(Window(Home).Property(district.player.dv),7FEL)]</expression>
 	<expression name="DSOSD_DvMEL">String.Contains(VideoPlayer.HdrDetail,MEL) | [String.StartsWith(VideoPlayer.HdrDetail,7) + String.IsEqual(Window(Home).Property(district.player.dv),7MEL)]</expression>
 	<variable name="DSOSD_HDR">
-		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...); "Profile" written out without Atmos, as on Home -->
-		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + ![$EXP[DSOSD_SegAtmos]] + [$EXP[DSOSD_DvFEL]]">DV Profile 7 FEL</value>
-		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + ![$EXP[DSOSD_SegAtmos]] + [$EXP[DSOSD_DvMEL]]">DV Profile 7 MEL</value>
-		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + ![$EXP[DSOSD_SegAtmos]] + !String.IsEmpty(VideoPlayer.HdrDetail)">DV Profile $INFO[VideoPlayer.HdrDetail]</value>
+		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...) -->
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [$EXP[DSOSD_DvFEL]]">DV P7 FEL</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [$EXP[DSOSD_DvMEL]]">DV P7 MEL</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)">DV P$INFO[VideoPlayer.HdrDetail]</value>
@@ -396,7 +393,8 @@
 		</control>
 	</include>
 	<!-- the same gradient, even over the whole width: seek bar, full screen info and chapters. top and height: how far
-	     it reaches up; it may end below the screen, so that it is as soft for a low window as for a high one -->
+	     it reaches up; it may end below the screen, so that it is as soft for a low window as for a high one. Not over the music
+	     page in the cover's colours, which is dark enough as it is (NP_CoverPage) -->
 	<include name="DSOSD_FloorEven">
 		<param name="top">100</param>
 		<param name="height">980</param>
@@ -406,6 +404,7 @@
 				<top>$PARAM[top]</top>
 				<width>screen_w</width>
 				<height>$PARAM[height]</height>
+				<animation effect="fade" start="100" end="0" time="250" condition="$EXP[NP_CoverPage]">Conditional</animation>
 				<texture colordiffuse="ff000000">district/osd_floor_full.png</texture>
 			</control>
 		</definition>

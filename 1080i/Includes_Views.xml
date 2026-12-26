@@ -3,13 +3,25 @@
 <includes>
 	<!-- a window with nothing to show has no picture behind it (empty): it would be one left over from elsewhere -->
 	<expression name="DS_ListEmpty">Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
-	<!-- the video and music library's page and the search's: the ground, over it Home's background (Home_Backdrop) of the focused item's fanart:
+	<!-- the video and music library's page, their queues' and the playlist editor's, the search's and the music info's: the
+	     ground, over it Home's background (Home_Backdrop) of the focused item's fanart, in music of its cover:
 	     its mirrored blur tile (district_host.py, LibTile) in the same place, more blurred and a little darker (DS_BlurDimLib), under the same shades -->
 	<include name="DS_LibBackground">
 		<param name="own">videos</param>
 		<param name="empty">$EXP[DS_ListEmpty]</param>
 		<definition>
 			<include>DS_GroundImage</include>
+			<include content="DS_LibTileImage">
+				<param name="own" value="$PARAM[own]"/>
+				<param name="empty" value="$PARAM[empty]"/>
+			</include>
+			<include>DS_RainOverlay</include>
+		</definition>
+	</include>
+	<include name="DS_LibTileImage">
+		<param name="own">videos</param>
+		<param name="empty">false</param>
+		<definition>
 			<control type="group">
 				<!-- off in Skin settings > Display (district.lib.noblur) -->
 				<visible>!$EXP[DS_NoLibBlur] + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(district.libtile)) + String.IsEqual(Window(Home).Property(district.libtile.win),$PARAM[own])</visible>
@@ -20,7 +32,7 @@
 					<width>2774</width>
 					<height>1640</height>
 					<aspectratio>stretch</aspectratio>
-					<fadetime>400</fadetime>
+					<fadetime>250</fadetime>
 					<texture background="true" colordiffuse="$VAR[DS_BlurDimLib]">$INFO[Window(Home).Property(district.libtile)]</texture>
 				</control>
 				<control type="image">
@@ -47,7 +59,6 @@
 				</control>
 				<include>DS_ShadeTopRight</include>
 			</control>
-			<include>DS_RainOverlay</include>
 		</definition>
 	</include>
 	<!-- the other list windows' picture: the blurred fanart of the focused item (district_host.py, LibBlur), dimmed so that the
@@ -64,7 +75,8 @@
 				<aspectratio>scale</aspectratio>
 				<!-- off in Skin settings > Display (district.lib.noblur) -->
 				<visible>!$EXP[DS_NoLibBlur] + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(district.libblur)) + String.IsEqual(Window(Home).Property(district.libblur.win),$PARAM[own])</visible>
-				<include>Anim_BackgroundCrossfade</include>
+				<fadetime>250</fadetime>
+				<include>Anim_FadeVisible</include>
 				<texture background="true" colordiffuse="d_backdropdim">$INFO[Window(Home).Property(district.libblur)]</texture>
 			</control>
 		</definition>
@@ -152,13 +164,18 @@
 		<param name="w">1148</param>
 		<param name="label_w">780</param>
 		<param name="value_x">880</param>
+		<!-- the row's height, its highlight (4 less at the top and the bottom) and its icon -->
+		<param name="row">76</param>
+		<param name="face">68</param>
+		<param name="icon">48</param>
+		<param name="icon_y">14</param>
 		<definition>
 			<include content="DS_Nest" condition="$PARAM[focused]">
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
 					<width>$PARAM[w]</width>
-					<height>68</height>
+					<height>$PARAM[face]</height>
 					<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
@@ -168,16 +185,16 @@
 					<left>4</left>
 					<top>4</top>
 					<width>$PARAM[w]</width>
-					<height>68</height>
+					<height>$PARAM[face]</height>
 					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
 					<visible>!Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
 			<control type="image">
 				<left>22</left>
-				<top>14</top>
-				<width>48</width>
-				<height>48</height>
+				<top>$PARAM[icon_y]</top>
+				<width>$PARAM[icon]</width>
+				<height>$PARAM[icon]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="masks/square_round8_48.png">$VAR[DS_RowIcon]</texture>
 			</control>
@@ -185,7 +202,7 @@
 				<left>90</left>
 				<top>0</top>
 				<width>$PARAM[label_w]</width>
-				<height>76</height>
+				<height>$PARAM[row]</height>
 				<font>ui_24</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$VAR[ListItemLabel]</label>
@@ -196,7 +213,7 @@
 					<left>90</left>
 					<top>0</top>
 					<width>$PARAM[label_w]</width>
-					<height>76</height>
+					<height>$PARAM[row]</height>
 					<font>ui_24_semibold</font>
 					<textcolor>$VAR[DS_GlassText]</textcolor>
 					<selectedcolor>$VAR[DS_GlassText]</selectedcolor>
@@ -209,7 +226,7 @@
 				<left>$PARAM[value_x]</left>
 				<top>0</top>
 				<width>250</width>
-				<height>76</height>
+				<height>$PARAM[row]</height>
 				<align>right</align>
 				<font>small_20</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
@@ -221,7 +238,7 @@
 					<left>$PARAM[value_x]</left>
 					<top>0</top>
 					<width>250</width>
-					<height>76</height>
+					<height>$PARAM[row]</height>
 					<align>right</align>
 					<font>small_20</font>
 					<textcolor>$VAR[DS_GlassText]</textcolor>
@@ -418,7 +435,8 @@
 					<left>662</left>
 					<top>262</top>
 					<width>1156</width>
-					<height>684</height>
+					<!-- 10 rows of 73: the last one ends as far from the card's edge as the rows do at the side -->
+					<height>730</height>
 					<onup>$PARAM[bar]</onup>
 					<ondown>noop</ondown>
 					<onleft>noop</onleft>
@@ -426,15 +444,23 @@
 					<scrolltime tween="sine" easing="out">240</scrolltime>
 					<viewtype label="535">list</viewtype>
 					<visible>$PARAM[when]</visible>
-					<itemlayout width="1156" height="76">
+					<itemlayout width="1156" height="73">
 						<include content="DS_LibListRow">
 							<param name="id" value="$PARAM[id]"/>
+							<param name="row" value="73"/>
+							<param name="face" value="65"/>
+							<param name="icon" value="49"/>
+							<param name="icon_y" value="12"/>
 						</include>
 					</itemlayout>
-					<focusedlayout width="1156" height="76" infoupdate="100">
+					<focusedlayout width="1156" height="73" infoupdate="100">
 						<include content="DS_LibListRow">
 							<param name="focused" value="true"/>
 							<param name="id" value="$PARAM[id]"/>
+							<param name="row" value="73"/>
+							<param name="face" value="65"/>
+							<param name="icon" value="49"/>
+							<param name="icon_y" value="12"/>
 						</include>
 					</focusedlayout>
 				</control>
@@ -467,37 +493,38 @@
 					<left>0</left>
 					<top>0</top>
 					<width>500</width>
-					<height>420</height>
-					<aspectratio align="left" aligny="top">keep</aspectratio>
+					<height>500</height>
+					<aspectratio align="center" aligny="center">keep</aspectratio>
 					<fadetime>250</fadetime>
-					<texture background="true" colordiffuse="$VAR[DS_ArtDim]">$VAR[DS_RowIconLarge]</texture>
+					<!-- the mask lies on the picture itself, not on this frame: round corners in every shape -->
+					<texture background="true" diffuse="district/mask_cover.png" colordiffuse="$VAR[DS_ArtDim]">$VAR[DS_RowIconLarge]</texture>
 				</control>
 				<!-- no picture (a game without a cover, "back" ...): a glass tile with a symbol in its place -->
 				<control type="group">
 					<left>0</left>
 					<top>0</top>
-					<width>420</width>
-					<height>420</height>
+					<width>500</width>
+					<height>500</height>
 					<visible>$EXP[DS_RowNoArtLarge]</visible>
 					<include>Anim_FadeVisible</include>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
-						<width>420</width>
-						<height>420</height>
+						<width>500</width>
+						<height>500</height>
 						<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card_cover.png</texture>
 					</control>
 					<control type="image">
-						<left>150</left>
-						<top>150</top>
-						<width>120</width>
-						<height>120</height>
+						<left>180</left>
+						<top>180</top>
+						<width>140</width>
+						<height>140</height>
 						<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DS_RowSymbol]</texture>
 					</control>
 				</control>
 				<control type="group">
 					<left>0</left>
-					<top>440</top>
+					<top>524</top>
 					<width>500</width>
 					<include content="T_Generic_Title">
 						<param name="label" value="$VAR[ListItemLabel]"/>
@@ -505,7 +532,7 @@
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>588</top>
+					<top>668</top>
 					<width>500</width>
 					<height>30</height>
 					<font>ui_22</font>
@@ -514,9 +541,9 @@
 				</control>
 				<control type="textbox">
 					<left>0</left>
-					<top>632</top>
+					<top>708</top>
 					<width>500</width>
-					<height>180</height>
+					<height>140</height>
 					<font>body_24</font>
 					<textcolor>$VAR[DS_Body]</textcolor>
 					<label>$INFO[ListItem.Plot]</label>
