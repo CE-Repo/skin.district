@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '104'
+REV = '106'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -297,7 +297,7 @@ class Ambient:
             img.draft('RGB', (self.SIZE, self.SIZE))
             img.thumbnail((self.SIZE // 4, self.SIZE // 4))  # blurred at a quarter of the size, then scaled up
             img = img.convert('RGB').filter(ImageFilter.GaussianBlur(self.RADIUS / 4))
-            img = img.resize((img.width * 4, img.height * 4), Image.BILINEAR)
+            img = img.resize((img.width * 4, img.height * 4), Image.BICUBIC)
             tile = self.layout(Image, self.darken(img))
             temp = '%s.%d.tmp' % (path, id(self))  # Home and the video info may make the same one at once
             tile.save(temp, 'JPEG', quality=self.QUALITY)
@@ -386,10 +386,10 @@ class PersonTile(InfoTile):
 
 
 class InfoBlur(InfoTile):
-    """The video info's blurred art (Includes_VideoInfo.xml, VidInfo_Blur): as InfoTile, softer and not mirrored."""
+    """The video info's blurred art (Includes_VideoInfo.xml, VidInfo_Blur): as InfoTile, less blurred and not mirrored."""
     PROP = 'district.infoblur'
     SRC = 'district.infoblur.src'
-    RADIUS = 80  # twice Home's: only the colours are left, no shapes behind the rows' texts
+    RADIUS = 10  # a quarter of Home's tile: soft, but one still sees what the picture shows
     QUALITY = 95
     KEEP = 300
     FOLDER = 'infoblur'
@@ -404,13 +404,6 @@ class InfoBlur(InfoTile):
         return img
 
 
-class HomeBlur(InfoBlur):
-    """Home's blurred art behind the rows below the first (Includes_Home.xml, Home_Blur): of the picture Home shows, as
-    Ambient, in the info page's files."""
-    PROP = 'district.homeblur'
-    SRC = 'district.homeblur.src'
-
-
 class LibBlur(InfoBlur):
     """The background of the library and the other list windows (Includes_Views.xml, DS_PageBackground): the info page's
     blur of the focused item's fanart, but bright ones darker (gain), so in files of its own. Made once the focus rests
@@ -420,6 +413,7 @@ class LibBlur(InfoBlur):
     SRC = 'district.libblur.src'
     WIN = 'district.libblur.win'
     FOLDER = 'libblur'
+    RADIUS = 80  # only the colours are left, no shapes behind the lists
     LIFT = 0     # stays as dark as it was
     SETTLE = 0.25
     CALM = 60    # up to this level (after the info page's darkening) a picture stays as it is
@@ -864,7 +858,6 @@ def run(home, token, tasks=None):
     online = OnlineFanart(home)
     next_info = NextInfoFanart(home)
     ambient = Ambient(home)
-    home_blur = HomeBlur(home)
     info_blur = InfoBlur(home)
     info_tile = InfoTile(home)
     person_tile = PersonTile(home)
@@ -898,7 +891,6 @@ def run(home, token, tasks=None):
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
         ambient.update(ambient_art)
-        home_blur.update(ambient_art)
         layer.update(now)
         person_art = home.getProperty(PersonFanart.PROP)  # set: a person page is open, with a tile of its own
         info_tile.follow('' if person_art else info_art, info_open)
