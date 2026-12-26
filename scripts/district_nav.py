@@ -1,12 +1,17 @@
-"""The pages of the menu bar (DS_NavPills in Includes_Common.xml), so that no name is ever cut off at its end.
+"""The names the menu bar shows (DS_NavPills in Includes_Common.xml): VISIBLE at most, and none cut off at its end.
 
-The bar shows whole names only: when the chosen buttons and own items are wider than its room (WIDTH), they are dealt out to
-pages of about the same width, and the bar shows the page of the focused one. All in Window(Home) properties:
-    district.nav.pages        how many (2 and more; empty: everything fits, the bar shows all of it)
-    district.nav.page         the one on show; the buttons set it when they get the focus, rest() when the bar has lost it
-    district.nav.p1 .. p17    the page of the button in that place, district.nav.o1 .. o10 that of the own item
-    district.nav.first<page>  its first button: "38" (place 8) or "60003" (own item 3), for a click on the arrows
-    district.nav.text<page>   its names, as wide as on screen: the arrow to the next page stands behind them
+When there are more of the chosen buttons and own items, the bar moves on by one name with the focus. All in Window(Home)
+properties; a button is called by its number, "38" (place 8) or "60003" (own item 3), the names on show are ".31.32.33.34.35.":
+    district.nav.pages        how many buttons there are; empty: the bar shows all of them
+    district.nav.page         the names on show; the buttons set it when they get the focus, rest() when the bar has lost it
+    district.nav.first        the first names (for the search)
+    district.nav.move         how the bar got there (DS_NavMoves): r / l, a / b in turn, the px as powers of two: "ra.128.32.4."
+    district.nav.gone         the name that went
+and for the button in place 1 .. 17 (p1 .. p17) and own item 1 .. 10 (o1 .. o10), with district.nav.<p1>. in front:
+    right                     the names on show once the focus came to it from the left: it is the last one
+    left                      the same from the right: it is the first one
+    rightmove, rightgone, leftmove, leftgone    district.nav.move and .gone for that
+    next                      the names that begin behind it: with them on show the focus comes from the right
 Runs in the host loop (district_host.py), which calls update() every few seconds and when Home opens, rest() with every tick.
 """
 import os
@@ -21,43 +26,26 @@ log = logger('district_nav')
 WIDTH = 1220
 GAP = 44
 FONT, SIZE = 'Inter-SemiBold.ttf', 28
-ARROW = 48         # room for the arrow to the next page
 SPARE = 12         # Kodi may draw a line of text a little wider
-STEP = 20          # how finely the pages are evened out
+VISIBLE = 5        # names on show at most (the search, hidden without the focus, does not count)
+MOVE_MAX = 511     # px, the sum of the slides in DS_NavMoves
 PLACES = 17
 OWN = 10
-MAX_PAGES = 10     # as many as DS_NavPills knows arrows for
 PREFIX = 'district.nav.'
-# the page with the button of the window shown, while the bar has no focus
+# the names on show with the button of the window shown, while the bar has no focus
 REST_LABEL = '$VAR[DSPy_NavRest]'
 LABELS = ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range(1, PLACES + 1)) \
     + tuple('Skin.String(CustomMenu.%d.%s)' % (n, name) for n in range(1, OWN + 1) for name in ('Path', 'Label'))
 
 
-def deal(widths, first, limit):
-    """The indexes of widths as pages of at most limit px; first: what the first page needs besides (the search)."""
-    pages, used = [[]], first
-    for i, width in enumerate(widths):
-        room = limit - (ARROW if i < len(widths) - 1 else 0)
-        gap = GAP if used else 0
-        if pages[-1] and used + gap + width > room:
-            pages.append([])
-            used = gap = 0
-        pages[-1].append(i)
-        used += gap + width
-    return pages
-
-
-def even_pages(widths, first, limit=WIDTH - SPARE):
-    """One page when all of it fits, else as few as possible, about equally wide."""
-    pages = deal(widths, first, limit)
-    while len(pages) > 1 and limit > STEP:
-        limit -= STEP
-        closer = deal(widths, first, limit)
-        if len(closer) > len(pages):
-            break
-        pages = closer
-    return pages
+def shown_at_once(widths, first, limit=WIDTH - SPARE):
+    """How many names the bar shows: VISIBLE, fewer when as many in a row are wider than limit px anywhere;
+    first: what the first ones need besides (the search)."""
+    for count in range(min(VISIBLE, len(widths)), 1, -1):
+        if all(sum(widths[i:i + count]) + GAP * (count - 1) + (first + GAP if first and not i else 0) <= limit
+               for i in range(len(widths) - count + 1)):
+            return count
+    return 1
 
 
 class NavPages:
@@ -93,26 +81,45 @@ class NavPages:
         items = [('p%d' % n, str(30 + n), name) for n, name in enumerate(values[1:PLACES + 1], 1) if name]
         own = values[PLACES + 1:]
         items += [('o%d' % (n + 1), str(60001 + n), own[2 * n + 1]) for n in range(OWN) if own[2 * n]]
-        pages = even_pages([self.width(name) for _key, _button, name in items], self.width(search) if search else 0)
-        if len(pages) == 1 or len(pages) > MAX_PAGES:
-            pages = []
+        widths = [self.width(name) for _key, _button, name in items]
+        count = shown_at_once(widths, self.width(search) if search else 0)
+        last = len(items) - count   # where the last names begin
+        shows = ['.%s.' % '.'.join(button for _key, button, _name in items[i:i + count]) for i in range(last + 1)]
+
+        def move(way, start, width):
+            px = min(MOVE_MAX, int(round(width + GAP)))
+            return way + 'ab'[start % 2] + '.' + ''.join('%d.' % (1 << bit) for bit in range(9) if px >> bit & 1)
+
         self.set('pages', '')  # all of them show while the places change
-        places = {items[i][0]: str(number) for number, page in enumerate(pages, 1) for i in page}
+        self.set('move', '')
+        self.set('gone', '')
+        state = {}
+        if last > 0:
+            for i, (key, _button, _name) in enumerate(items):
+                start = max(0, i - count + 1)
+                state[key + '.right'] = shows[start]
+                state[key + '.rightmove'] = move('r', start, widths[start - 1]) if start else ''
+                state[key + '.rightgone'] = items[start - 1][2] if start else ''
+                if i < last:  # only these can be left of the names on show
+                    state[key + '.left'] = shows[i]
+                    state[key + '.leftmove'] = move('l', i, widths[i])
+                    # not when it would make the names wider than the bar, which would then scroll
+                    fits = sum(widths[i:i + count + 1]) + GAP * count <= WIDTH - SPARE
+                    state[key + '.leftgone'] = items[i + count][2] if fits else ''
+                    state[key + '.next'] = shows[i + 1]
         for key in ['p%d' % n for n in range(1, PLACES + 1)] + ['o%d' % n for n in range(1, OWN + 1)]:
-            self.set(key, places.get(key, ''))
-        space = ' ' * max(1, int(round(GAP / (self.width('n n') - self.width('nn')))))
-        for number in range(1, MAX_PAGES + 1):
-            page = pages[number - 1] if number <= len(pages) else []
-            self.set('first%d' % number, items[page[0]][1] if page else '')
-            self.set('text%d' % number, space.join(items[i][2] for i in page))
-        shown = self.home.getProperty(PREFIX + 'page')
-        if not pages:
+            for name in ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next'):
+                self.set('%s.%s' % (key, name), state.get('%s.%s' % (key, name), ''))
+        self.set('first', shows[0] if last > 0 else '')
+        if last <= 0:
             self.set('page', '')
-        elif not shown.isdigit() or not 1 <= int(shown) <= len(pages):
-            self.set('page', '1')
-        self.set('pages', str(len(pages)) if pages else '')
+            return
+        if self.home.getProperty(PREFIX + 'page') not in shows:
+            self.set('page', shows[0])
+        self.set('pages', str(len(items)))
 
     def rest(self, page):
         """page: what REST_LABEL just read."""
-        if page:
+        if page and page != self.home.getProperty(PREFIX + 'page'):
+            self.set('move', '')
             self.set('page', page)

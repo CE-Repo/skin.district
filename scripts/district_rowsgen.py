@@ -314,9 +314,14 @@ PILL = '''			<control type="button" id="{id}">
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.{n}.Target)],"$INFO[Skin.String(CustomMenu.{n}.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$INFO[Skin.String(CustomMenu.{n}.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
-				<onfocus condition="$EXP[DS_NavPaged]">SetProperty(district.nav.page,$INFO[Window(Home).Property(district.nav.o{n})],home)</onfocus>
+				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.gone,$ESCINFO[Window(Home).Property(district.nav.o{n}.leftgone)],home)</onfocus>
+				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.move,$INFO[Window(Home).Property(district.nav.o{n}.leftmove)],home)</onfocus>
+				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.page,$INFO[Window(Home).Property(district.nav.o{n}.left)],home)</onfocus>
+				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + !String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.gone,$ESCINFO[Window(Home).Property(district.nav.o{n}.rightgone)],home)</onfocus>
+				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + !String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.move,$INFO[Window(Home).Property(district.nav.o{n}.rightmove)],home)</onfocus>
+				<onfocus condition="$EXP[DS_NavPaged] + !String.Contains(Window(Home).Property(district.nav.page),.{id}.) + !String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}.next))">SetProperty(district.nav.page,$INFO[Window(Home).Property(district.nav.o{n}.right)],home)</onfocus>
 				<enable>$EXP[CustomMenu{n}Used]</enable>
-				<visible allowhiddenfocus="true">$EXP[CustomMenu{n}Used] + [!$EXP[DS_NavPaged] | String.IsEqual(Window(Home).Property(district.nav.page),Window(Home).Property(district.nav.o{n}))]</visible>
+				<visible allowhiddenfocus="true">$EXP[CustomMenu{n}Used] + [!$EXP[DS_NavPaged] | String.Contains(Window(Home).Property(district.nav.page),.{id}.)]</visible>
 			</control>'''
 
 def pills_part():

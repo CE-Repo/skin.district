@@ -6,7 +6,7 @@ outdated), hands the windows' task requests to district_service.Tasks, and runs 
 single fanart in Kodi (OnlineFanart: TMDb Helper's online fanart of the focused item, every CYCLE_SECS another
 one, in Window(Home).Property(district.fanart.tmdb)) and the film colour (district_filmcolour.FilmColour: the accent
 follows the focused film), the playing video's Dolby Vision layer (PlayerLayer),
-the weather page's day bar (SunBar) and the pages of the menu bar (district_nav.NavPages). A run that ends for any reason
+the weather page's day bar (SunBar) and the names on show in the menu bar (district_nav.NavPages). A run that ends for any reason
 clears the token; should two start anyway, the newer one takes over and the older loop ends.
 """
 import hashlib
