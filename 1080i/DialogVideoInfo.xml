@@ -133,7 +133,7 @@
 			</control>
 			<control type="group">
 				<!-- the blurred art over the whole screen: films without art, and while the tile of VidInfo_Backdrop is not there -->
-				<visible>[$EXP[VidInfo_IsPerson] + ![$EXP[VidInfo_HasPersonTile]]] | $EXP[VidInfo_NoArt] | [!$EXP[VidInfo_IsPerson] + !$EXP[DS_NoAmbient] + ![$EXP[VidInfo_HasTile]]]</visible>
+				<visible>!$EXP[DS_NoAmbient] + [[$EXP[VidInfo_IsPerson] + ![$EXP[VidInfo_HasPersonTile]]] | $EXP[VidInfo_NoArt] | [!$EXP[VidInfo_IsPerson] + ![$EXP[VidInfo_HasTile]]]]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="group">
 					<!-- VidInfo_Instant: the same picture without a fade underneath -->
@@ -174,7 +174,7 @@
 			</control>
 			<control type="group">
 				<!-- person pages: the tint has the colour of the portrait, so only until the blur of the film art is there -->
-				<visible>[$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_HasPersonBlur]] | [$EXP[VidInfo_NoArt]]</visible>
+				<visible>!$EXP[DS_NoAmbient] + [[$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_HasPersonBlur]] | [$EXP[VidInfo_NoArt]]]</visible>
 				<include>Anim_FadeVisible</include>
 				<control type="image">
 					<left>0</left>
@@ -218,14 +218,29 @@
 				<top>0</top>
 				<width>1920</width>
 				<height>1080</height>
-				<visible>$EXP[VidInfo_BelowFirst] + !$EXP[VidInfo_HasBlur]</visible>
+				<visible>$EXP[VidInfo_BelowFirst] + !$EXP[VidInfo_HasBlur] + !$EXP[DS_NoAmbient]</visible>
 				<include>Anim_FadeVisible</include>
 				<texture colordiffuse="b0000000">common/white.png</texture>
 			</control>
 			<include content="DS_RowsBlur">
-				<param name="on" value="$EXP[VidInfo_BelowFirst] + $EXP[VidInfo_HasBlur]"/>
+				<param name="on" value="$EXP[VidInfo_BelowFirst] + $EXP[VidInfo_HasBlur] + !$EXP[DS_NoAmbient]"/>
 				<param name="art" value="$VAR[VidInfo_Blur]"/>
 			</include>
+			<!-- off in Skin settings > Spotlight (district.home.noambient): black instead, with the same fades (DS_RowsBlur) -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<visible>$EXP[VidInfo_BelowFirst] + $EXP[DS_NoAmbient]</visible>
+				<animation type="Visible">
+					<effect type="fade" start="0" end="100" time="450" tween="sine" easing="inout"/>
+				</animation>
+				<animation type="Hidden">
+					<effect type="fade" start="100" end="0" time="600" tween="sine" easing="inout"/>
+				</animation>
+				<texture colordiffuse="ff000000">common/white.png</texture>
+			</control>
 		</control>
 		<control type="group">
 			<description>page: moves up by exactly one row per step (VidInfo_RowsScroll), so the focused row always stands where the first one did, a low one a little lower (VidInfo_RowSink)</description>
