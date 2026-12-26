@@ -744,6 +744,7 @@ class FilmColour:
         # the picture of the page's title (source), since when they stand, their colour, and whether they are done
         # (nothing more read for them)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
+        self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done (read)
         self.played_file, self.played_art, self.player_rgb, self.art_until = '', '', None, 0.0
         home.clearProperty(RECHECK)
         self.show(instant=True)  # the last film's colour at once (after a restart)
@@ -842,19 +843,35 @@ class FilmColour:
             if not self.player_rgb and not self.cache.broken:
                 self.player_rgb = NEUTRAL
 
-    def update(self, values, now, hold=False):
-        """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast). hold: another
-        picture of the title is about to come (Cycle fanart); the accent stays until then."""
+    def read(self, picture):
+        """Have the colour of a picture read in a thread: Kodi may take seconds to load it, and the loop must not wait. True
+        until it is there (or none could be found)."""
+        for done in list(self.found):
+            self.cache.learn(done, self.found.pop(done))
+            self.reading.discard(done)
+            if done == picture:
+                return False
+        if picture not in self.reading and len(self.reading) < 2:
+            self.reading.add(picture)
+            threading.Thread(target=self.fetch, args=(picture,)).start()
+        return True
+
+    def fetch(self, picture):
+        colour = None
+        try:
+            colour = image_colour(picture)
+        finally:
+            self.found[picture] = colour
+
+    def update(self, values, now):
+        """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
         extra = 2 + len(CARD)
         values, tints = values[:-extra], values[-extra:]
-        busy = self.accent(values, now, hold)
+        busy = self.accent(values, now)
         still = not values or values[0] == 'menu' or values[1] == 'wait'
         return self.tints(tints, still, now) or busy
 
-    def accent(self, values, now, hold):
-        if hold:
-            self.fader.step()
-            return self.fader.busy
+    def accent(self, values, now):
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
@@ -885,13 +902,16 @@ class FilmColour:
                 self.seen, self.since, self.seen_rgb, self.done = value, now, None, value is None
             if self.seen is not None and not self.done:  # under a dialog too: that of the title focused just before it opened
                 known = self.cache.get(self.seen) if self.seen else None
-                if now - self.since >= (SETTLE if known else DECODE_SETTLE):
-                    rgb, self.done = known or (self.cache.colour(self.seen) if self.seen else None), True
+                rested = now - self.since
+                if rested < (SETTLE if known else DECODE_SETTLE):
+                    pending = True
+                elif self.seen and not known and not self.cache.broken and self.read(self.seen):
+                    pending = rested < TINT_WAIT  # after that it is still taken, but not looked for with every frame
+                else:
+                    rgb, self.done = known or (self.cache.get(self.seen) if self.seen else None), True
                     if not rgb and self.title and not self.cache.broken:
                         rgb = NEUTRAL
                     self.seen_rgb = rgb
-                else:
-                    pending = True
             elif value is not None:
                 rgb = self.seen_rgb
         if player:
