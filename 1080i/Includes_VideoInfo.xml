@@ -56,8 +56,9 @@
 	<!-- the backdrop of films and shows (not of person pages), as Home's (Includes_Home.xml, Home_Backdrop): the fanart top right (left, w, h),
 	     fading out to the left into its own blurred, mirrored picture (the tile: twice the fanart's size, the blur right behind
 	     the fanart), a little darker under the text, darker at the bottom; the fanart fades out there as well
-	     (fanart_mask_corner.png, made for these measures). floor: bottom_top + bottom_h, else a line shows.
-	     tile_*: left - w, 2 w, 2 h; dim_w: (left + 0.32 w) / 0.62; bottom_*: from 0.255 h down to h -->
+	     (fanart_mask_home.png, made for these measures). The measures are Home's, so that both pages look the same: change them
+	     in both. Without the ambient background (DS_NoAmbient) black, as Home. floor: bottom_top + bottom_h, else a line shows.
+	     tile_*: left - w, 2 w, 2 h; dim_w: (left + 0.32 w) / 0.62; bottom_*: ends 60 above h, as the mask -->
 	<expression name="VidInfo_NoArt">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(district.infofanart)) + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)</expression>
 	<!-- the tile of the picture on show (district_host.py, InfoTile), never the last page's -->
 	<expression name="VidInfo_OwnTile">!String.IsEmpty(Window(Home).Property(district.infotile)) + !$EXP[VidInfo_IsPerson] + [String.IsEmpty(Window(Home).Property(district.infofanart)) | String.IsEqual(Window(Home).Property(district.infotile.src),Window(Home).Property(district.infofanart))]</expression>
@@ -85,7 +86,7 @@
 				<height>$PARAM[tile_h]</height>
 				<aspectratio>stretch</aspectratio>
 				<texture background="true" colordiffuse="$VAR[VidInfo_TileDim]">$VAR[VidInfo_Tile]</texture>
-				<visible>$EXP[VidInfo_Instant]</visible>
+				<visible>[$EXP[VidInfo_Instant]] + !$EXP[DS_NoAmbient]</visible>
 			</control>
 			<control type="image">
 				<left>$PARAM[tile_left]</left>
@@ -95,6 +96,7 @@
 				<aspectratio>stretch</aspectratio>
 				<fadetime>400</fadetime>
 				<texture background="true" colordiffuse="$VAR[VidInfo_TileDim]">$VAR[VidInfo_Tile]</texture>
+				<visible>!$EXP[DS_NoAmbient]</visible>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -127,7 +129,7 @@
 				<!-- the mask fits the frame, not the cropped picture: else it starts partly visible, a line at the left edge -->
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="district/fanart_mask_corner.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
+				<texture background="true" diffuse="district/fanart_mask_home.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
 				<visible>!$EXP[VidInfo_Instant]</visible>
 			</control>
 			<!-- masked, so instead of the one above, not underneath -->
@@ -137,7 +139,7 @@
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="district/fanart_mask_corner.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
+				<texture background="true" diffuse="district/fanart_mask_home.png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
 				<visible>$EXP[VidInfo_Instant]</visible>
 			</control>
 		</definition>
