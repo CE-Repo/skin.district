@@ -14,8 +14,9 @@ Where the colour comes from
     info is open (Window(Home).Property(district.art.info)) it is the info's own item.
     Only the fullscreen video (with its OSD) takes the playing video's: its fanart (else poster), without any usable
     picture the chosen accent; taken once at the start of the video.
-    On the music pages (COVER_PAGES: the page of the playing song with the music OSD, the music library, the music info) it is
-    the cover, also where there is a fanart: its colour as it is, not blurred, the one its focus ring has (COVER).
+    On the music pages (COVER_PAGES: the page of the playing song with the music OSD, the music library, its queue and playlist
+    editor, the music info) it is the cover, also where there is a fanart: its colour as it is, not blurred, the one its focus
+    ring has (COVER).
     Elsewhere what counts is the picture as the blurred background shows it (blurred): blurred like Home's tile (district_host.Ambient),
     so the accent is a colour one sees there. Pictures with see-through parts (channel logos, icons) are taken as they are.
     Two more colours have sources of their own (Tint); without a colour there they are the accent:
@@ -113,7 +114,7 @@ SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'
 CARD = ('Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
-# the music library and info, and the playing song's page
+# the music library, queue, playlist editor and info, and the playing song's page
 COVER_PAGES = ('cover', 'song')
 COVER = 'poster:'  # the cache key's start for the colour of a cover or poster as it is, not blurred (poster_colour)
 # a title of these types without a picture to take a colour from shows the chosen accent; anything else without
