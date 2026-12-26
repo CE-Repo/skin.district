@@ -3,17 +3,55 @@
 <includes>
 	<!-- a window with nothing to show has no picture behind it (empty): it would be one left over from elsewhere -->
 	<expression name="DS_ListEmpty">Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
-	<!-- the video and music library's page: the ground, over it the blurred fanart of the focused item (district_host.py, LibBlur),
-	     dimmed so that the text on it stays readable -->
+	<!-- the video and music library's page and the search's: the ground, over it Home's background (Home_Backdrop) of the focused item's fanart:
+	     its mirrored blur tile (district_host.py, LibTile) in the same place, more blurred and a little darker (DS_BlurDimLib), under the same shades -->
 	<include name="DS_LibBackground">
 		<param name="own">videos</param>
+		<param name="empty">$EXP[DS_ListEmpty]</param>
 		<definition>
-			<include content="DS_PageBackground">
-				<param name="empty" value="$EXP[DS_ListEmpty]"/>
-				<param name="own" value="$PARAM[own]"/>
-			</include>
+			<include>DS_GroundImage</include>
+			<control type="group">
+				<!-- off in Skin settings > Display (district.lib.noblur) -->
+				<visible>!$EXP[DS_NoLibBlur] + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(district.libtile)) + String.IsEqual(Window(Home).Property(district.libtile.win),$PARAM[own])</visible>
+				<include>Anim_FadeVisible</include>
+				<control type="image">
+					<left>-737</left>
+					<top>0</top>
+					<width>2774</width>
+					<height>1640</height>
+					<aspectratio>stretch</aspectratio>
+					<fadetime>400</fadetime>
+					<texture background="true" colordiffuse="$VAR[DS_BlurDimLib]">$INFO[Window(Home).Property(district.libtile)]</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>1760</width>
+					<height>1080</height>
+					<texture colordiffuse="$VAR[DS_HomeGroundLeft]">district/fade_left_top.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>150</top>
+					<width>1920</width>
+					<height>610</height>
+					<aspectratio>stretch</aspectratio>
+					<texture colordiffuse="$VAR[DS_HomeGroundFloor]">district/fade_floor.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>760</top>
+					<width>1920</width>
+					<height>320</height>
+					<texture colordiffuse="$VAR[DS_HomeGroundFloor]">district/floor.png</texture>
+				</control>
+				<include>DS_ShadeTopRight</include>
+			</control>
+			<include>DS_RainOverlay</include>
 		</definition>
 	</include>
+	<!-- the other list windows' picture: the blurred fanart of the focused item (district_host.py, LibBlur), dimmed so that the
+	     text on it stays readable -->
 	<include name="DS_LibBlurImage">
 		<param name="empty">false</param>
 		<param name="own"/>

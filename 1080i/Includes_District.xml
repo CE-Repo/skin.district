@@ -27,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),106)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),116)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -83,7 +83,7 @@
 	<variable name="DSPy_AmbientArt"><value condition="$EXP[DSPyE_HomeFront] + !$EXP[DS_NoAmbient] + [$EXP[Home_HasHero] | $EXP[Home_CardHero]]">$VAR[Home_HeroArtNow]</value></variable>
 	<!-- the fanart the video info shows now, for its blurred art (district_host.py, InfoBlur) -->
 	<variable name="DSPy_InfoArt"><value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">$VAR[VidInfo_Fanart]</value><value condition="$EXP[DSPyE_InfoFront]">$VAR[VidInfo_PersonArtNow]</value></variable>
-	<!-- the picture behind the library: the focused item's (district_host.py, LibBlur); in Spotlight the fanart it shows, in the
+	<!-- the picture behind the library: the focused item's (district_host.py, LibBlur, LibTile); in Spotlight the fanart it shows, in the
 	     search that of a hit (Includes_Search.xml) -->
 	<variable name="DSPy_LibArt">
 		<!-- the music page without a fanart: its cover (NP_Backdrop); before the dialogs, the music OSD is one -->
@@ -142,46 +142,39 @@
 		<value condition="[$EXP[DSPyE_AddonWin]] + [ListItem.IsParentFolder | [!ListItem.IsParentFolder + String.IsEmpty(ListItem.Art(fanart))]]">1</value>
 	</variable>
 	<!-- the picture the accent takes its colour from where the script does not read the focused item's own: in the search the
-	     focused hit's cover, in live TV the programme's fanart (without one the channel's logo gives the colour) -->
+	     focused hit's fanart, in live TV the programme's fanart (without one the channel's logo gives the colour) -->
 	<variable name="DSPy_ColourArt">
 		<value condition="System.HasActiveModalDialog | System.HasVisibleModalDialog"/>
-		<value condition="Window.IsActive(1150)">$VAR[Search_HitArt]</value>
+		<value condition="Window.IsActive(1150)">$VAR[Search_BackArt]</value>
 		<value condition="$EXP[DS_TvArt]">$VAR[DS_PageArt]</value>
 		<!-- a programme in the guide has the logo as its icon only -->
 		<value condition="[Window.IsActive(tvguide) | Window.IsActive(radioguide)] + String.StartsWith(ListItem.Art(icon),image://pvrchannel)">$INFO[ListItem.Art(icon)]</value>
 	</variable>
-	<!-- the clearlogo the Video OSD shows, for the colour during playback (district_filmcolour.py, player_colour): the video's
+	<!-- the clearlogo the Video OSD shows (DSPy_ShownLogo): the video's
 	     own first, as TMDb Helper's cropped copy (DS_LogoImgOSD) comes later -->
 	<variable name="DSPy_PlayerLogo">
 		<value condition="$EXP[DS_OsdLogoOn] + Player.HasVideo + !$EXP[DSOSD_IsPVR] + !String.IsEmpty(Player.Art(tvshow.clearlogo))">$INFO[Player.Art(tvshow.clearlogo)]</value>
 		<value condition="$EXP[DS_OsdLogoOn] + Player.HasVideo + !$EXP[DSOSD_IsPVR] + !String.IsEmpty(Player.Art(clearlogo))">$INFO[Player.Art(clearlogo)]</value>
 		<value condition="$EXP[DS_OsdLogoOn] + Player.HasVideo + !$EXP[DSOSD_IsPVR] + !String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage))">$INFO[Window(Home).Property(TMDbHelper.Player.CropImage)]</value>
 	</variable>
-	<!-- the title the page shows, its clearlogo (DSPy_TitleLogo) and fanart (DSPy_TitleArt): on Home the spotlight's or the focused
-	     card's, on the video info its own, on a person page that of the title whose fanart it shows. The accent (widgets, buttons, dialogs)
-	     takes its colour from them: the clearlogo's, the fanart's only without a logo or when that is white, grey or
-	     black (district_filmcolour.py). DSPy_TitleOn: 1 = there is one; person = a person page, the script finds the logo of
-	     DSPy_PersonTitle; lib = the video library, its clearlogo is DSPy_ShownLogo, the artwork is read by the script; player = the
+	<!-- the title the page shows and its fanart (DSPy_TitleArt): on Home the spotlight's or the focused card's, on the video info its
+	     own, on a person page the one shown there, in the video and music library the one behind it. The accent (widgets, buttons) takes its colour
+	     from it (district_filmcolour.py). DSPy_TitleOn: 1 = there is one; player = the
 	     fullscreen video, the only page with the playing video's colour; wait = none yet, or a
 	     dialog lies over the page: the colour stays -->
 	<variable name="DSPy_TitleOn">
 		<value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">1</value>
-		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_PersonCard] | !String.IsEmpty(Window(Home).Property(district.personfanart))] + $EXP[DS_LogoOn]">person</value>
 		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_PersonCard] | !String.IsEmpty(Window(Home).Property(district.personfanart))]">1</value>
 		<value condition="Window.IsActive(movieinformation)">wait</value>
 		<value condition="Window.IsActive(musicinformation)"/>
 		<value condition="Window.IsActive(fullscreenvideo)">player</value>
 		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value>
 		<value condition="Window.IsActive(home) + !$EXP[DSPyE_HomeFront]">wait</value>
-		<value condition="$EXP[DSPyE_LibFront]">lib</value>
+		<value condition="$EXP[DSPyE_LibFront]">1</value>
 		<value condition="Window.IsActive(videos)">wait</value>
 	</variable>
-	<!-- the focused title of a person page, movie/<tmdb id> or tvshow/<tmdb id> -->
-	<variable name="DSPy_PersonTitle">
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonTitleNow]</value>
-	</variable>
+	<!-- the clearlogo of that title, on Home and the video info -->
 	<variable name="DSPy_TitleLogo">
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonLogoNow]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfoEp]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
@@ -206,6 +199,10 @@
 		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonArtNow]</value>
 		<value condition="$EXP[DSPyE_InfoFront]">$VAR[VidInfo_Fanart]</value>
 		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value>
+		<value condition="$EXP[DSPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
+		<value condition="$EXP[DSPyE_LibFront]">$VAR[VidView_BackArt]</value>
+		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + Control.IsVisible(507) + $EXP[MusicView_SpotHasFanart]">$VAR[MusicView_SpotFanart]</value>
+		<value condition="Window.IsActive(music) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog">$VAR[MusicView_BackArt]</value>
 	</variable>
 	<!-- a person page is open and has no picture yet; "rows": its film row has loaded as well (district_host.py, PersonFanart) -->
 	<variable name="DSPy_PersonArtWait"><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation) + Integer.IsGreater(Container(9480).NumItems,0) + !Container(9480).IsUpdating">rows</value><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation)">open</value></variable>
@@ -249,14 +246,19 @@
 	<expression name="DS_BgPalette">!String.IsEmpty(Skin.String(district.bg.colour))</expression>
 	<!-- Home and the video info are black behind their fanart, whatever the background colour is (Home_Background,
 	     DialogVideoInfo.xml). The lower part of Home (DS_HomeGroundFloor) and of the video info (DS_InfoGroundFloor), over the
-	     blurred fanart, and what lies under the text on the left (DS_HomeGroundLeft): the first two digits, higher is darker -->
+	     blurred fanart, and what lies under the text on the left (DS_HomeGroundLeft; fade_left_top.png, gone at the bottom, where the floor is
+	     dark enough): the first two digits, higher is darker -->
 	<!-- the blurred fanart itself, on Home and the video info: multiplies it, lower is darker (three times the same digits);
 	     TMDb Helper's own blur is brighter than the skin's -->
 	<variable name="DS_BlurDim">
-		<value>ffc8c8c8</value>
+		<value>ff888888</value>
+	</variable>
+	<!-- the same behind the video and music library and the search (DS_LibBackground): a little darker than on Home -->
+	<variable name="DS_BlurDimLib">
+		<value>ff6a6a6a</value>
 	</variable>
 	<variable name="DS_BlurDimHelper">
-		<value>ffa0a0a0</value>
+		<value>ff6d6d6d</value>
 	</variable>
 	<variable name="DS_HomeGroundFloor">
 		<value>9c000000</value>
@@ -267,6 +269,21 @@
 	<variable name="DS_HomeGroundLeft">
 		<value>66000000</value>
 	</variable>
+	<!-- the corner top right of Home, the video info and the library, over the fanart (DS_ShadeTopRight): the first two digits,
+	     higher is darker -->
+	<variable name="DS_GroundTopRight">
+		<value>73000000</value>
+	</variable>
+	<include name="DS_ShadeTopRight">
+		<control type="image">
+			<left>640</left>
+			<top>0</top>
+			<width>1280</width>
+			<height>760</height>
+			<aspectratio>stretch</aspectratio>
+			<texture colordiffuse="$VAR[DS_GroundTopRight]">district/fade_top_right.png</texture>
+		</control>
+	</include>
 	<variable name="DS_BgColour">
 		<value condition="$EXP[DS_BgPalette]">ff$INFO[Skin.String(district.bg.colour)]</value>
 		<value>d_glow</value>

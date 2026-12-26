@@ -117,7 +117,7 @@
 				<top>0</top>
 				<width>$PARAM[dim_w]</width>
 				<height>1080</height>
-				<texture colordiffuse="$VAR[DS_HomeGroundLeft]">district/fade_left.png</texture>
+				<texture colordiffuse="$VAR[DS_HomeGroundLeft]">district/fade_left_top.png</texture>
 			</control>
 			<!-- the lower part: the tile goes on under the rows, darker (DS_InfoGroundFloor) -->
 			<control type="image">
@@ -126,14 +126,14 @@
 				<width>1920</width>
 				<height>$PARAM[bottom_h]</height>
 				<aspectratio>stretch</aspectratio>
-				<texture colordiffuse="$VAR[DS_InfoGroundFloor]">district/fade_bottom.png</texture>
+				<texture colordiffuse="$VAR[DS_InfoGroundFloor]">district/fade_floor.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
 				<top>$PARAM[floor]</top>
 				<width>1920</width>
 				<height>700</height>
-				<texture colordiffuse="$VAR[DS_InfoGroundFloor]">common/white.png</texture>
+				<texture colordiffuse="$VAR[DS_InfoGroundFloor]">district/floor.png</texture>
 			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -156,6 +156,7 @@
 				<texture background="true" diffuse="district/$PARAM[mask].png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
 				<visible>$EXP[VidInfo_Instant]</visible>
 			</control>
+			<include>DS_ShadeTopRight</include>
 		</definition>
 	</include>
 	<expression name="VidInfo_HasBlur">$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.infoblur)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))]]</expression>
@@ -6776,20 +6777,8 @@
 		<value condition="Control.HasFocus(9490) + $EXP[DS_InfoP3_pcrew] + $EXP[DS_InfoP1_ptv] + !String.IsEmpty(Container(9485).ListItem.Art(fanart))">$INFO[Container(9485).ListItem.Art(fanart)]</value>
 		<value>$VAR[VidInfo_PersonFanart]</value>
 	</variable>
-	<!-- the focused title of the rows and its clearlogo, not shown here: the accent takes its colour (DSPy_PersonTitle, DSPy_TitleLogo;
-	     district_filmcolour.py, TitleLogos) -->
+	<!-- a title of the rows has the focus -->
 	<expression name="VidInfo_PersonCard">[Control.HasFocus(9480) + Integer.IsGreater(Container(9480).NumItems,0)] | [Control.HasFocus(9485) + Integer.IsGreater(Container(9485).NumItems,0)] | [Control.HasFocus(9490) + Integer.IsGreater(Container(9490).NumItems,0)]</expression>
-	<variable name="VidInfo_PersonTitleNow">
-		<value condition="Control.HasFocus(9480)">$INFO[Container(9480).ListItem.DBType]/$INFO[Container(9480).ListItem.UniqueID(tmdb)]</value>
-		<value condition="Control.HasFocus(9485)">$INFO[Container(9485).ListItem.DBType]/$INFO[Container(9485).ListItem.UniqueID(tmdb)]</value>
-		<value condition="Control.HasFocus(9490)">$INFO[Container(9490).ListItem.DBType]/$INFO[Container(9490).ListItem.UniqueID(tmdb)]</value>
-	</variable>
-	<variable name="VidInfo_PersonLogoNow">
-		<value condition="!$EXP[DS_LogoOn]"/>
-		<value condition="Control.HasFocus(9480)">$INFO[Container(9480).ListItem.Art(clearlogo)]</value>
-		<value condition="Control.HasFocus(9485)">$INFO[Container(9485).ListItem.Art(clearlogo)]</value>
-		<value condition="Control.HasFocus(9490)">$INFO[Container(9490).ListItem.Art(clearlogo)]</value>
-	</variable>
 	<variable name="VidInfo_Age">
 		<value condition="String.IsEqual(ListItem.Mpaa,Rated)"/>
 		<value condition="[[String.IsEqual(System.Locale(iso),DE) | String.IsEqual(System.Locale(iso),AT) | String.IsEqual(System.Locale(iso),CH) | String.IsEqual(System.Locale(iso),LI)] + [String.IsEqual(ListItem.Mpaa,18) | String.IsEqual(ListItem.Mpaa,Rated 18)]] | [[String.StartsWith(ListItem.Mpaa,FSK) | String.StartsWith(ListItem.Mpaa,Rated FSK) | String.StartsWith(ListItem.Mpaa,DE:) | String.StartsWith(ListItem.Mpaa,Germany:)] + String.EndsWith(ListItem.Mpaa,18)]">FSK 18</value>

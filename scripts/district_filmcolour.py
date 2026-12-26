@@ -5,21 +5,18 @@ It colours the accent (buttons, the active menu item, progress lines, focus ring
 and the OSD. Backgrounds, cards and text stay as they are.
 
 Where the colour comes from
-    On Home, the video info, person pages and in the video library: the clearlogo of the title shown there (logo_colour), its
-    picture only without a logo or when that is white, grey or black. $VAR[DSPy_TitleOn] says which page it is.
-        Home and the video info: the clearlogo and the fanart on screen ($VAR[DSPy_TitleLogo], $VAR[DSPy_TitleArt]),
-        on Home the spotlight's or the focused card's, so the widgets, the buttons and the menu line have one colour
-        a person page: the title whose fanart it shows, the focused one of its rows or that of the picture of this opening.
-        Its logo is not shown there, TitleLogos finds it
-        the library: the focused item's clearlogo ($VAR[DSPy_ShownLogo]), else its artwork
-    Elsewhere: $VAR[DSPy_ColourArt] (search, live TV) or the focused item's artwork, poster first (SOURCE: poster, the
-    show's poster, fanart, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
+    On Home, the video info, person pages and in the video and music library: the fanart on screen or, in the library, blurred behind
+    it ($VAR[DSPy_TitleArt]; with Cycle fanart the one that is on now); without one the title's poster. $VAR[DSPy_TitleOn] says
+    whether there is a title.
+    Elsewhere: $VAR[DSPy_ColourArt] (search, live TV) or the focused item's artwork, fanart first (SOURCE: fanart, the
+    show's fanart, poster, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
     Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video / music
     info is open (Window(Home).Property(district.art.info)) it is the info's own item.
-    Only the fullscreen video (with its OSD) takes the playing video's: the clearlogo the Video OSD shows
-    ($VAR[DSPy_PlayerLogo]), without one or when it is white, grey or black the poster (else fanart), without any usable
+    Only the fullscreen video (with its OSD) takes the playing video's: its fanart (else poster), without any usable
     picture the chosen accent; taken once at the start of the video.
-    A picture is decoded once (64 x 64 pixels, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
+    What counts is the picture as the blurred background shows it (blurred): blurred like Home's tile (district_host.Ambient),
+    so the accent is a colour one sees there. Pictures with see-through parts (channel logos, icons) are taken as they are.
+    A picture is decoded once (small, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
 
@@ -30,9 +27,9 @@ the accent of the background colour, also over a page with the film's: it has pr
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
     with a chroma of Skin.String(district.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
-    empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is the clearest colour the screen can show, 0 %
+    empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is HIGHEST_INTENSITY of it, 0 %
     a pale one (LOWEST_INTENSITY of it), never a grey. How much the film's hue shows follows its colourfulness:
-    a black and white or grey poster leaves the chosen accent colour (it goes with the background colour:
+    a black and white or grey picture leaves the chosen accent colour (it goes with the background colour:
     district_ground.accent_of). Last, the accent is lightened where it would read below 3:1 on the backgrounds
     (also the global background colour of district_ground.py); the text on it is the page colour or white, whichever
     reads better.
@@ -49,7 +46,6 @@ per tick and hands the values to FilmColour.update().
 """
 import colorsys
 import math
-import threading
 import time
 
 import xbmc
@@ -71,12 +67,13 @@ SAVE_AFTER = 3.0
 DEFAULT = '2fe0c0'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
-ACCENT_L = (0.64, 0.86)
+ACCENT_L = (0.64, 0.80)
 # colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue, from LOWEST_INTENSITY
-# (0 %) to all of it (100 %)
+# (0 %) to HIGHEST_INTENSITY (100 %; all of it would be glaring)
 INTENSITY = 'district.colour.intensity'
-DEFAULT_INTENSITY = 1.0
 LOWEST_INTENSITY = 0.3
+HIGHEST_INTENSITY = 0.85
+DEFAULT_INTENSITY = HIGHEST_INTENSITY
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
 # stays, above GREY_TO the film's hue shows fully, in between they are blended
 GREY_FROM = 0.02
@@ -95,28 +92,21 @@ BACKS = ('020a0b', '0e1b1c', '192525')   # ground, surface, raised (colors/defau
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 COLOUR_ART = '$VAR[DSPy_ColourArt]'
-SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'  # in the library the focused item's
 # '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same;
 # 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
 PLAIN = '$VAR[DSPy_Plain]'
-# the title the page shows (Includes_District.xml): '1', 'person', 'lib', 'player', 'wait' or '' (a page without one),
-# its clearlogo, its fanart, and a person page's focused title
-TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleLogo]', '$VAR[DSPy_TitleArt]', '$VAR[DSPy_PersonTitle]')
-SOURCE = ('Art(poster)', 'Art(tvshow.poster)', 'Art(fanart)', 'Art(tvshow.fanart)', 'Art(thumb)')
+# the title the page shows (Includes_District.xml): '1', 'player', 'wait' or '' (a page without one), and its fanart
+TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleArt]')
+SOURCE = ('Art(fanart)', 'Art(tvshow.fanart)', 'Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
-# a title of these types without a logo and picture to take a colour from shows the chosen accent; anything else without
+# a title of these types without a picture to take a colour from shows the chosen accent; anything else without
 # artwork (menus, settings, a list still loading) keeps the last film's colour
 TITLE_TYPES = MUSIC_TYPES + ('movie', 'tvshow', 'season', 'episode', 'set', 'musicvideo', 'video')
 NEUTRAL = '808080'       # a grey: palette() gives exactly the chosen accent for it
-PLAYER_ART = ('Player.Art(poster)', 'Player.Art(tvshow.poster)', 'Player.Art(fanart)',
-              'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')
-PLAYER_LOGO = '$VAR[DSPy_PlayerLogo]'
+PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
+              'Player.Art(tvshow.poster)', 'Player.Art(thumb)')
 PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once: read again for this long
-# the clearlogo TMDb Helper found for a video without one of its own comes later; right after the start it can still be
-# the last video's, so it counts only after this long
-PLAYER_CROP = 'Window(Home).Property(TMDbHelper.Player.CropImage)'
-PLAYER_CROP_AFTER = 4.0
 # a focused cover must stand this long before the accent follows it (one recolouring when scrolling stops); a cover
 # not in the cache a little longer, so no picture is decoded for a film only passed over
 SETTLE = 0.08
@@ -133,26 +123,30 @@ SETTINGS_LABELS = ('Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colo
 TICK_LABELS = window_labels(RECHECK)
 
 CACHE_FILE = 'special://profile/addon_data/skin.district/filmcolour.json'
-CACHE_VERSION = 2
+CACHE_VERSION = 3  # raise when a picture gives another colour than before
 CACHE_MAX = 4000
 CACHE_SAVE_AFTER = 5.0
 BROKEN_AFTER = 5
 
 ANALYSE_SIZE = 64
+# the blurred background (district_host.Ambient: SIZE / 4, RADIUS / 4, LIFT, LEVEL, BOOST)
+BLUR_SIZE = 120
+BLUR_RADIUS = 10
+BLUR_LIFT = 0.5
+BLUR_LEVEL = 80
+BLUR_BOOST = 3.0
+VIVID = 3.5  # the blur mixes the colours to greyish ones: their chroma is raised by this much, the hue stays
 QUANT_COLOURS = 12
 DARK_L = 0.20
 LIGHT_L = 0.95
 COLOURFUL_C = 0.025
 HUE_GROUP = math.radians(32)
 CHROMA_BIAS = 0.03
-# clearlogos: only what is not see-through counts, and so much of it must be coloured (else white, grey or black)
+# clearlogos (logo_dark): only what is not see-through counts
 LOGO_SIZE = 160
-LOGO_COLOURED = 0.12
-LOGO_GREY = 0.05         # chroma below which a logo's colour counts as grey
 # a logo is dark (logo_dark) when less than LOGO_READ of it has at least this lightness
 LOGO_READ_L = 0.36
 LOGO_READ = 0.15
-NO_COLOUR = '-'          # in the cache: a logo without colour
 
 
 # ==============================================================================================
@@ -300,12 +294,12 @@ def cusp(h):
 
 
 def intensity(value):
-    """The slider's value (Skin.String(district.colour.intensity)) as LOWEST_INTENSITY-1.0."""
+    """The slider's value (Skin.String(district.colour.intensity)) as LOWEST_INTENSITY-HIGHEST_INTENSITY."""
     try:
         share = max(0.0, min(1.0, int(value) / 100.0))
     except (TypeError, ValueError):
         return DEFAULT_INTENSITY
-    return LOWEST_INTENSITY + (1.0 - LOWEST_INTENSITY) * share
+    return LOWEST_INTENSITY + (HIGHEST_INTENSITY - LOWEST_INTENSITY) * share
 
 
 def button_text(rgb, white=0.45):
@@ -316,7 +310,7 @@ def button_text(rgb, white=0.45):
 
 def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
     """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
-    backgrounds backs (ground, surface, raised), at the colour intensity level (LOWEST_INTENSITY-1.0)."""
+    backgrounds backs (ground, surface, raised), at the colour intensity level (LOWEST_INTENSITY-HIGHEST_INTENSITY)."""
     L, a, b = lab(fallback)
     own = L, a * level, b * level  # the slider sets how vivid this one is as well
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
@@ -395,7 +389,7 @@ def hue_groups(clusters):
 
 def group_colour(groups):
     best = max(groups, key=lambda g: g[1])
-    return lab_hex((best[3] / best[2], best[4] / best[2], best[5] / best[2]))
+    return lab_hex(from_lch(*lch((best[3] / best[2], best[4] / best[2], best[5] / best[2]))))
 
 
 def logo_clusters(img):
@@ -425,24 +419,28 @@ def logo_dark(img):
     return bool(total) and sum(c[0] for c in clusters if c[1][0] >= LOGO_READ_L) < LOGO_READ * total
 
 
-def logo_colour(img):
-    """The main colour of a clearlogo (a PIL image) as rrggbb, NO_COLOUR when it is (nearly) all white, grey or black."""
-    clusters = logo_clusters(img)
-    groups = [g for g in hue_groups(clusters) if math.hypot(g[4], g[5]) / g[2] >= LOGO_GREY]
-    if not groups or max(groups, key=lambda g: g[1])[2] < LOGO_COLOURED * sum(c[0] for c in clusters):
-        return NO_COLOUR
-    return group_colour(groups)
+def blurred(img):
+    """An RGB image as the blurred background shows it, small."""
+    from PIL import Image, ImageFilter, ImageStat
+    img.thumbnail((BLUR_SIZE, BLUR_SIZE))
+    img = img.filter(ImageFilter.GaussianBlur(BLUR_RADIUS))
+    average = ImageStat.Stat(img).mean
+    img = Image.blend(img, Image.new('RGB', img.size, tuple(int(round(c)) for c in average)), BLUR_LIFT)
+    gain = min(BLUR_BOOST, BLUR_LEVEL / max(1.0, sum(average) / 3.0))
+    return img.point(lambda value: int(round(value * gain)))
 
 
 def main_colour(img):
     """The main colour of a PIL image as rrggbb."""
     from PIL import Image
+    vivid = 1.0
     if img.mode in ('RGBA', 'LA', 'PA') or (img.mode == 'P' and 'transparency' in img.info):
         img = img.convert('RGBA')
         back = Image.new('RGBA', img.size, (0, 0, 0, 255))
         back.alpha_composite(img)
-        img = back
-    img = img.convert('RGB')
+        img = back.convert('RGB')
+    else:
+        img, vivid = blurred(img.convert('RGB')), VIVID
     if max(img.size) > ANALYSE_SIZE:
         img.thumbnail((ANALYSE_SIZE, ANALYSE_SIZE), getattr(Image, 'BOX', 4))
     quant = img.quantize(colors=QUANT_COLOURS, method=2)
@@ -450,7 +448,8 @@ def main_colour(img):
     clusters = []
     for count, index in quant.getcolors(256) or ():
         rgb = '%02x%02x%02x' % tuple(pal[index * 3:index * 3 + 3])
-        clusters.append((count, lab(rgb), rgb))
+        L, a, b = lab(rgb)
+        clusters.append((count, (L, a * vivid, b * vivid), rgb))
     quant.close()
     if not clusters:
         return None
@@ -466,12 +465,12 @@ def main_colour(img):
     return lab_hex(_lab_linear(*mean))
 
 
-def image_colour(path, logo=False):
+def image_colour(path):
     try:
         img = open_image(path)
-        img.draft('RGB', (ANALYSE_SIZE, ANALYSE_SIZE))
+        img.draft('RGB', (BLUR_SIZE, BLUR_SIZE))
         try:
-            return logo_colour(img) if logo else main_colour(img)
+            return main_colour(img)
         finally:
             img.close()
     except Exception as exc:  # no PIL, unreadable picture, ...
@@ -498,22 +497,11 @@ class ColourCache:
             self.data[key] = value
         return value
 
-    def known(self, logo, art):
-        """The colour of a logo, else (none, or a colourless one) of the artwork art; None when not in the cache."""
-        value = self.get('logo:' + logo) if logo else NO_COLOUR
-        return self.get(art) if value == NO_COLOUR and art else value if value != NO_COLOUR else None
-
-    def pick(self, logo, art):
-        value = self.colour('logo:' + logo, logo) if logo else NO_COLOUR
-        if value and value != NO_COLOUR:
-            return value
-        return self.colour(art) if art else None
-
-    def colour(self, key, logo=''):
-        """The colour of the picture key (logo: the path of a clearlogo, kept under key)."""
+    def colour(self, key):
+        """The colour of the picture key."""
         value = self.get(key)
         if value is None and not self.broken:
-            value = image_colour(logo or key, bool(logo))
+            value = image_colour(key)
             if not value:
                 self.failed += 1
                 if self.failed >= BROKEN_AFTER:
@@ -553,72 +541,6 @@ def _argb(value):
 
 def _mix(a, b, t):
     return ''.join('%02x' % int(round(x + (y - x) * t)) for x, y in zip(a, b))
-
-
-class TitleLogos:
-    """The clearlogos for a person page's colour: the titles in its rows rarely come with one (TMDb Helper adds it only for a
-    title it already has the details of). Asked for on TMDb (one request per title), and the logo is loaded
-    into Kodi's texture cache, both in a thread."""
-    URL = 'https://image.tmdb.org/t/p/w300'
-    TYPES = {'movie': 'movie', 'tvshow': 'tv', 'tv': 'tv'}  # Kodi's and TMDb's names
-    WAIT = 3.0    # how long a logo is awaited before the fanart gives the colour
-    KEEP = 300
-
-    def __init__(self):
-        self.titles = {}  # {picture: 'movie/<tmdb id>'}, the pictures behind person pages (district_host.PersonFanart)
-        self.known = {}   # {title: its logo, '' = none, None = on its way}
-        self.title, self.since = '', 0.0
-        self.waiting = False
-
-    def find(self, title, picture, own, now):
-        """The logo of the focused title, without one ('') of the title picture is of; None while it is on its way.
-        own: the logo the title comes with."""
-        self.waiting = False
-        kind, _, tmdb_id = (title.strip('/') or self.titles.get(picture, '')).partition('/')
-        kind = self.TYPES.get(kind)
-        if not kind or not tmdb_id.isdigit():
-            return own
-        title = '%s/%s' % (kind, tmdb_id)
-        if title != self.title:
-            self.title, self.since = title, now
-        if title not in self.known and now - self.since >= DECODE_SETTLE:
-            if len(self.known) > self.KEEP:
-                self.known.clear()
-            self.known[title] = None
-            threading.Thread(target=self.load, args=(title, own)).start()
-        logo = self.known.get(title)
-        if logo is None and now - self.since > self.WAIT:
-            return own
-        self.waiting = logo is None
-        return logo
-
-    def load(self, title, logo):
-        try:
-            logo = logo or self.ask(title)
-            if logo:
-                open_image(logo).close()
-        except Exception as exc:
-            log('no logo for %s: %s' % (title, exc))
-            logo = ''
-        finally:
-            self.known[title] = logo
-
-    @classmethod
-    def ask(cls, title):
-        """The logo TMDb has for 'movie/<id>' or 'tv/<id>': in Kodi's language, else English, else without a language."""
-        from district_studio import reviews_api_key, reviews_get
-        key = reviews_api_key()
-        if not key:
-            return ''
-        languages = list(dict.fromkeys((xbmc.getLanguage(xbmc.ISO_639_1) or 'en', 'en', None)))
-        logos = reviews_get(key, title + '/images', include_image_language=','.join(
-            language or 'null' for language in languages)).get('logos') or ()
-        for language in languages:
-            for logo in logos:
-                path = logo.get('file_path') or ''
-                if path and logo.get('iso_639_1') == language:
-                    return cls.URL + (path[:-4] + '.png' if path.endswith('.svg') else path)  # TMDb has both
-        return ''
 
 
 class Fader:
@@ -708,7 +630,6 @@ class FilmColour:
         self.home = home
         self.cache = ColourCache()
         self.fader = Fader(home)
-        self.logos = TitleLogos()
         self.dialogs = Fader(home, DIALOGS)
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
@@ -719,10 +640,10 @@ class FilmColour:
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
         self.prefix = 'ListItem.'
         self.title = False  # the page's title is a film, show, album ... (TITLE_TYPES)
-        # the logo and picture of the page's title (source), since when they stand, their colour, and whether they are done
+        # the picture of the page's title (source), since when they stand, their colour, and whether they are done
         # (nothing more read for them)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
-        self.played_file, self.played_logo, self.played_art, self.player_rgb, self.art_until = '', '', '', None, 0.0
+        self.played_file, self.played_art, self.player_rgb, self.art_until = '', '', None, 0.0
         home.clearProperty(RECHECK)
         self.show(instant=True)  # the last film's colour at once (after a restart)
 
@@ -754,7 +675,7 @@ class FilmColour:
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         # the info dialog over the search: its own item, not the hit (an empty $INFO[] label stands in)
         art = COLOUR_ART if not info_open else 'Window(Home).Property(district.none)'
-        return (PLAIN,) + TITLE_LABELS + (SHOWN_LOGO, art) + tuple(
+        return (PLAIN,) + TITLE_LABELS + (art,) + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',))
 
     def settings(self, recheck=False):
@@ -767,43 +688,40 @@ class FilmColour:
         self.level, self.fallback, self.backs, self.ground = look
         self.show()
 
-    def source(self, values, now):
-        """(clearlogo or '', picture) to take the colour from, None without any. values: of labels(), without PLAIN."""
-        page, logo, fanart, person_title, shown_logo, art = values[:6]
-        if page == 'person':
-            logo = self.logos.find(person_title, fanart, logo, now)
-            if logo is None:
-                return None
-        elif page == 'lib':
-            logo = shown_logo
-        values, dbtype = values[6:-1], values[-1]
+    def source(self, values):
+        """The picture to take the colour from ('' for a title without one), None without any. values: of labels(), without
+        PLAIN and DSPy_TitleOn."""
+        fanart, art = values[:2]
+        values, dbtype = values[2:-1], values[-1]
         n = len(SOURCE)
         # the page's fanart, else that of the search or live TV, else the item's own artwork
         picture = fanart or art or next(filter(None, values[n:] if dbtype in MUSIC_TYPES else values[:n]), '')
         title = dbtype in TITLE_TYPES
-        if not (logo or picture or title):
+        if not (picture or title):
             return None
         self.title = title
-        return logo, picture
+        return picture
 
     def player_colour(self, now):
-        """The playing video's colour (player_rgb): its clearlogo's, else its poster's or fanart's, else the default."""
-        if self.played_logo:
+        """The playing video's colour (player_rgb): its fanart's, else its poster's, else the default."""
+        if self.played_art:
             return
         if now >= self.art_until:
             if not self.player_rgb and not self.cache.broken:
                 self.player_rgb = NEUTRAL
             return
-        logo = first_label(PLAYER_LOGO)
-        if logo and logo == first_label(PLAYER_CROP) and self.art_until - now > PLAYER_ART_WAIT - PLAYER_CROP_AFTER:
-            logo = ''
-        art = self.played_art or first_label(*PLAYER_ART)
-        if logo or art != self.played_art:
-            self.played_logo, self.played_art = logo, art
-            self.player_rgb = self.cache.pick(logo, art)
+        self.played_art = first_label(*PLAYER_ART)
+        if self.played_art:
+            self.player_rgb = self.cache.colour(self.played_art)
+            if not self.player_rgb and not self.cache.broken:
+                self.player_rgb = NEUTRAL
 
-    def update(self, values, now):
-        """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
+    def update(self, values, now, hold=False):
+        """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast). hold: another
+        picture of the title is about to come (Cycle fanart); nothing changes until then."""
+        if hold:
+            self.fader.step()
+            return self.fader.busy
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
@@ -811,17 +729,17 @@ class FilmColour:
         if still:
             plain = ''
         elif values and plain != '1':
-            value = self.source(values[1:], now)
+            value = self.source(values[2:])
         rgb = None
         current = playing_file(self.player)
         if current:
             if current != self.played_file:
-                self.played_file, self.played_logo, self.played_art, self.player_rgb = current, '', '', None
+                self.played_file, self.played_art, self.player_rgb = current, '', None
                 self.art_until = now + PLAYER_ART_WAIT
             self.player_colour(now)
         else:
-            self.played_file, self.played_logo, self.played_art, self.player_rgb = '', '', '', None
-        pending = page == 'person' and self.logos.waiting
+            self.played_file, self.played_art, self.player_rgb = '', '', None
+        pending = False
         player = bool(self.player_rgb) and page == 'player' and not still  # the video is in front: its colour
         if player:
             rgb, plain, self.seen = self.player_rgb, '', None
@@ -831,17 +749,17 @@ class FilmColour:
             pending = not self.plain and now - self.plain_since < PLAIN_SETTLE
         else:
             if value != self.seen and not still:
-                self.seen, self.since, self.seen_rgb, self.done = value, now, None, not value
-            if self.seen and not self.done:  # under a dialog too: that of the title focused just before it opened
-                known = self.cache.known(*self.seen)
+                self.seen, self.since, self.seen_rgb, self.done = value, now, None, value is None
+            if self.seen is not None and not self.done:  # under a dialog too: that of the title focused just before it opened
+                known = self.cache.get(self.seen) if self.seen else None
                 if now - self.since >= (SETTLE if known else DECODE_SETTLE):
-                    rgb, self.done = known or self.cache.pick(*self.seen), True
+                    rgb, self.done = known or (self.cache.colour(self.seen) if self.seen else None), True
                     if not rgb and self.title and not self.cache.broken:
                         rgb = NEUTRAL
                     self.seen_rgb = rgb
                 else:
                     pending = True
-            elif value:
+            elif value is not None:
                 rgb = self.seen_rgb
         if player:
             self.from_player = True
@@ -867,7 +785,7 @@ class FilmColour:
         if self.cache.dirty and now - self.cache.touched > CACHE_SAVE_AFTER:
             self.cache.save()
         self.fader.step()
-        return pending or self.fader.busy or (current and not self.played_logo and not self.played_art and now < self.art_until)
+        return pending or self.fader.busy or (current and not self.played_art and now < self.art_until)
 
     def close(self, quitting):
         self.cache.save()
