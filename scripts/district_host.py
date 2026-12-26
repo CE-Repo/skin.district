@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '118'
+REV = '119'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -551,12 +551,13 @@ class Resting(InfoTile):
 
 
 class LibTile(Resting):
-    """The background of the video and music library and the search (Includes_Views.xml, DS_LibBackground): Home's mirrored
-    tile, of the focused item's fanart, but more blurred, so in files of its own."""
+    """The background of the video and music library, the search and the playing song's page (Includes_Views.xml,
+    DS_LibBackground): Home's mirrored tile, of the focused item's fanart, in music of the cover, but more blurred, so in files
+    of its own."""
     PROP = 'district.libtile'
     SRC = 'district.libtile.src'
     WIN = 'district.libtile.win'
-    WINDOWS = ('videos', 'music', 'search')
+    WINDOWS = ('videos', 'music', 'search', 'nowplaying')
     FOLDER = 'libtile'
     RADIUS = 64  # Home's is 40
 
@@ -598,6 +599,7 @@ class Ahead:
     the last step would lead to again (in a grid of posters the one below). In one thread that ends when the focus moves on."""
     REST = 0.3
     ART = ('fanart', 'tvshow.fanart', 'artist.fanart', 'albumartist.fanart')
+    COVERS = ('thumb', 'fanart', 'artist.fanart', 'albumartist.fanart')  # as MusicView_BackArt
     FAR = 12  # a longer way is not a step (a jump, another list)
 
     def __init__(self):
@@ -608,9 +610,9 @@ class Ahead:
         self.step = 1
         self.thread = None
 
-    def update(self, page, prefix, place, now):
+    def update(self, page, prefix, place, now, covers=False):
         """page: the Ambient of the page on show, None without one; prefix: 'Container(<id>).' of Home's focused list, else
-        ''; place: the focused item's in its list."""
+        ''; place: the focused item's in its list; covers: the page shows the items' covers, not their fanart."""
         place = int(place) if place.isdigit() else 0
         if place != self.place:
             step = place - self.place if place and self.place else 1
@@ -624,8 +626,9 @@ class Ahead:
             return
         self.done = True
         steps = list(dict.fromkeys((self.step, 1, -1, -self.step)))
-        found = info_labels(*('%sListItem(%d).Art(%s)' % (prefix, step, art) for step in steps for art in self.ART))
-        size = len(self.ART)
+        kinds = self.COVERS if covers else self.ART
+        found = info_labels(*('%sListItem(%d).Art(%s)' % (prefix, step, art) for step in steps for art in kinds))
+        size = len(kinds)
         sources = [next(filter(None, found[i:i + size]), '') for i in range(0, len(found), size)]
         sources = [source for source in dict.fromkeys(sources) if source and source != seen[1]]
         if sources:
@@ -1079,7 +1082,8 @@ def run(home, token, tasks=None):
         lib_blur.rest('' if in_library else lib_art, lib_win, now)
         lib_tile.rest(lib_art if in_library else '', lib_win, now)
         if lib_win:
-            ahead.update(lib_tile if in_library else lib_blur, '', place, now)
+            page, page_art = values[TICK_BASE + len(extra) + 1:TICK_BASE + len(extra) + 3]  # film.labels(): TITLE_LABELS
+            ahead.update(lib_tile if in_library else lib_blur, '', place, now, page == 'cover' and page_art == lib_art)
         else:  # Home, unless its pictures are the random ones of Cycle fanart
             on_show = ambient if ambient_art and widget.isdigit() and not cycle_on else None
             ahead.update(on_show, 'Container(%s).' % widget, '', now)
