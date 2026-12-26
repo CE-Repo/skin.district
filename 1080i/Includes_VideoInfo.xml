@@ -1535,7 +1535,7 @@
 	     (district.hero.hidebuttons) only while they have the focus -->
 	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | [!Skin.HasSetting(district.hero.hidebuttons) + !ControlGroup(9100).HasFocus()]</expression>
 	<!-- four lines of plot beside the buttons, else five -->
-	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</expression>
+	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</expression>
 	<!-- the longer plot in two pieces, the same text twice: above the seam what stands there already, below it the lines that are
 	     new and fade in. Each piece is a grouplist, which cuts off at its box; both texts scroll in step. seam: between two lines
 	     (40.3 to 41 px each), rest: h less seam -->
@@ -1777,11 +1777,11 @@
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
 				</control>
-				<!-- these measure the title: one / two lines of 64, two of 50, three of 42 -->
+				<!-- these measure the title: one / two lines of 64, two of 45, two of 37 (as Home_HeroTitle) -->
 				<control type="textbox" id="7791">
 					<left>0</left>
 					<top>0</top>
-					<width>840</width>
+					<width>720</width>
 					<height>98</height>
 					<font>title_64</font>
 					<textcolor>00ffffff</textcolor>
@@ -1790,7 +1790,7 @@
 				<control type="textbox" id="7795">
 					<left>0</left>
 					<top>0</top>
-					<width>840</width>
+					<width>720</width>
 					<height>146</height>
 					<font>title_64</font>
 					<textcolor>00ffffff</textcolor>
@@ -1799,18 +1799,18 @@
 				<control type="textbox" id="7792">
 					<left>0</left>
 					<top>0</top>
-					<width>840</width>
-					<height>135</height>
-					<font>title_info_50</font>
+					<width>720</width>
+					<height>112</height>
+					<font>display_72</font>
 					<textcolor>00ffffff</textcolor>
 					<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
 				</control>
 				<control type="textbox" id="7794">
 					<left>0</left>
 					<top>0</top>
-					<width>840</width>
-					<height>150</height>
-					<font>title_info_42</font>
+					<width>720</width>
+					<height>90</height>
+					<font>display_60</font>
 					<textcolor>00ffffff</textcolor>
 					<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
 				</control>
@@ -1818,7 +1818,7 @@
 				<control type="grouplist" id="7788">
 					<left>0</left>
 					<top>0</top>
-					<width>840</width>
+					<width>720</width>
 					<height>70</height>
 					<orientation>horizontal</orientation>
 					<control type="label">
@@ -2019,7 +2019,7 @@
 					<itemgap>0</itemgap>
 					<visible>!$EXP[VidInfo_IsPerson]</visible>
 					<!-- clearlogo where Home's is (640 x 150, 66 from the top edge of the screen; Home_HeroTitle), also 46 lower with
-					     only one info line (42 without any); a title without a logo uses the room above as well -->
+					     only one info line (42 without any). A title without a logo: the fonts and places of Home's with the focus on the spotlight -->
 					<control type="image">
 						<width>640</width>
 						<height>30</height>
@@ -2030,13 +2030,13 @@
 						<width>640</width>
 						<height>46</height>
 						<texture/>
-						<visible>$EXP[DS_LogoPage] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
+						<visible>[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
 					</control>
 					<control type="image">
 						<width>640</width>
 						<height>42</height>
 						<texture/>
-						<visible>$EXP[DS_LogoPage] + ![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
+						<visible>![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
 					</control>
 					<control type="image">
 						<width>640</width>
@@ -2054,13 +2054,16 @@
 						<visible>$EXP[DS_LogoPage] + $EXP[VidInfo_Instant]</visible>
 					</control>
 					<control type="group">
-						<width>840</width>
+						<width>720</width>
 						<height>180</height>
 						<visible>!$EXP[DS_LogoPage]</visible>
+						<!-- with one info line only 28 lower than with two, as on Home (the room above is 46, without any 42) -->
+						<animation effect="slide" start="0,0" end="0,-18" time="0" condition="[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]">Conditional</animation>
+						<animation effect="slide" start="0,0" end="0,-14" time="0" condition="![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]">Conditional</animation>
 						<control type="textbox">
 							<left>0</left>
-							<top>80</top>
-							<width>840</width>
+							<top>59</top>
+							<width>720</width>
 							<height>72</height>
 							<font>title_64</font>
 							<textcolor>$VAR[DS_Ink]</textcolor>
@@ -2069,8 +2072,8 @@
 						</control>
 						<control type="textbox">
 							<left>0</left>
-							<top>16</top>
-							<width>840</width>
+							<top>26</top>
+							<width>720</width>
 							<height>146</height>
 							<font>title_64</font>
 							<textcolor>$VAR[DS_Ink]</textcolor>
@@ -2079,33 +2082,27 @@
 						</control>
 						<control type="textbox">
 							<left>0</left>
-							<top>50</top>
-							<width>840</width>
-							<height>135</height>
-							<font>title_info_50</font>
+							<top>49</top>
+							<width>720</width>
+							<height>112</height>
+							<font>display_72</font>
 							<textcolor>$VAR[DS_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
 							<visible>!$EXP[DS_LogoPage] + [[!Integer.IsGreater(Container(7791).NumPages,1) + Container(7788).HasNext] | Integer.IsGreater(Container(7795).NumPages,1)] + !Integer.IsGreater(Container(7792).NumPages,1)</visible>
 						</control>
 						<control type="textbox">
 							<left>0</left>
-							<top>20</top>
-							<width>840</width>
-							<height>150</height>
-							<font>title_info_42</font>
+							<top>41</top>
+							<!-- only two lines: half a line lower, so they stay in the middle -->
+							<animation effect="slide" start="0,0" end="0,19" time="0" condition="!Integer.IsGreater(Container(7794).NumPages,1)">Conditional</animation>
+							<width>720</width>
+							<height>124</height>
+							<font>display_60</font>
 							<textcolor>$VAR[DS_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<visible>!$EXP[DS_LogoPage] + [[!Integer.IsGreater(Container(7791).NumPages,1) + Container(7788).HasNext] | Integer.IsGreater(Container(7795).NumPages,1)] + Integer.IsGreater(Container(7792).NumPages,1) + !Integer.IsGreater(Container(7794).NumPages,1)</visible>
-						</control>
-						<control type="textbox">
-							<left>0</left>
-							<top>0</top>
-							<width>840</width>
-							<height>206</height>
-							<font>title_info_36</font>
-							<textcolor>$VAR[DS_Ink]</textcolor>
-							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<visible>!$EXP[DS_LogoPage] + [[!Integer.IsGreater(Container(7791).NumPages,1) + Container(7788).HasNext] | Integer.IsGreater(Container(7795).NumPages,1)] + Integer.IsGreater(Container(7792).NumPages,1) + Integer.IsGreater(Container(7794).NumPages,1)</visible>
+							<!-- three lines at most: a longer title scrolls -->
+							<autoscroll delay="3000" time="2500" repeat="6000">true</autoscroll>
+							<visible>!$EXP[DS_LogoPage] + [[!Integer.IsGreater(Container(7791).NumPages,1) + Container(7788).HasNext] | Integer.IsGreater(Container(7795).NumPages,1)] + Integer.IsGreater(Container(7792).NumPages,1)</visible>
 						</control>
 					</control>
 					<include content="DS_GapIf"><param name="h" value="20"/><param name="when" value="true"/></include>
@@ -2161,7 +2158,7 @@
 						<visible>$EXP[VidInfo_HasTag]</visible>
 					</control>
 					<include content="DS_GapIf"><param name="h" value="8"/><param name="when" value="$EXP[VidInfo_HasTag]"/></include>
-					<!-- four lines, as Home with the focus on the spotlight; five with a single info line under a title without a logo and without info lines -->
+					<!-- four lines, as Home with the focus on the spotlight; five without info lines -->
 					<control type="group">
 						<width>720</width>
 						<height>288</height>
@@ -2170,31 +2167,11 @@
 							<height>166</height>
 							<orientation>vertical</orientation>
 							<itemgap>0</itemgap>
-							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + [[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
+							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
 							<include>Anim_HeroPlotLine</include>
 							<control type="textbox">
 								<width>720</width>
 								<height max="166">auto</height>
-								<font>district_plot_28</font>
-								<textcolor>D1FFFFFF</textcolor>
-								<label>$INFO[ListItem.Plot]</label>
-								<visible>!String.IsEmpty(ListItem.Plot)</visible>
-							</control>
-							<include content="Plot_FillLines">
-								<param name="li" value="ListItem"/>
-								<param name="set" value="Info"/>
-							</include>
-						</control>
-						<control type="grouplist">
-							<width>720</width>
-							<height>206</height>
-							<orientation>vertical</orientation>
-							<itemgap>0</itemgap>
-							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]] | $EXP[DS_LogoPage]]</visible>
-							<include>Anim_HeroPlotLine</include>
-							<control type="textbox">
-								<width>720</width>
-								<height max="206">auto</height>
 								<font>district_plot_28</font>
 								<textcolor>D1FFFFFF</textcolor>
 								<label>$INFO[ListItem.Plot]</label>
