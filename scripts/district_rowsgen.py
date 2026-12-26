@@ -310,6 +310,10 @@ PILL = '''			<control type="button" id="{id}">
 				<texturenofocus/>
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
 				<textcolor>$VAR[DS_NavInkOff]</textcolor>
+				<include content="DS_NavFade">
+					<param name="key" value="o{n}"/>
+					<param name="lit" value="Control.HasFocus({id})"/>
+				</include>
 				<onclick>SetProperty(district.custommenu,{id},home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.{n}.Target)],"$INFO[Skin.String(CustomMenu.{n}.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$INFO[Skin.String(CustomMenu.{n}.Path)]</onclick>

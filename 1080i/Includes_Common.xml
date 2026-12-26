@@ -1037,10 +1037,25 @@
 	     that of the page shown (DS_NavLineOn). Own menu items (Home and the library windows, pill 60001 on) come after the 17 slots. The search is hidden
 	     left of the first name until it has the focus. Five names at most, none cut off: the bar moves on by one
 	     with the focus (scripts/district_nav.py) -->
-	<!-- the names that are neither focused nor the page shown -->
+	<!-- the names get fainter from the first to the last (DS_NavFade); the one that has the focus and the page shown do not -->
 	<variable name="DS_NavInkOff">
-		<value>a6ffffff</value>
+		<value>$VAR[DS_Ink]</value>
 	</variable>
+	<!-- the name that goes on the right: as faint as the last one -->
+	<variable name="DS_NavInkEnd">
+		<value>45ffffff</value>
+	</variable>
+	<!-- key: p1 .. p17, o1 .. o10; at2 .. at5: the names on show with this one there, pos: its place when all show (scripts/district_nav.py).
+	     One fade more for each place, over those before: 78, 58, 41, 27 %. They glide when the bar moves on -->
+	<include name="DS_NavFade">
+		<param name="lit">false</param>
+		<definition>
+			<animation effect="fade" start="100" end="78" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at2),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at3),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),1)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="74" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at3),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),2)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="71" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),3)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="66" time="300" tween="sine" easing="inout" condition="![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),4)]]">Conditional</animation>
+		</definition>
+	</include>
 	<variable name="DS_NavOnSearch">
 		<value condition="Window.IsActive(1150)">$VAR[DS_NavLineOn]</value>
 		<value>00ffffff</value>
@@ -1312,6 +1327,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn1]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName1]</label>
 						<textcolor>$VAR[DS_NavInkSlot1]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p1"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]31) | $EXP[DS_NavActive1]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs1_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs1_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs1_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1345,6 +1364,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn2]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName2]</label>
 						<textcolor>$VAR[DS_NavInkSlot2]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p2"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]32) | $EXP[DS_NavActive2]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs2_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs2_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs2_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1378,6 +1401,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn3]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName3]</label>
 						<textcolor>$VAR[DS_NavInkSlot3]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p3"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]33) | $EXP[DS_NavActive3]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs3_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs3_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs3_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1411,6 +1438,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn4]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName4]</label>
 						<textcolor>$VAR[DS_NavInkSlot4]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p4"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]34) | $EXP[DS_NavActive4]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs4_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs4_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs4_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1444,6 +1475,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn5]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName5]</label>
 						<textcolor>$VAR[DS_NavInkSlot5]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p5"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]35) | $EXP[DS_NavActive5]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs5_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs5_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs5_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1477,6 +1512,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn6]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName6]</label>
 						<textcolor>$VAR[DS_NavInkSlot6]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p6"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]36) | $EXP[DS_NavActive6]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs6_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs6_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs6_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1510,6 +1549,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn7]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName7]</label>
 						<textcolor>$VAR[DS_NavInkSlot7]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p7"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]37) | $EXP[DS_NavActive7]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs7_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs7_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs7_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1543,6 +1586,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn8]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName8]</label>
 						<textcolor>$VAR[DS_NavInkSlot8]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p8"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]38) | $EXP[DS_NavActive8]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs8_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs8_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs8_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1576,6 +1623,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn9]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName9]</label>
 						<textcolor>$VAR[DS_NavInkSlot9]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p9"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]39) | $EXP[DS_NavActive9]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs9_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs9_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs9_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1609,6 +1660,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn10]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName10]</label>
 						<textcolor>$VAR[DS_NavInkSlot10]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p10"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]40) | $EXP[DS_NavActive10]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs10_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs10_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs10_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1642,6 +1697,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn11]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName11]</label>
 						<textcolor>$VAR[DS_NavInkSlot11]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p11"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]41) | $EXP[DS_NavActive11]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs11_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs11_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs11_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1675,6 +1734,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn12]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName12]</label>
 						<textcolor>$VAR[DS_NavInkSlot12]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p12"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]42) | $EXP[DS_NavActive12]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs12_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs12_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs12_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1708,6 +1771,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn13]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName13]</label>
 						<textcolor>$VAR[DS_NavInkSlot13]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p13"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]43) | $EXP[DS_NavActive13]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs13_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs13_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs13_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1741,6 +1808,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn14]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName14]</label>
 						<textcolor>$VAR[DS_NavInkSlot14]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p14"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]44) | $EXP[DS_NavActive14]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs14_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs14_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs14_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1774,6 +1845,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn15]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName15]</label>
 						<textcolor>$VAR[DS_NavInkSlot15]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p15"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]45) | $EXP[DS_NavActive15]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs15_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs15_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs15_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1807,6 +1882,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn16]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName16]</label>
 						<textcolor>$VAR[DS_NavInkSlot16]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p16"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]46) | $EXP[DS_NavActive16]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs16_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs16_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs16_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1840,6 +1919,10 @@
 						<texturenofocus colordiffuse="$VAR[DS_NavOn17]">district/nav_line.png</texturenofocus>
 						<label>$VAR[DS_NavName17]</label>
 						<textcolor>$VAR[DS_NavInkSlot17]</textcolor>
+						<include content="DS_NavFade">
+							<param name="key" value="p17"/>
+							<param name="lit" value="Control.HasFocus($PARAM[p]47) | $EXP[DS_NavActive17]"/>
+						</include>
 						<onclick condition="$EXP[DS_NavIs17_home]">$PARAM[click1]</onclick>
 						<onclick condition="$EXP[DS_NavIs17_films]">$PARAM[open](Videos,videodb://movies/titles/,return)</onclick>
 						<onclick condition="$EXP[DS_NavIs17_shows]">$PARAM[open](Videos,videodb://tvshows/titles/,return)</onclick>
@@ -1877,8 +1960,8 @@
 						<texturefocus/>
 						<texturenofocus/>
 						<label>$INFO[Window(Home).Property(district.nav.gone)]</label>
-						<textcolor>$VAR[DS_NavInkOff]</textcolor>
-						<disabledcolor>$VAR[DS_NavInkOff]</disabledcolor>
+						<textcolor>$VAR[DS_NavInkEnd]</textcolor>
+						<disabledcolor>$VAR[DS_NavInkEnd]</disabledcolor>
 						<enable>false</enable>
 						<include content="DS_NavGone"><param name="way" value="l"/></include>
 					</control>

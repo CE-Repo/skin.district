@@ -12,6 +12,8 @@ and for the button in place 1 .. 17 (p1 .. p17) and own item 1 .. 10 (o1 .. o10)
     left                      the same from the right: it is the first one
     rightmove, rightgone, leftmove, leftgone    district.nav.move and .gone for that
     next                      the names that begin behind it: with them on show the focus comes from the right
+    at2 .. at5                the names on show when it is the second .. fifth of them (DS_NavFade: fainter from the first to the last)
+    pos                       its place, when the bar shows all names
 Runs in the host loop (district_host.py), which calls update() every few seconds and when Home opens, rest() with every tick.
 """
 import os
@@ -32,6 +34,8 @@ MOVE_MAX = 511     # px, the sum of the slides in DS_NavMoves
 PLACES = 17
 OWN = 10
 PREFIX = 'district.nav.'
+NAMES = ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next', 'pos') \
+    + tuple('at%d' % place for place in range(2, VISIBLE + 1))
 # the names on show with the button of the window shown, while the bar has no focus
 REST_LABEL = '$VAR[DSPy_NavRest]'
 LABELS = ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range(1, PLACES + 1)) \
@@ -94,8 +98,13 @@ class NavPages:
         self.set('move', '')
         self.set('gone', '')
         state = {}
-        if last > 0:
+        if last <= 0:
+            state = {key + '.pos': str(i) for i, (key, _button, _name) in enumerate(items, 1)}
+        else:
             for i, (key, _button, _name) in enumerate(items):
+                for place in range(1, count):
+                    if 0 <= i - place <= last:
+                        state['%s.at%d' % (key, place + 1)] = shows[i - place]
                 start = max(0, i - count + 1)
                 state[key + '.right'] = shows[start]
                 state[key + '.rightmove'] = move('r', start, widths[start - 1]) if start else ''
@@ -108,7 +117,7 @@ class NavPages:
                     state[key + '.leftgone'] = items[i + count][2] if fits else ''
                     state[key + '.next'] = shows[i + 1]
         for key in ['p%d' % n for n in range(1, PLACES + 1)] + ['o%d' % n for n in range(1, OWN + 1)]:
-            for name in ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next'):
+            for name in NAMES:
                 self.set('%s.%s' % (key, name), state.get('%s.%s' % (key, name), ''))
         self.set('first', shows[0] if last > 0 else '')
         if last <= 0:
