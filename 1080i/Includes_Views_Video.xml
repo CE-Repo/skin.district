@@ -723,15 +723,15 @@
 		</definition>
 	</include>
 	<!-- shows and seasons with unwatched episodes: the progress ring (Includes_Common.xml) fills with the share of
-	     episodes watched, the number of unwatched ones inside (99+ above 99); a show watched to the end, or a set:
-	     the full disc with a check -->
+	     episodes watched, the number of unwatched ones inside (99+ above 99); a set with unwatched films: their number in
+	     the empty ring (Kodi gives no share of it); a show or set watched to the end: the full disc with a check -->
 	<include name="VidView_TVMarkers">
 		<control type="group">
 			<right>5</right>
 			<top>5</top>
 			<width>30</width>
 			<height>30</height>
-			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)</visible>
+			<visible>$EXP[ShowUnwatchedMarkers] + [[$EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)] | [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(UnWatched),0)]]</visible>
 			<include>DS_RingBase</include>
 			<include content="DS_RingArcs">
 				<param name="value" value="ListItem.Property(WatchedEpisodePercent)"/>
@@ -754,6 +754,7 @@
 		</include>
 	</include>
 	<variable name="VidView_RingCount">
+		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)">99+</value>
 		<value>$INFO[ListItem.Property(UnWatchedEpisodes)]</value>
 	</variable>
