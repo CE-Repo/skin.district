@@ -1078,7 +1078,7 @@
 		</definition>
 	</include>
 	<!-- hero title as text (no clearlogo): one or two lines in 64, else two lines in 45, else three lines in 37, scrolling when longer.
-	     Measured by invisible controls: textboxes tid1 (one line of 64), tid5 (two), tid2 (two of 45), a second page means it did
+	     Measured by invisible controls: textboxes tid1 (one line of 64), tid5 (two), tid2 (two of 45), tid0 (two of 37), a second page means it did
 	     not fit, and the list tid9. Wider than the plot (840), so that a long word fits; centred on the clearlogo's box, up with it
 	     while the menu bar is hidden (Home_SpotFocus) -->
 	<include name="Home_HeroTitle">
@@ -1112,6 +1112,16 @@
 				<textcolor>00ffffff</textcolor>
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 			</control>
+			<!-- two lines of 37 -->
+			<control type="textbox" id="$PARAM[tid]0">
+				<left>0</left>
+				<top>0</top>
+				<width>840</width>
+				<height>90</height>
+				<font>display_60</font>
+				<textcolor>00ffffff</textcolor>
+				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+			</control>
 			<!-- a single word that is too wide does not wrap: then the label is wider than this list (HasNext) -->
 			<control type="grouplist" id="$PARAM[tid]9">
 				<left>0</left>
@@ -1131,6 +1141,8 @@
 				<visible>![$PARAM[logo]]</visible>
 				<animation effect="slide" start="0,0" end="0,-57" time="320" tween="sine" easing="inout" condition="$EXP[Home_SpotFocus]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,28" time="320" tween="sine" easing="inout" condition="$PARAM[logodown]">Conditional</animation>
+				<!-- with the menu bar shown: level with the middle of the clearlogo, between the bar and the chips -->
+				<animation effect="slide" start="0,0" end="0,13" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 				<control type="textbox">
 					<left>0</left>
 					<top>152</top>
@@ -1144,6 +1156,8 @@
 				<control type="textbox">
 					<left>0</left>
 					<top>119</top>
+					<!-- two large lines fill that room: only 6 lower -->
+					<animation effect="slide" start="0,0" end="0,-7" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 					<width>840</width>
 					<height>146</height>
 					<font>title_64</font>
@@ -1153,7 +1167,7 @@
 				</control>
 				<control type="textbox">
 					<left>0</left>
-					<top>131</top>
+					<top>142</top>
 					<width>840</width>
 					<height>112</height>
 					<font>display_72</font>
@@ -1163,7 +1177,9 @@
 				</control>
 				<control type="textbox">
 					<left>0</left>
-					<top>129</top>
+					<top>134</top>
+					<!-- only two lines: half a line lower, so they stay in the middle -->
+					<animation effect="slide" start="0,0" end="0,19" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
 					<width>840</width>
 					<height>124</height>
 					<font>display_60</font>
