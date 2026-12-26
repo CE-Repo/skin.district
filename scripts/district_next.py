@@ -3,12 +3,13 @@
 path_for   the library path that lists just this episode, for the card "Weiter mit" in the video library
            (district_studio.videos sets it as Window(Home).Property(district.next.path), the hidden list 9660
            of VidView_Window loads it)
+keymap     sees to the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml), each time the
+           skin's loop starts (district_host.main)
 
 On its own, RunScript(special://skin/scripts/district_next.py,<command>):
     play        Play key in the video library: on a show or season plays its next episode (from the resume point,
                 if there is one); on anything else, and while something plays, the key does what it always does
     playpause   the same for keys that Kodi maps to PlayPause
-    keymap      writes the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml; Home's onload)
 """
 import json
 import os
@@ -28,6 +29,10 @@ from district_common import rpc  # noqa: E402
 KEYMAP = 'special://profile/keymaps/district_playnext.xml'
 # special://home, not special://skin: the keys work on with another skin too
 SCRIPT = 'RunScript(special://home/addons/skin.district/scripts/district_next.py,%s)'
+# the keymap from when the skin was called Eclipse. Kodi reads the keymaps by name and the last one wins, so it takes the
+# keys from ours, and without that skin its script is gone: Play did nothing
+OLD_KEYMAP = 'special://profile/keymaps/eclipse_playnext.xml'
+OLD_SCRIPT = 'special://home/addons/skin.eclipse/scripts/eclipse_next.py'
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season')
 VIEWS = (50, 500, 501, 502, 503, 505, 509)
 
@@ -109,6 +114,8 @@ def play(action):
 
 
 def keymap():
+    """Writes the keymap when it is missing or not as it should be, and removes the one Eclipse left behind (not while
+    that skin is still there: its keymap works then)."""
     play_key, pause_key = SCRIPT % 'play', SCRIPT % 'playpause'
     text = ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<!-- written by the District skin (the Play key starts the next episode) -->\n'
@@ -117,15 +124,21 @@ def keymap():
             '\t\t<remote>\n\t\t\t<play>%s</play>\n\t\t</remote>\n'
             '\t\t<appcommand>\n\t\t\t<play>%s</play>\n\t\t\t<play_pause>%s</play_pause>\n\t\t</appcommand>\n'
             '\t</Videos>\n</keymap>\n') % (play_key, pause_key, pause_key, play_key, pause_key)
-    xbmcvfs.mkdirs('special://profile/keymaps/')
-    with xbmcvfs.File(KEYMAP, 'w') as out:
-        out.write(text)
-    xbmc.executebuiltin('Action(reloadkeymaps)')
+    changed = False
+    if xbmcvfs.exists(OLD_KEYMAP) and not xbmcvfs.exists(OLD_SCRIPT):
+        changed = xbmcvfs.delete(OLD_KEYMAP)
+    there = ''
+    if xbmcvfs.exists(KEYMAP):
+        with xbmcvfs.File(KEYMAP) as kept:
+            there = kept.read()
+    if there != text:
+        xbmcvfs.mkdirs('special://profile/keymaps/')
+        with xbmcvfs.File(KEYMAP, 'w') as out:
+            changed = out.write(text) or changed
+    if changed:
+        xbmc.executebuiltin('Action(reloadkeymaps)')
 
 
 if __name__ == '__main__':
-    command = sys.argv[1] if len(sys.argv) > 1 else ''
-    if command == 'keymap':
-        keymap()
-    elif command:
-        play('PlayPause' if command == 'playpause' else 'Play')
+    if len(sys.argv) > 1:
+        play('PlayPause' if sys.argv[1] == 'playpause' else 'Play')

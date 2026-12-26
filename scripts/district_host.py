@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '119'
+REV = '120'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -760,6 +760,7 @@ def main(tasks=None):
     home.setProperty(VERSION, xbmc.getInfoLabel(SKIN_VERSION))
     home.setProperty(REV_PROP, REV)
     threading.Thread(target=district_next.set_ratings, args=(home,), daemon=True).start()
+    threading.Thread(target=district_next.keymap, daemon=True).start()
     try:
         run(home, token, tasks)
     finally:
