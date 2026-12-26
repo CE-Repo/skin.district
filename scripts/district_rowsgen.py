@@ -142,6 +142,20 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="$EXP[CustomRow{n}_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
+	<!-- its sorting and number of titles, chosen in its options (scripts/district_slots.py, content_options); posters: at least 10 -->
+	<variable name="CustomRow_Sort{n}">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.SortBy))">$INFO[Skin.String(CustomRow.{n}.SortBy)]</value>
+		<value>none</value>
+	</variable>
+	<variable name="CustomRow_Order{n}">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.SortOrder))">$INFO[Skin.String(CustomRow.{n}.SortOrder)]</value>
+		<value>descending</value>
+	</variable>
+	<variable name="CustomRow_Limit{n}">
+		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.Limit),5) + !$EXP[Home_LandCustom{n}]">10</value>
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Limit))">$INFO[Skin.String(CustomRow.{n}.Limit)]</value>
+		<value>40</value>
+	</variable>
 	<variable name="CustomRow_Title{n}">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Label))">$INFO[Skin.String(CustomRow.{n}.Label)]</value>
 		<value>$LOCALIZE[31951]</value>

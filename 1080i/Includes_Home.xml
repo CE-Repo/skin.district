@@ -99,10 +99,31 @@
 		<value condition="$EXP[Home_CustomHero]">$VAR[Home_SrcTargetHero]</value>
 		<value>videos</value>
 	</variable>
-	<!-- the library spotlight is a new random pick each time; an own source keeps its order -->
+	<!-- how the spotlight, the fixed row and the own rows are sorted and how many titles they show: chosen in Skin settings >
+	     Widgets (scripts/district_slots.py, content_options). Not chosen: the library spotlight is a new random pick each time,
+	     an own source keeps its order -->
 	<variable name="Home_HeroSort">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.Hero.SortBy))">$INFO[Skin.String(CustomRow.Hero.SortBy)]</value>
 		<value condition="$EXP[Home_CustomHero]">none</value>
 		<value>random</value>
+	</variable>
+	<variable name="Home_HeroOrder">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.Hero.SortOrder))">$INFO[Skin.String(CustomRow.Hero.SortOrder)]</value>
+		<value>descending</value>
+	</variable>
+	<variable name="Home_HeroLimit">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.Hero.Limit))">$INFO[Skin.String(CustomRow.Hero.Limit)]</value>
+		<value>10</value>
+	</variable>
+	<variable name="Home_CardOrderC">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.CardC.SortOrder))">$INFO[Skin.String(CustomRow.CardC.SortOrder)]</value>
+		<value>descending</value>
+	</variable>
+	<!-- posters: at least 10, as many as fill the row -->
+	<variable name="Home_CardLimitC">
+		<value condition="String.IsEqual(Skin.String(CustomRow.CardC.Limit),5) + !$EXP[Home_LandC]">10</value>
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.CardC.Limit))">$INFO[Skin.String(CustomRow.CardC.Limit)]</value>
+		<value>20</value>
 	</variable>
 	<variable name="Home_CardTitleC">
 		<value condition="$EXP[Home_CustomC] + !String.IsEmpty(Skin.String(CustomRow.CardC.Label))">$INFO[Skin.String(CustomRow.CardC.Label)]</value>
@@ -118,6 +139,7 @@
 		<value>videos</value>
 	</variable>
 	<variable name="Home_CardSortC">
+		<value condition="!String.IsEmpty(Skin.String(CustomRow.CardC.SortBy))">$INFO[Skin.String(CustomRow.CardC.SortBy)]</value>
 		<value condition="$EXP[Home_CustomC]">none</value>
 		<value>$VAR[DS_RowC_Sort]</value>
 	</variable>
@@ -516,7 +538,7 @@
 			</focusedlayout>
 			<!-- random films from the whole library, whatever the time of day (a new pick each time Home loads),
 			     or the own source of Skin settings > Widgets > Spotlight, in its own order -->
-			<content target="$VAR[Home_HeroTarget]" limit="10" sortby="$VAR[Home_HeroSort]" browse="never">$VAR[Home_HeroPath]</content>
+			<content target="$VAR[Home_HeroTarget]" limit="$VAR[Home_HeroLimit]" sortby="$VAR[Home_HeroSort]" sortorder="$VAR[Home_HeroOrder]" browse="never">$VAR[Home_HeroPath]</content>
 		</control>
 	</include>
 	<!-- hero: the rotating spotlight (9101) normally, the focused tile while a shelf below (9140, the own rows) has focus.
@@ -2044,6 +2066,8 @@
 		<param name="landart">$VAR[Home_LandArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
 		<param name="sortby">none</param>
+		<param name="sortorder">descending</param>
+		<param name="limit">20</param>
 		<definition>
 			<control type="group">
 				<left>0</left>
@@ -2168,7 +2192,7 @@
 							<param name="focused" value="true"/>
 						</include>
 					</focusedlayout>
-					<content target="$PARAM[target]" limit="20" sortby="$PARAM[sortby]" sortorder="descending">$PARAM[content]</content>
+					<content target="$PARAM[target]" limit="$PARAM[limit]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]">$PARAM[content]</content>
 				</control>
 				<include content="Home_PosterCardDetail">
 					<param name="id" value="$PARAM[id]"/>
@@ -2291,6 +2315,8 @@
 				<param name="target" value="$VAR[Home_CardTargetC]"/>
 				<param name="content" value="$VAR[Home_CardPathC]"/>
 				<param name="sortby" value="$VAR[Home_CardSortC]"/>
+				<param name="sortorder" value="$VAR[Home_CardOrderC]"/>
+				<param name="limit" value="$VAR[Home_CardLimitC]"/>
 				<param name="caption" value="$VAR[Home_PosterCaptionC]"/>
 				<param name="has" value="$EXP[Home_HasC]"/>
 				<param name="land" value="$EXP[Home_LandC]"/>

@@ -54,7 +54,7 @@ NAV_CHOICES = [
     ('musicaddons', 1038, 31801, 'addon_l'), ('pictureaddons', 1039, 31801, 'addon_l'),
     ('gameaddons', 35049, 31801, 'addon_l'), ('favourites', 10134, 31802, 'star_l'), ('files', 744, 31803, 'folder_l'),
 ]
-SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden']
+SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden', 'SortBy', 'SortOrder', 'Limit']
 KIND_SLOTS = {'CustomRow': 10}  # scripts/district_rowsgen.py, MAX_ROWS
 ROW_TILES = 9730  # settings: the tile of row n is ROW_TILES + n (scripts/district_rowsgen.py)
 SOURCES = ('Hero', 'CardC')  # own sources of the Home spotlight and the fixed row (Skin.String(CustomRow.<name>.*))
@@ -266,17 +266,109 @@ def row_favourite(name):
     return True
 
 
-def option_choose(heading, options):
+# how a widget is sorted: Kodi's name for it (<content sortby>), its name, the usual order, what descending / ascending mean.
+# Not set: the default of the widget (sort_default)
+SORTS = [
+    ('dateadded', 570, 'descending', 31037, 31045), ('title', 556, 'ascending', 'Z \u2013 A', 'A \u2013 Z'),
+    ('year', 562, 'descending', 31037, 31045), ('rating', 563, 'descending', 31069, 31070),
+    ('lastplayed', 568, 'descending', 31037, 31045), ('time', 180, 'descending', 31071, 31073),
+    ('random', 590, '', '', ''),
+]
+LIMITS = (5, 10, 15, 20, 25, 30, 40, 50, 100)
+LIMIT_POSTER = 10  # at least so many posters: they fill a row (landscape images: 5). A stored 5 counts as 10 there (Home_CardLimitC, CustomRow_Limit<n>)
+LIMIT_DEFAULT = {'Hero': 10, 'CardC': 20}  # Includes_Home.xml, Home_HeroLimit, Home_CardLimitC
+LIMIT_ROW = 40  # an own widget (scripts/district_rowsgen.py, CustomRow_Limit<n>)
+
+
+def text_of(value):
+    return loc(value) if isinstance(value, int) else value
+
+
+def sort_default(name):
+    """what the widget does while nothing is chosen: an own source keeps its order (Home_HeroSort, Home_CardSortC)"""
+    if name not in SOURCES or skin_string('CustomRow.%s.Path' % name):
+        return loc(31074)
+    return loc(590 if name == 'Hero' else 570)
+
+
+def sort_current(name):
+    """the chosen entry of SORTS, None = the default"""
+    key = skin_string('CustomRow.%s.SortBy' % name)
+    return next((sort for sort in SORTS if sort[0] == key), None)
+
+
+def sort_order(name, sort):
+    order = skin_string('CustomRow.%s.SortOrder' % name) or sort[2]
+    return order, text_of(sort[3] if order == 'descending' else sort[4])
+
+
+def limit_default(name):
+    return LIMIT_DEFAULT.get(name, LIMIT_ROW)
+
+
+def limit_choices(name):
+    """the numbers to choose from: a row of posters starts with LIMIT_POSTER, the spotlight has no row"""
+    if name == 'Hero' or format_land('district.rowart.' + CARD_KEYS[name] if name in CARD_KEYS else 'CustomRow.%s.Art' % name):
+        return LIMITS
+    return tuple(count for count in LIMITS if count >= LIMIT_POSTER)
+
+
+def limit_current(name):
+    value = skin_string('CustomRow.%s.Limit' % name)
+    return max(int(value), limit_choices(name)[0]) if value.isdigit() else 0
+
+
+def content_options(name):
+    """the options for what a widget shows of its source: sorting, its order, how many titles"""
+    sort = sort_current(name)
+    options = [('sort', 31018, loc(31035) % (loc(sort[1]) if sort else sort_default(name)), 'sort_l')]
+    if sort and sort[2]:
+        options.append(('order', 31023, loc(31035) % sort_order(name, sort)[1], 'order_l'))
+    options.append(('limit', 31033, loc(31035) % (limit_current(name) or limit_default(name)), 'stack_l'))
+    return options
+
+
+def content_run(name, action):
+    """True when action was one of content_options: the options open again, the next one may follow"""
+    prefix = 'CustomRow.%s.' % name
+    if action == 'sort':
+        sort = sort_current(name)
+        rows = [xbmcgui.ListItem(loc(31075), sort_default(name))]
+        rows += [xbmcgui.ListItem(loc(entry[1]), text_of(entry[3] if entry[2] == 'descending' else entry[4])) for entry in SORTS]
+        choice = xbmcgui.Dialog().select(loc(31018), rows, useDetails=True, preselect=SORTS.index(sort) + 1 if sort else 0)
+        if choice >= 0:
+            key, order = (SORTS[choice - 1][0], SORTS[choice - 1][2]) if choice else ('', '')
+            if key != (sort[0] if sort else ''):  # the same one again keeps its order
+                set_string(prefix + 'SortOrder', order)
+                set_string(prefix + 'SortBy', key)
+    elif action == 'order':
+        sort = sort_current(name)
+        if sort and sort[2]:
+            order = sort_order(name, sort)[0]
+            set_string(prefix + 'SortOrder', 'ascending' if order == 'descending' else 'descending')
+    elif action == 'limit':
+        now, limits = limit_current(name), limit_choices(name)
+        rows = ['%s (%d)' % (loc(31075), limit_default(name))] + [str(count) for count in limits]
+        choice = xbmcgui.Dialog().select(loc(31033), rows, preselect=limits.index(now) + 1 if now in limits else 0)
+        if choice >= 0:
+            set_string(prefix + 'Limit', str(limits[choice - 1]) if choice else '')
+    else:
+        return False
+    return True
+
+
+def option_choose(heading, options, last=''):
     """Settings: the options of one place (action, name, second line, picture; names and lines are strings or their
-    numbers). Returns the chosen action, '' = none."""
+    numbers; last: the action the focus starts on). Returns the chosen action, '' = none."""
     rows = []
     for _action, name, text, picture in options:
         li = xbmcgui.ListItem(name if isinstance(name, str) else loc(name), text if isinstance(text, str) else loc(text))
         picture = 'district/icons/%s.png' % picture
         li.setArt({'icon': picture, 'thumb': picture})
         rows.append(li)
-    choice = xbmcgui.Dialog().select(heading, rows, useDetails=True)
-    return options[choice][0] if choice >= 0 else ''
+    actions = [option[0] for option in options]
+    choice = xbmcgui.Dialog().select(heading, rows, useDetails=True, preselect=actions.index(last) if last in actions else -1)
+    return actions[choice] if choice >= 0 else ''
 
 
 def source_choices():
@@ -356,7 +448,7 @@ def row_place(num):
         row_add(used + 1)
 
 
-def row_options(num, used):
+def row_options(num, used, last=''):
     """options of used custom row num"""
     label = skin_string('CustomRow.%d.Label' % num) or loc(31951)
     options = source_choices() + [('rename', 31947, label, 'edit_l')]
@@ -365,11 +457,14 @@ def row_options(num, used):
     else:
         options.append(('hide', 31784, 31810, 'eyeoff_l'))
     options.append(format_option('CustomRow.%d.Art' % num))
+    options += content_options(str(num))
     if used > 1:
         options.append(('swap', 31812, 31813, 'swap_l'))
     options.append(('remove', 31032, 31814, 'trash_l'))
-    action = option_choose('%s %d  \u00b7  %s' % (loc(31872), num, label), options)
-    if action == 'remove':
+    action = option_choose('%s %d  \u00b7  %s' % (loc(31872), num, label), options, last)
+    if content_run(str(num), action):
+        row_options(num, used, action)
+    elif action == 'remove':
         remove('CustomRow', num)
     elif action == 'swap':
         rows = [read_slot('CustomRow', n) for n in range(1, used + 1)]
@@ -382,7 +477,7 @@ def row_options(num, used):
         row_run(str(num), action)
 
 
-def source_options(name):
+def source_options(name, last=''):
     """what the Home spotlight / the fixed row shows: an own source, its name, format and caption (fixed row), or
     the skin's choice"""
     if name not in SOURCES:
@@ -395,10 +490,13 @@ def source_options(name):
         options.append(format_option('district.rowart.' + CARD_KEYS[name]))
         caption = 'district.caption.' + CARD_KEYS[name]
         options.append(('caption:' + caption, 31161 if skin_string(caption) == 'info' else 31171, 31815, 'caption_l'))
+    options += content_options(name)
     if has:
         options.append(('reset', 31167, 31817, 'back_l'))
-    action = option_choose(row_heading(name), options)
-    if action:
+    action = option_choose(row_heading(name), options, last)
+    if content_run(name, action):
+        source_options(name, action)
+    elif action:
         row_run(name, action)
 
 
