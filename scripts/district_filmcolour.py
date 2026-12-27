@@ -79,8 +79,8 @@ PAGE_CHROMA = 0.5           # how colourful it is, of the most sRGB allows at it
 PAGE_PALE = 0.4             # the least of that, for the palest film
 # beside a white or light grey edge the ground is a lighter grey: its glow at the most (the white text still reads on it), on the
 # video library's pages less, as only Home and the info pages darken it (Includes_Common.xml, DS_FilmGroundDark)
-PAGE_WHITE = '707070'
-PAGE_WHITE_LIBRARY = '4c4c4c'
+PAGE_WHITE = '585858'
+PAGE_WHITE_LIBRARY = '3c3c3c'
 PAGE_FADE = 0.6             # it is the whole screen: eased more slowly than the accent
 DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
