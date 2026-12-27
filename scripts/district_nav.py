@@ -24,7 +24,7 @@ import os
 import xbmc
 import xbmcvfs
 
-from district_common import info_labels, logger, skin_string
+from district_common import info_labels, loc, logger, skin_string
 
 log = logger('district_nav')
 
@@ -35,7 +35,11 @@ FONT, SIZE = 'Inter-SemiBold.ttf', 28
 SPARE = 12         # Kodi may draw a line of text a little wider
 VISIBLE = 5        # names on show at most (the search, hidden without the focus, does not count)
 MOVE_MAX = 511     # px, the sum of the slides in DS_NavMoves
-PLACES = 17
+# the buttons in their first order, Skin.String(district.nav.<place>), and the string with their name (DS_NavName*)
+NAV_NAMES = {'home': 31408, 'films': 31331, 'shows': 31332, 'livetv': 31201, 'weather': 8, 'radio': 19021, 'music': 31305,
+             'musicvideos': 20389, 'pictures': 1, 'games': 15016, 'programs': 10001, 'videoaddons': 1037,
+             'musicaddons': 1038, 'pictureaddons': 1039, 'gameaddons': 35049, 'favourites': 10134, 'files': 744}
+PLACES = len(NAV_NAMES)
 OWN = 10
 PREFIX = 'district.nav.'
 NAMES = ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next', 'pos') \
@@ -52,6 +56,7 @@ PAUSE = 2.0        # secs from the last list that loaded to the first fade
 LOAD_MAX = 30.0    # a list that never ends (an add-on without an answer) does not hold it up for longer
 AWAY_MAX = 10.0    # Kodi started in another window
 LABELS = ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range(1, PLACES + 1)) \
+    + tuple('Skin.String(district.nav.%d)' % n for n in range(1, PLACES + 1)) \
     + tuple('Skin.String(CustomMenu.%d.%s)' % (n, name) for n in range(1, OWN + 1) for name in ('Path', 'Label'))
 
 
@@ -128,12 +133,15 @@ class NavPages:
 
     def update(self):
         values = info_labels(*LABELS)
-        if values == self.last:
+        search, on, keys, own = values[0], values[1:PLACES + 1], values[PLACES + 1:2 * PLACES + 1], values[2 * PLACES + 1:]
+        if not keys[0]:  # never saved
+            keys = list(NAV_NAMES)
+        # 'search' was a button once: Weather stands in its place (DS_NavIs*_weather)
+        names = [loc(NAV_NAMES.get(key, NAV_NAMES['weather'])) if shown else '' for shown, key in zip(on, keys)]
+        if (search, names, own) == self.last:
             return
-        self.last = values
-        search = values[0]
-        items = [('p%d' % n, str(30 + n), name) for n, name in enumerate(values[1:PLACES + 1], 1) if name]
-        own = values[PLACES + 1:]
+        self.last = (search, names, own)
+        items = [('p%d' % n, str(30 + n), name) for n, name in enumerate(names, 1) if name]
         items += [('o%d' % (n + 1), str(60001 + n), own[2 * n + 1]) for n in range(OWN) if own[2 * n]]
         widths = [self.width(name) for _key, _button, name in items]
         count = shown_at_once(widths, self.width(search) if search else 0)

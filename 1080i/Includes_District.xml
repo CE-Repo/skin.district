@@ -27,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),152)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),153)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -57,7 +57,12 @@
 	     whose item the hero shows, a focused row of the second page finished empty (Home_RowsLost, generated), and
 	     the rest (no key for 15 s, nothing loading: TMDb Helper's service is paused, see district_home.REST_IDLE).
 	     Info dialog: on top, and the focused row's card is hidden (it loaded empty: the focus moves on).
-	     Video library: in front, and its rest -->
+	     Video library: in front, and its rest.
+	     Kodi keeps one object per wording of a condition, for the scripts and the interface together, and sorts the parts of a "+" or "|"
+	     while it evaluates it, without a lock: two threads at the same one at the same moment crash Kodi. The scripts take turns (info_labels),
+	     and a condition with "+" or "|" they read has a wording of its own: nothing else may use it in a variable inside another
+	     variable, in an <include condition> or in an action (onload, onclick, ...). "true + [...]" makes one; for the same reason the
+	     pictures have a second set of variables for the scripts (DSPy_HeroArt, DSPy_InfoFanart, DSPy_PersonArt) -->
 	<expression name="DSPyE_HomeFront">Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Window.IsVisible(movieinformation)</expression>
 	<!-- the same for the info page: no other dialog on top of it.
 	     Every $VAR[DSPy_*] that looks at a list (Container(id), ListItem) or the focus (Control.HasFocus) needs one of these first
@@ -166,16 +171,16 @@
 		<value condition="$EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<variable name="DSPy_TitleArt">
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonArtNow]</value>
-		<value condition="$EXP[DSPyE_InfoFront]">$VAR[VidInfo_Fanart]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value>
+		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]">$VAR[DSPy_PersonArt]</value>
+		<value condition="$EXP[DSPyE_InfoFront]">$VAR[DSPy_InfoFanart]</value>
+		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[DSPy_HeroArt]</value>
 		<value condition="$EXP[DSPyE_LibFront] + Control.IsVisible(502) + !ListItem.IsParentFolder">$VAR[VidView_SpotFanart]</value>
 		<value condition="$EXP[DSPyE_VideoFront]">$VAR[VidView_BackArt]</value>
 		<value condition="Window.IsActive(visualisation) + Player.HasAudio">$INFO[Player.Art(thumb)]</value>
 	</variable>
 	<!-- a person page is open and has no picture yet; "rows": its film row has loaded as well (district_host.py, PersonFanart) -->
 	<variable name="DSPy_PersonArtWait"><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation) + Integer.IsGreater(Container(9480).NumItems,0) + !Container(9480).IsUpdating">rows</value><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation)">open</value></variable>
-	<variable name="DSPy_FanartCycle"><value condition="$EXP[DS_FanartCycleOn]">1</value></variable>
+	<variable name="DSPy_FanartCycle"><value condition="true + [$EXP[DS_FanartCycleOn]]">1</value></variable>
 	<variable name="DSPy_SubsOn"><value condition="VideoPlayer.SubtitlesEnabled">1</value></variable>
 	<variable name="DSPy_OsdOpen"><value condition="Window.IsActive(videoosd)">1</value></variable>
 	<!-- 2: a dialog lies over it -->
@@ -199,12 +204,19 @@
 	<!-- on a page with the film colour (DSPy_Plain) the panels of the info pages and the OSD are dark in the film's hue as well,
 	     always the same film as the accent's (district_filmcolour.py) -->
 	<expression name="DS_FilmPanels">!String.IsEmpty(Window(Home).Property(district.film.surface)) + !String.IsEmpty(Window(Home).Property(district.film.on)) + ![$EXP[DS_BlueNow]]</expression>
-	<!-- the messages at the edge (DS_ToastFrame) as the dialogs, but the page keeps its colours meanwhile -->
-	<variable name="DS_ToastAccent">
+	<!-- the accent of the background colour, whatever film is on show: for the messages at the edge (DS_ToastFrame; the page keeps its
+	     colours meanwhile) and for the focus ring, the marks and the progress bars of the video library (DS_CardAccent) -->
+	<variable name="DS_SetAccent">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.menu.accent))">$INFO[Window(Home).Property(district.menu.accent)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.accent)]</value>
 		<value>d_accent</value>
 	</variable>
+	<variable name="DS_SetOnAccent">
+		<value condition="!String.IsEmpty(Window(Home).Property(district.menu.onaccent))">$INFO[Window(Home).Property(district.menu.onaccent)]</value>
+		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.onaccent)]</value>
+		<value>d_onaccent</value>
+	</variable>
+	<expression name="DS_SetColours">Window.Is(videos)</expression>
 	<variable name="DS_ToastLine">
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.line2)]</value>
 		<value>d_line2</value>
@@ -421,10 +433,9 @@
 		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),70)">a5</value>
 		<value>b2</value>
 	</variable>
-	<!-- the windows' cards are glass like the buttons (DS_BtnGlass), whatever the background colour. Half as strong
-	     as the buttons' (fixed, no setting) -->
+	<!-- the windows' cards: dark glass, 35 % black (fixed, no setting), so that they keep the hue of the page and of the picture behind them -->
 	<variable name="DS_SurfaceCard">
-		<value>0bffffff</value>
+		<value>59000000</value>
 	</variable>
 	<variable name="DS_SurfaceOsd">
 		<value condition="$EXP[DS_FilmPanels]">ff$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
@@ -478,24 +489,37 @@
 	</variable>
 	<!-- the focus ring of the cards: the colour of the clearlogo on show, without one or for a colourless one the accent
 	     (district_filmcolour.py, Tint); in the Video OSD, the
-	     music OSD and their windows the glass of the buttons and of "Paused" (DSOSD_Glass). The info page opened over them keeps the logo's -->
+	     music OSD and their windows the glass of the buttons and of "Paused" (DSOSD_Glass). The info page opened over them keeps the logo's.
+	     In the video library always the accent of the background colour (DS_SetAccent) -->
 	<variable name="DS_AccentRing">
 		<value condition="$EXP[DS_OsdNow]">$VAR[DSOSD_Glass]</value>
-		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
-		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.tint.logo.accent.rgb)]</value>
-		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
+		<value condition="[$EXP[DS_DlgPalette]] | [$EXP[DS_SetColours] + !String.IsEmpty(Window(Home).Property(district.menu.accent))]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
+		<value condition="!$EXP[DS_SetColours] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.tint.logo.accent.rgb)]</value>
+		<value condition="!$EXP[DS_SetColours] + $EXP[DS_ArtPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_RingAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>$VAR[DS_RingAlphaHex]b0b0b0</value>
 	</variable>
 	<!-- the same without its transparency: round rings, the progress line on Home's cards, the marks on the posters (watched,
 	     unwatched, progress: DS_WatchedMarkers); DS_OnCardAccent: the check on it -->
 	<variable name="DS_CardAccent">
+		<value condition="$EXP[DS_SetColours]">$VAR[DS_SetAccent]</value>
 		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$INFO[Window(Home).Property(district.tint.logo.accent)]</value>
 		<value>$VAR[DS_Accent]</value>
 	</variable>
 	<variable name="DS_OnCardAccent">
+		<value condition="$EXP[DS_SetColours]">$VAR[DS_SetOnAccent]</value>
 		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.onaccent))">$INFO[Window(Home).Property(district.tint.logo.onaccent)]</value>
 		<value>$VAR[DS_OnAccent]</value>
+	</variable>
+	<!-- the disc under the mark and the track of its ring -->
+	<variable name="DS_MarkDisc">
+		<value condition="$EXP[DS_SetColours] + $EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.scrimtrack)]</value>
+		<value condition="$EXP[DS_SetColours]">d_scrimtrack</value>
+		<value>$VAR[DS_ScrimTrack]</value>
+	</variable>
+	<variable name="DS_MarkTrack">
+		<value condition="$EXP[DS_SetColours]">$VAR[DS_ToastLine]</value>
+		<value>$VAR[DS_Line2]</value>
 	</variable>
 	<!-- the clearlogo's colour: the line in the menu bar, Home's buttons with the focus (glass and text), the
 	     progress lines and the end time on Home, the sliders of the info page -->

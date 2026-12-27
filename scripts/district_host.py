@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '152'
+REV = '153'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -289,6 +289,11 @@ class MadePicture:
         except OSError:
             pass
 
+    def prepare(self, source):
+        """The tile of a picture that will be shown soon, made in the caller's thread."""
+        if not self.broken and not os.path.exists(os.path.join(self.dir, self.name(source))):
+            self.tile(source)
+
 
 class LightLogo(MadePicture):
     """A light copy of the clearlogo shown (Includes_Titles.xml, DS_LogoImg*) when that is black or nearly so and could not
@@ -491,16 +496,17 @@ def main(tasks=None):
 
 class NextInfoFanart:
     """The picture the video info will open with: a random one of the focused item's online fanart (OnlineFanart.known),
-    drawn before the dialog opens, all of them once before one comes again, and loaded into Kodi's cache once the focus
-    rests. DialogVideoInfo.xml copies it to district.infofanart when it opens and shows that until it closes."""
+    drawn before the dialog opens, all of them once before one comes again, and loaded into Kodi's cache and blurred
+    (blur, BackgroundBlur) once the focus rests. DialogVideoInfo.xml copies it to district.infofanart when it opens and shows that until it closes."""
     PROP = 'district.infofanart.next'
     ID = 'district.infofanart.next.id'        # whose it is: tmdb id (a season's or an episode's that of its show),
     SHOW = 'district.infofanart.next.show'    # the show's library id,
     LABEL = 'district.infofanart.next.label'  # and the item's label, for items without a tmdb id in Kodi
     LOAD_AFTER = 1.0
 
-    def __init__(self, home):
+    def __init__(self, home, blur):
         self.home = home
+        self.blur = blur
         self.decks = {}   # key: its pictures still to come
         self.last = {}    # key: the picture its info showed last
         self.busy = False
@@ -556,6 +562,7 @@ class NextInfoFanart:
     def load(self, picture):
         try:
             open_image(picture)
+            self.blur.prepare(picture)
         except Exception as exc:  # the dialog loads it itself then
             log('info fanart not preloaded: %s' % exc)
         finally:
@@ -755,9 +762,9 @@ class SunBar:
 def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
-    next_info = NextInfoFanart(home)
     light_logo = LightLogo(home)
     blur = BackgroundBlur(home)
+    next_info = NextInfoFanart(home, blur)
     film = district_filmcolour.FilmColour(home)
     person = PersonFanart(home)
     layer = PlayerLayer(home)

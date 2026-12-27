@@ -494,7 +494,7 @@
 	<expression name="VidView_PartsOn">$EXP[VidView_FactsOn] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [$EXP[VidView_InLib] | $EXP[VidView_AddonParts]] + ![$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(district.facts.none))]</expression>
 	<!-- for district_facts.py: TMDb Helper's service holds the focused item -->
 	<variable name="VidView_SvcOn">
-		<value condition="$EXP[VidView_Svc]">1</value>
+		<value condition="true + [$EXP[VidView_Svc]]">1</value>
 	</variable>
 	<!-- a line "Regie: names": names too long for the rest of the width w end in "...".
 	     w_de / w_en: that rest beside the caption in German / English (a list gives no "what is left") -->
@@ -1605,7 +1605,7 @@
 						<width>546</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
-						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_Accent]">district/track_8_2x.png</midtexture>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_CardAccent]">district/track_8_2x.png</midtexture>
 						<info>ListItem.PercentPlayed</info>
 						<visible>$EXP[VidView_IsPlayable] + $EXP[DS_LIResumable]</visible>
 						<include>DS_Half</include>
@@ -1624,7 +1624,7 @@
 						<top>197</top>
 						<width>546</width>
 						<height>16</height>
-						<texture border="8,0,8,0" colordiffuse="$VAR[DS_Accent]">district/track_8_2x.png</texture>
+						<texture border="8,0,8,0" colordiffuse="$VAR[DS_CardAccent]">district/track_8_2x.png</texture>
 						<visible>$EXP[VidView_IsPlayable] + !$EXP[DS_LIResumable] + $EXP[ListItemWatched]</visible>
 						<include>DS_Half</include>
 					</control>
@@ -1634,7 +1634,7 @@
 						<width>546</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
-						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_Accent]">district/track_8_2x.png</midtexture>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_CardAccent]">district/track_8_2x.png</midtexture>
 						<info>ListItem.Property(WatchedEpisodePercent)</info>
 						<visible>$EXP[VidView_IsTVType] + !$EXP[VidView_BarItem] + !$EXP[VidView_BarSvc] + !$EXP[VidView_NextWait]</visible>
 						<include>Anim_FadeVisible</include>
@@ -1661,7 +1661,7 @@
 						<width>546</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
-						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_Accent]">district/track_8_2x.png</midtexture>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_CardAccent]">district/track_8_2x.png</midtexture>
 						<info>ListItem.Property(watchedprogress)</info>
 						<visible>$EXP[VidView_BarItem]</visible>
 						<include>DS_Half</include>
@@ -1672,7 +1672,7 @@
 						<width>546</width>
 						<height>16</height>
 						<texturebg border="8,0,8,0" colordiffuse="d_line_over">district/track_8_2x.png</texturebg>
-						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_Accent]">district/track_8_2x.png</midtexture>
+						<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_CardAccent]">district/track_8_2x.png</midtexture>
 						<info>Container(9021).ListItem.Property(watched)</info>
 						<visible>$EXP[VidView_BarSvc]</visible>
 						<include>DS_Half</include>
@@ -2572,12 +2572,15 @@
 	</include>
 	<!-- Spotlight (502) -->
 	<expression name="VidView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
+	<!-- with Cycle fanart only a picture of this item (VidView_CycleOnline), not the last one's until its own is there; TMDb Helper's own
+	     for an item without a fanart or an id in Kodi -->
 	<variable name="VidView_SpotFanart">
-		<value condition="$EXP[DS_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb))">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
-		<value condition="$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="true + [$EXP[VidView_CycleOnline]]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
+		<value condition="true + [$EXP[VidView_CycleKodi]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
-		<value condition="$EXP[DS_FanartCycleOn] + String.IsEmpty(ListItem.Art(tvshow.fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb))">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value condition="$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb))">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
+		<value condition="$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
 	<!-- with Cycle fanart the picture of the item that is on now: the online one (district_host.py, OnlineFanart), or that of its
@@ -2586,8 +2589,8 @@
 	<expression name="VidView_CycleKodi">$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart1)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart2)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart3)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart4)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart5)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart6)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart7)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart8)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart9)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart1)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart2)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart3)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart4)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart5)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart6)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart7)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart8)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart9))]</expression>
 	<variable name="VidView_BackArt">
 		<value condition="ListItem.IsParentFolder"/>
-		<value condition="$EXP[VidView_CycleOnline]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
-		<value condition="$EXP[VidView_CycleKodi]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="true + [$EXP[VidView_CycleOnline]]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
+		<value condition="true + [$EXP[VidView_CycleKodi]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
 	</variable>
@@ -3236,7 +3239,7 @@
 			<control type="group">
 				<visible>!$EXP[DS_AddonsPage]</visible>
 				<include content="DS_LibCard">
-					<param name="left" value="726"/>
+						<param name="left" value="726"/>
 					<param name="width" value="1114"/>
 					<param name="narrow" value="!$EXP[VidView_Wide]"/>
 					<param name="wide" value="Control.IsVisible(501) | Control.IsVisible(505)"/>

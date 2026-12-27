@@ -93,7 +93,7 @@
                 <height>200%</height>
                 <fadetime>$PARAM[fadetime]</fadetime>
                 <aspectratio>scale</aspectratio>
-                <texture background="true">$VAR[Image_Background,,-tiled.jpg]</texture>
+                <texture background="true" colordiffuse="$PARAM[tint]">$VAR[Image_Background,,-tiled.jpg]</texture>
             </control>
         </control>
     </include>
@@ -102,10 +102,12 @@
         <param name="flixart_size_w">flixart_size_w</param>
         <param name="flixart_size_h">flixart_size_h</param>
         <param name="fadetime">background_fadetime</param>
+        <param name="tint">ffffffff</param>
         <definition>
             <control type="group">
                 <include>Background_NotVideo</include>
                 <include content="Background_Blur_Quadrants" condition="$EXP[Exp_TMDbHelper_IsBlur]">
+                    <param name="tint">$PARAM[tint]</param>
                     <param name="flixart_size_w">$PARAM[flixart_size_w]</param>
                     <param name="flixart_size_h">$PARAM[flixart_size_h]</param>
                     <param name="fadetime">$PARAM[fadetime]</param>
@@ -427,14 +429,24 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(district.blurbg))">$INFO[Window(Home).Property(district.blurbg)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
 	</variable>
-	<!-- the picture to blur (district_host.py): the one on show; in the video library the one the info page of the focused item will have -->
+	<!-- the picture to blur (district_host.py): the one on show; in the video library the focused item's own, with Cycle fanart as well: the
+	     online one comes a moment later, and the background would change twice -->
 	<variable name="DSPy_BlurArt">
 		<value condition="$EXP[DSPyE_LibFront] + [ListItem.IsParentFolder | [$EXP[DS_NoLibBlur] + $EXP[DS_NoAmbient]]]"/>
-		<value condition="$EXP[DSPyE_LibFront] + ![$EXP[BlurBg_LibFanart]]">$VAR[VidInfo_Poster]</value>
-		<value condition="$EXP[DSPyE_LibFront]">$VAR[VidInfo_FanartPick]</value>
+		<value condition="$EXP[DSPyE_LibFront] + ![$EXP[BlurBg_LibFanart]]">$VAR[DSPy_InfoPoster]</value>
+		<value condition="$EXP[DSPyE_LibFront]">$VAR[DSPy_LibArt]</value>
 		<value condition="$EXP[DS_NoAmbient]"/>
-		<value condition="$EXP[DSPyE_InfoFront]">$VAR[BlurBg_InfoArt]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[Home_HeroArtNow]</value>
+		<!-- as BlurBg_InfoArt -->
+		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_IsPerson]]">$VAR[DSPy_PersonArt]</value>
+		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_NoArt]]">$VAR[DSPy_InfoPoster]</value>
+		<value condition="$EXP[DSPyE_InfoFront]">$VAR[DSPy_InfoFanart]</value>
+		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[DSPy_HeroArt]</value>
+	</variable>
+	<variable name="DSPy_LibArt">
+		<value condition="true + [$EXP[VidInfo_Still]]">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
 	<!-- the colours of the picture over the whole screen; off in Skin settings > Spotlight (district.home.noambient): black -->
 	<include name="BlurBg_Colours">
@@ -669,10 +681,10 @@
 			</include>
 		</control>
 	</include>
-	<!-- the video library: the blurred background of the video info behind the lists, in its size, in as few layers over the whole screen as
-	     possible: the blur, and the info's two shades in one picture (library.png; Background_Main_Overlay). An entry without a picture (the way
-	     back, genres, empty folders) or with Skin settings > Display > film colour off (district.lib.noblur): the background colour -->
-	<expression name="BlurBg_LibFanart">[[!String.IsEmpty(ListItem.Art(fanart)) + !String.StartsWith(ListItem.Art(fanart),Default)] | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape)) | [$EXP[VidView_CycleOnline]] | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))]]</expression>
+	<!-- the video library: the blurred picture of the focused item over the whole screen, evenly darkened by its tint, in as few layers as
+	     possible. An entry without a picture (the way back, genres, empty folders) or with Skin settings > Display > film colour off
+	     (district.lib.noblur): the background colour -->
+	<expression name="BlurBg_LibFanart">[[!String.IsEmpty(ListItem.Art(fanart)) + !String.StartsWith(ListItem.Art(fanart),Default)] | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape)) | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))]]</expression>
 	<expression name="BlurBg_LibOn">[!$EXP[DS_NoLibBlur] + ![$EXP[DS_ListEmpty]] + [!String.IsEmpty(Window(Home).Property(district.blurbg)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))] + [Container.IsUpdating | [!ListItem.IsParentFolder + [$EXP[BlurBg_LibFanart] | !String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]]]]</expression>
 	<include name="BlurBg_Library">
 		<control type="group">
@@ -684,17 +696,11 @@
 		<control type="group">
 			<visible>$EXP[BlurBg_LibOn]</visible>
 			<include>Anim_FadeVisible</include>
-			<include content="BlurBg_BySize">
-				<param name="part">Background_Blur</param>
-				<param name="by">district.blurbg.info</param>
+			<include content="Background_Blur">
+				<param name="flixart_size_w">1920</param>
+				<param name="flixart_size_h">1080</param>
+				<param name="tint">ff686868</param>
 			</include>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>1920</width>
-				<height>1080</height>
-				<texture colordiffuse="$VAR[ColorBackground]">special://skin/extras/backgrounds/overlay/library.png</texture>
-			</control>
 		</control>
 		<include>DS_RainOverlay</include>
 	</include>

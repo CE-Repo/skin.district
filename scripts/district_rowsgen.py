@@ -93,20 +93,14 @@ def grid(rows):
     for g in range(1, cells + 1):
         out += variable('Home_GUp%d' % g, focus_values(range(g - 1, 0, -1)) + up_top)
         out += variable('Home_GDown%d' % g, focus_values(range(g + 1, cells + 1)) + first + focus_values(range(1, g)) + noop)
-        later = ' | '.join('$EXP[Home_GOn%d]' % k for k in range(g + 1, cells + 1))
-        out += expression('Home_GHasNext%d' % g, later or 'false')
     # the row right under the spotlight shows landscape images: the fixed row, else the first own one (Home_HeroLand)
     out += expression('Home_FirstLand', ' | '.join(
         ['[$EXP[Home_ShowC] + $EXP[Home_LandC]]']
         + ['[!$EXP[Home_ShowC] + $EXP[Home_GOn%d] + $EXP[Home_LandCustom%d]%s]'
            % (g, g, ' + Integer.IsEqual(Container(%d).NumItems,0)' % (9900 + g) if g > 1 else '') for g in range(1, cells + 1)]))
-    # a focused row that finished empty is gone: on to the next row, else up (scripts/district_home.py)
-    out.append('\t<variable name="Home_RowsRescue">')
-    for g in range(1, cells + 1):
-        lost = 'Control.HasFocus(%d) + !$EXP[Home_GOn%d]' % (nid(g), g)
-        out.append('\t\t<value condition="%s + $EXP[Home_GHasNext%d]">$VAR[Home_GDown%d]</value>' % (lost, g, g))
-        out.append('\t\t<value condition="%s">$VAR[Home_GUp%d]</value>' % (lost, g))
-    out.append('\t</variable>')
+    # which rows are there, for scripts/district_home.py (rescue): a focused row that finished empty is gone
+    for name, there in [('C', 'Home_HasC')] + [(str(g), 'Home_GOn%d' % g) for g in range(1, cells + 1)]:
+        out += variable('DSPy_HomeRow%s' % name, ['\t\t<value condition="true + [$EXP[%s]]">1</value>' % there])
     # true while such a row has the focus (district_home.py reads it through $VAR[DSPy_HomeRowsLost])
     out += expression('Home_RowsLost', ' | '.join(
         '[Control.HasFocus(%d) + !$EXP[Home_GOn%d]]' % (nid(g), g) for g in range(1, cells + 1)))
@@ -135,7 +129,7 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 	<!-- text under its images: on unless switched off, as Home_TextC -->
 	<expression name="Home_TextCustom{n}">!String.IsEqual(Skin.String(CustomRow.{n}.Text),off)</expression>
 	<!-- a row is there while it has items or is still loading: it can take the focus at once and shows
-	     "Loading"; one that stays empty goes (district_home.py moves the focus on, Home_RowsRescue).
+	     "Loading"; one that stays empty goes (district_home.py moves the focus on, rescue).
 	     CustomRow{n}There: a hidden or removed row goes at once. Kodi keeps a list's items when its path gets empty,
 	     until the skin is loaded again -->
 	<expression name="CustomRow{n}Used">!String.IsEmpty(Skin.String(CustomRow.{n}.Path))</expression>

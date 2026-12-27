@@ -42,7 +42,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import (HOME, TMDBH, flag, info_label, info_labels, logger, read_items, rpc,  # noqa: E402
+from district_common import (HOME, TMDBH, flag, info_labels, logger, read_items, rpc,  # noqa: E402
                              window_labels, write_items)
 
 HERO = 9101
@@ -74,7 +74,10 @@ ROWS_NOW = 'Control.HasFocus(9140)'
 HERO_LOADED = 'Integer.IsGreater(Container(9101).NumItems,0) + !Container(9101).IsUpdating'
 # a row of the second page takes the focus while it still loads; one that then stays empty is hidden
 # with the focus on it: $VAR[DSPy_HomeRowsLost] holds 1 then (Home_RowsLost, scripts/district_rowsgen.py),
-# and $VAR[Home_RowsRescue] names where the focus goes instead
+# and the focus goes on to the next row that is there (rescue): $VAR[DSPy_HomeRow1 .. 10], C = the fixed one
+ROW_FIRST, ROWS_OWN = 9741, 10
+ROW_LABELS = ('System.CurrentControlId', '$VAR[DSPy_HomeRowC]') \
+    + tuple('$VAR[DSPy_HomeRow%d]' % n for n in range(1, ROWS_OWN + 1))
 
 # --- cache -----------------------------------------------------------------------------------
 CACHE_DIR = 'special://profile/addon_data/skin.district/'
@@ -368,6 +371,18 @@ def write_awards(home, tmdb_id, counts):
 # ==============================================================================================
 # Home
 # ==============================================================================================
+def rescue(control, fixed, *rows):
+    """Where the focus goes from a row of the second page that is gone (control: its id): the next row below that is there,
+    else the one above, else the fixed row or the spotlight; the menu bar when the focus has left the rows meanwhile."""
+    at = int(control) - ROW_FIRST if control.isdigit() else -1
+    if not 0 <= at < len(rows):
+        return 9000
+    for n in list(range(at + 1, len(rows))) + list(range(at - 1, -1, -1)):
+        if rows[n]:
+            return ROW_FIRST + n
+    return 9140 if fixed else 9110
+
+
 def rotate_interval():
     value = xbmc.getInfoLabel('Skin.String(district.herorotate)').strip()
     if not value:
@@ -680,8 +695,7 @@ def home_main():
             home.setProperty(ROWS, '1')
             rows_at = None
         elif rows_at is None and rows_lost:
-            rescue = info_label('$VAR[Home_RowsRescue]')
-            xbmc.executebuiltin(rescue if rescue.startswith('SetFocus(') else 'SetFocus(9000)')
+            xbmc.executebuiltin('SetFocus(%d)' % rescue(*info_labels(*ROW_LABELS)))
 
         # awards (local database): written together with the ratings, so both switch at the same time
         if key and done_awards != key and (done_ratings == key or not ratings_on):
