@@ -97,7 +97,7 @@ INK = 'ffffff'
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
 GROUND = '1f1f1f'         # district_ground.DEFAULT
-BACKS = ('0b0b0b', '1d1d1c', '282725')   # ground, surface, raised (colors/defaults.xml)
+BACKS = ('0e0e0e', '242423', '2f2e2c')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 COLOUR_ART = '$VAR[DSPy_ColourArt]'

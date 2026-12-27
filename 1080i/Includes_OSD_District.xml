@@ -445,10 +445,11 @@
 	<!-- a list of three rows and more reaches up to weather and clock, which leave then; a lower one: DSOSD_StreamsLow -->
 	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,2)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
-	<!-- behind cast and crew in the Video OSD: a dark grey (as the cards), which lets
+	<!-- behind cast and crew in the Video OSD: the dark ground of the background colour, by default a grey (as the cards), which lets
 	     the picture through at the top and is solid further down -->
 	<variable name="DSOSD_FloorColour">
-		<value>ff0a0a0a</value>
+		<value condition="!String.IsEmpty(Skin.String(district.bg.ground))">$INFO[Skin.String(district.bg.ground)]</value>
+		<value>ff0e0e0e</value>
 	</variable>
 	<!-- the edge of the cards: grey, 2 % -->
 	<variable name="DSOSD_CardLine">
@@ -476,10 +477,11 @@
 	     line that fades towards the bottom.
 	     Docked to the bottom of the screen, 16 px from its sides:
 	     each ends 84 px below the screen, so its lower edge and round corners are never seen, not even while it slides -->
-	<!-- on it a gradient (osd_gradient.png, without a colour of its own) in grey, 13 % in the four corners, 9 % in the middle.
+	<!-- on it a gradient (osd_gradient.png, without a colour of its own) in the chosen background colour (scripts/district_ground.py, OSD), by default in grey, 15 % in the four corners, 11 % in the middle.
 	     Always as large as the highest card (mask_osd_card_1888x860: its upper corners), it ends below the screen as they do -->
 	<variable name="DSOSD_BlurColour">
-		<value>38b0b0b0</value>
+		<value condition="!String.IsEmpty(Skin.String(district.bg.osdglow))">$INFO[Skin.String(district.bg.osdglow)]</value>
+		<value>44b0b0b0</value>
 	</variable>
 	<!-- the accent colour of the OSD (seek bar, "Paused", focused button, focus ring): as DS_GlassFocus, but a little brighter,
 	     35 % instead of 26 % at the slider's 100 % (district.btn.tint), below that in proportion -->
@@ -513,12 +515,14 @@
 		<value condition="$EXP[DS_FixPalette]">$VAR[DSOSD_GlassHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>$VAR[DSOSD_GlassHex]b0b0b0</value>
 	</variable>
-	<!-- the grey of the card as one sees it, solid: below the glass where something else would shine through -->
+	<!-- the colour of the card as one sees it, solid: below the glass where something else would shine through -->
 	<variable name="DSOSD_Solid">
-		<value>ff1a1a1a</value>
+		<value condition="!String.IsEmpty(Skin.String(district.bg.osdsolid))">$INFO[Skin.String(district.bg.osdsolid)]</value>
+		<value>ff202020</value>
 	</variable>
 	<variable name="DSOSD_CardColour">
-		<value>f0191919</value>
+		<value condition="!String.IsEmpty(Skin.String(district.bg.osdcard))">$INFO[Skin.String(district.bg.osdcard)]</value>
+		<value>f0282828</value>
 	</variable>
 	<!-- a panel's card on it (DSOSD_PanelCard): black, 10 % -->
 	<variable name="DSOSD_PanelCardColour">

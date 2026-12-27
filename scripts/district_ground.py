@@ -27,7 +27,7 @@ from district_common import builtin, loc, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '4'
+PALETTE_VERSION = '6'
 DISTRICT = '100e0c'
 DEFAULT = '1f1f1f'    # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
 TEAL = '071d1f'       # the default of before: nearly black, a dark petrol that goes with that mint
@@ -41,8 +41,9 @@ NAME = 'district.bg.name'
 BG_PREFIX = 'district.bg.'
 BG_VERSION = 'district.bg.version'
 # the chosen colour's share in the page's ground and in what the panels, cards and lines are stepped from
-GROUND = 0.35
-PANELS = 0.6
+GROUND = 0.45
+PANELS = 0.85
+GLOW = 1.25         # the glow is a little lighter than the chosen colour
 HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's; TEAL has none, it would turn green
 # token: (alpha, RGB offset from the PANELS colour)
 OFFSETS = {
@@ -55,7 +56,10 @@ OFFSETS = {
 # token: alpha of the ground
 GROUNDS = {'ground': 'ff', 'scrimtrack': 'cc', 'shadow': 'a6'}
 DIM = 0.63          # behind dialogs: the ground at 63 %
-TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2')
+# the OSD in the chosen colour (Includes_OSD_District.xml), as light as in its default grey: token: (alpha, share of the colour).
+# the card (under 85 % black), the light of its gradient, the card as one sees it, solid
+OSD = {'osdcard': ('f0', 1.0), 'osdglow': ('ff', 1.69), 'osdsolid': ('ff', 1.05)}
+TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2') + tuple(OSD)
 RGB_TOKENS = ('ground', 'surface', 'raised')
 # the accent (OKLCH): soft, so that it goes with the dark ground; that of a grey background, a light grey
 ACCENT_L = 0.74
@@ -99,7 +103,7 @@ def shift(rgb, offset):
 
 
 def scale(rgb, share):
-    return ''.join('%02x' % int(round(int(rgb[i:i + 2], 16) * share)) for i in (0, 2, 4))
+    return ''.join('%02x' % min(255, int(round(int(rgb[i:i + 2], 16) * share))) for i in (0, 2, 4))
 
 
 def turn(rgb, step):
@@ -112,8 +116,8 @@ def derive(colour):
     tokens = {name: alpha + shift(panels, off) for name, (alpha, off) in OFFSETS.items()}
     tokens.update((name, alpha + ground) for name, alpha in GROUNDS.items())
     tokens['dimdialog'] = 'd9' + scale(ground, DIM)
-    tokens['glow'] = 'ff' + colour
-    tokens['glow2'] = 'ff' + (colour if colour in (DEFAULT, TEAL) else turn(colour, HUE_STEP))
+    tokens['glow'] = 'ff' + scale(colour, GLOW)
+    tokens['glow2'] = 'ff' + scale(colour if colour in (DEFAULT, TEAL) else turn(colour, HUE_STEP), GLOW)
     return tokens
 
 
@@ -153,6 +157,7 @@ def apply(colour, label=''):
     # the colour key last: the skin uses the stored colours only once it is set
     builtin('Skin.Reset(%s)' % COLOUR)
     tokens = derive(colour)
+    tokens.update((name, alpha + scale(colour, share)) for name, (alpha, share) in OSD.items())
     for name, value in tokens.items():
         builtin('Skin.SetString(%s%s,%s)' % (BG_PREFIX, name, value))
     for name in RGB_TOKENS:
