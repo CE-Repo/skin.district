@@ -68,7 +68,7 @@ STRINGS = {
     'colours': ['district.colour.intensity',
                 'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.tint', 'district.btn.tint.hex'],
     'display': ['district.watchedmarkers'],
-    'spotlight': ['district.herorotate'],
+    'spotlight': ['district.herorotate', 'district.blurbg.size'],
     'osd': places('osd') + ['district.osdhide', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
     'seek': ['district.seek.corner', 'district.seek.time', 'district.seek.badgealign'],
     'mosd': ['district.mosd.title', 'district.mosd.corner', 'district.mosd.time', 'district.mosd.hide'],

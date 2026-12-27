@@ -2,7 +2,7 @@
 <!-- The blurred background of Home and the info pages. This file is not under the licence of the rest of the skin: its origin and
      licence are in extras/LICENSE-background.txt. The same goes for its textures (extras/backgrounds, extras/diffuse, media/diffuse,
      media/shadows, media/common/box.png) and the colours main_bg_100, main_fg_12 and shadow_hard.
-     First part: taken over as it was. Second part (from "District" on): what ties it to this skin -->
+     First part: taken over as it was, but the size of the picture and the zoom are parameters (BlurBg_BySize). Second part (from "District" on): what ties it to this skin -->
 <includes>
 
     <!-- Includes_Constants.xml -->
@@ -56,14 +56,18 @@
     </include>
 
     <include name="Background_Artwork">
+        <param name="flixart_size_w">flixart_size_w</param>
+        <param name="flixart_size_h">flixart_size_h</param>
         <param name="fadetime">background_fadetime</param>
         <definition>
             <control type="group">
                 <visible>!$EXP[Exp_FlixArt_IsOff]</visible>
-                <include content="Background_FlixArt_FullScreen" condition="Skin.String(Skin.FlixArt.Size,FullScreen)">
+                <include content="Background_FlixArt_FullScreen" condition="Skin.String(district.blurbg.size,FullScreen)">
                     <param name="fadetime">$PARAM[fadetime]</param>
                 </include>
-                <include content="Background_FlixArt" condition="!Skin.String(Skin.FlixArt.Size,FullScreen)">
+                <include content="Background_FlixArt" condition="!Skin.String(district.blurbg.size,FullScreen)">
+                    <param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+                    <param name="flixart_size_h">$PARAM[flixart_size_h]</param>
                     <param name="fadetime">$PARAM[fadetime]</param>
                 </include>
             </control>
@@ -180,20 +184,23 @@
     </include>
 
     <include name="Background_Main_Zoomer">
-        <animation type="Conditional" condition="$PARAM[condition]">
-            <effect type="zoom" start="100" end="flixart_zoom_p" center="100%,0" time="400" tween="sine" easing="inout" />
-        </animation>
+        <param name="flixart_zoom_p">flixart_zoom_p</param>
+        <definition>
+            <animation type="Conditional" condition="$PARAM[condition]">
+                <effect type="zoom" start="100" end="$PARAM[flixart_zoom_p]" center="100%,0" time="400" tween="sine" easing="inout" />
+            </animation>
+        </definition>
     </include>
 
     <!-- Includes_Textures.xml -->
     <include name="Texture_FlixArt_Foreground">
-        <include content="Texture_FlixArt_Foreground_Sized" condition="Skin.String(Skin.FlixArt.Size,Large)">
+        <include content="Texture_FlixArt_Foreground_Sized" condition="Skin.String(district.blurbg.size,Large)">
             <param name="size">1440x810</param>
         </include>
-        <include content="Texture_FlixArt_Foreground_Sized" condition="Skin.String(Skin.FlixArt.Size,ExtraLarge)">
+        <include content="Texture_FlixArt_Foreground_Sized" condition="Skin.String(district.blurbg.size,ExtraLarge)">
             <param name="size">1600x900</param>
         </include>
-        <include content="Texture_FlixArt_Foreground_Sized" condition="!Skin.String(Skin.FlixArt.Size,Large) + !Skin.String(Skin.FlixArt.Size,ExtraLarge)" />
+        <include content="Texture_FlixArt_Foreground_Sized" condition="!Skin.String(district.blurbg.size,Large) + !Skin.String(district.blurbg.size,ExtraLarge)" />
     </include>
 
     <include name="Texture_FlixArt_Foreground_Sized">
@@ -439,22 +446,61 @@
 			<include content="Background_Colour">
 				<param name="fadetime">background_fadetime</param>
 			</include>
-			<include>Background_Blur</include>
+			<include content="Background_Blur">
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			</include>
 		</control>
+	</include>
+	<!-- the include $PARAM[part] in the chosen size (Skin settings > Spotlight, "Fanart size"): the picture beside the rows of Home, and
+	     the zoom that makes it fill the screen in the menu and the spotlight. The masks are extras/diffuse/flixart/<size> -->
+	<include name="BlurBg_BySize">
+		<include content="$PARAM[part]" condition="String.IsEmpty(Skin.String(district.blurbg.size))">
+			<param name="flixart_size_w">1280</param>
+			<param name="flixart_size_h">720</param>
+			<param name="flixart_zoom_p">150</param>
+		</include>
+		<include content="$PARAM[part]" condition="Skin.String(district.blurbg.size,Large)">
+			<param name="flixart_size_w">1440</param>
+			<param name="flixart_size_h">810</param>
+			<param name="flixart_zoom_p">133</param>
+		</include>
+		<include content="$PARAM[part]" condition="Skin.String(district.blurbg.size,ExtraLarge)">
+			<param name="flixart_size_w">1600</param>
+			<param name="flixart_size_h">900</param>
+			<param name="flixart_zoom_p">120</param>
+		</include>
+		<include content="$PARAM[part]" condition="Skin.String(district.blurbg.size,FullScreen)">
+			<param name="flixart_size_w">1920</param>
+			<param name="flixart_size_h">1080</param>
+			<param name="flixart_zoom_p">100</param>
+		</include>
 	</include>
 	<!-- Home (Home_Backdrop): Background_Main without its video. The picture fills the screen while the menu or the spotlight has the focus,
 	     not in the rows, whatever the hero shows there ("Follow the selection" off, a folder) -->
 	<include name="BlurBg_Home">
+		<include content="BlurBg_BySize">
+			<param name="part">BlurBg_HomeSized</param>
+		</include>
+	</include>
+	<include name="BlurBg_HomeSized">
 		<control type="group">
 			<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
 				<include content="Background_Main_Zoomer">
+					<param name="flixart_zoom_p">$PARAM[flixart_zoom_p]</param>
 					<param name="condition">!$EXP[Exp_InfoDialogs] + ![Control.HasFocus(9140) | $EXP[Home_RowsFocus]]</param>
 				</include>
 				<control type="group">
-					<include>BlurBg_Colours</include>
-					<include>Background_Artwork</include>
+					<include content="BlurBg_Colours">
+						<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+						<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+					</include>
+					<include content="Background_Artwork">
+						<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+						<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+					</include>
 				</control>
 			</control>
 			<include>Background_Main_Overlay</include>
@@ -463,15 +509,30 @@
 	</include>
 	<!-- the video info: only the colours. The sharp picture is Home's, which fades out underneath (Background_FlixArt_Visibility) -->
 	<include name="BlurBg_Info">
-		<include>BlurBg_Colours</include>
+		<include content="BlurBg_BySize">
+			<param name="part">BlurBg_InfoSized</param>
+		</include>
+	</include>
+	<include name="BlurBg_InfoSized">
+		<include content="BlurBg_Colours">
+			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+		</include>
 		<include>Background_Main_Overlay</include>
 	</include>
 	<!-- between two pages of the video info (Custom_1170_InfoBase.xml) -->
 	<include name="BlurBg_InfoBase">
+		<include content="BlurBg_BySize">
+			<param name="part">BlurBg_InfoBaseSized</param>
+		</include>
+	</include>
+	<include name="BlurBg_InfoBaseSized">
 		<control type="group">
 			<visible>!$EXP[DS_NoAmbient] + !String.IsEmpty(Window(Home).Property(district.blurbg))</visible>
 			<!-- there at once: no dark moment between the pages -->
 			<include content="Background_Blur">
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
 				<param name="fadetime">0</param>
 			</include>
 			<include>Background_Main_Overlay</include>
