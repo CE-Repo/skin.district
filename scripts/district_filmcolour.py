@@ -70,6 +70,7 @@ TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
 OSDS = 'district.osdacc.'   # and for the video and music page with their OSDs: the accent of the OSD's own colour
 OSD_PANELS = 'district.osdfilm.'  # its panels, while the OSD's colour is Automatic (district_ground.AUTO): the playing film's cover's
+BUTTONS = 'district.tint.btn.'  # the glass buttons with the focus on Home and the info pages: the clearlogo's colour or white
 PAGE = 'district.page.'         # the page's ground in the film's colour (Includes_Common.xml, DS_FilmGround)
 PAGE_TOKENS = ('ground', 'glow', 'glow2')
 PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is; higher is lighter
@@ -134,6 +135,8 @@ PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once:
 # not in the cache a little longer, so no picture is decoded for a film only passed over
 SETTLE = 0.08
 DECODE_SETTLE = 0.25
+WHITE_BUTTONS = {'accent': 'ffffffff', 'btntext': 'ffffffff'}  # for a white, grey or black logo (Tint.white)
+TINT_RETRY = 10.0   # a logo that could not be read is tried again after that
 TINT_WAIT = 4.0     # how long a logo's or poster's colour is awaited (Tint)
 PLAIN_SETTLE = 0.15  # a list passes through a state without items while it changes
 # the accent is eased from one colour to the next in FADE seconds, FRAME seconds per step
@@ -149,7 +152,7 @@ SETTINGS_LABELS = ('Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colo
 TICK_LABELS = window_labels(RECHECK)
 
 CACHE_FILE = 'special://profile/addon_data/skin.district/filmcolour.json'
-CACHE_VERSION = 4  # raise when a picture gives another colour than before
+CACHE_VERSION = 5  # raise when a picture gives another colour than before
 CACHE_MAX = 8000
 CACHE_SAVE_AFTER = 5.0
 BROKEN_AFTER = 5
@@ -177,6 +180,10 @@ EDGE_COLOURED = 0.2
 LOGO_SIZE = 160
 LOGO_COLOURED = 0.12
 LOGO_GREY = 0.05         # chroma below which a logo's colour counts as grey
+# a logo with only a tint (chroma from LOGO_TINT) all over (LOGO_TINTED of it) has that colour too, raised to chroma LOGO_LIFT
+LOGO_TINT = 0.028
+LOGO_TINTED = 0.4
+LOGO_LIFT = 0.08
 NO_COLOUR = '-'          # in the cache: a logo or an edge without colour
 # a logo is dark (logo_dark) when less than LOGO_READ of it has at least this lightness
 LOGO_READ_L = 0.36
@@ -482,10 +489,16 @@ def logo_dark(img):
 def logo_colour(img):
     """The main colour of a clearlogo (a PIL image) as rrggbb, NO_COLOUR when it is (nearly) all white, grey or black."""
     clusters = logo_clusters(img)
-    groups = [g for g in hue_groups(clusters) if math.hypot(g[4], g[5]) / g[2] >= LOGO_GREY]
-    if not groups or max(groups, key=lambda g: g[1])[2] < LOGO_COLOURED * sum(c[0] for c in clusters):
+    total = sum(c[0] for c in clusters)
+    tints = hue_groups(clusters)
+    groups = [g for g in tints if math.hypot(g[4], g[5]) / g[2] >= LOGO_GREY]
+    if groups and max(groups, key=lambda g: g[1])[2] >= LOGO_COLOURED * total:
+        return group_colour(groups)
+    tints = [g for g in tints if g[2] >= LOGO_TINTED * total and math.hypot(g[4], g[5]) / g[2] >= LOGO_TINT]
+    if not tints:
         return NO_COLOUR
-    return group_colour(groups)
+    L, C, h = lch(lab(group_colour(tints)))
+    return lab_hex(from_lch(L, max(C, LOGO_LIFT), h))
 
 
 def blurred(img):
@@ -715,7 +728,8 @@ class Fader:
 
 class Tint:
     """A colour of its own next to the accent, of the picture rest() is told, as Window(Home).Property(<prefix><token>). The
-    accent's film colour stands in without a picture, or for one without a colour. Read in a thread: a poster that is not on
+    accent's film colour stands in without a picture, or for one without a colour; the buttons (buttons, district.tint.btn.*) are
+    white for that one. Read in a thread: a poster that is not on
     screen (a landscape card's) may have to be loaded first."""
 
     def __init__(self, home, cache, prefix, kind, find, none_settle):
@@ -724,12 +738,14 @@ class Tint:
         self.find = find          # logo_colour
         self.none_settle = none_settle  # how long there must be no picture before the accent stands in
         self.fader = Fader(home, prefix)
+        self.buttons = Fader(home, BUTTONS)
         self.seen, self.since = None, 0.0
         self.rgb = None
+        self.white = False        # the picture has no colour
         self.shown = None
         self.reading = ''
         self.found = None         # (picture, colour), from the thread
-        self.bad = set()          # pictures that could not be read: not tried again
+        self.bad = {}             # pictures that could not be read, and when: tried again after TINT_RETRY
 
     def read(self, picture):
         colour = None
@@ -746,36 +762,48 @@ class Tint:
             if colour:
                 self.cache.put(self.kind + done, colour)
             else:
-                self.bad.add(done)
+                self.bad[done] = now
         if picture != self.seen:
             self.seen, self.since = picture, now
         rested = now - self.since
         if not picture:
             if rested >= self.none_settle:
-                self.rgb = None
-            return self.rgb is not None
+                self.rgb, self.white = None, False
+            return self.rgb is not None or self.white
         colour = self.cache.get(self.kind + picture)
         if colour:
             if rested >= SETTLE:
-                self.rgb = None if colour == NO_COLOUR else colour
+                self.white = colour == NO_COLOUR
+                self.rgb = None if self.white else colour
             return rested < SETTLE
-        if self.cache.broken or picture in self.bad:
-            self.rgb = None
+        if self.cache.broken or now - self.bad.get(picture, -TINT_RETRY) < TINT_RETRY:
+            self.rgb, self.white = None, False
             return False
-        if rested >= DECODE_SETTLE and not self.reading and not coming and rested < TINT_WAIT:
+        if rested >= DECODE_SETTLE and not self.reading and not coming:  # also after TINT_WAIT: another one may have taken that long
             self.reading = picture
             threading.Thread(target=self.read, args=(picture,)).start()
-        elif rested >= TINT_WAIT:
-            self.rgb = None
+        if rested >= TINT_WAIT:
+            self.rgb, self.white = None, False
         return rested < TINT_WAIT
 
     def show(self, film, look, instant=False):
         """film: the accent's film colour."""
-        target = self.rgb or film, look
+        target = self.rgb or film, look, self.white
         if target != self.shown:
             self.shown = target
-            self.fader.go(interface(*target), instant)
+            colours = interface(*target[:2])
+            self.fader.go(colours, instant)
+            self.buttons.go(WHITE_BUTTONS if self.white else {name: colours[name] for name in WHITE_BUTTONS}, instant)
         self.fader.step()
+        self.buttons.step()
+
+    @property
+    def busy(self):
+        return self.fader.busy or self.buttons.busy
+
+    def clear(self):
+        self.fader.clear()
+        self.buttons.clear()
 
 
 class Panels:
@@ -832,7 +860,7 @@ class FilmColour:
         # (nothing more read for them)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
         self.fanart = False  # the title's picture is a fanart (source)
-        self.info, self.info_at = None, 0.0  # (accent's colour, clearlogo's, edge's) of the last video info, for the person pages
+        self.info, self.info_at = None, 0.0  # (accent's colour, clearlogo's, edge's, is the logo white) of the last video info, for the person pages
         self.no_logo = set()  # clearlogos that could not be read (LOGO + path)
         self.fell_back = False  # the title's logo gave no colour: its fanart follows without another wait
         self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done (read)
@@ -870,7 +898,7 @@ class FilmColour:
             logo = LOGO + values[0]
             waiting = self.logo.rest(values[0], now, logo in self.reading and logo not in self.found)
         self.show_tints()
-        return waiting or self.logo.fader.busy
+        return waiting or self.logo.busy
 
     def show(self, instant=False):
         look = self.look()
@@ -981,7 +1009,7 @@ class FilmColour:
         still = not values or values[0] == 'menu' or values[1] == 'wait'
         person = not still and values[1] == 'person' and self.info
         if person:
-            self.logo.rgb = self.info[1]
+            self.logo.rgb, self.logo.white = self.info[1], self.info[3]
         busy = self.tints(tints, still or person, now) or busy
         if values:
             self.keep_info(values[1], still, now)
@@ -989,7 +1017,8 @@ class FilmColour:
 
     def keep_info(self, page, still, now):
         if page == 'info' and not still:
-            self.info = (self.seen_rgb, self.logo.rgb, self.seen_edge) if self.done and self.seen_rgb else None
+            self.info = (self.seen_rgb, self.logo.rgb, self.seen_edge, self.logo.white) \
+                if self.done and self.seen_rgb else None
         elif page not in ('info', 'person', 'wait') and now - self.info_at > INFO_KEPT:
             self.info = None
         if page in ('info', 'person', 'wait'):
@@ -1092,7 +1121,7 @@ class FilmColour:
             self.dialogs.clear()
             self.osds.clear()
             self.osd_panels.show({})
-            self.logo.fader.clear()
+            self.logo.clear()
             self.home.clearProperty(PANELS_ON)
             self.panels.show({})
             self.page.clear()
