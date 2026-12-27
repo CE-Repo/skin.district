@@ -1,21 +1,21 @@
 """Film colour: the accent follows the focused film on Home, the info and person pages, in the fullscreen video with its OSD, the
-playing song on its page with the music OSD, the libraries, the add-on pages, the search and live TV. Every other page has the accent of the background colour, as the menus.
+playing song on its page with the music OSD, the video library and the add-on pages (Includes_District.xml, DSPyE_FilmPage). Every other
+page (music, search, live TV ...) has the accent of the background colour, as the menus.
 
 It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
 and the OSD. Backgrounds, cards and text stay as they are.
 
 Where the colour comes from
-    On Home, the video info, person pages, in the video library and queue: the fanart on screen or, in the lists, blurred behind
+    On Home, the video info, person pages, in the video library: the fanart on screen or, in the lists, blurred behind
     it ($VAR[DSPy_TitleArt]; with Cycle fanart the one that is on now); without one the title's poster. $VAR[DSPy_TitleOn] says
     whether there is a title.
-    Elsewhere: $VAR[DSPy_ColourArt] (search, live TV) or the focused item's artwork, fanart first (SOURCE: fanart, the
+    Elsewhere: the focused item's artwork, fanart first (SOURCE: fanart, the
     show's fanart, poster, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
-    Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video / music
+    Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video
     info is open (Window(Home).Property(district.art.info)) it is the info's own item.
     Only the fullscreen video (with its OSD) takes the playing video's: its poster (else fanart), as it is, not
     blurred (COVER), without any usable picture the chosen accent; taken once at the start of the video.
-    On the music pages (COVER_PAGES: the page of the playing song with the music OSD, the music library, its queue and playlist
-    editor, the music info) it is the cover, also where there is a fanart: its colour as it is, not blurred, the one its focus
+    On the page of the playing song with the music OSD it is the cover, also where there is a fanart: its colour as it is, not blurred, the one its focus
     ring has (COVER).
     Elsewhere what counts is the picture as the blurred background shows it (blurred): blurred like Home's tile (district_host.Ambient),
     so the accent is a colour one sees there. Pictures with see-through parts (channel logos, icons) are taken as they are.
@@ -102,12 +102,11 @@ GROUND = '1f1f1f'         # district_ground.DEFAULT
 BACKS = ('0e0e0e', '242423', '2f2e2c')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
-COLOUR_ART = '$VAR[DSPy_ColourArt]'
-# '1': a page without fanart, on the plain ground: the chosen accent; 'film': the last film's colour all the same;
+# '1': a page without fanart, on the plain ground: the chosen accent;
 # 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
 PLAIN = '$VAR[DSPy_Plain]'
-# the title the page shows (Includes_District.xml): '1', 'player', 'cover', 'song', 'wait' or '' (a page without one), and its
-# fanart, or its cover on the COVER_PAGES
+# the title the page shows (Includes_District.xml): '1', 'player', 'song', 'wait' or '' (a page without one), and its
+# fanart, or its cover for 'song'
 TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleArt]')
 SOURCE = ('Art(fanart)', 'Art(tvshow.fanart)', 'Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 # the focused card (the container with the focus, on any page): its poster, else its show's, else its thumb (Tint)
@@ -116,8 +115,6 @@ SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'
 CARD = ('Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
-# the music library, queue, playlist editor and info, and the playing song's page
-COVER_PAGES = ('cover', 'song')
 COVER = 'poster:'  # the cache key's start for the colour of a cover or poster as it is, not blurred (poster_colour)
 # a title of these types without a picture to take a colour from shows the chosen accent; anything else without
 # artwork (menus, settings, a list still loading) keeps the last film's colour
@@ -837,9 +834,7 @@ class FilmColour:
     def labels(self, widget, info_open):
         """The info labels this tick needs: the page's title, the focused item's artwork and type."""
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
-        # the info dialog over the search: its own item, not the hit (an empty $INFO[] label stands in)
-        art = COLOUR_ART if not info_open else 'Window(Home).Property(district.none)'
-        return (PLAIN,) + TITLE_LABELS + (art,) + tuple(
+        return (PLAIN,) + TITLE_LABELS + tuple(
             self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + (FOCUS, SHOWN_LOGO) + tuple(
             'Container(%s).ListItem.%s' % (self.focus or '0', part) for part in CARD)
 
@@ -854,14 +849,13 @@ class FilmColour:
         self.show()
 
     def source(self, page, values):
-        """The picture to take the colour from ('' for a title without one), None without any; on the COVER_PAGES with COVER
+        """The picture to take the colour from ('' for a title without one), None without any; on the playing song's page with COVER
         before it. page: DSPy_TitleOn; values: of labels(), without PLAIN and that."""
-        fanart, art = values[:2]
-        values, dbtype = values[2:-1], values[-1]
+        fanart, values, dbtype = values[0], values[1:-1], values[-1]
         n = len(SOURCE)
-        cover = page in COVER_PAGES
-        # the page's fanart or cover, else that of the search or live TV, else the item's own artwork
-        picture = fanart or art or next(filter(None, values[n:] if cover or dbtype in MUSIC_TYPES else values[:n]), '')
+        cover = page == 'song'
+        # the page's fanart or cover, else the item's own artwork
+        picture = fanart or next(filter(None, values[n:] if cover or dbtype in MUSIC_TYPES else values[:n]), '')
         title = dbtype in TITLE_TYPES or page == 'song'
         if not (picture or title):
             return None
@@ -972,7 +966,7 @@ class FilmColour:
         was = self.plain
         if plain == '1':
             self.plain = was or not pending
-        elif not still and (rgb or plain == 'film'):  # not before the new item's colour is known: no flash of the last film's
+        elif not still and rgb:  # not before the new item's colour is known: no flash of the last film's
             self.plain = False
         if rgb and rgb != self.last:
             self.last, self.changed = rgb, now

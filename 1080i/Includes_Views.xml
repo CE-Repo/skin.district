@@ -3,8 +3,8 @@
 <includes>
 	<!-- a window with nothing to show has no picture behind it (empty): it would be one left over from elsewhere -->
 	<expression name="DS_ListEmpty">Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
-	<!-- the video and music library's page, their queues' and the playlist editor's, the search's and the music info's: the
-	     ground, over it Home's background (Home_Backdrop) of the focused item's fanart, in music of its cover:
+	<!-- the video library's page and the playing song's: the
+	     ground, over it Home's background (Home_Backdrop) of the focused item's fanart, on the song's page of its cover:
 	     its mirrored blur tile (district_host.py, LibTile) in the same place, more blurred and a little darker (DS_BlurDimLib), under the same shades -->
 	<include name="DS_LibBackground">
 		<param name="own">videos</param>
@@ -61,7 +61,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the other list windows' picture: the blurred fanart of the focused item (district_host.py, LibBlur), dimmed so that the
+	<!-- the add-on pages' picture: the blurred fanart of the focused item (district_host.py, LibBlur), dimmed so that the
 	     text on it stays readable -->
 	<include name="DS_LibBlurImage">
 		<param name="empty">false</param>
@@ -81,7 +81,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the other windows' page (favourites, programs, TV ...): the blurred fanart of the window's own focused item; without
+	<!-- the add-on pages (programs, add-on browser): the blurred fanart of the window's own focused item; without
 	     one the plain ground, never the picture of another window (own: its name in DSPy_LibWin) -->
 	<include name="DS_PageBackground">
 		<param name="empty">false</param>
@@ -95,23 +95,13 @@
 			<include>DS_RainOverlay</include>
 		</definition>
 	</include>
-	<!-- live TV's page: no picture, the ground tinted in the accent like a focused button, but weaker (fade: per cent) -->
-	<include name="DS_TvBackground">
+	<!-- every page without the film colour (DSPyE_FilmPage): the background colour, no picture -->
+	<include name="DS_PlainBackground">
 		<include>DS_GroundImage</include>
-		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>screen_w</width>
-			<height>screen_h</height>
-			<colordiffuse>$VAR[DS_Accent]</colordiffuse>
-			<texture>common/white.png</texture>
-			<animation effect="fade" start="8" end="8" time="0" condition="true">Conditional</animation>
-		</control>
 		<include>DS_RainOverlay</include>
 	</include>
 	<variable name="DS_PageArt">
 		<value condition="ListItem.IsParentFolder"/>
-		<value condition="$EXP[DS_TvArt] + String.IsEmpty(ListItem.Art(fanart))">$INFO[Window(Home).Property(TMDbHelper.ListItem.fanart)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
 	</variable>
 	<!-- the card behind a list of the library's windows, as Favourites, Programs ...
