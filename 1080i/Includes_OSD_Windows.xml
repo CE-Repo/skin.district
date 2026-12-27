@@ -172,9 +172,8 @@
 			</include>
 		</control>
 	</include>
-	<!-- a stream list of one or two rows leaves the top line free: time and weather stay, in one line -->
+	<!-- a stream list of one or two rows leaves the top line free: time and weather stay, in one line (DSOSD_Clock) -->
 	<expression name="DSOSD_StreamsLow">$EXP[DSOSD_StreamsOpen] + ![$EXP[DSOSD_StreamsTall]]</expression>
-	<expression name="DSOSD_ClockFlat">$EXP[DSOSD_ClockRow] | $EXP[DSOSD_StreamsLow]</expression>
 	<!-- time and weather, at the right edge of the card, the symbol's top level with that of the cover; or in a lower line
 	     (DSOSD_ClockLine). With both the weather stands smaller below the time; without a logo (DSOSD_ClockRow) before
 	     it. crowded: the window has a line of ratings, where they stand without any title (DSOSD_NextUp) -->
@@ -183,10 +182,13 @@
 		<param name="when">true</param>
 		<definition>
 			<control type="group">
+				<visible>$PARAM[when]</visible>
 				<!-- without any title only above a low stream list: DSOSD_NextUp is gone then -->
-				<visible>[![[$PARAM[crowded]] + $EXP[DSOSD_NoTitle]] | $EXP[DSOSD_StreamsLow]] + [$PARAM[when]]</visible>
+				<animation type="Conditional" condition="[$PARAM[crowded]] + $EXP[DSOSD_NoTitle] + ![$EXP[DSOSD_StreamsLow]]" reversible="true">
+					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
+				</animation>
 				<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall]" reversible="true">
-					<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
+					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 				</animation>
 				<control type="grouplist">
 					<left>1260</left>
@@ -198,15 +200,41 @@
 					<itemgap>14</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="DSOSD_ClockParts">
-						<param name="stack" value="!$EXP[DSOSD_ClockFlat]"/>
+						<param name="stack" value="!$EXP[DSOSD_ClockRow]"/>
 					</include>
 				</control>
-				<include content="DSOSD_WeatherBelow">
-					<param name="left" value="1260"/>
-					<param name="top" value="13"/>
-					<param name="when" value="!$EXP[DSOSD_ClockFlat]"/>
-					<param name="width" value="500"/>
-				</include>
+				<!-- the weather below the time gives way to the one before it above a low stream list, and comes back; the time stays
+				     where it is -->
+				<control type="group">
+					<animation type="Conditional" condition="$EXP[DSOSD_StreamsOpen]" reversible="true">
+						<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
+					</animation>
+					<include content="DSOSD_WeatherBelow">
+						<param name="left" value="1260"/>
+						<param name="top" value="13"/>
+						<param name="when" value="!$EXP[DSOSD_ClockRow]"/>
+						<param name="width" value="500"/>
+					</include>
+				</control>
+				<control type="grouplist">
+					<left>1260</left>
+					<top>-7</top>
+					<width>500</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>14</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>$EXP[DSOSD_ShowBoth] + ![$EXP[DSOSD_ClockRow]]</visible>
+					<animation type="Conditional" condition="![$EXP[DSOSD_StreamsLow]]" reversible="true">
+						<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
+					</animation>
+					<include content="DSOSD_ClockParts">
+						<param name="stack" value="false"/>
+						<!-- unseen, only for its place -->
+						<param name="clock_ink" value="00ffffff"/>
+					</include>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -388,6 +416,7 @@
 		<param name="stack">true</param>
 		<param name="when">true</param>
 		<param name="font">osd_clock</param>
+		<param name="clock_ink">$VAR[DS_BtnInk]</param>
 		<!-- what shows; the seek bar has a choice of its own -->
 		<param name="weather">$EXP[DSOSD_ShowWeather]</param>
 		<param name="clock">$EXP[DSOSD_ShowClock]</param>
@@ -421,14 +450,14 @@
 				<width>32</width>
 				<height>32</height>
 				<visible>[$PARAM[when]] + [$PARAM[clock]]</visible>
-				<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/clock.png</texture>
+				<texture colordiffuse="$PARAM[clock_ink]">district/icons/32/clock.png</texture>
 			</control>
 			<control type="label">
 				<left>-6</left>
 				<width>auto</width>
 				<height>40</height>
 				<font>$PARAM[font]</font>
-				<textcolor>$VAR[DS_BtnInk]</textcolor>
+				<textcolor>$PARAM[clock_ink]</textcolor>
 				<label>$VAR[ClockLabel]</label>
 				<visible>[$PARAM[when]] + [$PARAM[clock]]</visible>
 			</control>
