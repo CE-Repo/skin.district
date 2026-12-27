@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '153'
+REV = '154'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -397,7 +397,10 @@ class BackgroundBlur(MadePicture):
     (480 px, radius 40, a 2 x 2 tile with the picture top right, mirrored to the left and down), but of
     exactly the picture District shows ($VAR[DSPy_BlurArt]), the online fanart of OnlineFanart and an episode's still
     included. Window(Home).Property(district.blurbg) = the file without TILED, which the skin adds.
-    The last one stays until the next is there; without PIL the skin takes TMDb Helper's."""
+    The last one stays until the next is there; without PIL the skin takes TMDb Helper's.
+
+    district.blurbg.tone = the cards of the video library over it (DS_SurfaceCard), AARRGGBB: glass in the hue of the picture
+    (card_tone), eased from one picture's to the next."""
     PROP = 'district.blurbg'
     SRC = 'district.blurbg.src'
     FOLDER = 'blur'
@@ -407,8 +410,16 @@ class BackgroundBlur(MadePicture):
     RADIUS = 40
     SCALE = 4       # blurred at a quarter of the size, then scaled up
     SETTLE = 0.15   # not for every item the focus only passes
+    TONE_FADE = 0.4      # as the picture (background_fadetime)
+    TINT = 0x68 / 255    # how bright the library shows the picture (BlurBg_Library)
+    CARD = 0x66 / 255    # the opacity of the cards
+    DARK = 36            # up to this brightness the cards are lighter than the picture, above darker
+    LIFT, DROP, DROP_MORE = 11, 8, 0.16
 
     def __init__(self, home):
+        self.tones = {}      # {picture: the tone of its cards}
+        self.toned = ''
+        self.fader = district_filmcolour.Fader(home, self.PROP + '.', self.TONE_FADE)
         super().__init__(home)
         # Kodi shows pictures under special://temp as they are; of others it makes a smaller copy, with visible blocks
         self.dir = xbmcvfs.translatePath('special://temp/skin.district/%s/' % self.FOLDER)
@@ -429,6 +440,49 @@ class BackgroundBlur(MadePicture):
         if source and (now - self.since >= self.SETTLE or os.path.exists(os.path.join(self.dir, self.name(source)))):
             self.update(source)
 
+    def fade(self):
+        """The tone of the picture on show; in the loop, as the pictures come from threads. True while it changes."""
+        source = self.shown
+        if source and source != self.toned:
+            self.toned = source
+            tone = self.tones.get(source) or self.read_tone(source)
+            if tone:
+                self.fader.go({'tone': tone})
+            else:
+                self.fader.clear()
+        self.fader.step()
+        return self.fader.busy
+
+    def read_tone(self, source):
+        """Of a picture blurred in an earlier session."""
+        try:
+            from PIL import Image
+            with Image.open(os.path.join(self.dir, self.name(source))) as img:
+                img.draft('RGB', (self.SIZE // self.SCALE, self.SIZE // self.SCALE))
+                return self.keep_tone(source, img)
+        except Exception as exc:  # no PIL, or the file is gone
+            log('card tone: %s' % exc)
+            return ''
+
+    def keep_tone(self, source, img):
+        from PIL import Image
+        if len(self.tones) > 1000:
+            self.tones.clear()
+        self.tones[source] = tone = self.card_tone(img.convert('RGB').resize((1, 1), Image.BOX).getpixel((0, 0)))
+        return tone
+
+    @classmethod
+    def card_tone(cls, mean):
+        """The colour of cards that are see-through over a picture with this mean colour: in its hue, so that they look
+        like glass and not like a grey sheet, and as much lighter or darker than it as DARK to DROP_MORE say."""
+        page = [c * cls.TINT for c in mean]
+        bright = (sum(c * w for c, w in zip(page, (0.299, 0.587, 0.114))) + max(page)) / 2
+        change = cls.LIFT if bright <= cls.DARK else -(cls.DROP + cls.DROP_MORE * (bright - cls.DARK))
+        card = bright + change / cls.CARD
+        hue = min(1.0, bright / 10)  # nearly black: its hue is chance
+        rgb = [card * (1 - hue) + hue * c * card / max(bright, 1) for c in page]
+        return '%02x%02x%02x%02x' % tuple(max(0, min(255, round(c))) for c in [cls.CARD * 255] + rgb)
+
     def tile(self, source):
         path = os.path.join(self.dir, self.name(source))
         try:
@@ -439,6 +493,7 @@ class BackgroundBlur(MadePicture):
             img = img.convert('RGB')
             img.thumbnail((work, work))
             img = img.filter(ImageFilter.GaussianBlur(self.RADIUS / self.SCALE))
+            self.keep_tone(source, img)
             img = img.resize((img.width * self.SCALE, img.height * self.SCALE), Image.BILINEAR)
             os.makedirs(self.dir, exist_ok=True)
             temp = '%s.%d.tmp' % (path, threading.get_ident())
@@ -796,6 +851,7 @@ def run(home, token, tasks=None):
         layer.update(now)
         light_logo.rest(logo, now)
         blur.rest(blur_art, now)
+        blur_fades = blur.fade()
         person.update(person_wait, now)
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)
@@ -838,7 +894,7 @@ def run(home, token, tasks=None):
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK
-        if film_busy:
+        if film_busy or blur_fades:
             wait = district_filmcolour.FRAME
         elif wait == REST_TICK and idle != '1':
             wait = IDLE_TICK  # a new focus is coloured quickly

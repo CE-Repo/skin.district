@@ -707,6 +707,7 @@ class Fader:
             self.target = {}
             return
         if all(self.shown.get(k) == _argb(v) for k, v in colours.items()):
+            self.target = {}  # back before it had left
             return
         self.start = dict(self.shown)
         self.target = {k: _argb(v) for k, v in colours.items()}

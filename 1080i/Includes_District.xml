@@ -27,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),153)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),154)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -433,9 +433,12 @@
 		<value condition="Integer.IsLess(Skin.String(district.ring.alpha),70)">a5</value>
 		<value>b2</value>
 	</variable>
-	<!-- the windows' cards: half see-through (80; fixed, no setting), in the raised tone of the background colour. A little lighter than the page
-	     and a dark picture, a little darker than a bright one. Over the picture of the video library always the neutral grey -->
+	<!-- the windows' cards: see-through, fixed, no setting. Over the picture of the video library glass in the hue of the picture
+	     (district_host.py, BackgroundBlur.card_tone); on the other pages with the film colour its raised tone; else that of the background
+	     colour, a little lighter than the page -->
 	<variable name="DS_SurfaceCard">
+		<value condition="$EXP[DS_SetColours] + $EXP[BlurBg_LibOn] + !String.IsEmpty(Window(Home).Property(district.blurbg.tone))">$INFO[Window(Home).Property(district.blurbg.tone)]</value>
+		<value condition="![$EXP[DS_SetColours]] + $EXP[DS_FilmPanels] + $EXP[DS_HasFilmGround]">80$INFO[Window(Home).Property(district.film.raised.rgb)]</value>
 		<value condition="$EXP[DS_BgPalette] + ![$EXP[DS_SetColours] + $EXP[BlurBg_LibOn]]">80$INFO[Skin.String(district.bg.raised.rgb)]</value>
 		<value>802e2e2e</value>
 	</variable>
