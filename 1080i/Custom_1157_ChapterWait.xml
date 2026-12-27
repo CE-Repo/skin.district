@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Opens the chapter window that was asked for in the OSD before Besetzung and Regie & Crew had loaded
-     (district.osd.chapterwait, DSOSD_ChapterAction in Includes_OSD_District.xml). Modeless: the lists are
-     still read from the OSD, the topmost modal dialog. -->
+<!-- Opens the chapter window when its row in the OSD got the focus (district.osd.chapterwait, 7120 in Includes_OSD_District.xml),
+     as soon as Besetzung and Regie & Crew have loaded. Modeless: the actions still see the lists of the OSD, the topmost modal dialog. -->
 <window type="dialog" id="1157">
 	<visible>!String.IsEmpty(Window(Home).Property(district.osd.chapterwait)) + Window.IsActive(videoosd) + !Window.IsVisible(videobookmarks) + [$EXP[DSOSD_ChaptersReady]]</visible>
 	<onload>ClearProperty(district.osd.chapterwait,home)</onload>
+	<!-- the rows around the chapters: the chapter window cannot see them (DSOSD_Row_cast) -->
+	<onload condition="Integer.IsGreater(Container(7100).NumItems,0)">SetProperty(district.osd.hascast,1,home)</onload>
+	<onload condition="!Integer.IsGreater(Container(7100).NumItems,0)">ClearProperty(district.osd.hascast,home)</onload>
+	<onload condition="Integer.IsGreater(Container(7110).NumItems,0)">SetProperty(district.osd.hascrew,1,home)</onload>
+	<onload condition="!Integer.IsGreater(Container(7110).NumItems,0)">ClearProperty(district.osd.hascrew,home)</onload>
+	<onload>SetProperty(district.osd.chaprow,1,home)</onload>
 	<onload>ActivateWindow(videobookmarks)</onload>
 	<controls/>
 </window>

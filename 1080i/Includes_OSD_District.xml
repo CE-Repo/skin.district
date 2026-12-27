@@ -364,7 +364,7 @@
 		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
-	<!-- The Video OSD (VideoOSD.xml): everything lies on a card (DSOSD_Card), no gradient behind it that darkens the picture from the bottom.
+	<!-- The Video OSD (VideoOSD.xml): everything lies on a card (DSOSD_Card), behind it only a faint gradient (DSOSD_Veil) that darkens the picture from the bottom.
 	     The content is as wide as every other window (page_margin, page_width) -->
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
@@ -373,16 +373,10 @@
 	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,3)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
 	<!-- behind cast and crew in the Video OSD: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
-	     the picture through at the top and is solid further down, and a faint light in the accent colour from the lower corners (13 %) -->
+	     the picture through at the top and is solid further down -->
 	<variable name="DSOSD_FloorColour">
 		<value condition="$EXP[DS_FilmPanels] + !String.IsEmpty(Window(Home).Property(district.film.ground))">$INFO[Window(Home).Property(district.film.ground)]</value>
 		<value>$VAR[DS_Ground]</value>
-	</variable>
-	<variable name="DSOSD_GlowColour">
-		<value condition="$EXP[DS_DlgPalette]">21$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
-		<value condition="$EXP[DS_ArtPalette]">21$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
-		<value condition="$EXP[DS_FixPalette]">21$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>212fe0c0</value>
 	</variable>
 	<!-- the edge of the cards: the accent colour, 7 % -->
 	<variable name="DSOSD_CardLine">
@@ -391,29 +385,25 @@
 		<value condition="$EXP[DS_FixPalette]">12$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>122fe0c0</value>
 	</variable>
-	<include name="DSOSD_Glow">
-		<control type="image">
-			<left>0</left>
-			<top>400</top>
-			<width>screen_w</width>
-			<height>680</height>
-			<texture colordiffuse="$VAR[DSOSD_GlowColour]">district/osd_glow.png</texture>
-		</control>
+	<!-- behind the cards: a soft gradient from the bottom, even over the whole width, 80 % at most. top: where it begins, 384 px above the card;
+	     it may end below the screen. Not over the music page in the cover's colours (NP_CoverPage) -->
+	<include name="DSOSD_Veil">
+		<param name="top">124</param>
+		<definition>
+			<control type="group">
+				<visible>!$EXP[NP_CoverPage]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>$PARAM[top]</top>
+					<width>screen_w</width>
+					<height>1080</height>
+					<animation effect="fade" start="80" end="80" time="0" condition="true">Conditional</animation>
+					<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_full.png</texture>
+				</control>
+			</control>
+		</definition>
 	</include>
 	<include name="DSOSD_Floor">
-		<!-- only behind cast and crew, which have no card -->
-		<control type="group">
-			<visible>Control.HasFocus(7100) | Control.HasFocus(7110)</visible>
-			<include>Anim_FadeVisible</include>
-			<control type="image">
-				<left>0</left>
-				<top>100</top>
-				<width>screen_w</width>
-				<height>980</height>
-				<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor.png</texture>
-			</control>
-			<include>DSOSD_Glow</include>
-		</control>
 		<!-- the long plot reaches higher up -->
 		<control type="image">
 			<left>0</left>
@@ -427,7 +417,8 @@
 	</include>
 	<!-- the card of the Video OSD and its windows: around everything from the poster to the last line (56 px above and beside it). The panel colour with 88 %, so that the text is readable on any picture, and a fine
 	     line that fades towards the bottom. top, height: the long plot (button 88) needs a higher one.
-	     16 px from the edges of the screen: the names below the buttons have room inside -->
+	     Docked to the bottom of the screen, 16 px from its sides:
+	     each ends 84 px below the screen, so its lower edge and round corners are never seen, not even while it slides -->
 	<variable name="DSOSD_CardColour">
 		<value condition="$EXP[DS_FilmPanels]">e0$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
 		<value condition="$EXP[DS_BgPalette]">e0$INFO[Skin.String(district.bg.surface.rgb)]</value>
@@ -439,8 +430,8 @@
 		<value>f20e1b1c</value>
 	</variable>
 	<include name="DSOSD_Card">
-		<param name="top">484</param>
-		<param name="height">580</param>
+		<param name="top">508</param>
+		<param name="height">656</param>
 		<param name="left">16</param>
 		<param name="width">1888</param>
 		<param name="colour">DSOSD_CardColour</param>
@@ -1359,7 +1350,7 @@
 					<onright condition="$PARAM[onright_if]">$PARAM[onright]</onright>
 					<onright condition="$PARAM[onright2_if]">$PARAM[onright2]</onright>
 					<onup condition="Player.SeekEnabled">87</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DSOSD_IsPVR]">7100</ondown>
+					<include>DSOSD_DownToRows</include>
 				</control>
 				<control type="image">
 					<centerleft>37.5</centerleft>
@@ -1735,7 +1726,7 @@
 					<onright condition="$PARAM[onright3_if]">$PARAM[onright3]</onright>
 					<onup condition="$PARAM[onup_if]">$PARAM[onup]</onup>
 					<onup condition="$PARAM[onup2_if]">87</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DSOSD_IsPVR]">7100</ondown>
+					<include>DSOSD_DownToRows</include>
 				</control>
 				<control type="group">
 					<left>0</left>
@@ -1767,7 +1758,7 @@
 					</control>
 					<control type="label">
 						<left>-93</left>
-						<top>79</top>
+						<top>75</top>
 						<width>261</width>
 						<height>28</height>
 						<align>center</align>
@@ -1827,7 +1818,7 @@
 					<onleft>$PARAM[onleft]</onleft>
 					<onright>$PARAM[onright]</onright>
 					<onup condition="Player.SeekEnabled">87</onup>
-					<ondown condition="Integer.IsGreater(Container(7100).NumItems,0) + !$EXP[DSOSD_IsPVR]">7100</ondown>
+					<include>DSOSD_DownToRows</include>
 				</control>
 			</control>
 		</definition>
@@ -1836,6 +1827,9 @@
 	<!-- a button with words on the gradient: only the one in focus gets a face, as DSOSD_Button. As wide as its text -->
 	<include name="DSOSD_TextButton">
 		<param name="pad">28</param>
+		<param name="height">75</param>
+		<param name="texture">district/btn_75.png</param>
+		<param name="border">37</param>
 		<param name="visible">true</param>
 		<param name="onleft_if">true</param>
 		<param name="onleft2">noop</param>
@@ -1846,15 +1840,15 @@
 		<definition>
 			<control type="button" id="$PARAM[id]">
 				<width>auto</width>
-				<height>75</height>
+				<height>$PARAM[height]</height>
 				<label>$PARAM[label]</label>
 				<font>ui_22_semibold</font>
 				<align>center</align>
 				<textoffsetx>$PARAM[pad]</textoffsetx>
 				<textcolor>$VAR[DS_BtnInk]</textcolor>
 				<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
-				<texturefocus border="37,0,37,0" colordiffuse="$VAR[DS_GlassFocus]">district/btn_75.png</texturefocus>
-				<texturenofocus border="37,0,37,0" colordiffuse="clear">district/btn_75.png</texturenofocus>
+				<texturefocus border="$PARAM[border],0,$PARAM[border],0" colordiffuse="$VAR[DS_GlassFocus]">$PARAM[texture]</texturefocus>
+				<texturenofocus border="$PARAM[border],0,$PARAM[border],0" colordiffuse="clear">$PARAM[texture]</texturenofocus>
 				<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
 				<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
 				<onright condition="$PARAM[onright_if]">$PARAM[onright]</onright>
@@ -1862,12 +1856,24 @@
 				<onup>$PARAM[onup]</onup>
 				<ondown>$PARAM[ondown]</ondown>
 				<visible>$PARAM[visible]</visible>
+				<nested/>
 			</control>
 		</definition>
 	</include>
 	<variable name="DSOSD_StatsAction">
 		<value condition="System.AddonIsEnabled(script.tinyppi)">RunAddon(script.tinyppi)</value>
 		<value>Action(PlayerProcessInfo)</value>
+	</variable>
+	<!-- info button: the info page of the playing film or episode, over the OSD as a person's (TMDb Helper opens it; the library's
+	     own entry where there is one). Without TMDb Helper, on live TV and anything else: Kodi's info of what is playing -->
+	<expression name="DSOSD_HasInfoPage">$EXP[DS_TMDbH] + $EXP[DSOSD_HasPeople]</expression>
+	<variable name="DSOSD_InfoAction">
+		<value condition="!$EXP[DSOSD_HasInfoPage]">ActivateWindow(fullscreeninfo)</value>
+		<value condition="VideoPlayer.Content(movies) + Integer.IsGreater(VideoPlayer.DBID,0)">RunScript(plugin.video.themoviedb.helper,add_dbid=$INFO[VideoPlayer.DBID],tmdb_type=movie,call_auto=1171)</value>
+		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[VideoPlayer.UniqueID(tmdb)],tmdb_type=movie,call_auto=1171)</value>
+		<value condition="VideoPlayer.Content(movies)">RunScript(plugin.video.themoviedb.helper,add_query=$ESCINFO[VideoPlayer.Title],tmdb_type=movie,call_auto=1171)</value>
+		<value condition="Integer.IsGreater(VideoPlayer.DBID,0)">RunScript(plugin.video.themoviedb.helper,add_dbid=$INFO[VideoPlayer.DBID],tmdb_type=episode,call_auto=1171)</value>
+		<value>RunScript(plugin.video.themoviedb.helper,add_query=$ESCINFO[VideoPlayer.TvShowTitle],tmdb_type=tv,season=$INFO[VideoPlayer.Season],episode=$INFO[VideoPlayer.Episode],call_auto=1171)</value>
 	</variable>
 	<!-- Preload of Besetzung and Regie & Crew (VideoFullScreen.xml): a few seconds after the film started, two
 	     invisible lists make the same TMDb Helper calls as the OSD's cast and crew rows, so TMDb Helper has the
@@ -1893,40 +1899,40 @@
 	     episode. A list loads its content as soon as its window opens, hidden or not, so the condition has to be
 	     in the path (Live TV would else ask TMDb Helper eleven times with an empty title) -->
 	<variable name="DSOSD_Preload_cast">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">$VAR[DSOSD_CastPathRaw]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.cast)">$VAR[DSOSD_CastPathRaw]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_dir">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_wri">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Writing&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_pro">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Production&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Production&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_cam">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Camera&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Camera&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_edi">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Editing&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Editing&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_snd">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Sound&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Sound&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_art">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Art&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Art&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_cos">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Costume%20%26%20Make-Up&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Costume%20%26%20Make-Up&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_vfx">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Visual%20Effects&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Visual%20Effects&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_lgt">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Lighting&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Lighting&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<variable name="DSOSD_Preload_crew_crw">
-		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[DSOSD_TmdbIdent]</value>
+		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
 	<include name="DSOSD_Preload">
 		<control type="group">
@@ -1980,19 +1986,91 @@
 	<expression name="DSOSD_HasPeople">!$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
 	<!-- the chapter window opens only once Besetzung and Regie & Crew have loaded (or after 8 seconds,
 	     district.osd.castlate, VideoOSD.xml): its thumbnails are extracted from the video and would hold up the
-	     TMDb lists. A click before that marks the wish (district.osd.chapterwait), Custom_1157_ChapterWait.xml
-	     opens the window when the lists are done -->
-	<expression name="DSOSD_CastCrewReady">!String.IsEmpty(Window(Home).Property(district.osd.cast)) + !Container(7100).IsUpdating + !Container(7110).IsUpdating + [!$EXP[DS_TMDbH] | !$EXP[DSOSD_On_crew] | [Integer.IsGreater(Container(7100).NumItems,0) + Integer.IsGreater(Container(7110).NumItems,0)]]</expression>
-	<expression name="DSOSD_ChaptersReady">$EXP[DSOSD_CastCrewReady] | !String.IsEmpty(Window(Home).Property(district.osd.castlate))</expression>
-	<variable name="DSOSD_ChapterAction">
-		<value condition="$EXP[DSOSD_ChaptersReady]">ActivateWindow(videobookmarks)</value>
-		<value>SetProperty(district.osd.chapterwait,1,home)</value>
+	     TMDb lists. district.osd.listsdone: Timers.xml -->
+	<expression name="DSOSD_CastCrewReady">!String.IsEmpty(Window(Home).Property(district.osd.cast)) + [!$EXP[DS_TMDbH] | !$EXP[DSOSD_HasPeople] | !String.IsEmpty(Window(Home).Property(district.osd.listsdone))]</expression>
+	<expression name="DSOSD_ChaptersReady">[Skin.HasSetting(district.osd.hide.cast) + Skin.HasSetting(district.osd.hide.crew)] | $EXP[DSOSD_CastCrewReady] | !String.IsEmpty(Window(Home).Property(district.osd.castlate))</expression>
+	<!-- the rows below the buttons: Besetzung (7100), Regie & Crew (7110) and Kapitel (7120), in the order of the settings
+	     (DS_Osd<n>_<row>, Includes_Settings.xml), each can be switched off there (district.osd.hide.<row>).
+	     The chapters are a window of their own: Kodi fills their list only there (VideoOSDBookmarks.xml). It lies over the
+	     OSD without a card. In the OSD the hidden button 7120 has the focus meanwhile; getting it asks for the window
+	     (district.osd.chapterwait), Custom_1157_ChapterWait.xml opens it as soon as the lists are done. The window hands
+	     Up, Down and Back on to that button while district.osd.chaprow is set.
+	     Over: until the window is gone; Open: until it closes, so that the rows crossfade -->
+	<expression name="DSOSD_ChaptersOver">Window.IsVisible(videobookmarks) + Window.IsVisible(videoosd)</expression>
+	<expression name="DSOSD_ChaptersOpen">Window.IsActive(videobookmarks) + Window.IsVisible(videoosd)</expression>
+	<expression name="DSOSD_Open_cast">Control.HasFocus(7100) + ![$EXP[DSOSD_ChaptersOpen]]</expression>
+	<expression name="DSOSD_Open_crew">Control.HasFocus(7110) + ![$EXP[DSOSD_ChaptersOpen]]</expression>
+	<expression name="DSOSD_Open_chapters">Control.HasFocus(7120) | [$EXP[DSOSD_ChaptersOpen]]</expression>
+	<!-- one of the rows is open and the card has grown -->
+	<expression name="DSOSD_RowOpen">Control.HasFocus(7100) | Control.HasFocus(7110) | [$EXP[DSOSD_Open_chapters]]</expression>
+	<!-- the row is there. Below the chapter window Kodi cannot see the lists of the OSD: what they held is kept in
+	     district.osd.hascast / hascrew then (Custom_1157_ChapterWait.xml) -->
+	<expression name="DSOSD_Row_cast">!Skin.HasSetting(district.osd.hide.cast) + !$EXP[DSOSD_IsPVR] + [Integer.IsGreater(Container(7100).NumItems,0) | [Window.IsVisible(videobookmarks) + !String.IsEmpty(Window(Home).Property(district.osd.hascast))]]</expression>
+	<expression name="DSOSD_Row_crew">!Skin.HasSetting(district.osd.hide.crew) + !$EXP[DSOSD_IsPVR] + [Integer.IsGreater(Container(7110).NumItems,0) | [Window.IsVisible(videobookmarks) + !String.IsEmpty(Window(Home).Property(district.osd.hascrew))]]</expression>
+	<expression name="DSOSD_Row_chapters">!Skin.HasSetting(district.osd.hide.chapters) + $EXP[OSD_HasChapters]</expression>
+	<!-- place n: its row is there; its row is open; its heading -->
+	<expression name="DSOSD_Place1">[$EXP[DS_Osd1_cast] + $EXP[DSOSD_Row_cast]] | [$EXP[DS_Osd1_crew] + $EXP[DSOSD_Row_crew]] | [$EXP[DS_Osd1_chapters] + $EXP[DSOSD_Row_chapters]]</expression>
+	<expression name="DSOSD_PlaceOpen1">[$EXP[DS_Osd1_cast] + [$EXP[DSOSD_Open_cast]]] | [$EXP[DS_Osd1_crew] + [$EXP[DSOSD_Open_crew]]] | [$EXP[DS_Osd1_chapters] + [$EXP[DSOSD_Open_chapters]]]</expression>
+	<variable name="DSOSD_PlaceName1">
+		<value condition="$EXP[DS_Osd1_cast]">$LOCALIZE[31372]</value>
+		<value condition="$EXP[DS_Osd1_crew]">$LOCALIZE[31820]</value>
+		<value>$VAR[DSOSD_ChapterLabel]</value>
 	</variable>
+	<expression name="DSOSD_Place2">[$EXP[DS_Osd2_cast] + $EXP[DSOSD_Row_cast]] | [$EXP[DS_Osd2_crew] + $EXP[DSOSD_Row_crew]] | [$EXP[DS_Osd2_chapters] + $EXP[DSOSD_Row_chapters]]</expression>
+	<expression name="DSOSD_PlaceOpen2">[$EXP[DS_Osd2_cast] + [$EXP[DSOSD_Open_cast]]] | [$EXP[DS_Osd2_crew] + [$EXP[DSOSD_Open_crew]]] | [$EXP[DS_Osd2_chapters] + [$EXP[DSOSD_Open_chapters]]]</expression>
+	<variable name="DSOSD_PlaceName2">
+		<value condition="$EXP[DS_Osd2_cast]">$LOCALIZE[31372]</value>
+		<value condition="$EXP[DS_Osd2_crew]">$LOCALIZE[31820]</value>
+		<value>$VAR[DSOSD_ChapterLabel]</value>
+	</variable>
+	<expression name="DSOSD_Place3">[$EXP[DS_Osd3_cast] + $EXP[DSOSD_Row_cast]] | [$EXP[DS_Osd3_crew] + $EXP[DSOSD_Row_crew]] | [$EXP[DS_Osd3_chapters] + $EXP[DSOSD_Row_chapters]]</expression>
+	<expression name="DSOSD_PlaceOpen3">[$EXP[DS_Osd3_cast] + [$EXP[DSOSD_Open_cast]]] | [$EXP[DS_Osd3_crew] + [$EXP[DSOSD_Open_crew]]] | [$EXP[DS_Osd3_chapters] + [$EXP[DSOSD_Open_chapters]]]</expression>
+	<variable name="DSOSD_PlaceName3">
+		<value condition="$EXP[DS_Osd3_cast]">$LOCALIZE[31372]</value>
+		<value condition="$EXP[DS_Osd3_crew]">$LOCALIZE[31820]</value>
+		<value>$VAR[DSOSD_ChapterLabel]</value>
+	</variable>
+	<!-- the way through the rows, past those that are not there: which one stands before another, the first one, the next one below
+	     (Down_<from>_<to>) and above (Up_<from>_<to>) -->
+	<expression name="DSOSD_Before_cast_crew">$EXP[DS_Osd1_cast] | $EXP[DS_Osd3_crew]</expression>
+	<expression name="DSOSD_Before_cast_chapters">$EXP[DS_Osd1_cast] | $EXP[DS_Osd3_chapters]</expression>
+	<expression name="DSOSD_Before_crew_cast">$EXP[DS_Osd1_crew] | $EXP[DS_Osd3_cast]</expression>
+	<expression name="DSOSD_Before_crew_chapters">$EXP[DS_Osd1_crew] | $EXP[DS_Osd3_chapters]</expression>
+	<expression name="DSOSD_Before_chapters_cast">$EXP[DS_Osd1_chapters] | $EXP[DS_Osd3_cast]</expression>
+	<expression name="DSOSD_Before_chapters_crew">$EXP[DS_Osd1_chapters] | $EXP[DS_Osd3_crew]</expression>
+	<expression name="DSOSD_First_cast">$EXP[DSOSD_Row_cast] + ![$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_crew_cast]] + ![$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_chapters_cast]]</expression>
+	<expression name="DSOSD_First_crew">$EXP[DSOSD_Row_crew] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_cast_crew]] + ![$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_chapters_crew]]</expression>
+	<expression name="DSOSD_First_chapters">$EXP[DSOSD_Row_chapters] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_cast_chapters]] + ![$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_crew_chapters]]</expression>
+	<expression name="DSOSD_Down_cast_crew">$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_cast_crew] + ![$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_cast_chapters] + $EXP[DSOSD_Before_chapters_crew]]</expression>
+	<expression name="DSOSD_Up_cast_crew">$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_crew_cast] + ![$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_crew_chapters] + $EXP[DSOSD_Before_chapters_cast]]</expression>
+	<expression name="DSOSD_Down_cast_chapters">$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_cast_chapters] + ![$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_cast_crew] + $EXP[DSOSD_Before_crew_chapters]]</expression>
+	<expression name="DSOSD_Up_cast_chapters">$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_chapters_cast] + ![$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_chapters_crew] + $EXP[DSOSD_Before_crew_cast]]</expression>
+	<expression name="DSOSD_Down_crew_cast">$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_crew_cast] + ![$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_crew_chapters] + $EXP[DSOSD_Before_chapters_cast]]</expression>
+	<expression name="DSOSD_Up_crew_cast">$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_cast_crew] + ![$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_cast_chapters] + $EXP[DSOSD_Before_chapters_crew]]</expression>
+	<expression name="DSOSD_Down_crew_chapters">$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_crew_chapters] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_crew_cast] + $EXP[DSOSD_Before_cast_chapters]]</expression>
+	<expression name="DSOSD_Up_crew_chapters">$EXP[DSOSD_Row_chapters] + $EXP[DSOSD_Before_chapters_crew] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_chapters_cast] + $EXP[DSOSD_Before_cast_crew]]</expression>
+	<expression name="DSOSD_Down_chapters_cast">$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_chapters_cast] + ![$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_chapters_crew] + $EXP[DSOSD_Before_crew_cast]]</expression>
+	<expression name="DSOSD_Up_chapters_cast">$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_cast_chapters] + ![$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_cast_crew] + $EXP[DSOSD_Before_crew_chapters]]</expression>
+	<expression name="DSOSD_Down_chapters_crew">$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_chapters_crew] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_chapters_cast] + $EXP[DSOSD_Before_cast_crew]]</expression>
+	<expression name="DSOSD_Up_chapters_crew">$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_crew_chapters] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_crew_cast] + $EXP[DSOSD_Before_cast_chapters]]</expression>
+	<!-- from the buttons. To the chapters only when nothing that stands before them is still loading -->
+	<include name="DSOSD_DownToRows">
+		<ondown condition="$EXP[DSOSD_First_cast]">7100</ondown>
+		<ondown condition="$EXP[DSOSD_First_crew]">7110</ondown>
+		<ondown condition="Window.IsVisible(videoosd) + $EXP[DSOSD_First_chapters] + [$EXP[DS_Osd1_chapters] | [$EXP[DSOSD_ChaptersReady]]]">7120</ondown>
+	</include>
+	<!-- the buttons below the chapters: down to the row below, back to the buttons of the OSD -->
+	<include name="DSOSD_ChapterButtonNav">
+		<ondown condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + [$EXP[DSOSD_Down_chapters_cast] | $EXP[DSOSD_Down_chapters_crew]]">Action(Down,videoosd)</ondown>
+		<ondown condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + [$EXP[DSOSD_Down_chapters_cast] | $EXP[DSOSD_Down_chapters_crew]]">Dialog.Close(videobookmarks)</ondown>
+		<onback condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Back,videoosd)</onback>
+		<onback>Dialog.Close(videobookmarks)</onback>
+	</include>
 	<variable name="DSOSD_ChapterLabel">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.osd.chapterwait))">$LOCALIZE[31614] …</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(district.osd.chapterwait)) + ![$EXP[DSOSD_ChaptersReady]]">$LOCALIZE[31614] …</value>
 		<value>$LOCALIZE[31614]</value>
 	</variable>
-	<expression name="DSOSD_On_crew">!String.IsEmpty(Window(Home).Property(district.osd.cast)) + !$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
+	<expression name="DSOSD_On_crew">!String.IsEmpty(Window(Home).Property(district.osd.cast)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.crew)</expression>
 	<variable name="DSOSD_Path_crew_dir">
 		<value condition="$EXP[DS_TMDbH] + [$EXP[DSOSD_On_crew]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[DSOSD_TmdbIdent]</value>
 	</variable>
@@ -2028,11 +2106,10 @@
 	</variable>
 	<expression name="DSOSD_IsLive">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
 	<expression name="DSOSD_ShowPrevNext">$EXP[OSD_HasPrevNext] | !$EXP[DSOSD_IsLive]</expression>
-	<expression name="DSOSD_ShowChapters">$EXP[OSD_HasChapters] | !$EXP[DSOSD_IsLive]</expression>
 	<expression name="DSOSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
 	<!-- the cast loads a second after the OSD opened (district.osd.cast, VideoOSD.xml), not during its animation -->
 	<variable name="DSOSD_CastPath">
-		<value condition="String.IsEmpty(Window(Home).Property(district.osd.cast))"></value>
+		<value condition="String.IsEmpty(Window(Home).Property(district.osd.cast)) | Skin.HasSetting(district.osd.hide.cast)"></value>
 		<value>$VAR[DSOSD_CastPathRaw]</value>
 	</variable>
 	<variable name="DSOSD_CastPathRaw">
@@ -2045,18 +2122,20 @@
 		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31371]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
-	<!-- Besetzung and Regie & Crew share one place: down changes from one to the other, both headings stay -->
+	<!-- the rows share one place: down changes from one to the next, all headings stay -->
 	<include name="DSOSD_CastRow">
 		<control type="group">
 			<left>page_margin</left>
-			<!-- the last line of text ends page_margin above the screen's edge -->
-			<top>653</top>
+			<!-- the last line of text ends about 50 px above the screen's edge -->
+			<top>677</top>
 			<width>page_width</width>
 			<height>372</height>
-			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[DSOSD_ChaptersOver]</visible>
 			<include>Anim_VolumeAway</include>
-			<animation type="Conditional" condition="[!Control.HasFocus(7100) + !Control.HasFocus(7110)]" reversible="true">
+			<animation type="Conditional" condition="![$EXP[DSOSD_RowOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
+				<!-- rises together with the card (VideoOSD.xml) -->
+				<effect type="slide" start="0,0" end="0,220" time="350" tween="sine" easing="inout"/>
 			</animation>
 			<control type="grouplist">
 				<left>0</left>
@@ -2070,32 +2149,48 @@
 					<height>40</height>
 					<font>serif_28</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$LOCALIZE[31372]</label>
-					<visible>Control.HasFocus(7100)</visible>
+					<label>$VAR[DSOSD_PlaceName1]</label>
+					<visible>$EXP[DSOSD_PlaceOpen1]</visible>
 				</control>
 				<control type="label">
 					<width>auto</width>
 					<height>40</height>
 					<font>serif_28</font>
 					<textcolor>$VAR[DS_Ink3]</textcolor>
-					<label>$LOCALIZE[31372]</label>
-					<visible>!Control.HasFocus(7100)</visible>
+					<label>$VAR[DSOSD_PlaceName1]</label>
+					<visible>![$EXP[DSOSD_PlaceOpen1]] + [$EXP[DSOSD_Place1]]</visible>
 				</control>
 				<control type="label">
 					<width>auto</width>
 					<height>40</height>
 					<font>serif_28</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$LOCALIZE[31820]</label>
-					<visible>Control.HasFocus(7110)</visible>
+					<label>$VAR[DSOSD_PlaceName2]</label>
+					<visible>$EXP[DSOSD_PlaceOpen2]</visible>
 				</control>
 				<control type="label">
 					<width>auto</width>
 					<height>40</height>
 					<font>serif_28</font>
 					<textcolor>$VAR[DS_Ink3]</textcolor>
-					<label>$LOCALIZE[31820]</label>
-					<visible>!Control.HasFocus(7110) + Integer.IsGreater(Container(7110).NumItems,0)</visible>
+					<label>$VAR[DSOSD_PlaceName2]</label>
+					<visible>![$EXP[DSOSD_PlaceOpen2]] + [$EXP[DSOSD_Place2]]</visible>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>40</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$VAR[DSOSD_PlaceName3]</label>
+					<visible>$EXP[DSOSD_PlaceOpen3]</visible>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>40</height>
+					<font>serif_28</font>
+					<textcolor>$VAR[DS_Ink3]</textcolor>
+					<label>$VAR[DSOSD_PlaceName3]</label>
+					<visible>![$EXP[DSOSD_PlaceOpen3]] + [$EXP[DSOSD_Place3]]</visible>
 				</control>
 			</control>
 			<!-- ten people, the last one ends with the page (9 x 179 + 146) -->
@@ -2105,7 +2200,7 @@
 				<width>1796</width>
 				<height>320</height>
 				<!-- faded out, not hidden: Kodi loads a list only while it is visible -->
-				<animation type="Conditional" condition="!Control.HasFocus(7100)" reversible="true">
+				<animation type="Conditional" condition="![$EXP[DSOSD_Open_cast]]" reversible="true">
 					<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 				</animation>
 				<orientation>horizontal</orientation>
@@ -2113,9 +2208,12 @@
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<onfocus>SetProperty(district.osdhold,1,home)</onfocus>
 				<onunfocus>ClearProperty(district.osdhold,home)</onunfocus>
+				<onup condition="$EXP[DSOSD_Up_cast_crew]">7110</onup>
+				<onup condition="$EXP[DSOSD_Up_cast_chapters]">7120</onup>
 				<onup>200</onup>
 				<onback>200</onback>
-				<ondown condition="Integer.IsGreater(Container(7110).NumItems,0)">7110</ondown>
+				<ondown condition="$EXP[DSOSD_Down_cast_crew]">7110</ondown>
+				<ondown condition="$EXP[DSOSD_Down_cast_chapters]">7120</ondown>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
@@ -2149,7 +2247,7 @@
 				<width>1796</width>
 				<height>320</height>
 				<!-- faded out, not hidden: Kodi loads a list only while it is visible -->
-				<animation type="Conditional" condition="!Control.HasFocus(7110)" reversible="true">
+				<animation type="Conditional" condition="![$EXP[DSOSD_Open_crew]]" reversible="true">
 					<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 				</animation>
 				<orientation>horizontal</orientation>
@@ -2157,9 +2255,12 @@
 				<scrolltime tween="sine" easing="out">260</scrolltime>
 				<onfocus>SetProperty(district.osdhold,1,home)</onfocus>
 				<onunfocus>ClearProperty(district.osdhold,home)</onunfocus>
-				<onup condition="Integer.IsGreater(Container(7100).NumItems,0)">7100</onup>
+				<onup condition="$EXP[DSOSD_Up_crew_cast]">7100</onup>
+				<onup condition="$EXP[DSOSD_Up_crew_chapters]">7120</onup>
 				<onup>200</onup>
 				<onback>200</onback>
+				<ondown condition="$EXP[DSOSD_Down_crew_cast]">7100</ondown>
+				<ondown condition="$EXP[DSOSD_Down_crew_chapters]">7120</ondown>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
@@ -2195,12 +2296,31 @@
 				<content target="videos">$VAR[DSOSD_Path_crew_lgt]</content>
 				<content target="videos">$VAR[DSOSD_Path_crew_crw]</content>
 			</control>
+			<control type="button" id="7120">
+				<description>the chapters: their window is open or on its way</description>
+				<include>DS_Hidden</include>
+				<onfocus>SetProperty(district.osdhold,1,home)</onfocus>
+				<onfocus>SetProperty(district.osd.chapterwait,1,home)</onfocus>
+				<onunfocus>ClearProperty(district.osdhold,home)</onunfocus>
+				<onunfocus>ClearProperty(district.osd.chapterwait,home)</onunfocus>
+				<onunfocus>ClearProperty(district.osd.chaprow,home)</onunfocus>
+				<onup condition="$EXP[DSOSD_Up_chapters_cast]">7100</onup>
+				<onup condition="$EXP[DSOSD_Up_chapters_crew]">7110</onup>
+				<onup>200</onup>
+				<onback>200</onback>
+				<ondown condition="$EXP[DSOSD_Down_chapters_cast]">7100</ondown>
+				<ondown condition="$EXP[DSOSD_Down_chapters_crew]">7110</ondown>
+				<ondown>noop</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onclick>SetProperty(district.osd.chapterwait,1,home)</onclick>
+			</control>
 		</control>
 	</include>
 	<include name="DSOSD_Controls">
 		<control type="group" id="200">
 			<left>0</left>
-			<top>928</top>
+			<top>920</top>
 			<width>screen_w</width>
 			<height>111</height>
 			<control type="grouplist">
@@ -2224,7 +2344,7 @@
 					<param name="onleft" value="602"/>
 					<param name="onright" value="600"/>
 					<param name="onright_if" value="$EXP[OSD_HasPrevNext]"/>
-					<param name="onright2" value="70049"/>
+					<param name="onright2" value="70047"/>
 					<param name="onright2_if" value="!$EXP[OSD_HasPrevNext]"/>
 				</include>
 				<include content="DSOSD_Button">
@@ -2245,7 +2365,7 @@
 					<param name="enable" value="$EXP[OSD_HasPrevNext]"/>
 					<param name="onclick" value="PlayerControl(Next)"/>
 					<param name="onleft" value="600"/>
-					<param name="onright" value="70049"/>
+					<param name="onright" value="70047"/>
 				</include>
 			</control>
 			<!-- 80 px wider than the content, with an empty item at the end: a grouplist cuts off what leaves it, and the name
@@ -2258,6 +2378,22 @@
 				<orientation>horizontal</orientation>
 				<align>right</align>
 				<itemgap>9</itemgap>
+				<!-- the film pauses while its info page covers it, as with a person of the cast -->
+				<include content="DSOSD_Button">
+					<param name="id" value="70047"/>
+					<param name="icon" value="district/icons/22/info.png"/>
+					<param name="label" value="$LOCALIZE[31524]"/>
+					<param name="onclick" value="PlayerControl(Play)"/>
+					<param name="onclick_if" value="$EXP[DSOSD_HasInfoPage] + Player.Playing"/>
+					<param name="onclick2" value="Skin.SetBool(TMDbHelper.DirectCallAuto)"/>
+					<param name="onclick3" value="$VAR[DSOSD_InfoAction]"/>
+					<param name="onclick2_if" value="true"/>
+					<param name="onleft" value="607"/>
+					<param name="onleft_if" value="$EXP[OSD_HasPrevNext]"/>
+					<param name="onleft2" value="603"/>
+					<param name="onleft2_if" value="!$EXP[OSD_HasPrevNext]"/>
+					<param name="onright" value="70049"/>
+				</include>
 				<include content="DSOSD_Button">
 					<param name="id" value="70049"/>
 					<param name="icon" value="district/icons/22/audio.png"/>
@@ -2267,10 +2403,7 @@
 					<param name="onup" value="7202"/>
 					<param name="onup_if" value="Integer.IsGreater(Container(7202).NumItems,0)"/>
 					<param name="onup2_if" value="!Integer.IsGreater(Container(7202).NumItems,0) + Player.SeekEnabled"/>
-					<param name="onleft" value="607"/>
-					<param name="onleft_if" value="$EXP[OSD_HasPrevNext]"/>
-					<param name="onleft2" value="603"/>
-					<param name="onleft2_if" value="!$EXP[OSD_HasPrevNext]"/>
+					<param name="onleft" value="70047"/>
 					<param name="onright" value="70046"/>
 				</include>
 				<include content="DSOSD_Button">
@@ -2291,19 +2424,6 @@
 					<param name="label" value="$LOCALIZE[31398]"/>
 					<param name="onclick" value="ActivateWindow(osdvideosettings)"/>
 					<param name="onleft" value="70046"/>
-					<param name="onright" value="70044"/>
-					<param name="onright_if" value="$EXP[OSD_HasChapters]"/>
-					<param name="onright2" value="70051"/>
-					<param name="onright2_if" value="!$EXP[OSD_HasChapters]"/>
-				</include>
-				<include content="DSOSD_Button">
-					<param name="id" value="70044"/>
-					<param name="icon" value="district/icons/22/chapters.png"/>
-					<param name="label" value="$VAR[DSOSD_ChapterLabel]"/>
-					<param name="visible" value="$EXP[DSOSD_ShowChapters]"/>
-					<param name="enable" value="$EXP[OSD_HasChapters]"/>
-					<param name="onclick" value="$VAR[DSOSD_ChapterAction]"/>
-					<param name="onleft" value="70048"/>
 					<param name="onright" value="70051"/>
 				</include>
 				<include content="DSOSD_Button">
@@ -2311,10 +2431,7 @@
 					<param name="icon" value="district/icons/22/stats.png"/>
 					<param name="label" value="$LOCALIZE[31616]"/>
 					<param name="onclick" value="$VAR[DSOSD_StatsAction]"/>
-					<param name="onleft" value="70044"/>
-					<param name="onleft_if" value="$EXP[OSD_HasChapters]"/>
-					<param name="onleft2" value="70048"/>
-					<param name="onleft2_if" value="!$EXP[OSD_HasChapters]"/>
+					<param name="onleft" value="70048"/>
 					<param name="onright" value="70060"/>
 				</include>
 				<include content="DSOSD_Button">

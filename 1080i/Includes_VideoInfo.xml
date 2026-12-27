@@ -618,7 +618,8 @@
 	<!-- online ratings + awards -->
 	<!-- IsVisible, not IsActive: during the close animation the OSD is no longer active, the ratings would drop out
 	     and the Kodi star rating (DSOSD_SegStar) flash up for the length of the fade -->
-	<expression name="VidInfo_ROSD">Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)</expression>
+	<!-- not in an info page over the OSD (Infos, a person's film): it shows the ratings of its own title -->
+	<expression name="VidInfo_ROSD">[Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)] + !$EXP[VidInfo_IsInfoPage]</expression>
 	<!-- true only in the info page itself (its mark 69900, DialogVideoInfo.xml), not in the window underneath. Not
 	     Window.IsActive(movieinformation): that is over as soon as the page starts to fade out, its ratings then looked for
 	     those of Home / the library and were gone at once, while the rest of the page faded -->
@@ -1003,7 +1004,8 @@
 	</variable>
 	<expression name="VidInfo_AwardShields">$EXP[VidInfo_Has_oscar] | $EXP[VidInfo_Has_globe] | $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
-	<expression name="VidInfo_RatingsRow">!$EXP[VidInfo_IsPerson] + [$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]]</expression>
+	<!-- Video OSD: always the playing video's, also while one of its cast has the focus; the page of a person opened from there has none -->
+	<expression name="VidInfo_RatingsRow">[!$EXP[VidInfo_IsPerson] | [Window.IsVisible(videoosd) + !$EXP[VidInfo_IsInfoPage]]] + [$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
 	<expression name="VidInfo_HasMedia">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_HasAtmos]</expression>
 	<!-- the chips of the info page: shown under exactly the conditions of Home's spotlight (Includes_Home.xml, Home_HeroFace) -->

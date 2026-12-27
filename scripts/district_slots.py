@@ -16,6 +16,7 @@ RunScript(special://skin/scripts/district_slots.py,<arg>)
   pill:stars                  info line: the stars on or off; they take the last place of row 2
   info:<n> / pinfo:<n>        choose the widget in place n of the info page of a film or show / of a person
   info:pack                   info page: the chosen widgets of both in the first places
+  osd:<n>                     choose the row in place n below the buttons of the Video OSD
   probe                       check which plugin custom rows have their add-on installed
 """
 import os
@@ -80,7 +81,8 @@ RATING_CHOICES = [
 ]
 # rows of places in the settings: order prefix, hide setting, tile of place n = tiles + n, default order: key, name, what it
 # shows, picture. The two rows of the info line, the widgets on the info page of a film or show and of a person
-# (Includes_VideoInfo.xml, VidInfo_TitlePlace / VidInfo_PersonPlace)
+# (Includes_VideoInfo.xml, VidInfo_TitlePlace / VidInfo_PersonPlace), the rows of the Video OSD (Includes_OSD_District.xml,
+# DSOSD_CastRow)
 PLACE_ROWS = {
     'pill': ('district.pill', 'district.hero.hide.%s', 9630, [
         ('res', 31131, 31924, 'resolution_l'), ('hdr', 31132, 31925, 'sun_l'), ('audio', 31133, 31926, 'audio_l'),
@@ -100,8 +102,12 @@ PLACE_ROWS = {
         ('pmovies', 31331, 31909, 'film_l'), ('ptv', 31332, 31910, 'tv_l'),
         ('pcrew', 31851, 31911, 'camera_l'),
     ]),
+    'osd': ('district.osd.order', 'district.osd.hide.%s', 9760, [
+        ('cast', 31372, 31912, 'person_l'), ('crew', 31820, 31902, 'clapper_l'),
+        ('chapters', 31614, 31158, 'film_l'),
+    ]),
 }
-PLACE_FIXED = ('cast',)  # always on its page, only its place can change
+PLACE_FIXED = {'info': ('cast',)}  # always on its page, only its place can change
 PLACE_LAND = 'district.info.land.%s'  # the row shows landscape images instead of posters
 PLACE_FORMATS = ('set', 'recs', 'similar', 'pmovies', 'ptv', 'pcrew')  # the rows that have both
 
@@ -926,7 +932,7 @@ def places(kind, place):
         name, text, picture = format_text(xbmc.getCondVisibility('Skin.HasSetting(%s)' % setting))
         option = name, text, 'district/icons/%s.png' % picture
     place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
-                                         for key, name, text, picture in choices if not only or key in only], PLACE_FIXED, option)
+                                         for key, name, text, picture in choices if not only or key in only], PLACE_FIXED.get(kind, ()), option)
     if place < 0:
         builtin('Skin.ToggleSetting(%s)' % setting)
     elif place:

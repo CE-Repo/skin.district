@@ -24,7 +24,7 @@ from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NA
 EVERYTHING = 'all'  # the category with the row that resets all of them
 NAMES = {
     'colours': 31115, 'display': 31116, 'menu': 31330, 'spotlight': 31117, 'rows': 31173, 'inforows': 31828, 'hero': 31129,
-    'ratings': 31886, 'playback': 31755, 'online': 31118, 'weather': 31991, EVERYTHING: 31059,
+    'ratings': 31886, 'playback': 31755, 'osd': 31146, 'online': 31118, 'weather': 31991, EVERYTHING: 31059,
 }
 
 
@@ -36,7 +36,7 @@ def places(kind):
 def hides(kind):
     """The switches that hide the entries of a row of places"""
     _prefix, hide, _tiles, choices = PLACE_ROWS[kind]
-    return [hide % choice[0] for choice in choices if choice[0] not in PLACE_FIXED]
+    return [hide % choice[0] for choice in choices if choice[0] not in PLACE_FIXED.get(kind, ())]
 
 
 # The settings of each category. Switches and strings apart: asking Kodi for a switch as a string (or the other way
@@ -47,6 +47,7 @@ SWITCHES = {
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.trailer', 'district.home.noambient',
                   'district.hero.desat'],
     'playback': ['district.osd.text'],
+    'osd': hides('osd'),
     'online': ['district.search.field', 'district.kb.nosuggest', 'district.tmdbh.off'],
     'weather': ['district.rain'],
     'menu': ['HideMenu.Search'] + [name for name, _hides in NAV_BOOL.values()]
@@ -63,6 +64,7 @@ STRINGS = {
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate'],
     'playback': ['district.osdhide'],
+    'osd': places('osd'),
     'weather': ['district.snow.density', 'district.snow.speed', 'district.snow.start', 'district.snow.end',
                 'district.snow.range'],
     'menu': ['district.nav.%d' % n for n in range(1, len(NAV_DEFAULT) + 1)]

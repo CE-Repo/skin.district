@@ -14,6 +14,7 @@
 	<!-- the chapter window waits for cast and crew, at most 8 seconds (DSOSD_ChaptersReady) -->
 	<onload>ClearProperty(district.osd.castlate,home)</onload>
 	<onload>ClearProperty(district.osd.chapterwait,home)</onload>
+	<onload>ClearProperty(district.osd.chaprow,home)</onload>
 	<onload>CancelAlarm(district_osdcastlate,true)</onload>
 	<onload>AlarmClock(district_osdcastlate,SetProperty(district.osd.castlate,1,home),00:08,silent)</onload>
 	<!-- the subtitle / audio lists (district_streams.watch), a task of district_service.py -->
@@ -21,6 +22,7 @@
 	<onunload>CancelAlarm(district_osdcast,true)</onunload>
 	<onunload>CancelAlarm(district_osdcastlate,true)</onunload>
 	<onunload>ClearProperty(district.osd.chapterwait,home)</onunload>
+	<onunload>ClearProperty(district.osd.chaprow,home)</onunload>
 	<!-- the plot starts at the top on every open: the window keeps its scroll position, so an invisible
 	     [B][/B] is toggled onto the label, and a changed text resets a textbox -->
 	<onload condition="String.IsEmpty(Window(Home).Property(district.osdplotkey))">SetProperty(district.osdplotkey,[B][/B],home)</onload>
@@ -31,36 +33,43 @@
 		<include>VidInfo_RatingFlags</include>
 		<include>DSOSD_RatingsList</include>
 		<control type="group">
-			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]</visible>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel] | $EXP[DSOSD_ChaptersOver]</visible>
 			<include>Anim_FadeVisible</include>
-			<include>DSOSD_Floor</include>
-			<!-- not behind cast and crew -->
 			<control type="group">
-				<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
-					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
-					<effect type="slide" start="0,0" end="0,-60" time="300" tween="sine" easing="out"/>
+				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
+					<effect type="slide" start="0,0" end="0,-90" time="350" tween="sine" easing="inout"/>
+				</animation>
+				<include content="DSOSD_Veil">
+					<param name="top" value="124"/>
+				</include>
+			</control>
+			<include>DSOSD_Floor</include>
+			<!-- cast, crew and chapters: the card grows 220 px upwards. It is 220 px higher than elsewhere, so it still reaches below the screen then -->
+			<control type="group">
+				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
+					<effect type="slide" start="0,0" end="0,-220" time="350" tween="sine" easing="inout"/>
 				</animation>
 				<include content="DSOSD_Card">
+					<param name="height" value="876"/>
 					<visible>!Control.HasFocus(88) | $EXP[OSD_SidePanel]</visible>
 					<include>Anim_FadeVisible</include>
 				</include>
 				<include content="DSOSD_Card">
-					<param name="top" value="304"/>
-					<param name="height" value="760"/>
+					<param name="top" value="328"/>
+					<param name="height" value="1056"/>
 					<visible>Control.HasFocus(88) + !$EXP[OSD_SidePanel]</visible>
 					<include>Anim_FadeVisible</include>
 				</include>
 			</control>
 		</control>
-		<!-- cast and crew take the place of everything else.
-		     top: the icons at the bottom end 80 px (page_margin) above the screen's edge, as far as the content is from the sides -->
+		<!-- cast, crew and chapters: poster and text move up with the card, the row takes the place of bar, times and buttons.
+		     top: the name of a button, below its circle, just has room above the screen's edge -->
 		<control type="group">
-			<top>22</top>
-			<visible>!$EXP[OSD_PanelOpen]</visible>
+			<top>46</top>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[DSOSD_ChaptersOver]</visible>
 			<include>Anim_FadeVisible</include>
-			<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
-				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
-				<effect type="slide" start="0,0" end="0,-60" time="300" tween="sine" easing="out"/>
+			<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
+				<effect type="slide" start="0,0" end="0,-220" time="350" tween="sine" easing="inout"/>
 			</animation>
 			<control type="group">
 				<visible>!Control.HasFocus(88)</visible>
@@ -122,43 +131,48 @@
 				</include>
 			</control>
 			<include>DSOSD_NextUp</include>
-			<include>DSOSD_Bar</include>
-			<include content="DSOSD_Bubble">
-				<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
-			</include>
-			<include>DSOSD_TimeRow</include>
-			<control type="button" id="87">
-				<description>seek stepper</description>
-				<include>DS_Hidden</include>
-				<onup condition="!String.IsEmpty(VideoPlayer.Plot)">88</onup>
-				<ondown>200</ondown>
-				<onleft>StepBack</onleft>
-				<onright condition="!Player.Paused">StepForward</onright>
-				<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
-				<visible>Player.SeekEnabled</visible>
+			<control type="group">
+				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
+					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
+				</animation>
+				<include>DSOSD_Bar</include>
+				<include content="DSOSD_Bubble">
+					<param name="visible" value="$EXP[OSD_SeekActive] + Player.SeekEnabled"/>
+				</include>
+				<include>DSOSD_TimeRow</include>
+				<control type="button" id="87">
+					<description>seek stepper</description>
+					<include>DS_Hidden</include>
+					<onup condition="!String.IsEmpty(VideoPlayer.Plot)">88</onup>
+					<ondown>200</ondown>
+					<onleft>StepBack</onleft>
+					<onright condition="!Player.Paused">StepForward</onright>
+					<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
+					<visible>Player.SeekEnabled</visible>
+				</control>
+				<control type="button" id="88">
+					<description>plot expander</description>
+					<include>DS_Hidden</include>
+					<onfocus>SetProperty(district.osdhold,1,home)</onfocus>
+					<onunfocus>ClearProperty(district.osdhold,home)</onunfocus>
+					<onup>noop</onup>
+					<ondown>87</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onclick>SetFocus(87)</onclick>
+					<onback>87</onback>
+				</control>
+				<include>DSOSD_StreamLists</include>
 			</control>
-			<control type="button" id="88">
-				<description>plot expander</description>
-				<include>DS_Hidden</include>
-				<onfocus>SetProperty(district.osdhold,1,home)</onfocus>
-				<onunfocus>ClearProperty(district.osdhold,home)</onunfocus>
-				<onup>noop</onup>
-				<ondown>87</ondown>
-				<onleft>noop</onleft>
-				<onright>noop</onright>
-				<onclick>SetFocus(87)</onclick>
-				<onback>87</onback>
-			</control>
-			<include>DSOSD_StreamLists</include>
 		</control>
 		<!-- the buttons stay below a side panel (Includes_OSD_Windows.xml, DSOSD_PanelFrame) -->
 		<control type="group">
-			<top>22</top>
-			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]</visible>
+			<top>46</top>
+			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel] | $EXP[DSOSD_ChaptersOver]</visible>
 			<include>Anim_FadeVisible</include>
-			<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
+			<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
-				<effect type="slide" start="0,0" end="0,-60" time="300" tween="sine" easing="out"/>
+				<effect type="slide" start="0,0" end="0,-220" time="350" tween="sine" easing="inout"/>
 			</animation>
 			<include>DSOSD_Controls</include>
 		</control>

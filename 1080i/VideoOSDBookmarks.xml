@@ -1,41 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<defaultcontrol always="true">2</defaultcontrol>
-	<include>Anim_OSDSlideUp</include>
+	<defaultcontrol always="true">11</defaultcontrol>
+	<!-- the list is still empty when the window opens and takes no focus then -->
+	<onload>AlarmClock(district_chapfocus,SetFocus(11),00:00,silent)</onload>
+	<onunload>CancelAlarm(district_chapfocus,true)</onunload>
+	<!-- a chapter was chosen: the film, not the OSD -->
+	<onunload condition="Player.Seeking | Player.HasPerformedSeek(2)">Dialog.Close(videoosd)</onunload>
+	<!-- closed in another way than with Up, Down or Back: the OSD goes back to its buttons -->
+	<onunload condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + ![Player.Seeking | Player.HasPerformedSeek(2)]">Action(Back,videoosd)</onunload>
+	<animation type="WindowOpen">
+		<effect type="fade" start="0" end="100" time="250" tween="sine" easing="out"/>
+	</animation>
+	<animation type="WindowClose">
+		<effect type="fade" start="100" end="0" time="200" tween="sine" easing="in"/>
+	</animation>
 	<controls>
 		<control type="group">
 			<include>Anim_VolumeAway</include>
-			<include content="DSOSD_FloorEven">
-				<param name="top" value="60"/>
-				<param name="height" value="1020"/>
-			</include>
-			<include content="DSOSD_Card">
-				<param name="top" value="270"/>
-				<param name="height" value="794"/>
-				<param name="colour" value="DSOSD_CardDenseColour"/>
-			</include>
-			<include content="DSOSD_TitleBlock">
-				<param name="top" value="326"/>
-				<param name="full" value="false"/>
-				<param name="badges" value="DSOSD_BadgesChapter"/>
-				<param name="clock" value="false"/>
-				<param name="ratings" value="false"/>
-				<param name="streams" value="false"/>
-			</include>
-			<control type="label">
-				<left>304</left>
-				<top>470</top>
-				<include content="DSOSD_BadgeLift"/>
-				<width>1536</width>
-				<height>40</height>
-				<font>ui_26_semibold</font>
-				<visible>Integer.IsGreater(Container(11).NumItems,0)</visible>
-				<label>$INFO[Container(11).ListItem.Label]</label>
+			<!-- over the Video OSD its card, poster, text and row titles stay (DSOSD_ChaptersOver); opened with a key and
+			     without the OSD the window shows its own -->
+			<control type="group">
+				<visible>!Window.IsVisible(videoosd)</visible>
+				<include content="DSOSD_Veil">
+					<param name="top" value="24"/>
+				</include>
+				<include content="DSOSD_Card">
+					<param name="top" value="288"/>
+					<param name="height" value="876"/>
+				</include>
+				<control type="group">
+					<top>-174</top>
+					<include content="DSOSD_TitleBlock">
+						<param name="clock" value="false"/>
+						<param name="ratings" value="false"/>
+						<param name="streams" value="false"/>
+					</include>
+					<include content="DSOSD_Plot">
+						<param name="label" value="$INFO[VideoPlayer.Plot]"/>
+					</include>
+					<include>DSOSD_NextUp</include>
+				</control>
+				<control type="label">
+					<left>page_margin</left>
+					<top>677</top>
+					<width>1200</width>
+					<height>40</height>
+					<font>serif_28</font>
+					<label>$LOCALIZE[31614]</label>
+				</control>
 			</control>
 			<control type="label">
-				<left>304</left>
-				<top>470</top>
-				<include content="DSOSD_BadgeLift"/>
+				<left>page_margin</left>
+				<top>774</top>
 				<width>1536</width>
 				<height>40</height>
 				<font>ui_24</font>
@@ -43,31 +59,19 @@
 				<visible>Integer.IsEqual(Container(11).NumItems,0)</visible>
 				<label>$LOCALIZE[31276]</label>
 			</control>
-			<control type="label">
-				<left>304</left>
-				<top>512</top>
-				<include content="DSOSD_BadgeLift"/>
-				<width>1240</width>
-				<height>32</height>
-				<font>ui_22</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<visible>Integer.IsGreater(Container(11).NumItems,0)</visible>
-				<label>$LOCALIZE[31277]</label>
-			</control>
-			<include content="DSOSD_ClockLine">
-				<param name="top" value="508"/>
-				<include content="DSOSD_BadgeLift"/>
-			</include>
 			<!-- 20 px before the text: the first button's words begin with it (pad) -->
 			<control type="grouplist" id="9001">
-				<left>284</left>
-				<top>560</top>
+				<left>60</left>
+				<top>992</top>
 				<width>1564</width>
-				<height>75</height>
+				<height>56</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
 				<include content="DSOSD_TextButton">
 					<param name="pad" value="20"/>
+					<param name="height" value="56"/>
+					<param name="texture" value="district/pill_56.png"/>
+					<param name="border" value="22"/>
 					<param name="id" value="2"/>
 					<param name="label" value="$LOCALIZE[294]"/>
 					<param name="onleft" value="4"/>
@@ -75,11 +79,15 @@
 					<param name="onleft2" value="3"/>
 					<param name="onleft2_if" value="!Control.IsEnabled(4)"/>
 					<param name="onright" value="3"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="11"/>
+					<param name="onup" value="11"/>
+					<param name="ondown" value="noop"/>
+					<include>DSOSD_ChapterButtonNav</include>
 				</include>
 				<include content="DSOSD_TextButton">
 					<param name="pad" value="20"/>
+					<param name="height" value="56"/>
+					<param name="texture" value="district/pill_56.png"/>
+					<param name="border" value="22"/>
 					<param name="id" value="3"/>
 					<param name="label" value="$LOCALIZE[296]"/>
 					<param name="onleft" value="2"/>
@@ -87,37 +95,47 @@
 					<param name="onright_if" value="Control.IsEnabled(4)"/>
 					<param name="onright2" value="2"/>
 					<param name="onright2_if" value="!Control.IsEnabled(4)"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="11"/>
+					<param name="onup" value="11"/>
+					<param name="ondown" value="noop"/>
+					<include>DSOSD_ChapterButtonNav</include>
 				</include>
 				<include content="DSOSD_TextButton">
 					<param name="pad" value="20"/>
+					<param name="height" value="56"/>
+					<param name="texture" value="district/pill_56.png"/>
+					<param name="border" value="22"/>
 					<param name="id" value="4"/>
 					<param name="label" value="$LOCALIZE[20406]"/>
 					<param name="onleft" value="3"/>
 					<param name="onright" value="2"/>
-					<param name="onup" value="noop"/>
-					<param name="ondown" value="11"/>
+					<param name="onup" value="11"/>
+					<param name="ondown" value="noop"/>
 					<param name="visible" value="Control.IsEnabled(4)"/>
+					<include>DSOSD_ChapterButtonNav</include>
 				</include>
 			</control>
 			<!-- five pictures fill the page (4 x 357 + 332); 12 px on both sides for the frame of the one in focus -->
 			<control type="panel" id="11">
 				<left>68</left>
-				<top>648</top>
+				<top>720</top>
 				<width>1785</width>
-				<height>290</height>
-				<onup>9001</onup>
-				<ondown>noop</ondown>
+				<height>270</height>
+				<!-- a row of the OSD (DSOSD_CastRow): on to the one above, back to the buttons -->
+				<onup condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Up,videoosd)</onup>
+				<onup condition="Window.IsVisible(videoosd)">Dialog.Close(videobookmarks)</onup>
+				<onup condition="!Window.IsVisible(videoosd)">noop</onup>
+				<onback condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Back,videoosd)</onback>
+				<onback>Dialog.Close(videobookmarks)</onback>
+				<ondown>9001</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
 				<orientation>horizontal</orientation>
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
-				<itemlayout width="357" height="290">
+				<itemlayout width="357" height="270">
 					<include>OSD_BookmarkItem</include>
 				</itemlayout>
-				<focusedlayout width="357" height="290" infoupdate="100">
+				<focusedlayout width="357" height="270" infoupdate="100">
 					<include content="OSD_BookmarkItem">
 						<param name="label_color" value="$VAR[DS_AccentText]"/>
 					</include>
@@ -130,11 +148,6 @@
 						<include>DS_FocusFrameAlways</include>
 					</control>
 				</focusedlayout>
-			</control>
-			<control type="group">
-				<top>100</top>
-				<include>DSOSD_Bar</include>
-				<include>DSOSD_TimeRow</include>
 			</control>
 		</control>
 	</controls>
