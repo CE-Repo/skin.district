@@ -172,6 +172,9 @@
 			</include>
 		</control>
 	</include>
+	<!-- a stream list of one or two rows leaves the top line free: time and weather stay, in one line -->
+	<expression name="DSOSD_StreamsLow">$EXP[DSOSD_StreamsOpen] + ![$EXP[DSOSD_StreamsTall]]</expression>
+	<expression name="DSOSD_ClockFlat">$EXP[DSOSD_ClockRow] | $EXP[DSOSD_StreamsLow]</expression>
 	<!-- time and weather, at the right edge of the card, the symbol's top level with that of the cover; or in a lower line
 	     (DSOSD_ClockLine). With both the weather stands smaller below the time; without a logo (DSOSD_ClockRow) before
 	     it. crowded: the window has a line of ratings, where they stand without any title (DSOSD_NextUp) -->
@@ -180,8 +183,9 @@
 		<param name="when">true</param>
 		<definition>
 			<control type="group">
-				<visible>![[$PARAM[crowded]] + $EXP[DSOSD_NoTitle]] + [$PARAM[when]]</visible>
-				<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall] | [$EXP[DSOSD_ShowBoth] + !$EXP[DSOSD_ClockRow] + [$EXP[DSOSD_SubsOpen] | [$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,1)]]]" reversible="true">
+				<!-- without any title only above a low stream list: DSOSD_NextUp is gone then -->
+				<visible>[![[$PARAM[crowded]] + $EXP[DSOSD_NoTitle]] | $EXP[DSOSD_StreamsLow]] + [$PARAM[when]]</visible>
+				<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall]" reversible="true">
 					<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
 				</animation>
 				<control type="grouplist">
@@ -194,13 +198,13 @@
 					<itemgap>14</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="DSOSD_ClockParts">
-						<param name="stack" value="!$EXP[DSOSD_ClockRow]"/>
+						<param name="stack" value="!$EXP[DSOSD_ClockFlat]"/>
 					</include>
 				</control>
 				<include content="DSOSD_WeatherBelow">
 					<param name="left" value="1260"/>
 					<param name="top" value="13"/>
-					<param name="when" value="!$EXP[DSOSD_ClockRow]"/>
+					<param name="when" value="!$EXP[DSOSD_ClockFlat]"/>
 					<param name="width" value="500"/>
 				</include>
 			</control>
@@ -358,7 +362,8 @@
 	<expression name="DSOSD_SeekClock">!$EXP[DS_HasWeather] | !String.IsEqual(Skin.String(district.seek.corner),weather)</expression>
 	<expression name="DSOSD_SeekBoth">$EXP[DS_HasWeather] + String.IsEmpty(Skin.String(district.seek.corner))</expression>
 	<!-- the seek bar: when it ends, while nothing else goes on (a jump, fast forward ...) -->
-	<expression name="DSOSD_SeekEnd">$EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent] + ![$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]]</expression>
+	<!-- Skin settings > Seek bar, off by default -->
+	<expression name="DSOSD_SeekEnd">Skin.HasSetting(district.seek.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent] + ![$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]]</expression>
 	<!-- in the font of the clock -->
 	<include name="DSOSD_SeekEndText">
 		<definition>

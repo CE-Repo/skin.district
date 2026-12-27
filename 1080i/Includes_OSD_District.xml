@@ -447,7 +447,7 @@
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
 	<expression name="DSOSD_SubsOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70046) | Control.HasFocus(7201)] + Integer.IsGreater(Container(7201).NumItems,1)</expression>
-	<!-- a list of three rows and more reaches up to weather and clock, which leave then -->
+	<!-- a list of three rows and more reaches up to weather and clock, which leave then; a lower one: DSOSD_StreamsLow -->
 	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,2)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
 	<!-- behind cast and crew in the Video OSD: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
@@ -920,7 +920,8 @@
 		</definition>
 	</include>
 	<!-- the next episode, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w); without any title weather and time after it, last when it ends -->
-	<expression name="DSOSD_FilmEnd">$EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
+	<!-- Skin settings > Video OSD, off by default -->
+	<expression name="DSOSD_FilmEnd">Skin.HasSetting(district.osd.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
 	<include name="DSOSD_NextUp">
 		<definition>
 			<control type="grouplist">
@@ -1305,11 +1306,13 @@
 		</definition>
 	</include>
 	<!-- the seek bar's line below the bar: position at the left, total length at the right, the badges in the middle between them.
-	     When it ends stands above (DSOSD_SeekEndText) -->
+	     When it ends stands above as well, as text (DSOSD_SeekEndText) -->
 	<expression name="DSOSD_SeekGenre">!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(VideoPlayer.Genre)</expression>
 	<include name="DSOSD_SeekRow">
 		<definition>
 			<include content="DSOSD_BadgeRow">
+				<!-- the badge follows the choice of the badges and makes way for the text below the clock (DSOSD_SeekEnd) -->
+				<param name="end" value="!Skin.HasSetting(district.seek.end)"/>
 				<param name="genre_on" value="$EXP[DSOSD_SeekGenre]"/>
 				<param name="chapter" value="!Skin.HasSetting(district.seek.nochapter) + $EXP[OSD_HasChapters]"/>
 				<!-- Skin settings > Seek bar -->
@@ -1460,7 +1463,7 @@
 				<param name="meta" value="Player.HasVideo"/>
 				<param name="names" value="true"/>
 				<param name="genre" value="true"/>
-				<param name="end" value="false"/>
+				<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
 				<param name="genre_on" value="$EXP[DSOSD_On_genre]"/>
 			</include>
 			<include content="DS_BadgeGlass">
@@ -1471,6 +1474,8 @@
 			</include>
 		</control>
 		<include content="DSOSD_BadgeRow">
+			<!-- the badge follows the choice of the badges (DSOSD_On_end) and makes way for the text beside the ratings (DSOSD_FilmEnd) -->
+			<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
 			<param name="genre_keep" value="false"/>
 			<param name="chapter" value="$EXP[DSOSD_On_chapter]"/>
 			<param name="away" value="$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + Container(7318).HasNext"/>
