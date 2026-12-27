@@ -450,18 +450,14 @@
 	<!-- a list of three rows and more reaches up to weather and clock, which leave then; a lower one: DSOSD_StreamsLow -->
 	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,2)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
-	<!-- behind cast and crew in the Video OSD: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
+	<!-- behind cast and crew in the Video OSD: a dark grey (as the cards), which lets
 	     the picture through at the top and is solid further down -->
 	<variable name="DSOSD_FloorColour">
-		<value condition="$EXP[DS_FilmPanels] + !String.IsEmpty(Window(Home).Property(district.film.ground))">$INFO[Window(Home).Property(district.film.ground)]</value>
-		<value>$VAR[DS_Ground]</value>
+		<value>ff0a0a0a</value>
 	</variable>
-	<!-- the edge of the cards: the accent colour, 7 % -->
+	<!-- the edge of the cards: grey, 2 % -->
 	<variable name="DSOSD_CardLine">
-		<value condition="$EXP[DS_DlgPalette]">12$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
-		<value condition="$EXP[DS_ArtPalette]">12$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
-		<value condition="$EXP[DS_FixPalette]">12$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>122fe0c0</value>
+		<value>05b0b0b0</value>
 	</variable>
 	<!-- behind the cards: a soft gradient from the bottom, even over the whole width, 80 % at most. top: where it begins, 384 px above the card;
 	     it may end below the screen. Not over the music page in the cover's colours (NP_CoverPage) -->
@@ -481,27 +477,79 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the card of the Video OSD and its windows: around everything from the poster to the last line (56 px above and beside it). The panel colour with 88 %, so that the text is readable on any picture, and a fine
+	<!-- the card of the Video OSD and its windows: around everything from the poster to the last line (56 px above and beside it). The panel colour with 94 %, so that the text is readable on any picture, and a fine
 	     line that fades towards the bottom.
 	     Docked to the bottom of the screen, 16 px from its sides:
 	     each ends 84 px below the screen, so its lower edge and round corners are never seen, not even while it slides -->
+	<!-- on it a gradient (osd_gradient.png, without a colour of its own) in grey, 15 % in the four corners, 9 % in the middle.
+	     Always as large as the highest card (mask_osd_card_1888x860: its upper corners), it ends below the screen as they do -->
+	<variable name="DSOSD_BlurColour">
+		<value>38b0b0b0</value>
+	</variable>
+	<!-- the accent colour of the OSD (seek bar, "Paused", focused button, focus ring): as DS_GlassFocus, but a little brighter,
+	     35 % instead of 27 % while the slider (district.btn.glass) stands at its default; else as it says -->
+	<variable name="DSOSD_GlassHex">
+		<value condition="String.IsEmpty(Skin.String(district.btn.glass.hex)) | String.IsEqual(Skin.String(district.btn.glass.hex),43)">59</value>
+		<value>$INFO[Skin.String(district.btn.glass.hex)]</value>
+	</variable>
+	<variable name="DSOSD_Glass">
+		<value condition="$EXP[DS_DlgPalette]">$VAR[DSOSD_GlassHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
+		<value condition="$EXP[DS_ArtPalette]">$VAR[DSOSD_GlassHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
+		<value condition="$EXP[DS_FixPalette]">$VAR[DSOSD_GlassHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
+		<value>$VAR[DSOSD_GlassHex]2fe0c0</value>
+	</variable>
+	<!-- the grey of the card as one sees it, solid: below the glass where something else would shine through -->
+	<variable name="DSOSD_Solid">
+		<value>ff1a1a1a</value>
+	</variable>
 	<variable name="DSOSD_CardColour">
-		<value condition="$EXP[DS_FilmPanels]">e0$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
-		<value condition="$EXP[DS_BgPalette]">e0$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>e00e1b1c</value>
+		<value>f0191919</value>
 	</variable>
-	<!-- a panel's card on it (DSOSD_PanelCard): 85 % -->
+	<!-- a panel's card on it (DSOSD_PanelCard): black, 10 % -->
 	<variable name="DSOSD_PanelCardColour">
-		<value condition="$EXP[DS_FilmPanels]">d9$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
-		<value condition="$EXP[DS_BgPalette]">d9$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>d90e1b1c</value>
+		<value>1a000000</value>
 	</variable>
+	<!-- and its edge: grey, 15 % -->
+	<variable name="DSOSD_PanelCardLine">
+		<value>26b0b0b0</value>
+	</variable>
+	<include name="DSOSD_CardBlur">
+		<definition>
+			<!-- the panel colour darker, 85 % -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1888</width>
+				<height>860</height>
+				<texture border="40" colordiffuse="d9000000">district/osd_card.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1888</width>
+				<height>860</height>
+				<aspectratio>stretch</aspectratio>
+				<texture diffuse="district/mask_osd_card_1888x860.png" colordiffuse="$VAR[DSOSD_BlurColour]">district/osd_gradient.png</texture>
+			</control>
+			<!-- a fine film grain; the first two digits say how strong -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1888</width>
+				<height>860</height>
+				<aspectratio>stretch</aspectratio>
+				<texture diffuse="district/mask_osd_card_1888x860.png" colordiffuse="0dffffff">district/osd_grain.png</texture>
+			</control>
+		</definition>
+	</include>
 	<include name="DSOSD_Card">
 		<param name="top">524</param>
 		<param name="height">640</param>
 		<param name="left">16</param>
 		<param name="width">1888</param>
 		<param name="colour">DSOSD_CardColour</param>
+		<param name="line">DSOSD_CardLine</param>
+		<param name="blur">true</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -514,10 +562,11 @@
 					<height>$PARAM[height]</height>
 					<texture border="40" colordiffuse="$VAR[$PARAM[colour]]">district/osd_card.png</texture>
 				</control>
+				<include content="DSOSD_CardBlur" condition="$PARAM[blur]"/>
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
-					<texture border="40" colordiffuse="$VAR[DSOSD_CardLine]">district/osd_card_line.png</texture>
+					<texture border="40" colordiffuse="$VAR[$PARAM[line]]">district/osd_card_line.png</texture>
 				</control>
 			</control>
 		</definition>
@@ -529,24 +578,34 @@
 	<include name="DSOSD_PausedLead">
 		<param name="visible">true</param>
 		<definition>
-			<control type="button">
+			<control type="group">
 				<width>152</width>
 				<height>36</height>
-				<font>district_caps_22</font>
-				<textoffsetx>0</textoffsetx>
 				<!-- gone before the others are in its place, back once they have made room -->
 				<animation effect="fade" start="100" end="0" time="100" tween="sine" easing="out" condition="!Player.Paused">Conditional</animation>
 				<animation effect="fade" start="0" end="100" time="200" delay="180" tween="sine" easing="inout" reversible="false" condition="Player.Paused">Conditional</animation>
-				<texturefocus border="9" colordiffuse="$VAR[DS_GlassFocus]">district/badge_32.png</texturefocus>
-				<texturenofocus border="9" colordiffuse="$VAR[DS_GlassFocus]">district/badge_32.png</texturenofocus>
-				<textcolor>$VAR[DS_GlassText]</textcolor>
-				<disabledcolor>$VAR[DS_GlassText]</disabledcolor>
-				<align>center</align>
-				<aligny>center</aligny>
-				<label>[UPPERCASE]$LOCALIZE[31536][/UPPERCASE]</label>
-				<enable>false</enable>
 				<visible>$PARAM[visible]</visible>
 				<nested/>
+				<!-- on the same solid grey as the focused button and the seek bar: all three have exactly one colour -->
+				<control type="image">
+					<width>152</width>
+					<height>36</height>
+					<texture border="9" colordiffuse="$VAR[DSOSD_Solid]">district/badge_32.png</texture>
+				</control>
+				<control type="button">
+					<width>152</width>
+					<height>36</height>
+					<font>district_caps_22</font>
+					<textoffsetx>0</textoffsetx>
+					<texturefocus border="9" colordiffuse="$VAR[DSOSD_Glass]">district/badge_32.png</texturefocus>
+					<texturenofocus border="9" colordiffuse="$VAR[DSOSD_Glass]">district/badge_32.png</texturenofocus>
+					<textcolor>$VAR[DS_GlassText]</textcolor>
+					<disabledcolor>$VAR[DS_GlassText]</disabledcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label>[UPPERCASE]$LOCALIZE[31536][/UPPERCASE]</label>
+					<enable>false</enable>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1199,6 +1258,7 @@
 				<visible>!$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
+			<!-- without the track below it: what has played is exactly the ground of "Paused" -->
 			<control type="progress">
 				<left>0</left>
 				<top>0</top>
@@ -1206,7 +1266,7 @@
 				<height>200%</height>
 				<info>Player.SeekBar</info>
 				<texturebg border="10,0,10,0" colordiffuse="clear">district/track_10_2x.png</texturebg>
-				<midtexture border="10,0,10,0" colordiffuse="$VAR[DS_GlassFocus]">district/track_10_2x.png</midtexture>
+				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Solid]">district/track_10_2x.png</midtexture>
 				<visible>!$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
@@ -1215,9 +1275,32 @@
 				<top>0</top>
 				<width>200%</width>
 				<height>200%</height>
+				<info>Player.SeekBar</info>
+				<texturebg border="10,0,10,0" colordiffuse="clear">district/track_10_2x.png</texturebg>
+				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Glass]">district/track_10_2x.png</midtexture>
+				<visible>!$EXP[OSD_LiveEvent]</visible>
+				<include>DS_Half</include>
+			</control>
+			<!-- without the track below it: what has played is exactly the ground of "Paused" -->
+			<control type="progress">
+				<left>0</left>
+				<top>0</top>
+				<width>200%</width>
+				<height>200%</height>
 				<info>PVR.EpgEventProgress</info>
 				<texturebg border="10,0,10,0" colordiffuse="12ffffff">district/track_10_2x.png</texturebg>
-				<midtexture border="10,0,10,0" colordiffuse="$VAR[DS_GlassFocus]">district/track_10_2x.png</midtexture>
+				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Solid]">district/track_10_2x.png</midtexture>
+				<visible>$EXP[OSD_LiveEvent]</visible>
+				<include>DS_Half</include>
+			</control>
+			<control type="progress">
+				<left>0</left>
+				<top>0</top>
+				<width>200%</width>
+				<height>200%</height>
+				<info>PVR.EpgEventProgress</info>
+				<texturebg border="10,0,10,0" colordiffuse="clear">district/track_10_2x.png</texturebg>
+				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Glass]">district/track_10_2x.png</midtexture>
 				<visible>$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
@@ -1235,7 +1318,7 @@
 					<texturebg>osd/slider_bg_80.png</texturebg>
 					<lefttexture/>
 					<midtexture/>
-					<righttexture colordiffuse="ff101010">district/osd_gap.png</righttexture>
+					<righttexture colordiffuse="$VAR[DSOSD_Solid]">district/osd_gap.png</righttexture>
 					<info>Player.Chapters</info>
 					<include>DS_Half</include>
 				</control>
@@ -1255,7 +1338,7 @@
 	     is a line of its own under it, with the same texts unseen for the same places -->
 	<include name="DSOSD_TimeLine">
 		<param name="ink">$VAR[DS_Ink]</param>
-		<param name="chip">$VAR[DS_GlassFocus]</param>
+		<param name="chip">$VAR[DSOSD_Glass]</param>
 		<param name="chip_ink">$VAR[DS_GlassText]</param>
 		<param name="chapter">true</param>
 		<param name="state">$EXP[DSOSD_HasState]</param>
@@ -1559,7 +1642,7 @@
 		<definition>
 			<include content="DSOSD_TimeLine">
 				<param name="ink" value="00ffffff"/>
-				<param name="chip" value="$VAR[DS_SurfaceOsd]"/>
+				<param name="chip" value="$VAR[DSOSD_Solid]"/>
 				<param name="chip_ink" value="00ffffff"/>
 				<param name="chapter" value="false"/>
 				<param name="state" value="$PARAM[state]"/>
@@ -1736,13 +1819,21 @@
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
 					<effect type="zoom" start="100" end="106" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>75</width>
+					<height>75</height>
+					<texture colordiffuse="$VAR[DSOSD_Solid]">district/circle_64.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
 					<width>75</width>
 					<height>75</height>
 					<label/>
-					<texturefocus colordiffuse="$VAR[DS_GlassFocus]">district/circle_64.png</texturefocus>
+					<texturefocus colordiffuse="$VAR[DSOSD_Glass]">district/circle_64.png</texturefocus>
 					<texturenofocus colordiffuse="$VAR[DS_BtnGlass]">district/circle_64.png</texturenofocus>
 					<onclick>$PARAM[onclick]</onclick>
 					<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
@@ -1871,7 +1962,7 @@
 					<top>3</top>
 					<width>576</width>
 					<height>66</height>
-					<texture border="20" colordiffuse="$VAR[DS_SurfaceOsd]">district/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[DSOSD_Solid]">district/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list])</visible>
 				</control>
 				<control type="image">
@@ -1879,7 +1970,7 @@
 					<top>3</top>
 					<width>576</width>
 					<height>66</height>
-					<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
+					<texture border="20" colordiffuse="$VAR[DSOSD_Glass]">district/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list])</visible>
 				</control>
 				<control type="image">
@@ -2198,14 +2289,14 @@
 						<top>0</top>
 						<width>75</width>
 						<height>75</height>
-						<texture colordiffuse="$VAR[DS_SurfaceOsd]">district/circle_64.png</texture>
+						<texture colordiffuse="$VAR[DSOSD_Solid]">district/circle_64.png</texture>
 					</control>
 					<control type="image">
 						<left>0</left>
 						<top>0</top>
 						<width>75</width>
 						<height>75</height>
-						<texture colordiffuse="$VAR[DS_GlassFocus]">district/circle_64.png</texture>
+						<texture colordiffuse="$VAR[DSOSD_Glass]">district/circle_64.png</texture>
 					</control>
 					<control type="image">
 						<centerleft>37.5</centerleft>
@@ -2248,6 +2339,14 @@
 				<animation type="Conditional" condition="Control.HasFocus($PARAM[id])" reversible="true">
 					<effect type="zoom" start="100" end="105" center="auto" time="170" tween="sine" easing="out"/>
 				</animation>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>75</height>
+					<texture border="37,0,37,0" colordiffuse="$VAR[DSOSD_Solid]">district/btn_75.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
 				<control type="button" id="$PARAM[id]">
 					<left>0</left>
 					<top>0</top>
@@ -2259,7 +2358,7 @@
 					<textoffsetx>0</textoffsetx>
 					<textcolor>$VAR[DS_BtnInk]</textcolor>
 					<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
-					<texturefocus border="37,0,37,0" colordiffuse="$VAR[DS_GlassFocus]">district/btn_75.png</texturefocus>
+					<texturefocus border="37,0,37,0" colordiffuse="$VAR[DSOSD_Glass]">district/btn_75.png</texturefocus>
 					<texturenofocus border="37,0,37,0" colordiffuse="$VAR[DS_BtnGlass]">district/btn_75.png</texturenofocus>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>noop</onclick>
@@ -2295,7 +2394,7 @@
 				<textoffsetx>$PARAM[pad]</textoffsetx>
 				<textcolor>$VAR[DS_BtnInk]</textcolor>
 				<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
-				<texturefocus border="$PARAM[border],0,$PARAM[border],0" colordiffuse="$VAR[DS_GlassFocus]">$PARAM[texture]</texturefocus>
+				<texturefocus border="$PARAM[border],0,$PARAM[border],0" colordiffuse="$VAR[DSOSD_Glass]">$PARAM[texture]</texturefocus>
 				<texturenofocus border="$PARAM[border],0,$PARAM[border],0" colordiffuse="12ffffff">$PARAM[texture]</texturenofocus>
 				<onleft condition="$PARAM[onleft_if]">$PARAM[onleft]</onleft>
 				<onleft condition="$PARAM[onleft2_if]">$PARAM[onleft2]</onleft>
@@ -2542,7 +2641,7 @@
 				<width>75</width>
 				<height>75</height>
 				<label/>
-				<texturefocus colordiffuse="$VAR[DS_GlassFocus]">district/circle_64.png</texturefocus>
+				<texturefocus colordiffuse="$VAR[DSOSD_Glass]">district/circle_64.png</texturefocus>
 				<texturenofocus colordiffuse="12ffffff">district/circle_64.png</texturenofocus>
 				<!-- never to an empty list: a SetFocus that fails goes on to the OSD below and takes its focus -->
 				<onleft condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,$INFO[Container(11).NumItems],absolute)</onleft>

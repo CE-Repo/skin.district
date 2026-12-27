@@ -12,8 +12,8 @@ Where the colour comes from
     show's fanart, poster, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
     Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video / music
     info is open (Window(Home).Property(district.art.info)) it is the info's own item.
-    Only the fullscreen video (with its OSD) takes the playing video's: its fanart (else poster), without any usable
-    picture the chosen accent; taken once at the start of the video.
+    Only the fullscreen video (with its OSD) takes the playing video's: its poster (else fanart), as it is, not
+    blurred (COVER), without any usable picture the chosen accent; taken once at the start of the video.
     On the music pages (COVER_PAGES: the page of the playing song with the music OSD, the music library, its queue and playlist
     editor, the music info) it is the cover, also where there is a fanart: its colour as it is, not blurred, the one its focus
     ring has (COVER).
@@ -121,8 +121,8 @@ COVER = 'poster:'  # the cache key's start for the colour of a cover or poster a
 # artwork (menus, settings, a list still loading) keeps the last film's colour
 TITLE_TYPES = MUSIC_TYPES + ('movie', 'tvshow', 'season', 'episode', 'set', 'musicvideo', 'video')
 NEUTRAL = '808080'       # a grey: palette() gives exactly the chosen accent for it
-PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(poster)',
-              'Player.Art(tvshow.poster)', 'Player.Art(thumb)')
+PLAYER_POSTER = ('Player.Art(poster)', 'Player.Art(tvshow.poster)')
+PLAYER_ART = ('Player.Art(fanart)', 'Player.Art(tvshow.fanart)', 'Player.Art(thumb)')  # without a poster
 PLAYER_ART_WAIT = 10.0   # the playing video's artwork may not be there at once: read again for this long
 # a focused cover must stand this long before the accent follows it (one recolouring when scrolling stops); a cover
 # not in the cache a little longer, so no picture is decoded for a film only passed over
@@ -537,7 +537,7 @@ class ColourCache:
         """The colour of the picture key."""
         value = self.get(key)
         if value is None and not self.broken:
-            value = image_colour(key)
+            value = image_colour(key[len(COVER):], poster_colour) if key.startswith(COVER) else image_colour(key)
             self.learn(key, value)
         return value
 
@@ -840,14 +840,15 @@ class FilmColour:
         return COVER + picture if cover and picture else picture
 
     def player_colour(self, now):
-        """The playing video's colour (player_rgb): its fanart's, else its poster's, else the default."""
+        """The playing video's colour (player_rgb): its poster's, else its fanart's, else the default."""
         if self.played_art:
             return
         if now >= self.art_until:
             if not self.player_rgb and not self.cache.broken:
                 self.player_rgb = NEUTRAL
             return
-        self.played_art = first_label(*PLAYER_ART)
+        poster = first_label(*PLAYER_POSTER)
+        self.played_art = COVER + poster if poster else first_label(*PLAYER_ART)
         if self.played_art:
             self.player_rgb = self.cache.colour(self.played_art)
             if not self.player_rgb and not self.cache.broken:
