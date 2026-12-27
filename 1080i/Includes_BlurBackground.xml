@@ -393,13 +393,12 @@
     <!-- District -->
     <!-- ================================================================================================ -->
 	<!-- what the first part asks about windows and settings -->
-	<!-- 1170: between two pages of the video info -->
-	<expression name="Exp_Background_InfoVisible">[$EXP[Exp_InfoDialogs] | Window.IsVisible(1170)]</expression>
-	<!-- person pages keep the sharp picture, as Home does: one of the person's titles, as soon as there is one. Below the first row it goes, the
-	     rows then stand over the whole page -->
+	<!-- the video info keeps the sharp picture, as Home does: the title's fanart, on person pages one of the person's titles, as soon as there is
+	     one. Below the first row it goes, the rows then stand over the whole page -->
 	<expression name="BlurBg_PersonArt">[$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.personfanart)) | $EXP[DS_PyHostDown]] + ![$EXP[VidInfo_BelowFirst]]]</expression>
-	<expression name="Exp_BackgroundArtwork_IsHidden">[$EXP[Exp_FlixArt_IsOff] | [$EXP[Exp_Background_InfoVisible] + !$EXP[Exp_FlixArt_IsAlways] + !$EXP[BlurBg_PersonArt]]]</expression>
-	<expression name="Exp_BackgroundArtwork_IsOverlay">[$EXP[Exp_BackgroundArtwork_IsHidden] | [$EXP[Exp_Background_InfoVisible] + !$EXP[BlurBg_PersonArt]]]</expression>
+	<expression name="BlurBg_FilmArt">[Window.IsVisible(DialogVideoInfo.xml) + ![$EXP[VidInfo_IsPerson]] + ![$EXP[VidInfo_NoArt]] + ![$EXP[VidInfo_BelowFirst]]]</expression>
+	<expression name="Exp_BackgroundArtwork_IsHidden">[$EXP[Exp_FlixArt_IsOff] | [$EXP[Exp_InfoDialogs] + !$EXP[Exp_FlixArt_IsAlways] + !$EXP[BlurBg_PersonArt] + !$EXP[BlurBg_FilmArt]]]</expression>
+	<expression name="Exp_BackgroundArtwork_IsOverlay">[$EXP[Exp_BackgroundArtwork_IsHidden]]</expression>
 	<expression name="Exp_BackgroundArtwork_IsSimple">false</expression>
 	<!-- the pages look the same while a video plays, as with the plain background -->
 	<expression name="Exp_Video_IsNotPlaying">true</expression>
@@ -439,16 +438,20 @@
 	</variable>
 	<!-- the colours of the picture over the whole screen; off in Skin settings > Spotlight (district.home.noambient): black -->
 	<include name="BlurBg_Colours">
-		<control type="group">
-			<visible>!$EXP[DS_NoAmbient]</visible>
-			<include content="Background_Colour">
-				<param name="fadetime">background_fadetime</param>
-			</include>
-			<include content="Background_Blur">
-				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
-				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
-			</include>
-		</control>
+		<param name="fadetime">background_fadetime</param>
+		<definition>
+			<control type="group">
+				<visible>!$EXP[DS_NoAmbient]</visible>
+				<include content="Background_Colour">
+					<param name="fadetime">$PARAM[fadetime]</param>
+				</include>
+				<include content="Background_Blur">
+					<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+					<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+					<param name="fadetime">$PARAM[fadetime]</param>
+				</include>
+			</control>
+		</definition>
 	</include>
 	<!-- the include $PARAM[part] with the size of the setting $PARAM[by]: by default the one beside the rows (Skin settings > Spotlight).
 	     flixart_zoom_p, zoom_xl, zoom_l, zoom_s: the zoom from there to full screen and to the three others. The masks are
@@ -555,58 +558,120 @@
 			<include>Home_MenuShade</include>
 		</control>
 	</include>
-	<!-- the video info: only the colours, in the size beside the rows. The sharp picture is Home's, which fades out underneath
-	     (Background_FlixArt_Visibility); person pages show their own (BlurBg_PersonArt), in their own size (district.blurbg.person) -->
+	<!-- the video info: as Home, in its own size (district.blurbg.info), person pages in theirs (district.blurbg.person) -->
 	<include name="BlurBg_Info">
-		<control type="group">
-			<visible>!$EXP[VidInfo_IsPerson]</visible>
-			<include content="BlurBg_BySize">
-				<param name="part">BlurBg_Colours</param>
-			</include>
+		<!-- fades in and out with the window. Kodi fades every picture by itself, not the page as a whole: all alike, the page before would
+		     go dark or light up in between. So the blur comes evenly, the sharp picture and the shades over it sooner (1 - (1 - t)^3), and
+		     the black underneath last; the other way round on closing. From Home, with the same picture there, it hardly moves then -->
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<animation effect="fade" start="0" end="100" time="380" tween="cubic" easing="in">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300" tween="cubic" easing="out">WindowClose</animation>
+			<texture colordiffuse="ff000000">common/white.png</texture>
 		</control>
 		<control type="group">
-			<visible>$EXP[VidInfo_IsPerson]</visible>
-			<include content="BlurBg_BySize">
-				<param name="part">BlurBg_PersonSized</param>
-				<param name="by">district.blurbg.person</param>
-			</include>
-			<!-- the biography ends at 1169, further right than the text of Home: a soft shade between it and the picture -->
+			<animation effect="fade" start="0" end="100" time="380">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
 			<control type="group">
-				<visible>$EXP[BlurBg_PersonArt]</visible>
-				<include>Anim_FadeVisible</include>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>950</width>
-					<height>1080</height>
-					<texture colordiffuse="99000000">common/white.png</texture>
-				</control>
-				<control type="image">
-					<left>950</left>
-					<top>0</top>
-					<width>700</width>
-					<height>1080</height>
-					<texture colordiffuse="99000000">district/fade_left.png</texture>
-				</control>
+				<visible>!$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoColours</param>
+					<param name="by">district.blurbg.info</param>
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoColours</param>
+					<param name="by">district.blurbg.person</param>
+				</include>
 			</control>
 		</control>
-		<include>Background_Main_Overlay</include>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="380" tween="cubic" easing="out">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300" tween="cubic" easing="in">WindowClose</animation>
+			<control type="group">
+				<visible>!$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoArtwork</param>
+					<param name="by">district.blurbg.info</param>
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoArtwork</param>
+					<param name="by">district.blurbg.person</param>
+				</include>
+				<!-- the biography ends at 1169, further right than the text of Home: a soft shade between it and the picture -->
+				<control type="group">
+					<visible>$EXP[BlurBg_PersonArt]</visible>
+					<include>Anim_FadeVisible</include>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>950</width>
+						<height>1080</height>
+						<texture colordiffuse="99000000">common/white.png</texture>
+					</control>
+					<control type="image">
+						<left>950</left>
+						<top>0</top>
+						<width>700</width>
+						<height>1080</height>
+						<texture colordiffuse="99000000">district/fade_left.png</texture>
+					</control>
+				</control>
+			</control>
+			<include>Background_Main_Overlay</include>
+		</control>
 	</include>
-	<include name="BlurBg_PersonSized">
-		<include content="BlurBg_Colours">
-			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
-			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
-		</include>
-		<include content="Background_Artwork">
-			<param name="flixart_size">$PARAM[flixart_size]</param>
-			<param name="flixart_full">$PARAM[flixart_full]</param>
-			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
-			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
-		</include>
+	<!-- both twice: opened from Home the pictures are loaded already and only fade with the page. A fadetime would fade them in once more, and
+	     it takes no condition -->
+	<include name="BlurBg_InfoColours">
+		<control type="group">
+			<visible>!Window.IsVisible(home)</visible>
+			<include content="BlurBg_Colours">
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			</include>
+		</control>
+		<control type="group">
+			<visible>Window.IsVisible(home)</visible>
+			<include content="BlurBg_Colours">
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+				<param name="fadetime">0</param>
+			</include>
+		</control>
 	</include>
-	<!-- the video library: the blurred background of the video info behind the lists, in as few layers over the whole screen as possible: the
-	     blur, and the info's two shades in one picture (library.png; Background_Main_Overlay). An entry without a picture (the way back, genres,
-	     empty folders) or with Skin settings > Display > film colour off (district.lib.noblur): the background colour -->
+	<include name="BlurBg_InfoArtwork">
+		<control type="group">
+			<visible>!Window.IsVisible(home)</visible>
+			<include content="Background_Artwork">
+				<param name="flixart_size">$PARAM[flixart_size]</param>
+				<param name="flixart_full">$PARAM[flixart_full]</param>
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			</include>
+		</control>
+		<control type="group">
+			<visible>Window.IsVisible(home)</visible>
+			<include content="Background_Artwork">
+				<param name="flixart_size">$PARAM[flixart_size]</param>
+				<param name="flixart_full">$PARAM[flixart_full]</param>
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+				<param name="fadetime">0</param>
+			</include>
+		</control>
+	</include>
+	<!-- the video library: the blurred background of the video info behind the lists, in its size, in as few layers over the whole screen as
+	     possible: the blur, and the info's two shades in one picture (library.png; Background_Main_Overlay). An entry without a picture (the way
+	     back, genres, empty folders) or with Skin settings > Display > film colour off (district.lib.noblur): the background colour -->
 	<expression name="BlurBg_LibFanart">[[!String.IsEmpty(ListItem.Art(fanart)) + !String.StartsWith(ListItem.Art(fanart),Default)] | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape)) | [$EXP[VidView_CycleOnline]] | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))]]</expression>
 	<expression name="BlurBg_LibOn">[!$EXP[DS_NoLibBlur] + ![$EXP[DS_ListEmpty]] + [!String.IsEmpty(Window(Home).Property(district.blurbg)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))] + [Container.IsUpdating | [!ListItem.IsParentFolder + [$EXP[BlurBg_LibFanart] | !String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]]]]</expression>
 	<include name="BlurBg_Library">
@@ -621,6 +686,7 @@
 			<include>Anim_FadeVisible</include>
 			<include content="BlurBg_BySize">
 				<param name="part">Background_Blur</param>
+				<param name="by">district.blurbg.info</param>
 			</include>
 			<control type="image">
 				<left>0</left>
@@ -641,6 +707,7 @@
 				<visible>!String.IsEqual(Window(Home).Property(district.infobase.type),person)</visible>
 				<include content="BlurBg_BySize">
 					<param name="part">BlurBg_InfoBaseSized</param>
+					<param name="by">district.blurbg.info</param>
 				</include>
 			</control>
 			<control type="group">
@@ -661,15 +728,15 @@
 			<param name="fadetime">0</param>
 		</include>
 	</include>
-	<!-- its poster, in the shape of its mask (570 x 820), as high as the lines and buttons beside it: the first row stands below.
-	     Gone with them when the page moves on to the next row, and while the wide row behind "More" (9100) is open -->
+	<!-- a title without any fanart: its poster, in the shape of its mask (570 x 820), as high as the lines and buttons beside it: the first row
+	     stands below. Gone with them when the page moves on to the next row, and while the wide row behind "More" (9100) is open -->
 	<include name="BlurBg_InfoPoster">
 		<control type="group">
 			<left>1419</left>
 			<top>88</top>
 			<width>421</width>
 			<height>606</height>
-			<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_BelowFirst] + !ControlGroup(9100).HasFocus() + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]</visible>
+			<visible>$EXP[VidInfo_NoArt] + ![$EXP[VidInfo_BelowFirst]] + !ControlGroup(9100).HasFocus() + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]</visible>
 			<include content="Animation_Zoom_Out">
 				<param name="type">Hidden</param>
 			</include>
