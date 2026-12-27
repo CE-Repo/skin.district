@@ -24,7 +24,7 @@ from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NA
 EVERYTHING = 'all'  # the category with the row that resets all of them
 NAMES = {
     'colours': 31115, 'display': 31116, 'menu': 31330, 'spotlight': 31117, 'rows': 31173, 'inforows': 31828, 'hero': 31129,
-    'ratings': 31886, 'playback': 31755, 'osd': 31146, 'online': 31118, 'weather': 31991, EVERYTHING: 31059,
+    'ratings': 31886, 'osd': 31146, 'online': 31118, 'weather': 31991, EVERYTHING: 31059,
 }
 
 
@@ -46,8 +46,7 @@ SWITCHES = {
                 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll', 'district.tag.scroll'],
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.trailer', 'district.home.noambient',
                   'district.hero.desat'],
-    'playback': ['district.osd.text'],
-    'osd': hides('osd'),
+    'osd': hides('osd') + ['district.osd.text'],
     'online': ['district.search.field', 'district.kb.nosuggest', 'district.tmdbh.off'],
     'weather': ['district.rain'],
     'menu': ['HideMenu.Search'] + [name for name, _hides in NAV_BOOL.values()]
@@ -63,8 +62,7 @@ STRINGS = {
                 'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.glass', 'district.btn.glass.hex'],
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate'],
-    'playback': ['district.osdhide'],
-    'osd': places('osd'),
+    'osd': places('osd') + ['district.osdhide', 'district.osd.corner', 'district.osd.time'],
     'weather': ['district.snow.density', 'district.snow.speed', 'district.snow.start', 'district.snow.end',
                 'district.snow.range'],
     'menu': ['district.nav.%d' % n for n in range(1, len(NAV_DEFAULT) + 1)]

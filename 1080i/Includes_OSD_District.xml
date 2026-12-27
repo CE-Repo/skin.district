@@ -1071,6 +1071,11 @@
 	<!-- a film: "Paused" is the first badge, before the resolution, as on the music page (DSOSD_BadgesMusic) -->
 	<expression name="DSOSD_PausedBadge">Player.HasVideo + Player.Paused</expression>
 	<expression name="DSOSD_PausedOnly">Player.Paused + String.IsEmpty(Player.SeekNumeric) + !$EXP[OSD_HasSkipStep] + !$EXP[DSOSD_Buffering]</expression>
+	<!-- at the right end: the total length, or what is left of it (Skin settings > Video OSD, district.osd.time) -->
+	<variable name="DSOSD_TotalTime">
+		<value condition="String.IsEqual(Skin.String(district.osd.time),left) + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
+		<value>$INFO[Player.Duration]</value>
+	</variable>
 	<include name="DSOSD_TimeRow">
 		<!-- end: in the Video OSD only while the badges do not show it -->
 		<param name="end">$EXP[DSOSD_RowEnd]</param>
@@ -1116,7 +1121,7 @@
 					<width>auto</width>
 					<height>40</height>
 					<font>num_22</font>
-					<label>$INFO[Player.Duration]</label>
+					<label>$VAR[DSOSD_TotalTime]</label>
 					<visible>!String.IsEmpty(Player.Duration) + !$EXP[OSD_LiveEvent]</visible>
 				</control>
 				<control type="label">
