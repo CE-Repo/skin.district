@@ -40,6 +40,10 @@ def side(name):
     return [(31531, {name: 'left'}), (31533, {name: ''}), (31534, {name: 'right'})]
 
 
+def fanart_size(name):
+    return [(31698, {name: ''}), (31618, {name: 'Large'}), (31621, {name: 'ExtraLarge'}), (31622, {name: 'FullScreen'})]
+
+
 def end_time(name):
     return [(31179, {name: ''}), (31180, {name: 'left'})]
 
@@ -59,6 +63,10 @@ ROWS = {
                      (S_BOTH, {'district.plot.noscroll': False, 'district.tag.scroll': True})]),
     # spotlight
     '9523': (31091, seconds('district.herorotate', '10', '0', '5', '10', '15', '30')),
+    '9525': (31671, fanart_size('district.blurbg.spot')),
+    '9524': (31626, fanart_size('district.blurbg.size')),
+    '9529': (31703, fanart_size('district.blurbg.info')),
+    '9528': (31700, fanart_size('district.blurbg.person')),
     # rain & snow
     '9516': (31339, [(31345, {'district.snow.density': 'low'}), (31520, {'district.snow.density': ''}),
                      (31347, {'district.snow.density': 'high'})]),

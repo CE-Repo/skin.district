@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '149'
+REV = '156'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -62,10 +62,12 @@ SLOW_EVERY = 5.0
 FILM_PAGE_LABEL = '$VAR[DSPy_FilmPage]'
 # the clearlogo shown now, as it is (LightLogo)
 SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
+# the picture whose colours are the background (BackgroundBlur)
+BLUR_LABEL = '$VAR[DSPy_BlurArt]'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', FILM_PAGE_LABEL, SHOWN_LOGO_LABEL,
-                                                          PERSON_WAIT_LABEL, district_nav.REST_LABEL,
+                                                          BLUR_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
                                                           district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
@@ -142,7 +144,7 @@ class OnlineFanart:
                     del self.known[next(iter(self.known))]
         ident = (key, item_id, dbtype)  # each episode of a show is an item of its own, with the show's fanart
         if ident != self.id:
-            # a new item (or back on an earlier one). As Arctic Fuse 3 with TMDb Helper's cycle: the picture
+            # a new item (or back on an earlier one). As with TMDb Helper's cycle: the picture
             # shown stays until the new item's random one is there. Without an id, with extra fanart in
             # Kodi (TMDb Helper's own cycle shows those), or where the item's own is shown first, it goes at once
             self.id, self.since, self.waiting = ident, now, bool(key) and not extras and (hold or first)
@@ -287,6 +289,11 @@ class MadePicture:
         except OSError:
             pass
 
+    def prepare(self, source):
+        """The tile of a picture that will be shown soon, made in the caller's thread."""
+        if not self.broken and not os.path.exists(os.path.join(self.dir, self.name(source))):
+            self.tile(source)
+
 
 class LightLogo(MadePicture):
     """A light copy of the clearlogo shown (Includes_Titles.xml, DS_LogoImg*) when that is black or nearly so and could not
@@ -385,6 +392,154 @@ class LightLogo(MadePicture):
         return light.crop(alpha.point(lambda a: 255 if a > 8 else 0).getbbox())
 
 
+class BackgroundBlur(MadePicture):
+    """The picture of the blurred background (Includes_BlurBackground.xml, Image_Background): as TMDb Helper's blur
+    (480 px, radius 40, a 2 x 2 tile with the picture top right, mirrored to the left and down), but of
+    exactly the picture District shows ($VAR[DSPy_BlurArt]), the online fanart of OnlineFanart and an episode's still
+    included. Window(Home).Property(district.blurbg) = the file without TILED, which the skin adds.
+    The last one stays until the next is there; without PIL the skin takes TMDb Helper's.
+
+    district.blurbg.tone = the cards of the video library over it (DS_SurfaceCard), AARRGGBB: glass in the hue of the picture
+    (card_tone), eased from one picture's to the next."""
+    PROP = 'district.blurbg'
+    SRC = 'district.blurbg.src'
+    FOLDER = 'blur'
+    EXT = '.jpg'
+    TILED = '-tiled.jpg'
+    SIZE = 480
+    RADIUS = 40
+    SCALE = 4       # blurred at a quarter of the size, then scaled up
+    SETTLE = 0.15   # not for every item the focus only passes
+    TONE_FADE = 0.4      # as the picture (background_fadetime)
+    TINT = 0x68 / 255    # how bright the library shows the picture (BlurBg_Library)
+    CARD = 0x66 / 255    # the opacity of the cards
+    # lighter than the picture up to a mean brightness of DARK, or of MIXED if it has places darker than DEEP, else a little darker, by so much:
+    DARK, MIXED, DEEP = 46, 55, 26
+    LIFT, DROP, DROP_MORE = 16, 5, 0.1
+    CLEAR = 16           # lighter cards: their colour at least so far from the lightest places
+
+    def __init__(self, home):
+        self.tones = {}      # {picture: the tone of its cards}
+        self.toned = ''
+        self.fader = district_filmcolour.Fader(home, self.PROP + '.', self.TONE_FADE)
+        super().__init__(home)
+        # Kodi shows pictures under special://temp as they are; of others it makes a smaller copy, with visible blocks
+        self.dir = xbmcvfs.translatePath('special://temp/skin.district/%s/' % self.FOLDER)
+        self.seen = ''
+        self.since = 0.0
+
+    @classmethod
+    def name(cls, source):
+        return '%s-%d-%d.jpg%s' % (hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest(), cls.RADIUS, cls.SIZE, cls.TILED)
+
+    def show(self, source, path):
+        super().show(source, path[:-len(self.TILED)])
+
+    def rest(self, source, now):
+        """source: '' while there is no picture or a dialog lies over the page: the last one stays."""
+        if source and source != self.seen:
+            self.seen, self.since = source, now
+        if source and (now - self.since >= self.SETTLE or os.path.exists(os.path.join(self.dir, self.name(source)))):
+            self.update(source)
+
+    def fade(self):
+        """The tone of the picture on show; in the loop, as the pictures come from threads. True while it changes."""
+        source = self.shown
+        if source and source != self.toned:
+            self.toned = source
+            tone = self.tones.get(source) or self.read_tone(source)
+            if tone:
+                self.fader.go({'tone': tone})
+            else:
+                self.fader.clear()
+        self.fader.step()
+        return self.fader.busy
+
+    def read_tone(self, source):
+        """Of a picture blurred in an earlier session."""
+        try:
+            from PIL import Image
+            with Image.open(os.path.join(self.dir, self.name(source))) as img:
+                img.draft('RGB', (self.SIZE // self.SCALE, self.SIZE // self.SCALE))
+                return self.keep_tone(source, img.crop((img.width // 2, 0, img.width, img.height // 2)))  # mirror
+        except Exception as exc:  # no PIL, or the file is gone
+            log('card tone: %s' % exc)
+            return ''
+
+    def keep_tone(self, source, img):
+        from PIL import Image, ImageChops
+        if len(self.tones) > 1000:
+            self.tones.clear()
+        img = img.convert('RGB')
+        red, green, blue = img.split()
+        bright = ImageChops.add(img.convert('L'), ImageChops.lighter(ImageChops.lighter(red, green), blue), 2).histogram()
+        low, high = (self.share(bright, part) for part in (0.05, 0.95))
+        self.tones[source] = tone = self.card_tone(img.resize((1, 1), Image.BOX).getpixel((0, 0)), low, high)
+        return tone
+
+    @staticmethod
+    def share(histogram, part):
+        """The brightness that this part of the picture stays below."""
+        left = sum(histogram) * part
+        for value, count in enumerate(histogram):
+            left -= count
+            if left <= 0:
+                break
+        return value
+
+    @classmethod
+    def card_tone(cls, mean, low, high):
+        """The colour of cards that are see-through over a picture with this mean colour and these darkest and lightest places:
+        in its hue, so that they look like glass and not like a grey sheet. Where the picture is as bright as this colour, only the
+        edge of the card is to be seen (DS_Card): lighter cards are lighter than all of the picture."""
+        page = [c * cls.TINT for c in mean]
+        low, high = low * cls.TINT, high * cls.TINT
+        bright = (sum(c * w for c, w in zip(page, (0.299, 0.587, 0.114))) + max(page)) / 2
+        if bright <= cls.DARK or bright <= cls.MIXED and low < cls.DEEP:
+            card = max(bright + cls.LIFT / cls.CARD, high + cls.CLEAR)
+        else:
+            card = bright - (cls.DROP + cls.DROP_MORE * (bright - cls.DARK)) / cls.CARD
+        hue = min(1.0, bright / 10)  # nearly black: its hue is chance
+        rgb = [card * (1 - hue) + hue * c * card / max(bright, 1) for c in page]
+        return '%02x%02x%02x%02x' % tuple(max(0, min(255, round(c))) for c in [cls.CARD * 255] + rgb)
+
+    def tile(self, source):
+        path = os.path.join(self.dir, self.name(source))
+        try:
+            from PIL import Image, ImageFilter
+            img = open_image(source)
+            work = self.SIZE // self.SCALE
+            img.draft('RGB', (work, work))  # a JPEG is decoded at the smallest size that will do
+            img = img.convert('RGB')
+            img.thumbnail((work, work))
+            img = img.filter(ImageFilter.GaussianBlur(self.RADIUS / self.SCALE))
+            self.keep_tone(source, img)
+            img = img.resize((img.width * self.SCALE, img.height * self.SCALE), Image.BILINEAR)
+            os.makedirs(self.dir, exist_ok=True)
+            temp = '%s.%d.tmp' % (path, threading.get_ident())
+            self.mirror(img).save(temp, 'JPEG', quality=90)
+            os.replace(temp, path)
+            self.prune()
+            return path
+        except Exception as exc:  # no PIL, unreadable picture, ...
+            log('blur: %s (%s)' % (exc, source), xbmc.LOGWARNING)
+            self.failed += 1
+            self.broken = self.failed >= 5
+            return ''
+
+    @staticmethod
+    def mirror(img):
+        """The picture top right; below it upside down; left of both their mirror images, twice as wide and cut off at half."""
+        from PIL import Image
+        w, h = img.size
+        tile = Image.new('RGB', (w * 2, h * 2))
+        left = img.transpose(Image.FLIP_LEFT_RIGHT).resize((w * 2, h), Image.BILINEAR).crop((w, 0, w * 2, h))
+        for part, x in ((img, w), (left, 0)):
+            tile.paste(part, (x, 0))
+            tile.paste(part.transpose(Image.FLIP_TOP_BOTTOM), (x, h))
+        return tile
+
+
 class Events(xbmc.Monitor):
     """Hands the windows' task requests (NotifyAll(district.run,...)) to district_service.Tasks at once."""
 
@@ -416,16 +571,17 @@ def main(tasks=None):
 
 class NextInfoFanart:
     """The picture the video info will open with: a random one of the focused item's online fanart (OnlineFanart.known),
-    drawn before the dialog opens, all of them once before one comes again, and loaded into Kodi's cache once the focus
-    rests. DialogVideoInfo.xml copies it to district.infofanart when it opens and shows that until it closes."""
+    drawn before the dialog opens, all of them once before one comes again, and loaded into Kodi's cache and blurred
+    (blur, BackgroundBlur) once the focus rests. DialogVideoInfo.xml copies it to district.infofanart when it opens and shows that until it closes."""
     PROP = 'district.infofanart.next'
     ID = 'district.infofanart.next.id'        # whose it is: tmdb id (a season's or an episode's that of its show),
     SHOW = 'district.infofanart.next.show'    # the show's library id,
     LABEL = 'district.infofanart.next.label'  # and the item's label, for items without a tmdb id in Kodi
     LOAD_AFTER = 1.0
 
-    def __init__(self, home):
+    def __init__(self, home, blur):
         self.home = home
+        self.blur = blur
         self.decks = {}   # key: its pictures still to come
         self.last = {}    # key: the picture its info showed last
         self.busy = False
@@ -481,6 +637,7 @@ class NextInfoFanart:
     def load(self, picture):
         try:
             open_image(picture)
+            self.blur.prepare(picture)
         except Exception as exc:  # the dialog loads it itself then
             log('info fanart not preloaded: %s' % exc)
         finally:
@@ -680,8 +837,9 @@ class SunBar:
 def run(home, token, tasks=None):
     monitor = Events(tasks)
     online = OnlineFanart(home)
-    next_info = NextInfoFanart(home)
     light_logo = LightLogo(home)
+    blur = BackgroundBlur(home)
+    next_info = NextInfoFanart(home, blur)
     film = district_filmcolour.FilmColour(home)
     person = PersonFanart(home)
     layer = PlayerLayer(home)
@@ -706,12 +864,14 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, film_page, logo, person_wait, nav_rest, \
+        run_token, info_open, widget, idle, film_page, logo, blur_art, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
         layer.update(now)
         light_logo.rest(logo, now)
+        blur.rest(blur_art, now)
+        blur_fades = blur.fade()
         person.update(person_wait, now)
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)
@@ -754,12 +914,14 @@ def run(home, token, tasks=None):
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK
-        if film_busy:
+        if film_busy or blur_fades:
             wait = district_filmcolour.FRAME
         elif wait == REST_TICK and idle != '1':
             wait = IDLE_TICK  # a new focus is coloured quickly
         if film_page:
             wait = min(wait, IDLE_TICK if idle == '1' else TICK)
+        if blur.busy or blur.seen != blur.wanted:
+            wait = min(wait, TICK)  # the colours come soon after the picture
         if light_logo.waiting:
             wait = min(wait, IDLE_TICK)  # the raw logo comes in time
         if nav_fade.waiting:

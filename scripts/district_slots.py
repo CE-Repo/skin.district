@@ -32,9 +32,9 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_browse import browse  # noqa: E402
 from district_common import builtin, loc, rpc, skin_string  # noqa: E402
+from district_nav import NAV_NAMES  # noqa: E402
 
-NAV_DEFAULT = ['home', 'films', 'shows', 'livetv', 'weather', 'radio', 'music', 'musicvideos', 'pictures', 'games',
-               'programs', 'videoaddons', 'musicaddons', 'pictureaddons', 'gameaddons', 'favourites', 'files']
+NAV_DEFAULT = list(NAV_NAMES)
 NAV_BOOL = {
     'films': ('HideMenu.Movies', True), 'shows': ('HideMenu.TVShows', True),
     'music': ('ShowMenu.Music', False), 'weather': ('ShowMenu.Weather', False),

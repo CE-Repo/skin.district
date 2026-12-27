@@ -22,7 +22,7 @@ from urllib.parse import quote
 
 import xbmc
 
-from district_common import info_labels, rpc
+from district_common import flag, info_labels, rpc
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
           'ListItem.Country')
@@ -263,7 +263,7 @@ class Facts:
         now = time.time()
         if now > self.until:
             self.until = 0.0
-        elif xbmc.getInfoLabel('$VAR[VidView_SvcOn]') == '1':
+        elif flag('VidView_SvcOn'):
             facts = self.cache.get(self.item, {})
             facts['asked'] = '1'
             self.until = min(self.until, now + LATE)

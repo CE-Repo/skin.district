@@ -38,6 +38,9 @@
 	<onload>AlarmClock(district_infostep3,SetProperty(district.info.step3,1,home),00:04,silent)</onload>
 	<onload>AlarmClock(district_infostep4,SetProperty(district.info.step4,1,home),00:05,silent)</onload>
 	<onload>AlarmClock(district_infosettled,SetProperty(district.info.settled,1,home),00:06,silent)</onload>
+	<!-- for the window between two pages (Includes_BlurBackground.xml, BlurBg_InfoBase): once this page covers it. onunload comes too late, that
+	     window already shows while the page fades out -->
+	<onload>AlarmClock(district_infobase,SetProperty(district.infobase.type,$INFO[ListItem.Property(tmdb_type)],home),00:01,silent)</onload>
 	<onload>SetProperty(district.info.open,1,home)</onload>
 	<onunload>ClearProperty(district.info.kind,home)</onunload>
 	<onunload>ClearProperty(district.info.type,home)</onunload>
@@ -69,10 +72,6 @@
 	     page fades out -->
 	<onload condition="System.HasAlarm(district_infoinstant)">CancelAlarm(district_infoinstant,true)</onload>
 	<onunload condition="$EXP[VidInfo_Instant]">AlarmClock(district_infoinstant,ClearProperty(district.info.instant,home),00:01,silent)</onunload>
-	<!-- opened from Home (Infos or a widget): a slow crossfade -->
-	<include content="Anim_PageOpen">
-		<param name="soft" value="Window.IsActive(home)"/>
-	</include>
 	<controls>
 		<!-- the mark of the info page ($EXP[VidInfo_IsInfoPage]), before the rating flags: they read it -->
 		<control type="image" id="69900"><width>0</width><height>0</height><texture/></control>
@@ -120,82 +119,21 @@
 			<content target="videos" limit="10">$VAR[VidInfo_Path_fact_wri]</content>
 		</control>
 		<include>VidInfo_CrNames</include>
+		<!-- backdrop (Includes_BlurBackground.xml) -->
+		<include>BlurBg_Info</include>
 		<control type="group">
-			<!-- backdrop: the ground in the colour of the art (DS_FilmGround), the sharp art top right fading out into it to the left and the bottom; without art the poster, on person pages the art of one of their films. The first row (cast) leaves the art as it is; from the second row on the ground covers it -->
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>1920</width>
-				<height>1080</height>
-				<texture colordiffuse="ff000000">common/white.png</texture>
-			</control>
+			<include>Anim_PageOpen</include>
+			<include>BlurBg_InfoPoster</include>
 			<control type="group">
-				<!-- off in Skin settings > Spotlight (district.home.noambient): black -->
-				<visible>!$EXP[DS_NoAmbient]</visible>
-				<include>DS_FilmGroundDark</include>
+				<description>page: moves up by exactly one row per step (VidInfo_RowsScroll), so the focused row always stands where the first one did, a low one a little lower (VidInfo_RowSink)</description>
+				<include>VidInfo_RowsScroll</include>
+				<include>VidInfo_Hero</include>
+				<include>VidInfo_MoreRow</include>
+				<include>VidInfo_Rows</include>
 			</control>
-			<control type="group">
-				<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_NoArt]</visible>
-				<include>Anim_FadeVisible</include>
-				<include content="VidInfo_Backdrop">
-					<param name="art" value="$VAR[VidInfo_Fanart]"/>
-				</include>
-				<include>DS_FanartGrain</include>
-			</control>
-			<control type="group">
-				<visible>$EXP[VidInfo_NoArt]</visible>
-				<control type="image">
-					<left>1200</left>
-					<top>0</top>
-					<width>720</width>
-					<height>1080</height>
-					<aspectratio>scale</aspectratio>
-					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="$VAR[DS_ArtDim]" background="true" diffuse="district/art_corner.png">$VAR[VidInfo_Poster]</texture>
-				</control>
-			</control>
-			<control type="group">
-				<!-- person pages: as films and shows, with the art of one of their titles -->
-				<visible>$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.personfanart)) | $EXP[DS_PyHostDown]]</visible>
-				<include>Anim_FadeVisible</include>
-				<include content="VidInfo_Backdrop">
-					<param name="art" value="$VAR[VidInfo_PersonArtNow]"/>
-					<!-- begins further right: the biography ends at 1169 -->
-					<param name="left" value="650"/>
-					<param name="mask" value="fanart_mask_person"/>
-				</include>
-			</control>
-			<!-- the focus is below the first row: the ground over the whole screen -->
-			<control type="group">
-				<visible>$EXP[VidInfo_BelowFirst]</visible>
-				<animation type="Visible">
-					<effect type="fade" start="0" end="100" time="450" tween="sine" easing="inout"/>
-				</animation>
-				<animation type="Hidden">
-					<effect type="fade" start="100" end="0" time="600" tween="sine" easing="inout"/>
-				</animation>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1920</width>
-					<height>1080</height>
-					<texture colordiffuse="ff000000">common/white.png</texture>
-				</control>
-				<control type="group">
-					<visible>!$EXP[DS_NoAmbient]</visible>
-					<include>DS_FilmGroundDark</include>
-				</control>
-			</control>
+			<include>VidInfo_FullPlot</include>
+			<include>VidInfo_ImageViewer</include>
+			<include>VidInfo_ReviewViewer</include>
 		</control>
-		<control type="group">
-			<description>page: moves up by exactly one row per step (VidInfo_RowsScroll), so the focused row always stands where the first one did, a low one a little lower (VidInfo_RowSink)</description>
-			<include>VidInfo_RowsScroll</include>
-			<include>VidInfo_Hero</include>
-			<include>VidInfo_MoreRow</include>
-			<include>VidInfo_Rows</include>
-		</control>
-		<include>VidInfo_FullPlot</include>
-		<include>VidInfo_ImageViewer</include>
-		<include>VidInfo_ReviewViewer</include>
 	</controls>
 </window>

@@ -27,6 +27,7 @@ always add it).
 import io
 import json
 import os
+import threading
 from urllib.parse import quote
 
 import xbmc
@@ -85,10 +86,17 @@ def wait_for_skin():
     _home.getProperty('district.host.token')
 
 
+# Kodi sorts the parts of a condition while it evaluates it, without a lock: two threads at the same $VAR[...] crashed it.
+# So the threads of the host take turns; for the interface's own thread the conditions differ in their wording (see
+# "Conditions of the Python loops" in Includes_District.xml)
+_turn = threading.Lock()
+
+
 def info_label(label):
-    """One info label that is or may hold a skin variable ($VAR[...])."""
+    """One info label that is or may hold a skin variable ($VAR[...]). The only way to read one."""
     wait_for_skin()
-    return xbmc.getInfoLabel(label)
+    with _turn:
+        return xbmc.getInfoLabel(label)
 
 
 def info_labels(*labels):
@@ -100,10 +108,8 @@ def info_labels(*labels):
     true (the DSPy_* variables in Includes_District.xml), so it costs no getCondVisibility call of its own."""
     if not labels:
         return []
-    if any(label.startswith('$') for label in labels):
-        wait_for_skin()
-    values = xbmc.getInfoLabel(SEP.join(label if label.startswith('$') else '$INFO[%s]' % label
-                                        for label in labels)).split(SEP)
+    read = info_label if any(label.startswith('$') for label in labels) else xbmc.getInfoLabel
+    values = read(SEP.join(label if label.startswith('$') else '$INFO[%s]' % label for label in labels)).split(SEP)
     if len(values) != len(labels):  # a value held the separator itself: read them one by one
         values = [info_label(label) for label in labels]
     return values

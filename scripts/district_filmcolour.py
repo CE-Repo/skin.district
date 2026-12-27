@@ -77,10 +77,8 @@ PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour i
 INFO_KEPT = 4.0             # seconds after an info page in which a person page still counts as opened from it
 PAGE_CHROMA = 0.5           # how colourful it is, of the most sRGB allows at its lightness (at 100 % colour intensity)
 PAGE_PALE = 0.4             # the least of that, for the palest film
-# beside a white or light grey edge the ground is a lighter grey: its glow at the most (the white text still reads on it), on the
-# video library's pages less, as only Home and the info pages darken it (Includes_Common.xml, DS_FilmGroundDark)
+# beside a white or light grey edge the ground is a lighter grey: its glow at the most (the white text still reads on it)
 PAGE_WHITE = '585858'
-PAGE_WHITE_LIBRARY = '3c3c3c'
 PAGE_FADE = 0.6             # it is the whole screen: eased more slowly than the accent
 DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
@@ -396,11 +394,10 @@ def panel_colours(film, look):
     return colours
 
 
-def page_colours(film, colours, level, edge=False, library=False):
+def page_colours(film, colours, level, edge=False):
     """The page's ground (PAGE): as light as that of the panel_colours(), but in the film's own hue and as colourful as the film,
     so that the fanart goes on in it. The greyer the film, the closer to the panel_colours(); but the colour of a
-    fanart's edge is taken as it is, a grey one gives a grey ground, the lighter the lighter
-    it is (library: on a page of the video library)."""
+    fanart's edge is taken as it is, a grey one gives a grey ground, the lighter the lighter."""
     import district_ground
     hue = film_hue(film)
     film_light, chroma, own_hue = lch(lab(film))
@@ -409,7 +406,7 @@ def page_colours(film, colours, level, edge=False, library=False):
     share = max(PAGE_PALE * (_smoothstep(0.1, 0.25, share) if edge else 1.0), share)  # a pale film: a pale ground
     share *= PAGE_CHROMA * level / HIGHEST_INTENSITY
     white = _smoothstep(0.45, 0.95, film_light) * (1.0 - _smoothstep(0.04, 0.1, chroma)) if edge else 0.0
-    top = lab(PAGE_WHITE_LIBRARY if library else PAGE_WHITE)[0]
+    top = lab(PAGE_WHITE)[0]
     out = {}
     for name in PAGE_TOKENS:
         plain = lab(district_ground.scale(colours[name][2:], PAGE_LIGHT))
@@ -710,6 +707,7 @@ class Fader:
             self.target = {}
             return
         if all(self.shown.get(k) == _argb(v) for k, v in colours.items()):
+            self.target = {}  # back before it had left
             return
         self.start = dict(self.shown)
         self.target = {k: _argb(v) for k, v in colours.items()}
@@ -862,7 +860,7 @@ class FilmColour:
         self.last = self.saved = clean(skin_string(LAST))
         # the colour of the fanart's left edge, for the page's ground: on show, of the title (seen), of the page; None: the film's
         self.edge = self.seen_edge = self.page_edge = None
-        self.library = False  # the ground is on a page of the video library
+        self.ground_on = False  # the page shows its ground: the add-on pages and the playing song's; elsewhere it is set without easing
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
@@ -922,7 +920,7 @@ class FilmColour:
         self.panels.show(colours)
         if colours:
             ground = self.edge or self.last
-            self.page.go(page_colours(ground, panel_colours(ground, look), look[2], bool(self.edge), self.library), instant)
+            self.page.go(page_colours(ground, panel_colours(ground, look), look[2], bool(self.edge)), instant or not self.ground_on)
         if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
@@ -1112,9 +1110,10 @@ class FilmColour:
             self.plain = was or not pending
         elif not still and rgb:  # not before the new item's colour is known: no flash of the last film's
             self.plain = False
-        library = page == 'library' if values and not still else self.library
-        if rgb and (rgb, edge, library) != (self.last, self.edge, self.library):
-            self.last, self.edge, self.library, self.changed = rgb, edge, library, now
+        if values and not still:
+            self.ground_on = page in ('', 'song')
+        if rgb and (rgb, edge) != (self.last, self.edge):
+            self.last, self.edge, self.changed = rgb, edge, now
             self.show()
         elif self.plain != was:
             self.show()

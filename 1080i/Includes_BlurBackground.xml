@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The blurred background of Home and the info pages. This file is not under the licence of the rest of the skin: its origin and
+     licence are in extras/LICENSE-background.txt. The same goes for its textures (extras/backgrounds, extras/diffuse, media/diffuse,
+     media/shadows, media/common/box.png) and the colours main_bg_100, main_fg_12 and shadow_hard.
+     First part: taken over, without the switches this skin does not have; the size of the picture, its mask and the zoom are parameters (BlurBg_BySize). Second part (from "District" on): what ties it to this skin -->
+<includes>
+
+    <!-- Includes_Constants.xml -->
+    <constant name="background_fadetime">400</constant>
+
+    <!-- Includes_Expressions.xml -->
+    <expression name="Exp_InfoDialogs">[Window.IsVisible(DialogVideoInfo.xml) | Window.IsVisible(DialogMusicInfo.xml)]</expression>
+
+    <!-- Includes_Background.xml -->
+    <include name="Background_FlixArt">
+        <param name="right">0</param>
+        <param name="aspectratio">scale</param>
+        <param name="fadetime">background_fadetime</param>
+        <definition>
+            <control type="image">
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <right>$PARAM[right]</right>
+                <top>0</top>
+                <height>$PARAM[flixart_size_h]</height>
+                <width>$PARAM[flixart_size_w]</width>
+                <aspectratio scalediffuse="false" align="$PARAM[align]" aligny="$PARAM[aligny]">$PARAM[aspectratio]</aspectratio>
+                <include content="Texture_FlixArt_Foreground_Sized">
+                    <param name="size">$PARAM[flixart_size]</param>
+                </include>
+                <include>Background_FlixArt_Visibility</include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_FlixArt_Visibility">
+        <animation effect="fade" start="100" end="0" reversible="false" time="300" condition="$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
+        <animation effect="fade" start="0" end="100" reversible="false" delay="300" time="background_fadetime" condition="!$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
+    </include>
+
+    <include name="Background_FlixArt_FullScreen">
+        <param name="fadetime">background_fadetime</param>
+        <definition>
+            <control type="image">
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <aspectratio>scale</aspectratio>
+                <texture background="true">$VAR[Image_Foreground]</texture>
+                <include>Background_FlixArt_Visibility</include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_Artwork">
+        <param name="fadetime">background_fadetime</param>
+        <definition>
+            <control type="group">
+                <include content="Background_FlixArt_FullScreen" condition="$PARAM[flixart_full]">
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                </include>
+                <include content="Background_FlixArt" condition="!$PARAM[flixart_full]">
+                    <param name="flixart_size">$PARAM[flixart_size]</param>
+                    <param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+                    <param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_Blur_Quadrants">
+        <control type="group">
+            <top>0</top>
+            <right>0</right>
+            <width>$PARAM[flixart_size_w]</width>
+            <height>$PARAM[flixart_size_h]</height>
+            <control type="image">
+                <top>0</top>
+                <right>0</right>
+                <width>200%</width>
+                <height>200%</height>
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <aspectratio>scale</aspectratio>
+                <texture background="true" colordiffuse="$PARAM[tint]">$VAR[Image_Background,,-tiled.jpg]</texture>
+            </control>
+        </control>
+    </include>
+
+    <include name="Background_Blur">
+        <param name="fadetime">background_fadetime</param>
+        <param name="tint">ffffffff</param>
+        <definition>
+            <control type="group">
+                <include content="Background_Blur_Quadrants">
+                    <param name="tint">$PARAM[tint]</param>
+                    <param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+                    <param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+                    <param name="fadetime">$PARAM[fadetime]</param>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Background_Colour">
+        <include content="Object_Image_Pixel">
+            <param name="width">1920</param>
+            <param name="height">1080</param>
+            <param name="texture">$VAR[Image_Foreground]</param>
+            <param name="fallback" />
+            <param name="fadetime">$PARAM[fadetime]</param>
+            <left>0</left>
+        </include>
+    </include>
+
+    <include name="Background_Main_Overlay">
+        <control type="image">
+            <right>-320</right>
+            <texture colordiffuse="$VAR[ColorBackground]" border="0,0,1912,0">special://skin/extras/backgrounds/overlay/combined_flixart.png</texture>
+        </control>
+        <control type="image">
+            <right>-320</right>
+            <texture colordiffuse="$VAR[ColorBackground]" border="0,0,1912,0">special://skin/extras/backgrounds/overlay/combined_overlay.png</texture>
+
+            <visible>$EXP[Exp_BackgroundArtwork_IsHidden]</visible>
+
+            <include content="Animation_Fade_In">
+                <param name="type">Visible</param>
+            </include>
+            <include content="Animation_Fade_Out">
+                <param name="type">Hidden</param>
+            </include>
+        </control>
+    </include>
+
+    <include name="Background_Main_Zoomer">
+        <animation type="Conditional" condition="$PARAM[condition]">
+            <effect type="zoom" start="100" end="$PARAM[flixart_zoom_p]" center="100%,0" time="400" tween="sine" easing="inout" />
+        </animation>
+    </include>
+
+    <!-- Includes_Textures.xml -->
+    <include name="Texture_FlixArt_Foreground_Sized">
+        <texture background="true" diffuse="special://skin/extras/diffuse/flixart/$PARAM[size]/flixart_edges.png">$VAR[Image_Foreground]</texture>
+    </include>
+
+    <include name="Texture_Shadow_40">
+        <param name="colordiffuse">shadow_hard</param>
+        <definition>
+            <include content="Dimension_Padding"><param name="pad">-40</param></include>
+            <bordersize>40</bordersize>
+            <bordertexture border="60" colordiffuse="$PARAM[colordiffuse]">shadows/shadow-40.png</bordertexture>
+        </definition>
+    </include>
+
+    <!-- Includes_Dimensions.xml -->
+    <include name="Dimension_Padding">
+        <left>$PARAM[pad]</left>
+        <right>$PARAM[pad]</right>
+        <top>$PARAM[pad]</top>
+        <bottom>$PARAM[pad]</bottom>
+    </include>
+
+    <!-- Includes_Objects.xml -->
+    <include name="Object_Control">
+        <control type="$PARAM[control]" id="$PARAM[id]">
+            <nested />
+        </control>
+    </include>
+
+    <include name="Object_Image_Pixel">
+        <param name="align">left</param>
+        <param name="diffuse" />
+        <param name="fallback">special://skin/fanart.jpg</param>
+        <param name="fadetime">0</param>
+        <definition>
+            <control type="image">
+                <nested />
+                <top>0</top>
+                <width>1</width>
+                <height>1</height>
+                <animation effect="zoom" end="0,0,$PARAM[width],$PARAM[height]" time="0" condition="true">Conditional</animation>
+                <fadetime>$PARAM[fadetime]</fadetime>
+                <texture background="true" diffuse="$PARAM[diffuse]" fallback="$PARAM[fallback]">$PARAM[texture]</texture>
+                <aspectratio align="$PARAM[align]" aligny="top" scalediffuse="false">center</aspectratio>
+            </control>
+        </definition>
+    </include>
+
+    <include name="Object_BigPoster">
+        <param name="icon">$VAR[Image_Poster]</param>
+        <param name="fadetime">background_fadetime</param>
+        <param name="aspectratio">scale</param>
+        <param name="posterback">common/box.png</param>
+        <param name="posterback_border">20</param>
+        <param name="posterback_colordiffuse">main_fg_12</param>
+        <param name="posterback_visible">true</param>
+        <param name="icon_colordiffuse">ffffffff</param>
+        <param name="icon_visible">true</param>
+        <param name="bordersize">0</param>
+        <definition>
+            <control type="group">
+                <include content="Object_Control">
+                    <param name="control">image</param>
+                    <include content="Texture_Shadow_40">
+                        <param name="colordiffuse">$PARAM[shadow_colordiffuse]</param>
+                    </include>
+                    <texture colordiffuse="$PARAM[posterback_colordiffuse]" border="$PARAM[posterback_border]">$PARAM[posterback]</texture>
+                    <visible>$PARAM[posterback_visible]</visible>
+                </include>
+                <nested />
+                <include content="Object_Control">
+                    <param name="control">image</param>
+                    <aspectratio scalediffuse="false">$PARAM[aspectratio]</aspectratio>
+                    <fadetime>$PARAM[fadetime]</fadetime>
+                    <bordersize>$PARAM[bordersize]</bordersize>
+                    <texture background="true" diffuse="$PARAM[diffuse]" colordiffuse="$PARAM[icon_colordiffuse]">$PARAM[icon]</texture>
+                    <visible>$PARAM[icon_visible]</visible>
+                </include>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Includes_Animations.xml -->
+    <include name="Animation_Fade_In">
+        <param name="condition">true</param>
+        <param name="type">Conditional</param>
+        <param name="delay">0</param>
+        <param name="time">400</param>
+        <param name="reversible">false</param>
+        <definition>
+            <animation effect="fade" start="0" end="100" delay="$PARAM[delay]" time="$PARAM[time]" tween="sine" easing="in" reversible="$PARAM[reversible]" condition="$PARAM[condition]">$PARAM[type]</animation>
+        </definition>
+    </include>
+
+    <include name="Animation_Fade_Out">
+        <param name="condition">true</param>
+        <param name="type">Conditional</param>
+        <param name="delay">0</param>
+        <param name="time">300</param>
+        <param name="reversible">false</param>
+        <definition>
+            <animation effect="fade" start="100" end="0" delay="$PARAM[delay]" time="$PARAM[time]" tween="sine" easing="in" reversible="$PARAM[reversible]" condition="$PARAM[condition]">$PARAM[type]</animation>
+        </definition>
+    </include>
+
+    <include name="Animation_Slide_In">
+        <param name="type">Conditional</param>
+        <param name="condition">true</param>
+        <param name="delay">0</param>
+        <param name="posx">0</param>
+        <param name="posy">0</param>
+        <param name="reversible">false</param>
+        <param name="slide_tween">cubic</param>
+        <param name="slide_easing">out</param>
+        <param name="time">400</param>
+        <definition>
+            <animation type="$PARAM[type]" reversible="$PARAM[reversible]" condition="$PARAM[condition]">
+                <effect type="fade" start="0" end="100" time="300" delay="$PARAM[delay]" tween="sine" easing="out"/>
+                <effect type="slide" start="$PARAM[posx],$PARAM[posy]" end="0" time="$PARAM[time]" delay="$PARAM[delay]" tween="$PARAM[slide_tween]" easing="$PARAM[slide_easing]" />
+            </animation>
+        </definition>
+    </include>
+
+    <include name="Animation_Slide_Out">
+        <param name="type">Conditional</param>
+        <param name="condition">true</param>
+        <param name="delay">0</param>
+        <param name="posx">0</param>
+        <param name="posy">0</param>
+        <param name="reversible">false</param>
+        <param name="slide_tween">cubic</param>
+        <param name="slide_easing">out</param>
+        <definition>
+            <animation type="$PARAM[type]" reversible="$PARAM[reversible]" condition="$PARAM[condition]">
+                <effect type="fade" start="100" end="0" time="300" delay="$PARAM[delay]" tween="sine" easing="out"/>
+                <effect type="slide" start="0" end="$PARAM[posx],$PARAM[posy]" time="300" delay="$PARAM[delay]" tween="$PARAM[slide_tween]" easing="$PARAM[slide_easing]" />
+            </animation>
+        </definition>
+    </include>
+
+    <include name="Animation_Zoom_In">
+        <param name="type">Conditional</param>
+        <param name="condition">true</param>
+        <param name="reversible">false</param>
+        <param name="delay">0</param>
+        <definition>
+            <animation type="$PARAM[type]" reversible="$PARAM[reversible]" condition="$PARAM[condition]">
+                <effect type="fade" start="0" end="100" time="300" delay="$PARAM[delay]" tween="sine" easing="in" />
+                <effect type="zoom" start="85" end="100" time="300" delay="$PARAM[delay]" center="auto" tween="sine" easing="out" />
+            </animation>
+        </definition>
+    </include>
+
+    <include name="Animation_Zoom_Out">
+        <param name="type">Conditional</param>
+        <param name="condition">true</param>
+        <param name="reversible">false</param>
+        <param name="delay">0</param>
+        <param name="amount">85</param>
+        <definition>
+            <animation type="$PARAM[type]" reversible="$PARAM[reversible]" condition="$PARAM[condition]">
+                <effect type="zoom" start="100" end="$PARAM[amount]" center="auto" tween="sine" delay="$PARAM[delay]" easing="out" time="300" />
+                <effect type="fade" start="100" end="0" tween="cubic" easing="out" delay="$PARAM[delay]" time="300" />
+            </animation>
+        </definition>
+    </include>
+
+    <!-- Includes_DialogInfo.xml -->
+    <include name="DialogInfo_Animation_Right">
+        <param name="condition">true</param>
+        <definition>
+            <include content="Animation_Slide_In">
+                <param name="type">WindowOpen</param>
+                <param name="posx">160</param>
+                <param name="condition">$PARAM[condition]</param>
+                <param name="delay">200</param>
+                <param name="slide_tween">cubic</param>
+                <param name="slide_easing">out</param>
+                <param name="time">400</param>
+            </include>
+            <include content="Animation_Slide_Out">
+                <param name="type">WindowClose</param>
+                <param name="posx">160</param>
+                <param name="condition">$PARAM[condition]</param>
+            </include>
+        </definition>
+    </include>
+
+    <!-- ================================================================================================ -->
+    <!-- District -->
+    <!-- ================================================================================================ -->
+	<!-- what the first part asks about windows and settings -->
+	<!-- the video info keeps the sharp picture, as Home does: the title's fanart, on person pages one of the person's titles, as soon as there is
+	     one. Below the first row it goes, the rows then stand over the whole page -->
+	<expression name="BlurBg_PersonArt">[$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.personfanart)) | $EXP[DS_PyHostDown]] + ![$EXP[VidInfo_BelowFirst]]]</expression>
+	<expression name="BlurBg_FilmArt">[Window.IsVisible(DialogVideoInfo.xml) + ![$EXP[VidInfo_IsPerson]] + ![$EXP[VidInfo_NoArt]] + ![$EXP[VidInfo_BelowFirst]]]</expression>
+	<expression name="Exp_BackgroundArtwork_IsHidden">[$EXP[Exp_InfoDialogs] + !$EXP[BlurBg_PersonArt] + !$EXP[BlurBg_FilmArt]]</expression>
+	<variable name="ColorBackground">
+		<value>main_bg_100</value>
+	</variable>
+	<!-- the sharp picture: the one the page shows -->
+	<variable name="Image_Foreground">
+		<value condition="Window.Is(movieinformation)">$VAR[BlurBg_InfoArt]</value>
+		<value>$VAR[Home_HeroArtNow]</value>
+	</variable>
+	<!-- the video info without any fanart: the colours of its poster -->
+	<variable name="BlurBg_InfoArt">
+		<value condition="$EXP[VidInfo_IsPerson]">$VAR[VidInfo_PersonArtNow]</value>
+		<value condition="$EXP[VidInfo_NoArt]">$VAR[VidInfo_Poster]</value>
+		<value>$VAR[VidInfo_Fanart]</value>
+	</variable>
+	<!-- the blurred picture, without its "-tiled.jpg": District's own (district_host.py, BackgroundBlur), as TMDb Helper only blurs the item's
+	     fanart, not the online one of Cycle fanart or an episode's still. Without PIL TMDb Helper's -->
+	<variable name="Image_Background">
+		<value condition="!String.IsEmpty(Window(Home).Property(district.blurbg))">$INFO[Window(Home).Property(district.blurbg)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
+	</variable>
+	<!-- the picture to blur (district_host.py): the one on show; in the video library the focused item's own, with Cycle fanart as well: the
+	     online one comes a moment later, and the background would change twice -->
+	<variable name="DSPy_BlurArt">
+		<value condition="$EXP[DSPyE_LibFront] + [ListItem.IsParentFolder | [$EXP[DS_NoLibBlur] + $EXP[DS_NoAmbient]]]"/>
+		<value condition="$EXP[DSPyE_LibFront] + ![$EXP[BlurBg_LibFanart]]">$VAR[DSPy_InfoPoster]</value>
+		<value condition="$EXP[DSPyE_LibFront]">$VAR[DSPy_LibArt]</value>
+		<value condition="$EXP[DS_NoAmbient]"/>
+		<!-- as BlurBg_InfoArt -->
+		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_IsPerson]]">$VAR[DSPy_PersonArt]</value>
+		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_NoArt]]">$VAR[DSPy_InfoPoster]</value>
+		<value condition="$EXP[DSPyE_InfoFront]">$VAR[DSPy_InfoFanart]</value>
+		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[DSPy_HeroArt]</value>
+	</variable>
+	<variable name="DSPy_LibArt">
+		<value condition="true + [$EXP[VidInfo_Still]]">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value>$INFO[ListItem.Art(landscape)]</value>
+	</variable>
+	<!-- the colours of the picture over the whole screen: the blur over Background_Colour, which stands in for it until it is there. Off in Skin settings > Spotlight (district.home.noambient): black -->
+	<include name="BlurBg_Colours">
+		<param name="fadetime">background_fadetime</param>
+		<definition>
+			<control type="group">
+				<visible>!$EXP[DS_NoAmbient]</visible>
+				<include content="Background_Colour">
+					<param name="fadetime">$PARAM[fadetime]</param>
+				</include>
+				<include content="Background_Blur">
+					<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+					<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+					<param name="fadetime">$PARAM[fadetime]</param>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- the include $PARAM[part] with the size of the setting $PARAM[by]: by default the one beside the rows (Skin settings > Spotlight).
+	     flixart_zoom_p, zoom_xl, zoom_l, zoom_s: the zoom from there to full screen and to the three others. The masks are
+	     extras/diffuse/flixart/<size>; full screen has none -->
+	<include name="BlurBg_BySize">
+		<param name="by">district.blurbg.size</param>
+		<definition>
+			<include content="$PARAM[part]" condition="[String.IsEmpty(Skin.String($PARAM[by])) | Skin.String($PARAM[by],Small)]">
+				<param name="flixart_size">1280x720</param>
+				<param name="flixart_full">false</param>
+				<param name="flixart_size_w">1280</param>
+				<param name="flixart_size_h">720</param>
+				<param name="flixart_zoom_p">150</param>
+				<param name="zoom_xl">125</param>
+				<param name="zoom_l">112.5</param>
+				<param name="zoom_s">100</param>
+			</include>
+			<include content="$PARAM[part]" condition="Skin.String($PARAM[by],Large)">
+				<param name="flixart_size">1440x810</param>
+				<param name="flixart_full">false</param>
+				<param name="flixart_size_w">1440</param>
+				<param name="flixart_size_h">810</param>
+				<param name="flixart_zoom_p">133</param>
+				<param name="zoom_xl">111.1</param>
+				<param name="zoom_l">100</param>
+				<param name="zoom_s">88.9</param>
+			</include>
+			<include content="$PARAM[part]" condition="Skin.String($PARAM[by],ExtraLarge)">
+				<param name="flixart_size">1600x900</param>
+				<param name="flixart_full">false</param>
+				<param name="flixart_size_w">1600</param>
+				<param name="flixart_size_h">900</param>
+				<param name="flixart_zoom_p">120</param>
+				<param name="zoom_xl">100</param>
+				<param name="zoom_l">90</param>
+				<param name="zoom_s">80</param>
+			</include>
+			<include content="$PARAM[part]" condition="Skin.String($PARAM[by],FullScreen)">
+				<param name="flixart_size">1920x1080</param>
+				<param name="flixart_full">true</param>
+				<param name="flixart_size_w">1920</param>
+				<param name="flixart_size_h">1080</param>
+				<param name="flixart_zoom_p">100</param>
+				<param name="zoom_xl">100</param>
+				<param name="zoom_l">100</param>
+				<param name="zoom_s">100</param>
+			</include>
+		</definition>
+	</include>
+	<!-- Home: Background_Main without its video. The picture has one size beside the rows (district.blurbg.size) and one in the
+	     menu and the spotlight (district.blurbg.spot), and zooms from one to the other. What counts is
+	     where the focus is, not what the hero shows ("Follow the selection" off, a folder) -->
+	<expression name="BlurBg_InSpot">[!$EXP[Exp_InfoDialogs] + ![Control.HasFocus(9140) | $EXP[Home_RowsFocus]]]</expression>
+	<!-- full screen beside the rows, but smaller in the spotlight: then it is the picture of the spotlight, with its mask, that grows -->
+	<expression name="BlurBg_RowsGrow">[Skin.String(district.blurbg.size,FullScreen) + !Skin.String(district.blurbg.spot,FullScreen)]</expression>
+	<include name="BlurBg_Home">
+		<include content="BlurBg_BySize" condition="!$EXP[BlurBg_RowsGrow]">
+			<param name="part">BlurBg_HomeSized</param>
+		</include>
+		<include content="BlurBg_BySize" condition="$EXP[BlurBg_RowsGrow]">
+			<param name="part">BlurBg_HomeSized</param>
+			<param name="by">district.blurbg.spot</param>
+		</include>
+	</include>
+	<include name="BlurBg_HomeSized">
+		<control type="group">
+			<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="group">
+				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,FullScreen)">
+					<param name="flixart_zoom_p">$PARAM[flixart_zoom_p]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,ExtraLarge) + !$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[zoom_xl]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,Large) + !$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[zoom_l]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="[String.IsEmpty(Skin.String(district.blurbg.spot)) | Skin.String(district.blurbg.spot,Small)] + !$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[zoom_s]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[flixart_zoom_p]</param>
+					<param name="condition">!$EXP[BlurBg_InSpot]</param>
+				</include>
+				<control type="group">
+					<include content="BlurBg_Colours">
+						<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+						<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+					</include>
+					<include content="Background_Artwork">
+						<param name="flixart_size">$PARAM[flixart_size]</param>
+						<param name="flixart_full">$PARAM[flixart_full]</param>
+						<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+						<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+					</include>
+				</control>
+			</control>
+			<include>Background_Main_Overlay</include>
+			<include>Home_MenuShade</include>
+		</control>
+	</include>
+	<!-- the video info: as Home, in its own size (district.blurbg.info), person pages in theirs (district.blurbg.person) -->
+	<include name="BlurBg_Info">
+		<!-- fades in and out with the window. Kodi fades every picture by itself, not the page as a whole: all alike, the page before would
+		     go dark or light up in between. So the blur comes evenly, the sharp picture and the shades over it sooner (1 - (1 - t)^3), and
+		     the black underneath last; the other way round on closing. From Home, with the same picture there, it hardly moves then -->
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<animation effect="fade" start="0" end="100" time="380" tween="cubic" easing="in">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300" tween="cubic" easing="out">WindowClose</animation>
+			<texture colordiffuse="ff000000">common/white.png</texture>
+		</control>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="380">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
+			<control type="group">
+				<visible>!$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoColours</param>
+					<param name="by">district.blurbg.info</param>
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoColours</param>
+					<param name="by">district.blurbg.person</param>
+				</include>
+			</control>
+		</control>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="380" tween="cubic" easing="out">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300" tween="cubic" easing="in">WindowClose</animation>
+			<control type="group">
+				<visible>!$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoArtwork</param>
+					<param name="by">district.blurbg.info</param>
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[VidInfo_IsPerson]</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoArtwork</param>
+					<param name="by">district.blurbg.person</param>
+				</include>
+				<!-- the biography ends at 1169, further right than the text of Home: a soft shade between it and the picture -->
+				<control type="group">
+					<visible>$EXP[BlurBg_PersonArt]</visible>
+					<include>Anim_FadeVisible</include>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>950</width>
+						<height>1080</height>
+						<texture colordiffuse="99000000">common/white.png</texture>
+					</control>
+					<control type="image">
+						<left>950</left>
+						<top>0</top>
+						<width>700</width>
+						<height>1080</height>
+						<texture colordiffuse="99000000">district/fade_left.png</texture>
+					</control>
+				</control>
+			</control>
+			<include>Background_Main_Overlay</include>
+		</control>
+	</include>
+	<!-- both twice: opened from Home the pictures are loaded already and only fade with the page. A fadetime would fade them in once more, and
+	     it takes no condition -->
+	<include name="BlurBg_InfoColours">
+		<control type="group">
+			<visible>!Window.IsVisible(home)</visible>
+			<include content="BlurBg_Colours">
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			</include>
+		</control>
+		<control type="group">
+			<visible>Window.IsVisible(home)</visible>
+			<include content="BlurBg_Colours">
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+				<param name="fadetime">0</param>
+			</include>
+		</control>
+	</include>
+	<include name="BlurBg_InfoArtwork">
+		<control type="group">
+			<visible>!Window.IsVisible(home)</visible>
+			<include content="Background_Artwork">
+				<param name="flixart_size">$PARAM[flixart_size]</param>
+				<param name="flixart_full">$PARAM[flixart_full]</param>
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			</include>
+		</control>
+		<control type="group">
+			<visible>Window.IsVisible(home)</visible>
+			<include content="Background_Artwork">
+				<param name="flixart_size">$PARAM[flixart_size]</param>
+				<param name="flixart_full">$PARAM[flixart_full]</param>
+				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+				<param name="fadetime">0</param>
+			</include>
+		</control>
+	</include>
+	<!-- the video library: the blurred picture of the focused item over the whole screen, evenly darkened by its tint, in as few layers as
+	     possible. An entry without a picture (the way back, genres, empty folders) or with Skin settings > Display > film colour off
+	     (district.lib.noblur): the background colour -->
+	<expression name="BlurBg_LibFanart">[[!String.IsEmpty(ListItem.Art(fanart)) + !String.StartsWith(ListItem.Art(fanart),Default)] | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape)) | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))]]</expression>
+	<expression name="BlurBg_LibOn">[!$EXP[DS_NoLibBlur] + ![$EXP[DS_ListEmpty]] + [!String.IsEmpty(Window(Home).Property(district.blurbg)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))] + [Container.IsUpdating | [!ListItem.IsParentFolder + [$EXP[BlurBg_LibFanart] | !String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]]]]</expression>
+	<include name="BlurBg_Library">
+		<control type="group">
+			<!-- not drawn underneath, but there until the blur has come in over it -->
+			<visible>![$EXP[BlurBg_LibOn]]</visible>
+			<animation effect="fade" start="100" end="100" time="400">Hidden</animation>
+			<include>DS_GroundImage</include>
+		</control>
+		<control type="group">
+			<visible>$EXP[BlurBg_LibOn]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="Background_Blur">
+				<param name="flixart_size_w">1920</param>
+				<param name="flixart_size_h">1080</param>
+				<param name="tint">ff686868</param>
+			</include>
+		</control>
+		<include>DS_RainOverlay</include>
+	</include>
+	<!-- between two pages of the video info (Custom_1170_InfoBase.xml): in the size of the page before (district.infobase.type,
+	     DialogVideoInfo.xml) -->
+	<include name="BlurBg_InfoBase">
+		<control type="group">
+			<visible>!$EXP[DS_NoAmbient] + !String.IsEmpty(Window(Home).Property(district.blurbg))</visible>
+			<control type="group">
+				<visible>!String.IsEqual(Window(Home).Property(district.infobase.type),person)</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoBaseSized</param>
+					<param name="by">district.blurbg.info</param>
+				</include>
+			</control>
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(district.infobase.type),person)</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoBaseSized</param>
+					<param name="by">district.blurbg.person</param>
+				</include>
+			</control>
+			<include>Background_Main_Overlay</include>
+		</control>
+	</include>
+	<include name="BlurBg_InfoBaseSized">
+		<!-- there at once: no dark moment between the pages -->
+		<include content="Background_Blur">
+			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			<param name="fadetime">0</param>
+		</include>
+	</include>
+	<!-- a title without any fanart: its poster, in the shape of its mask (570 x 820), as high as the lines and buttons beside it: the first row
+	     stands below. Gone with them when the page moves on to the next row, and while the wide row behind "More" (9100) is open -->
+	<include name="BlurBg_InfoPoster">
+		<control type="group">
+			<left>1419</left>
+			<top>88</top>
+			<width>421</width>
+			<height>606</height>
+			<visible>$EXP[VidInfo_NoArt] + ![$EXP[VidInfo_BelowFirst]] + !ControlGroup(9100).HasFocus() + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]</visible>
+			<include content="Animation_Zoom_Out">
+				<param name="type">Hidden</param>
+			</include>
+			<include content="Animation_Zoom_In">
+				<param name="type">Visible</param>
+				<param name="delay">200</param>
+			</include>
+			<control type="group">
+				<include>DialogInfo_Animation_Right</include>
+				<include content="Object_BigPoster">
+					<param name="icon">$VAR[VidInfo_Poster]</param>
+					<param name="diffuse">diffuse/poster_w570_h820.png</param>
+					<param name="fadetime">0</param>
+				</include>
+			</control>
+		</control>
+	</include>
+
+</includes>
