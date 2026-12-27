@@ -500,11 +500,11 @@
 		</definition>
 	</include>
 	<!-- Home (Home_Backdrop): Background_Main without its video. The picture has one size beside the rows (district.blurbg.size) and one in the
-	     menu and the spotlight (district.blurbg.spot, nothing stored: full screen), and zooms from one to the other. What counts is
+	     menu and the spotlight (district.blurbg.spot), and zooms from one to the other. What counts is
 	     where the focus is, not what the hero shows ("Follow the selection" off, a folder) -->
 	<expression name="BlurBg_InSpot">[!$EXP[Exp_InfoDialogs] + ![Control.HasFocus(9140) | $EXP[Home_RowsFocus]]]</expression>
 	<!-- full screen beside the rows, but smaller in the spotlight: then it is the picture of the spotlight, with its mask, that grows -->
-	<expression name="BlurBg_RowsGrow">[Skin.String(district.blurbg.size,FullScreen) + !String.IsEmpty(Skin.String(district.blurbg.spot))]</expression>
+	<expression name="BlurBg_RowsGrow">[Skin.String(district.blurbg.size,FullScreen) + !Skin.String(district.blurbg.spot,FullScreen)]</expression>
 	<include name="BlurBg_Home">
 		<include content="BlurBg_BySize" condition="!$EXP[BlurBg_RowsGrow]">
 			<param name="part">BlurBg_HomeSized</param>
@@ -519,7 +519,7 @@
 			<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
-				<include content="Background_Main_Zoomer" condition="String.IsEmpty(Skin.String(district.blurbg.spot))">
+				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,FullScreen)">
 					<param name="flixart_zoom_p">$PARAM[flixart_zoom_p]</param>
 					<param name="condition">$EXP[BlurBg_InSpot]</param>
 				</include>
@@ -531,7 +531,7 @@
 					<param name="flixart_zoom_p">$PARAM[zoom_l]</param>
 					<param name="condition">$EXP[BlurBg_InSpot]</param>
 				</include>
-				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,Small) + !$EXP[BlurBg_RowsGrow]">
+				<include content="Background_Main_Zoomer" condition="[String.IsEmpty(Skin.String(district.blurbg.spot)) | Skin.String(district.blurbg.spot,Small)] + !$EXP[BlurBg_RowsGrow]">
 					<param name="flixart_zoom_p">$PARAM[zoom_s]</param>
 					<param name="condition">$EXP[BlurBg_InSpot]</param>
 				</include>
@@ -556,25 +556,20 @@
 			<include>Home_MenuShade</include>
 		</control>
 	</include>
-	<!-- the video info: only the colours. The sharp picture is Home's, which fades out underneath (Background_FlixArt_Visibility);
-	     person pages show their own (BlurBg_PersonArt) -->
+	<!-- the video info: only the colours, in the size beside the rows. The sharp picture is Home's, which fades out underneath
+	     (Background_FlixArt_Visibility); person pages show their own (BlurBg_PersonArt), in their own size (district.blurbg.person) -->
 	<include name="BlurBg_Info">
-		<include content="BlurBg_BySize">
-			<param name="part">BlurBg_InfoSized</param>
-		</include>
-	</include>
-	<include name="BlurBg_InfoSized">
-		<include content="BlurBg_Colours">
-			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
-			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
-		</include>
+		<control type="group">
+			<visible>!$EXP[VidInfo_IsPerson]</visible>
+			<include content="BlurBg_BySize">
+				<param name="part">BlurBg_Colours</param>
+			</include>
+		</control>
 		<control type="group">
 			<visible>$EXP[VidInfo_IsPerson]</visible>
-			<include content="Background_Artwork">
-				<param name="flixart_size">$PARAM[flixart_size]</param>
-				<param name="flixart_full">$PARAM[flixart_full]</param>
-				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
-				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			<include content="BlurBg_BySize">
+				<param name="part">BlurBg_PersonSized</param>
+				<param name="by">district.blurbg.person</param>
 			</include>
 			<!-- the biography ends at 1169, further right than the text of Home: a soft shade between it and the picture -->
 			<control type="group">
@@ -598,23 +593,46 @@
 		</control>
 		<include>Background_Main_Overlay</include>
 	</include>
-	<!-- between two pages of the video info (Custom_1170_InfoBase.xml) -->
-	<include name="BlurBg_InfoBase">
-		<include content="BlurBg_BySize">
-			<param name="part">BlurBg_InfoBaseSized</param>
+	<include name="BlurBg_PersonSized">
+		<include content="BlurBg_Colours">
+			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+		</include>
+		<include content="Background_Artwork">
+			<param name="flixart_size">$PARAM[flixart_size]</param>
+			<param name="flixart_full">$PARAM[flixart_full]</param>
+			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
 		</include>
 	</include>
-	<include name="BlurBg_InfoBaseSized">
+	<!-- between two pages of the video info (Custom_1170_InfoBase.xml): in the size of the page before (district.infobase.type,
+	     DialogVideoInfo.xml) -->
+	<include name="BlurBg_InfoBase">
 		<control type="group">
 			<visible>!$EXP[DS_NoAmbient] + !String.IsEmpty(Window(Home).Property(district.blurbg))</visible>
-			<!-- there at once: no dark moment between the pages -->
-			<include content="Background_Blur">
-				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
-				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
-				<param name="fadetime">0</param>
-			</include>
+			<control type="group">
+				<visible>!String.IsEqual(Window(Home).Property(district.infobase.type),person)</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoBaseSized</param>
+				</include>
+			</control>
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(district.infobase.type),person)</visible>
+				<include content="BlurBg_BySize">
+					<param name="part">BlurBg_InfoBaseSized</param>
+					<param name="by">district.blurbg.person</param>
+				</include>
+			</control>
 			<include>Background_Main_Overlay</include>
 		</control>
+	</include>
+	<include name="BlurBg_InfoBaseSized">
+		<!-- there at once: no dark moment between the pages -->
+		<include content="Background_Blur">
+			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+			<param name="fadetime">0</param>
+		</include>
 	</include>
 	<!-- its poster, in the shape of its mask (570 x 820), as high as the lines and buttons beside it: the first row stands below.
 	     Gone with them when the page moves on to the next row, and while the wide row behind "More" (9100) is open -->
