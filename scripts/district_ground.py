@@ -2,7 +2,7 @@
 
 RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>)
 
-Default: a petrol that goes with the District logo (DEFAULT, stores nothing: colors/defaults.xml holds what derive() and
+Default: the grey of the OSD (DEFAULT, stores nothing: colors/defaults.xml holds what derive() and
 accent_of() give for it).
 The colour is the glow of a soft gradient (DS_GroundImage in Includes_Common.xml): a dark ground of it (GROUND), over that
 the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask (media/district/ground_glow*.png).
@@ -29,7 +29,8 @@ from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
 PALETTE_VERSION = '4'
 DISTRICT = '100e0c'
-DEFAULT = '071d1f'    # nearly black, a dark petrol that goes with the mint of the District logo (district_accent.DEFAULT)
+DEFAULT = '1f1f1f'    # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
+TEAL = '071d1f'       # the default of before: nearly black, a dark petrol that goes with that mint
 TONE = '091b34'       # the picker's blue: the other colours are as light and colourful as this one
 BLACK = '000000'
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
@@ -42,7 +43,7 @@ BG_VERSION = 'district.bg.version'
 # the chosen colour's share in the page's ground and in what the panels, cards and lines are stepped from
 GROUND = 0.35
 PANELS = 0.6
-HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's; DEFAULT has none, it would turn green
+HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's; TEAL has none, it would turn green
 # token: (alpha, RGB offset from the PANELS colour)
 OFFSETS = {
     'surface': ('ff', (10, 10, 9)),
@@ -104,15 +105,17 @@ def derive(colour):
     tokens.update((name, alpha + ground) for name, alpha in GROUNDS.items())
     tokens['dimdialog'] = 'd9' + scale(ground, DIM)
     tokens['glow'] = 'ff' + colour
-    tokens['glow2'] = 'ff' + (colour if colour == DEFAULT else turn(colour, HUE_STEP))
+    tokens['glow2'] = 'ff' + (colour if colour in (DEFAULT, TEAL) else turn(colour, HUE_STEP))
     return tokens
 
 
 def accent_of(colour):
     """The accent of a background colour: its hue, light and soft; the less colourful the background is
-    (against TONE), the closer it is to a light grey. That of DEFAULT is the logo's mint itself."""
+    (against TONE), the closer it is to a light grey. That of DEFAULT is a light grey, that of TEAL the logo's mint."""
     if colour == DEFAULT:
         return district_accent.DEFAULT
+    if colour == TEAL:
+        return district_accent.MINT
     _, chroma, hue = lch(lab(colour))
     share = min(1.0, chroma / lch(lab(TONE))[1])
     if share < 0.15:  # a grey, black: no hue to speak of
@@ -167,9 +170,11 @@ def tones():
 
 
 def palette_tiles():
-    """(name, rrggbb) in picker order: the default first, then black / District, then the grey and the hues."""
-    tiles = [('%s %s' % (loc(31289), loc(31185)), DEFAULT), (loc(31635), BLACK), (loc(31637), DISTRICT)]
-    tiles += [(name, TONE if name == loc(31292) else dark_enough(rgb)) for name, rgb in tones() if name != loc(31289)]
+    """(name, rrggbb) in picker order: the default grey first, then black / District, then the hues."""
+    tiles = [('%s %s' % (loc(31334), loc(31185)), DEFAULT), (loc(31635), BLACK), (loc(31637), DISTRICT),
+             (loc(31289), TEAL)]
+    tiles += [(name, TONE if name == loc(31292) else dark_enough(rgb)) for name, rgb in tones()
+              if name not in (loc(31289), loc(31334))]
     out, seen = [], set()
     for name, rgb in tiles:
         if rgb not in seen:

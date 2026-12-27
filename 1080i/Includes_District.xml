@@ -27,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),124)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),128)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -258,7 +258,7 @@
 		<value>d_surface</value>
 	</variable>
 	<!-- colour tokens. District: the background colour (Skin settings > Colours, scripts/district_ground.py): empty =
-	     the logo's teal (colors/defaults.xml), else the ground, its two glows (DS_GroundImage) and the panels, cards, lines and chips derived from it,
+	     the grey of the OSD (colors/defaults.xml), else the ground, its two glows (DS_GroundImage) and the panels, cards, lines and chips derived from it,
 	     stored as Skin.String(district.bg.<token>) (district.bg.colour is set last) -->
 	<expression name="DS_BgPalette">!String.IsEmpty(Skin.String(district.bg.colour))</expression>
 	<!-- Home and the video info are black behind their fanart, whatever the background colour is (Home_Background,
@@ -306,7 +306,7 @@
 		<value>d_glow</value>
 	</variable>
 	<variable name="DS_BgColourName">
-		<value condition="!$EXP[DS_BgPalette]">$LOCALIZE[31289]</value>
+		<value condition="!$EXP[DS_BgPalette]">$LOCALIZE[31334]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.bg.name))">$INFO[Skin.String(district.bg.name)]</value>
 		<value>#$INFO[Skin.String(district.bg.colour)]</value>
 	</variable>
@@ -314,15 +314,26 @@
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.ground)]</value>
 		<value>d_ground</value>
 	</variable>
+	<!-- the page itself (DS_GroundImage): by default as the card of the OSD, black and over it its gradient in grey (DSOSD_CardBlur,
+	     DSOSD_BlurColour); a chosen colour has its ground and its two glows -->
+	<variable name="DS_PageGround">
+		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.ground)]</value>
+		<value>ff040404</value>
+	</variable>
+	<!-- unseen: 00ffffff, never 00000000: Kodi takes that for "no colour" and draws the picture white -->
+	<variable name="DS_PageGrey">
+		<value condition="$EXP[DS_BgPalette]">00ffffff</value>
+		<value>38b0b0b0</value>
+	</variable>
 	<variable name="DS_Glow">
 		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.glow))">$INFO[Skin.String(district.bg.glow)]</value>
-		<value condition="$EXP[DS_BgPalette]">00000000</value>
-		<value>d_glow</value>
+		<value condition="$EXP[DS_BgPalette]">00ffffff</value>
+		<value>00ffffff</value>
 	</variable>
 	<variable name="DS_Glow2">
 		<value condition="$EXP[DS_BgPalette] + !String.IsEmpty(Skin.String(district.bg.glow2))">$INFO[Skin.String(district.bg.glow2)]</value>
-		<value condition="$EXP[DS_BgPalette]">00000000</value>
-		<value>d_glow2</value>
+		<value condition="$EXP[DS_BgPalette]">00ffffff</value>
+		<value>00ffffff</value>
 	</variable>
 	<variable name="DS_Surface">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.surface)]</value>
@@ -451,7 +462,7 @@
 	<variable name="DS_SurfaceOsd">
 		<value condition="$EXP[DS_FilmPanels]">ff$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
 		<value condition="$EXP[DS_BgPalette]">ff$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>ff0e1b1c</value>
+		<value>ff1d1d1c</value>
 	</variable>
 	<!-- every button of the skin is glass like the badges (DS_BadgeGlass); with the focus the glass is the accent colour,
 	     see-through as its slider says (district.btn.glass, 20-100 % for an alpha of 25-50 %, empty = 25, 27 %; the alpha
@@ -484,14 +495,14 @@
 		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_BtnAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_BtnAlphaHex]2fe0c0</value>
+		<value>$VAR[DS_BtnAlphaHex]b0b0b0</value>
 	</variable>
 	<variable name="DS_GlassText">
 		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.menu.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.art.btntext))">$INFO[Window(Home).Property(district.art.btntext)]</value>
 		<value condition="$EXP[DS_FixPalette] + !String.IsEmpty(Skin.String(district.fix.d.btntext))">$INFO[Skin.String(district.fix.d.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] | $EXP[DS_FixPalette]">$VAR[DS_Accent]</value>
-		<value>ff8deedc</value>
+		<value>ffd4d4d4</value>
 	</variable>
 	<!-- the focus ring of the cards: the colour of the focused card's poster (district_filmcolour.py, Tint); in the Video OSD, the
 	     music OSD and their windows the glass of the buttons and of "Paused" (DSOSD_Glass). The info page opened over them keeps the poster's -->
@@ -501,7 +512,7 @@
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.poster.accent))">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.tint.poster.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_RingAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
-		<value>$VAR[DS_RingAlphaHex]2fe0c0</value>
+		<value>$VAR[DS_RingAlphaHex]b0b0b0</value>
 	</variable>
 	<!-- the same without its transparency: round rings, the progress line on Home's cards, the marks on the posters (watched,
 	     unwatched, progress: DS_WatchedMarkers); DS_OnCardAccent: the check on it -->

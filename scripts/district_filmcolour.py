@@ -73,7 +73,7 @@ RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
 SAVE_AFTER = 3.0
 # the chosen accent's default (colors/defaults.xml d_accent)
-DEFAULT = '2fe0c0'
+DEFAULT = 'b0b0b0'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
 ACCENT_L = (0.64, 0.80)
@@ -96,8 +96,8 @@ INK = 'ffffff'
 # while the accent on show is a film's
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
-GROUND = '071d1f'         # district_ground.DEFAULT
-BACKS = ('020a0b', '0e1b1c', '192525')   # ground, surface, raised (colors/defaults.xml)
+GROUND = '1f1f1f'         # district_ground.DEFAULT
+BACKS = ('0b0b0b', '1d1d1c', '282725')   # ground, surface, raised (colors/defaults.xml)
 
 # the focused item's artwork, first one set (the prefix: 'ListItem.' or 'Container(id).ListItem.')
 COLOUR_ART = '$VAR[DSPy_ColourArt]'

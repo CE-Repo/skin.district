@@ -15,11 +15,12 @@ import xbmcgui
 
 from district_common import builtin, skin_string
 
-DEFAULT = '2fe0c0'   # the mint of the District logo (icon.png)
+DEFAULT = 'b0b0b0'   # a light grey, that of the OSD's gradient (DSOSD_BlurColour)
+MINT = '2fe0c0'      # the mint of the District logo (icon.png), the accent of the petrol background
 COLOUR = 'district.fix.colour'
 PREFIX = 'district.fix.d.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
-BACKS = ('020a0b', '0e1b1c', '192525')   # ground, surface, raised (colors/defaults.xml); see backs()
+BACKS = ('0b0b0b', '1d1d1c', '282725')   # ground, surface, raised (colors/defaults.xml); see backs()
 INK = 'ffffff'
 NEED = 3.0          # contrast of the accent against those backgrounds
 HALO_ALPHA = '59'
