@@ -372,21 +372,44 @@
 	<!-- a list of four rows and more reaches up to weather and clock, which leave then -->
 	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,3)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
+	<!-- behind the text of the Video OSD and its windows: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
+	     the picture through at the top and is solid from the ratings line down, and a faint light in the accent colour from the lower corners (13 %) -->
+	<variable name="DSOSD_FloorColour">
+		<value condition="$EXP[DS_FilmPanels] + !String.IsEmpty(Window(Home).Property(district.film.ground))">$INFO[Window(Home).Property(district.film.ground)]</value>
+		<value>$VAR[DS_Ground]</value>
+	</variable>
+	<variable name="DSOSD_GlowColour">
+		<value condition="$EXP[DS_DlgPalette]">21$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
+		<value condition="$EXP[DS_ArtPalette]">21$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
+		<value condition="$EXP[DS_FixPalette]">21$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
+		<value>212fe0c0</value>
+	</variable>
+	<include name="DSOSD_Glow">
+		<control type="image">
+			<left>0</left>
+			<top>400</top>
+			<width>screen_w</width>
+			<height>680</height>
+			<animation effect="fade" start="100" end="0" time="250" condition="$EXP[NP_CoverPage]">Conditional</animation>
+			<texture colordiffuse="$VAR[DSOSD_GlowColour]">district/osd_glow.png</texture>
+		</control>
+	</include>
 	<include name="DSOSD_Floor">
 		<control type="image">
 			<left>0</left>
 			<top>100</top>
 			<width>screen_w</width>
 			<height>980</height>
-			<texture colordiffuse="ff000000">district/osd_floor.png</texture>
+			<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor.png</texture>
 		</control>
+		<include>DSOSD_Glow</include>
 		<!-- the gradient is lighter on the right: what is missing there, while a stream list needs it -->
 		<control type="image">
 			<left>0</left>
 			<top>100</top>
 			<width>screen_w</width>
 			<height>980</height>
-			<texture colordiffuse="ff000000">district/osd_floor_even.png</texture>
+			<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_even.png</texture>
 			<visible>$EXP[DSOSD_StreamsOpen]</visible>
 			<include>Anim_FadeVisible</include>
 		</control>
@@ -414,8 +437,9 @@
 				<width>screen_w</width>
 				<height>$PARAM[height]</height>
 				<animation effect="fade" start="100" end="0" time="250" condition="$EXP[NP_CoverPage]">Conditional</animation>
-				<texture colordiffuse="ff000000">district/osd_floor_full.png</texture>
+				<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_full.png</texture>
 			</control>
+			<include>DSOSD_Glow</include>
 		</definition>
 	</include>
 	<!-- one line of badges in the Video OSD: brighter than on a card. id: to ask whether it is wider than its place -->
