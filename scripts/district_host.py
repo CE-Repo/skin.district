@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '154'
+REV = '155'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -413,8 +413,10 @@ class BackgroundBlur(MadePicture):
     TONE_FADE = 0.4      # as the picture (background_fadetime)
     TINT = 0x68 / 255    # how bright the library shows the picture (BlurBg_Library)
     CARD = 0x66 / 255    # the opacity of the cards
-    DARK = 36            # up to this brightness the cards are lighter than the picture, above darker
+    # lighter than the picture up to a mean brightness of DARK, or of MIXED if it has places darker than DEEP, else darker, by so much:
+    DARK, MIXED, DEEP = 36, 50, 26
     LIFT, DROP, DROP_MORE = 11, 8, 0.16
+    CLEAR = 9            # the colour of the cards at least this far from the lightest and darkest places
 
     def __init__(self, home):
         self.tones = {}      # {picture: the tone of its cards}
@@ -459,26 +461,46 @@ class BackgroundBlur(MadePicture):
             from PIL import Image
             with Image.open(os.path.join(self.dir, self.name(source))) as img:
                 img.draft('RGB', (self.SIZE // self.SCALE, self.SIZE // self.SCALE))
-                return self.keep_tone(source, img)
+                return self.keep_tone(source, img.crop((img.width // 2, 0, img.width, img.height // 2)))  # mirror
         except Exception as exc:  # no PIL, or the file is gone
             log('card tone: %s' % exc)
             return ''
 
     def keep_tone(self, source, img):
-        from PIL import Image
+        from PIL import Image, ImageChops
         if len(self.tones) > 1000:
             self.tones.clear()
-        self.tones[source] = tone = self.card_tone(img.convert('RGB').resize((1, 1), Image.BOX).getpixel((0, 0)))
+        img = img.convert('RGB')
+        red, green, blue = img.split()
+        bright = ImageChops.add(img.convert('L'), ImageChops.lighter(ImageChops.lighter(red, green), blue), 2).histogram()
+        low, high = (self.share(bright, part) for part in (0.05, 0.95))
+        self.tones[source] = tone = self.card_tone(img.resize((1, 1), Image.BOX).getpixel((0, 0)), low, high)
         return tone
 
+    @staticmethod
+    def share(histogram, part):
+        """The brightness that this part of the picture stays below."""
+        left = sum(histogram) * part
+        for value, count in enumerate(histogram):
+            left -= count
+            if left <= 0:
+                break
+        return value
+
     @classmethod
-    def card_tone(cls, mean):
-        """The colour of cards that are see-through over a picture with this mean colour: in its hue, so that they look
-        like glass and not like a grey sheet, and as much lighter or darker than it as DARK to DROP_MORE say."""
+    def card_tone(cls, mean, low, high):
+        """The colour of cards that are see-through over a picture with this mean colour and these darkest and lightest places:
+        in its hue, so that they look like glass and not like a grey sheet, and if possible lighter or darker than all of it:
+        where the picture is as bright as this colour, the card is not to be seen (but for its edge, DS_Card)."""
         page = [c * cls.TINT for c in mean]
+        low, high = low * cls.TINT, high * cls.TINT
         bright = (sum(c * w for c, w in zip(page, (0.299, 0.587, 0.114))) + max(page)) / 2
-        change = cls.LIFT if bright <= cls.DARK else -(cls.DROP + cls.DROP_MORE * (bright - cls.DARK))
-        card = bright + change / cls.CARD
+        if bright <= cls.DARK or bright <= cls.MIXED and low < cls.DEEP:
+            card = max(bright + cls.LIFT / cls.CARD, high + cls.CLEAR)
+        else:
+            card = bright - (cls.DROP + cls.DROP_MORE * (bright - cls.DARK)) / cls.CARD
+            if low >= cls.DEEP:
+                card = min(card, low - cls.CLEAR)
         hue = min(1.0, bright / 10)  # nearly black: its hue is chance
         rgb = [card * (1 - hue) + hue * c * card / max(bright, 1) for c in page]
         return '%02x%02x%02x%02x' % tuple(max(0, min(255, round(c))) for c in [cls.CARD * 255] + rgb)
