@@ -70,6 +70,14 @@ FAMILIES = [
     (31296, 300, 0.55), (31297, 330, 0.60), (31298, 350, 0.40), (31299, 25, 0.38), (31333, 38, 0.30),
 ]
 MUTED = (31285, 31298, 31299, 31333)   # sage, dusty rose, brown, sand: they stay less colourful in tones()
+# more tiles after those, as they are: greys and browns, then stronger and lighter tones of the hues, as light as NEED allows
+# (name, rrggbb); with them the picker is full (DialogColorPicker.xml: 8 rows of 6)
+EXTRA = [
+    (31644, '2b2b2b'), (31646, '262c33'), (31647, '1a2b3b'), (31651, '302822'), (31652, '33211a'), (31658, '1a0f09'),
+    (31661, '47101f'), (31662, '500a10'), (31663, '49200c'), (31664, '3d2a00'), (31665, '2c2e0c'), (31666, '1f3312'),
+    (31667, '0b3320'), (31669, '00342b'), (31921, '00333b'), (31922, '003049'), (31923, '0c2350'), (31955, '17206a'),
+    (31957, '090b22'), (31958, '2b2947'), (31959, '341a58'), (31967, '2f0f2f'), (31968, '42143f'), (31969, '4a0d33'),
+]
 
 
 def white_contrast(rgb):
@@ -170,11 +178,12 @@ def tones():
 
 
 def palette_tiles():
-    """(name, rrggbb) in picker order: the default grey first, then black / District, then the hues."""
+    """(name, rrggbb) in picker order: the default grey first, then black / District, then the hues, then EXTRA."""
     tiles = [('%s %s' % (loc(31334), loc(31185)), DEFAULT), (loc(31635), BLACK), (loc(31637), DISTRICT),
              (loc(31289), TEAL)]
     tiles += [(name, TONE if name == loc(31292) else dark_enough(rgb)) for name, rgb in tones()
               if name not in (loc(31289), loc(31334))]
+    tiles += [(loc(name), dark_enough(rgb)) for name, rgb in EXTRA]
     out, seen = [], set()
     for name, rgb in tiles:
         if rgb not in seen:

@@ -66,7 +66,7 @@ SWITCHES = {
 }
 STRINGS = {
     'colours': ['district.colour.intensity',
-                'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.glass', 'district.btn.glass.hex'],
+                'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.tint', 'district.btn.tint.hex'],
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate'],
     'osd': places('osd') + ['district.osdhide', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
