@@ -560,6 +560,10 @@
 		<param name="left">304</param>
 		<param name="top">662</param>
 		<param name="width">1536</param>
+		<!-- without the poster, from the edge on. off: false where the picture is none of a film -->
+		<param name="left_off">80</param>
+		<param name="width_off">1760</param>
+		<param name="off">$EXP[DSOSD_PosterOff]</param>
 		<param name="height">108</param>
 		<param name="height_more">143</param>
 		<!-- without any title: three lines more -->
@@ -574,41 +578,74 @@
 				<nested/>
 				<control type="group">
 					<top>$PARAM[top]</top>
-					<control type="textbox">
-						<left>$PARAM[left]</left>
-						<top>0</top>
-						<width>$PARAM[width]</width>
-						<height>$PARAM[height]</height>
-						<font>district_plot_lib</font>
-						<textcolor>$PARAM[color]</textcolor>
-						<label>$PARAM[label]</label>
-						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
-						<visible>!$EXP[DSOSD_NoTitle] + ![![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)]</visible>
-					</control>
-					<control type="textbox">
-						<left>$PARAM[left]</left>
-						<top>-35</top>
-						<width>$PARAM[width]</width>
-						<height>$PARAM[height_more]</height>
-						<font>district_plot_lib</font>
-						<textcolor>$PARAM[color]</textcolor>
-						<label>$PARAM[label]</label>
-						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
-						<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
-					</control>
-					<control type="textbox">
-						<left>$PARAM[left]</left>
-						<!-- in the middle between badges and ratings; 3 px up for the air above the capitals -->
-						<top>-103</top>
-						<width>$PARAM[width]</width>
-						<height>$PARAM[height_none]</height>
-						<aligny>center</aligny>
-						<font>district_plot_lib</font>
-						<textcolor>$PARAM[color]</textcolor>
-						<label>$PARAM[label]</label>
-						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
-						<visible>$EXP[DSOSD_NoTitle]</visible>
-					</control>
+					<include content="DSOSD_PlotText">
+						<param name="left" value="$PARAM[left]"/>
+						<param name="width" value="$PARAM[width]"/>
+						<param name="height" value="$PARAM[height]"/>
+						<param name="height_more" value="$PARAM[height_more]"/>
+						<param name="height_none" value="$PARAM[height_none]"/>
+						<param name="color" value="$PARAM[color]"/>
+						<param name="label" value="$PARAM[label]"/>
+						<param name="logo" value="$PARAM[logo]"/>
+						<param name="delay" value="$PARAM[delay]"/>
+						<param name="scroll" value="$PARAM[scroll]"/>
+						<param name="when" value="![$PARAM[off]]"/>
+					</include>
+					<include content="DSOSD_PlotText">
+						<param name="left" value="$PARAM[left_off]"/>
+						<param name="width" value="$PARAM[width_off]"/>
+						<param name="height" value="$PARAM[height]"/>
+						<param name="height_more" value="$PARAM[height_more]"/>
+						<param name="height_none" value="$PARAM[height_none]"/>
+						<param name="color" value="$PARAM[color]"/>
+						<param name="label" value="$PARAM[label]"/>
+						<param name="logo" value="$PARAM[logo]"/>
+						<param name="delay" value="$PARAM[delay]"/>
+						<param name="scroll" value="$PARAM[scroll]"/>
+						<param name="when" value="$PARAM[off]"/>
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="DSOSD_PlotText">
+		<definition>
+			<control type="group">
+				<visible>$PARAM[when]</visible>
+				<control type="textbox">
+					<left>$PARAM[left]</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<font>district_plot_lib</font>
+					<textcolor>$PARAM[color]</textcolor>
+					<label>$PARAM[label]</label>
+					<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
+					<visible>!$EXP[DSOSD_NoTitle] + ![![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)]</visible>
+				</control>
+				<control type="textbox">
+					<left>$PARAM[left]</left>
+					<top>-35</top>
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height_more]</height>
+					<font>district_plot_lib</font>
+					<textcolor>$PARAM[color]</textcolor>
+					<label>$PARAM[label]</label>
+					<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
+					<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
+				</control>
+				<control type="textbox">
+					<left>$PARAM[left]</left>
+					<!-- in the middle between badges and ratings; 3 px up for the air above the capitals -->
+					<top>-103</top>
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height_none]</height>
+					<aligny>center</aligny>
+					<font>district_plot_lib</font>
+					<textcolor>$PARAM[color]</textcolor>
+					<label>$PARAM[label]</label>
+					<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
+					<visible>$EXP[DSOSD_NoTitle]</visible>
 				</control>
 			</control>
 		</definition>
@@ -707,6 +744,14 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Skin settings > Video OSD: no poster (district.osd.noposter); what stands beside it moves to the edge -->
+	<expression name="DSOSD_PosterOff">Skin.HasSetting(district.osd.noposter)</expression>
+	<include name="Anim_PosterAway">
+		<param name="by">-224</param>
+		<definition>
+			<animation effect="slide" end="$PARAM[by],0" time="0" condition="$EXP[DSOSD_PosterOff]">Conditional</animation>
+		</definition>
+	</include>
 	<!-- poster | logo or title, badges with weather and time, (plot: VideoOSD.xml), ratings -->
 	<include name="DSOSD_TitleBlock">
 		<param name="top">518</param>
@@ -716,6 +761,8 @@
 		<param name="ph_x">62</param>
 		<param name="ph_y">111</param>
 		<param name="text_x">224</param>
+		<!-- without the poster title, badges and ratings go to the edge: -text_x -->
+		<param name="shift">-224</param>
 		<param name="ratings_top">259</param>
 		<param name="withnext_w">780</param>
 		<!-- line, line2: ids of the lists that measure the badges; line_w: from the text to the right edge, fit_w: 20 less, so that the
@@ -740,49 +787,53 @@
 				<top>$PARAM[top]</top>
 				<width>page_width</width>
 				<height>$PARAM[poster_h]</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>$PARAM[poster_w]</width>
-					<height>$PARAM[poster_h]</height>
-					<texture diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>$PARAM[poster_w]</width>
-					<height>$PARAM[poster_h]</height>
-					<aspectratio scalediffuse="false">scale</aspectratio>
-					<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_ArtDim]">$VAR[DSOSD_Poster]</texture>
-					<visible>!$EXP[DSOSD_ChannelLogo]</visible>
-				</control>
-				<!-- live TV: the channel's logo, whole -->
 				<control type="group">
-					<left>0</left>
-					<top>0</top>
-					<width>$PARAM[poster_w]</width>
-					<height>$PARAM[poster_h]</height>
-					<visible>$EXP[DSOSD_ChannelLogo]</visible>
+					<visible>!$EXP[DSOSD_PosterOff]</visible>
 					<control type="image">
-						<left>20</left>
-						<top>20</top>
-						<right>20</right>
-						<bottom>20</bottom>
-						<aspectratio>keep</aspectratio>
-						<texture background="true" fallback="district/osd_channel.png">$INFO[Player.Art(thumb)]</texture>
+						<left>0</left>
+						<top>0</top>
+						<width>$PARAM[poster_w]</width>
+						<height>$PARAM[poster_h]</height>
+						<texture diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
 					</control>
-				</control>
-				<control type="image">
-					<left>$PARAM[ph_x]</left>
-					<top>$PARAM[ph_y]</top>
-					<width>72</width>
-					<height>72</height>
-					<texture colordiffuse="$VAR[DS_Ink3]">district/icons/film_l.png</texture>
-					<visible>$EXP[DSOSD_NoPoster]</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>$PARAM[poster_w]</width>
+						<height>$PARAM[poster_h]</height>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_ArtDim]">$VAR[DSOSD_Poster]</texture>
+						<visible>!$EXP[DSOSD_ChannelLogo]</visible>
+					</control>
+					<!-- live TV: the channel's logo, whole -->
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>$PARAM[poster_w]</width>
+						<height>$PARAM[poster_h]</height>
+						<visible>$EXP[DSOSD_ChannelLogo]</visible>
+						<control type="image">
+							<left>20</left>
+							<top>20</top>
+							<right>20</right>
+							<bottom>20</bottom>
+							<aspectratio>keep</aspectratio>
+							<texture background="true" fallback="district/osd_channel.png">$INFO[Player.Art(thumb)]</texture>
+						</control>
+					</control>
+					<control type="image">
+						<left>$PARAM[ph_x]</left>
+						<top>$PARAM[ph_y]</top>
+						<width>72</width>
+						<height>72</height>
+						<texture colordiffuse="$VAR[DS_Ink3]">district/icons/film_l.png</texture>
+						<visible>$EXP[DSOSD_NoPoster]</visible>
+					</control>
 				</control>
 				<control type="group">
 					<left>$PARAM[text_x]</left>
 					<top>0</top>
+					<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 					<include content="DSOSD_Headline">
 						<param name="width" value="$PARAM[head_w]"/>
 					</include>
@@ -809,6 +860,7 @@
 							<param name="hide" value="true"/>
 						</include>
 						<control type="group">
+							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 							<visible>!Container($PARAM[line2]).HasNext | [$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
 							<include content="DSOSD_BadgeLine">
 								<param name="width" value="$PARAM[tech_w]"/>
@@ -837,6 +889,7 @@
 							</control>
 						</control>
 						<control type="group">
+							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 							<visible>Container($PARAM[line2]).HasNext + ![$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
 							<include content="DSOSD_BadgeLine">
 								<param name="width" value="$PARAM[tech_w]"/>
@@ -852,6 +905,7 @@
 						<include content="DSOSD_BadgeLift">
 							<param name="up" value="-94"/>
 						</include>
+						<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 						<include>$PARAM[badges]</include>
 					</control>
 				</include>
@@ -862,6 +916,7 @@
 					<control type="group">
 						<left>$PARAM[text_x]</left>
 						<top>$PARAM[ratings_top]</top>
+						<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 						<visible>!$EXP[OSD_HasNext]</visible>
 						<include>Anim_FadeVisible</include>
 						<!-- as large as on Home (VidInfo_RatingSlotBig) -->
@@ -878,6 +933,7 @@
 					<control type="group">
 						<left>$PARAM[text_x]</left>
 						<top>$PARAM[ratings_top]</top>
+						<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 						<visible>$EXP[OSD_HasNext]</visible>
 						<include>Anim_FadeVisible</include>
 						<!-- as large as on Home (VidInfo_RatingSlotBig) -->
