@@ -1429,6 +1429,7 @@
 				<label>$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].title)]</label>
 				<label2>$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].detail)]</label2>
 				<property name="index">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index)]</property>
+				<property name="flag">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].flag)]</property>
 				<property name="iscurrent">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].iscurrent)]</property>
 				<visible>!String.IsEmpty(Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index))</visible>
 			</item>
@@ -1495,11 +1496,14 @@
 	<expression name="DSOSD_SubCurrent">String.IsEqual(ListItem.Property(iscurrent),true) + VideoPlayer.SubtitlesEnabled</expression>
 	<expression name="DSOSD_OffCurrent">!VideoPlayer.SubtitlesEnabled</expression>
 	<expression name="DSOSD_AudioCurrent">String.IsEqual(ListItem.Property(iscurrent),true)</expression>
-	<!-- a row of the lists: check mark for the running stream, its title, what tells it from the others -->
+	<!-- a row of the lists: the flag of its language (icon: a symbol in its place), its title, what tells it from the others,
+	     a check mark at the end for the running stream -->
 	<include name="DSOSD_StreamRow">
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="detail">$INFO[ListItem.Label2]</param>
 		<param name="focused">false</param>
+		<!-- without a flag: the globe -->
+		<param name="icon">globe</param>
 		<definition>
 			<!-- the faint glass of the buttons and badges -->
 			<control type="image">
@@ -1528,7 +1532,15 @@
 					<visible>Control.HasFocus($PARAM[list])</visible>
 				</control>
 				<control type="image">
-					<left>14</left>
+					<left>20</left>
+					<top>20</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="$VAR[DS_GlassText]">district/icons/32/$PARAM[icon].png</texture>
+					<visible>String.IsEmpty(ListItem.Property(flag)) + Control.HasFocus($PARAM[list])</visible>
+				</control>
+				<control type="image">
+					<left>532</left>
 					<top>23</top>
 					<width>26</width>
 					<height>26</height>
@@ -1536,9 +1548,9 @@
 					<visible>$EXP[$PARAM[current]] + Control.HasFocus($PARAM[list])</visible>
 				</control>
 				<control type="label">
-					<left>52</left>
+					<left>76</left>
 					<top>0</top>
-					<width>504</width>
+					<width>446</width>
 					<height>72</height>
 					<font>ui_24_semibold</font>
 					<textcolor>$VAR[DS_GlassText]</textcolor>
@@ -1551,6 +1563,22 @@
 			</include>
 			<control type="image">
 				<left>14</left>
+				<top>21</top>
+				<width>45</width>
+				<height>30</height>
+				<texture>$INFO[ListItem.Property(flag),district/flags/,.png]</texture>
+				<visible>!String.IsEmpty(ListItem.Property(flag))</visible>
+			</control>
+			<control type="image">
+				<left>20</left>
+				<top>20</top>
+				<width>32</width>
+				<height>32</height>
+				<texture colordiffuse="$VAR[DS_Ink2]">district/icons/32/$PARAM[icon].png</texture>
+				<visible>String.IsEmpty(ListItem.Property(flag)) + ![$PARAM[focused] + Control.HasFocus($PARAM[list])]</visible>
+			</control>
+			<control type="image">
+				<left>532</left>
 				<top>23</top>
 				<width>26</width>
 				<height>26</height>
@@ -1558,24 +1586,26 @@
 				<visible>$EXP[$PARAM[current]] + ![$PARAM[focused] + Control.HasFocus($PARAM[list])]</visible>
 			</control>
 			<control type="label">
-				<left>52</left>
+				<left>76</left>
 				<top>0</top>
-				<width>504</width>
+				<width>446</width>
 				<height>72</height>
 				<font>ui_24_semibold</font>
 				<label>$PARAM[title]</label>
 				<visible>![$PARAM[focused] + Control.HasFocus($PARAM[list])]</visible>
 			</control>
 			<control type="label">
-				<left>52</left>
+				<left>76</left>
 				<top>0</top>
-				<width>504</width>
+				<width>480</width>
 				<height>72</height>
 				<align>right</align>
 				<font>small_20</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
 				<label>$PARAM[detail]</label>
+				<!-- beside the check mark -->
+				<animation effect="slide" end="-34,0" time="0" condition="$EXP[$PARAM[current]]">Conditional</animation>
 			</control>
 		</definition>
 	</include>
@@ -1649,6 +1679,7 @@
 						<param name="list" value="7203"/>
 						<param name="current" value="DSOSD_OffCurrent"/>
 						<param name="title" value="$LOCALIZE[31777]"/>
+						<param name="icon" value="off"/>
 						<param name="detail" value=""/>
 					</include>
 				</itemlayout>
@@ -1657,6 +1688,7 @@
 						<param name="list" value="7203"/>
 						<param name="current" value="DSOSD_OffCurrent"/>
 						<param name="title" value="$LOCALIZE[31777]"/>
+						<param name="icon" value="off"/>
 						<param name="detail" value=""/>
 						<param name="focused" value="true"/>
 					</include>

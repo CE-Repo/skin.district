@@ -12,11 +12,12 @@ Run on its own it works as before: RunScript(special://skin/scripts/district_str
 watch runs while the video OSD is open: a second after it opened (the cast's moment,
 district.osd.cast) and whenever the streams may have changed it stores them in Window(Home) properties
 
-  district.osd.<audio|sub>.<n>.index / title / detail / iscurrent   n = 1..MAX
+  district.osd.<audio|sub>.<n>.index / title / detail / flag / iscurrent   n = 1..MAX
   district.osd.<audio|sub>.count
 
 title and detail are the two texts of a row, the language or the stream's own name and what tells it from
 the others ("Deutsch" and "DTS-HD MA 5.1"): only as much detail as fits beside the title (texts).
+flag is the name of a picture in media/district/flags, empty when the language is unknown or has none (flag).
 
 It also keeps the OSD's rows Besetzung and Regie & Crew on their first item until the user moves in them
 (RowStarts in district_common.py).
@@ -37,7 +38,7 @@ from district_common import RowStarts, info_labels, rpc  # noqa: E402
 
 MAX = {'audio': 20, 'sub': 30}  # fixed items per list (Includes_OSD_District.xml, DSOSD_AudioSlots / DSOSD_SubSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
-FIELDS = ('index', 'title', 'detail', 'iscurrent')
+FIELDS = ('index', 'title', 'detail', 'flag', 'iscurrent')
 LOCK = 'district.osd.streams.running'
 FILE = 'district.osd.streams.file'  # the video the stored streams belong to
 POLL = 0.5
@@ -74,9 +75,60 @@ LANGUAGES = {
     'te': ('Telugu', 'Telugu'), 'th': ('Thai', 'Thailändisch'), 'tr': ('Turkish', 'Türkisch'),
     'uk': ('Ukrainian', 'Ukrainisch'), 'ur': ('Urdu', 'Urdu'), 'vi': ('Vietnamese', 'Vietnamesisch'),
     'zh': ('Chinese', 'Chinesisch'),
+    'am': ('Amharic', 'Amharisch'), 'as': ('Assamese', 'Assamesisch'), 'ay': ('Aymara', 'Aymara'),
+    'az': ('Azerbaijani', 'Aserbaidschanisch'), 'bi': ('Bislama', 'Bislama'), 'br': ('Breton', 'Bretonisch'),
+    'ch': ('Chamorro', 'Chamorro'), 'co': ('Corsican', 'Korsisch'), 'dz': ('Dzongkha', 'Dzongkha'),
+    'fj': ('Fijian', 'Fidschi'), 'fo': ('Faroese', 'Färöisch'), 'fy': ('Frisian', 'Friesisch'),
+    'gd': ('Gaelic', 'Gälisch'), 'gn': ('Guarani', 'Guarani'), 'gu': ('Gujarati', 'Gujarati'),
+    'ha': ('Hausa', 'Hausa'), 'ht': ('Haitian', 'Haitianisch'), 'ig': ('Igbo', 'Igbo'),
+    'jv': ('Javanese', 'Javanisch'), 'kl': ('Greenlandic', 'Grönländisch'), 'km': ('Khmer', 'Khmer'),
+    'kn': ('Kannada', 'Kannada'), 'ky': ('Kyrgyz', 'Kirgisisch'), 'lg': ('Ganda', 'Ganda'),
+    'ln': ('Lingala', 'Lingala'), 'lo': ('Lao', 'Laotisch'), 'mg': ('Malagasy', 'Madagassisch'),
+    'mh': ('Marshallese', 'Marshallesisch'), 'mi': ('Maori', 'Maori'), 'mn': ('Mongolian', 'Mongolisch'),
+    'mr': ('Marathi', 'Marathi'), 'mt': ('Maltese', 'Maltesisch'), 'my': ('Burmese', 'Birmanisch'),
+    'na': ('Nauru', 'Nauruisch'), 'ne': ('Nepali', 'Nepalesisch'), 'ny': ('Chichewa', 'Chichewa'),
+    'oc': ('Occitan', 'Okzitanisch'), 'or': ('Odia', 'Odia'), 'pa': ('Punjabi', 'Pandschabi'),
+    'ps': ('Pashto', 'Paschtu'), 'qu': ('Quechua', 'Quechua'), 'rm': ('Romansh', 'Rätoromanisch'),
+    'rn': ('Rundi', 'Rundi'), 'rw': ('Kinyarwanda', 'Kinyarwanda'), 'sa': ('Sanskrit', 'Sanskrit'),
+    'sd': ('Sindhi', 'Sindhi'), 'sg': ('Sango', 'Sango'), 'si': ('Sinhala', 'Singhalesisch'),
+    'sm': ('Samoan', 'Samoanisch'), 'sn': ('Shona', 'Shona'), 'so': ('Somali', 'Somali'), 'ss': ('Swati', 'Swati'),
+    'st': ('Sotho', 'Sotho'), 'su': ('Sundanese', 'Sundanesisch'), 'sw': ('Swahili', 'Suaheli'),
+    'tg': ('Tajik', 'Tadschikisch'), 'ti': ('Tigrinya', 'Tigrinisch'), 'tk': ('Turkmen', 'Turkmenisch'),
+    'tl': ('Filipino', 'Filipino'), 'tn': ('Tswana', 'Tswana'), 'to': ('Tongan', 'Tongaisch'),
+    'uz': ('Uzbek', 'Usbekisch'), 'wo': ('Wolof', 'Wolof'), 'xh': ('Xhosa', 'Xhosa'), 'yo': ('Yoruba', 'Yoruba'),
+    'zu': ('Zulu', 'Zulu'),
 }
 # codes Kodi has no two-letter one for
-CODES = {'pob': 'pt-BR', 'cmn': 'zh', 'yue': 'zh', 'scc': 'sr', 'scr': 'hr'}
+CODES = {'pob': 'pt-BR', 'cmn': 'zh', 'yue': 'zh', 'scc': 'sr', 'scr': 'hr', 'fil': 'tl'}
+# media/district/flags: the flag of a language, and those of all countries, which a region in the code (pt-BR) asks for instead
+FLAGS = {
+    'af': 'za', 'ar': 'ae', 'be': 'by', 'bg': 'bg', 'bn': 'bd', 'bs': 'ba', 'ca': 'catalan', 'cs': 'cz', 'da': 'dk',
+    'de': 'de', 'el': 'gr', 'en': 'gb', 'es': 'es', 'et': 'ee', 'eu': 'basque', 'fa': 'ir', 'fi': 'fi', 'fr': 'fr',
+    'ga': 'ie', 'gl': 'galician', 'he': 'il', 'hi': 'in', 'hr': 'hr', 'hu': 'hu', 'hy': 'am', 'id': 'id', 'is': 'is',
+    'it': 'it', 'ja': 'jp', 'ka': 'ge', 'kk': 'kz', 'ko': 'kr', 'lb': 'lu', 'lt': 'lt', 'lv': 'lv', 'mk': 'mk',
+    'ml': 'in', 'ms': 'my', 'nb': 'no', 'nl': 'nl', 'nn': 'no', 'no': 'no', 'pl': 'pl', 'pt': 'pt', 'ro': 'ro',
+    'ru': 'ru', 'sk': 'sk', 'sl': 'si', 'sq': 'al', 'sr': 'rs', 'sv': 'se', 'ta': 'in', 'te': 'in', 'th': 'th',
+    'tr': 'tr', 'uk': 'ua', 'ur': 'pk', 'vi': 'vn', 'zh': 'cn', 'cy': 'gb-wls', 'la': 'va',
+    'am': 'et', 'as': 'in', 'ay': 'bo', 'az': 'az', 'bi': 'vu', 'br': 'fr', 'ch': 'gu', 'co': 'fr', 'dz': 'bt',
+    'fj': 'fj', 'fo': 'fo', 'fy': 'nl', 'gd': 'gb-sct', 'gn': 'py', 'gu': 'in', 'ha': 'ng', 'ht': 'ht', 'ig': 'ng',
+    'jv': 'id', 'kl': 'gl', 'km': 'kh', 'kn': 'in', 'ky': 'kg', 'lg': 'ug', 'ln': 'cd', 'lo': 'la', 'mg': 'mg',
+    'mh': 'mh', 'mi': 'nz', 'mn': 'mn', 'mr': 'in', 'mt': 'mt', 'my': 'mm', 'na': 'nr', 'ne': 'np', 'ny': 'mw',
+    'oc': 'fr', 'or': 'in', 'pa': 'in', 'ps': 'af', 'qu': 'pe', 'rm': 'ch', 'rn': 'bi', 'rw': 'rw', 'sa': 'in',
+    'sd': 'pk', 'sg': 'cf', 'si': 'lk', 'sm': 'ws', 'sn': 'zw', 'so': 'so', 'ss': 'sz', 'st': 'ls', 'su': 'id',
+    'sw': 'tz', 'tg': 'tj', 'ti': 'er', 'tk': 'tm', 'tl': 'ph', 'tn': 'bw', 'to': 'to', 'uz': 'uz', 'wo': 'sn',
+    'xh': 'za', 'yo': 'ng', 'zu': 'za',
+}
+REGIONS = dict.fromkeys((
+    'ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz '
+    'ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo '
+    'fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je '
+    'jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo '
+    'mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw '
+    'py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm '
+    'tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'
+).split())
+# Latin American Spanish, Chinese by its script
+REGIONS.update({'419': 'mx', 'hans': 'cn', 'hant': 'tw'})
 UNKNOWN = ('', 'und', 'unk', 'mis', 'zxx')
 # Kodi's codec names -> as the skin writes them; the second name is for a row with little room
 CODECS = {
@@ -128,6 +180,17 @@ def language(code):
     if len(region) == 2:
         name = '%s (%s)' % (name, region.upper())
     return name, iso.upper(), tuple(word.lower() for word in names)
+
+
+def flag(code):
+    """The flag of a stream's language code: that of its region if it names one, else of the language, '' = none."""
+    base, *parts = CODES.get(code.lower(), code).lower().replace('_', '-').split('-')
+    if base in UNKNOWN:
+        return ''
+    for part in reversed(parts):  # zh-Hant-HK: the region counts more than the script
+        if part in REGIONS:
+            return REGIONS[part] or part
+    return FLAGS.get(xbmc.convertLanguage(base, xbmc.ISO_639_1) or base, '')
 
 
 def shortened(text, px, room):
@@ -185,6 +248,7 @@ def store(home, kind, streams, current):
             'index': str(stream.get('index', '')),
             'title': title,
             'detail': detail,
+            'flag': flag(stream.get('language') or ''),
             'iscurrent': 'true' if current is not None and stream.get('index') == current else '',
         }
         for f in FIELDS:
