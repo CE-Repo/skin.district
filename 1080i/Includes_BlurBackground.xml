@@ -2,25 +2,17 @@
 <!-- The blurred background of Home and the info pages. This file is not under the licence of the rest of the skin: its origin and
      licence are in extras/LICENSE-background.txt. The same goes for its textures (extras/backgrounds, extras/diffuse, media/diffuse,
      media/shadows, media/common/box.png) and the colours main_bg_100, main_fg_12 and shadow_hard.
-     First part: taken over as it was, but the size of the picture, its mask and the zoom are parameters (BlurBg_BySize). Second part (from "District" on): what ties it to this skin -->
+     First part: taken over, without the switches this skin does not have; the size of the picture, its mask and the zoom are parameters (BlurBg_BySize). Second part (from "District" on): what ties it to this skin -->
 <includes>
 
     <!-- Includes_Constants.xml -->
-    <constant name="flixart_size_w">1280</constant>
-    <constant name="flixart_size_h">720</constant>
-    <constant name="flixart_zoom_p">150</constant>
     <constant name="background_fadetime">400</constant>
 
     <!-- Includes_Expressions.xml -->
-    <expression name="Exp_FlixArt_IsAlways">[Skin.String(Skin.FlixArt.Visibility,Always)]</expression>
-    <expression name="Exp_FlixArt_IsOff">[Skin.String(Skin.FlixArt.Visibility,Off)]</expression>
     <expression name="Exp_InfoDialogs">[Window.IsVisible(DialogVideoInfo.xml) | Window.IsVisible(DialogMusicInfo.xml)]</expression>
 
     <!-- Includes_Background.xml -->
     <include name="Background_FlixArt">
-        <param name="flixart_size">1280x720</param>
-        <param name="flixart_size_w">flixart_size_w</param>
-        <param name="flixart_size_h">flixart_size_h</param>
         <param name="right">0</param>
         <param name="aspectratio">scale</param>
         <param name="fadetime">background_fadetime</param>
@@ -43,7 +35,6 @@
     <include name="Background_FlixArt_Visibility">
         <animation effect="fade" start="100" end="0" reversible="false" time="300" condition="$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
         <animation effect="fade" start="0" end="100" reversible="false" delay="300" time="background_fadetime" condition="!$EXP[Exp_BackgroundArtwork_IsHidden]">Conditional</animation>
-        <include>Background_NotVideo</include>
     </include>
 
     <include name="Background_FlixArt_FullScreen">
@@ -59,14 +50,9 @@
     </include>
 
     <include name="Background_Artwork">
-        <param name="flixart_size">1280x720</param>
-        <param name="flixart_full">false</param>
-        <param name="flixart_size_w">flixart_size_w</param>
-        <param name="flixart_size_h">flixart_size_h</param>
         <param name="fadetime">background_fadetime</param>
         <definition>
             <control type="group">
-                <visible>!$EXP[Exp_FlixArt_IsOff]</visible>
                 <include content="Background_FlixArt_FullScreen" condition="$PARAM[flixart_full]">
                     <param name="fadetime">$PARAM[fadetime]</param>
                 </include>
@@ -99,23 +85,14 @@
     </include>
 
     <include name="Background_Blur">
-        <param name="flixart_size_w">flixart_size_w</param>
-        <param name="flixart_size_h">flixart_size_h</param>
         <param name="fadetime">background_fadetime</param>
         <param name="tint">ffffffff</param>
         <definition>
             <control type="group">
-                <include>Background_NotVideo</include>
-                <include content="Background_Blur_Quadrants" condition="$EXP[Exp_TMDbHelper_IsBlur]">
+                <include content="Background_Blur_Quadrants">
                     <param name="tint">$PARAM[tint]</param>
                     <param name="flixart_size_w">$PARAM[flixart_size_w]</param>
                     <param name="flixart_size_h">$PARAM[flixart_size_h]</param>
-                    <param name="fadetime">$PARAM[fadetime]</param>
-                </include>
-                <include content="Background_Image" condition="!$EXP[Exp_TMDbHelper_IsBlur]">
-                    <param name="fadetime">$PARAM[fadetime]</param>
-                </include>
-                <include content="Background_Colour" condition="!$EXP[Exp_TMDbHelper_IsBlur]">
                     <param name="fadetime">$PARAM[fadetime]</param>
                 </include>
             </control>
@@ -130,45 +107,7 @@
             <param name="fallback" />
             <param name="fadetime">$PARAM[fadetime]</param>
             <left>0</left>
-            <visible>!$EXP[Exp_BackgroundArtwork_IsSimple]</visible>
-            <include content="Animation_Fade_In">
-                <param name="type">Visible</param>
-            </include>
-            <include content="Animation_Fade_Out">
-                <param name="type">Hidden</param>
-            </include>
         </include>
-    </include>
-
-    <include name="Background_Image">
-        <param name="texture">$VAR[Image_SimpleBackground]</param>
-        <definition>
-            <control type="image">
-                <fadetime>$PARAM[fadetime]</fadetime>
-                <aspectratio align="left">scale</aspectratio>
-                <texture background="true">$PARAM[texture]</texture>
-                <include>Background_NotVideo</include>
-            </control>
-        </definition>
-    </include>
-
-    <include name="Background_NotVideo">
-        <param name="fade_end">0</param>
-        <param name="mod" />
-        <definition>
-            <visible>$PARAM[mod]$EXP[Exp_Video_IsNotPlaying]</visible>
-            <animation effect="fade" start="100" end="0" time="400" tween="sine" easing="in" reversible="false">Hidden</animation>
-            <animation effect="fade" start="0" end="100" time="400" tween="sine" easing="in" reversible="false">Visible</animation>
-        </definition>
-    </include>
-
-    <include name="Background_Main_Standard">
-        <control type="group">
-            <animation effect="fade" start="0" end="100" time="background_fadetime">Visible</animation>
-            <animation effect="fade" start="100" end="0" time="background_fadetime">Hidden</animation>
-            <include>Background_Blur</include>
-            <include>Background_Artwork</include>
-        </control>
     </include>
 
     <include name="Background_Main_Overlay">
@@ -180,7 +119,7 @@
             <right>-320</right>
             <texture colordiffuse="$VAR[ColorBackground]" border="0,0,1912,0">special://skin/extras/backgrounds/overlay/combined_overlay.png</texture>
 
-            <visible>$EXP[Exp_BackgroundArtwork_IsOverlay]</visible>
+            <visible>$EXP[Exp_BackgroundArtwork_IsHidden]</visible>
 
             <include content="Animation_Fade_In">
                 <param name="type">Visible</param>
@@ -192,20 +131,14 @@
     </include>
 
     <include name="Background_Main_Zoomer">
-        <param name="flixart_zoom_p">flixart_zoom_p</param>
-        <definition>
-            <animation type="Conditional" condition="$PARAM[condition]">
-                <effect type="zoom" start="100" end="$PARAM[flixart_zoom_p]" center="100%,0" time="400" tween="sine" easing="inout" />
-            </animation>
-        </definition>
+        <animation type="Conditional" condition="$PARAM[condition]">
+            <effect type="zoom" start="100" end="$PARAM[flixart_zoom_p]" center="100%,0" time="400" tween="sine" easing="inout" />
+        </animation>
     </include>
 
     <!-- Includes_Textures.xml -->
     <include name="Texture_FlixArt_Foreground_Sized">
-        <param name="size">1280x720</param>
-        <definition>
-            <texture background="true" diffuse="special://skin/extras/diffuse/flixart/$PARAM[size]/flixart_edges.png">$VAR[Image_Foreground]</texture>
-        </definition>
+        <texture background="true" diffuse="special://skin/extras/diffuse/flixart/$PARAM[size]/flixart_edges.png">$VAR[Image_Foreground]</texture>
     </include>
 
     <include name="Texture_Shadow_40">
@@ -399,18 +332,9 @@
 	     one. Below the first row it goes, the rows then stand over the whole page -->
 	<expression name="BlurBg_PersonArt">[$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.personfanart)) | $EXP[DS_PyHostDown]] + ![$EXP[VidInfo_BelowFirst]]]</expression>
 	<expression name="BlurBg_FilmArt">[Window.IsVisible(DialogVideoInfo.xml) + ![$EXP[VidInfo_IsPerson]] + ![$EXP[VidInfo_NoArt]] + ![$EXP[VidInfo_BelowFirst]]]</expression>
-	<expression name="Exp_BackgroundArtwork_IsHidden">[$EXP[Exp_FlixArt_IsOff] | [$EXP[Exp_InfoDialogs] + !$EXP[Exp_FlixArt_IsAlways] + !$EXP[BlurBg_PersonArt] + !$EXP[BlurBg_FilmArt]]]</expression>
-	<expression name="Exp_BackgroundArtwork_IsOverlay">[$EXP[Exp_BackgroundArtwork_IsHidden]]</expression>
-	<expression name="Exp_BackgroundArtwork_IsSimple">false</expression>
-	<!-- the pages look the same while a video plays, as with the plain background -->
-	<expression name="Exp_Video_IsNotPlaying">true</expression>
-	<!-- the blur is drawn over Background_Colour, which stands in for it until it is there (BlurBg_Colours) -->
-	<expression name="Exp_TMDbHelper_IsBlur">true</expression>
+	<expression name="Exp_BackgroundArtwork_IsHidden">[$EXP[Exp_InfoDialogs] + !$EXP[BlurBg_PersonArt] + !$EXP[BlurBg_FilmArt]]</expression>
 	<variable name="ColorBackground">
 		<value>main_bg_100</value>
-	</variable>
-	<variable name="Image_SimpleBackground">
-		<value/>
 	</variable>
 	<!-- the sharp picture: the one the page shows -->
 	<variable name="Image_Foreground">
@@ -448,7 +372,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<!-- the colours of the picture over the whole screen; off in Skin settings > Spotlight (district.home.noambient): black -->
+	<!-- the colours of the picture over the whole screen: the blur over Background_Colour, which stands in for it until it is there. Off in Skin settings > Spotlight (district.home.noambient): black -->
 	<include name="BlurBg_Colours">
 		<param name="fadetime">background_fadetime</param>
 		<definition>
