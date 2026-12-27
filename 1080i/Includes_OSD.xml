@@ -3,7 +3,8 @@
 <includes>
 	<!-- expressions -->
 	<expression name="OSD_AutoHideIdle">[!Player.HasAudio + [[System.IdleTime(3) + String.IsEqual(Skin.String(district.osdhide),3)] | [System.IdleTime(5) + !String.IsEqual(Skin.String(district.osdhide),off) + !String.IsEqual(Skin.String(district.osdhide),3) + !String.IsEqual(Skin.String(district.osdhide),10)] | [System.IdleTime(10) + String.IsEqual(Skin.String(district.osdhide),10)]]] | [Player.HasAudio + [[System.IdleTime(3) + String.IsEqual(Skin.String(district.mosd.hide),3)] | [System.IdleTime(5) + !String.IsEqual(Skin.String(district.mosd.hide),off) + !String.IsEqual(Skin.String(district.mosd.hide),3) + !String.IsEqual(Skin.String(district.mosd.hide),10)] | [System.IdleTime(10) + String.IsEqual(Skin.String(district.mosd.hide),10)]]]</expression>
-	<expression name="OSD_AutoHideBlocked">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(subtitlesearch) | Window.IsVisible(contextmenu) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(musicplaylist) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide) | !String.IsEmpty(Window(Home).Property(district.osd.chapterwait))</expression>
+	<!-- an info page or a person over the OSD, or on its way: the film goes on there (district.osd.pauseinfo), so the OSD must wait -->
+	<expression name="OSD_AutoHideBlocked">$EXP[OSDPanelOpen] | Window.IsVisible(movieinformation) | Window.IsVisible(1171) | Window.IsVisible(busydialog) | Window.IsVisible(busydialognocancel) | Window.IsVisible(selectdialog) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(subtitlesearch) | Window.IsVisible(contextmenu) | Window.IsVisible(virtualkeyboard) | Window.IsVisible(numericinput) | Window.IsVisible(musicplaylist) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide) | !String.IsEmpty(Window(Home).Property(district.osd.chapterwait))</expression>
 	<expression name="OSD_PanelOpen">$EXP[OSDPanelOpen] | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(movieinformation) | Window.IsVisible(contextmenu)</expression>
 	<expression name="OSD_SeekBarHidden">Window.IsVisible(volumebar) | Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(sliderdialog) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(videobookmarks) | Window.IsVisible(selectdialog) | Window.IsVisible(subtitlesearch) | Window.IsVisible(movieinformation)</expression>
 	<expression name="OSD_SeekBarShown">Window.IsVisible(seekbar) + ![$EXP[OSD_SeekBarHidden]]</expression>
@@ -336,6 +337,7 @@
 	</include>
 	<!-- bookmarks -->
 	<include name="OSD_BookmarkItem">
+		<param name="focused">false</param>
 		<param name="label_color">$VAR[DS_Ink2]</param>
 		<definition>
 			<control type="group">
@@ -373,7 +375,21 @@
 					<font>ui_22_bold</font>
 					<textcolor>$PARAM[label_color]</textcolor>
 					<label>$INFO[ListItem.Label]</label>
+					<visible>!$PARAM[focused] | !Control.HasFocus(11)</visible>
 				</control>
+				<include content="DS_Nest" condition="$PARAM[focused]">
+					<control type="label">
+						<left>12</left>
+						<top>262</top>
+						<width>421</width>
+						<height>30</height>
+						<font>ui_22_bold</font>
+						<textcolor>$PARAM[label_color]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<include condition="!Skin.HasSetting(district.tile.noscroll)">DS_TileScroll</include>
+						<visible>Control.HasFocus(11)</visible>
+					</control>
+				</include>
 				<control type="label">
 					<left>12</left>
 					<top>292</top>
@@ -382,7 +398,21 @@
 					<font>num_20</font>
 					<textcolor>$VAR[DS_Ink3]</textcolor>
 					<label>$INFO[ListItem.Label2]</label>
+					<visible>!$PARAM[focused] | !Control.HasFocus(11)</visible>
 				</control>
+				<include content="DS_Nest" condition="$PARAM[focused]">
+					<control type="label">
+						<left>12</left>
+						<top>292</top>
+						<width>421</width>
+						<height>26</height>
+						<font>num_20</font>
+						<textcolor>$VAR[DS_Ink3]</textcolor>
+						<label>$INFO[ListItem.Label2]</label>
+						<include condition="!Skin.HasSetting(district.tile.noscroll)">DS_TileScroll</include>
+						<visible>Control.HasFocus(11)</visible>
+					</control>
+				</include>
 			</control>
 		</definition>
 	</include>

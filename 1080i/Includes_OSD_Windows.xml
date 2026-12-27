@@ -280,6 +280,8 @@
 	     time. when: its visibility -->
 	<include name="DSOSD_ClockLine">
 		<param name="top">774</param>
+		<!-- the line between time and weather. Kodi rounds to whole pixels: where it lies decides how thick it gets in a scaled window -->
+		<param name="rule_top">23</param>
 		<param name="stack">true</param>
 		<param name="when">true</param>
 		<!-- what shows; the seek bar has a choice of its own -->
@@ -310,6 +312,7 @@
 				<param name="left" value="page_margin"/>
 				<param name="top" value="$PARAM[top]"/>
 				<param name="width" value="page_width"/>
+				<param name="rule_top" value="$PARAM[rule_top]"/>
 				<param name="when" value="$PARAM[when]"/>
 				<param name="both" value="$PARAM[both]"/>
 			</include>
@@ -317,6 +320,7 @@
 	</include>
 	<!-- the weather below the time. top: 20 px below that of the time's line -->
 	<include name="DSOSD_WeatherBelow">
+		<param name="rule_top">23</param>
 		<param name="when">true</param>
 		<param name="both">$EXP[DSOSD_ShowBoth]</param>
 		<definition>
@@ -329,7 +333,7 @@
 				<!-- a little shorter than symbol and time -->
 				<control type="image">
 					<right>0</right>
-					<top>23</top>
+					<top>$PARAM[rule_top]</top>
 					<width>112</width>
 					<height>2</height>
 					<texture colordiffuse="12ffffff">common/white.png</texture>
@@ -705,6 +709,7 @@
 						<textcolor>$VAR[DS_AccentText]</textcolor>
 						<selectedcolor>$VAR[DS_AccentText]</selectedcolor>
 						<label>$PARAM[title]</label>
+						<include condition="!Skin.HasSetting(district.tile.noscroll)">DS_TileScroll</include>
 						<visible>Control.HasFocus(11)</visible>
 					</control>
 					<control type="label">
@@ -727,6 +732,19 @@
 						<textcolor>$VAR[DS_Ink2]</textcolor>
 						<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
 						<label>$PARAM[line]</label>
+						<visible>!Control.HasFocus(11)</visible>
+					</control>
+					<control type="label">
+						<left>12</left>
+						<top>242</top>
+						<width>332</width>
+						<height>26</height>
+						<font>small_20</font>
+						<textcolor>$VAR[DS_Ink2]</textcolor>
+						<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
+						<label>$PARAM[line]</label>
+						<include condition="!Skin.HasSetting(district.tile.noscroll)">DS_TileScroll</include>
+						<visible>Control.HasFocus(11)</visible>
 					</control>
 					<control type="group">
 						<left>12</left>
