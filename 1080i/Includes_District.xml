@@ -27,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),136)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),141)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -123,9 +123,11 @@
 	     cover's colour; wait = none yet, or a
 	     dialog lies over the page: the colour stays -->
 	<variable name="DSPy_TitleOn">
-		<value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">1</value>
-		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_PersonCard] | !String.IsEmpty(Window(Home).Property(district.personfanart))]">1</value>
-		<value condition="Window.IsActive(movieinformation)">wait</value>
+		<value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">info</value>
+		<!-- the script keeps the colours of the info page it was opened from; opened from elsewhere it has its own picture's -->
+		<value condition="$EXP[DSPyE_InfoFront]">person</value>
+		<!-- 1170: between two info pages of TMDb Helper -->
+		<value condition="Window.IsActive(movieinformation) | Window.IsActive(1170)">wait</value>
 		<value condition="Window.IsActive(fullscreenvideo)">player</value>
 		<value condition="Window.IsActive(visualisation) + Player.HasAudio">song</value>
 		<value condition="Window.IsActive(visualisation)">wait</value>
@@ -491,12 +493,13 @@
 		<value condition="$EXP[DS_ArtPalette] | $EXP[DS_FixPalette]">$VAR[DS_Accent]</value>
 		<value>ffd4d4d4</value>
 	</variable>
-	<!-- the focus ring of the cards: the colour of the focused card's poster (district_filmcolour.py, Tint); in the Video OSD, the
-	     music OSD and their windows the glass of the buttons and of "Paused" (DSOSD_Glass). The info page opened over them keeps the poster's -->
+	<!-- the focus ring of the cards: the colour of the clearlogo on show, without one or for a colourless one the accent
+	     (district_filmcolour.py, Tint); in the Video OSD, the
+	     music OSD and their windows the glass of the buttons and of "Paused" (DSOSD_Glass). The info page opened over them keeps the logo's -->
 	<variable name="DS_AccentRing">
 		<value condition="$EXP[DS_OsdNow]">$VAR[DSOSD_Glass]</value>
 		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
-		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.poster.accent))">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.tint.poster.accent.rgb)]</value>
+		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.tint.logo.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_RingAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_RingAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>$VAR[DS_RingAlphaHex]b0b0b0</value>
@@ -504,17 +507,22 @@
 	<!-- the same without its transparency: round rings, the progress line on Home's cards, the marks on the posters (watched,
 	     unwatched, progress: DS_WatchedMarkers); DS_OnCardAccent: the check on it -->
 	<variable name="DS_CardAccent">
-		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.poster.accent))">$INFO[Window(Home).Property(district.tint.poster.accent)]</value>
+		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$INFO[Window(Home).Property(district.tint.logo.accent)]</value>
 		<value>$VAR[DS_Accent]</value>
 	</variable>
 	<variable name="DS_OnCardAccent">
-		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.poster.onaccent))">$INFO[Window(Home).Property(district.tint.poster.onaccent)]</value>
+		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.onaccent))">$INFO[Window(Home).Property(district.tint.logo.onaccent)]</value>
 		<value>$VAR[DS_OnAccent]</value>
 	</variable>
-	<!-- the clearlogo's colour: the line in the menu bar, Home's buttons with the focus (glass and text) -->
+	<!-- the clearlogo's colour: the line in the menu bar, Home's buttons with the focus (glass and text), the
+	     progress lines and the end time on Home, the sliders of the info page -->
 	<variable name="DS_LogoAccent">
 		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$INFO[Window(Home).Property(district.tint.logo.accent)]</value>
 		<value>$VAR[DS_Accent]</value>
+	</variable>
+	<variable name="DS_LogoAccentText">
+		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accenttext))">$INFO[Window(Home).Property(district.tint.logo.accenttext)]</value>
+		<value>$VAR[DS_AccentText]</value>
 	</variable>
 	<variable name="DS_LogoGlassFocus">
 		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.tint.logo.accent.rgb)]</value>

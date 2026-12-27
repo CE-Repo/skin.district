@@ -11,6 +11,8 @@ Where the colour comes from
     On Home, the video info, person pages, in the video library: the fanart on screen or, in the lists, of the focused
     item ($VAR[DSPy_TitleArt]; with Cycle fanart the one that is on now); without one the title's poster. $VAR[DSPy_TitleOn] says
     whether there is a title.
+    A person page has the colours of the video info it was opened from, the accent's and the clearlogo's (FilmColour.info);
+    opened from elsewhere those of its picture.
     Elsewhere: the focused item's artwork, fanart first (SOURCE: fanart, the
     show's fanart, poster, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
     Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video
@@ -20,11 +22,9 @@ Where the colour comes from
     On the page of the playing song with the music OSD it is the cover, also where there is a fanart: its colour as it is, not blurred, the one its focus
     ring has (COVER).
     Elsewhere what counts is the picture blurred (blurred), so the accent is a colour that fills a good part of it. Pictures with see-through parts (channel logos, icons) are taken as they are.
-    Two more colours have sources of their own (Tint); without a colour there they are the accent:
-        the clearlogo's (district.tint.logo.*): Home's buttons and the line in the menu bar, of the logo on screen
-        ($VAR[DSPy_ShownLogo]); a white, grey or black one has no colour
-        the poster's (district.tint.poster.*): the focus ring of the cards, poster and landscape, on every page with the
-        film colour: the focused card's poster, else its show's, else its thumb (CARD), as it is, not blurred
+    One more colour has a source of its own (Tint); without a colour there it is the accent:
+        the clearlogo's (district.tint.logo.*): Home's buttons, the line in the menu bar, the focus ring of the cards and the marks
+        on them, of the logo on screen ($VAR[DSPy_ShownLogo]); a white, grey or black one has no colour
     A picture is decoded once (small, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
@@ -72,6 +72,10 @@ OSDS = 'district.osdacc.'   # and for the video and music page with their OSDs: 
 OSD_PANELS = 'district.osdfilm.'  # its panels, while the OSD's colour is Automatic (district_ground.AUTO): the playing film's cover's
 PAGE = 'district.page.'         # the page's ground in the film's colour (Includes_Common.xml, DS_FilmGround)
 PAGE_TOKENS = ('ground', 'glow', 'glow2')
+PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is; higher is lighter
+INFO_KEPT = 4.0             # seconds after an info page in which a person page still counts as opened from it
+PAGE_CHROMA = 0.9           # how colourful it is, of the most sRGB allows at its lightness (at 100 % colour intensity)
+PAGE_PALE = 0.4             # the least of that, for the palest film
 PAGE_FADE = 0.6             # it is the whole screen: eased more slowly than the accent
 DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
@@ -109,14 +113,11 @@ BACKS = ('0e0e0e', '242423', '2f2e2c')   # ground, surface, raised (colors/defau
 # '1': a page without fanart, on the plain ground: the chosen accent;
 # 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
 PLAIN = '$VAR[DSPy_Plain]'
-# the title the page shows (Includes_District.xml): '1', 'library', 'player', 'song', 'wait' or '' (a page without
+# the title the page shows (Includes_District.xml): '1', 'info', 'person', 'library', 'player', 'song', 'wait' or '' (a page without
 # one), in the library its clearlogo, and its fanart, or its cover for 'song'
 TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_LibLogo]', '$VAR[DSPy_TitleArt]')
 SOURCE = ('Art(fanart)', 'Art(tvshow.fanart)', 'Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
-# the focused card (the container with the focus, on any page): its poster, else its show's, else its thumb (Tint)
-FOCUS = 'System.CurrentControlId'
 SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'
-CARD = ('Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
 LOGO = 'logo:'     # the same for a clearlogo (logo_colour)
@@ -375,6 +376,24 @@ def panel_colours(film, look):
     for name in ('surface', 'raised'):
         colours[name + '.rgb'] = colours[name][2:]
     return colours
+
+
+def page_colours(film, colours, level):
+    """The page's ground (PAGE): as light as that of the panel_colours(), but in the film's own hue and as colourful as the film,
+    so that the fanart goes on in it. The greyer the film, the closer to the panel_colours()."""
+    import district_ground
+    hue = film_hue(film)
+    film_light, chroma, own_hue = lch(lab(film))
+    weight = _smoothstep(GREY_FROM, GREY_TO, chroma)
+    share = max(PAGE_PALE, min(1.0, chroma / max_chroma(film_light, own_hue)))  # a pale film: a pale ground
+    share *= PAGE_CHROMA * level / HIGHEST_INTENSITY
+    out = {}
+    for name in PAGE_TOKENS:
+        plain = lab(district_ground.scale(colours[name][2:], PAGE_LIGHT))
+        light = plain[0]
+        full = from_lch(light, max_chroma(light, hue) * share, hue)
+        out[name] = 'ff' + lab_hex(mix_lab(plain, full, weight))
+    return out
 
 
 def osd_colours(film, level):
@@ -663,7 +682,7 @@ class Tint:
     def __init__(self, home, cache, prefix, kind, find, none_settle):
         self.cache = cache
         self.kind = kind          # the cache key's start: the same picture may have another colour as the background
-        self.find = find          # logo_colour or poster_colour
+        self.find = find          # logo_colour
         self.none_settle = none_settle  # how long there must be no picture before the accent stands in
         self.fader = Fader(home, prefix)
         self.seen, self.since = None, 0.0
@@ -761,8 +780,6 @@ class FilmColour:
         self.page = Fader(home, PAGE, PAGE_FADE)
         # a new logo often comes in two steps (TMDb Helper's crop): no accent in between
         self.logo = Tint(home, self.cache, 'district.tint.logo.', LOGO, logo_colour, 0.6)
-        self.poster = Tint(home, self.cache, 'district.tint.poster.', COVER, poster_colour, DECODE_SETTLE)
-        self.focus = ''
         self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(skin_string(LAST))
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
@@ -773,6 +790,7 @@ class FilmColour:
         # the picture of the page's title (source), since when they stand, their colour, and whether they are done
         # (nothing more read for them)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
+        self.info, self.info_at = None, 0.0  # (accent's colour, clearlogo's) of the last video info, for the person pages
         self.no_logo = set()  # clearlogos that could not be read (LOGO + path)
         self.fell_back = False  # the title's logo gave no colour: its fanart follows without another wait
         self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done (read)
@@ -801,25 +819,16 @@ class FilmColour:
         return NEUTRAL if self.plain or not self.last else self.last
 
     def show_tints(self, instant=False):
-        for tint in (self.logo, self.poster):
-            tint.show(self.film(), self.look(), instant)
+        self.logo.show(self.film(), self.look(), instant)
 
     def tints(self, values, still, now):
-        """The colours of the clearlogo and the focused card; values: the last of labels(), without them nothing changes."""
-        if not values:
-            waiting = False
-        else:
-            self.focus = values[0] if values[0].isdigit() else ''
-            waiting = False
-            if not still:
-                # Kodi's own pictures (DefaultVideo.png) have no colour to take
-                card = next((art for art in values[2:] if art and not art.startswith('Default')), '')
-                logo = LOGO + values[1]
-                waiting = self.logo.rest(values[1], now, logo in self.reading and logo not in self.found)
-                cover = COVER + card
-                waiting = self.poster.rest(card, now, cover in self.reading and cover not in self.found) or waiting
+        """The colour of the clearlogo; values: the last of labels(), without them nothing changes."""
+        waiting = False
+        if values and not still:
+            logo = LOGO + values[0]
+            waiting = self.logo.rest(values[0], now, logo in self.reading and logo not in self.found)
         self.show_tints()
-        return waiting or self.logo.fader.busy or self.poster.fader.busy
+        return waiting or self.logo.fader.busy
 
     def show(self, instant=False):
         look = self.look()
@@ -830,7 +839,7 @@ class FilmColour:
         colours = panel_colours(self.last, look) if self.last else {}
         self.panels.show(colours)
         if colours:
-            self.page.go({name: colours[name] for name in PAGE_TOKENS}, instant)
+            self.page.go(page_colours(self.last, colours, look[2]), instant)
         if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
@@ -849,8 +858,7 @@ class FilmColour:
         """The info labels this tick needs: the page's title, the focused item's artwork and type."""
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         return (PLAIN,) + TITLE_LABELS + tuple(
-            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + (FOCUS, SHOWN_LOGO) + tuple(
-            'Container(%s).ListItem.%s' % (self.focus or '0', part) for part in CARD)
+            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + (SHOWN_LOGO,)
 
     def settings(self, recheck=False):
         """Read the settings again (every few seconds, and at once on recheck)."""
@@ -924,16 +932,33 @@ class FilmColour:
 
     def update(self, values, now):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
-        extra = 2 + len(CARD)
-        values, tints = values[:-extra], values[-extra:]
+        values, tints = values[:-1], values[-1:]
         busy = self.accent(values, now)
         still = not values or values[0] == 'menu' or values[1] == 'wait'
-        return self.tints(tints, still, now) or busy
+        person = not still and values[1] == 'person' and self.info
+        if person:
+            self.logo.rgb = self.info[1]
+        busy = self.tints(tints, still or person, now) or busy
+        if values:
+            self.keep_info(values[1], still, now)
+        return busy
+
+    def keep_info(self, page, still, now):
+        if page == 'info' and not still:
+            self.info = (self.seen_rgb, self.logo.rgb) if self.done and self.seen_rgb else None
+        elif page not in ('info', 'person', 'wait') and now - self.info_at > INFO_KEPT:
+            self.info = None
+        if page in ('info', 'person', 'wait'):
+            self.info_at = now
 
     def accent(self, values, now):
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
+        kept = None
+        if page == 'person':
+            kept = self.info[0] if self.info and plain != 'menu' else None
+            page = '1' if kept or values[3] else 'wait'  # values[3]: its picture
         still = plain == 'menu' or page == 'wait'  # a dialog over any page, or a title still to come: nothing changes
         if still:
             plain = ''
@@ -952,6 +977,8 @@ class FilmColour:
         player = bool(self.player_rgb) and page == 'player' and not still  # the video is in front: its colour
         if player:
             rgb, plain, self.seen = self.player_rgb, '', None
+        elif kept:
+            rgb, plain, self.seen, self.done = kept, '', None, True
         elif plain == '1':
             if not self.plain_since:
                 self.plain_since = now
@@ -1017,7 +1044,6 @@ class FilmColour:
             self.osds.clear()
             self.osd_panels.show({})
             self.logo.fader.clear()
-            self.poster.fader.clear()
             self.home.clearProperty(PANELS_ON)
             self.panels.show({})
             self.page.clear()
