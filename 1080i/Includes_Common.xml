@@ -11,37 +11,6 @@
 		</definition>
 	</include>
 	<!-- page -->
-	<!-- the video info with the focus below its first row: the blurred art over the whole screen instead of the sharp one -->
-	<include name="DS_RowsBlur">
-		<definition>
-			<control type="group">
-				<visible>$PARAM[on]</visible>
-				<animation type="Visible">
-					<effect type="fade" start="0" end="100" time="450" tween="sine" easing="inout"/>
-				</animation>
-				<animation type="Hidden">
-					<effect type="fade" start="100" end="0" time="600" tween="sine" easing="inout"/>
-				</animation>
-				<control type="image">
-					<left>-60</left>
-					<top>-60</top>
-					<width>2040</width>
-					<height>1200</height>
-					<aspectratio>scale</aspectratio>
-					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="ff959595" background="true">$PARAM[art]</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1920</width>
-					<height>1080</height>
-					<!-- how dark the blurred art is behind the rows: the first two digits, higher is darker -->
-					<texture colordiffuse="80000000">common/white.png</texture>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<!-- the page: a soft gradient in the background colour (Skin settings > Colours, scripts/district_ground.py), by default the grey of the OSD's card -->
 	<include name="DS_GroundImage">
 		<control type="image">
@@ -79,6 +48,43 @@
 			<width>screen_w</width>
 			<height>screen_h</height>
 			<texture colordiffuse="0bffffff">district/page_grain.png</texture>
+		</control>
+	</include>
+	<!-- the same in the colour of the film whose fanart is on show (district_filmcolour.py, FilmColour.show: Window(Home).Property(
+	     district.page.<ground|glow|glow2>), eased from one film's to the next); not there on a plain page (DSPy_Plain) -->
+	<expression name="DS_HasFilmGround">!String.IsEmpty(Window(Home).Property(district.page.ground)) + !String.IsEmpty(Window(Home).Property(district.film.on))</expression>
+	<include name="DS_FilmGround">
+		<control type="group">
+			<visible>$EXP[DS_HasFilmGround]</visible>
+			<include>Anim_FadeVisible</include>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(district.page.ground)]">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(district.page.glow)]">district/ground_glow.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$INFO[Window(Home).Property(district.page.glow2)]">district/ground_glow2.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>screen_w</width>
+				<height>screen_h</height>
+				<texture colordiffuse="0bffffff">district/page_grain.png</texture>
+			</control>
 		</control>
 	</include>
 	<include name="DS_Background">

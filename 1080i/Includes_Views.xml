@@ -3,95 +3,18 @@
 <includes>
 	<!-- a window with nothing to show has no picture behind it (empty): it would be one left over from elsewhere -->
 	<expression name="DS_ListEmpty">Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
-	<!-- the video library's page and the playing song's: the
-	     ground, over it Home's background (Home_Backdrop) of the focused item's fanart, on the song's page of its cover:
-	     its mirrored blur tile (district_host.py, LibTile) in the same place, more blurred and a little darker (DS_BlurDimLib), under the same shades -->
+	<!-- the pages with the film colour (DSPyE_FilmPage) but Home and the info page: the ground, over it the same in the colour of the
+	     focused item's clearlogo or fanart, on the playing song's page of its cover (DS_FilmGround) -->
 	<include name="DS_LibBackground">
-		<param name="own">videos</param>
 		<param name="empty">$EXP[DS_ListEmpty]</param>
 		<definition>
 			<include>DS_GroundImage</include>
-			<include content="DS_LibTileImage">
-				<param name="own" value="$PARAM[own]"/>
-				<param name="empty" value="$PARAM[empty]"/>
-			</include>
-			<include>DS_RainOverlay</include>
-		</definition>
-	</include>
-	<include name="DS_LibTileImage">
-		<param name="own">videos</param>
-		<param name="empty">false</param>
-		<definition>
 			<control type="group">
 				<!-- off in Skin settings > Display (district.lib.noblur) -->
-				<visible>!$EXP[DS_NoLibBlur] + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(district.libtile)) + String.IsEqual(Window(Home).Property(district.libtile.win),$PARAM[own])</visible>
+				<visible>!$EXP[DS_NoLibBlur] + ![$PARAM[empty]]</visible>
 				<include>Anim_FadeVisible</include>
-				<control type="image">
-					<left>-737</left>
-					<top>0</top>
-					<width>2774</width>
-					<height>1640</height>
-					<aspectratio>stretch</aspectratio>
-					<fadetime>250</fadetime>
-					<texture background="true" colordiffuse="$VAR[DS_BlurDimLib]">$INFO[Window(Home).Property(district.libtile)]</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1760</width>
-					<height>1080</height>
-					<texture colordiffuse="$VAR[DS_HomeGroundLeft]">district/fade_left_top.png</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>150</top>
-					<width>1920</width>
-					<height>610</height>
-					<aspectratio>stretch</aspectratio>
-					<texture colordiffuse="$VAR[DS_HomeGroundFloor]">district/fade_floor.png</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>760</top>
-					<width>1920</width>
-					<height>320</height>
-					<texture colordiffuse="$VAR[DS_HomeGroundFloor]">district/floor.png</texture>
-				</control>
-				<include>DS_ShadeTopRight</include>
+				<include>DS_FilmGround</include>
 			</control>
-		</definition>
-	</include>
-	<!-- the add-on pages' picture: the blurred fanart of the focused item (district_host.py, LibBlur), dimmed so that the
-	     text on it stays readable -->
-	<include name="DS_LibBlurImage">
-		<param name="empty">false</param>
-		<param name="own"/>
-		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>screen_w</width>
-				<height>screen_h</height>
-				<aspectratio>scale</aspectratio>
-				<!-- off in Skin settings > Display (district.lib.noblur) -->
-				<visible>!$EXP[DS_NoLibBlur] + ![$PARAM[empty]] + !String.IsEmpty(Window(Home).Property(district.libblur)) + String.IsEqual(Window(Home).Property(district.libblur.win),$PARAM[own])</visible>
-				<fadetime>250</fadetime>
-				<include>Anim_FadeVisible</include>
-				<texture background="true" colordiffuse="d_backdropdim">$INFO[Window(Home).Property(district.libblur)]</texture>
-			</control>
-		</definition>
-	</include>
-	<!-- the add-on pages (programs, add-on browser): the blurred fanart of the window's own focused item; without
-	     one the plain ground, never the picture of another window (own: its name in DSPy_LibWin) -->
-	<include name="DS_PageBackground">
-		<param name="empty">false</param>
-		<param name="own"/>
-		<definition>
-			<include>DS_GroundImage</include>
-			<include content="DS_LibBlurImage">
-				<param name="empty" value="$PARAM[empty]"/>
-				<param name="own" value="$PARAM[own]"/>
-			</include>
 			<include>DS_RainOverlay</include>
 		</definition>
 	</include>
@@ -100,10 +23,6 @@
 		<include>DS_GroundImage</include>
 		<include>DS_RainOverlay</include>
 	</include>
-	<variable name="DS_PageArt">
-		<value condition="ListItem.IsParentFolder"/>
-		<value>$INFO[ListItem.Art(fanart)]</value>
-	</variable>
 	<!-- the card behind a list of the library's windows, as Favourites, Programs ...
 	     have it (Misc_MediaWindow): beside the detail panel (narrow), or around a view over the whole width (wide) -->
 	<include name="DS_LibCard">

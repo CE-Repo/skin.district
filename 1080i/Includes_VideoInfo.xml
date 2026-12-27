@@ -45,36 +45,11 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<!-- the page's blurred art: of exactly the picture shown top right (district_host.py, InfoBlur), as TMDb Helper never
-	     blurs the online fanart of Cycle fanart; its own blur until ours is there and without PIL. Person pages: of the
-	     art shown there (VidInfo_PersonArtNow), once there is one of this page (district.personblur; never the last title's). -->
-	<expression name="VidInfo_HasPersonBlur">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(district.infoblur)) + !String.IsEmpty(Window(Home).Property(district.personblur)) + String.IsEqual(Window(Home).Property(district.personblur),Window(Home).Property(district.personfanart))</expression>
-	<variable name="VidInfo_Blur">
-		<value condition="$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(district.infoblur))]">$INFO[Window(Home).Property(district.infoblur)]</value>
-		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
-	</variable>
 	<!-- the backdrop of films, shows and person pages, as Home's (Includes_Home.xml, Home_Backdrop): the fanart top right (left, w, h),
-	     fading out to the left into its own blurred, mirrored picture (the tile: twice the fanart's size, the blur right behind
-	     the fanart), a little darker under the text, darker at the bottom; the fanart fades out there as well
-	     (fanart_mask_home.png, made for these measures). The measures are Home's, so that both pages look the same: change them
-	     in both. Without the ambient background (DS_NoAmbient) black, as Home. floor: bottom_top + bottom_h, else a line shows.
-	     tile_*: left - w, 2 w, 2 h; dim_w: (left + 0.32 w) / 0.62; bottom_*: ends 60 above h, as the mask -->
+	     fading out to the left and at the bottom into the ground in its own colour (fanart_mask_home.png, made for these measures).
+	     The measures are Home's, so that both pages look the same: change them in both. Without the ambient background
+	     (DS_NoAmbient) black, as Home -->
 	<expression name="VidInfo_NoArt">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(district.infofanart)) + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)</expression>
-	<!-- the tile of the picture on show (district_host.py, InfoTile), never the last page's -->
-	<expression name="VidInfo_OwnTile">!String.IsEmpty(Window(Home).Property(district.infotile)) + !$EXP[VidInfo_IsPerson] + [String.IsEmpty(Window(Home).Property(district.infofanart)) | String.IsEqual(Window(Home).Property(district.infotile.src),Window(Home).Property(district.infofanart))]</expression>
-	<expression name="VidInfo_HelperTile">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(district.infotile)) + $EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</expression>
-	<!-- person pages: of their art (district_host.py, PersonTile), none before there is any -->
-	<expression name="VidInfo_HasPersonTile">$EXP[VidInfo_IsPerson] + !String.IsEmpty(Window(Home).Property(district.persontile)) + !String.IsEmpty(Window(Home).Property(district.personfanart))</expression>
-	<expression name="VidInfo_HasTile">$EXP[VidInfo_OwnTile] | $EXP[VidInfo_HelperTile]</expression>
-	<variable name="VidInfo_Tile">
-		<value condition="$EXP[VidInfo_HasPersonTile]">$INFO[Window(Home).Property(district.persontile)]</value>
-		<value condition="$EXP[VidInfo_OwnTile]">$INFO[Window(Home).Property(district.infotile)]</value>
-		<value condition="$EXP[VidInfo_HelperTile]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage),,-tiled.jpg]</value>
-	</variable>
-	<variable name="VidInfo_TileDim">
-		<value condition="$EXP[VidInfo_HelperTile]">$VAR[DS_BlurDimHelper]</value>
-		<value>$VAR[DS_BlurDim]</value>
-	</variable>
 	<!-- the info page opened with the Infos button of Home's spotlight: the page fades in as a whole (Anim_PageOpen), its
 	     pictures do not fade once more.
 	     A fadetime also fades the first picture in and takes no condition, so those pictures are there twice -->
@@ -83,58 +58,8 @@
 		<param name="left">650</param>
 		<param name="w">1387</param>
 		<param name="h">820</param>
-		<param name="tile_left">-737</param>
-		<param name="tile_w">2774</param>
-		<param name="tile_h">1640</param>
-		<param name="dim_w">1760</param>
-		<param name="bottom_top">150</param>
-		<param name="bottom_h">610</param>
-		<param name="floor">760</param>
 		<param name="mask">fanart_mask_home</param>
 		<definition>
-			<!-- VidInfo_Instant: the same tile without a fade underneath -->
-			<control type="image">
-				<left>$PARAM[tile_left]</left>
-				<top>0</top>
-				<width>$PARAM[tile_w]</width>
-				<height>$PARAM[tile_h]</height>
-				<aspectratio>stretch</aspectratio>
-				<texture background="true" colordiffuse="$VAR[VidInfo_TileDim]">$VAR[VidInfo_Tile]</texture>
-				<visible>[$EXP[VidInfo_Instant]] + !$EXP[DS_NoAmbient]</visible>
-			</control>
-			<control type="image">
-				<left>$PARAM[tile_left]</left>
-				<top>0</top>
-				<width>$PARAM[tile_w]</width>
-				<height>$PARAM[tile_h]</height>
-				<aspectratio>stretch</aspectratio>
-				<fadetime>250</fadetime>
-				<texture background="true" colordiffuse="$VAR[VidInfo_TileDim]">$VAR[VidInfo_Tile]</texture>
-				<visible>!$EXP[DS_NoAmbient]</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>$PARAM[dim_w]</width>
-				<height>1080</height>
-				<texture colordiffuse="$VAR[DS_HomeGroundLeft]">district/fade_left_top.png</texture>
-			</control>
-			<!-- the lower part: the tile goes on under the rows, darker (DS_InfoGroundFloor) -->
-			<control type="image">
-				<left>0</left>
-				<top>$PARAM[bottom_top]</top>
-				<width>1920</width>
-				<height>$PARAM[bottom_h]</height>
-				<aspectratio>stretch</aspectratio>
-				<texture colordiffuse="$VAR[DS_InfoGroundFloor]">district/fade_floor.png</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>$PARAM[floor]</top>
-				<width>1920</width>
-				<height>700</height>
-				<texture colordiffuse="$VAR[DS_InfoGroundFloor]">district/floor.png</texture>
-			</control>
 			<control type="image">
 				<left>$PARAM[left]</left>
 				<top>0</top>
@@ -159,7 +84,6 @@
 			<include>DS_ShadeTopRight</include>
 		</definition>
 	</include>
-	<expression name="VidInfo_HasBlur">$EXP[VidInfo_HasPersonBlur] | [!$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.infoblur)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))]]</expression>
 	<variable name="VidInfo_CastHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
 		<value>$LOCALIZE[31372]</value>
