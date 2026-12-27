@@ -2115,41 +2115,38 @@
 	<expression name="DSOSD_BookmarkButtons">Control.HasFocus(2) | Control.HasFocus(3) | Control.HasFocus(4)</expression>
 	<!-- one of them: round with its icon like the buttons of the OSD, on a circle of glass. Left: the last chapter, right: the
 	     first. After a click the list has the focus, at the place where the film is -->
+	<!-- icon_top: top + 21. The button stands at the top of the definition: Kodi fills in <nested/> only there, not deeper -->
 	<include name="DSOSD_BookmarkButton">
 		<definition>
-			<control type="group">
+			<control type="button" id="$PARAM[id]">
 				<top>$PARAM[top]</top>
 				<width>75</width>
 				<height>75</height>
+				<label/>
+				<texturefocus colordiffuse="$VAR[DS_GlassFocus]">district/circle_64.png</texturefocus>
+				<texturenofocus colordiffuse="$VAR[DS_BtnGlass]">district/circle_64.png</texturenofocus>
+				<!-- never to an empty list: a SetFocus that fails goes on to the OSD below and takes its focus -->
+				<onleft condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,$INFO[Container(11).NumItems],absolute)</onleft>
+				<onright condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,0,absolute)</onright>
+				<onclick condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11)</onclick>
 				<visible>$PARAM[visible]</visible>
-				<control type="button" id="$PARAM[id]">
-					<width>75</width>
-					<height>75</height>
-					<label/>
-					<texturefocus colordiffuse="$VAR[DS_GlassFocus]">district/circle_64.png</texturefocus>
-					<texturenofocus colordiffuse="$VAR[DS_BtnGlass]">district/circle_64.png</texturenofocus>
-					<!-- never to an empty list: a SetFocus that fails goes on to the OSD below and takes its focus -->
-					<onleft condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,$INFO[Container(11).NumItems],absolute)</onleft>
-					<onright condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,0,absolute)</onright>
-					<onclick condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11)</onclick>
-					<nested/>
-				</control>
-				<control type="image">
-					<centerleft>37.5</centerleft>
-					<centertop>37.5</centertop>
-					<width>33</width>
-					<height>33</height>
-					<texture colordiffuse="$VAR[DS_Ink]">$PARAM[icon]</texture>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="image">
-					<centerleft>37.5</centerleft>
-					<centertop>37.5</centertop>
-					<width>33</width>
-					<height>33</height>
-					<texture colordiffuse="$VAR[DS_GlassText]">$PARAM[icon]</texture>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-				</control>
+				<nested/>
+			</control>
+			<control type="image">
+				<left>21</left>
+				<top>$PARAM[icon_top]</top>
+				<width>33</width>
+				<height>33</height>
+				<texture colordiffuse="$VAR[DS_Ink]">$PARAM[icon]</texture>
+				<visible>[$PARAM[visible]] + !Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="image">
+				<left>21</left>
+				<top>$PARAM[icon_top]</top>
+				<width>33</width>
+				<height>33</height>
+				<texture colordiffuse="$VAR[DS_GlassText]">$PARAM[icon]</texture>
+				<visible>[$PARAM[visible]] + Control.HasFocus($PARAM[id])</visible>
 			</control>
 		</definition>
 	</include>
@@ -2185,6 +2182,21 @@
 					<width>423</width>
 					<height>239</height>
 					<texture colordiffuse="2effffff">district/edge_land_423x239.png</texture>
+				</control>
+				<!-- its name and time -->
+				<control type="image">
+					<left>0</left>
+					<top>257</top>
+					<width>150</width>
+					<height>16</height>
+					<texture colordiffuse="1fffffff">district/bar_150x16.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>286</top>
+					<width>96</width>
+					<height>14</height>
+					<texture colordiffuse="1fffffff">district/bar_96x14.png</texture>
 				</control>
 			</control>
 		</definition>
