@@ -542,12 +542,13 @@
 	     of plot (DSOSD_Plot shows four then); three lines are as high as a logo -->
 	<include name="DSOSD_BadgeLift">
 		<param name="logo">$EXP[DS_LogoOSD]</param>
+		<param name="notitle">$EXP[DSOSD_NoTitle]</param>
 		<!-- without any title -->
 		<param name="up">-100</param>
 		<definition>
-			<animation effect="slide" end="0,$PARAM[up]" time="0" condition="$EXP[DSOSD_NoTitle]">Conditional</animation>
-			<animation effect="slide" end="0,-35" time="0" condition="![$PARAM[logo]] + !$EXP[DSOSD_NoTitle] + !Integer.IsGreater(Container(7774).NumPages,1)">Conditional</animation>
-			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + !$EXP[DSOSD_NoTitle] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
+			<animation effect="slide" end="0,$PARAM[up]" time="0" condition="$PARAM[notitle]">Conditional</animation>
+			<animation effect="slide" end="0,-35" time="0" condition="![$PARAM[logo]] + ![$PARAM[notitle]] + !Integer.IsGreater(Container(7774).NumPages,1)">Conditional</animation>
+			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + ![$PARAM[notitle]] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
 		</definition>
 	</include>
 	<!-- the seek bar (DialogSeekBar.xml) has settings of its own: Skin settings > Seek bar, district.seek.*. It shows the plot too (off:
@@ -667,6 +668,8 @@
 	<include name="DSOSD_Headline">
 		<param name="label">$VAR[OSD_Title]</param>
 		<param name="logo">$EXP[DS_LogoOSD]</param>
+		<param name="logo_img">$VAR[DS_LogoImgOSD]</param>
+		<param name="notitle">$EXP[DSOSD_NoTitle]</param>
 		<param name="width">1060</param>
 		<definition>
 			<control type="textbox" id="7772">
@@ -705,7 +708,7 @@
 				<font>title_info_50</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)</visible>
+				<visible>![$PARAM[notitle]] + ![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)</visible>
 			</control>
 			<control type="label">
 				<left>0</left>
@@ -716,7 +719,7 @@
 				<font>title_info_42</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + Integer.IsGreater(Container(7772).NumPages,1) + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
+				<visible>![$PARAM[notitle]] + ![$PARAM[logo]] + Integer.IsGreater(Container(7772).NumPages,1) + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -727,7 +730,7 @@
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<aligny>top</aligny>
 				<label>$PARAM[label]</label>
-				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)</visible>
+				<visible>![$PARAM[notitle]] + ![$PARAM[logo]] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -739,7 +742,7 @@
 				<aligny>top</aligny>
 				<autoscroll delay="6000" time="2000" repeat="10000">true</autoscroll>
 				<label>$PARAM[label]</label>
-				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + Integer.IsGreater(Container(7773).NumPages,1)</visible>
+				<visible>![$PARAM[notitle]] + ![$PARAM[logo]] + Integer.IsGreater(Container(7773).NumPages,1)</visible>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -748,7 +751,7 @@
 				<height>86</height>
 				<aspectratio align="left" aligny="top">keep</aspectratio>
 				<fadetime>280</fadetime>
-				<texture background="true">$VAR[DS_LogoImgOSD]</texture>
+				<texture background="true">$PARAM[logo_img]</texture>
 				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
@@ -757,8 +760,9 @@
 	<expression name="DSOSD_PosterOff">Skin.HasSetting(district.osd.noposter)</expression>
 	<include name="Anim_PosterAway">
 		<param name="by">-224</param>
+		<param name="off">$EXP[DSOSD_PosterOff]</param>
 		<definition>
-			<animation effect="slide" end="$PARAM[by],0" time="0" condition="$EXP[DSOSD_PosterOff]">Conditional</animation>
+			<animation effect="slide" end="$PARAM[by],0" time="0" condition="$PARAM[off]">Conditional</animation>
 		</definition>
 	</include>
 	<!-- poster | logo or title, badges with weather and time, (plot: VideoOSD.xml), ratings -->
@@ -1196,9 +1200,9 @@
 	<!-- a film: "Paused" is the first badge, before the resolution, as on the music page (DSOSD_BadgesMusic) -->
 	<expression name="DSOSD_PausedBadge">Player.HasVideo + Player.Paused</expression>
 	<expression name="DSOSD_PausedOnly">Player.Paused + String.IsEmpty(Player.SeekNumeric) + !$EXP[OSD_HasSkipStep] + !$EXP[DSOSD_Buffering]</expression>
-	<!-- at the right end: the total length, or what is left of it (Skin settings > Video OSD, district.osd.time) -->
+	<!-- at the right end: the total length, or what is left of it (Skin settings > Video OSD, district.osd.time; for music > Music OSD, district.mosd.time) -->
 	<variable name="DSOSD_TotalTime">
-		<value condition="String.IsEqual(Skin.String(district.osd.time),left) + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
+		<value condition="[[!Player.HasAudio + String.IsEqual(Skin.String(district.osd.time),left)] | [Player.HasAudio + String.IsEqual(Skin.String(district.mosd.time),left)]] + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
 		<value>$INFO[Player.Duration]</value>
 	</variable>
 	<!-- in the seek bar (Skin settings > Seek bar, district.seek.time) -->
@@ -1210,8 +1214,8 @@
 		<param name="total">$VAR[DSOSD_TotalTime]</param>
 		<!-- end: in the Video OSD only while the badges do not show it -->
 		<param name="end">$EXP[DSOSD_RowEnd]</param>
-		<!-- state: the badge beside the time (a jump, fast forward ...); a film that is only paused has its badge before the resolution -->
-		<param name="state">$EXP[DSOSD_HasState] + ![$EXP[DSOSD_PausedBadge] + $EXP[DSOSD_PausedOnly]]</param>
+		<!-- state: the badge beside the time (a jump, fast forward ...); a film or song that is only paused has its badge before the resolution -->
+		<param name="state">$EXP[DSOSD_HasState] + ![[$EXP[DSOSD_PausedBadge] | Player.HasAudio] + $EXP[DSOSD_PausedOnly]]</param>
 		<definition>
 			<include content="DSOSD_TimeLine">
 				<param name="ink" value="00ffffff"/>

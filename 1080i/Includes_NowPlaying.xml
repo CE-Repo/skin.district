@@ -39,32 +39,53 @@
 		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
 		<value>$LOCALIZE[31600]</value>
 	</variable>
+	<!-- Skin settings > Music OSD (district.mosd.*). title: empty = the song's title; logo = the artist's logo, title, artist and album then
+	     stand below it; none = neither -->
+	<variable name="NP_LogoImg">
+		<value condition="!String.IsEmpty(Player.Art(artist.clearlogo))">$INFO[Player.Art(artist.clearlogo)]</value>
+		<value condition="!String.IsEmpty(Player.Art(albumartist.clearlogo))">$INFO[Player.Art(albumartist.clearlogo)]</value>
+		<value>$INFO[Player.Art(clearlogo)]</value>
+	</variable>
+	<expression name="NP_Logo">String.IsEqual(Skin.String(district.mosd.title),logo) + [!String.IsEmpty(Player.Art(artist.clearlogo)) | !String.IsEmpty(Player.Art(albumartist.clearlogo)) | !String.IsEmpty(Player.Art(clearlogo))]</expression>
+	<expression name="NP_NoTitle">String.IsEqual(Skin.String(district.mosd.title),none)</expression>
+	<expression name="NP_NoCover">Skin.HasSetting(district.mosd.nocover)</expression>
+	<variable name="NP_Line1">
+		<value condition="$EXP[NP_Logo]">$INFO[MusicPlayer.Title]</value>
+		<value>$INFO[MusicPlayer.Artist]</value>
+	</variable>
+	<variable name="NP_Line2">
+		<value condition="$EXP[NP_Logo] + !String.IsEmpty(MusicPlayer.Artist)">$INFO[MusicPlayer.Artist]$INFO[MusicPlayer.Album,  ·  ,]</value>
+		<value>$INFO[MusicPlayer.Album]</value>
+	</variable>
 	<include name="DSOSD_BadgesMusic">
-		<control type="grouplist">
-			<left>0</left>
-			<top>0</top>
-			<width>862</width>
-			<height>36</height>
-			<!-- "Paused" fades in before the others, as in the Video OSD -->
-			<include>Anim_PausedRoom</include>
-			<orientation>horizontal</orientation>
-			<itemgap>10</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<include content="DSOSD_PausedLead">
-				<include>Anim_PausedStill</include>
-			</include>
-			<include content="DSOSD_Lead">
-				<param name="label" value="$VAR[NP_Lead]"/>
-				<param name="visible" value="Integer.IsGreater(MusicPlayer.PlaylistLength,1)"/>
-			</include>
-			<include content="DSOSD_Badge">
-				<param name="label" value="$VAR[NP_Codec]"/>
-				<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
-			</include>
-			<include content="DSOSD_Badge">
-				<param name="label" value="$INFO[MusicPlayer.SampleRate,, kHz]"/>
-				<param name="visible" value="!String.IsEmpty(MusicPlayer.SampleRate)"/>
-			</include>
+		<control type="group">
+			<include content="Anim_PosterAway"><param name="by" value="-322"/><param name="off" value="$EXP[NP_NoCover]"/></include>
+			<control type="grouplist">
+				<left>0</left>
+				<top>0</top>
+				<width>862</width>
+				<height>36</height>
+				<!-- "Paused" fades in before the others, as in the Video OSD -->
+				<include>Anim_PausedRoom</include>
+				<orientation>horizontal</orientation>
+				<itemgap>10</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="DSOSD_PausedLead">
+					<include>Anim_PausedStill</include>
+				</include>
+				<include content="DSOSD_Lead">
+					<param name="label" value="$VAR[NP_Lead]"/>
+					<param name="visible" value="Integer.IsGreater(MusicPlayer.PlaylistLength,1)"/>
+				</include>
+				<include content="DSOSD_Badge">
+					<param name="label" value="$VAR[NP_Codec]"/>
+					<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
+				</include>
+				<include content="DSOSD_Badge">
+					<param name="label" value="$INFO[MusicPlayer.SampleRate,, kHz]"/>
+					<param name="visible" value="!String.IsEmpty(MusicPlayer.SampleRate)"/>
+				</include>
+			</control>
 		</control>
 		<control type="grouplist">
 			<left>718</left>
@@ -132,46 +153,72 @@
 			<include content="DSOSD_Head">
 				<param name="top" value="518"/>
 				<param name="title" value="$INFO[MusicPlayer.Title]"/>
-				<param name="clock" value="false"/>
+				<param name="head_w" value="1150"/>
+				<param name="clock_when" value="!$EXP[NP_NoTitle]"/>
+				<param name="logo" value="$EXP[NP_Logo]"/>
+				<param name="logo_img" value="$VAR[NP_LogoImg]"/>
+				<param name="notitle" value="$EXP[NP_NoTitle]"/>
+				<param name="nocover" value="$EXP[NP_NoCover]"/>
 			</include>
 			<control type="label">
 				<left>402</left>
 				<top>662</top>
+				<!-- without any title: in the middle between badges and the next song -->
 				<include content="DSOSD_BadgeLift">
-					<param name="logo" value="false"/>
+					<param name="logo" value="$EXP[NP_Logo]"/>
+					<param name="notitle" value="$EXP[NP_NoTitle]"/>
+					<param name="up" value="-35"/>
 				</include>
+				<include content="Anim_PosterAway"><param name="by" value="-322"/><param name="off" value="$EXP[NP_NoCover]"/></include>
 				<width>1438</width>
 				<height>40</height>
 				<font>ui_26_semibold</font>
-				<label>$INFO[MusicPlayer.Artist]</label>
+				<label>$VAR[NP_Line1]</label>
 			</control>
 			<control type="label">
 				<left>402</left>
 				<top>702</top>
+				<!-- without any title: in the middle between badges and the next song -->
 				<include content="DSOSD_BadgeLift">
-					<param name="logo" value="false"/>
+					<param name="logo" value="$EXP[NP_Logo]"/>
+					<param name="notitle" value="$EXP[NP_NoTitle]"/>
+					<param name="up" value="-35"/>
 				</include>
+				<include content="Anim_PosterAway"><param name="by" value="-322"/><param name="off" value="$EXP[NP_NoCover]"/></include>
 				<width>1438</width>
 				<height>36</height>
 				<font>ui_24</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$INFO[MusicPlayer.Album]</label>
+				<label>$VAR[NP_Line2]</label>
 			</control>
+			<!-- without any title weather and time stand here, else at the top right (DSOSD_Clock) -->
 			<include content="DSOSD_ClockLine">
 				<param name="top" value="774"/>
+				<param name="stack" value="false"/>
+				<param name="when" value="$EXP[NP_NoTitle]"/>
 			</include>
 			<include content="DSOSD_NextLine">
 				<param name="top" value="774"/>
 				<param name="width" value="1160"/>
 				<param name="label_w" value="1124"/>
 				<param name="label" value="$INFO[MusicPlayer.offset(1).Title]$INFO[MusicPlayer.offset(1).Artist,  ·  ,]"/>
-				<param name="visible" value="$EXP[NP_HasNext]"/>
+				<param name="nocover" value="$EXP[NP_NoCover]"/>
+				<param name="visible" value="$EXP[NP_HasNext] + $EXP[NP_NoTitle]"/>
+			</include>
+			<include content="DSOSD_NextLine">
+				<param name="top" value="774"/>
+				<param name="width" value="1438"/>
+				<param name="label_w" value="1402"/>
+				<param name="label" value="$INFO[MusicPlayer.offset(1).Title]$INFO[MusicPlayer.offset(1).Artist,  ·  ,]"/>
+				<param name="nocover" value="$EXP[NP_NoCover]"/>
+				<param name="visible" value="$EXP[NP_HasNext] + !$EXP[NP_NoTitle]"/>
 			</include>
 			<control type="label">
 				<left>402</left>
 				<top>774</top>
 				<width>1160</width>
 				<height>40</height>
+				<include content="Anim_PosterAway"><param name="by" value="-322"/><param name="off" value="$EXP[NP_NoCover]"/></include>
 				<font>ui_22</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<visible>!MusicPlayer.HasNext + Integer.IsGreater(MusicPlayer.PlaylistLength,1)</visible>
@@ -188,9 +235,10 @@
 	</include>
 	<include name="NP_Bar">
 		<param name="state">$EXP[DSOSD_HasState]</param>
+		<param name="bubble">true</param>
 		<definition>
 			<include>DSOSD_Bar</include>
-			<include content="DSOSD_Bubble">
+			<include content="DSOSD_Bubble" condition="$PARAM[bubble]">
 				<param name="visible" value="Player.SeekEnabled + [$EXP[OSD_SeekActive] | Player.Forwarding | Player.Rewinding]"/>
 			</include>
 			<include content="DSOSD_TimeRow">
@@ -217,25 +265,29 @@
 				<top>848</top>
 				<width>page_width</width>
 				<height>96</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>96</width>
-					<height>96</height>
-					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>96</width>
-					<height>96</height>
-					<aspectratio scalediffuse="false">scale</aspectratio>
-					<texture background="true" diffuse="district/mask_cover_76.png" fallback="district/icons/music_l.png">$INFO[Player.Art(thumb)]</texture>
+				<control type="group">
+					<visible>!$EXP[NP_NoCover]</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>96</width>
+						<height>96</height>
+						<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>96</width>
+						<height>96</height>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture background="true" diffuse="district/mask_cover_76.png" fallback="district/icons/music_l.png">$INFO[Player.Art(thumb)]</texture>
+					</control>
 				</control>
 				<control type="label">
 					<left>124</left>
 					<top>8</top>
-					<width>1200</width>
+					<width>1060</width>
+					<include content="Anim_PosterAway"><param name="by" value="-124"/><param name="off" value="$EXP[NP_NoCover]"/></include>
 					<height>40</height>
 					<font>ui_26_semibold</font>
 					<label>$INFO[MusicPlayer.Title]</label>
@@ -243,7 +295,8 @@
 				<control type="label">
 					<left>124</left>
 					<top>48</top>
-					<width>1200</width>
+					<width>1060</width>
+					<include content="Anim_PosterAway"><param name="by" value="-124"/><param name="off" value="$EXP[NP_NoCover]"/></include>
 					<height>40</height>
 					<font>ui_22</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
@@ -261,9 +314,18 @@
 					<visible>Visualisation.HasPresets</visible>
 				</control>
 			</control>
+			<!-- as in the seek bar: "Paused", a jump ... with weather and time in one line -->
+			<include content="DSOSD_ClockLine">
+				<param name="top" value="856"/>
+				<param name="stack" value="false"/>
+				<include>DSOSD_StateParts</include>
+			</include>
 			<control type="group">
 				<top>132</top>
-				<include content="NP_Bar"/>
+				<include content="NP_Bar">
+					<param name="state" value="false"/>
+					<param name="bubble" value="false"/>
+				</include>
 			</control>
 		</control>
 	</include>

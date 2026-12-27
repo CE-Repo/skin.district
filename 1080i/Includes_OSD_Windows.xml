@@ -94,26 +94,29 @@
 		</control>
 	</include>
 	<include name="DSOSD_BadgesStatsMusic">
-		<control type="grouplist">
-			<left>0</left>
-			<top>0</top>
-			<width>1342</width>
-			<height>36</height>
-			<!-- "Paused" fades in before the others, as in the Video OSD -->
-			<include>Anim_PausedRoom</include>
-			<orientation>horizontal</orientation>
-			<itemgap>10</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<include content="DSOSD_PausedLead">
-				<include>Anim_PausedStill</include>
-			</include>
-			<include content="DSOSD_Lead">
-				<param name="label" value="$LOCALIZE[31616]"/>
-			</include>
-			<include content="DSOSD_Badge">
-				<param name="label" value="$INFO[MusicPlayer.Codec]"/>
-				<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
-			</include>
+		<control type="group">
+			<include content="Anim_PosterAway"><param name="by" value="-322"/><param name="off" value="$EXP[NP_NoCover]"/></include>
+			<control type="grouplist">
+				<left>0</left>
+				<top>0</top>
+				<width>1342</width>
+				<height>36</height>
+				<!-- "Paused" fades in before the others, as in the Video OSD -->
+				<include>Anim_PausedRoom</include>
+				<orientation>horizontal</orientation>
+				<itemgap>10</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="DSOSD_PausedLead">
+					<include>Anim_PausedStill</include>
+				</include>
+				<include content="DSOSD_Lead">
+					<param name="label" value="$LOCALIZE[31616]"/>
+				</include>
+				<include content="DSOSD_Badge">
+					<param name="label" value="$INFO[MusicPlayer.Codec]"/>
+					<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
+				</include>
+			</control>
 		</control>
 	</include>
 	<include name="DSOSD_BadgesChannel">
@@ -196,9 +199,10 @@
 	     it. crowded: the window has a line of ratings, where they stand without any title (DSOSD_NextUp) -->
 	<include name="DSOSD_Clock">
 		<param name="crowded">false</param>
+		<param name="when">true</param>
 		<definition>
 			<control type="group">
-				<visible>![[$PARAM[crowded]] + $EXP[DSOSD_NoTitle]]</visible>
+				<visible>![[$PARAM[crowded]] + $EXP[DSOSD_NoTitle]] + [$PARAM[when]]</visible>
 				<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall] | [$EXP[DSOSD_ShowBoth] + !$EXP[DSOSD_ClockRow] + [$EXP[DSOSD_SubsOpen] | [$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,1)]]]" reversible="true">
 					<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
 				</animation>
@@ -223,6 +227,54 @@
 				</include>
 			</control>
 		</definition>
+	</include>
+	<!-- before weather and time in a line (DSOSD_ClockLine): what goes on, with its symbol -->
+	<include name="DSOSD_StateParts">
+		<!-- "Paused" is always there and only fades: at the outer end its empty place does no harm -->
+		<control type="image">
+			<top>8</top>
+			<width>26</width>
+			<height>26</height>
+			<include>Anim_PausedSoft</include>
+			<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/pause.png</texture>
+		</control>
+		<control type="label">
+			<width max="450">auto</width>
+			<height>40</height>
+			<font>ui_26_semibold</font>
+			<textcolor>$VAR[DS_BtnInk]</textcolor>
+			<include>Anim_PausedSoft</include>
+			<label>$LOCALIZE[31536]</label>
+		</control>
+		<control type="image">
+			<top>10</top>
+			<width>2</width>
+			<height>20</height>
+			<include>Anim_PausedSoft</include>
+			<texture colordiffuse="59ffffff">common/white.png</texture>
+		</control>
+		<control type="image">
+			<top>8</top>
+			<width>26</width>
+			<height>26</height>
+			<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
+			<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DSOSD_StateIcon]</texture>
+		</control>
+		<control type="label">
+			<width max="450">auto</width>
+			<height>40</height>
+			<font>ui_26_semibold</font>
+			<textcolor>$VAR[DS_BtnInk]</textcolor>
+			<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
+			<label>$VAR[DSOSD_State]</label>
+		</control>
+		<control type="image">
+			<top>10</top>
+			<width>2</width>
+			<height>20</height>
+			<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
+			<texture colordiffuse="59ffffff">common/white.png</texture>
+		</control>
 	</include>
 	<!-- the same at the end of a lower line, where the window has one. stack: false where there is no room for the second line: weather |
 	     time. when: its visibility -->
@@ -308,11 +360,11 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Skin settings > Video OSD (district.osd.corner): clock, weather or (unset) both; one of them always shows: without weather
+	<!-- Skin settings > Video OSD (district.osd.corner), for music > Music OSD (district.mosd.corner): clock, weather or (unset) both; one of them always shows: without weather
 	     data the clock -->
-	<expression name="DSOSD_ShowWeather">$EXP[DS_HasWeather] + !String.IsEqual(Skin.String(district.osd.corner),clock)</expression>
-	<expression name="DSOSD_ShowClock">!$EXP[DS_HasWeather] | !String.IsEqual(Skin.String(district.osd.corner),weather)</expression>
-	<expression name="DSOSD_ShowBoth">$EXP[DS_HasWeather] + String.IsEmpty(Skin.String(district.osd.corner))</expression>
+	<expression name="DSOSD_ShowWeather">$EXP[DS_HasWeather] + ![[!Player.HasAudio + String.IsEqual(Skin.String(district.osd.corner),clock)] | [Player.HasAudio + String.IsEqual(Skin.String(district.mosd.corner),clock)]]</expression>
+	<expression name="DSOSD_ShowClock">!$EXP[DS_HasWeather] | ![[!Player.HasAudio + String.IsEqual(Skin.String(district.osd.corner),weather)] | [Player.HasAudio + String.IsEqual(Skin.String(district.mosd.corner),weather)]]</expression>
+	<expression name="DSOSD_ShowBoth">$EXP[DS_HasWeather] + [[!Player.HasAudio + String.IsEmpty(Skin.String(district.osd.corner))] | [Player.HasAudio + String.IsEmpty(Skin.String(district.mosd.corner))]]</expression>
 	<!-- Skin settings > Seek bar (district.seek.corner) -->
 	<expression name="DSOSD_SeekWeather">$EXP[DS_HasWeather] + !String.IsEqual(Skin.String(district.seek.corner),clock)</expression>
 	<expression name="DSOSD_SeekClock">!$EXP[DS_HasWeather] | !String.IsEqual(Skin.String(district.seek.corner),weather)</expression>
@@ -374,6 +426,12 @@
 		<param name="badges">DSOSD_BadgesMusic</param>
 		<param name="title"></param>
 		<param name="clock">true</param>
+		<param name="clock_when">true</param>
+		<!-- logo, notitle: instead of the title a logo or nothing; nocover: without the picture, what stands beside it moves to the edge -->
+		<param name="logo">false</param>
+		<param name="logo_img"></param>
+		<param name="notitle">false</param>
+		<param name="nocover">false</param>
 		<!-- the title; with the clock beside it narrower -->
 		<param name="head_w">1438</param>
 		<definition>
@@ -382,29 +440,35 @@
 				<top>$PARAM[top]</top>
 				<width>page_width</width>
 				<height>294</height>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>294</width>
-					<height>294</height>
-					<texture diffuse="district/mask_cover_332.png" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
-				</control>
-				<include>$PARAM[art]</include>
-				<!-- a fine edge, as around the cards: a dark cover would vanish in the gradient -->
-				<control type="image">
-					<left>-1</left>
-					<top>-1</top>
-					<width>592</width>
-					<height>592</height>
-					<texture border="40" colordiffuse="2effffff">district/ring_28.png</texture>
-					<include>DS_Half</include>
+				<control type="group">
+					<visible>![$PARAM[nocover]]</visible>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>294</width>
+						<height>294</height>
+						<texture diffuse="district/mask_cover_332.png" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
+					</control>
+					<include>$PARAM[art]</include>
+					<!-- a fine edge, as around the cards: a dark cover would vanish in the gradient -->
+					<control type="image">
+						<left>-1</left>
+						<top>-1</top>
+						<width>592</width>
+						<height>592</height>
+						<texture border="40" colordiffuse="2effffff">district/ring_28.png</texture>
+						<include>DS_Half</include>
+					</control>
 				</control>
 				<control type="group">
 					<left>322</left>
 					<top>0</top>
+					<include content="Anim_PosterAway"><param name="by" value="-322"/><param name="off" value="$PARAM[nocover]"/></include>
 					<include content="DSOSD_Headline">
 						<param name="label" value="$PARAM[title]"/>
-						<param name="logo" value="false"/>
+						<param name="logo" value="$PARAM[logo]"/>
+						<param name="logo_img" value="$PARAM[logo_img]"/>
+						<param name="notitle" value="$PARAM[notitle]"/>
 						<param name="width" value="$PARAM[head_w]"/>
 					</include>
 				</control>
@@ -412,11 +476,15 @@
 					<left>322</left>
 					<top>96</top>
 					<include content="DSOSD_BadgeLift">
-						<param name="logo" value="false"/>
+						<param name="logo" value="$PARAM[logo]"/>
+						<param name="notitle" value="$PARAM[notitle]"/>
+						<param name="up" value="-94"/>
 					</include>
 					<include>$PARAM[badges]</include>
 				</control>
-				<include content="DSOSD_Clock" condition="$PARAM[clock]"/>
+				<include content="DSOSD_Clock" condition="$PARAM[clock]">
+					<param name="when" value="$PARAM[clock_when]"/>
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -507,6 +575,7 @@
 		<param name="top">692</param>
 		<param name="width">1000</param>
 		<param name="label_w">964</param>
+		<param name="nocover">false</param>
 		<definition>
 			<control type="grouplist">
 				<left>402</left>
@@ -517,6 +586,7 @@
 				<itemgap>12</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible]</visible>
+				<include content="Anim_PosterAway"><param name="by" value="-322"/><param name="off" value="$PARAM[nocover]"/></include>
 				<control type="image">
 					<top>8</top>
 					<width>24</width>
