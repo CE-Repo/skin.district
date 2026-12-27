@@ -2095,12 +2095,99 @@
 		<ondown condition="$EXP[DSOSD_First_crew]">7110</ondown>
 		<ondown condition="Window.IsVisible(videoosd) + $EXP[DSOSD_First_chapters] + [$EXP[DS_Osd1_chapters] | [$EXP[DSOSD_ChaptersReady]]]">7120</ondown>
 	</include>
-	<!-- the buttons below the chapters: down to the row below, back to the buttons of the OSD -->
+	<!-- the chapters and the bookmark buttons beside them (VideoOSDBookmarks.xml). Down: to the row below, only while "down" is
+	     true (there is another button below otherwise); up: to the row above; back: to the buttons of the OSD -->
 	<include name="DSOSD_ChapterButtonNav">
-		<ondown condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + [$EXP[DSOSD_Down_chapters_cast] | $EXP[DSOSD_Down_chapters_crew]]">Action(Down,videoosd)</ondown>
-		<ondown condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + [$EXP[DSOSD_Down_chapters_cast] | $EXP[DSOSD_Down_chapters_crew]]">Dialog.Close(videobookmarks)</ondown>
-		<onback condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Back,videoosd)</onback>
-		<onback>Dialog.Close(videobookmarks)</onback>
+		<param name="down">true</param>
+		<definition>
+			<ondown condition="$PARAM[down] + !String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + [$EXP[DSOSD_Down_chapters_cast] | $EXP[DSOSD_Down_chapters_crew]]">Action(Down,videoosd)</ondown>
+			<ondown condition="$PARAM[down] + !String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + [$EXP[DSOSD_Down_chapters_cast] | $EXP[DSOSD_Down_chapters_crew]]">Dialog.Close(videobookmarks)</ondown>
+			<onback condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Back,videoosd)</onback>
+			<onback>Dialog.Close(videobookmarks)</onback>
+		</definition>
+	</include>
+	<include name="DSOSD_ChapterUp">
+		<onup condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Up,videoosd)</onup>
+		<onup condition="Window.IsVisible(videoosd)">Dialog.Close(videobookmarks)</onup>
+		<onup condition="!Window.IsVisible(videoosd)">noop</onup>
+	</include>
+	<!-- the bookmark buttons are out: one of them has the focus -->
+	<expression name="DSOSD_BookmarkButtons">Control.HasFocus(2) | Control.HasFocus(3) | Control.HasFocus(4)</expression>
+	<!-- one of them: round with its icon like the buttons of the OSD, on a circle of glass. Left: the last chapter, right: the
+	     first. After a click the list has the focus, at the place where the film is -->
+	<include name="DSOSD_BookmarkButton">
+		<definition>
+			<control type="group">
+				<top>$PARAM[top]</top>
+				<width>75</width>
+				<height>75</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="button" id="$PARAM[id]">
+					<width>75</width>
+					<height>75</height>
+					<label/>
+					<texturefocus colordiffuse="$VAR[DS_GlassFocus]">district/circle_64.png</texturefocus>
+					<texturenofocus colordiffuse="$VAR[DS_BtnGlass]">district/circle_64.png</texturenofocus>
+					<!-- never to an empty list: a SetFocus that fails goes on to the OSD below and takes its focus -->
+					<onleft condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,$INFO[Container(11).NumItems],absolute)</onleft>
+					<onright condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,0,absolute)</onright>
+					<onclick condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11)</onclick>
+					<nested/>
+				</control>
+				<control type="image">
+					<centerleft>37.5</centerleft>
+					<centertop>37.5</centertop>
+					<width>33</width>
+					<height>33</height>
+					<texture colordiffuse="$VAR[DS_Ink]">$PARAM[icon]</texture>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<centerleft>37.5</centerleft>
+					<centertop>37.5</centertop>
+					<width>33</width>
+					<height>33</height>
+					<texture colordiffuse="$VAR[DS_GlassText]">$PARAM[icon]</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- a chapter's picture before it is there: glass with a film icon (421 x 237) -->
+	<include name="DSOSD_ChapterTile">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>421</width>
+			<height>237</height>
+			<texture diffuse="district/mask_land_421x237.png" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
+		</control>
+		<control type="image">
+			<left>186</left>
+			<top>94</top>
+			<width>48</width>
+			<height>48</height>
+			<texture colordiffuse="59ffffff">district/icons/film_l.png</texture>
+		</control>
+	</include>
+	<!-- the place of a chapter in the OSD while the chapter window is on its way -->
+	<include name="DSOSD_ChapterWaitTile">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<width>421</width>
+				<height>237</height>
+				<visible>Integer.IsGreater(Player.ChapterCount,$PARAM[after])</visible>
+				<include>DSOSD_ChapterTile</include>
+				<control type="image">
+					<left>-1</left>
+					<top>-1</top>
+					<width>423</width>
+					<height>239</height>
+					<texture colordiffuse="2effffff">district/edge_land_423x239.png</texture>
+				</control>
+			</control>
+		</definition>
 	</include>
 	<variable name="DSOSD_ChapterLabel">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.osd.chapterwait)) + ![$EXP[DSOSD_ChaptersReady]]">$LOCALIZE[31614] …</value>
@@ -2349,6 +2436,32 @@
 				<content target="videos">$VAR[DSOSD_Path_crew_vfx]</content>
 				<content target="videos">$VAR[DSOSD_Path_crew_lgt]</content>
 				<content target="videos">$VAR[DSOSD_Path_crew_crw]</content>
+			</control>
+			<!-- the chapters' places until their window lies over them (VideoOSDBookmarks.xml has the pictures at the same spot) -->
+			<control type="group">
+				<left>0</left>
+				<top>55</top>
+				<width>page_width</width>
+				<height>237</height>
+				<animation type="Conditional" condition="!Control.HasFocus(7120) | [$EXP[DSOSD_ChaptersOpen]]" reversible="true">
+					<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
+				</animation>
+				<include content="DSOSD_ChapterWaitTile">
+					<param name="left" value="0"/>
+					<param name="after" value="0"/>
+				</include>
+				<include content="DSOSD_ChapterWaitTile">
+					<param name="left" value="446"/>
+					<param name="after" value="1"/>
+				</include>
+				<include content="DSOSD_ChapterWaitTile">
+					<param name="left" value="892"/>
+					<param name="after" value="2"/>
+				</include>
+				<include content="DSOSD_ChapterWaitTile">
+					<param name="left" value="1338"/>
+					<param name="after" value="3"/>
+				</include>
 			</control>
 			<control type="button" id="7120">
 				<description>the chapters: their window is open or on its way</description>

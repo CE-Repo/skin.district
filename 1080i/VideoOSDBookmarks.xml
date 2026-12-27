@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">11</defaultcontrol>
-	<!-- the list is still empty when the window opens and takes no focus then -->
-	<onload>AlarmClock(district_chapfocus,SetFocus(11),00:00,silent)</onload>
+	<!-- the list is still empty when the window opens and takes no focus then. 9098 hands on to it, or to the buttons when
+	     there is nothing in it. It always takes the focus: a SetFocus that fails goes on to the OSD below, which loses its
+	     focus by that (Up and Down no longer led out of the chapters) -->
+	<onload>AlarmClock(district_chapfocus,SetFocus(9098),00:00,silent)</onload>
 	<onunload>CancelAlarm(district_chapfocus,true)</onunload>
 	<!-- a chapter was chosen: the film, not the OSD -->
 	<onunload condition="Player.Seeking | Player.HasPerformedSeek(2)">Dialog.Close(videoosd)</onunload>
@@ -53,109 +55,104 @@
 					<label>$LOCALIZE[31614]</label>
 				</control>
 			</control>
-			<control type="label">
+			<!-- hidden to the left of the first chapter, off the screen: Left there brings them in, and the row makes room -->
+			<control type="group" id="9001">
 				<left>page_margin</left>
-				<top>790</top>
-				<width>1536</width>
-				<height>40</height>
-				<font>ui_24</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<visible>Integer.IsEqual(Container(11).NumItems,0)</visible>
-				<label>$LOCALIZE[31276]</label>
-			</control>
-			<!-- 20 px before the text: the first button's words begin with it (pad) -->
-			<control type="grouplist" id="9001">
-				<left>60</left>
-				<top>1008</top>
-				<width>1564</width>
-				<height>56</height>
-				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
-				<include content="DSOSD_TextButton">
-					<param name="pad" value="20"/>
-					<param name="height" value="56"/>
-					<param name="texture" value="district/pill_56.png"/>
-					<param name="border" value="22"/>
+				<top>748</top>
+				<width>75</width>
+				<height>249</height>
+				<animation effect="fade" start="100" end="0" time="240" condition="![$EXP[DSOSD_BookmarkButtons]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="-237,0" time="240" tween="sine" easing="out" condition="![$EXP[DSOSD_BookmarkButtons]]">Conditional</animation>
+				<!-- two of them stand in the middle of the picture's height -->
+				<animation effect="slide" end="0,37" time="0" condition="!Control.IsEnabled(4)">Conditional</animation>
+				<include content="DSOSD_BookmarkButton">
 					<param name="id" value="2"/>
-					<param name="label" value="$LOCALIZE[294]"/>
-					<param name="onleft" value="4"/>
-					<param name="onleft_if" value="Control.IsEnabled(4)"/>
-					<param name="onleft2" value="3"/>
-					<param name="onleft2_if" value="!Control.IsEnabled(4)"/>
-					<param name="onright" value="3"/>
-					<param name="onup" value="11"/>
-					<param name="ondown" value="noop"/>
-					<include>DSOSD_ChapterButtonNav</include>
+					<param name="top" value="0"/>
+					<param name="visible" value="true"/>
+					<param name="icon" value="district/icons/22/bookmark_add.png"/>
+					<include>DSOSD_ChapterUp</include>
+					<ondown>3</ondown>
+					<include content="DSOSD_ChapterButtonNav">
+						<param name="down" value="false"/>
+					</include>
 				</include>
-				<include content="DSOSD_TextButton">
-					<param name="pad" value="20"/>
-					<param name="height" value="56"/>
-					<param name="texture" value="district/pill_56.png"/>
-					<param name="border" value="22"/>
+				<include content="DSOSD_BookmarkButton">
 					<param name="id" value="3"/>
-					<param name="label" value="$LOCALIZE[296]"/>
-					<param name="onleft" value="2"/>
-					<param name="onright" value="4"/>
-					<param name="onright_if" value="Control.IsEnabled(4)"/>
-					<param name="onright2" value="2"/>
-					<param name="onright2_if" value="!Control.IsEnabled(4)"/>
-					<param name="onup" value="11"/>
-					<param name="ondown" value="noop"/>
-					<include>DSOSD_ChapterButtonNav</include>
+					<param name="top" value="87"/>
+					<param name="visible" value="true"/>
+					<param name="icon" value="district/icons/22/bookmark_remove.png"/>
+					<onup>2</onup>
+					<ondown condition="Control.IsEnabled(4)">4</ondown>
+					<include content="DSOSD_ChapterButtonNav">
+						<param name="down" value="!Control.IsEnabled(4)"/>
+					</include>
 				</include>
-				<include content="DSOSD_TextButton">
-					<param name="pad" value="20"/>
-					<param name="height" value="56"/>
-					<param name="texture" value="district/pill_56.png"/>
-					<param name="border" value="22"/>
+				<include content="DSOSD_BookmarkButton">
 					<param name="id" value="4"/>
-					<param name="label" value="$LOCALIZE[20406]"/>
-					<param name="onleft" value="3"/>
-					<param name="onright" value="2"/>
-					<param name="onup" value="11"/>
-					<param name="ondown" value="noop"/>
+					<param name="top" value="174"/>
 					<param name="visible" value="Control.IsEnabled(4)"/>
+					<param name="icon" value="district/icons/22/bookmark_episode.png"/>
+					<onup>3</onup>
 					<include>DSOSD_ChapterButtonNav</include>
 				</include>
 			</control>
-			<!-- five pictures fill the page (4 x 357 + 332); 12 px on both sides for the frame of the one in focus -->
-			<control type="panel" id="11">
-				<left>68</left>
-				<top>736</top>
-				<width>1785</width>
-				<height>270</height>
-				<!-- a row of the OSD (DSOSD_CastRow): on to the one above, back to the buttons -->
-				<onup condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Up,videoosd)</onup>
-				<onup condition="Window.IsVisible(videoosd)">Dialog.Close(videobookmarks)</onup>
-				<onup condition="!Window.IsVisible(videoosd)">noop</onup>
-				<onback condition="!String.IsEmpty(Window(Home).Property(district.osd.chaprow))">Action(Back,videoosd)</onback>
-				<onback>Dialog.Close(videobookmarks)</onback>
-				<ondown>9001</ondown>
-				<!-- own id: Kodi goes on at the other end -->
-				<onleft>11</onleft>
-				<onright>11</onright>
-				<orientation>horizontal</orientation>
-				<preloaditems>2</preloaditems>
-				<scrolltime tween="sine" easing="out">240</scrolltime>
-				<itemlayout width="357" height="270">
-					<include>OSD_BookmarkItem</include>
-				</itemlayout>
-				<focusedlayout width="357" height="270" infoupdate="100">
-					<include content="OSD_BookmarkItem">
-						<param name="label_color" value="$VAR[DS_AccentText]"/>
-					</include>
-					<control type="group">
-						<left>12</left>
-						<top>12</top>
-						<width>332</width>
-						<height>187</height>
-						<visible>Control.HasFocus(11)</visible>
-						<!-- the ring of the people cards; its corners fit the card's (radius 14) -->
-						<include content="DS_FocusRingImages">
-							<param name="r" value="14"/>
+			<control type="button" id="9098">
+				<left>-10</left>
+				<top>0</top>
+				<width>1</width>
+				<height>1</height>
+				<texturefocus/>
+				<texturenofocus/>
+				<onfocus condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11)</onfocus>
+				<onfocus condition="!Integer.IsGreater(Container(11).NumItems,0)">SetFocus(2)</onfocus>
+			</control>
+			<control type="group">
+				<animation effect="slide" start="0,0" end="102,0" time="240" tween="sine" easing="out" condition="$EXP[DSOSD_BookmarkButtons]">Conditional</animation>
+				<control type="label">
+					<left>page_margin</left>
+					<top>790</top>
+					<width>1536</width>
+					<height>40</height>
+					<font>ui_24</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<visible>Integer.IsEqual(Container(11).NumItems,0)</visible>
+					<label>$LOCALIZE[31276]</label>
+				</control>
+				<!-- four pictures fill the page (3 x 446 + 421); 12 px on both sides for the frame of the one in focus -->
+				<control type="panel" id="11">
+					<left>68</left>
+					<top>736</top>
+					<width>1785</width>
+					<height>320</height>
+					<!-- a row of the OSD (DSOSD_CastRow): on to the one above or below, back to the buttons -->
+					<include>DSOSD_ChapterUp</include>
+					<include>DSOSD_ChapterButtonNav</include>
+					<!-- before the first: the hidden buttons; after the last (own id) Kodi goes on with the first -->
+					<onleft>2</onleft>
+					<onright>11</onright>
+					<orientation>horizontal</orientation>
+					<preloaditems>2</preloaditems>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<itemlayout width="446" height="320">
+						<include>OSD_BookmarkItem</include>
+					</itemlayout>
+					<focusedlayout width="446" height="320" infoupdate="100">
+						<include content="OSD_BookmarkItem">
+							<param name="label_color" value="$VAR[DS_AccentText]"/>
 						</include>
-					</control>
-				</focusedlayout>
+						<control type="group">
+							<left>12</left>
+							<top>12</top>
+							<width>421</width>
+							<height>237</height>
+							<visible>Control.HasFocus(11)</visible>
+							<!-- the ring of the people cards; its corners fit the card's (radius 14) -->
+							<include content="DS_FocusRingImages">
+								<param name="r" value="14"/>
+							</include>
+						</control>
+					</focusedlayout>
+				</control>
 			</control>
 		</control>
 	</controls>
