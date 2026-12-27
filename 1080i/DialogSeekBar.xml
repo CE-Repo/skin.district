@@ -16,13 +16,13 @@
 			<include content="DSOSD_Card">
 				<param name="top" value="784"/>
 				<param name="height" value="380"/>
-				<visible>$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]</visible>
+				<visible>$EXP[DSOSD_SeekTall]</visible>
 			</include>
-			<!-- the title in text or left out: weather | time in one line -->
+			<!-- the title in text or left out, and no plot: weather | time in one line -->
 			<include content="DSOSD_Card">
 				<param name="top" value="880"/>
 				<param name="height" value="284"/>
-				<visible>![$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]]</visible>
+				<visible>!$EXP[DSOSD_SeekTall]</visible>
 			</include>
 			<!-- bar and time line of the Video OSD. top: the last line ends about 44 px above the screen's edge -->
 			<control type="group">
@@ -33,7 +33,19 @@
 					<width>1200</width>
 					<height>40</height>
 					<font>ui_26_semibold</font>
-					<visible>![$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]] + !$EXP[DSOSD_NoTitle]</visible>
+					<visible>![$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]] + !$EXP[DSOSD_NoTitle] + !$EXP[DSOSD_SeekPlot]</visible>
+					<label>$VAR[OSD_ShortTitle]</label>
+				</control>
+				<!-- beside the plot: narrower, in up to three lines -->
+				<control type="textbox">
+					<left>page_margin</left>
+					<top>711</top>
+					<width>290</width>
+					<height>112</height>
+					<aligny>center</aligny>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<visible>![$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]] + !$EXP[DSOSD_NoTitle] + $EXP[DSOSD_SeekPlot]</visible>
 					<label>$VAR[OSD_ShortTitle]</label>
 				</control>
 				<control type="image">
@@ -42,8 +54,56 @@
 					<width>800</width>
 					<height>120</height>
 					<aspectratio align="left" aligny="top">keep</aspectratio>
-					<visible>$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]</visible>
+					<visible>$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel] + !$EXP[DSOSD_SeekPlot]</visible>
 					<texture background="true">$VAR[DS_LogoImgOSD]</texture>
+				</control>
+				<control type="image">
+					<left>page_margin</left>
+					<top>707</top>
+					<width>290</width>
+					<height>120</height>
+					<aspectratio align="left" aligny="center">keep</aspectratio>
+					<visible>$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel] + $EXP[DSOSD_SeekPlot]</visible>
+					<texture background="true">$VAR[DS_LogoImgOSD]</texture>
+				</control>
+				<!-- the plot, its first line the tagline as in the Video OSD (district.osd.noslogan): to the right of logo or title, up to weather and
+				     time, three lines in the middle of the logo's height; without either from the edge on -->
+				<control type="textbox">
+					<left>390</left>
+					<top>711</top>
+					<width>1260</width>
+					<height>108</height>
+					<aligny>center</aligny>
+					<font>district_plot_lib</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]</label>
+					<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
+					<visible>$EXP[DSOSD_SeekLogoPlot]</visible>
+				</control>
+				<!-- beside the title in text weather and time stand in one line and need more room -->
+				<control type="textbox">
+					<left>390</left>
+					<top>711</top>
+					<width>1150</width>
+					<height>108</height>
+					<aligny>center</aligny>
+					<font>district_plot_lib</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]</label>
+					<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
+					<visible>$EXP[DSOSD_SeekPlot] + !$EXP[DSOSD_NoTitle] + !$EXP[DSOSD_SeekLogoPlot]</visible>
+				</control>
+				<control type="textbox">
+					<left>page_margin</left>
+					<top>711</top>
+					<width>1460</width>
+					<height>108</height>
+					<aligny>center</aligny>
+					<font>district_plot_lib</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]</label>
+					<autoscroll delay="6000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
+					<visible>$EXP[DSOSD_SeekPlot] + $EXP[DSOSD_NoTitle]</visible>
 				</control>
 				<!-- what goes on: paused, a jump, fast forward ...; below weather and time, or beside them in the lower card -->
 				<control type="label">
@@ -54,8 +114,33 @@
 					<font>ui_26_semibold</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<align>right</align>
-					<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel] + !$EXP[DSOSD_PosterOff]</visible>
+					<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DSOSD_SeekTall] + !$EXP[DSOSD_SeekLogoPlot] + !$EXP[DSOSD_NoTitle] + !$EXP[DSOSD_PosterOff]</visible>
 					<label>$VAR[DSOSD_State]</label>
+				</control>
+				<!-- beside logo and plot there is only room for the symbol and the value -->
+				<control type="grouplist">
+					<left>1660</left>
+					<top>794</top>
+					<width>180</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>5</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DSOSD_SeekLogoPlot]</visible>
+					<control type="image">
+						<top>8</top>
+						<width>26</width>
+						<height>26</height>
+						<texture colordiffuse="$VAR[DSOSD_SeekStateInk]">$VAR[DSOSD_StateIcon]</texture>
+					</control>
+					<control type="label">
+						<width max="149">auto</width>
+						<height>40</height>
+						<font>ui_24_bold</font>
+						<textcolor>$VAR[DSOSD_SeekStateInk]</textcolor>
+						<label>$VAR[DSOSD_StateShort]</label>
+					</control>
 				</control>
 				<!-- "Paused" apart from the other states: it fades out when the film goes on -->
 				<control type="label">
@@ -66,7 +151,7 @@
 					<font>ui_26_semibold</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<align>right</align>
-					<visible>$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel] + !$EXP[DSOSD_PosterOff]</visible>
+					<visible>$EXP[DSOSD_SeekTall] + !$EXP[DSOSD_NoTitle] + !$EXP[DSOSD_PosterOff]</visible>
 					<include>Anim_PausedSoft</include>
 					<label>$LOCALIZE[31536]</label>
 				</control>
@@ -80,7 +165,7 @@
 					<align>right</align>
 					<itemgap>5</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel] + $EXP[DSOSD_PosterOff]</visible>
+					<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DSOSD_SeekTall] + !$EXP[DSOSD_SeekLogoPlot] + [$EXP[DSOSD_PosterOff] | $EXP[DSOSD_NoTitle]]</visible>
 					<control type="image">
 						<top>8</top>
 						<width>26</width>
@@ -104,7 +189,7 @@
 					<align>right</align>
 					<itemgap>5</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel] + $EXP[DSOSD_PosterOff]</visible>
+					<visible>$EXP[DSOSD_SeekTall] + [$EXP[DSOSD_PosterOff] | $EXP[DSOSD_NoTitle]]</visible>
 					<include>Anim_PausedSoft</include>
 					<control type="image">
 						<top>8</top>
@@ -128,7 +213,7 @@
 				<include content="DSOSD_ClockLine">
 					<param name="top" value="790"/>
 					<param name="stack" value="false"/>
-					<param name="when" value="![$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]] + !$EXP[DSOSD_NoTitle]"/>
+					<param name="when" value="!$EXP[DSOSD_SeekTall] + !$EXP[DSOSD_NoTitle]"/>
 					<!-- "Paused" is always there and only fades: at the outer end its empty place does no harm -->
 					<control type="label">
 						<width max="450">auto</width>
@@ -163,7 +248,13 @@
 				</include>
 				<include content="DSOSD_ClockLine">
 					<param name="top" value="790"/>
-					<param name="when" value="$EXP[DSOSD_NoTitle]"/>
+					<param name="when" value="!$EXP[DSOSD_SeekTall] + $EXP[DSOSD_NoTitle]"/>
+					<param name="stack" value="false"/>
+				</include>
+				<!-- beside the plot at the top, in one line as well -->
+				<include content="DSOSD_ClockLine">
+					<param name="top" value="700"/>
+					<param name="when" value="$EXP[DSOSD_SeekPlot] + ![$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]]"/>
 					<param name="stack" value="false"/>
 				</include>
 				<control type="group">
@@ -171,7 +262,7 @@
 					<top>790</top>
 					<width>1000</width>
 					<height>40</height>
-					<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DSOSD_NoTitle]</visible>
+					<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DSOSD_NoTitle] + !$EXP[DSOSD_SeekPlot]</visible>
 					<!-- 3 px to the left: the air in the symbol's picture -->
 					<control type="image">
 						<left>-3</left>
@@ -195,7 +286,7 @@
 					<top>790</top>
 					<width>1000</width>
 					<height>40</height>
-					<visible>$EXP[DSOSD_NoTitle]</visible>
+					<visible>$EXP[DSOSD_NoTitle] + !$EXP[DSOSD_SeekPlot]</visible>
 					<include>Anim_PausedSoft</include>
 					<!-- 3 px to the left: the air in the symbol's picture -->
 					<control type="image">

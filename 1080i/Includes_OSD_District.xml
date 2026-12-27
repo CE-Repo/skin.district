@@ -354,6 +354,17 @@
 		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
 		<value condition="Player.Paused">$LOCALIZE[31536]</value>
 	</variable>
+	<!-- only its value, for the seek bar beside the plot (with DSOSD_StateIcon) -->
+	<variable name="DSOSD_StateShort">
+		<value condition="$EXP[DSOSD_Buffering]">$INFO[Player.CacheLevel,,%]</value>
+		<value condition="!String.IsEmpty(Player.SeekNumeric)">$INFO[Player.SeekNumeric]</value>
+		<value condition="$EXP[OSD_HasSkipStep]">$VAR[OSD_SkipValue]</value>
+		<value condition="Player.Forwarding | Player.Rewinding">$VAR[OSD_Speed]</value>
+	</variable>
+	<variable name="DSOSD_SeekStateInk">
+		<value condition="$EXP[DSOSD_PosterOff]">$VAR[DS_BtnInk]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
 	<!-- the symbol of DSOSD_State, in its order -->
 	<variable name="DSOSD_StateIcon">
 		<value condition="$EXP[DSOSD_Buffering] | !String.IsEmpty(Player.SeekNumeric)">district/icons/32/clock.png</value>
@@ -543,6 +554,12 @@
 			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + !$EXP[DSOSD_NoTitle] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
 		</definition>
 	</include>
+	<!-- the seek bar shows the plot too (DialogSeekBar.xml) -->
+	<expression name="DSOSD_SeekPlot">Player.HasVideo + !String.IsEmpty(VideoPlayer.Plot)</expression>
+	<!-- logo and plot side by side -->
+	<expression name="DSOSD_SeekLogoPlot">$EXP[DSOSD_SeekPlot] + $EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]</expression>
+	<!-- its higher card: for a logo or the plot -->
+	<expression name="DSOSD_SeekTall">$EXP[DSOSD_SeekPlot] | [$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]]</expression>
 	<!-- Skin settings > Video OSD: the tagline as the first line of the plot, bold as everywhere (off: district.osd.noslogan) -->
 	<variable name="DSOSD_Slogan">
 		<value condition="!Skin.HasSetting(district.osd.noslogan) + !String.IsEmpty(VideoPlayer.TagLine) + !String.IsEmpty(VideoPlayer.Plot)">[B]$INFO[VideoPlayer.TagLine][/B][CR]</value>
