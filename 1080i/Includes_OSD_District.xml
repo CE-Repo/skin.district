@@ -368,9 +368,9 @@
 	     The content is as wide as every other window (page_margin, page_width) -->
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
-	<expression name="DSOSD_SubsOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70046) | Control.HasFocus(7201) | Control.HasFocus(7203)] + Integer.IsGreater(Container(7201).NumItems,0)</expression>
+	<expression name="DSOSD_SubsOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70046) | Control.HasFocus(7201)] + Integer.IsGreater(Container(7201).NumItems,1)</expression>
 	<!-- a list of four rows and more reaches up to weather and clock, which leave then -->
-	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,3)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
+	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,3)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,3)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
 	<!-- behind cast and crew in the Video OSD: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
 	     the picture through at the top and is solid further down -->
@@ -424,10 +424,11 @@
 		<value condition="$EXP[DS_BgPalette]">e0$INFO[Skin.String(district.bg.surface.rgb)]</value>
 		<value>e00e1b1c</value>
 	</variable>
+	<!-- a panel's card on it (DSOSD_PanelCard): 85 % -->
 	<variable name="DSOSD_PanelCardColour">
-		<value condition="$EXP[DS_FilmPanels]">f2$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
-		<value condition="$EXP[DS_BgPalette]">f2$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>f20e1b1c</value>
+		<value condition="$EXP[DS_FilmPanels]">d9$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
+		<value condition="$EXP[DS_BgPalette]">d9$INFO[Skin.String(district.bg.surface.rgb)]</value>
+		<value>d90e1b1c</value>
 	</variable>
 	<include name="DSOSD_Card">
 		<param name="top">524</param>
@@ -1431,6 +1432,10 @@
 				<property name="index">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index)]</property>
 				<property name="flag">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].flag)]</property>
 				<property name="iscurrent">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].iscurrent)]</property>
+				<!-- without a flag -->
+				<property name="icon">globe</property>
+				<include content="DS_PyRunClick"><param name="task" value="streampick"/><param name="value" value="$PARAM[t]:$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index)]"/></include>
+				<onclick>AlarmClock(districtstreams,&quot;SetProperty(district.streams,$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index)]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 				<visible>!String.IsEmpty(Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index))</visible>
 			</item>
 		</definition>
@@ -1489,21 +1494,15 @@
 		<include content="DSOSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="19"/></include>
 		<include content="DSOSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="20"/></include>
 	</include>
-	<variable name="DSOSD_StreamIndex">
-		<value condition="String.IsEmpty(ListItem.Property(index))">0</value>
-		<value>$INFO[ListItem.Property(index)]</value>
-	</variable>
-	<expression name="DSOSD_SubCurrent">String.IsEqual(ListItem.Property(iscurrent),true) + VideoPlayer.SubtitlesEnabled</expression>
-	<expression name="DSOSD_OffCurrent">!VideoPlayer.SubtitlesEnabled</expression>
+	<!-- the item "off" is the one without an index -->
+	<expression name="DSOSD_SubCurrent">[String.IsEqual(ListItem.Property(iscurrent),true) + VideoPlayer.SubtitlesEnabled] | [String.IsEmpty(ListItem.Property(index)) + !VideoPlayer.SubtitlesEnabled]</expression>
 	<expression name="DSOSD_AudioCurrent">String.IsEqual(ListItem.Property(iscurrent),true)</expression>
-	<!-- a row of the lists: the flag of its language (icon: a symbol in its place), its title, what tells it from the others,
+	<!-- a row of the lists: the flag of its language (or the symbol of its property icon), its title, what tells it from the others,
 	     a check mark at the end for the running stream -->
 	<include name="DSOSD_StreamRow">
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="detail">$INFO[ListItem.Label2]</param>
 		<param name="focused">false</param>
-		<!-- without a flag: the globe -->
-		<param name="icon">globe</param>
 		<definition>
 			<!-- the faint glass of the buttons and badges -->
 			<control type="image">
@@ -1536,7 +1535,7 @@
 					<top>20</top>
 					<width>32</width>
 					<height>32</height>
-					<texture colordiffuse="$VAR[DS_GlassText]">district/icons/32/$PARAM[icon].png</texture>
+					<texture colordiffuse="$VAR[DS_GlassText]">district/icons/32/$INFO[ListItem.Property(icon)].png</texture>
 					<visible>String.IsEmpty(ListItem.Property(flag)) + Control.HasFocus($PARAM[list])</visible>
 				</control>
 				<control type="image">
@@ -1574,7 +1573,7 @@
 				<top>20</top>
 				<width>32</width>
 				<height>32</height>
-				<texture colordiffuse="$VAR[DS_Ink2]">district/icons/32/$PARAM[icon].png</texture>
+				<texture colordiffuse="$VAR[DS_Ink2]">district/icons/32/$INFO[ListItem.Property(icon)].png</texture>
 				<visible>String.IsEmpty(ListItem.Property(flag)) + ![$PARAM[focused] + Control.HasFocus($PARAM[list])]</visible>
 			</control>
 			<control type="image">
@@ -1627,7 +1626,8 @@
 	</include>
 	<include name="DSOSD_StreamLists">
 		<!-- the card behind a list, as that of the settings (DSOSD_PanelFrame): as wide as that one and 28 px around the list, down to 808: the largest has 36 px to the bar, to the right and to the top edge of the OSD's card;
-		     one for each number of rows, a picture with a border cannot grow. Subtitles have the row "off" on top -->
+		     one for each number of rows, a picture with a border cannot grow. Subtitles have the item "off" first. While the focus is not in a
+		     list, scripts/district_streams.py keeps it on the running stream -->
 		<control type="group">
 			<animation type="Conditional" condition="![$EXP[DSOSD_SubsOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
@@ -1637,14 +1637,14 @@
 				<param name="top" value="570"/>
 				<param name="width" value="632"/>
 				<param name="height" value="238"/>
-				<visible>Integer.IsEqual(Container(7201).NumItems,1)</visible>
+				<visible>Integer.IsEqual(Container(7201).NumItems,2)</visible>
 			</include>
 			<include content="DSOSD_PanelCard">
 				<param name="left" value="1236"/>
 				<param name="top" value="498"/>
 				<param name="width" value="632"/>
 				<param name="height" value="310"/>
-				<visible>Integer.IsGreater(Container(7201).NumItems,1)</visible>
+				<visible>Integer.IsGreater(Container(7201).NumItems,2)</visible>
 			</include>
 		</control>
 		<control type="group">
@@ -1655,80 +1655,45 @@
 			<animation type="Conditional" condition="![$EXP[DSOSD_SubsOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
 			</animation>
-			<animation effect="slide" end="0,72" time="0" condition="Integer.IsLess(Container(7201).NumItems,2)">Conditional</animation>
+			<animation effect="slide" end="0,72" time="0" condition="Integer.IsLess(Container(7201).NumItems,3)">Conditional</animation>
 			<include content="DSOSD_StreamHead">
 				<param name="label" value="$LOCALIZE[31127]"/>
 			</include>
-			<control type="list" id="7203">
+			<control type="list" id="7201">
 				<left>0</left>
 				<top>42</top>
 				<width>576</width>
-				<height>72</height>
+				<height>216</height>
 				<orientation>vertical</orientation>
+				<scrolltime tween="sine" easing="out">200</scrolltime>
 				<onup>noop</onup>
-				<ondown condition="Integer.IsGreater(Container(7201).NumItems,0)">7201</ondown>
-				<ondown condition="!Integer.IsGreater(Container(7201).NumItems,0)">70046</ondown>
+				<ondown>70046</ondown>
 				<onleft>70049</onleft>
 				<onright>70048</onright>
 				<onback>70046</onback>
 				<!-- infoupdate on the unfocused rows only for their colours (palette images): the Video OSD stays in memory, so
 				     these static slots keep their layout. During playback the palette changes only at its start and with the time
-				     of day, so once a second is enough; the same in the lists below -->
+				     of day, so once a second is enough; the same in the list below -->
 				<itemlayout width="576" height="72" infoupdate="1000">
 					<include content="DSOSD_StreamRow">
-						<param name="list" value="7203"/>
-						<param name="current" value="DSOSD_OffCurrent"/>
-						<param name="title" value="$LOCALIZE[31777]"/>
-						<param name="icon" value="off"/>
-						<param name="detail" value=""/>
+						<param name="list" value="7201"/>
+						<param name="current" value="DSOSD_SubCurrent"/>
 					</include>
 				</itemlayout>
 				<focusedlayout width="576" height="72" infoupdate="100">
 					<include content="DSOSD_StreamRow">
-						<param name="list" value="7203"/>
-						<param name="current" value="DSOSD_OffCurrent"/>
-						<param name="title" value="$LOCALIZE[31777]"/>
-						<param name="icon" value="off"/>
-						<param name="detail" value=""/>
+						<param name="list" value="7201"/>
+						<param name="current" value="DSOSD_SubCurrent"/>
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>
 				<content>
 					<item>
 						<label>$LOCALIZE[31777]</label>
+						<property name="icon">off</property>
 						<onclick condition="VideoPlayer.SubtitlesEnabled">Action(ShowSubtitles)</onclick>
 						<onclick>AlarmClock(districtstreams,&quot;SetProperty(district.streams,off$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 					</item>
-				</content>
-			</control>
-			<control type="list" id="7201">
-				<left>0</left>
-				<top>114</top>
-				<width>576</width>
-				<height>144</height>
-				<orientation>vertical</orientation>
-				<scrolltime tween="sine" easing="out">200</scrolltime>
-				<onup>7203</onup>
-				<ondown>70046</ondown>
-				<onleft>70049</onleft>
-				<onright>70048</onright>
-				<onback>70046</onback>
-				<include content="DS_PyRunClick"><param name="task" value="streampick"/><param name="value" value="sub:$VAR[DSOSD_StreamIndex]"/></include>
-				<onclick>AlarmClock(districtstreams,&quot;SetProperty(district.streams,$VAR[DSOSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
-				<itemlayout width="576" height="72" infoupdate="1000">
-					<include content="DSOSD_StreamRow">
-						<param name="list" value="7201"/>
-						<param name="current" value="DSOSD_SubCurrent"/>
-					</include>
-				</itemlayout>
-				<focusedlayout width="576" height="72" infoupdate="100">
-					<include content="DSOSD_StreamRow">
-						<param name="list" value="7201"/>
-						<param name="current" value="DSOSD_SubCurrent"/>
-						<param name="focused" value="true"/>
-					</include>
-				</focusedlayout>
-				<content>
 					<include>DSOSD_SubSlots</include>
 				</content>
 			</control>
@@ -1785,8 +1750,6 @@
 				<onleft condition="!$EXP[OSD_HasPrevNext]">603</onleft>
 				<onright>70046</onright>
 				<onback>70049</onback>
-				<include content="DS_PyRunClick"><param name="task" value="streampick"/><param name="value" value="audio:$VAR[DSOSD_StreamIndex]"/></include>
-				<onclick>AlarmClock(districtstreams,&quot;SetProperty(district.streams,$VAR[DSOSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
 				<itemlayout width="576" height="72" infoupdate="1000">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7202"/>
@@ -2684,11 +2647,11 @@
 				<include content="DSOSD_Button">
 					<param name="id" value="70046"/>
 					<param name="icon" value="district/icons/22/subtitles.png"/>
-					<param name="active" value="Control.HasFocus(7201) | Control.HasFocus(7203)"/>
+					<param name="active" value="Control.HasFocus(7201)"/>
 					<param name="onclick" value="ActivateWindow(osdsubtitlesettings)"/>
 					<param name="onup" value="7201"/>
-					<param name="onup_if" value="Integer.IsGreater(Container(7201).NumItems,0)"/>
-					<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,0) + Player.SeekEnabled"/>
+					<param name="onup_if" value="Integer.IsGreater(Container(7201).NumItems,1)"/>
+					<param name="onup2_if" value="!Integer.IsGreater(Container(7201).NumItems,1) + Player.SeekEnabled"/>
 					<param name="onleft" value="70049"/>
 					<param name="onright" value="70048"/>
 				</include>

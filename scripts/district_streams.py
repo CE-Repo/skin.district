@@ -19,6 +19,8 @@ title and detail are the two texts of a row, the language or the stream's own na
 the others ("Deutsch" and "DTS-HD MA 5.1"): only as much detail as fits beside the title (texts).
 flag is the name of a picture in media/district/flags, empty when the language is unknown or has none (flag).
 
+It keeps both lists on the running stream while the user is not in them (show_playing).
+
 It also keeps the OSD's rows Besetzung and Regie & Crew on their first item until the user moves in them
 (RowStarts in district_common.py).
 
@@ -49,6 +51,10 @@ SIGNATURE = ('$INFO[Player.Filenameandpath]$INFO[Window(home).Property(district.
 # what a tick reads, in one info label call (each call takes Kodi's GUI lock): the OSD still open
 # ($VAR[DSPy_OsdOpen], Includes_District.xml), the cast's moment, the signature
 TICK_LABELS = ('$VAR[DSPy_OsdOpen]', 'Window(Home).Property(district.osd.cast)', SIGNATURE, 'System.CurrentControlId')
+LISTS = {'audio': 7202, 'sub': 7201}  # the two lists; the first item of the subtitles is "off"
+LIST_LABELS = ('$VAR[DSPy_SubsOn]', 'Container(7202).CurrentItem', 'Container(7202).NumItems',
+               'Container(7201).CurrentItem', 'Container(7201).NumItems')
+_playing = {}  # kind: the place (from 1) of the running stream among those stored, None = none
 ROWS = (7100, 7110)  # Besetzung, Regie & Crew
 _rows = {}  # 'file': the video the rows belong to, 'starts': its RowStarts, kept while the OSD opens and closes
 
@@ -257,6 +263,8 @@ def store(home, kind, streams, current):
         for f in FIELDS:
             home.clearProperty('district.osd.%s.%d.%s' % (kind, n, f))
     home.setProperty('district.osd.%s.count' % kind, str(len(streams)))
+    _playing[kind] = next((n for n, stream in enumerate(streams, 1)
+                           if current is not None and stream.get('index') == current), None)
 
 
 def load(home):
@@ -269,6 +277,20 @@ def load(home):
         streams_key, current_key = KEYS[kind]
         current = (result.get(current_key) or {}).get('index')
         store(home, kind, result.get(streams_key) or [], current)
+
+
+def show_playing(focused, subs_on, *places):
+    """Put the lists on the running stream (or "off"), so that it is in view when a list opens; not the list the user
+    is in. places: the values of LIST_LABELS after the first. Control.Move does not take the focus."""
+    for kind, position, count in (('audio',) + places[:2], ('sub',) + places[2:]):
+        place = _playing.get(kind)
+        if kind == 'sub':  # "off" stands in front
+            place = 1 if subs_on != '1' else place and place + 1
+        if not place or str(LISTS[kind]) == focused or not position.isdigit() or not count.isdigit():
+            continue
+        position, count = int(position), int(count)
+        if place != position and 0 < position <= count and place <= count:
+            xbmc.executebuiltin('Control.Move(%d,%d)' % (LISTS[kind], place - position))
 
 
 def watch():
@@ -289,14 +311,16 @@ def watch():
             _rows.update(file=playing, starts=RowStarts(ROWS))
         rows = _rows['starts']
         while not monitor.abortRequested():
-            osd_open, cast, signature, focused, *places = info_labels(*TICK_LABELS + rows.labels)
+            osd_open, cast, signature, focused, *places = info_labels(*TICK_LABELS + LIST_LABELS + rows.labels)
             if osd_open != '1':
                 break
+            lists, places = places[:len(LIST_LABELS)], places[len(LIST_LABELS):]
             if places:
                 rows.tick(places, focused)
             if cast and signature != seen:
                 seen = signature
                 load(home)
+            show_playing(focused, *lists)
             if monitor.waitForAbort(POLL):
                 break
     finally:
