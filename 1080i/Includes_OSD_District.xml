@@ -414,7 +414,7 @@
 	<variable name="DSOSD_State">
 		<value condition="$EXP[DSOSD_Buffering]">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
 		<value condition="!String.IsEmpty(Player.SeekNumeric)">$LOCALIZE[31610] $INFO[Player.SeekNumeric]</value>
-		<value condition="$EXP[OSD_HasSkipStep]">$LOCALIZE[31611] $VAR[OSD_SkipValue]</value>
+		<value condition="$EXP[OSD_HasSkipStep]">$INFO[Player.SeekStepSize]</value>
 		<value condition="Player.Forwarding">$LOCALIZE[31125] $VAR[OSD_Speed]</value>
 		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
 		<value condition="Player.Paused">$LOCALIZE[31536]</value>
@@ -568,20 +568,14 @@
 	</include>
 	<!-- the first badge of a row: "Paused", "Skip +30s", fast forward ... It fades in and out while the badges behind it glide aside. A list
 	     cannot do that itself (they would jump), so it always keeps a place for the widest (320 + gap 10), and the whole list stands as
-	     much further left as the badge of the moment is narrower (Anim_LeadRoom): 152, 202, 222 or 320, in steps of 50, 20 and 98, and
+	     much further left as the badge of the moment is narrower (Anim_LeadRoom): 152, 228 or 320, in steps of 76 and 92, and
 	     without any 162 more. The badge itself stays where it is (Anim_LeadStill). The lists are 330 wider for that -->
 	<expression name="DSOSD_StateNow">$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</expression>
 	<expression name="DSOSD_LeadPlain">$EXP[DSOSD_StateNow] + String.IsEmpty(Player.SeekNumeric) + !$EXP[DSOSD_Buffering]</expression>
-	<!-- a jump by seconds | by minutes | fast forward | all others -->
-	<expression name="DSOSD_LeadS">$EXP[DSOSD_LeadPlain] + $EXP[OSD_HasSkipStep] + Integer.IsEqual(Player.SeekStepSize(mm),0)</expression>
-	<expression name="DSOSD_LeadM">$EXP[DSOSD_LeadPlain] + $EXP[OSD_HasSkipStep] + !Integer.IsEqual(Player.SeekStepSize(mm),0)</expression>
+	<!-- a jump, "+00:30" | fast forward | all others -->
+	<expression name="DSOSD_LeadSkip">$EXP[DSOSD_LeadPlain] + $EXP[OSD_HasSkipStep]</expression>
 	<expression name="DSOSD_LeadF">$EXP[DSOSD_LeadPlain] + !$EXP[OSD_HasSkipStep] + Player.Forwarding</expression>
-	<expression name="DSOSD_LeadW">$EXP[DSOSD_StateNow] + !$EXP[DSOSD_LeadS] + !$EXP[DSOSD_LeadM] + !$EXP[DSOSD_LeadF]</expression>
-	<!-- the word stays while the badge fades out -->
-	<variable name="DSOSD_SkipText">
-		<value condition="$EXP[OSD_HasSkipStep]">$LOCALIZE[31611] $VAR[OSD_SkipValue]</value>
-		<value>$LOCALIZE[31611]</value>
-	</variable>
+	<expression name="DSOSD_LeadW">$EXP[DSOSD_StateNow] + !$EXP[DSOSD_LeadSkip] + !$EXP[DSOSD_LeadF]</expression>
 	<include name="DSOSD_LeadFace">
 		<!-- out, delay: "Paused" as below; the others overlap with it, so the badge is never quite gone between the two -->
 		<param name="out">200</param>
@@ -635,23 +629,18 @@
 					<param name="align" value="center"/>
 					<param name="pad" value="0"/>
 				</include>
+				<!-- as wide as "Paused": nothing moves between the two -->
 				<include content="DSOSD_LeadFace">
-					<param name="when" value="$EXP[DSOSD_LeadS]"/>
-					<param name="width" value="202"/>
-					<param name="label" value="$VAR[DSOSD_SkipText]"/>
-					<param name="align" value="left"/>
-					<param name="pad" value="14"/>
-				</include>
-				<include content="DSOSD_LeadFace">
-					<param name="when" value="$EXP[DSOSD_LeadM]"/>
-					<param name="width" value="222"/>
-					<param name="label" value="$VAR[DSOSD_SkipText]"/>
-					<param name="align" value="left"/>
-					<param name="pad" value="14"/>
+					<param name="when" value="$EXP[DSOSD_LeadSkip]"/>
+					<param name="out" value="100"/>
+					<param name="width" value="152"/>
+					<param name="label" value="$INFO[Player.SeekStepSize]"/>
+					<param name="align" value="center"/>
+					<param name="pad" value="0"/>
 				</include>
 				<include content="DSOSD_LeadFace">
 					<param name="when" value="$EXP[DSOSD_LeadF]"/>
-					<param name="width" value="222"/>
+					<param name="width" value="228"/>
 					<param name="label" value="$LOCALIZE[31125] $VAR[OSD_Speed]"/>
 					<param name="align" value="center"/>
 					<param name="pad" value="0"/>
@@ -673,17 +662,12 @@
 			<control type="group">
 				<width>152</width>
 				<height>36</height>
-				<visible>Player.Paused + ![[$PARAM[state]] + $EXP[DSOSD_StateNow]]</visible>
+				<visible>[Player.Paused + ![[$PARAM[state]] + $EXP[DSOSD_StateNow]]] | [[$PARAM[state]] + $EXP[DSOSD_LeadSkip]]</visible>
 			</control>
 			<control type="group">
-				<width>202</width>
+				<width>228</width>
 				<height>36</height>
-				<visible>[$PARAM[state]] + $EXP[DSOSD_LeadS]</visible>
-			</control>
-			<control type="group">
-				<width>222</width>
-				<height>36</height>
-				<visible>[$PARAM[state]] + [$EXP[DSOSD_LeadM] | $EXP[DSOSD_LeadF]]</visible>
+				<visible>[$PARAM[state]] + $EXP[DSOSD_LeadF]</visible>
 			</control>
 			<control type="group">
 				<width>320</width>
@@ -695,13 +679,11 @@
 	<!-- of the list. In the middle half of each step, at the right end none -->
 	<include name="Anim_LeadRoom">
 		<param name="a">162</param>
-		<param name="b">50</param>
-		<param name="c">20</param>
-		<param name="d">98</param>
+		<param name="b">76</param>
+		<param name="d">92</param>
 		<definition>
 			<animation effect="slide" start="0,0" end="-$PARAM[a],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_HasState]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="-$PARAM[b],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_StateNow]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="-$PARAM[c],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadM] | $EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="-$PARAM[b],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]]">Conditional</animation>
 			<animation effect="slide" start="0,0" end="-$PARAM[d],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]]">Conditional</animation>
 		</definition>
 	</include>
@@ -709,9 +691,8 @@
 		<param name="a">162</param>
 		<definition>
 			<animation effect="slide" start="0,0" end="$PARAM[a],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_HasState]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="50,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_StateNow]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="20,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadM] | $EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="98,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="76,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="92,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]]">Conditional</animation>
 		</definition>
 	</include>
 	<!-- the seek bar's "Paused" -->
@@ -1586,7 +1567,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the row itself. Its first badge has its place as in every row (DSOSD_LeadSlot); a to d: how far the list moves for it, so what
+	<!-- the row itself. Its first badge has its place as in every row (DSOSD_LeadSlot); a, b, d: how far the list moves for it, so what
 	     shows begins at the left end, is in the middle or ends at the right -->
 	<include name="DSOSD_BadgeRowList">
 		<param name="names">!Container(7316).HasNext</param>
@@ -1604,7 +1585,6 @@
 				<include content="Anim_LeadRoom">
 					<param name="a" value="$PARAM[a]"/>
 					<param name="b" value="$PARAM[b]"/>
-					<param name="c" value="$PARAM[c]"/>
 					<param name="d" value="$PARAM[d]"/>
 				</include>
 				<include content="DSOSD_LeadSlot">
@@ -1683,9 +1663,8 @@
 				<param name="align" value="left"/>
 				<param name="left" value="220"/>
 				<param name="a" value="162"/>
-				<param name="b" value="50"/>
-				<param name="c" value="20"/>
-				<param name="d" value="98"/>
+				<param name="b" value="76"/>
+				<param name="d" value="92"/>
 				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
 				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
 				<param name="end" value="$PARAM[end]"/>
@@ -1697,9 +1676,8 @@
 				<param name="align" value="center"/>
 				<param name="left" value="55"/>
 				<param name="a" value="81"/>
-				<param name="b" value="25"/>
-				<param name="c" value="10"/>
-				<param name="d" value="49"/>
+				<param name="b" value="38"/>
+				<param name="d" value="46"/>
 				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
 				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
 				<param name="end" value="$PARAM[end]"/>
@@ -1712,7 +1690,6 @@
 				<param name="left" value="-110"/>
 				<param name="a" value="0"/>
 				<param name="b" value="0"/>
-				<param name="c" value="0"/>
 				<param name="d" value="0"/>
 				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
 				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
