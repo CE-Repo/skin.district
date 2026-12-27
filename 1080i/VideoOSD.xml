@@ -44,7 +44,6 @@
 					<param name="top" value="140"/>
 				</include>
 			</control>
-			<include>DSOSD_Floor</include>
 			<!-- cast, crew and chapters: the card grows 220 px upwards. It is 220 px higher than elsewhere, so it still reaches below the screen then -->
 			<control type="group">
 				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
@@ -52,14 +51,6 @@
 				</animation>
 				<include content="DSOSD_Card">
 					<param name="height" value="860"/>
-					<visible>!Control.HasFocus(88) | $EXP[OSD_SidePanel]</visible>
-					<include>Anim_FadeVisible</include>
-				</include>
-				<include content="DSOSD_Card">
-					<param name="top" value="344"/>
-					<param name="height" value="1040"/>
-					<visible>Control.HasFocus(88) + !$EXP[OSD_SidePanel]</visible>
-					<include>Anim_FadeVisible</include>
 				</include>
 			</control>
 		</control>
@@ -74,8 +65,6 @@
 				<effect type="slide" start="0,0" end="0,-220" time="350" tween="sine" easing="inout"/>
 			</animation>
 			<control type="group">
-				<visible>!Control.HasFocus(88)</visible>
-				<include content="Anim_OSDContentSwap"><param name="from" value="0,-180"/></include>
 				<include>DSOSD_TitleBlock</include>
 				<include content="DSOSD_Plot">
 					<param name="label" value="$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]"/>
@@ -105,38 +94,6 @@
 					<visible>String.IsEmpty(VideoPlayer.Plot)</visible>
 				</control>
 			</control>
-			<control type="group">
-				<visible>Control.HasFocus(88)</visible>
-				<include>Anim_OSDContentSwap</include>
-				<include content="DSOSD_TitleBlock">
-					<param name="top" value="338"/>
-					<param name="poster_w" value="316"/>
-					<param name="poster_h" value="474"/>
-					<param name="poster_mask" value="district/mask_poster_info_316x474.png"/>
-					<param name="ph_x" value="122"/>
-					<param name="ph_y" value="201"/>
-					<param name="text_x" value="344"/>
-					<param name="shift" value="-344"/>
-					<param name="ratings_top" value="439"/>
-					<param name="withnext_w" value="660"/>
-					<param name="line" value="7313"/>
-					<param name="line2" value="7315"/>
-					<param name="line_w" value="1416"/>
-					<param name="fit_w" value="1396"/>
-					<param name="tech_w" value="1578"/>
-					<param name="streams" value="false"/>
-				</include>
-				<include content="DSOSD_Plot">
-					<param name="left" value="424"/>
-					<param name="top" value="482"/>
-					<param name="width" value="1416"/>
-					<param name="height" value="283"/>
-					<param name="height_more" value="318"/>
-					<param name="height_none" value="388"/>
-					<param name="label" value="$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]"/>
-					<param name="delay" value="8000"/>
-				</include>
-			</control>
 			<include>DSOSD_NextUp</include>
 			<control type="group">
 				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
@@ -154,24 +111,12 @@
 				<control type="button" id="87">
 					<description>seek stepper</description>
 					<include>DS_Hidden</include>
-					<onup condition="!String.IsEmpty(VideoPlayer.Plot)">88</onup>
+					<onup>noop</onup>
 					<ondown>200</ondown>
 					<onleft>StepBack</onleft>
 					<onright condition="!Player.Paused">StepForward</onright>
 					<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
 					<visible>Player.SeekEnabled</visible>
-				</control>
-				<control type="button" id="88">
-					<description>plot expander</description>
-					<include>DS_Hidden</include>
-					<onfocus>SetProperty(district.osdhold,1,home)</onfocus>
-					<onunfocus>ClearProperty(district.osdhold,home)</onunfocus>
-					<onup>noop</onup>
-					<ondown>87</ondown>
-					<onleft>noop</onleft>
-					<onright>noop</onright>
-					<onclick>SetFocus(87)</onclick>
-					<onback>87</onback>
 				</control>
 				<include>DSOSD_StreamLists</include>
 			</control>
