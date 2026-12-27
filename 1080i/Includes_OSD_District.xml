@@ -154,6 +154,7 @@
 	<!-- when it ends: a flag and the time. The flag takes a place of its own in the row, the badge then goes back over it
 	     (32 + 10 px gap); four fixed spaces (28 px) keep the text clear of the flag -->
 	<include name="DSOSD_PillEnd">
+		<param name="face"></param>
 		<definition>
 			<control type="image">
 				<left>10</left>
@@ -1193,6 +1194,8 @@
 		<param name="chip">$VAR[DS_GlassFocus]</param>
 		<param name="chip_ink">$VAR[DS_GlassText]</param>
 		<param name="chapter">true</param>
+		<!-- badges: the chapter as a badge, only its number (seek bar) -->
+		<param name="badges">false</param>
 		<param name="state">$EXP[DSOSD_HasState]</param>
 		<param name="visible">true</param>
 		<definition>
@@ -1244,7 +1247,21 @@
 					<enable>false</enable>
 					<visible>$PARAM[state]</visible>
 				</control>
-				<include content="DS_Nest" condition="$PARAM[chapter]">
+				<include content="DS_Nest" condition="[$PARAM[chapter]] + $PARAM[badges]">
+					<control type="button">
+						<top>2</top>
+						<width max="420">auto</width>
+						<include>DS_BadgeFaceOsd</include>
+						<textcolor>ffffffff</textcolor>
+						<disabledcolor>ffffffff</disabledcolor>
+						<textoffsetx>10</textoffsetx>
+						<aligny>center</aligny>
+						<label>[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]</label>
+						<enable>false</enable>
+						<visible>$EXP[OSD_HasChapters]</visible>
+					</control>
+				</include>
+				<include content="DS_Nest" condition="[$PARAM[chapter]] + ![$PARAM[badges]]">
 					<!-- up to the end time at the right; beside the badge shorter -->
 					<control type="label">
 						<width max="1240">auto</width>
@@ -1284,6 +1301,8 @@
 		<param name="total">$VAR[DSOSD_TotalTime]</param>
 		<!-- chapter: in the seek bar and for music; a film has it as the last badge (DSOSD_On_chapter) -->
 		<param name="chapter">false</param>
+		<!-- badges: the chapter as a badge (seek bar) -->
+		<param name="badges">false</param>
 		<!-- end: in the Video OSD only while the badges do not show it -->
 		<param name="end">$EXP[DSOSD_RowEnd]</param>
 		<!-- state: the badge beside the time (a jump, fast forward ...); a film or song that is only paused has its badge before the resolution -->
@@ -1299,6 +1318,7 @@
 			</include>
 			<include content="DSOSD_TimeLine">
 				<param name="chapter" value="$PARAM[chapter]"/>
+				<param name="badges" value="$PARAM[badges]"/>
 				<param name="state" value="$PARAM[state]"/>
 			</include>
 			<control type="grouplist">

@@ -156,7 +156,7 @@
 						<label>$VAR[DSOSD_State]</label>
 					</control>
 				</control>
-				<!-- "Paused" apart from the other states: it fades out when the film goes on -->
+				<!-- when it ends, in the place of the other states while there is none (DSOSD_SeekEnd) -->
 				<control type="grouplist">
 					<left>1390</left>
 					<top>794</top>
@@ -167,20 +167,7 @@
 					<itemgap>5</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<visible>$EXP[DSOSD_SeekTall]</visible>
-					<include>Anim_PausedSoft</include>
-					<control type="image">
-						<top>8</top>
-						<width>26</width>
-						<height>26</height>
-						<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/pause.png</texture>
-					</control>
-					<control type="label">
-						<width max="410">auto</width>
-						<height>40</height>
-						<font>ui_24_bold</font>
-						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$LOCALIZE[31536]</label>
-					</control>
+					<include>DSOSD_SeekEndText</include>
 				</control>
 				<!-- weather and time in the card's top right corner -->
 				<include content="DSOSD_ClockLine">
@@ -199,7 +186,17 @@
 					<param name="top" value="790"/>
 					<param name="stack" value="false"/>
 					<param name="when" value="!$EXP[DSOSD_SeekTall] + !$EXP[DSOSD_SeekNoTitle]"/>
-					<include>DSOSD_StateParts</include>
+					<include>DSOSD_SeekEndText</include>
+					<control type="image">
+						<top>10</top>
+						<width>2</width>
+						<height>20</height>
+						<visible>$EXP[DSOSD_SeekEnd]</visible>
+						<texture colordiffuse="59ffffff">common/white.png</texture>
+					</control>
+					<include content="DSOSD_StateParts">
+						<param name="paused" value="false"/>
+					</include>
 				</include>
 				<include content="DSOSD_ClockLine">
 					<param name="weather" value="$EXP[DSOSD_SeekWeather]"/>
@@ -242,30 +239,16 @@
 						<label>$VAR[DSOSD_State]</label>
 					</control>
 				</control>
-				<control type="group">
+				<control type="grouplist">
 					<left>page_margin</left>
 					<top>790</top>
-					<width>1000</width>
+					<width>450</width>
 					<height>40</height>
+					<orientation>horizontal</orientation>
+					<itemgap>5</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
 					<visible>$EXP[DSOSD_SeekNoTitle] + !$EXP[DSOSD_SeekPlot]</visible>
-					<include>Anim_PausedSoft</include>
-					<!-- 3 px to the left: the air in the symbol's picture -->
-					<control type="image">
-						<left>-3</left>
-						<top>8</top>
-						<width>26</width>
-						<height>26</height>
-						<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/pause.png</texture>
-					</control>
-					<control type="label">
-						<left>28</left>
-						<top>0</top>
-						<width>960</width>
-						<height>40</height>
-						<font>ui_24_bold</font>
-						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$LOCALIZE[31536]</label>
-					</control>
+					<include>DSOSD_SeekEndText</include>
 				</control>
 				<include>DSOSD_Bar</include>
 				<control type="slider" id="401">
@@ -277,13 +260,19 @@
 					<textureslidernib colordiffuse="clear">osd/slider_nib.png</textureslidernib>
 					<textureslidernibfocus colordiffuse="clear">osd/slider_nib.png</textureslidernibfocus>
 				</control>
-				<include content="DSOSD_TimeRow">
-					<param name="total" value="$VAR[DSOSD_SeekTotalTime]"/>
-					<!-- Skin settings > Seek bar -->
-					<param name="chapter" value="!Skin.HasSetting(district.seek.nochapter)"/>
-					<param name="end" value="$EXP[OSD_HasEnd]"/>
-					<param name="state" value="false"/>
-				</include>
+				<!-- 8 px lower than elsewhere: the badges are taller than the times and would touch the knob -->
+				<control type="group">
+					<top>8</top>
+					<include content="DSOSD_TimeRow">
+						<param name="total" value="$VAR[DSOSD_SeekTotalTime]"/>
+						<!-- Skin settings > Seek bar -->
+						<param name="chapter" value="!Skin.HasSetting(district.seek.nochapter)"/>
+						<param name="badges" value="true"/>
+						<!-- it stands above (DSOSD_SeekEnd) -->
+						<param name="end" value="false"/>
+						<param name="state" value="false"/>
+					</include>
+				</control>
 			</control>
 		</control>
 	</controls>

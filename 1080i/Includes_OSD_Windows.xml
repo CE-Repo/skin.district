@@ -230,51 +230,57 @@
 	</include>
 	<!-- before weather and time in a line (DSOSD_ClockLine): what goes on, with its symbol -->
 	<include name="DSOSD_StateParts">
-		<!-- "Paused" is always there and only fades: at the outer end its empty place does no harm -->
-		<control type="image">
-			<top>8</top>
-			<width>26</width>
-			<height>26</height>
-			<include>Anim_PausedSoft</include>
-			<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/pause.png</texture>
-		</control>
-		<control type="label">
-			<width max="450">auto</width>
-			<height>40</height>
-			<font>ui_26_semibold</font>
-			<textcolor>$VAR[DS_BtnInk]</textcolor>
-			<include>Anim_PausedSoft</include>
-			<label>$LOCALIZE[31536]</label>
-		</control>
-		<control type="image">
-			<top>10</top>
-			<width>2</width>
-			<height>20</height>
-			<include>Anim_PausedSoft</include>
-			<texture colordiffuse="59ffffff">common/white.png</texture>
-		</control>
-		<control type="image">
-			<top>8</top>
-			<width>26</width>
-			<height>26</height>
-			<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
-			<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DSOSD_StateIcon]</texture>
-		</control>
-		<control type="label">
-			<width max="450">auto</width>
-			<height>40</height>
-			<font>ui_26_semibold</font>
-			<textcolor>$VAR[DS_BtnInk]</textcolor>
-			<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
-			<label>$VAR[DSOSD_State]</label>
-		</control>
-		<control type="image">
-			<top>10</top>
-			<width>2</width>
-			<height>20</height>
-			<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
-			<texture colordiffuse="59ffffff">common/white.png</texture>
-		</control>
+		<!-- paused: "Paused" among them; the seek bar goes without -->
+		<param name="paused">true</param>
+		<definition>
+			<include content="DS_Nest" condition="$PARAM[paused]">
+				<!-- "Paused" is always there and only fades: at the outer end its empty place does no harm -->
+				<control type="image">
+					<top>8</top>
+					<width>26</width>
+					<height>26</height>
+					<include>Anim_PausedSoft</include>
+					<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/pause.png</texture>
+				</control>
+				<control type="label">
+					<width max="450">auto</width>
+					<height>40</height>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[DS_BtnInk]</textcolor>
+					<include>Anim_PausedSoft</include>
+					<label>$LOCALIZE[31536]</label>
+				</control>
+				<control type="image">
+					<top>10</top>
+					<width>2</width>
+					<height>20</height>
+					<include>Anim_PausedSoft</include>
+					<texture colordiffuse="59ffffff">common/white.png</texture>
+				</control>
+			</include>
+			<control type="image">
+				<top>8</top>
+				<width>26</width>
+				<height>26</height>
+				<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
+				<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DSOSD_StateIcon]</texture>
+			</control>
+			<control type="label">
+				<width max="450">auto</width>
+				<height>40</height>
+				<font>ui_26_semibold</font>
+				<textcolor>$VAR[DS_BtnInk]</textcolor>
+				<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
+				<label>$VAR[DSOSD_State]</label>
+			</control>
+			<control type="image">
+				<top>10</top>
+				<width>2</width>
+				<height>20</height>
+				<visible>$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</visible>
+				<texture colordiffuse="59ffffff">common/white.png</texture>
+			</control>
+		</definition>
 	</include>
 	<!-- the same at the end of a lower line, where the window has one. stack: false where there is no room for the second line: weather |
 	     time. when: its visibility -->
@@ -373,6 +379,28 @@
 	<expression name="DSOSD_SeekWeather">$EXP[DS_HasWeather] + !String.IsEqual(Skin.String(district.seek.corner),clock)</expression>
 	<expression name="DSOSD_SeekClock">!$EXP[DS_HasWeather] | !String.IsEqual(Skin.String(district.seek.corner),weather)</expression>
 	<expression name="DSOSD_SeekBoth">$EXP[DS_HasWeather] + String.IsEmpty(Skin.String(district.seek.corner))</expression>
+	<!-- the seek bar: when it ends, while nothing else goes on (a jump, fast forward ...) -->
+	<expression name="DSOSD_SeekEnd">$EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent] + ![$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]]</expression>
+	<!-- in the font of the clock -->
+	<include name="DSOSD_SeekEndText">
+		<definition>
+			<control type="image">
+				<top>7</top>
+				<width>28</width>
+				<height>28</height>
+				<visible>$EXP[DSOSD_SeekEnd]</visible>
+				<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/22/finish.png</texture>
+			</control>
+			<control type="label">
+				<width>auto</width>
+				<height>40</height>
+				<font>osd_clock</font>
+				<textcolor>$VAR[DS_BtnInk]</textcolor>
+				<visible>$EXP[DSOSD_SeekEnd]</visible>
+				<label>$VAR[OSD_End]</label>
+			</control>
+		</definition>
+	</include>
 	<include name="DSOSD_ClockParts">
 		<param name="stack">true</param>
 		<param name="when">true</param>
