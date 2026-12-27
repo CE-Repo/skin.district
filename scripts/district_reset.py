@@ -49,7 +49,7 @@ SWITCHES = {
                   'district.hero.desat'],
     'osd': hides('osd') + ['district.osd.text', 'district.osd.notitle', 'district.osd.noposter', 'district.osd.noslogan',
                            'district.osd.noscroll', 'district.osd.chapter', 'district.osd.pauseinfo',
-                           'district.osd.end'],
+                           'district.osd.end', 'district.osd.badgesup'],
     'seek': ['district.seek.text', 'district.seek.notitle', 'district.seek.noplot', 'district.seek.noslogan',
              'district.seek.noscroll', 'district.seek.nobadges', 'district.seek.nochapter',
              'district.seek.end'],

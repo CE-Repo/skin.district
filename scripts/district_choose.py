@@ -65,6 +65,7 @@ ROWS = {
     '9501': (31030, title('district.osd')),
     '9566': (31159, corner('district.osd.corner')),
     '9567': (31174, end_time('district.osd.time')),
+    '9592': (31428, [(31431, {'district.osd.badgesup': True}), (31432, {'district.osd.badgesup': False})]),
     # seek bar
     '9570': (31030, title('district.seek')),
     '9574': (31159, corner('district.seek.corner')),
