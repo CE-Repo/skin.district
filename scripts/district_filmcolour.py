@@ -77,6 +77,10 @@ PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour i
 INFO_KEPT = 4.0             # seconds after an info page in which a person page still counts as opened from it
 PAGE_CHROMA = 0.5           # how colourful it is, of the most sRGB allows at its lightness (at 100 % colour intensity)
 PAGE_PALE = 0.4             # the least of that, for the palest film
+# beside a white or light grey edge the ground is a lighter grey: its glow at the most (the white text still reads on it), on the
+# video library's pages less, as only Home and the info pages darken it (Includes_Common.xml, DS_FilmGroundDark)
+PAGE_WHITE = '707070'
+PAGE_WHITE_LIBRARY = '4c4c4c'
 PAGE_FADE = 0.6             # it is the whole screen: eased more slowly than the accent
 DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
@@ -152,7 +156,7 @@ SETTINGS_LABELS = ('Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colo
 TICK_LABELS = window_labels(RECHECK)
 
 CACHE_FILE = 'special://profile/addon_data/skin.district/filmcolour.json'
-CACHE_VERSION = 5  # raise when a picture gives another colour than before
+CACHE_VERSION = 7  # raise when a picture gives another colour than before
 CACHE_MAX = 8000
 CACHE_SAVE_AFTER = 5.0
 BROKEN_AFTER = 5
@@ -172,10 +176,11 @@ COLOURFUL_C = 0.025
 HUE_GROUP = math.radians(32)
 CHROMA_BIAS = 0.03
 # the left edge of a fanart (edge_colour): how much of its width, and how light and colourful (of the most sRGB allows)
-# it must be at least; a black, white or grey one has no colour
+# it must be at least; a black or dark grey one has no colour, a white or grey one (from EDGE_GREY_L) gives a grey ground
 EDGE_SHARE = 0.05
 EDGE_DARK_L = 0.15
 EDGE_COLOURED = 0.2
+EDGE_GREY_L = 0.3
 # clearlogos: only what is not see-through counts, and so much of it must be coloured (else white, grey or black)
 LOGO_SIZE = 160
 LOGO_COLOURED = 0.12
@@ -391,19 +396,25 @@ def panel_colours(film, look):
     return colours
 
 
-def page_colours(film, colours, level):
+def page_colours(film, colours, level, edge=False, library=False):
     """The page's ground (PAGE): as light as that of the panel_colours(), but in the film's own hue and as colourful as the film,
-    so that the fanart goes on in it. The greyer the film, the closer to the panel_colours()."""
+    so that the fanart goes on in it. The greyer the film, the closer to the panel_colours(); but the colour of a
+    fanart's edge is taken as it is, a grey one gives a grey ground, the lighter the lighter
+    it is (library: on a page of the video library)."""
     import district_ground
     hue = film_hue(film)
     film_light, chroma, own_hue = lch(lab(film))
-    weight = _smoothstep(GREY_FROM, GREY_TO, chroma)
-    share = max(PAGE_PALE, min(1.0, chroma / max_chroma(film_light, own_hue)))  # a pale film: a pale ground
+    weight = 1.0 if edge else _smoothstep(GREY_FROM, GREY_TO, chroma)
+    share = min(1.0, chroma / max_chroma(film_light, own_hue))
+    share = max(PAGE_PALE * (_smoothstep(0.1, 0.25, share) if edge else 1.0), share)  # a pale film: a pale ground
     share *= PAGE_CHROMA * level / HIGHEST_INTENSITY
+    white = _smoothstep(0.45, 0.95, film_light) * (1.0 - _smoothstep(0.04, 0.1, chroma)) if edge else 0.0
+    top = lab(PAGE_WHITE_LIBRARY if library else PAGE_WHITE)[0]
     out = {}
     for name in PAGE_TOKENS:
         plain = lab(district_ground.scale(colours[name][2:], PAGE_LIGHT))
         light = plain[0]
+        light += (top * (0.9 if name == 'ground' else 1.0) - light) * white
         full = from_lch(light, max_chroma(light, hue) * share, hue)
         out[name] = 'ff' + lab_hex(mix_lab(plain, full, weight))
     return out
@@ -550,7 +561,7 @@ def main_colour(img, blur=True):
 
 
 def edge_colour(img):
-    """The average colour of a fanart's left edge as rrggbb, there the page's ground goes on; NO_COLOUR for a black, white or
+    """The average colour of a fanart's left edge as rrggbb, there the page's ground goes on; NO_COLOUR for a black or dark
     grey one."""
     from PIL import Image
     img = img.crop((0, 0, max(1, int(round(img.width * EDGE_SHARE))), img.height)).convert('RGBA')
@@ -566,9 +577,9 @@ def edge_colour(img):
             mean[i] += _to_linear(c / 255.0) * count / total
     L, C, h = lch(_lab_linear(*mean))
     share = C / max_chroma(L, h)
-    if L < EDGE_DARK_L or share < EDGE_COLOURED:
+    if L < (EDGE_DARK_L if share >= EDGE_COLOURED else EDGE_GREY_L):
         return NO_COLOUR
-    return lab_hex(from_lch(0.5, share * max_chroma(0.5, h), h))  # as colourful, at a medium lightness
+    return lab_hex(from_lch(L, C, h))
 
 
 def fanart_colour(img):
@@ -851,6 +862,7 @@ class FilmColour:
         self.last = self.saved = clean(skin_string(LAST))
         # the colour of the fanart's left edge, for the page's ground: on show, of the title (seen), of the page; None: the film's
         self.edge = self.seen_edge = self.page_edge = None
+        self.library = False  # the ground is on a page of the video library
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
@@ -910,7 +922,7 @@ class FilmColour:
         self.panels.show(colours)
         if colours:
             ground = self.edge or self.last
-            self.page.go(page_colours(ground, panel_colours(ground, look), look[2]), instant)
+            self.page.go(page_colours(ground, panel_colours(ground, look), look[2], bool(self.edge), self.library), instant)
         if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
@@ -1100,8 +1112,9 @@ class FilmColour:
             self.plain = was or not pending
         elif not still and rgb:  # not before the new item's colour is known: no flash of the last film's
             self.plain = False
-        if rgb and (rgb, edge) != (self.last, self.edge):
-            self.last, self.edge, self.changed = rgb, edge, now
+        library = page == 'library' if values and not still else self.library
+        if rgb and (rgb, edge, library) != (self.last, self.edge, self.library):
+            self.last, self.edge, self.library, self.changed = rgb, edge, library, now
             self.show()
         elif self.plain != was:
             self.show()
