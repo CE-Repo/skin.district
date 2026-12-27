@@ -247,16 +247,16 @@ def tile_shown(used, n):
     return 'true' if n == 1 else '$EXP[%s] | $EXP[%s]' % (used % (n - 1), used % n)
 
 
-def tiles(name, places, base, top, back, up, used, **look):
+def tiles(name, places, base, top, back, up, first, used, **look):
     """the include with the tiles of all places, two in a line: place n is control base + n; up = the controls above the
-    first line"""
+    first line, first = the top of the page, where down leads from the last line"""
     out = ['\t<include name="%s">' % name]
     for n in range(1, places + 1):
         right = n % 2 == 0
         out += TILE.format(
             n=n, id=base + n, back=back, left=436 if right else 0, top=top + 84 * ((n - 1) // 2), w=424, text=78, textw=330,
-            show=tile_shown(used, n), before=base + n - 1 if right else 'noop', line='true', below='noop',
-            onup=up[right] if n < 3 else base + n - 2, ondown=base + n + 2 if n + 2 <= places else 'noop',
+            show=tile_shown(used, n), before=base + n - 1 if right else first, line='true', below='noop',
+            onup=up[right] if n < 3 else base + n - 2, ondown=base + n + 2 if n + 2 <= places else first,
             onleft=base + n - 1 if right else 'SetFocus(%d)' % back,
             onright='noop' if right or n == places else base + n + 1,
             **{key: value.replace('#', str(n)) for key, value in look.items()}).split('\n')
@@ -323,7 +323,7 @@ def rows_part():
         out += ROW.format(n=n, id=9740 + n).split('\n')
         out += icon_part('CustomRow', n, 'folder')
     out += expression('CustomRows_ProbeStale', ' | '.join('$EXP[CustomRow%d_ProbeStale]' % n for n in range(1, rows + 1)))
-    out += tiles('CustomRows_SettingsTiles', rows, ROW_TILES, 530, 9555, (9721, 9722), 'CustomRow%dUsed',
+    out += tiles('CustomRows_SettingsTiles', rows, ROW_TILES, 530, 9555, (9721, 9722), 9656, 'CustomRow%dUsed',
                  title='$VAR[CustomRow_Place#]', value='$VAR[CustomRow_Value#]', icon='$VAR[CustomRow_Icon#]',
                  iconoff='$VAR[CustomRow_IconOff#]', tint='$VAR[CustomRow_Tint#]', plus='$VAR[CustomRow_Plus#]',
                  on='$EXP[CustomRow#Used] + String.IsEmpty(Skin.String(CustomRow.#.Hidden))', call='row')
@@ -334,7 +334,7 @@ def rows_part():
         out += ['\t\t<include content="Dlg_WPreview">', '\t\t\t<param name="id" value="9656%02d"/>' % (n + 2),
                 '\t\t\t<param name="left" value="9656%02d"/>' % (n + 1),
                 '\t\t\t<param name="right" value="%s"/>' % ('9656%02d' % (n + 3) if n < rows else 'noop'),
-                '\t\t\t<param name="down" value="9721"/>', '\t\t\t<param name="onclick" value="SetFocus(%d)"/>' % (ROW_TILES + n),
+                '\t\t\t<param name="up" value="%d"/>' % ((ROW_TILES + rows - 1) | 1), '\t\t\t<param name="down" value="9721"/>', '\t\t\t<param name="onclick" value="SetFocus(%d)"/>' % (ROW_TILES + n),
                 '\t\t\t<param name="label" value="$VAR[CustomRow_Title%d]"/>' % n,
                 '\t\t\t<param name="when" value="$EXP[CustomRow%dThere]"/>' % n,
                 '\t\t\t<param name="land" value="$EXP[Home_LandCustom%d]"/>' % n, '\t\t</include>']
