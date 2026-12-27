@@ -191,28 +191,22 @@
 			</include>
 		</control>
 	</include>
-	<!-- weather | time, at the end of the badges' line; with ratings at the end of theirs (DSOSD_NextUp), or in a lower line (DSOSD_ClockLine) -->
+	<!-- weather | time, in the top right corner of the card, level with the title; or in a lower line (DSOSD_ClockLine) -->
 	<include name="DSOSD_Clock">
-		<param name="logo">$EXP[DS_LogoOSD]</param>
-		<definition>
-			<control type="grouplist">
-				<left>1260</left>
-				<top>94</top>
-				<width>500</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall]" reversible="true">
-					<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
-				</animation>
-				<include content="DSOSD_BadgeLift">
-					<param name="logo" value="$PARAM[logo]"/>
-				</include>
-				<itemgap>14</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include>DSOSD_ClockParts</include>
-			</control>
-		</definition>
+		<control type="grouplist">
+			<left>1260</left>
+			<top>-4</top>
+			<width>500</width>
+			<height>40</height>
+			<orientation>horizontal</orientation>
+			<align>right</align>
+			<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall]" reversible="true">
+				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
+			</animation>
+			<itemgap>14</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<include>DSOSD_ClockParts</include>
+		</control>
 	</include>
 	<!-- the same at the end of a lower line, where the window has one -->
 	<include name="DSOSD_ClockLine">
@@ -271,6 +265,8 @@
 		<param name="badges">DSOSD_BadgesMusic</param>
 		<param name="title"></param>
 		<param name="clock">true</param>
+		<!-- the title; with the clock beside it narrower -->
+		<param name="head_w">1438</param>
 		<definition>
 			<control type="group">
 				<left>page_margin</left>
@@ -300,7 +296,7 @@
 					<include content="DSOSD_Headline">
 						<param name="label" value="$PARAM[title]"/>
 						<param name="logo" value="false"/>
-						<param name="width" value="1438"/>
+						<param name="width" value="$PARAM[head_w]"/>
 					</include>
 				</control>
 				<control type="group">
@@ -311,9 +307,7 @@
 					</include>
 					<include>$PARAM[badges]</include>
 				</control>
-				<include content="DSOSD_Clock" condition="$PARAM[clock]">
-					<param name="logo" value="false"/>
-				</include>
+				<include condition="$PARAM[clock]">DSOSD_Clock</include>
 			</control>
 		</definition>
 	</include>

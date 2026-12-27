@@ -369,8 +369,8 @@
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
 	<expression name="DSOSD_SubsOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70046) | Control.HasFocus(7201)] + Integer.IsGreater(Container(7201).NumItems,1)</expression>
-	<!-- a list of four rows and more reaches up to weather and clock, which leave then -->
-	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,3)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,3)]</expression>
+	<!-- a list of three rows and more reaches up to weather and clock, which leave then -->
+	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,2)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
 	<!-- behind cast and crew in the Video OSD: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
 	     the picture through at the top and is solid further down -->
@@ -819,8 +819,7 @@
 						<include>$PARAM[badges]</include>
 					</control>
 				</include>
-				<!-- with ratings weather and time stand at the end of their line (DSOSD_NextUp) -->
-				<include content="DSOSD_Clock" condition="$PARAM[clock] + ![$PARAM[ratings]]"/>
+				<include condition="$PARAM[clock]">DSOSD_Clock</include>
 				<include content="DS_Nest" condition="$PARAM[ratings]">
 					<control type="group">
 						<left>$PARAM[text_x]</left>
@@ -858,7 +857,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the next episode, weather and time, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w) -->
+	<!-- the next episode, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w) -->
 	<include name="DSOSD_NextUp">
 		<definition>
 			<control type="grouplist">
@@ -885,14 +884,6 @@
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
 					<visible>$EXP[OSD_HasNext]</visible>
 				</control>
-				<control type="image">
-					<top>10</top>
-					<width>2</width>
-					<height>20</height>
-					<visible>$EXP[OSD_HasNext]</visible>
-					<texture colordiffuse="59ffffff">common/white.png</texture>
-				</control>
-				<include>DSOSD_ClockParts</include>
 			</control>
 		</definition>
 	</include>
