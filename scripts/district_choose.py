@@ -36,6 +36,10 @@ def corner(name):
     return [(31165, {name: 'clock'}), (31375, {name: 'weather'}), (31172, {name: ''})]
 
 
+def side(name):
+    return [(31531, {name: 'left'}), (31533, {name: ''}), (31534, {name: 'right'})]
+
+
 def end_time(name):
     return [(31179, {name: ''}), (31180, {name: 'left'})]
 
@@ -66,10 +70,13 @@ ROWS = {
     '9566': (31159, corner('district.osd.corner')),
     '9567': (31174, end_time('district.osd.time')),
     '9592': (31428, [(31431, {'district.osd.badgesup': True}), (31432, {'district.osd.badgesup': False})]),
+    '9593': (31516, side('district.osd.badgealign')),
+    '9594': (31601, [(31612, {'district.osd.badgesjoin': False}), (31613, {'district.osd.badgesjoin': True})]),
     # seek bar
     '9570': (31030, title('district.seek')),
     '9574': (31159, corner('district.seek.corner')),
     '9575': (31174, end_time('district.seek.time')),
+    '9595': (31516, side('district.seek.badgealign')),
     # music OSD
     '9577': (31764, seconds('district.mosd.hide', '5', 'off', '3', '5', '10')),
     '9578': (31030, [(S_TEXT, {'district.mosd.title': ''}), (S_LOGO, {'district.mosd.title': 'logo'}),

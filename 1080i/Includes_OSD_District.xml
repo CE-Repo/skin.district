@@ -969,14 +969,14 @@
 						</include>
 						<control type="group">
 							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
-							<visible>!Container(7314).HasNext | $EXP[DSOSD_StreamsOpen]</visible>
+							<visible>[!Container(7314).HasNext + !Skin.HasSetting(district.osd.badgesjoin)] | $EXP[DSOSD_StreamsOpen]</visible>
 							<include content="DSOSD_BadgeLine">
 								<param name="width" value="1698"/>
 								<param name="meta" value="false"/>
 							</include>
 						</control>
 						<control type="group">
-							<visible>!Container(7314).HasNext</visible>
+							<visible>!Container(7314).HasNext + !Skin.HasSetting(district.osd.badgesjoin)</visible>
 							<include>Anim_OSDStreamsAway</include>
 							<control type="group">
 								<visible>!Container(7311).HasNext</visible>
@@ -998,10 +998,18 @@
 						</control>
 						<control type="group">
 							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
-							<visible>Container(7314).HasNext + ![$EXP[DSOSD_StreamsOpen]]</visible>
+							<visible>[Container(7314).HasNext | [Skin.HasSetting(district.osd.badgesjoin) + Container(7311).HasNext]] + ![$EXP[DSOSD_StreamsOpen]]</visible>
 							<include content="DSOSD_BadgeLine">
 								<param name="width" value="1698"/>
 								<param name="genre" value="false"/>
+							</include>
+						</control>
+						<!-- Skin settings > Video OSD: always all in one line (district.osd.badgesjoin) -->
+						<control type="group">
+							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
+							<visible>Skin.HasSetting(district.osd.badgesjoin) + !Container(7311).HasNext + ![$EXP[DSOSD_StreamsOpen]]</visible>
+							<include content="DSOSD_BadgeLine">
+								<param name="width" value="1698"/>
 							</include>
 						</control>
 					</control>
@@ -1337,7 +1345,84 @@
 		<value condition="String.IsEqual(Skin.String(district.seek.time),left) + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
 		<value>$INFO[Player.Duration]</value>
 	</variable>
-	<!-- all badges in one row in the middle below the bar, the chapter last: seek bar (DSOSD_SeekRow) and Video OSD (DSOSD_FilmRow).
+	<!-- unseen: Container(id).HasNext says whether the badges need more than width -->
+	<include name="DSOSD_BadgeMeasure">
+		<param name="names">true</param>
+		<param name="genre">true</param>
+		<definition>
+			<control type="grouplist" id="$PARAM[id]">
+				<left>220</left>
+				<top>882</top>
+				<width>$PARAM[width]</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<animation effect="fade" start="100" end="0" time="0" condition="true">Conditional</animation>
+				<itemgap>10</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="DSOSD_PausedLead">
+					<param name="visible" value="Player.Paused"/>
+				</include>
+				<include content="DSOSD_Pills">
+					<param name="face" value="Osd"/>
+					<param name="ink" value="ffffffff"/>
+					<param name="glass" value="12ffffff"/>
+					<param name="tech" value="Player.HasVideo"/>
+					<param name="meta" value="Player.HasVideo"/>
+					<param name="names" value="$PARAM[names]"/>
+					<param name="genre" value="$PARAM[genre]"/>
+					<param name="end" value="$PARAM[end]"/>
+					<param name="genre_on" value="$PARAM[genre_on]"/>
+				</include>
+				<include content="DS_BadgeGlass">
+					<param name="size" value="Osd"/>
+					<param name="ink" value="ffffffff"/>
+					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
+					<param name="visible" value="[$PARAM[chapter]]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- the row itself. "Paused" fades in before the others. Its place (162) is always there: without it the row stands by "room" further
+	     left, so what shows begins at the left end or is in the middle either way; the list is that much wider than the measured ones -->
+	<include name="DSOSD_BadgeRowList">
+		<param name="names">!Container(7316).HasNext</param>
+		<definition>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>882</top>
+				<width>1642</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<align>$PARAM[align]</align>
+				<itemgap>10</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>[$PARAM[visible]] + [$PARAM[when]]</visible>
+				<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" condition="$PARAM[away]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="-$PARAM[room],0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
+				<include content="DSOSD_PausedLead">
+					<animation effect="slide" start="0,0" end="$PARAM[room],0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
+				</include>
+				<include content="DSOSD_Pills">
+					<param name="face" value="Osd"/>
+					<param name="ink" value="ffffffff"/>
+					<param name="glass" value="12ffffff"/>
+					<param name="tech" value="Player.HasVideo"/>
+					<param name="meta" value="Player.HasVideo"/>
+					<param name="names" value="$PARAM[names]"/>
+					<param name="genre" value="$PARAM[genre]"/>
+					<param name="end" value="$PARAM[end]"/>
+					<param name="genre_on" value="$PARAM[genre_on]"/>
+				</include>
+				<include content="DS_BadgeGlass">
+					<param name="size" value="Osd"/>
+					<param name="ink" value="ffffffff"/>
+					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
+					<param name="visible" value="[$PARAM[chapter]]"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- all badges in one row below the bar between the two times, the chapter last: seek bar (DSOSD_SeekRow) and Video OSD (DSOSD_FilmRow).
 	     Too many of them: without the names (title of an episode, artist, album) and, unless genre_keep, the genre; still too many:
 	     without the chapter. The lists 7316 and 7317 only measure that. away: the row fades out -->
 	<include name="DSOSD_BadgeRow">
@@ -1347,105 +1432,63 @@
 		<param name="chapter">false</param>
 		<param name="visible">true</param>
 		<param name="away">false</param>
+		<!-- setting: Skin.String with the side, left or right; empty: the middle -->
 		<definition>
-			<control type="grouplist" id="7316">
-				<left>220</left>
-				<top>882</top>
-				<width>1480</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<animation effect="fade" start="100" end="0" time="0" condition="true">Conditional</animation>
-				<itemgap>10</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="DSOSD_PausedLead">
-					<param name="visible" value="Player.Paused"/>
-				</include>
-				<include content="DSOSD_Pills">
-					<param name="face" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="glass" value="12ffffff"/>
-					<param name="tech" value="Player.HasVideo"/>
-					<param name="meta" value="Player.HasVideo"/>
-					<param name="names" value="true"/>
-					<param name="genre" value="true"/>
-					<param name="end" value="$PARAM[end]"/>
-					<param name="genre_on" value="$PARAM[genre_on]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="[$PARAM[chapter]]"/>
-				</include>
-			</control>
-			<control type="grouplist" id="7317">
-				<left>220</left>
-				<top>882</top>
-				<width>1480</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<animation effect="fade" start="100" end="0" time="0" condition="true">Conditional</animation>
-				<itemgap>10</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="DSOSD_PausedLead">
-					<param name="visible" value="Player.Paused"/>
-				</include>
-				<include content="DSOSD_Pills">
-					<param name="face" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="glass" value="12ffffff"/>
-					<param name="tech" value="Player.HasVideo"/>
-					<param name="meta" value="Player.HasVideo"/>
-					<param name="names" value="false"/>
-					<param name="genre" value="$PARAM[genre_keep]"/>
-					<param name="end" value="$PARAM[end]"/>
-					<param name="genre_on" value="$PARAM[genre_on]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="[$PARAM[chapter]]"/>
-				</include>
-			</control>
-			<control type="grouplist">
-				<left>139</left>
-				<top>882</top>
-				<width>1642</width>
-				<height>40</height>
-				<orientation>horizontal</orientation>
-				<align>center</align>
-				<itemgap>10</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<visible>$PARAM[visible]</visible>
-				<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" condition="$PARAM[away]">Conditional</animation>
-				<!-- "Paused" fades in before the others. Its place (162) is always there: without it the row moves half of that to the left,
-				     so what shows is in the middle either way, and the list is that much wider than the two above -->
-				<animation effect="slide" start="0,0" end="-81,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
-				<include content="DSOSD_PausedLead">
-					<animation effect="slide" start="0,0" end="81,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
-				</include>
-				<include content="DSOSD_Pills">
-					<param name="face" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="glass" value="12ffffff"/>
-					<param name="tech" value="Player.HasVideo"/>
-					<param name="meta" value="Player.HasVideo"/>
-					<param name="names" value="!Container(7316).HasNext"/>
-					<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
-					<param name="end" value="$PARAM[end]"/>
-					<param name="genre_on" value="$PARAM[genre_on]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
-				</include>
-			</control>
+			<include content="DSOSD_BadgeMeasure">
+				<param name="id" value="7316"/>
+				<param name="width" value="1480"/>
+				<param name="end" value="$PARAM[end]"/>
+				<param name="genre_on" value="$PARAM[genre_on]"/>
+				<param name="chapter" value="$PARAM[chapter]"/>
+			</include>
+			<include content="DSOSD_BadgeMeasure">
+				<param name="id" value="7317"/>
+				<param name="width" value="1480"/>
+				<param name="names" value="false"/>
+				<param name="genre" value="$PARAM[genre_keep]"/>
+				<param name="end" value="$PARAM[end]"/>
+				<param name="genre_on" value="$PARAM[genre_on]"/>
+				<param name="chapter" value="$PARAM[chapter]"/>
+			</include>
+			<include content="DSOSD_BadgeRowList">
+				<param name="when" value="String.IsEqual(Skin.String($PARAM[setting]),left)"/>
+				<param name="align" value="left"/>
+				<param name="left" value="220"/>
+				<param name="room" value="162"/>
+				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
+				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
+				<param name="end" value="$PARAM[end]"/>
+				<param name="genre_on" value="$PARAM[genre_on]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+				<param name="away" value="$PARAM[away]"/>
+			</include>
+			<include content="DSOSD_BadgeRowList">
+				<param name="when" value="![String.IsEqual(Skin.String($PARAM[setting]),left) | String.IsEqual(Skin.String($PARAM[setting]),right)]"/>
+				<param name="align" value="center"/>
+				<param name="left" value="139"/>
+				<param name="room" value="81"/>
+				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
+				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
+				<param name="end" value="$PARAM[end]"/>
+				<param name="genre_on" value="$PARAM[genre_on]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+				<param name="away" value="$PARAM[away]"/>
+			</include>
+			<include content="DSOSD_BadgeRowList">
+				<param name="when" value="String.IsEqual(Skin.String($PARAM[setting]),right)"/>
+				<param name="align" value="right"/>
+				<param name="left" value="58"/>
+				<param name="room" value="0"/>
+				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
+				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
+				<param name="end" value="$PARAM[end]"/>
+				<param name="genre_on" value="$PARAM[genre_on]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+				<param name="away" value="$PARAM[away]"/>
+			</include>
 		</definition>
 	</include>
-	<!-- the seek bar's line below the bar: position at the left, total length at the right, the badges in the middle between them.
+	<!-- the seek bar's line below the bar: position at the left, total length at the right, the badges between them.
 	     When it ends stands above as well, as text (DSOSD_SeekEndText) -->
 	<expression name="DSOSD_SeekGenre">!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(VideoPlayer.Genre)</expression>
 	<include name="DSOSD_SeekRow">
@@ -1453,6 +1496,7 @@
 			<include content="DSOSD_BadgeRow">
 				<!-- the badge follows the choice of the badges and makes way for the text below the clock (DSOSD_SeekEnd) -->
 				<param name="end" value="!Skin.HasSetting(district.seek.end)"/>
+				<param name="setting" value="district.seek.badgealign"/>
 				<param name="genre_on" value="$EXP[DSOSD_SeekGenre]"/>
 				<param name="chapter" value="!Skin.HasSetting(district.seek.nochapter) + $EXP[OSD_HasChapters]"/>
 				<!-- Skin settings > Seek bar -->
@@ -1577,7 +1621,8 @@
 	</include>
 	<!-- the same line of a film in the Video OSD and the windows that look like it: times and state as in DSOSD_TimeRow, 8 px
 	     lower for the air between bar and badges. While the state (a jump, fast forward ...) stands beside the time, a row that
-	     reaches there fades out: list 7318 is as wide as the room then -->
+	     reaches there fades out: at the left always, else the lists 7318 (middle) and 7319 (right) are as wide as the room then -->
+	<expression name="DSOSD_FilmRowFull">String.IsEqual(Skin.String(district.osd.badgealign),left) | [String.IsEqual(Skin.String(district.osd.badgealign),right) + Container(7319).HasNext] | [!String.IsEqual(Skin.String(district.osd.badgealign),right) + Container(7318).HasNext]</expression>
 	<include name="DSOSD_FilmRow">
 		<include condition="Skin.HasSetting(district.osd.badgesup)">DSOSD_TimeRow</include>
 		<include condition="!Skin.HasSetting(district.osd.badgesup)">DSOSD_FilmRowBadges</include>
@@ -1587,42 +1632,27 @@
 			<top>8</top>
 			<include>DSOSD_TimeRow</include>
 		</control>
-		<control type="grouplist" id="7318">
-			<left>442</left>
-			<top>882</top>
-			<width>1036</width>
-			<height>40</height>
-			<orientation>horizontal</orientation>
-			<animation effect="fade" start="100" end="0" time="0" condition="true">Conditional</animation>
-			<itemgap>10</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<include content="DSOSD_PausedLead">
-				<param name="visible" value="Player.Paused"/>
-			</include>
-			<include content="DSOSD_Pills">
-				<param name="face" value="Osd"/>
-				<param name="ink" value="ffffffff"/>
-				<param name="glass" value="12ffffff"/>
-				<param name="tech" value="Player.HasVideo"/>
-				<param name="meta" value="Player.HasVideo"/>
-				<param name="names" value="true"/>
-				<param name="genre" value="true"/>
-				<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
-				<param name="genre_on" value="$EXP[DSOSD_On_genre]"/>
-			</include>
-			<include content="DS_BadgeGlass">
-				<param name="size" value="Osd"/>
-				<param name="ink" value="ffffffff"/>
-				<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-				<param name="visible" value="$EXP[DSOSD_On_chapter]"/>
-			</include>
-		</control>
+		<include content="DSOSD_BadgeMeasure">
+			<param name="id" value="7318"/>
+			<param name="width" value="1036"/>
+			<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
+			<param name="genre_on" value="$EXP[DSOSD_On_genre]"/>
+			<param name="chapter" value="$EXP[DSOSD_On_chapter]"/>
+		</include>
+		<include content="DSOSD_BadgeMeasure">
+			<param name="id" value="7319"/>
+			<param name="width" value="1258"/>
+			<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
+			<param name="genre_on" value="$EXP[DSOSD_On_genre]"/>
+			<param name="chapter" value="$EXP[DSOSD_On_chapter]"/>
+		</include>
 		<include content="DSOSD_BadgeRow">
 			<!-- the badge follows the choice of the badges (DSOSD_On_end) and makes way for the text beside the ratings (DSOSD_FilmEnd) -->
 			<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
 			<param name="genre_keep" value="false"/>
 			<param name="chapter" value="$EXP[DSOSD_On_chapter]"/>
-			<param name="away" value="$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + Container(7318).HasNext"/>
+			<param name="setting" value="district.osd.badgealign"/>
+			<param name="away" value="$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + $EXP[DSOSD_FilmRowFull]"/>
 		</include>
 	</include>
 	<!-- pieces -->
