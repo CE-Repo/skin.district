@@ -1505,7 +1505,7 @@
 				<control type="image">
 					<left>0</left>
 					<top>1</top>
-					<width>440</width>
+					<width>576</width>
 					<height>52</height>
 					<texture border="20" colordiffuse="$VAR[DS_SurfaceOsd]">district/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list])</visible>
@@ -1513,7 +1513,7 @@
 				<control type="image">
 					<left>0</left>
 					<top>1</top>
-					<width>440</width>
+					<width>576</width>
 					<height>52</height>
 					<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
 					<visible>Control.HasFocus($PARAM[list])</visible>
@@ -1529,7 +1529,7 @@
 				<control type="label">
 					<left>52</left>
 					<top>0</top>
-					<width>368</width>
+					<width>504</width>
 					<height>54</height>
 					<font>ui_24_semibold</font>
 					<textcolor>$VAR[DS_GlassText]</textcolor>
@@ -1550,7 +1550,7 @@
 			<control type="label">
 				<left>52</left>
 				<top>0</top>
-				<width>368</width>
+				<width>504</width>
 				<height>54</height>
 				<font>ui_24_semibold</font>
 				<label>$PARAM[title]</label>
@@ -1559,7 +1559,7 @@
 			<control type="label">
 				<left>52</left>
 				<top>0</top>
-				<width>368</width>
+				<width>504</width>
 				<height>54</height>
 				<align>right</align>
 				<font>small_20</font>
@@ -1576,9 +1576,9 @@
 		<param name="label"></param>
 		<definition>
 			<control type="label">
-				<left>16</left>
+				<left>20</left>
 				<top>0</top>
-				<width>408</width>
+				<width>536</width>
 				<height>44</height>
 				<font>ui_30_semibold</font>
 				<label>$PARAM[label]</label>
@@ -1586,10 +1586,45 @@
 		</definition>
 	</include>
 	<include name="DSOSD_StreamLists">
+		<!-- the card behind a list, as that of the settings (DSOSD_PanelFrame): as wide as that one and 28 px around the list, down to just above the bar (836);
+		     one for each number of rows, a picture with a border cannot grow. Subtitles have the row "off" on top -->
 		<control type="group">
-			<left>1400</left>
+			<animation type="Conditional" condition="![$EXP[DSOSD_SubsOpen]]" reversible="true">
+				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
+			</animation>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="634"/>
+				<param name="width" value="632"/>
+				<param name="height" value="202"/>
+				<visible>Integer.IsEqual(Container(7201).NumItems,1)</visible>
+			</include>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="580"/>
+				<param name="width" value="632"/>
+				<param name="height" value="256"/>
+				<visible>Integer.IsEqual(Container(7201).NumItems,2)</visible>
+			</include>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="526"/>
+				<param name="width" value="632"/>
+				<param name="height" value="310"/>
+				<visible>Integer.IsEqual(Container(7201).NumItems,3)</visible>
+			</include>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="472"/>
+				<param name="width" value="632"/>
+				<param name="height" value="364"/>
+				<visible>Integer.IsGreater(Container(7201).NumItems,3)</visible>
+			</include>
+		</control>
+		<control type="group">
+			<left>1264</left>
 			<top>500</top>
-			<width>440</width>
+			<width>576</width>
 			<height>328</height>
 			<animation type="Conditional" condition="![$EXP[DSOSD_SubsOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
@@ -1603,7 +1638,7 @@
 			<control type="list" id="7203">
 				<left>0</left>
 				<top>58</top>
-				<width>440</width>
+				<width>576</width>
 				<height>54</height>
 				<orientation>vertical</orientation>
 				<onup>noop</onup>
@@ -1615,7 +1650,7 @@
 				<!-- infoupdate on the unfocused rows only for their colours (palette images): the Video OSD stays in memory, so
 				     these static slots keep their layout. During playback the palette changes only at its start and with the time
 				     of day, so once a second is enough; the same in the lists below -->
-				<itemlayout width="440" height="54" infoupdate="1000">
+				<itemlayout width="576" height="54" infoupdate="1000">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7203"/>
 						<param name="current" value="DSOSD_OffCurrent"/>
@@ -1623,7 +1658,7 @@
 						<param name="detail" value=""/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="440" height="54" infoupdate="100">
+				<focusedlayout width="576" height="54" infoupdate="100">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7203"/>
 						<param name="current" value="DSOSD_OffCurrent"/>
@@ -1643,7 +1678,7 @@
 			<control type="list" id="7201">
 				<left>0</left>
 				<top>112</top>
-				<width>440</width>
+				<width>576</width>
 				<height>216</height>
 				<orientation>vertical</orientation>
 				<scrolltime tween="sine" easing="out">200</scrolltime>
@@ -1654,13 +1689,13 @@
 				<onback>70046</onback>
 				<include content="DS_PyRunClick"><param name="task" value="streampick"/><param name="value" value="sub:$VAR[DSOSD_StreamIndex]"/></include>
 				<onclick>AlarmClock(districtstreams,&quot;SetProperty(district.streams,$VAR[DSOSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
-				<itemlayout width="440" height="54" infoupdate="1000">
+				<itemlayout width="576" height="54" infoupdate="1000">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7201"/>
 						<param name="current" value="DSOSD_SubCurrent"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="440" height="54" infoupdate="100">
+				<focusedlayout width="576" height="54" infoupdate="100">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7201"/>
 						<param name="current" value="DSOSD_SubCurrent"/>
@@ -1673,9 +1708,49 @@
 			</control>
 		</control>
 		<control type="group">
-			<left>1400</left>
+			<animation type="Conditional" condition="![$EXP[DSOSD_AudioOpen]]" reversible="true">
+				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
+			</animation>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="688"/>
+				<param name="width" value="632"/>
+				<param name="height" value="148"/>
+				<visible>Integer.IsEqual(Container(7202).NumItems,1)</visible>
+			</include>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="634"/>
+				<param name="width" value="632"/>
+				<param name="height" value="202"/>
+				<visible>Integer.IsEqual(Container(7202).NumItems,2)</visible>
+			</include>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="580"/>
+				<param name="width" value="632"/>
+				<param name="height" value="256"/>
+				<visible>Integer.IsEqual(Container(7202).NumItems,3)</visible>
+			</include>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="526"/>
+				<param name="width" value="632"/>
+				<param name="height" value="310"/>
+				<visible>Integer.IsEqual(Container(7202).NumItems,4)</visible>
+			</include>
+			<include content="DSOSD_PanelCard">
+				<param name="left" value="1236"/>
+				<param name="top" value="472"/>
+				<param name="width" value="632"/>
+				<param name="height" value="364"/>
+				<visible>Integer.IsGreater(Container(7202).NumItems,4)</visible>
+			</include>
+		</control>
+		<control type="group">
+			<left>1264</left>
 			<top>500</top>
-			<width>440</width>
+			<width>576</width>
 			<height>328</height>
 			<animation type="Conditional" condition="![$EXP[DSOSD_AudioOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
@@ -1690,7 +1765,7 @@
 			<control type="list" id="7202">
 				<left>0</left>
 				<top>58</top>
-				<width>440</width>
+				<width>576</width>
 				<height>270</height>
 				<orientation>vertical</orientation>
 				<scrolltime tween="sine" easing="out">200</scrolltime>
@@ -1702,13 +1777,13 @@
 				<onback>70049</onback>
 				<include content="DS_PyRunClick"><param name="task" value="streampick"/><param name="value" value="audio:$VAR[DSOSD_StreamIndex]"/></include>
 				<onclick>AlarmClock(districtstreams,&quot;SetProperty(district.streams,$VAR[DSOSD_StreamIndex]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
-				<itemlayout width="440" height="54" infoupdate="1000">
+				<itemlayout width="576" height="54" infoupdate="1000">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7202"/>
 						<param name="current" value="DSOSD_AudioCurrent"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="440" height="54" infoupdate="100">
+				<focusedlayout width="576" height="54" infoupdate="100">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7202"/>
 						<param name="current" value="DSOSD_AudioCurrent"/>
