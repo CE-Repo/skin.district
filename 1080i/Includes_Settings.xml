@@ -6,6 +6,8 @@
 		<param name="width">1264</param>
 		<param name="height">settings_row_h</param>
 		<param name="font">ui_24_semibold</param>
+		<!-- glass: a faint ground without focus too (the side panels of the OSD) -->
+		<param name="glass">false</param>
 		<definition>
 			<width>$PARAM[width]</width>
 			<height>$PARAM[height]</height>
@@ -19,7 +21,8 @@
 			<aligny>center</aligny>
 			<pulseonselect>false</pulseonselect>
 			<include>Dlg_Tex_RowFocus</include>
-			<include content="Dlg_Tex_RowRule"/>
+			<include content="Dlg_Tex_RowRule" condition="![$PARAM[glass]]"/>
+			<include condition="$PARAM[glass]">Dlg_Tex_RowGlass</include>
 		</definition>
 	</include>
 	<include name="DS_SettingTemplates">
@@ -28,31 +31,40 @@
 		<param name="font">ui_24_semibold</param>
 		<param name="sliderwidth">220</param>
 		<param name="slidertextwidth">440</param>
+		<!-- a long name in focus, px per second -->
+		<param name="scrollspeed">40</param>
+		<param name="glass">false</param>
 		<definition>
 			<control type="button" id="7">
 				<description>Default Button</description>
+				<scrollspeed>$PARAM[scrollspeed]</scrollspeed>
 				<include content="DS_SettingRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
+					<param name="glass" value="$PARAM[glass]"/>
 				</include>
 			</control>
 			<control type="radiobutton" id="8">
 				<description>Default RadioButton</description>
+				<scrollspeed>$PARAM[scrollspeed]</scrollspeed>
 				<include content="DS_SettingRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
+					<param name="glass" value="$PARAM[glass]"/>
 				</include>
 				<radiowidth>28</radiowidth>
 				<radioheight>28</radioheight>
 			</control>
 			<control type="spincontrolex" id="9">
 				<description>Default SpinControlex</description>
+				<scrollspeed>$PARAM[scrollspeed]</scrollspeed>
 				<include content="DS_SettingRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
+					<param name="glass" value="$PARAM[glass]"/>
 				</include>
 			</control>
 			<control type="image" id="11">
@@ -63,18 +75,22 @@
 			</control>
 			<control type="edit" id="12">
 				<description>Default Edit</description>
+				<scrollspeed>$PARAM[scrollspeed]</scrollspeed>
 				<include content="DS_SettingRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
+					<param name="glass" value="$PARAM[glass]"/>
 				</include>
 			</control>
 			<control type="sliderex" id="13">
 				<description>Default Slider</description>
+				<scrollspeed>$PARAM[scrollspeed]</scrollspeed>
 				<include content="DS_SettingRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
+					<param name="glass" value="$PARAM[glass]"/>
 				</include>
 				<textwidth>$PARAM[slidertextwidth]</textwidth>
 				<sliderwidth>$PARAM[sliderwidth]</sliderwidth>
@@ -91,10 +107,12 @@
 			</control>
 			<control type="colorbutton" id="15">
 				<description>Default ColorButton</description>
+				<scrollspeed>$PARAM[scrollspeed]</scrollspeed>
 				<include content="DS_SettingRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="height" value="$PARAM[height]"/>
 					<param name="font" value="$PARAM[font]"/>
+					<param name="glass" value="$PARAM[glass]"/>
 				</include>
 			</control>
 		</definition>
@@ -216,6 +234,10 @@
 			<include>Anim_FadeVisible</include>
 			<include content="DSOSD_PanelFrame">
 				<param name="label" value="$VAR[DSOSD_PanelTitle]"/>
+				<!-- three rows, the same card as that of the audio and subtitle lists over the buttons (DSOSD_StreamLists) -->
+				<param name="head_top" value="516"/>
+				<param name="card_top" value="498"/>
+				<param name="card_h" value="310"/>
 			</include>
 			<control type="group">
 				<include>DSOSD_PanelPlace</include>
@@ -228,11 +250,11 @@
 				</control>
 				<control type="grouplist" id="5">
 					<left>1264</left>
-					<top>434</top>
+					<top>562</top>
 					<width>576</width>
-					<height>386</height>
+					<height>216</height>
 					<description>control area</description>
-					<itemgap>0</itemgap>
+					<itemgap>6</itemgap>
 					<pagecontrol>60</pagecontrol>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
@@ -241,16 +263,20 @@
 				</control>
 				<include content="DS_SettingTemplates">
 					<param name="width" value="576"/>
-					<param name="height" value="54"/>
+					<!-- with the gap 72 px a row -->
+					<param name="height" value="66"/>
+					<param name="glass" value="true"/>
 					<param name="font" value="button_22_semibold"/>
 					<param name="sliderwidth" value="130"/>
 					<param name="slidertextwidth" value="280"/>
+					<!-- as slow as the tagline on Home (DS_TagScroll) -->
+					<param name="scrollspeed" value="15"/>
 				</include>
 				<control type="scrollbar" id="60">
 					<left>1852</left>
-					<top>434</top>
+					<top>562</top>
 					<width>2</width>
-					<height>386</height>
+					<height>216</height>
 					<texturesliderbackground colordiffuse="00FFFFFF">common/white.png</texturesliderbackground>
 					<texturesliderbar colordiffuse="66ffffff">common/white.png</texturesliderbar>
 					<texturesliderbarfocus colordiffuse="66ffffff">common/white.png</texturesliderbarfocus>
