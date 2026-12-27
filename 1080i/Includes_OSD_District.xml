@@ -2034,6 +2034,13 @@
 	     Over: until the window is gone; Open: until it closes, so that the rows crossfade -->
 	<expression name="DSOSD_ChaptersOver">Window.IsVisible(videobookmarks) + Window.IsVisible(videoosd)</expression>
 	<expression name="DSOSD_ChaptersOpen">Window.IsActive(videobookmarks) + Window.IsVisible(videoosd)</expression>
+	<!-- a chapter was chosen: the OSD goes at the same time as the chapter window, not after it -->
+	<expression name="DSOSD_ChapterChosen">!String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + !Window.IsActive(videobookmarks) + [Player.Seeking | Player.HasPerformedSeek(2)]</expression>
+	<include name="DSOSD_ChapterChosenAway">
+		<animation type="Conditional" condition="$EXP[DSOSD_ChapterChosen]" reversible="true">
+			<effect type="fade" start="100" end="0" time="200" tween="sine" easing="in"/>
+		</animation>
+	</include>
 	<expression name="DSOSD_Open_cast">Control.HasFocus(7100) + ![$EXP[DSOSD_ChaptersOpen]]</expression>
 	<expression name="DSOSD_Open_crew">Control.HasFocus(7110) + ![$EXP[DSOSD_ChaptersOpen]]</expression>
 	<expression name="DSOSD_Open_chapters">Control.HasFocus(7120) | [$EXP[DSOSD_ChaptersOpen]]</expression>
@@ -2279,6 +2286,7 @@
 			<width>page_width</width>
 			<height>372</height>
 			<visible>!$EXP[OSD_PanelOpen] | $EXP[DSOSD_ChaptersOver]</visible>
+			<include>DSOSD_ChapterChosenAway</include>
 			<include>Anim_VolumeAway</include>
 			<animation type="Conditional" condition="![$EXP[DSOSD_RowOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
@@ -2449,13 +2457,13 @@
 				<content target="videos">$VAR[DSOSD_Path_crew_lgt]</content>
 				<content target="videos">$VAR[DSOSD_Path_crew_crw]</content>
 			</control>
-			<!-- the chapters' places until their window lies over them (VideoOSDBookmarks.xml has the pictures at the same spot) -->
+			<!-- the chapters' places until their window lies over them, not when it closes again (district.osd.chapterwait) (VideoOSDBookmarks.xml has the pictures at the same spot) -->
 			<control type="group">
 				<left>0</left>
 				<top>55</top>
 				<width>page_width</width>
 				<height>237</height>
-				<animation type="Conditional" condition="!Control.HasFocus(7120) | [$EXP[DSOSD_ChaptersOpen]]" reversible="true">
+				<animation type="Conditional" condition="!Control.HasFocus(7120) | String.IsEmpty(Window(Home).Property(district.osd.chapterwait))" reversible="true">
 					<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
 				</animation>
 				<include content="DSOSD_ChapterWaitTile">
