@@ -364,7 +364,7 @@
 		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
-	<!-- The Video OSD (VideoOSD.xml): everything lies on a faint card (DSOSD_Card) over a gradient that darkens the picture from the bottom.
+	<!-- The Video OSD (VideoOSD.xml): everything lies on a card (DSOSD_Card), no gradient behind it that darkens the picture from the bottom.
 	     The content is as wide as every other window (page_margin, page_width) -->
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
@@ -372,8 +372,8 @@
 	<!-- a list of four rows and more reaches up to weather and clock, which leave then -->
 	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,3)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
-	<!-- behind the text of the Video OSD and its windows: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
-	     the picture through at the top and is solid from the ratings line down, and a faint light in the accent colour from the lower corners (13 %) -->
+	<!-- behind cast and crew in the Video OSD: no black, but the ground in the film's hue (as the panels, DS_Surface), which lets
+	     the picture through at the top and is solid further down, and a faint light in the accent colour from the lower corners (13 %) -->
 	<variable name="DSOSD_FloorColour">
 		<value condition="$EXP[DS_FilmPanels] + !String.IsEmpty(Window(Home).Property(district.film.ground))">$INFO[Window(Home).Property(district.film.ground)]</value>
 		<value>$VAR[DS_Ground]</value>
@@ -384,34 +384,35 @@
 		<value condition="$EXP[DS_FixPalette]">21$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>212fe0c0</value>
 	</variable>
+	<!-- the edge of the cards: the accent colour, 7 % -->
+	<variable name="DSOSD_CardLine">
+		<value condition="$EXP[DS_DlgPalette]">12$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
+		<value condition="$EXP[DS_ArtPalette]">12$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
+		<value condition="$EXP[DS_FixPalette]">12$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
+		<value>122fe0c0</value>
+	</variable>
 	<include name="DSOSD_Glow">
 		<control type="image">
 			<left>0</left>
 			<top>400</top>
 			<width>screen_w</width>
 			<height>680</height>
-			<animation effect="fade" start="100" end="0" time="250" condition="$EXP[NP_CoverPage]">Conditional</animation>
 			<texture colordiffuse="$VAR[DSOSD_GlowColour]">district/osd_glow.png</texture>
 		</control>
 	</include>
 	<include name="DSOSD_Floor">
-		<control type="image">
-			<left>0</left>
-			<top>100</top>
-			<width>screen_w</width>
-			<height>980</height>
-			<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor.png</texture>
-		</control>
-		<include>DSOSD_Glow</include>
-		<!-- the gradient is lighter on the right: what is missing there, while a stream list needs it -->
-		<control type="image">
-			<left>0</left>
-			<top>100</top>
-			<width>screen_w</width>
-			<height>980</height>
-			<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_even.png</texture>
-			<visible>$EXP[DSOSD_StreamsOpen]</visible>
+		<!-- only behind cast and crew, which have no card -->
+		<control type="group">
+			<visible>Control.HasFocus(7100) | Control.HasFocus(7110)</visible>
 			<include>Anim_FadeVisible</include>
+			<control type="image">
+				<left>0</left>
+				<top>100</top>
+				<width>screen_w</width>
+				<height>980</height>
+				<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor.png</texture>
+			</control>
+			<include>DSOSD_Glow</include>
 		</control>
 		<!-- the long plot reaches higher up -->
 		<control type="image">
@@ -424,19 +425,13 @@
 			<include>Anim_FadeVisible</include>
 		</control>
 	</include>
-	<!-- the card of the Video OSD and its windows: around everything from the poster to the last line (56 px above and beside it). It hardly shows, a breath of the panel colour with a fine
+	<!-- the card of the Video OSD and its windows: around everything from the poster to the last line (56 px above and beside it). The panel colour with 88 %, so that the text is readable on any picture, and a fine
 	     line that fades towards the bottom. top, height: the long plot (button 88) needs a higher one.
 	     16 px from the edges of the screen: the names below the buttons have room inside -->
 	<variable name="DSOSD_CardColour">
-		<value condition="$EXP[DS_FilmPanels]">8c$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
-		<value condition="$EXP[DS_BgPalette]">8c$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>8c0e1b1c</value>
-	</variable>
-	<!-- for the high windows, whose text begins where the gradient is still thin: denser -->
-	<variable name="DSOSD_CardDenseColour">
-		<value condition="$EXP[DS_FilmPanels]">d0$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
-		<value condition="$EXP[DS_BgPalette]">d0$INFO[Skin.String(district.bg.surface.rgb)]</value>
-		<value>d00e1b1c</value>
+		<value condition="$EXP[DS_FilmPanels]">e0$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
+		<value condition="$EXP[DS_BgPalette]">e0$INFO[Skin.String(district.bg.surface.rgb)]</value>
+		<value>e00e1b1c</value>
 	</variable>
 	<variable name="DSOSD_PanelCardColour">
 		<value condition="$EXP[DS_FilmPanels]">f2$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
@@ -464,27 +459,9 @@
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
-					<texture border="40" colordiffuse="24ffffff">district/osd_card_line.png</texture>
+					<texture border="40" colordiffuse="$VAR[DSOSD_CardLine]">district/osd_card_line.png</texture>
 				</control>
 			</control>
-		</definition>
-	</include>
-	<!-- the same gradient, even over the whole width: seek bar, full screen info and chapters. top and height: how far
-	     it reaches up; it may end below the screen, so that it is as soft for a low window as for a high one. Not over the music
-	     page in the cover's colours, which is dark enough as it is (NP_CoverPage) -->
-	<include name="DSOSD_FloorEven">
-		<param name="top">100</param>
-		<param name="height">980</param>
-		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>$PARAM[top]</top>
-				<width>screen_w</width>
-				<height>$PARAM[height]</height>
-				<animation effect="fade" start="100" end="0" time="250" condition="$EXP[NP_CoverPage]">Conditional</animation>
-				<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_full.png</texture>
-			</control>
-			<include>DSOSD_Glow</include>
 		</definition>
 	</include>
 	<!-- one line of badges in the Video OSD: brighter than on a card. id: to ask whether it is wider than its place -->
