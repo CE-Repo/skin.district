@@ -34,15 +34,22 @@
 			<visible>!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]</visible>
 			<include>Anim_FadeVisible</include>
 			<include>DSOSD_Floor</include>
-			<!-- behind a side panel, but below the buttons (DSOSD_PanelFrame) -->
-			<control type="image">
-				<left>820</left>
-				<top>0</top>
-				<width>1100</width>
-				<height>screen_h</height>
-				<texture flipx="true" colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_side.png</texture>
-				<visible>$EXP[OSD_SidePanel]</visible>
-				<include>Anim_FadeVisible</include>
+			<!-- not behind cast and crew -->
+			<control type="group">
+				<animation type="Conditional" condition="[Control.HasFocus(7100) | Control.HasFocus(7110)]" reversible="true">
+					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
+					<effect type="slide" start="0,0" end="0,-60" time="300" tween="sine" easing="out"/>
+				</animation>
+				<include content="DSOSD_Card">
+					<visible>!Control.HasFocus(88) | $EXP[OSD_SidePanel]</visible>
+					<include>Anim_FadeVisible</include>
+				</include>
+				<include content="DSOSD_Card">
+					<param name="top" value="304"/>
+					<param name="height" value="760"/>
+					<visible>Control.HasFocus(88) + !$EXP[OSD_SidePanel]</visible>
+					<include>Anim_FadeVisible</include>
+				</include>
 			</control>
 		</control>
 		<!-- cast and crew take the place of everything else.

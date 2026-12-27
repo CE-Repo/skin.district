@@ -382,6 +382,11 @@
 			<param name="top" value="120"/>
 			<param name="height" value="960"/>
 		</include>
+		<include content="DSOSD_Card">
+			<param name="top" value="344"/>
+			<param name="height" value="720"/>
+			<param name="colour" value="DSOSD_CardDenseColour"/>
+		</include>
 		<control type="group">
 			<visible>Integer.IsGreater(Container(11).NumItems,0)</visible>
 			<include content="DSOSD_Head">
@@ -604,7 +609,7 @@
 			<label>$INFO[ListItem.StartTime]</label>
 		</control>
 	</include>
-	<!-- beside the title as the Video OSD shows it: a gradient at the right for a panel. Opened over the Video OSD everything stays where it is; without it the lines go down to the page's edge -->
+	<!-- beside the title as the Video OSD shows it: a card at the right for a panel (DSOSD_PanelCard). Opened over the Video OSD everything stays where it is; without it the lines go down to the page's edge -->
 	<variable name="DSOSD_PanelTitle">
 		<value condition="Window.IsVisible(osdaudiosettings)">$LOCALIZE[31128]</value>
 		<value condition="Window.IsVisible(osdsubtitlesettings)">$LOCALIZE[31127]</value>
@@ -614,6 +619,9 @@
 		<param name="label"></param>
 		<param name="head">true</param>
 		<param name="head_top">382</param>
+		<!-- the panel's own card: from 28 px above its heading to just above the bar (836) -->
+		<param name="card_top">354</param>
+		<param name="card_h">482</param>
 		<definition>
 			<control type="group">
 				<include content="Anim_VolumeAway">
@@ -627,14 +635,12 @@
 					<visible>!Window.IsVisible(videoosd)</visible>
 					<texture colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_full.png</texture>
 				</control>
-				<control type="image">
-					<left>820</left>
-					<top>0</top>
-					<width>1100</width>
-					<height>screen_h</height>
-					<texture flipx="true" colordiffuse="$VAR[DSOSD_FloorColour]">district/osd_floor_side.png</texture>
+				<!-- over the Video OSD its own card is there -->
+				<include content="DSOSD_Card">
+					<param name="top" value="562"/>
+					<param name="height" value="502"/>
 					<visible>!Window.IsVisible(videoosd)</visible>
-				</control>
+				</include>
 				<control type="group">
 					<top>22</top>
 					<animation effect="slide" end="0,78" time="0" condition="!Window.IsVisible(videoosd)">Conditional</animation>
@@ -642,15 +648,19 @@
 						<param name="full" value="false"/>
 						<param name="clock" value="false"/>
 						<param name="ratings" value="false"/>
-						<param name="head_w" value="900"/>
+						<param name="head_w" value="870"/>
 						<param name="streams" value="false"/>
 					</include>
 					<include content="DSOSD_Plot">
-						<param name="width" value="900"/>
+						<param name="width" value="870"/>
 						<param name="color" value="bfffffff"/>
 					</include>
 					<include>DSOSD_Bar</include>
 					<include>DSOSD_TimeRow</include>
+					<include content="DSOSD_PanelCard" condition="$PARAM[head]">
+						<param name="top" value="$PARAM[card_top]"/>
+						<param name="height" value="$PARAM[card_h]"/>
+					</include>
 					<control type="label">
 						<left>1284</left>
 						<top>$PARAM[head_top]</top>
@@ -662,6 +672,23 @@
 					</control>
 				</control>
 			</control>
+		</definition>
+	</include>
+	<!-- a panel's card, on the card of the window: dense, so that neither that one's edge nor the picture shows through -->
+	<include name="DSOSD_PanelCard">
+		<param name="top">354</param>
+		<param name="height">482</param>
+		<param name="left">1236</param>
+		<param name="width">632</param>
+		<definition>
+			<include content="DSOSD_Card">
+				<param name="top" value="$PARAM[top]"/>
+				<param name="height" value="$PARAM[height]"/>
+				<param name="left" value="$PARAM[left]"/>
+				<param name="width" value="$PARAM[width]"/>
+				<param name="colour" value="DSOSD_PanelCardColour"/>
+				<nested />
+			</include>
 		</definition>
 	</include>
 	<!-- the place of a panel's own controls, measured as the Video OSD's -->

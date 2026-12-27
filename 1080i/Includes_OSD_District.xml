@@ -364,7 +364,7 @@
 		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
-	<!-- The Video OSD (VideoOSD.xml): no card, everything lies on a gradient that darkens the picture from the bottom.
+	<!-- The Video OSD (VideoOSD.xml): everything lies on a faint card (DSOSD_Card) over a gradient that darkens the picture from the bottom.
 	     The content is as wide as every other window (page_margin, page_width) -->
 	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
@@ -423,6 +423,51 @@
 			<visible>Control.HasFocus(88)</visible>
 			<include>Anim_FadeVisible</include>
 		</control>
+	</include>
+	<!-- the card of the Video OSD and its windows: around everything from the poster to the last line (56 px above and beside it). It hardly shows, a breath of the panel colour with a fine
+	     line that fades towards the bottom. top, height: the long plot (button 88) needs a higher one.
+	     16 px from the edges of the screen: the names below the buttons have room inside -->
+	<variable name="DSOSD_CardColour">
+		<value condition="$EXP[DS_FilmPanels]">8c$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
+		<value condition="$EXP[DS_BgPalette]">8c$INFO[Skin.String(district.bg.surface.rgb)]</value>
+		<value>8c0e1b1c</value>
+	</variable>
+	<!-- for the high windows, whose text begins where the gradient is still thin: denser -->
+	<variable name="DSOSD_CardDenseColour">
+		<value condition="$EXP[DS_FilmPanels]">d0$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
+		<value condition="$EXP[DS_BgPalette]">d0$INFO[Skin.String(district.bg.surface.rgb)]</value>
+		<value>d00e1b1c</value>
+	</variable>
+	<variable name="DSOSD_PanelCardColour">
+		<value condition="$EXP[DS_FilmPanels]">f2$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
+		<value condition="$EXP[DS_BgPalette]">f2$INFO[Skin.String(district.bg.surface.rgb)]</value>
+		<value>f20e1b1c</value>
+	</variable>
+	<include name="DSOSD_Card">
+		<param name="top">484</param>
+		<param name="height">580</param>
+		<param name="left">16</param>
+		<param name="width">1888</param>
+		<param name="colour">DSOSD_CardColour</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<nested />
+				<control type="image">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture border="40" colordiffuse="$VAR[$PARAM[colour]]">district/osd_card.png</texture>
+				</control>
+				<control type="image">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture border="40" colordiffuse="24ffffff">district/osd_card_line.png</texture>
+				</control>
+			</control>
+		</definition>
 	</include>
 	<!-- the same gradient, even over the whole width: seek bar, full screen info and chapters. top and height: how far
 	     it reaches up; it may end below the screen, so that it is as soft for a low window as for a high one. Not over the music
