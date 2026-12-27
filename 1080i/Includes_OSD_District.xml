@@ -20,8 +20,6 @@
 	<expression name="DSOSD_On_year">!Skin.HasSetting(district.hero.hide.year) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)</expression>
 	<expression name="DSOSD_On_genre">!Skin.HasSetting(district.hero.hide.genre) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre)</expression>
 	<expression name="DSOSD_On_end">!Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
-	<!-- the end time below the bar (DSOSD_TimeRow): only while the info line has no "Ends at" badge -->
-	<expression name="DSOSD_RowEnd">Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd]</expression>
 	<!-- Kodi writes "01" -->
 	<variable name="DSOSD_ChapterNo">
 		<value condition="String.IsEqual(Player.Chapter,01)">1</value>
@@ -37,7 +35,6 @@
 	</variable>
 	<!-- Skin settings > Video OSD (district.osd.chapter), off by default -->
 	<expression name="DSOSD_On_chapter">Skin.HasSetting(district.osd.chapter) + $EXP[OSD_HasChapters] + !$EXP[OSD_LiveEvent]</expression>
-	<expression name="DSOSD_HasPills">$EXP[DSOSD_On_chapter] | $EXP[DSOSD_On_res] | $EXP[DSOSD_On_hdr] | $EXP[DSOSD_On_audio] | $EXP[DSOSD_On_atmos] | $EXP[DSOSD_On_stars] | $EXP[DSOSD_On_episode] | $EXP[DSOSD_On_eptitle] | $EXP[DSOSD_On_artist] | $EXP[DSOSD_On_album] | $EXP[DSOSD_On_age] | $EXP[DSOSD_On_year] | $EXP[DSOSD_On_genre] | $EXP[DSOSD_On_end]</expression>
 	<!-- the badges' texts: the same as on Home and in the library (DS_BadgeRes..., DS_MarkCodec..., Home_HeroGenre,
 	     Home_HeroAge); which ones show, and in which order: the settings of the info line -->
 	<variable name="DSOSD_Res">
@@ -186,8 +183,6 @@
 		<param name="names">true</param>
 		<param name="end">true</param>
 		<param name="genre_on">$EXP[DSOSD_On_genre]</param>
-		<!-- the chapter, always the last one -->
-		<param name="chapter">false</param>
 		<!-- face: DS_BadgeFace<face>, glass: the same for the stars -->
 		<param name="face"></param>
 		<param name="ink">e6ffffff</param>
@@ -343,12 +338,6 @@
 				<param name="label" value="[UPPERCASE]$VAR[DSOSD_Genre][/UPPERCASE]"/>
 				<param name="visible" value="$EXP[DS_PillB5_genre] + [$PARAM[genre_on]] + $PARAM[meta] + $PARAM[genre]"/>
 				<param name="max" value="420"/>
-			</include>
-			<include content="DS_BadgeGlass">
-				<param name="size" value="$PARAM[face]"/>
-				<param name="ink" value="$PARAM[ink]"/>
-				<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-				<param name="visible" value="$EXP[DSOSD_On_chapter] + $PARAM[meta] + $PARAM[chapter]"/>
 			</include>
 		</definition>
 	</include>
@@ -573,46 +562,6 @@
 	<include name="Anim_PausedStill">
 		<animation effect="slide" start="0,0" end="162,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
 	</include>
-	<!-- one line of badges in the Video OSD, on the faint glass of its buttons (DSOSD_Button). id: to ask whether it is wider than its place -->
-	<include name="DSOSD_BadgeLine">
-		<param name="id"></param>
-		<param name="width">1536</param>
-		<param name="align">left</param>
-		<param name="tech">true</param>
-		<param name="genre">true</param>
-		<param name="meta">true</param>
-		<param name="hide">false</param>
-		<definition>
-			<control type="grouplist" id="$PARAM[id]">
-				<left>0</left>
-				<top>0</top>
-				<width>$PARAM[width]</width>
-				<height>36</height>
-				<orientation>horizontal</orientation>
-				<align>$PARAM[align]</align>
-				<itemgap>10</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[hide]">Conditional</animation>
-				<include condition="$PARAM[tech] + ![$PARAM[hide]]">Anim_PausedRoom</include>
-				<!-- a list that only measures (hide) has the badge just while it is paused -->
-				<include content="DSOSD_PausedLead" condition="$PARAM[tech] + $PARAM[hide]">
-					<param name="visible" value="$EXP[DSOSD_PausedBadge]"/>
-				</include>
-				<include content="DSOSD_PausedLead" condition="$PARAM[tech] + ![$PARAM[hide]]">
-					<include>Anim_PausedStill</include>
-				</include>
-				<include content="DSOSD_Pills">
-					<param name="face" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="glass" value="12ffffff"/>
-					<param name="tech" value="$PARAM[tech]"/>
-					<param name="genre" value="$PARAM[genre]"/>
-					<param name="meta" value="$PARAM[meta]"/>
-					<param name="chapter" value="true"/>
-				</include>
-			</control>
-		</definition>
-	</include>
 	<!-- badges and clock below a title in text, which is lower than a logo: they move up, with one line by a whole line
 	     of plot (DSOSD_Plot shows four then); three lines are as high as a logo -->
 	<include name="DSOSD_BadgeLift">
@@ -640,19 +589,19 @@
 	<variable name="DSOSD_Slogan">
 		<value condition="!Skin.HasSetting(district.osd.noslogan) + !String.IsEmpty(VideoPlayer.TagLine) + !String.IsEmpty(VideoPlayer.Plot)">[B]$INFO[VideoPlayer.TagLine][/B][CR]</value>
 	</variable>
-	<!-- the plot below the badges. A title of one line leaves room for one more line of it (35 px, as DSOSD_BadgeLift) -->
+	<!-- the plot below the title. A title of one line leaves room for one more line of it (35 px, as DSOSD_BadgeLift) -->
 	<include name="DSOSD_Plot">
 		<param name="left">304</param>
-		<param name="top">662</param>
+		<param name="top">627</param>
 		<param name="width">1536</param>
 		<!-- without the poster, from the edge on. off: false where the picture is none of a film -->
 		<param name="left_off">80</param>
 		<param name="width_off">1760</param>
 		<param name="off">$EXP[DSOSD_PosterOff]</param>
-		<param name="height">108</param>
-		<param name="height_more">143</param>
+		<param name="height">143</param>
+		<param name="height_more">178</param>
 		<!-- without any title: three lines more -->
-		<param name="height_none">213</param>
+		<param name="height_none">248</param>
 		<param name="color">$VAR[DS_Ink]</param>
 		<param name="label">$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]</param>
 		<param name="logo">$EXP[DS_LogoOSD]</param>
@@ -841,7 +790,7 @@
 			<animation effect="slide" end="$PARAM[by],0" time="0" condition="$PARAM[off]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- poster | logo or title, badges with weather and time, (plot: VideoOSD.xml), ratings -->
+	<!-- poster | logo or title with weather and time, (plot: VideoOSD.xml), ratings -->
 	<include name="DSOSD_TitleBlock">
 		<param name="top">518</param>
 		<param name="poster_w">196</param>
@@ -854,19 +803,9 @@
 		<param name="shift">-224</param>
 		<param name="ratings_top">259</param>
 		<param name="withnext_w">780</param>
-		<!-- line, line2: ids of the lists that measure the badges; line_w: from the text to the right edge, fit_w: 20 less, so that the
-		     two groups stay apart -->
-		<param name="line">7311</param>
-		<param name="line2">7314</param>
-		<param name="line_w">1536</param>
-		<param name="fit_w">1516</param>
-		<!-- line_w and the place of "Paused" (Anim_PausedRoom) -->
-		<param name="tech_w">1698</param>
-		<!-- streams: this block is the one beside the stream lists -->
-		<param name="streams">true</param>
-		<!-- full: all badges of the film; else those of the include "badges" -->
+		<!-- full: the block of the Video OSD, whose badges stand below the bar (DSOSD_FilmRow); else those of the include "badges" -->
 		<param name="full">true</param>
-		<param name="badges">DSOSD_BadgesTech</param>
+		<param name="badges">DSOSD_BadgesStats</param>
 		<param name="clock">true</param>
 		<param name="ratings">true</param>
 		<param name="head_w">1060</param>
@@ -927,66 +866,6 @@
 						<param name="width" value="$PARAM[head_w]"/>
 					</include>
 				</control>
-				<include content="DS_Nest" condition="$PARAM[full]">
-					<!-- picture and sound on the left, the rest at the right edge; too many of them: without the genre; still too many: all in
-					     one line from the left. The first two lists only measure that. Beside an open stream list only the technical ones -->
-					<control type="group">
-						<left>$PARAM[text_x]</left>
-						<top>96</top>
-						<include content="DSOSD_BadgeLift">
-							<param name="up" value="-94"/>
-						</include>
-						<visible>$EXP[DSOSD_HasPills] | $EXP[DSOSD_PausedBadge]</visible>
-						<include content="DSOSD_BadgeLine">
-							<param name="id" value="$PARAM[line]"/>
-							<param name="width" value="$PARAM[fit_w]"/>
-							<param name="hide" value="true"/>
-						</include>
-						<include content="DSOSD_BadgeLine">
-							<param name="id" value="$PARAM[line2]"/>
-							<param name="width" value="$PARAM[fit_w]"/>
-							<param name="genre" value="false"/>
-							<param name="hide" value="true"/>
-						</include>
-						<control type="group">
-							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
-							<visible>!Container($PARAM[line2]).HasNext | [$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
-							<include content="DSOSD_BadgeLine">
-								<param name="width" value="$PARAM[tech_w]"/>
-								<param name="meta" value="false"/>
-							</include>
-						</control>
-						<control type="group">
-							<visible>!Container($PARAM[line2]).HasNext</visible>
-							<include condition="$PARAM[streams]">Anim_OSDStreamsAway</include>
-							<control type="group">
-								<visible>!Container($PARAM[line]).HasNext</visible>
-								<include content="DSOSD_BadgeLine">
-									<param name="width" value="$PARAM[line_w]"/>
-									<param name="align" value="right"/>
-									<param name="tech" value="false"/>
-								</include>
-							</control>
-							<control type="group">
-								<visible>Container($PARAM[line]).HasNext</visible>
-								<include content="DSOSD_BadgeLine">
-									<param name="width" value="$PARAM[line_w]"/>
-									<param name="align" value="right"/>
-									<param name="tech" value="false"/>
-									<param name="genre" value="false"/>
-								</include>
-							</control>
-						</control>
-						<control type="group">
-							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
-							<visible>Container($PARAM[line2]).HasNext + ![$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
-							<include content="DSOSD_BadgeLine">
-								<param name="width" value="$PARAM[tech_w]"/>
-								<param name="genre" value="false"/>
-							</include>
-						</control>
-					</control>
-				</include>
 				<include content="DS_Nest" condition="![$PARAM[full]]">
 					<control type="group">
 						<left>$PARAM[text_x]</left>
@@ -1040,7 +919,8 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the next episode, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w); without any title weather and time after it -->
+	<!-- the next episode, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w); without any title weather and time after it, last when it ends -->
+	<expression name="DSOSD_FilmEnd">$EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
 	<include name="DSOSD_NextUp">
 		<definition>
 			<control type="grouplist">
@@ -1065,7 +945,15 @@
 					<height>40</height>
 					<font>ui_22_semibold</font>
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
-					<visible>$EXP[OSD_HasNext]</visible>
+					<visible>$EXP[OSD_HasNext] + !$EXP[DSOSD_NoTitle]</visible>
+				</control>
+				<!-- shorter with weather and time after it, up to the ratings -->
+				<control type="label">
+					<width max="300">auto</width>
+					<height>40</height>
+					<font>ui_22_semibold</font>
+					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
+					<visible>$EXP[OSD_HasNext] + $EXP[DSOSD_NoTitle]</visible>
 				</control>
 				<control type="image">
 					<top>8</top>
@@ -1077,9 +965,31 @@
 				<include content="DSOSD_ClockParts">
 					<param name="stack" value="false"/>
 					<param name="when" value="$EXP[DSOSD_NoTitle]"/>
-					<!-- as the ratings -->
-					<param name="font" value="district_rating_28"/>
 				</include>
+				<!-- when it ends, always at the right end, as large as the clock (DSOSD_ClockParts) -->
+				<control type="image">
+					<top>8</top>
+					<width>2</width>
+					<height>24</height>
+					<visible>$EXP[DSOSD_FilmEnd] + [$EXP[OSD_HasNext] | $EXP[DSOSD_NoTitle]]</visible>
+					<texture colordiffuse="59ffffff">common/white.png</texture>
+				</control>
+				<control type="image">
+					<top>5</top>
+					<width>32</width>
+					<height>32</height>
+					<visible>$EXP[DSOSD_FilmEnd]</visible>
+					<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/22/finish.png</texture>
+				</control>
+				<control type="label">
+					<left>-6</left>
+					<width>auto</width>
+					<height>40</height>
+					<font>osd_clock</font>
+					<textcolor>$VAR[DS_BtnInk]</textcolor>
+					<label>$VAR[OSD_End]</label>
+					<visible>$EXP[DSOSD_FilmEnd]</visible>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1286,11 +1196,16 @@
 		<value condition="String.IsEqual(Skin.String(district.seek.time),left) + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
 		<value>$INFO[Player.Duration]</value>
 	</variable>
-	<!-- the seek bar's line below the bar: position at the left, total length at the right, all badges in one row in the middle between
-	     them, the chapter last. Too many of them: without the names (title of an episode, artist, album); still too many:
-	     without the chapter. The first two lists only measure that. When it ends stands above (DSOSD_SeekEndText) -->
-	<expression name="DSOSD_SeekGenre">!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(VideoPlayer.Genre)</expression>
-	<include name="DSOSD_SeekRow">
+	<!-- all badges in one row in the middle below the bar, the chapter last: seek bar (DSOSD_SeekRow) and Video OSD (DSOSD_FilmRow).
+	     Too many of them: without the names (title of an episode, artist, album) and, unless genre_keep, the genre; still too many:
+	     without the chapter. The lists 7316 and 7317 only measure that. away: the row fades out -->
+	<include name="DSOSD_BadgeRow">
+		<param name="end">false</param>
+		<param name="genre_on">$EXP[DSOSD_On_genre]</param>
+		<param name="genre_keep">true</param>
+		<param name="chapter">false</param>
+		<param name="visible">true</param>
+		<param name="away">false</param>
 		<definition>
 			<control type="grouplist" id="7316">
 				<left>220</left>
@@ -1311,14 +1226,15 @@
 					<param name="tech" value="Player.HasVideo"/>
 					<param name="meta" value="Player.HasVideo"/>
 					<param name="names" value="true"/>
-					<param name="end" value="false"/>
-					<param name="genre_on" value="$EXP[DSOSD_SeekGenre]"/>
+					<param name="genre" value="true"/>
+					<param name="end" value="$PARAM[end]"/>
+					<param name="genre_on" value="$PARAM[genre_on]"/>
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="size" value="Osd"/>
 					<param name="ink" value="ffffffff"/>
 					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="!Skin.HasSetting(district.seek.nochapter) + $EXP[OSD_HasChapters]"/>
+					<param name="visible" value="[$PARAM[chapter]]"/>
 				</include>
 			</control>
 			<control type="grouplist" id="7317">
@@ -1340,14 +1256,15 @@
 					<param name="tech" value="Player.HasVideo"/>
 					<param name="meta" value="Player.HasVideo"/>
 					<param name="names" value="false"/>
-					<param name="end" value="false"/>
-					<param name="genre_on" value="$EXP[DSOSD_SeekGenre]"/>
+					<param name="genre" value="$PARAM[genre_keep]"/>
+					<param name="end" value="$PARAM[end]"/>
+					<param name="genre_on" value="$PARAM[genre_on]"/>
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="size" value="Osd"/>
 					<param name="ink" value="ffffffff"/>
 					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="!Skin.HasSetting(district.seek.nochapter) + $EXP[OSD_HasChapters]"/>
+					<param name="visible" value="[$PARAM[chapter]]"/>
 				</include>
 			</control>
 			<control type="grouplist">
@@ -1359,8 +1276,8 @@
 				<align>center</align>
 				<itemgap>10</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- Skin settings > Seek bar -->
-				<visible>!Skin.HasSetting(district.seek.nobadges)</visible>
+				<visible>$PARAM[visible]</visible>
+				<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" condition="$PARAM[away]">Conditional</animation>
 				<!-- "Paused" fades in before the others. Its place (162) is always there: without it the row moves half of that to the left,
 				     so what shows is in the middle either way, and the list is that much wider than the two above -->
 				<animation effect="slide" start="0,0" end="-81,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
@@ -1374,16 +1291,30 @@
 					<param name="tech" value="Player.HasVideo"/>
 					<param name="meta" value="Player.HasVideo"/>
 					<param name="names" value="!Container(7316).HasNext"/>
-					<param name="end" value="false"/>
-					<param name="genre_on" value="$EXP[DSOSD_SeekGenre]"/>
+					<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
+					<param name="end" value="$PARAM[end]"/>
+					<param name="genre_on" value="$PARAM[genre_on]"/>
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="size" value="Osd"/>
 					<param name="ink" value="ffffffff"/>
 					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="!Skin.HasSetting(district.seek.nochapter) + $EXP[OSD_HasChapters] + !Container(7317).HasNext"/>
+					<param name="visible" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
 				</include>
 			</control>
+		</definition>
+	</include>
+	<!-- the seek bar's line below the bar: position at the left, total length at the right, the badges in the middle between them.
+	     When it ends stands above (DSOSD_SeekEndText) -->
+	<expression name="DSOSD_SeekGenre">!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(VideoPlayer.Genre)</expression>
+	<include name="DSOSD_SeekRow">
+		<definition>
+			<include content="DSOSD_BadgeRow">
+				<param name="genre_on" value="$EXP[DSOSD_SeekGenre]"/>
+				<param name="chapter" value="!Skin.HasSetting(district.seek.nochapter) + $EXP[OSD_HasChapters]"/>
+				<!-- Skin settings > Seek bar -->
+				<param name="visible" value="!Skin.HasSetting(district.seek.nobadges)"/>
+			</include>
 			<control type="label">
 				<left>page_margin</left>
 				<top>880</top>
@@ -1434,8 +1365,8 @@
 		<param name="total">$VAR[DSOSD_TotalTime]</param>
 		<!-- chapter: for music; a film has it as the last badge (DSOSD_On_chapter) -->
 		<param name="chapter">false</param>
-		<!-- end: in the Video OSD only while the badges do not show it -->
-		<param name="end">$EXP[DSOSD_RowEnd]</param>
+		<!-- end: when it ends, before the total length. A film has it beside the ratings (DSOSD_NextUp) -->
+		<param name="end">false</param>
 		<!-- state: the badge beside the time (a jump, fast forward ...); a film or song that is only paused has its badge before the resolution -->
 		<param name="state">$EXP[DSOSD_HasState] + ![[$EXP[DSOSD_PausedBadge] | Player.HasAudio] + $EXP[DSOSD_PausedOnly]]</param>
 		<definition>
@@ -1500,6 +1431,50 @@
 				</control>
 			</control>
 		</definition>
+	</include>
+	<!-- the same line of a film in the Video OSD and the windows that look like it: times and state as in DSOSD_TimeRow, 8 px
+	     lower for the air between bar and badges. While the state (a jump, fast forward ...) stands beside the time, a row that
+	     reaches there fades out: list 7318 is as wide as the room then -->
+	<include name="DSOSD_FilmRow">
+		<control type="group">
+			<top>8</top>
+			<include>DSOSD_TimeRow</include>
+		</control>
+		<control type="grouplist" id="7318">
+			<left>442</left>
+			<top>882</top>
+			<width>1036</width>
+			<height>40</height>
+			<orientation>horizontal</orientation>
+			<animation effect="fade" start="100" end="0" time="0" condition="true">Conditional</animation>
+			<itemgap>10</itemgap>
+			<usecontrolcoords>true</usecontrolcoords>
+			<include content="DSOSD_PausedLead">
+				<param name="visible" value="Player.Paused"/>
+			</include>
+			<include content="DSOSD_Pills">
+				<param name="face" value="Osd"/>
+				<param name="ink" value="ffffffff"/>
+				<param name="glass" value="12ffffff"/>
+				<param name="tech" value="Player.HasVideo"/>
+				<param name="meta" value="Player.HasVideo"/>
+				<param name="names" value="true"/>
+				<param name="genre" value="true"/>
+				<param name="end" value="false"/>
+				<param name="genre_on" value="$EXP[DSOSD_On_genre]"/>
+			</include>
+			<include content="DS_BadgeGlass">
+				<param name="size" value="Osd"/>
+				<param name="ink" value="ffffffff"/>
+				<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
+				<param name="visible" value="$EXP[DSOSD_On_chapter]"/>
+			</include>
+		</control>
+		<include content="DSOSD_BadgeRow">
+			<param name="genre_keep" value="false"/>
+			<param name="chapter" value="$EXP[DSOSD_On_chapter]"/>
+			<param name="away" value="$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly] + Container(7318).HasNext"/>
+		</include>
 	</include>
 	<!-- pieces -->
 	<include name="DSOSD_Scrims">
