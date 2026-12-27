@@ -495,6 +495,63 @@
 	</include>
 	<!-- a row On | Off: right turns it off, left turns it on (left again: the categories). on, off: the conditions;
 	     turn_on, turn_off: the actions. Greyed out (enable) it shows Off -->
+	<!-- the box of a row (at its right end) or a tile (Dlg_RTile, check) that is on or off: filled with a tick, or only its line -->
+	<include name="Dlg_SkinCheck">
+		<param name="enable">true</param>
+		<param name="left">820</param>
+		<param name="top">30</param>
+		<param name="size">40</param>
+		<param name="tick">26</param>
+		<param name="tickpos">7</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<texture colordiffuse="$VAR[DS_Accent]">district/checkbox.png</texture>
+					<visible>[$PARAM[enable]] + [$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<left>$PARAM[tickpos]</left>
+					<top>$PARAM[tickpos]</top>
+					<width>$PARAM[tick]</width>
+					<height>$PARAM[tick]</height>
+					<texture colordiffuse="$VAR[DS_OnAccent]">district/icons/26/check.png</texture>
+					<visible>[$PARAM[enable]] + [$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<texture colordiffuse="$VAR[DS_Ink3]">district/checkbox_line.png</texture>
+					<visible>[$PARAM[enable]] + ![$PARAM[on]] + !Control.HasFocus($PARAM[row])</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<texture colordiffuse="$VAR[DS_Ink]">district/checkbox_line.png</texture>
+					<visible>[$PARAM[enable]] + ![$PARAM[on]] + Control.HasFocus($PARAM[row])</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<texture colordiffuse="$VAR[DS_Disabled]">district/checkbox_line.png</texture>
+					<visible>![$PARAM[enable]]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="Dlg_SkinSwitch">
 		<param name="enable">true</param>
 		<definition>
@@ -515,23 +572,10 @@
 					<onleft>SetFocus($PARAM[back])</onleft>
 					<onright>noop</onright>
 				</control>
-				<include content="Dlg_SegOption">
-					<param name="left" value="706"/>
-					<param name="width" value="72"/>
-					<param name="label" value="$LOCALIZE[31548]"/>
-					<param name="selected" value="[$PARAM[enable]] + $PARAM[on]"/>
+				<include content="Dlg_SkinCheck">
 					<param name="row" value="$PARAM[id]"/>
-				</include>
-				<include content="Dlg_SegOption">
-					<param name="left" value="778"/>
-					<param name="width" value="82"/>
-					<param name="label" value="$LOCALIZE[31072]"/>
-					<param name="selected" value="![$PARAM[enable]] | $PARAM[off]"/>
-					<param name="row" value="$PARAM[id]"/>
-				</include>
-				<include content="Dlg_SegFrame">
-					<param name="left" value="706"/>
-					<param name="width" value="154"/>
+					<param name="on" value="$PARAM[on]"/>
+					<param name="enable" value="$PARAM[enable]"/>
 				</include>
 			</include>
 		</definition>
@@ -758,10 +802,6 @@
 			</control>
 		</definition>
 	</include>
-	<variable name="Dlg_Rating_top250">
-		<value condition="Skin.HasSetting(district.rating.hide.top250)">$LOCALIZE[31072]</value>
-		<value>$LOCALIZE[31548]</value>
-	</variable>
 	<!-- info page: the row in place n, of a film or show (DS_Info<n>_<row>) and of a person (DS_InfoP<n>_<row>); empty place = default order.
 	     An order of films and shows without its last place is from before the cast had one: the default order until
 	     district_slots.py (info:pack, Home's onload) has completed it, so no row stands in two places -->
@@ -1423,22 +1463,6 @@
 	</variable>
 	<!-- an empty place before a taken one: the page closes it up (menu:pack) -->
 	<expression name="Dlg_NGap">[!$EXP[Dlg_NSet1] + $EXP[Dlg_NSet2]] | [!$EXP[Dlg_NSet2] + $EXP[Dlg_NSet3]] | [!$EXP[Dlg_NSet3] + $EXP[Dlg_NSet4]] | [!$EXP[Dlg_NSet4] + $EXP[Dlg_NSet5]] | [!$EXP[Dlg_NSet5] + $EXP[Dlg_NSet6]] | [!$EXP[Dlg_NSet6] + $EXP[Dlg_NSet7]] | [!$EXP[Dlg_NSet7] + $EXP[Dlg_NSet8]] | [!$EXP[Dlg_NSet8] + $EXP[Dlg_NSet9]] | [!$EXP[Dlg_NSet9] + $EXP[Dlg_NSet10]] | [!$EXP[Dlg_NSet10] + $EXP[Dlg_NSet11]] | [!$EXP[Dlg_NSet11] + $EXP[Dlg_NSet12]] | [!$EXP[Dlg_NSet12] + $EXP[Dlg_NSet13]] | [!$EXP[Dlg_NSet13] + $EXP[Dlg_NSet14]] | [!$EXP[Dlg_NSet14] + $EXP[Dlg_NSet15]] | [!$EXP[Dlg_NSet15] + $EXP[Dlg_NSet16]] | [!$EXP[Dlg_NSet16] + $EXP[Dlg_NSet17]]</expression>
-	<variable name="Dlg_NClockDay">
-		<value condition="Skin.HasSetting(district.clock.noday)">$LOCALIZE[31072]</value>
-		<value>$LOCALIZE[31548]</value>
-	</variable>
-	<variable name="Dlg_NClockDate">
-		<value condition="Skin.HasSetting(district.clock.nodate)">$LOCALIZE[31072]</value>
-		<value>$LOCALIZE[31548]</value>
-	</variable>
-	<variable name="Dlg_NClockWeather">
-		<value condition="Skin.HasSetting(district.clock.noweather)">$LOCALIZE[31072]</value>
-		<value>$LOCALIZE[31548]</value>
-	</variable>
-	<variable name="Dlg_NSearch">
-		<value condition="Skin.HasSetting(HideMenu.Search)">$LOCALIZE[31072]</value>
-		<value>$LOCALIZE[31548]</value>
-	</variable>
 	<!-- settings, info page: Dlg_ISet<n> / Dlg_IPSet<n>: place n of a film or show / of a person is taken (scripts/district_slots.py
 	     keeps the chosen widgets in the first places); Dlg_ILand<n> / Dlg_IPLand<n>: its cards are landscape -->
 	<expression name="Dlg_ISet1">$EXP[DS_Info1_cast] | [$EXP[DS_Info1_crew] + !Skin.HasSetting(district.info.hide.crew)] | [$EXP[DS_Info1_set] + !Skin.HasSetting(district.info.hide.set)] | [$EXP[DS_Info1_recs] + !Skin.HasSetting(district.info.hide.recs)] | [$EXP[DS_Info1_similar] + !Skin.HasSetting(district.info.hide.similar)] | [$EXP[DS_Info1_videos] + !Skin.HasSetting(district.info.hide.videos)] | [$EXP[DS_Info1_images] + !Skin.HasSetting(district.info.hide.images)] | [$EXP[DS_Info1_reviews] + !Skin.HasSetting(district.info.hide.reviews)]</expression>
@@ -1913,10 +1937,6 @@
 		<value condition="$EXP[DS_PillB5_end]">$LOCALIZE[31659] $LOCALIZE[31935]</value>
 		<value>$VAR[Dlg_PSmpYear]</value>
 	</variable>
-	<variable name="Dlg_PStars">
-		<value condition="Skin.HasSetting(district.hero.show.stars)">$LOCALIZE[31548]</value>
-		<value>$LOCALIZE[31072]</value>
-	</variable>
 	<variable name="Dlg_RuntimeFormat">
 		<value condition="Skin.HasSetting(district.runtime.minutes)">$LOCALIZE[31419]</value>
 		<value>$LOCALIZE[31418]</value>
@@ -1924,14 +1944,6 @@
 	<variable name="Dlg_YearFormat">
 		<value condition="Skin.HasSetting(district.pill.yearonly)">$LOCALIZE[31156]</value>
 		<value>$LOCALIZE[31157]</value>
-	</variable>
-	<variable name="Dlg_HomeRatings">
-		<value condition="Skin.HasSetting(district.home.hideratings)">$LOCALIZE[31072]</value>
-		<value>$LOCALIZE[31548]</value>
-	</variable>
-	<variable name="Dlg_OSDRatings">
-		<value condition="Skin.HasSetting(district.osd.hideratings)">$LOCALIZE[31072]</value>
-		<value>$LOCALIZE[31548]</value>
 	</variable>
 	<variable name="Dlg_InfoRatingIcons">
 		<value condition="Skin.HasSetting(district.ratings.color)">$LOCALIZE[31882]</value>
@@ -2181,22 +2193,6 @@
 	<expression name="Dlg_RAwards2">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.bafta)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
 	<expression name="Dlg_RAwards3">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.emmy)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
 	<expression name="Dlg_RAwards4">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
-	<variable name="Dlg_ROn_oscar">
-		<value condition="!Skin.HasSetting(district.rating.hide.oscar)">$LOCALIZE[31548]</value>
-		<value>$LOCALIZE[31072]</value>
-	</variable>
-	<variable name="Dlg_ROn_globe">
-		<value condition="Skin.HasSetting(district.rating.show.globe)">$LOCALIZE[31548]</value>
-		<value>$LOCALIZE[31072]</value>
-	</variable>
-	<variable name="Dlg_ROn_bafta">
-		<value condition="Skin.HasSetting(district.rating.show.bafta)">$LOCALIZE[31548]</value>
-		<value>$LOCALIZE[31072]</value>
-	</variable>
-	<variable name="Dlg_ROn_emmy">
-		<value condition="Skin.HasSetting(district.rating.show.emmy)">$LOCALIZE[31548]</value>
-		<value>$LOCALIZE[31072]</value>
-	</variable>
 	<include name="Dlg_RPreview">
 		<param name="wide">false</param>
 		<param name="tint">$VAR[VidInfo_RatingTint]</param>
@@ -2400,6 +2396,9 @@
 		<param name="line">true</param>
 		<param name="below">noop</param>
 		<param name="on">true</param>
+		<!-- a tile that is only on or off: check = true and no value, the box takes its line -->
+		<param name="value"></param>
+		<param name="check">false</param>
 		<param name="icon"></param>
 		<param name="iconoff"></param>
 		<param name="plus"></param>
@@ -2505,6 +2504,18 @@
 						<textcolor>$VAR[DS_Ink3]</textcolor>
 						<label>$PARAM[value]</label>
 						<visible>![$PARAM[on]]</visible>
+					</control>
+					<control type="group">
+						<visible>$PARAM[check]</visible>
+						<include content="Dlg_SkinCheck">
+							<param name="row" value="$PARAM[id]"/>
+							<param name="on" value="$PARAM[on]"/>
+							<param name="left" value="$PARAM[text]"/>
+							<param name="top" value="36"/>
+							<param name="size" value="26"/>
+							<param name="tick" value="18"/>
+							<param name="tickpos" value="4"/>
+						</include>
 					</control>
 				</control>
 				<control type="button" id="$PARAM[id]">
