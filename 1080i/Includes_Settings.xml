@@ -417,11 +417,42 @@
 			</control>
 		</definition>
 	</include>
+	<!-- a faint arrow above and below a list that goes on there, instead of a scrollbar. left: a quarter of its width less 10, half the arrow -->
+	<include name="Dlg_ScrollArrows">
+		<param name="up">144</param>
+		<param name="down">1022</param>
+		<param name="when">true</param>
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[up]</top>
+				<width>20</width>
+				<height>20</height>
+				<aspectratio>keep</aspectratio>
+				<texture flipy="true" colordiffuse="$VAR[DS_Ink3]">district/icons/20/chevron_down.png</texture>
+				<visible>Container($PARAM[id]).HasPrevious + [$PARAM[when]]</visible>
+				<include>Anim_FadeVisible</include>
+				<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[down]</top>
+				<width>20</width>
+				<height>20</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$VAR[DS_Ink3]">district/icons/20/chevron_down.png</texture>
+				<visible>Container($PARAM[id]).HasNext + [$PARAM[when]]</visible>
+				<include>Anim_FadeVisible</include>
+				<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
+			</control>
+		</definition>
+	</include>
 	<!-- the rows of a category (nested); they would scroll with the focus if they did not fit. The frame of the focused row
 	     reaches 22 px outside it, so the list starts 24 px further left and the rows 2 px lower -->
+	<!-- list: the id of the rows' list, for its arrows -->
 	<include name="Dlg_SkinPage">
 		<definition>
-			<control type="grouplist">
+			<control type="grouplist" id="$PARAM[list]">
 				<left>536</left>
 				<top>206</top>
 				<width>908</width>
@@ -434,6 +465,11 @@
 				<include>Anim_FadeVisible</include>
 				<nested/>
 			</control>
+			<include content="Dlg_ScrollArrows">
+				<param name="id" value="$PARAM[list]"/>
+				<param name="left" value="755"/>
+				<param name="when" value="String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key])"/>
+			</include>
 		</definition>
 	</include>
 	<!-- one row: name and hint, the button and what shows its value nested -->
