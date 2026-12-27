@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '155'
+REV = '156'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -413,10 +413,10 @@ class BackgroundBlur(MadePicture):
     TONE_FADE = 0.4      # as the picture (background_fadetime)
     TINT = 0x68 / 255    # how bright the library shows the picture (BlurBg_Library)
     CARD = 0x66 / 255    # the opacity of the cards
-    # lighter than the picture up to a mean brightness of DARK, or of MIXED if it has places darker than DEEP, else darker, by so much:
-    DARK, MIXED, DEEP = 36, 50, 26
-    LIFT, DROP, DROP_MORE = 11, 8, 0.16
-    CLEAR = 9            # the colour of the cards at least this far from the lightest and darkest places
+    # lighter than the picture up to a mean brightness of DARK, or of MIXED if it has places darker than DEEP, else a little darker, by so much:
+    DARK, MIXED, DEEP = 46, 55, 26
+    LIFT, DROP, DROP_MORE = 16, 5, 0.1
+    CLEAR = 16           # lighter cards: their colour at least so far from the lightest places
 
     def __init__(self, home):
         self.tones = {}      # {picture: the tone of its cards}
@@ -490,8 +490,8 @@ class BackgroundBlur(MadePicture):
     @classmethod
     def card_tone(cls, mean, low, high):
         """The colour of cards that are see-through over a picture with this mean colour and these darkest and lightest places:
-        in its hue, so that they look like glass and not like a grey sheet, and if possible lighter or darker than all of it:
-        where the picture is as bright as this colour, the card is not to be seen (but for its edge, DS_Card)."""
+        in its hue, so that they look like glass and not like a grey sheet. Where the picture is as bright as this colour, only the
+        edge of the card is to be seen (DS_Card): lighter cards are lighter than all of the picture."""
         page = [c * cls.TINT for c in mean]
         low, high = low * cls.TINT, high * cls.TINT
         bright = (sum(c * w for c, w in zip(page, (0.299, 0.587, 0.114))) + max(page)) / 2
@@ -499,8 +499,6 @@ class BackgroundBlur(MadePicture):
             card = max(bright + cls.LIFT / cls.CARD, high + cls.CLEAR)
         else:
             card = bright - (cls.DROP + cls.DROP_MORE * (bright - cls.DARK)) / cls.CARD
-            if low >= cls.DEEP:
-                card = min(card, low - cls.CLEAR)
         hue = min(1.0, bright / 10)  # nearly black: its hue is chance
         rgb = [card * (1 - hue) + hue * c * card / max(bright, 1) for c in page]
         return '%02x%02x%02x%02x' % tuple(max(0, min(255, round(c))) for c in [cls.CARD * 255] + rgb)
