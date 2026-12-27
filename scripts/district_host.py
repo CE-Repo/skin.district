@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '149'
+REV = '150'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -62,10 +62,12 @@ SLOW_EVERY = 5.0
 FILM_PAGE_LABEL = '$VAR[DSPy_FilmPage]'
 # the clearlogo shown now, as it is (LightLogo)
 SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
+# the picture whose colours are the background (ArcticBlur)
+ARCTIC_LABEL = '$VAR[DSPy_ArcticArt]'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', FILM_PAGE_LABEL, SHOWN_LOGO_LABEL,
-                                                          PERSON_WAIT_LABEL, district_nav.REST_LABEL,
+                                                          ARCTIC_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
                                                           district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
@@ -385,6 +387,79 @@ class LightLogo(MadePicture):
         return light.crop(alpha.point(lambda a: 255 if a > 8 else 0).getbbox())
 
 
+class ArcticBlur(MadePicture):
+    """The blurred picture of the background taken from Arctic Fuse 3 (Includes_ArcticFuse.xml, Image_Background): what TMDb Helper
+    makes for that skin (480 px, radius 40, a 2 x 2 tile with the picture top right, mirrored to the left and down), but of
+    exactly the picture District shows ($VAR[DSPy_ArcticArt]), the online fanart of OnlineFanart and an episode's still
+    included. Window(Home).Property(district.arctic.blur) = the file without TILED, which the skin adds.
+    The last one stays until the next is there; without PIL the skin takes TMDb Helper's."""
+    PROP = 'district.arctic.blur'
+    SRC = 'district.arctic.blur.src'
+    FOLDER = 'arctic'
+    EXT = '.jpg'
+    TILED = '-tiled.jpg'
+    SIZE = 480
+    RADIUS = 40
+    SCALE = 4       # blurred at a quarter of the size, then scaled up
+    SETTLE = 0.15   # not for every item the focus only passes
+
+    def __init__(self, home):
+        super().__init__(home)
+        # Kodi shows pictures under special://temp as they are; of others it makes a smaller copy, with visible blocks
+        self.dir = xbmcvfs.translatePath('special://temp/skin.district/%s/' % self.FOLDER)
+        self.seen = ''
+        self.since = 0.0
+
+    @classmethod
+    def name(cls, source):
+        return '%s-%d-%d.jpg%s' % (hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest(), cls.RADIUS, cls.SIZE, cls.TILED)
+
+    def show(self, source, path):
+        super().show(source, path[:-len(self.TILED)])
+
+    def rest(self, source, now):
+        """source: '' while there is no picture or a dialog lies over the page: the last one stays."""
+        if source and source != self.seen:
+            self.seen, self.since = source, now
+        if source and (now - self.since >= self.SETTLE or os.path.exists(os.path.join(self.dir, self.name(source)))):
+            self.update(source)
+
+    def tile(self, source):
+        path = os.path.join(self.dir, self.name(source))
+        try:
+            from PIL import Image, ImageFilter
+            img = open_image(source)
+            work = self.SIZE // self.SCALE
+            img.draft('RGB', (work, work))  # a JPEG is decoded at the smallest size that will do
+            img = img.convert('RGB')
+            img.thumbnail((work, work))
+            img = img.filter(ImageFilter.GaussianBlur(self.RADIUS / self.SCALE))
+            img = img.resize((img.width * self.SCALE, img.height * self.SCALE), Image.BILINEAR)
+            os.makedirs(self.dir, exist_ok=True)
+            temp = '%s.%d.tmp' % (path, threading.get_ident())
+            self.mirror(img).save(temp, 'JPEG', quality=90)
+            os.replace(temp, path)
+            self.prune()
+            return path
+        except Exception as exc:  # no PIL, unreadable picture, ...
+            log('blur: %s (%s)' % (exc, source), xbmc.LOGWARNING)
+            self.failed += 1
+            self.broken = self.failed >= 5
+            return ''
+
+    @staticmethod
+    def mirror(img):
+        """The picture top right; below it upside down; left of both their mirror images, twice as wide and cut off at half."""
+        from PIL import Image
+        w, h = img.size
+        tile = Image.new('RGB', (w * 2, h * 2))
+        left = img.transpose(Image.FLIP_LEFT_RIGHT).resize((w * 2, h), Image.BILINEAR).crop((w, 0, w * 2, h))
+        for part, x in ((img, w), (left, 0)):
+            tile.paste(part, (x, 0))
+            tile.paste(part.transpose(Image.FLIP_TOP_BOTTOM), (x, h))
+        return tile
+
+
 class Events(xbmc.Monitor):
     """Hands the windows' task requests (NotifyAll(district.run,...)) to district_service.Tasks at once."""
 
@@ -682,6 +757,7 @@ def run(home, token, tasks=None):
     online = OnlineFanart(home)
     next_info = NextInfoFanart(home)
     light_logo = LightLogo(home)
+    blur = ArcticBlur(home)
     film = district_filmcolour.FilmColour(home)
     person = PersonFanart(home)
     layer = PlayerLayer(home)
@@ -706,12 +782,13 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, film_page, logo, person_wait, nav_rest, \
+        run_token, info_open, widget, idle, film_page, logo, arctic, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
         layer.update(now)
         light_logo.rest(logo, now)
+        blur.rest(arctic, now)
         person.update(person_wait, now)
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)
@@ -760,6 +837,8 @@ def run(home, token, tasks=None):
             wait = IDLE_TICK  # a new focus is coloured quickly
         if film_page:
             wait = min(wait, IDLE_TICK if idle == '1' else TICK)
+        if blur.busy or blur.seen != blur.wanted:
+            wait = min(wait, TICK)  # the colours come soon after the picture
         if light_logo.waiting:
             wait = min(wait, IDLE_TICK)  # the raw logo comes in time
         if nav_fade.waiting:

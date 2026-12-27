@@ -69,9 +69,9 @@
 	     page fades out -->
 	<onload condition="System.HasAlarm(district_infoinstant)">CancelAlarm(district_infoinstant,true)</onload>
 	<onunload condition="$EXP[VidInfo_Instant]">AlarmClock(district_infoinstant,ClearProperty(district.info.instant,home),00:01,silent)</onunload>
-	<!-- opened from Home (Infos or a widget): a slow crossfade -->
+	<!-- opened from Home (Infos or a widget): a slow crossfade; not with the background of Arctic Fuse 3, whose poster comes in meanwhile -->
 	<include content="Anim_PageOpen">
-		<param name="soft" value="Window.IsActive(home)"/>
+		<param name="soft" value="Window.IsActive(home) + !$EXP[DS_Arctic]"/>
 	</include>
 	<controls>
 		<!-- the mark of the info page ($EXP[VidInfo_IsInfoPage]), before the rating flags: they read it -->
@@ -121,7 +121,7 @@
 		</control>
 		<include>VidInfo_CrNames</include>
 		<control type="group">
-			<!-- backdrop: the ground in the colour of the art (DS_FilmGround), the sharp art top right fading out into it to the left and the bottom; without art the poster, on person pages the art of one of their films. The first row (cast) leaves the art as it is; from the second row on the ground covers it -->
+			<!-- backdrop: as in Arctic Fuse 3 (Includes_ArcticFuse.xml) or District's own -->
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
@@ -129,64 +129,10 @@
 				<height>1080</height>
 				<texture colordiffuse="ff000000">common/white.png</texture>
 			</control>
-			<control type="group">
-				<!-- off in Skin settings > Spotlight (district.home.noambient): black -->
-				<visible>!$EXP[DS_NoAmbient]</visible>
-				<include>DS_FilmGroundDark</include>
-			</control>
-			<control type="group">
-				<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_NoArt]</visible>
-				<include>Anim_FadeVisible</include>
-				<include content="VidInfo_Backdrop">
-					<param name="art" value="$VAR[VidInfo_Fanart]"/>
-				</include>
-				<include>DS_FanartGrain</include>
-			</control>
-			<control type="group">
-				<visible>$EXP[VidInfo_NoArt]</visible>
-				<control type="image">
-					<left>1200</left>
-					<top>0</top>
-					<width>720</width>
-					<height>1080</height>
-					<aspectratio>scale</aspectratio>
-					<include>Anim_BackgroundCrossfade</include>
-					<texture colordiffuse="$VAR[DS_ArtDim]" background="true" diffuse="district/art_corner.png">$VAR[VidInfo_Poster]</texture>
-				</control>
-			</control>
-			<control type="group">
-				<!-- person pages: as films and shows, with the art of one of their titles -->
-				<visible>$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.personfanart)) | $EXP[DS_PyHostDown]]</visible>
-				<include>Anim_FadeVisible</include>
-				<include content="VidInfo_Backdrop">
-					<param name="art" value="$VAR[VidInfo_PersonArtNow]"/>
-					<!-- begins further right: the biography ends at 1169 -->
-					<param name="left" value="650"/>
-					<param name="mask" value="fanart_mask_person"/>
-				</include>
-			</control>
-			<!-- the focus is below the first row: the ground over the whole screen -->
-			<control type="group">
-				<visible>$EXP[VidInfo_BelowFirst]</visible>
-				<animation type="Visible">
-					<effect type="fade" start="0" end="100" time="450" tween="sine" easing="inout"/>
-				</animation>
-				<animation type="Hidden">
-					<effect type="fade" start="100" end="0" time="600" tween="sine" easing="inout"/>
-				</animation>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>1920</width>
-					<height>1080</height>
-					<texture colordiffuse="ff000000">common/white.png</texture>
-				</control>
-				<control type="group">
-					<visible>!$EXP[DS_NoAmbient]</visible>
-					<include>DS_FilmGroundDark</include>
-				</control>
-			</control>
+			<include condition="$EXP[DS_Arctic]">Arctic_Info</include>
+			<include condition="!$EXP[DS_Arctic]">VidInfo_Backdrops</include>
 		</control>
+		<include condition="$EXP[DS_Arctic]">Arctic_InfoPoster</include>
 		<control type="group">
 			<description>page: moves up by exactly one row per step (VidInfo_RowsScroll), so the focused row always stands where the first one did, a low one a little lower (VidInfo_RowSink)</description>
 			<include>VidInfo_RowsScroll</include>
