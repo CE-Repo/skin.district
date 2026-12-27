@@ -362,7 +362,7 @@
 		<value condition="Player.Forwarding | Player.Rewinding">$VAR[OSD_Speed]</value>
 	</variable>
 	<variable name="DSOSD_SeekStateInk">
-		<value condition="$EXP[DSOSD_PosterOff]">$VAR[DS_BtnInk]</value>
+		<value condition="$EXP[DSOSD_SeekSymbol]">$VAR[DS_BtnInk]</value>
 		<value>$VAR[DS_Ink2]</value>
 	</variable>
 	<!-- the symbol of DSOSD_State, in its order -->
@@ -554,12 +554,18 @@
 			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + !$EXP[DSOSD_NoTitle] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
 		</definition>
 	</include>
-	<!-- the seek bar shows the plot too (DialogSeekBar.xml) -->
-	<expression name="DSOSD_SeekPlot">Player.HasVideo + !String.IsEmpty(VideoPlayer.Plot)</expression>
+	<!-- the seek bar (DialogSeekBar.xml) has settings of its own: Skin settings > Seek bar, district.seek.*. It shows the plot too (off:
+	     district.seek.noplot) -->
+	<expression name="DSOSD_SeekPlot">!Skin.HasSetting(district.seek.noplot) + Player.HasVideo + !String.IsEmpty(VideoPlayer.Plot)</expression>
 	<!-- logo and plot side by side -->
-	<expression name="DSOSD_SeekLogoPlot">$EXP[DSOSD_SeekPlot] + $EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]</expression>
+	<expression name="DSOSD_SeekLogoPlot">$EXP[DSOSD_SeekPlot] + $EXP[DS_LogoSeek] + !$EXP[OSD_LiveChannel]</expression>
 	<!-- its higher card: for a logo or the plot -->
-	<expression name="DSOSD_SeekTall">$EXP[DSOSD_SeekPlot] | [$EXP[DS_LogoOSD] + !$EXP[OSD_LiveChannel]]</expression>
+	<expression name="DSOSD_SeekTall">$EXP[DSOSD_SeekPlot] | [$EXP[DS_LogoSeek] + !$EXP[OSD_LiveChannel]]</expression>
+	<!-- a jump, "Paused" ... with a symbol and in the colour of the time -->
+	<expression name="DSOSD_SeekSymbol">Skin.HasSetting(district.seek.symbol)</expression>
+	<variable name="DSOSD_SeekSlogan">
+		<value condition="!Skin.HasSetting(district.seek.noslogan) + !String.IsEmpty(VideoPlayer.TagLine) + !String.IsEmpty(VideoPlayer.Plot)">[B]$INFO[VideoPlayer.TagLine][/B][CR]</value>
+	</variable>
 	<!-- Skin settings > Video OSD: the tagline as the first line of the plot, bold as everywhere (off: district.osd.noslogan) -->
 	<variable name="DSOSD_Slogan">
 		<value condition="!Skin.HasSetting(district.osd.noslogan) + !String.IsEmpty(VideoPlayer.TagLine) + !String.IsEmpty(VideoPlayer.Plot)">[B]$INFO[VideoPlayer.TagLine][/B][CR]</value>
@@ -1201,7 +1207,13 @@
 		<value condition="String.IsEqual(Skin.String(district.osd.time),left) + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
 		<value>$INFO[Player.Duration]</value>
 	</variable>
+	<!-- in the seek bar (Skin settings > Seek bar, district.seek.time) -->
+	<variable name="DSOSD_SeekTotalTime">
+		<value condition="String.IsEqual(Skin.String(district.seek.time),left) + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
+		<value>$INFO[Player.Duration]</value>
+	</variable>
 	<include name="DSOSD_TimeRow">
+		<param name="total">$VAR[DSOSD_TotalTime]</param>
 		<!-- end: in the Video OSD only while the badges do not show it -->
 		<param name="end">$EXP[DSOSD_RowEnd]</param>
 		<!-- state: the badge beside the time (a jump, fast forward ...); a film that is only paused has its badge before the resolution -->
@@ -1246,7 +1258,7 @@
 					<width>auto</width>
 					<height>40</height>
 					<font>num_22</font>
-					<label>$VAR[DSOSD_TotalTime]</label>
+					<label>$PARAM[total]</label>
 					<visible>!String.IsEmpty(Player.Duration) + !$EXP[OSD_LiveEvent]</visible>
 				</control>
 				<control type="label">
