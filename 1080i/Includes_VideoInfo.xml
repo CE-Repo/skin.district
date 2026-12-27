@@ -45,105 +45,11 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<!-- the video info's backdrop: the ground in the colour of the art (DS_FilmGround), the sharp art top right fading out into it to the left and the bottom; without art the poster, on person pages the art of one of their films. The first row (cast) leaves the art as it is; from the second row on the ground covers it -->
-	<include name="VidInfo_Backdrops">
-		<control type="group">
-			<!-- off in Skin settings > Spotlight (district.home.noambient): black -->
-			<visible>!$EXP[DS_NoAmbient]</visible>
-			<include>DS_FilmGroundDark</include>
-		</control>
-		<control type="group">
-			<visible>!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_NoArt]</visible>
-			<include>Anim_FadeVisible</include>
-			<include content="VidInfo_Backdrop">
-				<param name="art" value="$VAR[VidInfo_Fanart]"/>
-			</include>
-			<include>DS_FanartGrain</include>
-		</control>
-		<control type="group">
-			<visible>$EXP[VidInfo_NoArt]</visible>
-			<control type="image">
-				<left>1200</left>
-				<top>0</top>
-				<width>720</width>
-				<height>1080</height>
-				<aspectratio>scale</aspectratio>
-				<include>Anim_BackgroundCrossfade</include>
-				<texture colordiffuse="$VAR[DS_ArtDim]" background="true" diffuse="district/art_corner.png">$VAR[VidInfo_Poster]</texture>
-			</control>
-		</control>
-		<control type="group">
-			<!-- person pages: as films and shows, with the art of one of their titles -->
-			<visible>$EXP[VidInfo_IsPerson] + [!String.IsEmpty(Window(Home).Property(district.personfanart)) | $EXP[DS_PyHostDown]]</visible>
-			<include>Anim_FadeVisible</include>
-			<include content="VidInfo_Backdrop">
-				<param name="art" value="$VAR[VidInfo_PersonArtNow]"/>
-				<!-- begins further right: the biography ends at 1169 -->
-				<param name="left" value="650"/>
-				<param name="mask" value="fanart_mask_person"/>
-			</include>
-		</control>
-		<!-- the focus is below the first row: the ground over the whole screen -->
-		<control type="group">
-			<visible>$EXP[VidInfo_BelowFirst]</visible>
-			<animation type="Visible">
-				<effect type="fade" start="0" end="100" time="450" tween="sine" easing="inout"/>
-			</animation>
-			<animation type="Hidden">
-				<effect type="fade" start="100" end="0" time="600" tween="sine" easing="inout"/>
-			</animation>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>1920</width>
-				<height>1080</height>
-				<texture colordiffuse="ff000000">common/white.png</texture>
-			</control>
-			<control type="group">
-				<visible>!$EXP[DS_NoAmbient]</visible>
-				<include>DS_FilmGroundDark</include>
-			</control>
-		</control>
-	</include>
-	<!-- the backdrop of films, shows and person pages, as Home's (Includes_Home.xml, Home_Backdrop): the fanart top right (left, w, h),
-	     fading out to the left and at the bottom into the ground in its own colour (fanart_mask_home.png, made for these measures).
-	     The measures are Home's, so that both pages look the same: change them in both. Without the ambient background
-	     (DS_NoAmbient) black, as Home -->
 	<expression name="VidInfo_NoArt">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(district.infofanart)) + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + !String.IsEqual(ListItem.DBType,episode)</expression>
 	<!-- the info page opened with the Infos button of Home's spotlight: the page fades in as a whole (Anim_PageOpen), its
 	     pictures do not fade once more.
 	     A fadetime also fades the first picture in and takes no condition, so those pictures are there twice -->
 	<expression name="VidInfo_Instant">!String.IsEmpty(Window(Home).Property(district.info.instant))</expression>
-	<include name="VidInfo_Backdrop">
-		<param name="left">640</param>
-		<param name="w">1387</param>
-		<param name="h">820</param>
-		<param name="mask">fanart_mask_home</param>
-		<definition>
-			<control type="image">
-				<left>$PARAM[left]</left>
-				<top>0</top>
-				<width>$PARAM[w]</width>
-				<height>$PARAM[h]</height>
-				<!-- the mask fits the frame, not the cropped picture: else it starts partly visible, a line at the left edge -->
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<include>Anim_BackgroundCrossfade</include>
-				<texture background="true" diffuse="district/$PARAM[mask].png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
-				<visible>!$EXP[VidInfo_Instant]</visible>
-			</control>
-			<!-- masked, so instead of the one above, not underneath -->
-			<control type="image">
-				<left>$PARAM[left]</left>
-				<top>0</top>
-				<width>$PARAM[w]</width>
-				<height>$PARAM[h]</height>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<texture background="true" diffuse="district/$PARAM[mask].png" colordiffuse="$VAR[DS_ArtDim]">$PARAM[art]</texture>
-				<visible>$EXP[VidInfo_Instant]</visible>
-			</control>
-			<include>DS_ShadeTopRight</include>
-		</definition>
-	</include>
 	<variable name="VidInfo_CastHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
 		<value>$LOCALIZE[31372]</value>

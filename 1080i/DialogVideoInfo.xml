@@ -40,7 +40,7 @@
 	<onload>AlarmClock(district_infosettled,SetProperty(district.info.settled,1,home),00:06,silent)</onload>
 	<!-- for the window between two pages (Includes_BlurBackground.xml, BlurBg_InfoBase): once this page covers it. onunload comes too late, that
 	     window already shows while the page fades out -->
-	<onload condition="$EXP[DS_BlurBg]">AlarmClock(district_infobase,SetProperty(district.infobase.type,$INFO[ListItem.Property(tmdb_type)],home),00:01,silent)</onload>
+	<onload>AlarmClock(district_infobase,SetProperty(district.infobase.type,$INFO[ListItem.Property(tmdb_type)],home),00:01,silent)</onload>
 	<onload>SetProperty(district.info.open,1,home)</onload>
 	<onunload>ClearProperty(district.info.kind,home)</onunload>
 	<onunload>ClearProperty(district.info.type,home)</onunload>
@@ -72,10 +72,7 @@
 	     page fades out -->
 	<onload condition="System.HasAlarm(district_infoinstant)">CancelAlarm(district_infoinstant,true)</onload>
 	<onunload condition="$EXP[VidInfo_Instant]">AlarmClock(district_infoinstant,ClearProperty(district.info.instant,home),00:01,silent)</onunload>
-	<!-- opened from Home (Infos or a widget): a slow crossfade; not with the blurred background, whose poster comes in meanwhile -->
-	<include content="Anim_PageOpen">
-		<param name="soft" value="Window.IsActive(home) + !$EXP[DS_BlurBg]"/>
-	</include>
+	<include>Anim_PageOpen</include>
 	<controls>
 		<!-- the mark of the info page ($EXP[VidInfo_IsInfoPage]), before the rating flags: they read it -->
 		<control type="image" id="69900"><width>0</width><height>0</height><texture/></control>
@@ -124,7 +121,7 @@
 		</control>
 		<include>VidInfo_CrNames</include>
 		<control type="group">
-			<!-- backdrop: blurred (Includes_BlurBackground.xml) or plain, in the film colour -->
+			<!-- backdrop (Includes_BlurBackground.xml) -->
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
@@ -132,10 +129,9 @@
 				<height>1080</height>
 				<texture colordiffuse="ff000000">common/white.png</texture>
 			</control>
-			<include condition="$EXP[DS_BlurBg]">BlurBg_Info</include>
-			<include condition="!$EXP[DS_BlurBg]">VidInfo_Backdrops</include>
+			<include>BlurBg_Info</include>
 		</control>
-		<include condition="$EXP[DS_BlurBg]">BlurBg_InfoPoster</include>
+		<include>BlurBg_InfoPoster</include>
 		<control type="group">
 			<description>page: moves up by exactly one row per step (VidInfo_RowsScroll), so the focused row always stands where the first one did, a low one a little lower (VidInfo_RowSink)</description>
 			<include>VidInfo_RowsScroll</include>
