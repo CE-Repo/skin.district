@@ -1744,6 +1744,8 @@
 		<param name="ink">$VAR[DS_Ink]</param>
 		<param name="icon_size">33</param>
 		<param name="onclick_if">true</param>
+		<!-- onclick0: an action before onclick, on the same condition -->
+		<param name="onclick0">noop</param>
 		<!-- onclick2 and 3: two actions instead of onclick -->
 		<param name="onclick2">noop</param>
 		<param name="onclick3">noop</param>
@@ -1775,6 +1777,7 @@
 					<texturefocus/>
 					<texturenofocus/>
 					<enable>$PARAM[enable]</enable>
+					<onclick condition="$PARAM[onclick_if]">$PARAM[onclick0]</onclick>
 					<onclick condition="$PARAM[onclick_if]">$PARAM[onclick]</onclick>
 					<onclick condition="$PARAM[onclick2_if]">$PARAM[onclick2]</onclick>
 					<onclick condition="$PARAM[onclick2_if]">$PARAM[onclick3]</onclick>
@@ -2396,6 +2399,7 @@
 				<!-- own id: Kodi goes on at the other end -->
 				<onleft>7100</onleft>
 				<onright>7100</onright>
+				<onclick condition="Player.Playing + Skin.HasSetting(district.osd.pauseinfo)">SetProperty(district.osd.resume,1,home)</onclick>
 				<onclick condition="Player.Playing + Skin.HasSetting(district.osd.pauseinfo)">PlayerControl(Play)</onclick>
 				<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 				<onclick condition="$EXP[DS_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7100).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
@@ -2444,6 +2448,7 @@
 				<!-- own id: Kodi goes on at the other end -->
 				<onleft>7110</onleft>
 				<onright>7110</onright>
+				<onclick condition="Player.Playing + Skin.HasSetting(district.osd.pauseinfo)">SetProperty(district.osd.resume,1,home)</onclick>
 				<onclick condition="Player.Playing + Skin.HasSetting(district.osd.pauseinfo)">PlayerControl(Play)</onclick>
 				<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
 				<onclick condition="$EXP[DS_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container(7110).ListItem.Property(tmdb_id)],tmdb_type=person,call_auto=1171)</onclick>
@@ -2584,10 +2589,12 @@
 				<orientation>horizontal</orientation>
 				<align>right</align>
 				<itemgap>18</itemgap>
-				<!-- on request the film pauses when its info page covers it, as with a person of the cast (Skin settings > Video OSD, district.osd.pauseinfo) -->
+				<!-- on request the film pauses when its info page covers it, as with a person of the cast (Skin settings > Video OSD, district.osd.pauseinfo);
+				     it goes on when the pages are closed (district.osd.resume, Custom_1171_InfoBaseOSD.xml) -->
 				<include content="DSOSD_Button">
 					<param name="id" value="70047"/>
 					<param name="icon" value="district/icons/22/info.png"/>
+					<param name="onclick0" value="SetProperty(district.osd.resume,1,home)"/>
 					<param name="onclick" value="PlayerControl(Play)"/>
 					<param name="onclick_if" value="$EXP[DSOSD_HasInfoPage] + Player.Playing + Skin.HasSetting(district.osd.pauseinfo)"/>
 					<param name="onclick2" value="Skin.SetBool(TMDbHelper.DirectCallAuto)"/>
