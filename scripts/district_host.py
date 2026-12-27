@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '150'
+REV = '151'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -62,12 +62,12 @@ SLOW_EVERY = 5.0
 FILM_PAGE_LABEL = '$VAR[DSPy_FilmPage]'
 # the clearlogo shown now, as it is (LightLogo)
 SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
-# the picture whose colours are the background (ArcticBlur)
-ARCTIC_LABEL = '$VAR[DSPy_ArcticArt]'
+# the picture whose colours are the background (BackgroundBlur)
+BLUR_LABEL = '$VAR[DSPy_BlurArt]'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', FILM_PAGE_LABEL, SHOWN_LOGO_LABEL,
-                                                          ARCTIC_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
+                                                          BLUR_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
                                                           district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
@@ -144,7 +144,7 @@ class OnlineFanart:
                     del self.known[next(iter(self.known))]
         ident = (key, item_id, dbtype)  # each episode of a show is an item of its own, with the show's fanart
         if ident != self.id:
-            # a new item (or back on an earlier one). As Arctic Fuse 3 with TMDb Helper's cycle: the picture
+            # a new item (or back on an earlier one). As with TMDb Helper's cycle: the picture
             # shown stays until the new item's random one is there. Without an id, with extra fanart in
             # Kodi (TMDb Helper's own cycle shows those), or where the item's own is shown first, it goes at once
             self.id, self.since, self.waiting = ident, now, bool(key) and not extras and (hold or first)
@@ -387,15 +387,15 @@ class LightLogo(MadePicture):
         return light.crop(alpha.point(lambda a: 255 if a > 8 else 0).getbbox())
 
 
-class ArcticBlur(MadePicture):
-    """The blurred picture of the background taken from Arctic Fuse 3 (Includes_ArcticFuse.xml, Image_Background): what TMDb Helper
-    makes for that skin (480 px, radius 40, a 2 x 2 tile with the picture top right, mirrored to the left and down), but of
-    exactly the picture District shows ($VAR[DSPy_ArcticArt]), the online fanart of OnlineFanart and an episode's still
-    included. Window(Home).Property(district.arctic.blur) = the file without TILED, which the skin adds.
+class BackgroundBlur(MadePicture):
+    """The picture of the blurred background (Includes_BlurBackground.xml, Image_Background): as TMDb Helper's blur
+    (480 px, radius 40, a 2 x 2 tile with the picture top right, mirrored to the left and down), but of
+    exactly the picture District shows ($VAR[DSPy_BlurArt]), the online fanart of OnlineFanart and an episode's still
+    included. Window(Home).Property(district.blurbg) = the file without TILED, which the skin adds.
     The last one stays until the next is there; without PIL the skin takes TMDb Helper's."""
-    PROP = 'district.arctic.blur'
-    SRC = 'district.arctic.blur.src'
-    FOLDER = 'arctic'
+    PROP = 'district.blurbg'
+    SRC = 'district.blurbg.src'
+    FOLDER = 'blur'
     EXT = '.jpg'
     TILED = '-tiled.jpg'
     SIZE = 480
@@ -757,7 +757,7 @@ def run(home, token, tasks=None):
     online = OnlineFanart(home)
     next_info = NextInfoFanart(home)
     light_logo = LightLogo(home)
-    blur = ArcticBlur(home)
+    blur = BackgroundBlur(home)
     film = district_filmcolour.FilmColour(home)
     person = PersonFanart(home)
     layer = PlayerLayer(home)
@@ -782,13 +782,13 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, film_page, logo, arctic, person_wait, nav_rest, \
+        run_token, info_open, widget, idle, film_page, logo, blur_art, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
         layer.update(now)
         light_logo.rest(logo, now)
-        blur.rest(arctic, now)
+        blur.rest(blur_art, now)
         person.update(person_wait, now)
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)

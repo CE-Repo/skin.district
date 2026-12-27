@@ -46,7 +46,7 @@ SWITCHES = {
                 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll', 'district.tag.scroll',
                 'district.tile.noscroll'],
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.trailer', 'district.home.noambient',
-                  'district.arctic.off',                  'district.hero.desat'],
+                  'district.blurbg.off', 'district.hero.desat'],
     'osd': hides('osd') + ['district.osd.text', 'district.osd.notitle', 'district.osd.noposter', 'district.osd.noslogan',
                            'district.osd.noscroll', 'district.osd.chapter', 'district.osd.pauseinfo',
                            'district.osd.end', 'district.osd.badgesup', 'district.osd.badgesjoin'],
