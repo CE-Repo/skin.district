@@ -2,7 +2,7 @@
 <!-- The blurred background of Home and the info pages. This file is not under the licence of the rest of the skin: its origin and
      licence are in extras/LICENSE-background.txt. The same goes for its textures (extras/backgrounds, extras/diffuse, media/diffuse,
      media/shadows, media/common/box.png) and the colours main_bg_100, main_fg_12 and shadow_hard.
-     First part: taken over as it was, but the size of the picture and the zoom are parameters (BlurBg_BySize). Second part (from "District" on): what ties it to this skin -->
+     First part: taken over as it was, but the size of the picture, its mask and the zoom are parameters (BlurBg_BySize). Second part (from "District" on): what ties it to this skin -->
 <includes>
 
     <!-- Includes_Constants.xml -->
@@ -18,6 +18,7 @@
 
     <!-- Includes_Background.xml -->
     <include name="Background_FlixArt">
+        <param name="flixart_size">1280x720</param>
         <param name="flixart_size_w">flixart_size_w</param>
         <param name="flixart_size_h">flixart_size_h</param>
         <param name="right">0</param>
@@ -31,7 +32,9 @@
                 <height>$PARAM[flixart_size_h]</height>
                 <width>$PARAM[flixart_size_w]</width>
                 <aspectratio scalediffuse="false" align="$PARAM[align]" aligny="$PARAM[aligny]">$PARAM[aspectratio]</aspectratio>
-                <include>Texture_FlixArt_Foreground</include>
+                <include content="Texture_FlixArt_Foreground_Sized">
+                    <param name="size">$PARAM[flixart_size]</param>
+                </include>
                 <include>Background_FlixArt_Visibility</include>
             </control>
         </definition>
@@ -56,16 +59,19 @@
     </include>
 
     <include name="Background_Artwork">
+        <param name="flixart_size">1280x720</param>
+        <param name="flixart_full">false</param>
         <param name="flixart_size_w">flixart_size_w</param>
         <param name="flixart_size_h">flixart_size_h</param>
         <param name="fadetime">background_fadetime</param>
         <definition>
             <control type="group">
                 <visible>!$EXP[Exp_FlixArt_IsOff]</visible>
-                <include content="Background_FlixArt_FullScreen" condition="Skin.String(district.blurbg.size,FullScreen)">
+                <include content="Background_FlixArt_FullScreen" condition="$PARAM[flixart_full]">
                     <param name="fadetime">$PARAM[fadetime]</param>
                 </include>
-                <include content="Background_FlixArt" condition="!Skin.String(district.blurbg.size,FullScreen)">
+                <include content="Background_FlixArt" condition="!$PARAM[flixart_full]">
+                    <param name="flixart_size">$PARAM[flixart_size]</param>
                     <param name="flixart_size_w">$PARAM[flixart_size_w]</param>
                     <param name="flixart_size_h">$PARAM[flixart_size_h]</param>
                     <param name="fadetime">$PARAM[fadetime]</param>
@@ -193,16 +199,6 @@
     </include>
 
     <!-- Includes_Textures.xml -->
-    <include name="Texture_FlixArt_Foreground">
-        <include content="Texture_FlixArt_Foreground_Sized" condition="Skin.String(district.blurbg.size,Large)">
-            <param name="size">1440x810</param>
-        </include>
-        <include content="Texture_FlixArt_Foreground_Sized" condition="Skin.String(district.blurbg.size,ExtraLarge)">
-            <param name="size">1600x900</param>
-        </include>
-        <include content="Texture_FlixArt_Foreground_Sized" condition="!Skin.String(district.blurbg.size,Large) + !Skin.String(district.blurbg.size,ExtraLarge)" />
-    </include>
-
     <include name="Texture_FlixArt_Foreground_Sized">
         <param name="size">1280x720</param>
         <definition>
@@ -455,35 +451,67 @@
 			</include>
 		</control>
 	</include>
-	<!-- the include $PARAM[part] in the chosen size (Skin settings > Spotlight, "Fanart size"): the picture beside the rows of Home, and
-	     the zoom that makes it fill the screen in the menu and the spotlight. The masks are extras/diffuse/flixart/<size> -->
+	<!-- the include $PARAM[part] with the size of the setting $PARAM[by]: by default the one beside the rows (Skin settings > Spotlight).
+	     flixart_zoom_p, zoom_xl, zoom_l, zoom_s: the zoom from there to full screen and to the three others. The masks are
+	     extras/diffuse/flixart/<size>; full screen has none -->
 	<include name="BlurBg_BySize">
-		<include content="$PARAM[part]" condition="String.IsEmpty(Skin.String(district.blurbg.size))">
-			<param name="flixart_size_w">1280</param>
-			<param name="flixart_size_h">720</param>
-			<param name="flixart_zoom_p">150</param>
-		</include>
-		<include content="$PARAM[part]" condition="Skin.String(district.blurbg.size,Large)">
-			<param name="flixart_size_w">1440</param>
-			<param name="flixart_size_h">810</param>
-			<param name="flixart_zoom_p">133</param>
-		</include>
-		<include content="$PARAM[part]" condition="Skin.String(district.blurbg.size,ExtraLarge)">
-			<param name="flixart_size_w">1600</param>
-			<param name="flixart_size_h">900</param>
-			<param name="flixart_zoom_p">120</param>
-		</include>
-		<include content="$PARAM[part]" condition="Skin.String(district.blurbg.size,FullScreen)">
-			<param name="flixart_size_w">1920</param>
-			<param name="flixart_size_h">1080</param>
-			<param name="flixart_zoom_p">100</param>
-		</include>
+		<param name="by">district.blurbg.size</param>
+		<definition>
+			<include content="$PARAM[part]" condition="[String.IsEmpty(Skin.String($PARAM[by])) | Skin.String($PARAM[by],Small)]">
+				<param name="flixart_size">1280x720</param>
+				<param name="flixart_full">false</param>
+				<param name="flixart_size_w">1280</param>
+				<param name="flixart_size_h">720</param>
+				<param name="flixart_zoom_p">150</param>
+				<param name="zoom_xl">125</param>
+				<param name="zoom_l">112.5</param>
+				<param name="zoom_s">100</param>
+			</include>
+			<include content="$PARAM[part]" condition="Skin.String($PARAM[by],Large)">
+				<param name="flixart_size">1440x810</param>
+				<param name="flixart_full">false</param>
+				<param name="flixart_size_w">1440</param>
+				<param name="flixart_size_h">810</param>
+				<param name="flixart_zoom_p">133</param>
+				<param name="zoom_xl">111.1</param>
+				<param name="zoom_l">100</param>
+				<param name="zoom_s">88.9</param>
+			</include>
+			<include content="$PARAM[part]" condition="Skin.String($PARAM[by],ExtraLarge)">
+				<param name="flixart_size">1600x900</param>
+				<param name="flixart_full">false</param>
+				<param name="flixart_size_w">1600</param>
+				<param name="flixart_size_h">900</param>
+				<param name="flixart_zoom_p">120</param>
+				<param name="zoom_xl">100</param>
+				<param name="zoom_l">90</param>
+				<param name="zoom_s">80</param>
+			</include>
+			<include content="$PARAM[part]" condition="Skin.String($PARAM[by],FullScreen)">
+				<param name="flixart_size">1920x1080</param>
+				<param name="flixart_full">true</param>
+				<param name="flixart_size_w">1920</param>
+				<param name="flixart_size_h">1080</param>
+				<param name="flixart_zoom_p">100</param>
+				<param name="zoom_xl">100</param>
+				<param name="zoom_l">100</param>
+				<param name="zoom_s">100</param>
+			</include>
+		</definition>
 	</include>
-	<!-- Home (Home_Backdrop): Background_Main without its video. The picture fills the screen while the menu or the spotlight has the focus,
-	     not in the rows, whatever the hero shows there ("Follow the selection" off, a folder) -->
+	<!-- Home (Home_Backdrop): Background_Main without its video. The picture has one size beside the rows (district.blurbg.size) and one in the
+	     menu and the spotlight (district.blurbg.spot, nothing stored: full screen), and zooms from one to the other. What counts is
+	     where the focus is, not what the hero shows ("Follow the selection" off, a folder) -->
+	<expression name="BlurBg_InSpot">[!$EXP[Exp_InfoDialogs] + ![Control.HasFocus(9140) | $EXP[Home_RowsFocus]]]</expression>
+	<!-- full screen beside the rows, but smaller in the spotlight: then it is the picture of the spotlight, with its mask, that grows -->
+	<expression name="BlurBg_RowsGrow">[Skin.String(district.blurbg.size,FullScreen) + !String.IsEmpty(Skin.String(district.blurbg.spot))]</expression>
 	<include name="BlurBg_Home">
-		<include content="BlurBg_BySize">
+		<include content="BlurBg_BySize" condition="!$EXP[BlurBg_RowsGrow]">
 			<param name="part">BlurBg_HomeSized</param>
+		</include>
+		<include content="BlurBg_BySize" condition="$EXP[BlurBg_RowsGrow]">
+			<param name="part">BlurBg_HomeSized</param>
+			<param name="by">district.blurbg.spot</param>
 		</include>
 	</include>
 	<include name="BlurBg_HomeSized">
@@ -491,9 +519,25 @@
 			<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
-				<include content="Background_Main_Zoomer">
+				<include content="Background_Main_Zoomer" condition="String.IsEmpty(Skin.String(district.blurbg.spot))">
 					<param name="flixart_zoom_p">$PARAM[flixart_zoom_p]</param>
-					<param name="condition">!$EXP[Exp_InfoDialogs] + ![Control.HasFocus(9140) | $EXP[Home_RowsFocus]]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,ExtraLarge) + !$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[zoom_xl]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,Large) + !$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[zoom_l]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="Skin.String(district.blurbg.spot,Small) + !$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[zoom_s]</param>
+					<param name="condition">$EXP[BlurBg_InSpot]</param>
+				</include>
+				<include content="Background_Main_Zoomer" condition="$EXP[BlurBg_RowsGrow]">
+					<param name="flixart_zoom_p">$PARAM[flixart_zoom_p]</param>
+					<param name="condition">!$EXP[BlurBg_InSpot]</param>
 				</include>
 				<control type="group">
 					<include content="BlurBg_Colours">
@@ -501,6 +545,8 @@
 						<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
 					</include>
 					<include content="Background_Artwork">
+						<param name="flixart_size">$PARAM[flixart_size]</param>
+						<param name="flixart_full">$PARAM[flixart_full]</param>
 						<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
 						<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
 					</include>
@@ -525,6 +571,8 @@
 		<control type="group">
 			<visible>$EXP[VidInfo_IsPerson]</visible>
 			<include content="Background_Artwork">
+				<param name="flixart_size">$PARAM[flixart_size]</param>
+				<param name="flixart_full">$PARAM[flixart_full]</param>
 				<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
 				<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
 			</include>

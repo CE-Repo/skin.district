@@ -59,7 +59,9 @@ ROWS = {
                      (S_BOTH, {'district.plot.noscroll': False, 'district.tag.scroll': True})]),
     # spotlight
     '9523': (31091, seconds('district.herorotate', '10', '0', '5', '10', '15', '30')),
-    '9524': (31626, [(31075, {'district.blurbg.size': ''}), (31618, {'district.blurbg.size': 'Large'}),
+    '9525': (31671, [(31698, {'district.blurbg.spot': 'Small'}), (31618, {'district.blurbg.spot': 'Large'}),
+                     (31621, {'district.blurbg.spot': 'ExtraLarge'}), (31622, {'district.blurbg.spot': ''})]),
+    '9524': (31626, [(31698, {'district.blurbg.size': ''}), (31618, {'district.blurbg.size': 'Large'}),
                      (31621, {'district.blurbg.size': 'ExtraLarge'}), (31622, {'district.blurbg.size': 'FullScreen'})]),
     # rain & snow
     '9516': (31339, [(31345, {'district.snow.density': 'low'}), (31520, {'district.snow.density': ''}),
