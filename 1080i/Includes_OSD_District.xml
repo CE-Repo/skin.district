@@ -135,8 +135,9 @@
 	</variable>
 	<!-- OSD pills: picture and sound in the order of the info line's first row (district.pill.*), then the stars, the names of an
 	     episode or music video and the rest in the order of its second row (district.pill2.*; no runtime: the progress row shows
-	     the time). codec / meta: the first or the second part only -->
+	     the time). tech / meta: false leaves out the first / the second part -->
 	<include name="DSOSD_Pills">
+		<param name="tech">true</param>
 		<param name="meta">true</param>
 		<param name="genre">true</param>
 		<!-- face: DS_BadgeFace<face>, glass: the same for the stars -->
@@ -148,28 +149,36 @@
 				<param name="size" value="$PARAM[face]"/>
 				<param name="ink" value="$PARAM[ink]"/>
 				<param name="label" value="$VAR[DSOSD_PL1]"/>
-				<param name="visible" value="$EXP[DSOSD_PC1]"/>
+				<param name="visible" value="$EXP[DSOSD_PC1] + $PARAM[tech]"/>
 			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
 				<param name="ink" value="$PARAM[ink]"/>
 				<param name="label" value="$VAR[DSOSD_PL2]"/>
-				<param name="visible" value="$EXP[DSOSD_PC2]"/>
+				<param name="visible" value="$EXP[DSOSD_PC2] + $PARAM[tech]"/>
 			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
 				<param name="ink" value="$PARAM[ink]"/>
 				<param name="label" value="$VAR[DSOSD_PL3]"/>
-				<param name="visible" value="$EXP[DSOSD_PC3]"/>
+				<param name="visible" value="$EXP[DSOSD_PC3] + $PARAM[tech]"/>
 			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
 				<param name="ink" value="$PARAM[ink]"/>
 				<param name="label" value="$VAR[DSOSD_PL4]"/>
-				<param name="visible" value="$EXP[DSOSD_PC4]"/>
+				<param name="visible" value="$EXP[DSOSD_PC4] + $PARAM[tech]"/>
 			</include>
 			<include content="DS_BadgeStars">
 				<param name="sk" value="VP"/>
+				<param name="w" value="166"/>
+				<param name="h" value="36"/>
+				<param name="bg" value="32"/>
+				<param name="border" value="9"/>
+				<param name="left" value="11"/>
+				<param name="stars_w" value="144"/>
+				<param name="stars_h" value="26"/>
+				<param name="stars_top" value="5"/>
 				<param name="glass" value="$PARAM[glass]"/>
 				<param name="visible" value="$EXP[DSOSD_On_stars] + $PARAM[meta]"/>
 			</include>
@@ -412,7 +421,9 @@
 	<!-- one line of badges in the Video OSD: brighter than on a card. id: to ask whether it is wider than its place -->
 	<include name="DSOSD_BadgeLine">
 		<param name="id"></param>
-		<param name="width">1306</param>
+		<param name="width">1536</param>
+		<param name="align">left</param>
+		<param name="tech">true</param>
 		<param name="genre">true</param>
 		<param name="meta">true</param>
 		<param name="hide">false</param>
@@ -421,15 +432,17 @@
 				<left>0</left>
 				<top>0</top>
 				<width>$PARAM[width]</width>
-				<height>28</height>
+				<height>36</height>
 				<orientation>horizontal</orientation>
+				<align>$PARAM[align]</align>
 				<itemgap>10</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[hide]">Conditional</animation>
 				<include content="DSOSD_Pills">
-					<param name="face" value="Osd"/>
+					<param name="face" value="OsdBig"/>
 					<param name="ink" value="ffffffff"/>
 					<param name="glass" value="33ffffff"/>
+					<param name="tech" value="$PARAM[tech]"/>
 					<param name="genre" value="$PARAM[genre]"/>
 					<param name="meta" value="$PARAM[meta]"/>
 				</include>
@@ -467,7 +480,7 @@
 						<top>0</top>
 						<width>$PARAM[width]</width>
 						<height>$PARAM[height]</height>
-						<font>body_24</font>
+						<font>district_plot_lib</font>
 						<textcolor>$PARAM[color]</textcolor>
 						<label>$PARAM[label]</label>
 						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
@@ -478,7 +491,7 @@
 						<top>-35</top>
 						<width>$PARAM[width]</width>
 						<height>$PARAM[height_more]</height>
-						<font>body_24</font>
+						<font>district_plot_lib</font>
 						<textcolor>$PARAM[color]</textcolor>
 						<label>$PARAM[label]</label>
 						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
@@ -591,10 +604,14 @@
 		<param name="ph_x">62</param>
 		<param name="ph_y">111</param>
 		<param name="text_x">224</param>
-		<param name="ratings_top">260</param>
-		<param name="withnext_w">836</param>
+		<param name="ratings_top">258</param>
+		<param name="withnext_w">780</param>
+		<!-- line, line2: ids of the lists that measure the badges; line_w: from the text to the right edge, fit_w: 20 less, so that the
+		     two groups stay apart -->
 		<param name="line">7311</param>
-		<param name="line_w">1306</param>
+		<param name="line2">7314</param>
+		<param name="line_w">1536</param>
+		<param name="fit_w">1516</param>
 		<!-- streams: this block is the one beside the stream lists -->
 		<param name="streams">true</param>
 		<!-- full: all badges of the film; else those of the include "badges" -->
@@ -657,57 +674,85 @@
 					</include>
 				</control>
 				<include content="DS_Nest" condition="$PARAM[full]">
-					<!-- all badges; too many of them: without the genre; beside an open stream list only the technical ones, if all
-					     together would reach into it (the list 7312 only measures that) -->
+					<!-- picture and sound on the left, the rest at the right edge; too many of them: without the genre; still too many: all in
+					     one line from the left. The first two lists only measure that. Beside an open stream list only the technical ones -->
 					<control type="group">
 						<left>$PARAM[text_x]</left>
-						<top>100</top>
+						<top>96</top>
 						<include content="DSOSD_BadgeLift"/>
 						<visible>$EXP[DSOSD_HasPills]</visible>
 						<include content="DSOSD_BadgeLine">
 							<param name="id" value="$PARAM[line]"/>
-							<param name="width" value="$PARAM[line_w]"/>
-							<param name="hide" value="Container($PARAM[line]).HasNext | [$PARAM[streams] + $EXP[DSOSD_StreamsOpen] + Container(7312).HasNext]"/>
+							<param name="width" value="$PARAM[fit_w]"/>
+							<param name="hide" value="true"/>
+						</include>
+						<include content="DSOSD_BadgeLine">
+							<param name="id" value="$PARAM[line2]"/>
+							<param name="width" value="$PARAM[fit_w]"/>
+							<param name="genre" value="false"/>
+							<param name="hide" value="true"/>
 						</include>
 						<control type="group">
-							<visible>Container($PARAM[line]).HasNext + ![$PARAM[streams] + $EXP[DSOSD_StreamsOpen] + Container(7312).HasNext]</visible>
+							<visible>!Container($PARAM[line2]).HasNext | [$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
+							<include content="DSOSD_BadgeLine">
+								<param name="width" value="$PARAM[line_w]"/>
+								<param name="meta" value="false"/>
+							</include>
+						</control>
+						<control type="group">
+							<visible>!Container($PARAM[line2]).HasNext</visible>
+							<include condition="$PARAM[streams]">Anim_OSDStreamsAway</include>
+							<control type="group">
+								<visible>!Container($PARAM[line]).HasNext</visible>
+								<include content="DSOSD_BadgeLine">
+									<param name="width" value="$PARAM[line_w]"/>
+									<param name="align" value="right"/>
+									<param name="tech" value="false"/>
+								</include>
+							</control>
+							<control type="group">
+								<visible>Container($PARAM[line]).HasNext</visible>
+								<include content="DSOSD_BadgeLine">
+									<param name="width" value="$PARAM[line_w]"/>
+									<param name="align" value="right"/>
+									<param name="tech" value="false"/>
+									<param name="genre" value="false"/>
+								</include>
+							</control>
+						</control>
+						<control type="group">
+							<visible>Container($PARAM[line2]).HasNext + ![$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
 							<include content="DSOSD_BadgeLine">
 								<param name="width" value="$PARAM[line_w]"/>
 								<param name="genre" value="false"/>
 							</include>
 						</control>
-						<include content="DS_Nest" condition="$PARAM[streams]">
-							<include content="DSOSD_BadgeLine">
-								<param name="id" value="7312"/>
-								<param name="width" value="1072"/>
-								<param name="hide" value="true"/>
-							</include>
-							<control type="group">
-								<visible>$EXP[DSOSD_StreamsOpen] + Container(7312).HasNext</visible>
-								<include content="DSOSD_BadgeLine">
-									<param name="width" value="1072"/>
-									<param name="meta" value="false"/>
-								</include>
-							</control>
-						</include>
 					</control>
 				</include>
 				<include content="DS_Nest" condition="![$PARAM[full]]">
 					<control type="group">
 						<left>$PARAM[text_x]</left>
-						<top>100</top>
+						<top>96</top>
 						<include content="DSOSD_BadgeLift"/>
 						<include>$PARAM[badges]</include>
 					</control>
 				</include>
-				<include content="DSOSD_Clock" condition="$PARAM[clock]"/>
+				<!-- with ratings weather and time stand at the end of their line (DSOSD_NextUp) -->
+				<include content="DSOSD_Clock" condition="$PARAM[clock] + ![$PARAM[ratings]]"/>
 				<include content="DS_Nest" condition="$PARAM[ratings]">
 					<control type="group">
 						<left>$PARAM[text_x]</left>
 						<top>$PARAM[ratings_top]</top>
 						<visible>!$EXP[OSD_HasNext]</visible>
 						<include>Anim_FadeVisible</include>
+						<!-- as large as on Home (VidInfo_RatingSlotBig) -->
 						<include content="VidView_RatingsBar">
+							<param name="gap" value="27"/>
+							<param name="h" value="36"/>
+							<param name="icon" value="32"/>
+							<param name="wide" value="53"/>
+							<param name="lbl_left" value="9"/>
+							<param name="font" value="district_rating_28"/>
 							<param name="width" value="1072"/>
 						</include>
 					</control>
@@ -716,7 +761,14 @@
 						<top>$PARAM[ratings_top]</top>
 						<visible>$EXP[OSD_HasNext]</visible>
 						<include>Anim_FadeVisible</include>
+						<!-- as large as on Home (VidInfo_RatingSlotBig) -->
 						<include content="VidView_RatingsBar">
+							<param name="gap" value="27"/>
+							<param name="h" value="36"/>
+							<param name="icon" value="32"/>
+							<param name="wide" value="53"/>
+							<param name="lbl_left" value="9"/>
+							<param name="font" value="district_rating_28"/>
 							<param name="width" value="$PARAM[withnext_w]"/>
 						</include>
 					</control>
@@ -724,7 +776,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the next episode, right-aligned beside the ratings -->
+	<!-- the next episode, weather and time, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w) -->
 	<include name="DSOSD_NextUp">
 		<definition>
 			<control type="grouplist">
@@ -734,22 +786,31 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
-				<itemgap>12</itemgap>
+				<itemgap>14</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>$EXP[OSD_HasNext]</visible>
 				<include>Anim_OSDStreamsAway</include>
 				<control type="image">
 					<top>8</top>
 					<width>24</width>
 					<height>24</height>
+					<visible>$EXP[OSD_HasNext]</visible>
 					<texture colordiffuse="$VAR[DS_AccentText]">district/icons/nextup.png</texture>
 				</control>
 				<control type="label">
-					<width max="640">auto</width>
+					<width max="440">auto</width>
 					<height>40</height>
 					<font>ui_22_semibold</font>
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
+					<visible>$EXP[OSD_HasNext]</visible>
 				</control>
+				<control type="image">
+					<top>10</top>
+					<width>2</width>
+					<height>20</height>
+					<visible>$EXP[OSD_HasNext]</visible>
+					<texture colordiffuse="59ffffff">common/white.png</texture>
+				</control>
+				<include>DSOSD_ClockParts</include>
 			</control>
 		</definition>
 	</include>
