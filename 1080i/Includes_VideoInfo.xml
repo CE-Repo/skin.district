@@ -1543,6 +1543,9 @@
 		</definition>
 	</include>
 	<!-- page sections -->
+	<!-- opened over the Video OSD and about the very film or episode that plays: no buttons (play, trailer, more). The plot takes their
+	     place (VidInfo_InRows). Another film, opened from a person there, keeps them -->
+	<expression name="VidInfo_IsPlaying">Window.IsVisible(videoosd) + !$EXP[VidInfo_IsPerson] + !String.IsEmpty(VideoPlayer.Title) + String.IsEqual(ListItem.Title,VideoPlayer.Title)</expression>
 	<!-- the buttons: always there (but for the row behind "More", 9100, in their place), or with "Always show the buttons" off
 	     (district.hero.hidebuttons) only while they have the focus -->
 	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | [!Skin.HasSetting(district.hero.hidebuttons) + !ControlGroup(9100).HasFocus()]</expression>
@@ -2382,17 +2385,31 @@
 			<include>VidInfo_DownRows</include>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
+			<!-- holds the focus while there are no buttons, so that Down and Up work as with them -->
+			<control type="button" id="9099">
+				<width>1</width>
+				<height>1</height>
+				<label/>
+				<texturefocus/>
+				<texturenofocus/>
+				<onup>noop</onup>
+				<include>VidInfo_DownRows</include>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onclick>noop</onclick>
+				<visible>$EXP[VidInfo_IsPlaying]</visible>
+			</control>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9"/>
 				<param name="label" value="$LOCALIZE[31668]"/>
-				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
+				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/>
 				<param name="right1" value="9013"/>
 				<param name="right1_if" value="true"/>
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="8"/>
 				<param name="label" value="$LOCALIZE[208]"/>
-				<param name="visible" value="$EXP[VidInfo_ShowPlay]"/>
+				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowPlay]]"/>
 				<param name="right1" value="11"/>
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
@@ -2401,7 +2418,7 @@
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9013"/>
 				<param name="onclick" value="SendClick(8)"/>
-				<param name="visible" value="$EXP[VidInfo_ShowResume]"/>
+				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/>
 				<param name="left1" value="9"/>
 				<param name="left1_if" value="true"/>
 				<param name="right1" value="11"/>
@@ -2414,7 +2431,7 @@
 				<param name="id" value="9012"/>
 				<param name="label" value="$LOCALIZE[31670]"/>
 				<param name="onclick" value="SendClick(8)"/>
-				<param name="visible" value="$EXP[VidView_IsFolderType]"/>
+				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidView_IsFolderType]]"/>
 				<param name="right1" value="11"/>
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
@@ -2422,7 +2439,7 @@
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="11"/>
-				<param name="visible" value="$EXP[VidInfo_ShowTrailer]"/>
+				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer]]"/>
 				<param name="left1" value="9013"/>
 				<param name="left1_if" value="!$EXP[VidInfo_ShowTmdbTrailer] + $EXP[VidInfo_ShowResume]"/>
 				<param name="left2" value="8"/>
@@ -2440,7 +2457,7 @@
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9016"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,close_dialog=true,playmedia=$INFO[Container(9455).ListItemAbsolute(0).FileNameAndPath])"/>
-				<param name="visible" value="$EXP[DS_TMDbH] + [$EXP[VidInfo_ShowTmdbTrailer]]"/>
+				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[DS_TMDbH] + [$EXP[VidInfo_ShowTmdbTrailer]]]"/>
 				<param name="left1" value="9013"/>
 				<param name="left1_if" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="left2" value="8"/>
@@ -2454,7 +2471,7 @@
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9010"/>
 				<param name="onclick" value="SetFocus(9100)"/>
-				<param name="visible" value="!$EXP[VidInfo_IsPerson]"/>
+				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [!$EXP[VidInfo_IsPerson]]"/>
 				<param name="left1" value="11"/>
 				<param name="left1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="left2" value="9013"/>
@@ -6842,7 +6859,7 @@
 	</variable>
 	<expression name="VidInfo_NoVotes">[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0.0)]</expression>
 	<!-- the focus in the rows and the buttons gone: room for a longer plot -->
-	<expression name="VidInfo_InRows">Skin.HasSetting(district.hero.hidebuttons) + !$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]</expression>
+	<expression name="VidInfo_InRows">[$EXP[VidInfo_IsPlaying]] | [Skin.HasSetting(district.hero.hidebuttons) + !$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]]</expression>
 	<!-- focus below the topmost row there is: the page's art gives way to its blur -->
 	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
