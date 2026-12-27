@@ -191,26 +191,42 @@
 			</include>
 		</control>
 	</include>
-	<!-- weather | time, in the top right corner of the card, level with the title; or in a lower line (DSOSD_ClockLine) -->
+	<!-- time and weather, at the right edge of the card, the symbol's top level with that of the cover; or in a lower line
+	     (DSOSD_ClockLine). With both the weather stands smaller below the time. crowded: badges at the right edge below; those move up
+	     with a title of one line (DSOSD_BadgeLift), so both stand a little higher then -->
 	<include name="DSOSD_Clock">
-		<control type="grouplist">
-			<left>1260</left>
-			<top>-4</top>
-			<width>500</width>
-			<height>40</height>
-			<orientation>horizontal</orientation>
-			<align>right</align>
-			<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall]" reversible="true">
-				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
-			</animation>
-			<itemgap>14</itemgap>
-			<usecontrolcoords>true</usecontrolcoords>
-			<include>DSOSD_ClockParts</include>
-		</control>
+		<param name="crowded">false</param>
+		<definition>
+			<control type="group">
+				<animation type="Conditional" condition="$EXP[DSOSD_StreamsTall] | [$EXP[DSOSD_ShowBoth] + [$EXP[DSOSD_SubsOpen] | [$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,1)]]]" reversible="true">
+					<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
+				</animation>
+				<animation effect="slide" end="0,-10" time="0" condition="[$PARAM[crowded]] + $EXP[DSOSD_ShowBoth] + !$EXP[DS_LogoOSD] + !Integer.IsGreater(Container(7774).NumPages,1)">Conditional</animation>
+				<control type="grouplist">
+					<left>1260</left>
+					<top>-7</top>
+					<width>500</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>14</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="DSOSD_ClockParts"/>
+				</control>
+				<include content="DSOSD_WeatherBelow">
+					<param name="left" value="1260"/>
+					<param name="top" value="13"/>
+					<param name="width" value="500"/>
+				</include>
+			</control>
+		</definition>
 	</include>
-	<!-- the same at the end of a lower line, where the window has one -->
+	<!-- the same at the end of a lower line, where the window has one. stack: false where there is no room for the second line: weather |
+	     time. when: its visibility -->
 	<include name="DSOSD_ClockLine">
 		<param name="top">774</param>
+		<param name="stack">true</param>
+		<param name="when">true</param>
 		<definition>
 			<control type="grouplist">
 				<left>page_margin</left>
@@ -219,10 +235,64 @@
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
+				<visible>$PARAM[when]</visible>
+				<animation effect="slide" end="0,-20" time="0" condition="$PARAM[stack] + $EXP[DSOSD_ShowBoth]">Conditional</animation>
 				<itemgap>14</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<nested/>
-				<include>DSOSD_ClockParts</include>
+				<include content="DSOSD_ClockParts">
+					<param name="stack" value="$PARAM[stack]"/>
+				</include>
+			</control>
+			<include content="DSOSD_WeatherBelow" condition="$PARAM[stack]">
+				<param name="left" value="page_margin"/>
+				<param name="top" value="$PARAM[top]"/>
+				<param name="width" value="page_width"/>
+				<param name="when" value="$PARAM[when]"/>
+			</include>
+		</definition>
+	</include>
+	<!-- the weather below the time. top: 20 px below that of the time's line -->
+	<include name="DSOSD_WeatherBelow">
+		<param name="when">true</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>54</height>
+				<visible>[$PARAM[when]] + $EXP[DSOSD_ShowBoth]</visible>
+				<!-- a little shorter than symbol and time -->
+				<control type="image">
+					<right>0</right>
+					<top>23</top>
+					<width>112</width>
+					<height>2</height>
+					<texture colordiffuse="12ffffff">common/white.png</texture>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>26</top>
+					<width>$PARAM[width]</width>
+					<height>28</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="image">
+						<top>4</top>
+						<width>22</width>
+						<height>22</height>
+						<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DS_WeatherIcon22]</texture>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>28</height>
+						<font>small_20</font>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
+						<label>$VAR[DS_WeatherShort]</label>
+					</control>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -230,46 +300,50 @@
 	     data the clock -->
 	<expression name="DSOSD_ShowWeather">$EXP[DS_HasWeather] + !String.IsEqual(Skin.String(district.osd.corner),clock)</expression>
 	<expression name="DSOSD_ShowClock">!$EXP[DS_HasWeather] | !String.IsEqual(Skin.String(district.osd.corner),weather)</expression>
+	<expression name="DSOSD_ShowBoth">$EXP[DS_HasWeather] + String.IsEmpty(Skin.String(district.osd.corner))</expression>
 	<include name="DSOSD_ClockParts">
-		<control type="image">
-			<top>5</top>
-			<width>32</width>
-			<height>32</height>
-			<visible>$EXP[DSOSD_ShowWeather]</visible>
-			<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DS_WeatherIcon32]</texture>
-		</control>
-		<control type="label">
-			<left>-6</left>
-			<width>auto</width>
-			<height>40</height>
-			<font>osd_clock</font>
-			<textcolor>$VAR[DS_BtnInk]</textcolor>
-			<label>$VAR[DS_WeatherShort]</label>
-			<visible>$EXP[DSOSD_ShowWeather]</visible>
-		</control>
-		<control type="image">
-			<top>8</top>
-			<width>2</width>
-			<height>24</height>
-			<visible>$EXP[DSOSD_ShowWeather] + [$EXP[DSOSD_ShowClock]]</visible>
-			<texture colordiffuse="59ffffff">common/white.png</texture>
-		</control>
-		<control type="image">
-			<top>5</top>
-			<width>32</width>
-			<height>32</height>
-			<visible>$EXP[DSOSD_ShowClock]</visible>
-			<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/clock.png</texture>
-		</control>
-		<control type="label">
-			<left>-6</left>
-			<width>auto</width>
-			<height>40</height>
-			<font>osd_clock</font>
-			<textcolor>$VAR[DS_BtnInk]</textcolor>
-			<label>$VAR[ClockLabel]</label>
-			<visible>$EXP[DSOSD_ShowClock]</visible>
-		</control>
+		<param name="stack">true</param>
+		<definition>
+			<control type="image">
+				<top>5</top>
+				<width>32</width>
+				<height>32</height>
+				<visible>$EXP[DSOSD_ShowWeather] + ![$PARAM[stack] + $EXP[DSOSD_ShowBoth]]</visible>
+				<texture colordiffuse="$VAR[DS_BtnInk]">$VAR[DS_WeatherIcon32]</texture>
+			</control>
+			<control type="label">
+				<left>-6</left>
+				<width>auto</width>
+				<height>40</height>
+				<font>osd_clock</font>
+				<textcolor>$VAR[DS_BtnInk]</textcolor>
+				<label>$VAR[DS_WeatherShort]</label>
+				<visible>$EXP[DSOSD_ShowWeather] + ![$PARAM[stack] + $EXP[DSOSD_ShowBoth]]</visible>
+			</control>
+			<control type="image">
+				<top>8</top>
+				<width>2</width>
+				<height>24</height>
+				<visible>$EXP[DSOSD_ShowBoth] + ![$PARAM[stack]]</visible>
+				<texture colordiffuse="59ffffff">common/white.png</texture>
+			</control>
+			<control type="image">
+				<top>5</top>
+				<width>32</width>
+				<height>32</height>
+				<visible>$EXP[DSOSD_ShowClock]</visible>
+				<texture colordiffuse="$VAR[DS_BtnInk]">district/icons/32/clock.png</texture>
+			</control>
+			<control type="label">
+				<left>-6</left>
+				<width>auto</width>
+				<height>40</height>
+				<font>osd_clock</font>
+				<textcolor>$VAR[DS_BtnInk]</textcolor>
+				<label>$VAR[ClockLabel]</label>
+				<visible>$EXP[DSOSD_ShowClock]</visible>
+			</control>
+		</definition>
 	</include>
 	<!-- the head of the windows that are not about a film: music, channel list, programme guide. As DSOSD_TitleBlock, with a square picture -->
 	<include name="DSOSD_Head">
@@ -320,7 +394,7 @@
 					</include>
 					<include>$PARAM[badges]</include>
 				</control>
-				<include condition="$PARAM[clock]">DSOSD_Clock</include>
+				<include content="DSOSD_Clock" condition="$PARAM[clock]"/>
 			</control>
 		</definition>
 	</include>
