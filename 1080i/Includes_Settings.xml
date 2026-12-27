@@ -417,11 +417,12 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a faint arrow above and below a list that goes on there, instead of a scrollbar. left: a quarter of its width less 10, half the arrow -->
+	<!-- a faint arrow above and below a list that goes on there, instead of a scrollbar. left: the middle of the arrow less 10; above: false = only the one below (the pages of the categories) -->
 	<include name="Dlg_ScrollArrows">
 		<param name="up">144</param>
 		<param name="down">1022</param>
 		<param name="when">true</param>
+		<param name="above">true</param>
 		<definition>
 			<control type="image">
 				<left>$PARAM[left]</left>
@@ -430,7 +431,7 @@
 				<height>20</height>
 				<aspectratio>keep</aspectratio>
 				<texture flipy="true" colordiffuse="$VAR[DS_Ink3]">district/icons/20/chevron_down.png</texture>
-				<visible>Container($PARAM[id]).HasPrevious + [$PARAM[when]]</visible>
+				<visible>Container($PARAM[id]).HasPrevious + [$PARAM[when]] + $PARAM[above]</visible>
 				<include>Anim_FadeVisible</include>
 				<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
 			</control>
@@ -467,8 +468,9 @@
 			</control>
 			<include content="Dlg_ScrollArrows">
 				<param name="id" value="$PARAM[list]"/>
-				<param name="left" value="755"/>
-				<param name="when" value="String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key])"/>
+				<param name="left" value="980"/>
+				<param name="above" value="false"/>
+				<param name="when" value="String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key]) + !ControlGroup(9535).HasFocus()"/>
 			</include>
 		</definition>
 	</include>
@@ -509,9 +511,9 @@
 					<onback>$PARAM[back]</onback>
 					<onclick condition="$PARAM[on]">$PARAM[turn_off]</onclick>
 					<onclick condition="$PARAM[off]">$PARAM[turn_on]</onclick>
-					<onright condition="Control.HasFocus($PARAM[id]) + $PARAM[on]">$PARAM[turn_off]</onright>
-					<onleft condition="Control.HasFocus($PARAM[id]) + $PARAM[off]">$PARAM[turn_on]</onleft>
-					<onleft condition="$PARAM[on]">SetFocus($PARAM[back])</onleft>
+					<!-- Left always leads back to the categories; only OK switches -->
+					<onleft>SetFocus($PARAM[back])</onleft>
+					<onright>noop</onright>
 				</control>
 				<include content="Dlg_SegOption">
 					<param name="left" value="706"/>
