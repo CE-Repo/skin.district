@@ -114,6 +114,7 @@ def reset(category):
             builtin('Skin.Reset(%s)' % name)
     if category == 'colours':
         district_ground.reset()
+        district_ground.reset(district_ground.OSD_PREFIX)
     elif category == 'online' and not skin_string('district.fanart.cycle'):  # on by default (district.defaults4)
         builtin('Skin.SetString(district.fanart.cycle,on)')
     elif category == 'ratings':

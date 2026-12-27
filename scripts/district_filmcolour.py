@@ -67,6 +67,8 @@ log = logger('district_filmcolour')
 PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
+OSDS = 'district.osdacc.'   # and for the video and music page with their OSDs: the accent of the OSD's own colour
+OSD_PANELS = 'district.osdfilm.'  # its panels, while the OSD's colour is Automatic (district_ground.AUTO): the playing film's cover's
 DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
 RECHECK = 'district.art.recheck'
@@ -136,7 +138,9 @@ FRAME = 0.075
 
 # the settings, read every few seconds in one call: the intensity, the chosen accent, the global background
 SETTINGS_LABELS = ('Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
-                   'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)')
+                   'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)',
+                   'Skin.String(district.osdbg.colour)', 'Skin.String(district.osdbg.accent)', 'Skin.String(district.osdbg.ground)',
+                   'Skin.String(district.osdbg.surface)', 'Skin.String(district.osdbg.raised)')
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
 
@@ -368,6 +372,14 @@ def panel_colours(film, look):
     colours = district_ground.derive(film_ground(film, ground, level))
     for name in ('surface', 'raised'):
         colours[name + '.rgb'] = colours[name][2:]
+    return colours
+
+
+def osd_colours(film, level):
+    """The panels' tokens and those of the OSD's card in the film's hue; a grey one: the default grey."""
+    import district_ground
+    colours = panel_colours(film, (None, None, level, GROUND))
+    colours.update(district_ground.osd_tokens(film_ground(film, GROUND, level)))
     return colours
 
 
@@ -736,6 +748,10 @@ class FilmColour:
         self.cache = ColourCache()
         self.fader = Fader(home)
         self.dialogs = Fader(home, DIALOGS)
+        self.osds = Fader(home, OSDS)
+        self.osd = None  # read_settings: the OSD accent's fallback, backs and level, and whether it is the film's
+        self.osd_film = None  # the playing video's or song's colour
+        self.osd_panels = Panels(home, OSD_PANELS)
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
         # a new logo often comes in two steps (TMDb Helper's crop): no accent in between
@@ -758,7 +774,10 @@ class FilmColour:
         self.show(instant=True)  # the last film's colour at once (after a restart)
 
     def read_settings(self):
-        level, colour, bg, ground, surface, raised = info_labels(*SETTINGS_LABELS)
+        level, colour, bg, ground, surface, raised, osd_colour, *osd = info_labels(*SETTINGS_LABELS)
+        osd_accent, *osd_backs = (clean(c) for c in osd)
+        self.osd = osd_accent or DEFAULT, tuple(osd_backs) if all(osd_backs) else BACKS, intensity(level), \
+            osd_colour == 'auto'
         backs = BACKS
         if bg:
             stored = tuple(clean(c) for c in (ground, surface, raised))
@@ -799,11 +818,21 @@ class FilmColour:
         self.fader.go(interface(self.film(), look), instant)
         self.show_tints(instant)
         self.dialogs.go(interface(NEUTRAL, look), instant=True)
+        self.show_osd()
         self.panels.show(panel_colours(self.last, look) if self.last else {})
         if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
             self.home.clearProperty(PANELS_ON)
+
+    def show_osd(self):
+        fallback, backs, level, auto = self.osd
+        film, panels = NEUTRAL, {}
+        if auto and self.osd_film:
+            film, panels = self.osd_film, osd_colours(self.osd_film, level)
+            backs = tuple(panels[name][2:] for name in ('ground', 'surface', 'raised'))
+        self.osds.go(interface(film, (fallback, backs, level)), instant=True)
+        self.osd_panels.show(panels)
 
     def labels(self, widget, info_open):
         """The info labels this tick needs: the page's title, the focused item's artwork and type."""
@@ -818,8 +847,8 @@ class FilmColour:
         """Read the settings again (every few seconds, and at once on recheck)."""
         if recheck:
             self.home.clearProperty(RECHECK)
-        look = self.read_settings()
-        if look == (self.level, self.fallback, self.backs, self.ground):
+        osd, look = self.osd, self.read_settings()
+        if osd == self.osd and look == (self.level, self.fallback, self.backs, self.ground):
             return
         self.level, self.fallback, self.backs, self.ground = look
         self.show()
@@ -934,6 +963,10 @@ class FilmColour:
             self.page_rgb, self.from_player = rgb, False
         elif self.from_player and not still and not pending:  # left the video for a page without a colour: the last page's again
             rgb, self.from_player = self.page_rgb or NEUTRAL, False
+        osd_film = self.player_rgb if current else rgb if page == 'song' and rgb else self.osd_film
+        if osd_film != self.osd_film:
+            self.osd_film = osd_film
+            self.show_osd()
         if plain != '1':
             self.plain_since = 0.0
         was = self.plain
@@ -959,6 +992,8 @@ class FilmColour:
         if quitting:
             self.fader.clear()
             self.dialogs.clear()
+            self.osds.clear()
+            self.osd_panels.show({})
             self.logo.fader.clear()
             self.poster.fader.clear()
             self.home.clearProperty(PANELS_ON)

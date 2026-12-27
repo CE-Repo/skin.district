@@ -27,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),129)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),131)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -233,7 +233,13 @@
 	<!-- the pages without the film colour (DSPyE_FilmPage) as well as the menus and dialogs always have the accent and panels of the background colour (district.menu.*, district_filmcolour.py), also
 	     over a page with the film colour. Decided here, not in the script: at once with the window. A list beside the Video OSD (OSD_SidePanel) belongs to that.
 	     Window.IsVisible, not Window.Is: Kodi evaluates a colour once per frame for all windows, so the page behind takes it as well meanwhile -->
-	<!-- the video and the music page with their OSDs, no menu over them: they have the chosen colours as well, not the film's -->
+	<!-- the video and the music page with their OSDs, no menu over them: they have a colour of their own (Skin settings > Colours > OSD
+	     colour, district_ground.py with osd: Skin.String(district.osdbg.<token>), empty = the default grey; its accent: district.osdacc.*,
+	     district_filmcolour.py), not the film's and not the background colour -->
+	<expression name="DS_OsdOwn">[$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.osdbg.ground))</expression>
+	<!-- its colour is Automatic: that of the playing film's cover (district_filmcolour.py, show_osd); the grey until it is known -->
+	<expression name="DS_OsdFilm">[$EXP[DS_OsdNow]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.ground))</expression>
+	<expression name="DS_OsdPalette">!String.IsEmpty(Window(Home).Property(district.osdacc.accent)) + [$EXP[DS_OsdNow]]</expression>
 	<expression name="DS_OsdNow">[Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)] + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + ![[$EXP[DSPyE_Menu]] + ![$EXP[OSD_SidePanel]]]</expression>
 	<expression name="DS_BlueNow">![$EXP[DSPyE_FilmPage]] | [[$EXP[DSPyE_AddonWin]] + String.IsEmpty(ListItem.Art(fanart))] | [[$EXP[DSPyE_Menu]] + ![$EXP[OSD_SidePanel]]] | [$EXP[DS_OsdNow]]</expression>
 	<expression name="DS_DlgPalette">!String.IsEmpty(Window(Home).Property(district.menu.accent)) + [$EXP[DS_BlueNow]]</expression>
@@ -256,6 +262,9 @@
 	</variable>
 	<variable name="DS_PanelTint">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.surface)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.surface)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.surface)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_surface</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
 		<value>d_surface</value>
 	</variable>
@@ -307,6 +316,18 @@
 		<value condition="$EXP[DS_BgPalette]">ff$INFO[Skin.String(district.bg.colour)]</value>
 		<value>d_glow</value>
 	</variable>
+	<variable name="DS_OsdColour">
+		<value condition="String.IsEqual(Skin.String(district.osdbg.colour),auto) + !String.IsEmpty(Window(Home).Property(district.osdfilm.glow))">$INFO[Window(Home).Property(district.osdfilm.glow)]</value>
+		<value condition="String.IsEqual(Skin.String(district.osdbg.colour),auto)">d_glow</value>
+		<value condition="!String.IsEmpty(Skin.String(district.osdbg.colour))">ff$INFO[Skin.String(district.osdbg.colour)]</value>
+		<value>d_glow</value>
+	</variable>
+	<variable name="DS_OsdColourName">
+		<value condition="String.IsEqual(Skin.String(district.osdbg.colour),auto)">$LOCALIZE[31972]</value>
+		<value condition="String.IsEmpty(Skin.String(district.osdbg.colour))">$LOCALIZE[31334]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.osdbg.name))">$INFO[Skin.String(district.osdbg.name)]</value>
+		<value>#$INFO[Skin.String(district.osdbg.colour)]</value>
+	</variable>
 	<variable name="DS_BgColourName">
 		<value condition="!$EXP[DS_BgPalette]">$LOCALIZE[31334]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.bg.name))">$INFO[Skin.String(district.bg.name)]</value>
@@ -339,11 +360,17 @@
 	</variable>
 	<variable name="DS_Surface">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.surface)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.surface)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.surface)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_surface</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.surface)]</value>
 		<value>d_surface</value>
 	</variable>
 	<variable name="DS_Raised">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.raised)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.raised)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.raised)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_raised</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.raised)]</value>
 		<value>d_raised</value>
 	</variable>
@@ -364,27 +391,36 @@
 	</variable>
 	<variable name="DS_Line">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.line)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.line)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.line)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_line</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.line)]</value>
 		<value>d_line</value>
 	</variable>
 	<variable name="DS_Line2">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.line2)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.line2)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.line2)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_line2</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.line2)]</value>
 		<value>d_line2</value>
 	</variable>
 	<variable name="DS_Accent">
+		<value condition="$EXP[DS_OsdPalette]">$INFO[Window(Home).Property(district.osdacc.accent)]</value>
 		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.menu.accent)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.accent)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.accent)]</value>
 		<value>d_accent</value>
 	</variable>
 	<variable name="DS_AccentText">
+		<value condition="$EXP[DS_OsdPalette]">$INFO[Window(Home).Property(district.osdacc.accenttext)]</value>
 		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.menu.accenttext)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.accenttext)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.accenttext)]</value>
 		<value>d_accenttext</value>
 	</variable>
 	<variable name="DS_OnAccent">
+		<value condition="$EXP[DS_OsdPalette]">$INFO[Window(Home).Property(district.osdacc.onaccent)]</value>
 		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.menu.onaccent)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.onaccent)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.onaccent)]</value>
@@ -392,25 +428,38 @@
 		<value>d_onaccent</value>
 	</variable>
 	<variable name="DS_Scrim">
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.ground)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.ground)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_ground</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.ground)]</value>
 		<value>d_ground</value>
 	</variable>
 	<variable name="DS_ScrimTrack">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.scrimtrack)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.scrimtrack)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.scrimtrack)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_scrimtrack</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.scrimtrack)]</value>
 		<value>d_scrimtrack</value>
 	</variable>
 	<variable name="DS_DimDialog">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.dimdialog)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.dimdialog)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.dimdialog)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_dimdialog</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.dimdialog)]</value>
 		<value>d_dimdialog</value>
 	</variable>
 	<variable name="DS_Shadow">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.shadow)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.shadow)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.shadow)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_shadow</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.shadow)]</value>
 		<value>d_shadow</value>
 	</variable>
 	<variable name="DS_Halo">
+		<value condition="$EXP[DS_OsdPalette]">$INFO[Window(Home).Property(district.osdacc.halo)]</value>
 		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.menu.halo)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$INFO[Window(Home).Property(district.art.halo)]</value>
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.halo)]</value>
@@ -424,6 +473,9 @@
 	</variable>
 	<variable name="DS_Panel">
 		<value condition="$EXP[DS_FilmPanels]">$INFO[Window(Home).Property(district.film.panel)]</value>
+		<value condition="$EXP[DS_OsdFilm]">$INFO[Window(Home).Property(district.osdfilm.panel)]</value>
+		<value condition="$EXP[DS_OsdOwn]">$INFO[Skin.String(district.osdbg.panel)]</value>
+		<value condition="$EXP[DS_OsdNow]">d_panel</value>
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.panel)]</value>
 		<value>d_panel</value>
 	</variable>
@@ -463,6 +515,9 @@
 	</variable>
 	<variable name="DS_SurfaceOsd">
 		<value condition="$EXP[DS_FilmPanels]">ff$INFO[Window(Home).Property(district.film.surface.rgb)]</value>
+		<value condition="$EXP[DS_OsdFilm]">ff$INFO[Window(Home).Property(district.osdfilm.surface.rgb)]</value>
+		<value condition="$EXP[DS_OsdOwn]">ff$INFO[Skin.String(district.osdbg.surface.rgb)]</value>
+		<value condition="$EXP[DS_OsdNow]">ff242423</value>
 		<value condition="$EXP[DS_BgPalette]">ff$INFO[Skin.String(district.bg.surface.rgb)]</value>
 		<value>ff242423</value>
 	</variable>
@@ -494,12 +549,14 @@
 	</variable>
 	<!-- the glass with the focus in the interface's colour (DS_Accent; in the Video OSD that of the playing video, as its seek bar) -->
 	<variable name="DS_GlassFocus">
+		<value condition="$EXP[DS_OsdPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.osdacc.accent.rgb)]</value>
 		<value condition="$EXP[DS_DlgPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">$VAR[DS_BtnAlphaHex]$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
 		<value condition="$EXP[DS_FixPalette]">$VAR[DS_BtnAlphaHex]$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>$VAR[DS_BtnAlphaHex]b0b0b0</value>
 	</variable>
 	<variable name="DS_GlassText">
+		<value condition="$EXP[DS_OsdPalette]">$INFO[Window(Home).Property(district.osdacc.btntext)]</value>
 		<value condition="$EXP[DS_DlgPalette]">$INFO[Window(Home).Property(district.menu.btntext)]</value>
 		<value condition="$EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.art.btntext))">$INFO[Window(Home).Property(district.art.btntext)]</value>
 		<value condition="$EXP[DS_FixPalette] + !String.IsEmpty(Skin.String(district.fix.d.btntext))">$INFO[Skin.String(district.fix.d.btntext)]</value>
