@@ -91,7 +91,7 @@ WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Ho
 # video library: what each tick reads (one info label call): the library in front ($VAR[DSPy_LibFront],
 # Includes_District.xml), the focused item's identity (its path, else its folder and label), who wrote the ratings last
 LIB_TICK = ('$VAR[DSPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderPath', 'ListItem.Label',
-            'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS
+            'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS + district_next.Card.LABELS
 # info dialog: what each tick reads: the dialog on top ($VAR[DSPy_InfoTop]), the focused control, the
 # focused row's card hidden ($VAR[DSPy_InfoRowGone]: it loaded empty, rescue_focus moves the focus on)
 INFO_TICK = ('$VAR[DSPy_InfoTop]', 'System.CurrentControlId', '$VAR[DSPy_InfoRowGone]') + WATCH_LABELS
@@ -782,22 +782,6 @@ class LibRatings:
         self.cache.save()
 
 
-def next_episode(home):
-    """The card "Weiter mit" of the focused show or season: district.next.path is what the hidden list 9660 loads (the
-    episode itself, so its title, length and end time come from Kodi), district.next.none is set when there is
-    none, district.next.for says which item both belong to (written last)."""
-    item = info_labels(*district_next.LABELS)
-    path = district_next.path_for(*item)
-    if not path:
-        return
-    if district_next.episode_id(path) is None:
-        home.setProperty('district.next.none', '1')
-    else:
-        home.clearProperty('district.next.none')
-        home.setProperty('district.next.path', path)
-    home.setProperty('district.next.for', item[2])
-
-
 def season_bar(home, done):
     """Another season opened: the bar over the episodes (list 9661) scrolls to it, unless the user is in the bar.
     Returns the folder it has been moved for."""
@@ -832,6 +816,7 @@ def videos():
     lib = LibRatings(home)
     stills = district_spoiler.Stills(home, open_image, logger('district_spoiler'))
     facts = district_facts.Facts(home)
+    upnext = district_next.Card(home)
     info = xbmc.getInfoLabel
     away = 0.0
     tick_at = activity = time.time()
@@ -856,14 +841,16 @@ def videos():
                     break
             dt, tick_at = now - tick_at, now
             if resting:
-                if flag('DSPy_LibRest'):
+                # new episodes, or another item in the focus without a key (the watched ones hidden): no rest
+                rest, *card = info_labels('$VAR[DSPy_LibRest]', *district_next.Card.LABELS)
+                if rest == '1' and not upnext.due(card):
                     if facts.wait(monitor, mh.IDLE_TICK):
                         break
                     continue
                 resting = False
                 library.clearProperty(mh.PAUSE)
                 activity = now
-            topmost, file_path, folder, label, rt_src, helper_id, timeout_id = info_labels(*LIB_TICK)
+            topmost, file_path, folder, label, rt_src, helper_id, timeout_id, *card = info_labels(*LIB_TICK)
             topmost = topmost == '1'
             # in front implies Window.IsActive: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(videos)'):
@@ -879,7 +866,7 @@ def videos():
                     seen, settled, activity = ident, False, now
                 elif not settled:
                     settled = True
-                    next_episode(home)
+                    upnext.check(card)
                     bar_folder = season_bar(home, bar_folder)
                     at = xbmc.getInfoLabel('Container.FolderPath')
                     if at != sets_folder:
@@ -894,6 +881,8 @@ def videos():
                     uid = info('ListItem.UniqueID(tmdb)') if ratings_on else ''
                     lib_wait = ratings_on and lib.tick(now)
                 else:
+                    if upnext.check(card):
+                        activity = now
                     if views.loading:
                         views.check()
                         views_hot = views.loading or bool(views.plugin)

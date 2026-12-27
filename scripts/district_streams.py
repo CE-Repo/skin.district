@@ -99,7 +99,7 @@ CODECS = {
 CHANNELS = {1: '1.0', 2: '2.0', 4: '4.0', 5: '5.0', 6: '5.1', 7: '6.1', 8: '7.1', 10: '9.1'}
 # a row of the lists (Includes_OSD_District.xml, DSOSD_StreamRow): px for both texts, their font sizes
 ROOM = 352
-TITLE_PX, DETAIL_PX = 23, 19
+TITLE_PX, DETAIL_PX = 27, 22
 SEP = ' \u00b7 '
 
 

@@ -1,8 +1,7 @@
 """The next episode of a show or season: the first unwatched one (a started one counts as unwatched).
 
-path_for   the library path that lists just this episode, for the card "Weiter mit" in the video library
-           (district_studio.videos sets it as Window(Home).Property(district.next.path), the hidden list 9660
-           of VidView_Window loads it)
+path_for   the library path that lists just this episode
+Card       the card "Weiter mit" in the video library (district_studio.videos), whose hidden list 9660 loads that path
 keymap     sees to the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml), each time the
            skin's loop starts (district_host.main)
 
@@ -15,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 from urllib.parse import quote
 
 import xbmc
@@ -82,7 +82,7 @@ def path_for(dbtype, dbid, folder, season):
     if dbtype == 'tvshow':
         show = dbid
     elif dbtype == 'season':
-        found = re.search(r'[?&]tvshowid=(\d+)', folder)
+        found = re.search(r'[?&]tvshowid=(\d+)', folder) or re.match(r'videodb://tvshows/titles/(\d+)/', folder)
         show = found.group(1) if found else ''
     if not show.isdigit():
         return ''
@@ -101,6 +101,75 @@ def episode_id(path):
         return None
     files = rpc('Files.GetDirectory', {'directory': path, 'media': 'video'}).get('files') or []
     return files[0].get('id') if files else None
+
+
+class Card:
+    """Window(Home).Property(district.next.*) of the focused show or season with unwatched episodes: .path is what the hidden
+    list 9660 loads (the episode itself, so its title, length and end time come from Kodi), .none is set when there is
+    none, .for says which item both belong to (written last).
+
+    Kodi hands library changes on to a list only while it holds something. One that has run empty (the last episode is
+    watched) stays empty for as long as its path is the same, even when the window opens again: with new episodes the
+    card, and the one of Regie to Land, which waits for it, showed their placeholders for good. So check() also looks
+    whether the list holds the episode, and gives its path another ending (AGAIN) when it has to load once more."""
+    LIST = 9660
+    # read by the loop with its tick, no call of their own: the item and the episode the list holds
+    LABELS = LABELS + ('ListItem.Property(UnWatchedEpisodes)', 'Container(%d).ListItem.DBID' % LIST)
+    AGAIN = '&again='
+    LOADS = 2.0     # seconds the list has for loading
+    TRIES = 3       # then the card does without the episode
+
+    def __init__(self, home):
+        self.home = home
+        self.item = None        # the one the card was made for
+        self.episode = None     # the episode the list should hold
+        self.since = 0.0        # when it was told to
+        self.tries = 0
+
+    def due(self, values):
+        """values: of LABELS. Another item has the focus, its number of unwatched episodes has changed, or the list is
+        without the episode."""
+        *item, held = values
+        if item != self.item:
+            return True
+        if self.episode is None:
+            return False
+        if held == str(self.episode):
+            self.tries = 0
+            return False
+        return time.time() - self.since > self.LOADS and not self.loading()
+
+    def loading(self):
+        return xbmc.getCondVisibility('Container(%d).IsUpdating' % self.LIST)
+
+    def check(self, values):
+        """Called while the focus rests, with the values of LABELS. True when there was something to do."""
+        if not self.due(values):
+            return False
+        *item, held = values
+        self.tries = self.tries + 1 if item == self.item else 0
+        self.item, self.episode = item, None
+        dbtype, _dbid, folder, _season, unwatched = item
+        if dbtype not in ('tvshow', 'season') or not folder.startswith('videodb://'):
+            return True
+        if not unwatched.isdigit() or not int(unwatched):   # no such card (VidView_NextOn)
+            self.home.clearProperty('district.next.for')
+            return True
+        path = path_for(*item[:4])
+        if self.tries < self.TRIES:
+            self.episode = episode_id(path)
+        if self.episode is None:
+            self.home.setProperty('district.next.none', '1')
+        else:
+            self.home.clearProperty('district.next.none')
+            same = self.home.getProperty('district.next.path').partition(self.AGAIN)[0] == path
+            if self.tries or (same and not held and not self.loading()):
+                path += '%s%d' % (self.AGAIN, time.time() * 10)
+            if self.tries or not same or self.AGAIN in path:
+                self.home.setProperty('district.next.path', path)
+            self.since = time.time()
+        self.home.setProperty('district.next.for', folder)
+        return True
 
 
 def play(action):
