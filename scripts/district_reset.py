@@ -46,7 +46,7 @@ SWITCHES = {
                 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll', 'district.tag.scroll'],
     'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.trailer', 'district.home.noambient',
                   'district.hero.desat'],
-    'osd': hides('osd') + ['district.osd.text'],
+    'osd': hides('osd') + ['district.osd.text', 'district.osd.notitle'],
     'online': ['district.search.field', 'district.kb.nosuggest', 'district.tmdbh.off'],
     'weather': ['district.rain'],
     'menu': ['HideMenu.Search'] + [name for name, _hides in NAV_BOOL.values()]

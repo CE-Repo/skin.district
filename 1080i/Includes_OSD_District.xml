@@ -354,6 +354,14 @@
 		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
 		<value condition="Player.Paused">$LOCALIZE[31536]</value>
 	</variable>
+	<!-- the symbol of DSOSD_State, in its order -->
+	<variable name="DSOSD_StateIcon">
+		<value condition="$EXP[DSOSD_Buffering] | !String.IsEmpty(Player.SeekNumeric)">district/icons/32/clock.png</value>
+		<value condition="$EXP[OSD_HasSkipStep] + String.StartsWith(Player.SeekStepSize,-)">district/icons/32/rewind.png</value>
+		<value condition="$EXP[OSD_HasSkipStep] | Player.Forwarding">district/icons/32/forward.png</value>
+		<value condition="Player.Rewinding">district/icons/32/rewind.png</value>
+		<value>district/icons/32/pause.png</value>
+	</variable>
 	<variable name="DSOSD_PlayIcon">
 		<value condition="Player.Paused | Player.Forwarding | Player.Rewinding">district/icons/26/play.png</value>
 		<value>district/icons/26/pause.png</value>
@@ -487,6 +495,12 @@
 	<include name="Anim_PausedRoom">
 		<animation effect="slide" start="0,0" end="-162,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
 	</include>
+	<!-- the seek bar's "Paused" -->
+	<include name="Anim_PausedSoft">
+		<animation effect="fade" start="100" end="0" time="500" tween="sine" easing="inout" condition="!$EXP[DSOSD_PausedOnly]">Conditional</animation>
+		<!-- another state takes its place: at once, else both would stand on each other -->
+		<animation effect="fade" start="100" end="0" time="0" condition="$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]">Conditional</animation>
+	</include>
 	<include name="Anim_PausedStill">
 		<animation effect="slide" start="0,0" end="162,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
 	</include>
@@ -533,9 +547,12 @@
 	     of plot (DSOSD_Plot shows four then); three lines are as high as a logo -->
 	<include name="DSOSD_BadgeLift">
 		<param name="logo">$EXP[DS_LogoOSD]</param>
+		<!-- without any title -->
+		<param name="up">-100</param>
 		<definition>
-			<animation effect="slide" end="0,-35" time="0" condition="![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)">Conditional</animation>
-			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
+			<animation effect="slide" end="0,$PARAM[up]" time="0" condition="$EXP[DSOSD_NoTitle]">Conditional</animation>
+			<animation effect="slide" end="0,-35" time="0" condition="![$PARAM[logo]] + !$EXP[DSOSD_NoTitle] + !Integer.IsGreater(Container(7774).NumPages,1)">Conditional</animation>
+			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + !$EXP[DSOSD_NoTitle] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
 		</definition>
 	</include>
 	<!-- the plot below the badges. A title of one line leaves room for one more line of it (35 px, as DSOSD_BadgeLift) -->
@@ -545,6 +562,8 @@
 		<param name="width">1536</param>
 		<param name="height">108</param>
 		<param name="height_more">143</param>
+		<!-- without any title: three lines more -->
+		<param name="height_none">213</param>
 		<param name="color">$VAR[DS_Ink]</param>
 		<param name="label">$INFO[VideoPlayer.Plot]</param>
 		<param name="logo">$EXP[DS_LogoOSD]</param>
@@ -564,7 +583,7 @@
 						<textcolor>$PARAM[color]</textcolor>
 						<label>$PARAM[label]</label>
 						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
-						<visible>![![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)]</visible>
+						<visible>!$EXP[DSOSD_NoTitle] + ![![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)]</visible>
 					</control>
 					<control type="textbox">
 						<left>$PARAM[left]</left>
@@ -575,7 +594,20 @@
 						<textcolor>$PARAM[color]</textcolor>
 						<label>$PARAM[label]</label>
 						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
-						<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
+						<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
+					</control>
+					<control type="textbox">
+						<left>$PARAM[left]</left>
+						<!-- in the middle between badges and ratings; 3 px up for the air above the capitals -->
+						<top>-103</top>
+						<width>$PARAM[width]</width>
+						<height>$PARAM[height_none]</height>
+						<aligny>center</aligny>
+						<font>district_plot_lib</font>
+						<textcolor>$PARAM[color]</textcolor>
+						<label>$PARAM[label]</label>
+						<autoscroll delay="$PARAM[delay]" time="3000" repeat="10000">$PARAM[scroll]</autoscroll>
+						<visible>$EXP[DSOSD_NoTitle]</visible>
 					</control>
 				</control>
 			</control>
@@ -627,7 +659,7 @@
 				<font>title_info_50</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)</visible>
+				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + !Integer.IsGreater(Container(7772).NumPages,1)</visible>
 			</control>
 			<control type="label">
 				<left>0</left>
@@ -638,7 +670,7 @@
 				<font>title_info_42</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$PARAM[label]</label>
-				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7772).NumPages,1) + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
+				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + Integer.IsGreater(Container(7772).NumPages,1) + !Integer.IsGreater(Container(7774).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -649,7 +681,7 @@
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<aligny>top</aligny>
 				<label>$PARAM[label]</label>
-				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)</visible>
+				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)</visible>
 			</control>
 			<control type="textbox">
 				<left>0</left>
@@ -661,7 +693,7 @@
 				<aligny>top</aligny>
 				<autoscroll delay="6000" time="2000" repeat="10000">true</autoscroll>
 				<label>$PARAM[label]</label>
-				<visible>![$PARAM[logo]] + Integer.IsGreater(Container(7773).NumPages,1)</visible>
+				<visible>!$EXP[DSOSD_NoTitle] + ![$PARAM[logo]] + Integer.IsGreater(Container(7773).NumPages,1)</visible>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -684,7 +716,7 @@
 		<param name="ph_x">62</param>
 		<param name="ph_y">111</param>
 		<param name="text_x">224</param>
-		<param name="ratings_top">258</param>
+		<param name="ratings_top">259</param>
 		<param name="withnext_w">780</param>
 		<!-- line, line2: ids of the lists that measure the badges; line_w: from the text to the right edge, fit_w: 20 less, so that the
 		     two groups stay apart -->
@@ -761,7 +793,9 @@
 					<control type="group">
 						<left>$PARAM[text_x]</left>
 						<top>96</top>
-						<include content="DSOSD_BadgeLift"/>
+						<include content="DSOSD_BadgeLift">
+							<param name="up" value="-94"/>
+						</include>
 						<visible>$EXP[DSOSD_HasPills] | $EXP[DSOSD_PausedBadge]</visible>
 						<include content="DSOSD_BadgeLine">
 							<param name="id" value="$PARAM[line]"/>
@@ -815,7 +849,9 @@
 					<control type="group">
 						<left>$PARAM[text_x]</left>
 						<top>96</top>
-						<include content="DSOSD_BadgeLift"/>
+						<include content="DSOSD_BadgeLift">
+							<param name="up" value="-94"/>
+						</include>
 						<include>$PARAM[badges]</include>
 					</control>
 				</include>
@@ -859,12 +895,12 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the next episode, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w) -->
+	<!-- the next episode, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w); without any title weather and time after it -->
 	<include name="DSOSD_NextUp">
 		<definition>
 			<control type="grouplist">
 				<left>page_margin</left>
-				<top>774</top>
+				<top>775</top>
 				<width>page_width</width>
 				<height>40</height>
 				<orientation>horizontal</orientation>
@@ -886,6 +922,19 @@
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
 					<visible>$EXP[OSD_HasNext]</visible>
 				</control>
+				<control type="image">
+					<top>8</top>
+					<width>2</width>
+					<height>24</height>
+					<visible>$EXP[OSD_HasNext] + $EXP[DSOSD_NoTitle]</visible>
+					<texture colordiffuse="59ffffff">common/white.png</texture>
+				</control>
+				<include content="DSOSD_ClockParts">
+					<param name="stack" value="false"/>
+					<param name="when" value="$EXP[DSOSD_NoTitle]"/>
+					<!-- as the ratings -->
+					<param name="font" value="district_rating_28"/>
+				</include>
 			</control>
 		</definition>
 	</include>

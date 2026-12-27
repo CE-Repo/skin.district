@@ -554,7 +554,9 @@
 	</variable>
 	<!-- Video OSD / fullscreen info: own switch, the clearlogo by default (district.osd.text = text). TMDb Helper's player monitor crops the playing
 	     item's logo (TMDbHelper.Player.CropImage, also found online); else the show's or film's own clearlogo -->
-	<expression name="DS_OsdLogoOn">!Skin.HasSetting(district.osd.text)</expression>
+	<expression name="DS_OsdLogoOn">!Skin.HasSetting(district.osd.text) + !Skin.HasSetting(district.osd.notitle)</expression>
+	<!-- neither logo nor text (district.osd.notitle): badges and plot move up. Live TV and recordings keep the text -->
+	<expression name="DSOSD_NoTitle">Skin.HasSetting(district.osd.notitle) + Player.HasVideo + !$EXP[DSOSD_IsPVR]</expression>
 	<expression name="DS_LogoOSD">$EXP[DS_OsdLogoOn] + Player.HasVideo + !$EXP[DSOSD_IsPVR] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.Player.CropImage)) | !String.IsEmpty(Player.Art(tvshow.clearlogo)) | !String.IsEmpty(Player.Art(clearlogo))]</expression>
 	<variable name="DS_LogoImgOSD">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.logo.src)) + [String.IsEqual(Window(Home).Property(district.logo.src),Player.Art(tvshow.clearlogo)) | String.IsEqual(Window(Home).Property(district.logo.src),Player.Art(clearlogo)) | String.IsEqual(Window(Home).Property(district.logo.src),Window(Home).Property(TMDbHelper.Player.CropImage))]">$INFO[Window(Home).Property(district.logo)]</value>
