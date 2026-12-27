@@ -22,7 +22,22 @@
 	<expression name="DSOSD_On_end">!Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
 	<!-- the end time below the bar (DSOSD_TimeRow): only while the info line has no "Ends at" badge -->
 	<expression name="DSOSD_RowEnd">Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd]</expression>
-	<expression name="DSOSD_HasPills">$EXP[DSOSD_On_res] | $EXP[DSOSD_On_hdr] | $EXP[DSOSD_On_audio] | $EXP[DSOSD_On_atmos] | $EXP[DSOSD_On_stars] | $EXP[DSOSD_On_episode] | $EXP[DSOSD_On_eptitle] | $EXP[DSOSD_On_artist] | $EXP[DSOSD_On_album] | $EXP[DSOSD_On_age] | $EXP[DSOSD_On_year] | $EXP[DSOSD_On_genre] | $EXP[DSOSD_On_end]</expression>
+	<!-- Kodi writes "01" -->
+	<variable name="DSOSD_ChapterNo">
+		<value condition="String.IsEqual(Player.Chapter,01)">1</value>
+		<value condition="String.IsEqual(Player.Chapter,02)">2</value>
+		<value condition="String.IsEqual(Player.Chapter,03)">3</value>
+		<value condition="String.IsEqual(Player.Chapter,04)">4</value>
+		<value condition="String.IsEqual(Player.Chapter,05)">5</value>
+		<value condition="String.IsEqual(Player.Chapter,06)">6</value>
+		<value condition="String.IsEqual(Player.Chapter,07)">7</value>
+		<value condition="String.IsEqual(Player.Chapter,08)">8</value>
+		<value condition="String.IsEqual(Player.Chapter,09)">9</value>
+		<value>$INFO[Player.Chapter]</value>
+	</variable>
+	<!-- Skin settings > Video OSD (district.osd.chapter), off by default -->
+	<expression name="DSOSD_On_chapter">Skin.HasSetting(district.osd.chapter) + $EXP[OSD_HasChapters] + !$EXP[OSD_LiveEvent]</expression>
+	<expression name="DSOSD_HasPills">$EXP[DSOSD_On_chapter] | $EXP[DSOSD_On_res] | $EXP[DSOSD_On_hdr] | $EXP[DSOSD_On_audio] | $EXP[DSOSD_On_atmos] | $EXP[DSOSD_On_stars] | $EXP[DSOSD_On_episode] | $EXP[DSOSD_On_eptitle] | $EXP[DSOSD_On_artist] | $EXP[DSOSD_On_album] | $EXP[DSOSD_On_age] | $EXP[DSOSD_On_year] | $EXP[DSOSD_On_genre] | $EXP[DSOSD_On_end]</expression>
 	<!-- the badges' texts: the same as on Home and in the library (DS_BadgeRes..., DS_MarkCodec..., Home_HeroGenre,
 	     Home_HeroAge); which ones show, and in which order: the settings of the info line -->
 	<variable name="DSOSD_Res">
@@ -136,10 +151,38 @@
 	<!-- OSD pills: picture and sound in the order of the info line's first row (district.pill.*), then the stars, the names of an
 	     episode or music video and the rest in the order of its second row (district.pill2.*; no runtime: the progress row shows
 	     the time). tech / meta: false leaves out the first / the second part -->
+	<!-- when it ends: a flag and the time. The flag takes a place of its own in the row, the badge then goes back over it
+	     (32 + 10 px gap); four fixed spaces (28 px) keep the text clear of the flag -->
+	<include name="DSOSD_PillEnd">
+		<definition>
+			<control type="image">
+				<left>10</left>
+				<top>7</top>
+				<width>22</width>
+				<height>22</height>
+				<texture colordiffuse="$PARAM[ink]">district/icons/22/finish.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="button">
+				<left>-42</left>
+				<width max="260">auto</width>
+				<include>DS_BadgeFace$PARAM[face]</include>
+				<textcolor>$PARAM[ink]</textcolor>
+				<disabledcolor>$PARAM[ink]</disabledcolor>
+				<textoffsetx>10</textoffsetx>
+				<aligny>center</aligny>
+				<label>    [UPPERCASE]$VAR[OSD_End][/UPPERCASE]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="DSOSD_Pills">
 		<param name="tech">true</param>
 		<param name="meta">true</param>
 		<param name="genre">true</param>
+		<!-- the chapter, always the last one -->
+		<param name="chapter">false</param>
 		<!-- face: DS_BadgeFace<face>, glass: the same for the stars -->
 		<param name="face"></param>
 		<param name="ink">e6ffffff</param>
@@ -212,6 +255,11 @@
 				<param name="label" value="$VAR[DSOSD_PLB1]"/>
 				<param name="visible" value="$EXP[DSOSD_PM1] + $PARAM[meta]"/>
 			</include>
+			<include content="DSOSD_PillEnd">
+				<param name="face" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="visible" value="$EXP[DS_PillB1_end] + $EXP[DSOSD_On_end] + $PARAM[meta]"/>
+			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
 				<param name="ink" value="$PARAM[ink]"/>
@@ -224,6 +272,11 @@
 				<param name="ink" value="$PARAM[ink]"/>
 				<param name="label" value="$VAR[DSOSD_PLB2]"/>
 				<param name="visible" value="$EXP[DSOSD_PM2] + $PARAM[meta]"/>
+			</include>
+			<include content="DSOSD_PillEnd">
+				<param name="face" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="visible" value="$EXP[DS_PillB2_end] + $EXP[DSOSD_On_end] + $PARAM[meta]"/>
 			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
@@ -238,6 +291,11 @@
 				<param name="label" value="$VAR[DSOSD_PLB3]"/>
 				<param name="visible" value="$EXP[DSOSD_PM3] + $PARAM[meta]"/>
 			</include>
+			<include content="DSOSD_PillEnd">
+				<param name="face" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="visible" value="$EXP[DS_PillB3_end] + $EXP[DSOSD_On_end] + $PARAM[meta]"/>
+			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
 				<param name="ink" value="$PARAM[ink]"/>
@@ -250,6 +308,11 @@
 				<param name="ink" value="$PARAM[ink]"/>
 				<param name="label" value="$VAR[DSOSD_PLB4]"/>
 				<param name="visible" value="$EXP[DSOSD_PM4] + $PARAM[meta]"/>
+			</include>
+			<include content="DSOSD_PillEnd">
+				<param name="face" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="visible" value="$EXP[DS_PillB4_end] + $EXP[DSOSD_On_end] + $PARAM[meta]"/>
 			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
@@ -264,12 +327,23 @@
 				<param name="label" value="$VAR[DSOSD_PLB5]"/>
 				<param name="visible" value="$EXP[DSOSD_PM5] + $PARAM[meta]"/>
 			</include>
+			<include content="DSOSD_PillEnd">
+				<param name="face" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="visible" value="$EXP[DS_PillB5_end] + $EXP[DSOSD_On_end] + $PARAM[meta]"/>
+			</include>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
 				<param name="ink" value="$PARAM[ink]"/>
 				<param name="label" value="[UPPERCASE]$VAR[DSOSD_Genre][/UPPERCASE]"/>
 				<param name="visible" value="$EXP[DS_PillB5_genre] + $EXP[DSOSD_On_genre] + $PARAM[meta] + $PARAM[genre]"/>
 				<param name="max" value="420"/>
+			</include>
+			<include content="DS_BadgeGlass">
+				<param name="size" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
+				<param name="visible" value="$EXP[DSOSD_On_chapter] + $PARAM[meta] + $PARAM[chapter]"/>
 			</include>
 		</definition>
 	</include>
@@ -305,33 +379,28 @@
 	<variable name="DSOSD_PLB1">
 		<value condition="$EXP[DS_PillB1_age]">[UPPERCASE]$VAR[DSOSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[DS_PillB1_year]">[UPPERCASE]$VAR[DS_YearPlayer][/UPPERCASE]</value>
-		<value condition="$EXP[DS_PillB1_end]">[UPPERCASE]$LOCALIZE[31659] $VAR[OSD_End][/UPPERCASE]</value>
 	</variable>
-	<expression name="DSOSD_PM1">[$EXP[DS_PillB1_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB1_year] + $EXP[DSOSD_On_year]] | [$EXP[DS_PillB1_end] + $EXP[DSOSD_On_end]]</expression>
+	<expression name="DSOSD_PM1">[$EXP[DS_PillB1_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB1_year] + $EXP[DSOSD_On_year]]</expression>
 	<variable name="DSOSD_PLB2">
 		<value condition="$EXP[DS_PillB2_age]">[UPPERCASE]$VAR[DSOSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[DS_PillB2_year]">[UPPERCASE]$VAR[DS_YearPlayer][/UPPERCASE]</value>
-		<value condition="$EXP[DS_PillB2_end]">[UPPERCASE]$LOCALIZE[31659] $VAR[OSD_End][/UPPERCASE]</value>
 	</variable>
-	<expression name="DSOSD_PM2">[$EXP[DS_PillB2_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB2_year] + $EXP[DSOSD_On_year]] | [$EXP[DS_PillB2_end] + $EXP[DSOSD_On_end]]</expression>
+	<expression name="DSOSD_PM2">[$EXP[DS_PillB2_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB2_year] + $EXP[DSOSD_On_year]]</expression>
 	<variable name="DSOSD_PLB3">
 		<value condition="$EXP[DS_PillB3_age]">[UPPERCASE]$VAR[DSOSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[DS_PillB3_year]">[UPPERCASE]$VAR[DS_YearPlayer][/UPPERCASE]</value>
-		<value condition="$EXP[DS_PillB3_end]">[UPPERCASE]$LOCALIZE[31659] $VAR[OSD_End][/UPPERCASE]</value>
 	</variable>
-	<expression name="DSOSD_PM3">[$EXP[DS_PillB3_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB3_year] + $EXP[DSOSD_On_year]] | [$EXP[DS_PillB3_end] + $EXP[DSOSD_On_end]]</expression>
+	<expression name="DSOSD_PM3">[$EXP[DS_PillB3_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB3_year] + $EXP[DSOSD_On_year]]</expression>
 	<variable name="DSOSD_PLB4">
 		<value condition="$EXP[DS_PillB4_age]">[UPPERCASE]$VAR[DSOSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[DS_PillB4_year]">[UPPERCASE]$VAR[DS_YearPlayer][/UPPERCASE]</value>
-		<value condition="$EXP[DS_PillB4_end]">[UPPERCASE]$LOCALIZE[31659] $VAR[OSD_End][/UPPERCASE]</value>
 	</variable>
-	<expression name="DSOSD_PM4">[$EXP[DS_PillB4_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB4_year] + $EXP[DSOSD_On_year]] | [$EXP[DS_PillB4_end] + $EXP[DSOSD_On_end]]</expression>
+	<expression name="DSOSD_PM4">[$EXP[DS_PillB4_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB4_year] + $EXP[DSOSD_On_year]]</expression>
 	<variable name="DSOSD_PLB5">
 		<value condition="$EXP[DS_PillB5_age]">[UPPERCASE]$VAR[DSOSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[DS_PillB5_year]">[UPPERCASE]$VAR[DS_YearPlayer][/UPPERCASE]</value>
-		<value condition="$EXP[DS_PillB5_end]">[UPPERCASE]$LOCALIZE[31659] $VAR[OSD_End][/UPPERCASE]</value>
 	</variable>
-	<expression name="DSOSD_PM5">[$EXP[DS_PillB5_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB5_year] + $EXP[DSOSD_On_year]] | [$EXP[DS_PillB5_end] + $EXP[DSOSD_On_end]]</expression>
+	<expression name="DSOSD_PM5">[$EXP[DS_PillB5_age] + $EXP[DSOSD_On_age]] | [$EXP[DS_PillB5_year] + $EXP[DSOSD_On_year]]</expression>
 	<expression name="DSOSD_HasRating">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos) + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)</expression>
 	<variable name="DSOSD_Poster">
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
@@ -534,6 +603,7 @@
 					<param name="tech" value="$PARAM[tech]"/>
 					<param name="genre" value="$PARAM[genre]"/>
 					<param name="meta" value="$PARAM[meta]"/>
+					<param name="chapter" value="true"/>
 				</include>
 			</control>
 		</definition>
@@ -1116,7 +1186,7 @@
 			</include>
 		</control>
 	</include>
-	<!-- below the bar: position, "Paused" / "Skip +30" ..., chapter | when it ends, total length. The badge's dark ground
+	<!-- below the bar: position, "Paused" / "Skip +30" ..., chapter (DSOSD_TimeRow) | when it ends, total length. The badge's dark ground
 	     is a line of its own under it, with the same texts unseen for the same places -->
 	<include name="DSOSD_TimeLine">
 		<param name="ink">$VAR[DS_Ink]</param>
@@ -1181,7 +1251,7 @@
 						<height>40</height>
 						<font>ui_22</font>
 						<textcolor>$VAR[DS_Ink2]</textcolor>
-						<label>$LOCALIZE[21396] $INFO[Player.Chapter]$INFO[Player.ChapterName,  ·  ,]</label>
+						<label>$LOCALIZE[21396] $VAR[DSOSD_ChapterNo]$INFO[Player.ChapterName,  ·  ,]</label>
 						<visible>$EXP[OSD_HasChapters] + ![$PARAM[state]]</visible>
 					</control>
 					<control type="label">
@@ -1189,7 +1259,7 @@
 						<height>40</height>
 						<font>ui_22</font>
 						<textcolor>$VAR[DS_Ink2]</textcolor>
-						<label>$LOCALIZE[21396] $INFO[Player.Chapter]$INFO[Player.ChapterName,  ·  ,]</label>
+						<label>$LOCALIZE[21396] $VAR[DSOSD_ChapterNo]$INFO[Player.ChapterName,  ·  ,]</label>
 						<visible>$EXP[OSD_HasChapters] + [$PARAM[state]]</visible>
 					</control>
 				</include>
@@ -1212,6 +1282,8 @@
 	</variable>
 	<include name="DSOSD_TimeRow">
 		<param name="total">$VAR[DSOSD_TotalTime]</param>
+		<!-- chapter: in the seek bar and for music; a film has it as the last badge (DSOSD_On_chapter) -->
+		<param name="chapter">false</param>
 		<!-- end: in the Video OSD only while the badges do not show it -->
 		<param name="end">$EXP[DSOSD_RowEnd]</param>
 		<!-- state: the badge beside the time (a jump, fast forward ...); a film or song that is only paused has its badge before the resolution -->
@@ -1226,6 +1298,7 @@
 				<param name="visible" value="$PARAM[state]"/>
 			</include>
 			<include content="DSOSD_TimeLine">
+				<param name="chapter" value="$PARAM[chapter]"/>
 				<param name="state" value="$PARAM[state]"/>
 			</include>
 			<control type="grouplist">
@@ -1237,12 +1310,21 @@
 				<align>right</align>
 				<itemgap>16</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
+				<!-- when it ends: a flag and the time -->
+				<control type="image">
+					<top>9</top>
+					<width>22</width>
+					<height>22</height>
+					<texture colordiffuse="$VAR[DS_Ink2]">district/icons/22/finish.png</texture>
+					<visible>[$PARAM[end]] + !$EXP[OSD_LiveEvent]</visible>
+				</control>
 				<control type="label">
+					<left>-9</left>
 					<width>auto</width>
 					<height>40</height>
 					<font>ui_22</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$LOCALIZE[31659] $VAR[OSD_End]</label>
+					<label>$VAR[OSD_End]</label>
 					<visible>[$PARAM[end]] + !$EXP[OSD_LiveEvent]</visible>
 				</control>
 				<control type="image">
