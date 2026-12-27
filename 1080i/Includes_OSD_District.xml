@@ -26,8 +26,8 @@
 	<!-- the badges' texts: the same as on Home and in the library (DS_BadgeRes..., DS_MarkCodec..., Home_HeroGenre,
 	     Home_HeroAge); which ones show, and in which order: the settings of the info line -->
 	<variable name="DSOSD_Res">
-		<value condition="String.IsEqual(VideoPlayer.VideoResolution,8K)">8K Ultra HD</value>
-		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,2160)">4K Ultra HD</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,8K)">8K UHD</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,2160)">4K UHD</value>
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,1080)">Full HD</value>
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,720)">HD</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">SD</value>
@@ -455,6 +455,40 @@
 			</control>
 		</definition>
 	</include>
+	<!-- "Paused" before the resolution fades in and out while the badges behind it glide aside. A list cannot do that itself (they would
+	     jump), so the badge always keeps its place, invisible, and without it the whole list stands that much further left
+	     (Anim_PausedRoom: width 152 + gap 10). The badge itself stays where it is (Anim_PausedStill), else it would cross the poster.
+	     The lists are 162 wider for that, else they would cut off their end -->
+	<include name="DSOSD_PausedLead">
+		<param name="visible">true</param>
+		<definition>
+			<control type="button">
+				<width>152</width>
+				<height>36</height>
+				<font>district_caps_22</font>
+				<textoffsetx>0</textoffsetx>
+				<!-- gone before the others are in its place, back once they have made room -->
+				<animation effect="fade" start="100" end="0" time="100" tween="sine" easing="out" condition="!Player.Paused">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="200" delay="180" tween="sine" easing="inout" reversible="false" condition="Player.Paused">Conditional</animation>
+				<texturefocus border="9" colordiffuse="$VAR[DS_GlassFocus]">district/badge_32.png</texturefocus>
+				<texturenofocus border="9" colordiffuse="$VAR[DS_GlassFocus]">district/badge_32.png</texturenofocus>
+				<textcolor>$VAR[DS_GlassText]</textcolor>
+				<disabledcolor>$VAR[DS_GlassText]</disabledcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label>[UPPERCASE]$LOCALIZE[31536][/UPPERCASE]</label>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<include name="Anim_PausedRoom">
+		<animation effect="slide" start="0,0" end="-162,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
+	</include>
+	<include name="Anim_PausedStill">
+		<animation effect="slide" start="0,0" end="162,0" time="300" tween="sine" easing="inout" condition="!Player.Paused">Conditional</animation>
+	</include>
 	<!-- one line of badges in the Video OSD: brighter than on a card. id: to ask whether it is wider than its place -->
 	<include name="DSOSD_BadgeLine">
 		<param name="id"></param>
@@ -475,6 +509,14 @@
 				<itemgap>10</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[hide]">Conditional</animation>
+				<include condition="$PARAM[tech] + ![$PARAM[hide]]">Anim_PausedRoom</include>
+				<!-- a list that only measures (hide) has the badge just while it is paused -->
+				<include content="DSOSD_PausedLead" condition="$PARAM[tech] + $PARAM[hide]">
+					<param name="visible" value="$EXP[DSOSD_PausedBadge]"/>
+				</include>
+				<include content="DSOSD_PausedLead" condition="$PARAM[tech] + ![$PARAM[hide]]">
+					<include>Anim_PausedStill</include>
+				</include>
 				<include content="DSOSD_Pills">
 					<param name="face" value="Osd"/>
 					<param name="ink" value="ffffffff"/>
@@ -649,6 +691,8 @@
 		<param name="line2">7314</param>
 		<param name="line_w">1536</param>
 		<param name="fit_w">1516</param>
+		<!-- line_w and the place of "Paused" (Anim_PausedRoom) -->
+		<param name="tech_w">1698</param>
 		<!-- streams: this block is the one beside the stream lists -->
 		<param name="streams">true</param>
 		<!-- full: all badges of the film; else those of the include "badges" -->
@@ -717,7 +761,7 @@
 						<left>$PARAM[text_x]</left>
 						<top>96</top>
 						<include content="DSOSD_BadgeLift"/>
-						<visible>$EXP[DSOSD_HasPills]</visible>
+						<visible>$EXP[DSOSD_HasPills] | $EXP[DSOSD_PausedBadge]</visible>
 						<include content="DSOSD_BadgeLine">
 							<param name="id" value="$PARAM[line]"/>
 							<param name="width" value="$PARAM[fit_w]"/>
@@ -732,7 +776,7 @@
 						<control type="group">
 							<visible>!Container($PARAM[line2]).HasNext | [$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
 							<include content="DSOSD_BadgeLine">
-								<param name="width" value="$PARAM[line_w]"/>
+								<param name="width" value="$PARAM[tech_w]"/>
 								<param name="meta" value="false"/>
 							</include>
 						</control>
@@ -760,7 +804,7 @@
 						<control type="group">
 							<visible>Container($PARAM[line2]).HasNext + ![$PARAM[streams] + $EXP[DSOSD_StreamsOpen]]</visible>
 							<include content="DSOSD_BadgeLine">
-								<param name="width" value="$PARAM[line_w]"/>
+								<param name="width" value="$PARAM[tech_w]"/>
 								<param name="genre" value="false"/>
 							</include>
 						</control>
@@ -1032,11 +1076,14 @@
 		</definition>
 	</include>
 	<expression name="DSOSD_HasState">$EXP[OSD_HasSkipStep] | Player.Paused | $EXP[DSOSD_Buffering] | Player.Forwarding | Player.Rewinding</expression>
+	<!-- a film: "Paused" is the first badge, before the resolution, as on the music page (DSOSD_BadgesMusic) -->
+	<expression name="DSOSD_PausedBadge">Player.HasVideo + Player.Paused</expression>
+	<expression name="DSOSD_PausedOnly">Player.Paused + String.IsEmpty(Player.SeekNumeric) + !$EXP[OSD_HasSkipStep] + !$EXP[DSOSD_Buffering]</expression>
 	<include name="DSOSD_TimeRow">
 		<!-- end: in the Video OSD only while the badges do not show it -->
 		<param name="end">$EXP[DSOSD_RowEnd]</param>
-		<!-- state: the badge beside the time (paused, fast forward ...) -->
-		<param name="state">$EXP[DSOSD_HasState]</param>
+		<!-- state: the badge beside the time (a jump, fast forward ...); a film that is only paused has its badge before the resolution -->
+		<param name="state">$EXP[DSOSD_HasState] + ![$EXP[DSOSD_PausedBadge] + $EXP[DSOSD_PausedOnly]]</param>
 		<definition>
 			<include content="DSOSD_TimeLine">
 				<param name="ink" value="00ffffff"/>

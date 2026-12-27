@@ -2,9 +2,7 @@
 <!-- Now playing (MusicVisualisation) and music OSD. -->
 <includes>
 	<variable name="NP_Lead">
-		<value condition="Player.Paused">$LOCALIZE[31536]</value>
-		<value condition="Integer.IsGreater(MusicPlayer.PlaylistLength,1)">$LOCALIZE[556] $INFO[MusicPlayer.PlaylistPosition]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
-		<value>$LOCALIZE[31017]</value>
+		<value>$LOCALIZE[556] $INFO[MusicPlayer.PlaylistPosition]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
 	</variable>
 	<!-- the page's picture: the artist's fanart; without one the blurred cover, as in the music library (NP_CoverPage) -->
 	<variable name="NP_Fanart">
@@ -41,13 +39,19 @@
 		<control type="grouplist">
 			<left>0</left>
 			<top>0</top>
-			<width>700</width>
+			<width>862</width>
 			<height>36</height>
+			<!-- "Paused" fades in before the others, as in the Video OSD -->
+			<include>Anim_PausedRoom</include>
 			<orientation>horizontal</orientation>
 			<itemgap>10</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
+			<include content="DSOSD_PausedLead">
+				<include>Anim_PausedStill</include>
+			</include>
 			<include content="DSOSD_Lead">
 				<param name="label" value="$VAR[NP_Lead]"/>
+				<param name="visible" value="Integer.IsGreater(MusicPlayer.PlaylistLength,1)"/>
 			</include>
 			<include content="DSOSD_Badge">
 				<param name="label" value="$VAR[NP_Codec]"/>
