@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '163'
+REV = '164'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -831,8 +831,7 @@ def run(home, token, tasks=None):
                                      item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)', item + 'Label')
         else:
             extra = ()
-        film_labels = film.labels(last_widget, last_info)
-        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
+        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + district_filmcolour.LABELS))
         run_token, info_open, widget, idle, film_page, logo, blur_level, blur_art, blur_source, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
