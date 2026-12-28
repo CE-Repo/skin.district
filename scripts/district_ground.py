@@ -28,7 +28,7 @@ from district_common import builtin, loc, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '8'
+PALETTE_VERSION = '9'
 DISTRICT = '100e0c'
 DEFAULT = '1f1f1f'    # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
 TEAL = '071d1f'       # the default of before: nearly black, a dark petrol that goes with that mint
@@ -59,9 +59,15 @@ OFFSETS = {
 # token: alpha of the ground
 GROUNDS = {'ground': 'ff', 'scrimtrack': 'cc', 'shadow': 'a6'}
 DIM = 0.63          # behind dialogs: the ground at 63 %
-# the OSD in the chosen colour (Includes_OSD_District.xml), as light as in its default grey: token: (alpha, share of the colour).
-# the card (under 85 % black), the light of its gradient, the card as one sees it, solid
-OSD = {'osdcard': ('f0', 1.0), 'osdglow': ('ff', 1.69), 'osdsolid': ('ff', 1.05)}
+# the OSD in the chosen colour (Includes_OSD_District.xml, DSOSD_CardBlur), see osd_tokens(): the card (under 85 % black),
+# the light of its gradient, the card as one sees it, solid
+OSD = ('osdcard', 'osdglow', 'osdsolid')
+OSD_GREY = 1.69     # the share of the gradient's light in DEFAULT: as the default page, which is drawn like the card
+OSD_CARD = 0.14     # the card's own share, under the black
+OSD_COVER = 0.465    # how much the gradient (osd_gradient.png) covers on average, and in the corners
+OSD_CORNER = 0.58
+# the shares of the ground, the glow and the second glow in the page (ground_glow*.png), on average
+PAGE_SHARES = (0.381, 0.345, 0.274)
 TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2')
 RGB_TOKENS = ('ground', 'surface', 'raised')
 # the accent (OKLCH): soft, so that it goes with the dark ground; that of a grey background, a light grey
@@ -148,7 +154,7 @@ def current(prefix=BG_PREFIX):
 
 
 def reset(prefix=BG_PREFIX):
-    for name in ('colour', 'name', 'version', 'accent') + TOKENS + tuple(OSD):
+    for name in ('colour', 'name', 'version', 'accent') + TOKENS + OSD:
         builtin('Skin.Reset(%s%s)' % (prefix, name))
     for name in RGB_TOKENS:
         builtin('Skin.Reset(%s%s.rgb)' % (prefix, name))
@@ -166,8 +172,25 @@ def automatic(prefix):
     district_accent.recheck()
 
 
+def osd_glow(colour):
+    """The share of the colour in the OSD's light with which the OSD is as light to the eye as the page in that colour."""
+    if colour == DEFAULT:
+        return OSD_GREY
+    tokens = derive(colour)
+    parts = [tokens[name][2:] for name in ('ground', 'glow', 'glow2')]
+    page = ''.join('%02x' % int(round(sum(int(part[i:i + 2], 16) * share for part, share in zip(parts, PAGE_SHARES))))
+                   for i in (0, 2, 4))
+    want = lab(page)[0]
+    share = OSD_GREY
+    while share < 2.4 and lab(scale(colour, OSD_CARD * (1 - OSD_COVER) + share * OSD_COVER))[0] < want:
+        share += 0.02
+    return share
+
+
 def osd_tokens(colour):
-    return {name: alpha + scale(colour, share) for name, (alpha, share) in OSD.items()}
+    glow = osd_glow(colour)
+    return {'osdcard': 'f0' + colour, 'osdglow': 'ff' + scale(colour, glow),
+            'osdsolid': 'ff' + scale(colour, OSD_CARD * (1 - OSD_CORNER) + glow * OSD_CORNER)}
 
 
 def apply(colour, label='', prefix=BG_PREFIX):
