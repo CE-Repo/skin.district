@@ -25,8 +25,6 @@ The host loop also looks at the requests with every tick (in its one info label 
 made while this instance was still starting is taken too. Each task behaves as its script did before:
 it sets its token (a newer run takes over, the older one ends), ends on its own once its window has
 gone, and an error in one task is logged and touches neither the others nor the host loop.
-
-The scripts can still be run on their own (RunScript(district_home.py) and so on), as before.
 """
 import importlib
 import sys

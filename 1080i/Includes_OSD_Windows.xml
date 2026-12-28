@@ -64,7 +64,7 @@
 			<include content="DSOSD_Pills">
 				<param name="face" value="Osd"/>
 				<param name="ink" value="ffffffff"/>
-				<param name="glass" value="12ffffff"/>
+				<param name="glass" value="$VAR[DS_OsdGlass]"/>
 				<param name="meta" value="false"/>
 			</include>
 		</control>
@@ -87,7 +87,7 @@
 			<include content="DSOSD_Pills">
 				<param name="face" value="Osd"/>
 				<param name="ink" value="ffffffff"/>
-				<param name="glass" value="12ffffff"/>
+				<param name="glass" value="$VAR[DS_OsdGlass]"/>
 				<param name="meta" value="false"/>
 			</include>
 		</control>
@@ -371,7 +371,7 @@
 					<top>$PARAM[rule_top]</top>
 					<width>112</width>
 					<height>2</height>
-					<texture colordiffuse="12ffffff">common/white.png</texture>
+					<texture colordiffuse="$VAR[DS_OsdGlass]">common/white.png</texture>
 				</control>
 				<control type="grouplist">
 					<left>0</left>
@@ -594,9 +594,12 @@
 	<!-- channel list and programme guide: what is in focus as the Video OSD shows a film, below it the list (id 11) as cards -->
 	<include name="DSOSD_PVRWindow">
 		<include content="DSOSD_Veil">
+			<param name="kind" value="Video"/>
 			<param name="top" value="32"/>
+			<param name="from" value="105"/>
 		</include>
 		<include content="DSOSD_Card">
+			<param name="kind" value="Video"/>
 			<param name="top" value="376"/>
 			<param name="height" value="788"/>
 		</include>
@@ -863,11 +866,18 @@
 				<!-- over the Video OSD its own card is there -->
 				<control type="group">
 					<visible>!Window.IsVisible(videoosd)</visible>
+					<!-- without the gradient: up to above the heading of the subtitle search, which is the highest of them -->
+					<animation type="Conditional" condition="$EXP[DSOSD_FullVideo] + Window.IsVisible(subtitlesearch)" reversible="true">
+						<effect type="slide" start="0,0" end="0,-90" time="0"/>
+					</animation>
 					<include content="DSOSD_Veil">
+						<param name="kind" value="Video"/>
 						<param name="top" value="212"/>
+						<param name="from" value="103"/>
 					</include>
 				</control>
 				<include content="DSOSD_Card">
+					<param name="kind" value="Video"/>
 					<param name="top" value="594"/>
 					<param name="height" value="570"/>
 					<visible>!Window.IsVisible(videoosd)</visible>
@@ -1005,6 +1015,8 @@
 		<param name="top">958</param>
 		<param name="width">page_width</param>
 		<param name="knob_w">3572</param>
+		<param name="solid">DSOSD_Solid</param>
+		<param name="glass">DSOSD_Glass</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -1017,7 +1029,7 @@
 					<width>200%</width>
 					<height>200%</height>
 					<include>DS_Half</include>
-					<texture border="10,0,10,0" colordiffuse="12ffffff">district/track_10_2x.png</texture>
+					<texture border="10,0,10,0" colordiffuse="$VAR[DS_OsdGlass]">district/track_10_2x.png</texture>
 				</control>
 			</control>
 			<control type="group">
@@ -1035,7 +1047,7 @@
 					<height>200%</height>
 					<info>Player.Volume</info>
 					<texturebg border="10,0,10,0" colordiffuse="clear">district/track_10_2x.png</texturebg>
-					<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Solid]">district/track_10_2x.png</midtexture>
+					<midtexture border="10,0,10,0" colordiffuse="$VAR[$PARAM[solid]]">district/track_10_2x.png</midtexture>
 					<include>DS_Half</include>
 				</control>
 				<control type="progress">
@@ -1045,7 +1057,7 @@
 					<height>200%</height>
 					<info>Player.Volume</info>
 					<texturebg border="10,0,10,0" colordiffuse="clear">district/track_10_2x.png</texturebg>
-					<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Glass]">district/track_10_2x.png</midtexture>
+					<midtexture border="10,0,10,0" colordiffuse="$VAR[$PARAM[glass]]">district/track_10_2x.png</midtexture>
 					<include>DS_Half</include>
 				</control>
 				<control type="group">

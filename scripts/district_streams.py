@@ -7,8 +7,6 @@ starts no Python interpreter of its own:
     pick('audio:<i>') task "streampick"  -- play audio stream i (DS_PyRunClick)
     pick('sub:<i>')   task "streampick"  -- show subtitle i
 
-Run on its own it works as before: RunScript(special://skin/scripts/district_streams.py[,audio:<i>|sub:<i>]).
-
 watch runs while the video OSD is open: a second after it opened (the cast's moment,
 district.osd.cast) and whenever the streams may have changed it stores them in Window(Home) properties
 
@@ -343,14 +341,3 @@ def pick(value):
     kind, _, index = value.partition(':')
     if kind in MAX and index.isdigit():
         choose(kind, int(index))
-
-
-def main(args):
-    if args:
-        pick(args[0])
-    else:
-        watch()
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])

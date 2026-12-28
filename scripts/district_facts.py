@@ -12,6 +12,8 @@ has no directors or writers of its own: those of most of its episodes are taken.
                     An add-on's list is counted for the header, too (count)
     Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
                     service, which answers later. True while it is waited for
+    Facts.keep()    those names, once the service has finished the item, go to district_helpercache.py: check() has them at once
+                    the next time, also after a restart
 """
 import json
 import random
@@ -22,7 +24,8 @@ from urllib.parse import quote
 
 import xbmc
 
-from district_common import flag, info_labels, rpc
+from district_common import TMDBH, flag, info_labels, rpc
+from district_helpercache import NAMES as SAVED, cache as helper_cache
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
           'ListItem.Country')
@@ -36,6 +39,7 @@ WRITERS = 3      # a show's or season's most frequent writers
 TOP = 3          # cast1 is one of the first so many, another one each time the item gets the focus
 KEEP = 300
 LOOK = 0.08      # seconds between two looks at the focused item
+REST_LOOK = 0.25 # the same while the library rests (no key for 15 s)
 SCROLL = 0.25    # focus changes closer than this are scrolling: an item not read yet waits until it rests
 WAIT = 6.0       # seconds the service is waited for
 LATE = 1.5       # and once it holds the item: for the names it adds a moment later
@@ -43,6 +47,20 @@ LATE = 1.5       # and once it holds the item: for the names it adds a moment la
 SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
            'writer': 'Window(Home).Property(TMDbHelper.ListItem.writer)',
            'country': 'Window(Home).Property(TMDbHelper.ListItem.country)'}
+
+# what an item is known by in district_helpercache.py: not its library id, a new library gives that to another title
+TITLE = ('ListItem.UniqueID(tmdb)', 'ListItem.TVShowTitle', 'ListItem.Title', 'ListItem.Year', 'ListItem.Season',
+         'ListItem.Episode')
+KEEP_LABELS = LABELS[:5] + TITLE + ('$VAR[VidView_SvcOn]', 'Window(Home).Property(TMDbHelper.IsUpdating)') + tuple(SERVICE.values())
+
+
+def saved_key(dbtype, tmdb_id, show, title, year, season, episode):
+    """The key of an item in district_helpercache.py, '' when it cannot be told from others."""
+    if tmdb_id:
+        return '%s%s:%s' % (SAVED, dbtype, tmdb_id)
+    if not (title or show) or not (year or show):
+        return ''
+    return SAVED + '|'.join((dbtype, show, title, year, season, episode)).lower()
 
 
 def shown(found):
@@ -158,20 +176,25 @@ class Facts:
         self.cache = {}
         self.until = 0.0    # the service is waited for until then
         self.missing = []
+        self.key = ''       # the item's in district_helpercache.py, while its names are still to be kept there
+        self.asked = []     # these of them
+        self.seen = None    # what the service had for them at the last look
         self.item = None    # the item looked at last
         self.moved = 0.0    # when the focus came to it
         self.due = False    # it is not written yet
         self.list = None    # the list looked at last
 
-    def wait(self, monitor, seconds):
-        """monitor.waitForAbort(seconds), writing a newly focused item meanwhile."""
-        end = time.time() + seconds
+    def wait(self, monitor, seconds, look=LOOK):
+        """monitor.waitForAbort(seconds), writing a newly focused item meanwhile. look: REST_LOOK until the focus moves."""
+        end, item = time.time() + seconds, self.item
         while True:
             self.check()
+            if self.item != item:
+                look = LOOK
             left = end - time.time()
             if left <= 0:
                 return monitor.abortRequested()
-            if monitor.waitForAbort(min(LOOK, left)):
+            if monitor.waitForAbort(min(look, left)):
                 return True
 
     def count(self, folder, items, left):
@@ -209,6 +232,7 @@ class Facts:
             scrolling = now - self.moved < SCROLL
             self.item, self.moved, self.due = item, now, True
             self.until = 0.0
+            self.key = ''
             if scrolling and item not in self.cache:
                 return
         if not self.due or (item not in self.cache and now - self.moved < LOOK and self.moved != now):
@@ -233,6 +257,7 @@ class Facts:
             facts['country1'] = facts.get('country1') or first(country)
             self.cache[item] = dict(known or {}, **{key: value for key, value in facts.items() if value})
         facts = self.cache[item]
+        self.saved(item, facts)
         if not facts.get('country1') and show_of(item):
             # the show, or another of its seasons, may have told it already
             facts['country1'] = next((other['country1'] for key, other in self.cache.items()
@@ -251,13 +276,61 @@ class Facts:
             self.home.setProperty('district.show.seasons', facts.get('seasons', ''))
             self.home.setProperty('district.show.title', facts['title'])
         # a country given as a code (US) is shown until the service has its name
-        self.missing = [key for key in SERVICE if item[0] != 'set'
-                        and (not facts.get(key + '1') or key == 'country' and len(facts[key + '1']) == 2)]
+        self.missing = self.lacking(item, facts)
         if self.missing:
             self.until = time.time() + (LATE if facts.get('asked') else WAIT)
         self.home.setProperty('district.facts.done', '' if self.until else '1')
 
+    @staticmethod
+    def lacking(item, facts):
+        """What the service is asked for."""
+        return [key for key in SERVICE if item[0] != 'set'
+                and (not facts.get(key + '1') or key == 'country' and len(facts[key + '1']) == 2)]
+
+    def saved(self, item, facts):
+        """Fills in what the service told about the item before."""
+        self.key, self.asked, self.seen = '', self.lacking(item, facts), None
+        if not self.asked or not xbmc.getCondVisibility(TMDBH):
+            return
+        values = info_labels(*(LABELS[:5] + TITLE))
+        if tuple(values[:5]) != item:  # the focus went on meanwhile
+            return
+        self.key = saved_key(item[0], *values[5:])
+        names = helper_cache.get(self.key) if self.key else None
+        for key in self.asked:
+            if names and names.get(key):
+                facts[key + '1'] = names[key]
+
+    def keep(self):
+        """Keeps the service's names once it has finished the item: it writes them one by one, for a moment the last item's
+        still stand there. So only when two looks in a row find the same."""
+        if not self.key:
+            return
+        values = info_labels(*KEEP_LABELS)
+        at = 5 + len(TITLE)
+        if tuple(values[:5]) != self.item or saved_key(self.item[0], *values[5:at]) != self.key:
+            return
+        on, updating = values[at:at + 2]
+        if on != '1' or updating:
+            self.seen = None
+            return
+        found = {key: first(value) for key, value in zip(SERVICE, values[at + 2:]) if key in self.asked}
+        found = {key: name for key, name in found.items() if name}
+        if found != self.seen:
+            self.seen = found
+            return
+        facts = self.cache.get(self.item, {})
+        for key, name in found.items():
+            if facts.get(key + '1') != name:
+                facts[key + '1'] = name
+                self.home.setProperty('district.facts.%s1' % key, name)
+                self.home.clearProperty('district.facts.none')
+        if found:
+            helper_cache.put(self.key, dict(helper_cache.get(self.key) or {}, **found))
+        self.key = ''
+
     def tick(self):
+        self.keep()
         if not self.until:
             return False
         now = time.time()

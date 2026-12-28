@@ -48,6 +48,10 @@ def end_time(name):
     return [(31179, {name: ''}), (31180, {name: 'left'})]
 
 
+def ground(name):
+    return [(31994, {name: ''}), (31277, {name: 'full'}), (31318, {name: 'soft'}), (31993, {name: 'card'})]
+
+
 ROWS = {
     # display
     '9500': (31026, [(S_TEXT, {'district.title.text': True}), (S_LOGO, {'district.title.text': False})]),
@@ -66,7 +70,8 @@ ROWS = {
     '9525': (31671, fanart_size('district.blurbg.spot')),
     '9524': (31626, fanart_size('district.blurbg.size')),
     '9529': (31703, fanart_size('district.blurbg.info')),
-    '9528': (31700, fanart_size('district.blurbg.person')),
+    '9531': (31706, [(31710, {'district.blurbg.blur': ''}), (31711, {'district.blurbg.blur': 'medium'}),
+                     (31712, {'district.blurbg.blur': 'high'})]),
     # rain & snow
     '9516': (31339, [(31345, {'district.snow.density': 'low'}), (31520, {'district.snow.density': ''}),
                      (31347, {'district.snow.density': 'high'})]),
@@ -74,6 +79,7 @@ ROWS = {
                      (31519, {'district.snow.speed': 'fast'})]),
     # Video OSD
     '9530': (31764, seconds('district.osdhide', '5', 'off', '3', '5', '10')),
+    '9573': (31992, ground('district.osd.ground')),
     '9501': (31030, title('district.osd')),
     '9566': (31159, corner('district.osd.corner')),
     '9567': (31174, end_time('district.osd.time')),
@@ -82,11 +88,13 @@ ROWS = {
     '9594': (31601, [(31612, {'district.osd.badgesjoin': False}), (31613, {'district.osd.badgesjoin': True})]),
     # seek bar
     '9570': (31030, title('district.seek')),
+    '9599': (31992, ground('district.seek.ground')),
     '9574': (31159, corner('district.seek.corner')),
     '9575': (31174, end_time('district.seek.time')),
     '9595': (31516, side('district.seek.badgealign')),
     # music OSD
     '9577': (31764, seconds('district.mosd.hide', '5', 'off', '3', '5', '10')),
+    '9560': (31992, ground('district.mosd.ground')),
     '9578': (31030, [(S_TEXT, {'district.mosd.title': ''}), (S_LOGO, {'district.mosd.title': 'logo'}),
                      (S_NOTHING, {'district.mosd.title': 'none'})]),
     '9580': (31159, corner('district.mosd.corner')),
