@@ -37,7 +37,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '167'
+REV = '168'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -162,7 +162,7 @@ class OnlineFanart:
                     found.append(value)
             if not self.settled(helper_id, found):
                 found = []
-            if len(found) > 1:
+            if key and len(found) > 1:  # without a key: an item that is no title, over the service's last one
                 if found != self.known.get(key):
                     district_helpercache.cache.put(saved, found)
                 self.remember(key, found)

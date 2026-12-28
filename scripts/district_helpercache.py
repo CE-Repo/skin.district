@@ -30,6 +30,8 @@ RENEW = DAY          # an unchanged value gets a new date only after this long: 
 
 
 def valid(key, entry, now):
+    if key.endswith(':'):  # of no title
+        return False
     for kind, (ttl, form) in KINDS.items():
         if key.startswith(kind):
             return (isinstance(entry, list) and len(entry) == 2 and isinstance(entry[0], (int, float))
