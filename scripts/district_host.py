@@ -27,6 +27,7 @@ if SCRIPTS_DIR not in sys.path:
 from district_common import HOME, info_labels, logger, open_image, rpc, window_labels  # noqa: E402
 from district_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 import district_filmcolour  # noqa: E402
+import district_helpercache  # noqa: E402
 import district_nav  # noqa: E402
 import district_next  # noqa: E402
 
@@ -36,7 +37,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '166'
+REV = '167'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -83,8 +84,8 @@ FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListI
 class OnlineFanart:
     """Cycle fanart for items with a single fanart in Kodi: TMDb Helper's online fanart, shuffled, no repeats.
     Movies and shows are known by Kodi's own tmdb id at once, seasons and episodes by their show's (looked up
-    once per show in the library), and the fanart TMDb Helper had for them is remembered (KNOWN_MAX items):
-    back on one, a random picture of it is shown without waiting for TMDb Helper.
+    once per show in the library), and the fanart TMDb Helper had for them is remembered (KNOWN_MAX items, and over a
+    restart in district_helpercache.py): back on one, a random picture of it is shown without waiting for TMDb Helper.
     On Home (hold) the picture stays as long as its item has the focus, and coming back to the item brings another one;
     elsewhere the item's own fanart is shown at once, without waiting for TMDb Helper, and an online one takes its place every
     CYCLE_SECS (first: the item has none of its own, so the online one comes as soon as it is known). Not called while
@@ -148,6 +149,12 @@ class OnlineFanart:
         # the rest: TMDb Helper's id; music and other items have no online fanart (an id left from the last video
         # would cycle its pictures there)
         key = own or (helper_id if dbtype in ('movie', 'tvshow', 'season', 'episode') else '')
+        # a film and a show can have the same id
+        saved = district_helpercache.FANART + ('movie:' if dbtype == 'movie' else 'tv:') + key
+        if key and key not in self.known:
+            pictures = district_helpercache.cache.get(saved)
+            if pictures:
+                self.remember(key, pictures)
         found = []
         if helper_id and (not own or helper_id == own):  # TMDb Helper's properties are this item's
             for value in values[1:]:
@@ -156,10 +163,9 @@ class OnlineFanart:
             if not self.settled(helper_id, found):
                 found = []
             if len(found) > 1:
-                self.known.pop(key, None)
-                self.known[key] = found
-                if len(self.known) > KNOWN_MAX:
-                    del self.known[next(iter(self.known))]
+                if found != self.known.get(key):
+                    district_helpercache.cache.put(saved, found)
+                self.remember(key, found)
         ident = (key, item_id, dbtype)  # each episode of a show is an item of its own, with the show's fanart
         if ident != self.id:
             # a new item (or back on an earlier one). As with TMDb Helper's cycle: the picture
@@ -191,6 +197,12 @@ class OnlineFanart:
         self.decks[key] = [p for p in deck if p != picture]
         self.last[key] = picture
         self.show_picture(picture, key, show if own else '')
+
+    def remember(self, key, pictures):
+        self.known.pop(key, None)
+        self.known[key] = pictures
+        if len(self.known) > KNOWN_MAX:
+            del self.known[next(iter(self.known))]
 
     def show_picture(self, picture, key, show):
         """The picture with the item it belongs to (the fanart variables of Home's hero check it)."""
@@ -838,6 +850,7 @@ def run(home, token, tasks=None):
         nav_fade.update(nav_loaded, now)
         layer.update(now)
         light_logo.rest(logo, now)
+        district_helpercache.cache.tick(now)
         blur.level(blur_level)
         blur.rest(blur_art, now)
         if blur_source and blur_source != last_source:
@@ -901,6 +914,7 @@ def run(home, token, tasks=None):
             break
     quitting = home.getProperty(TOKEN) == token  # no newer run took over (Kodi quits)
     film.close(quitting)
+    district_helpercache.cache.save()
     if quitting:
         online.clear()
         next_info.clear()
