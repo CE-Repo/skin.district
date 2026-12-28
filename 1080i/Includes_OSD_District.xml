@@ -575,15 +575,20 @@
 	</include>
 	<!-- the background of the three (Skin settings, Skin.String(district.<osd|mosd|seek>.ground); card = DSOSD_Card): empty = the gradient, no card (DSOSD_Card), but
 	     a stronger gradient over the whole width (DSOSD_Veil) in the card's colour; its transparency in even steps, as it is one layer.
-	     full = the same without the gradient: all solid, from where the card would begin (DSOSD_Full*; DSOSD_Grad* is true for both) -->
+	     full = the same without the gradient: all solid, from where the card would begin (DSOSD_Full*; DSOSD_Grad* is true for both).
+	     soft = full with a short gradient, 120 px, at its upper edge (DSOSD_Soft*; DSOSD_Full* is true as well) -->
 	<expression name="DSOSD_GradVideo">!String.IsEqual(Skin.String(district.osd.ground),card)</expression>
-	<expression name="DSOSD_FullVideo">String.IsEqual(Skin.String(district.osd.ground),full)</expression>
+	<expression name="DSOSD_FullVideo">[String.IsEqual(Skin.String(district.osd.ground),full) | String.IsEqual(Skin.String(district.osd.ground),soft)]</expression>
+	<expression name="DSOSD_SoftVideo">String.IsEqual(Skin.String(district.osd.ground),soft)</expression>
 	<expression name="DSOSD_GradMusic">!String.IsEqual(Skin.String(district.mosd.ground),card)</expression>
-	<expression name="DSOSD_FullMusic">String.IsEqual(Skin.String(district.mosd.ground),full)</expression>
+	<expression name="DSOSD_FullMusic">[String.IsEqual(Skin.String(district.mosd.ground),full) | String.IsEqual(Skin.String(district.mosd.ground),soft)]</expression>
+	<expression name="DSOSD_SoftMusic">String.IsEqual(Skin.String(district.mosd.ground),soft)</expression>
 	<expression name="DSOSD_GradSeek">!String.IsEqual(Skin.String(district.seek.ground),card)</expression>
-	<expression name="DSOSD_FullSeek">String.IsEqual(Skin.String(district.seek.ground),full)</expression>
+	<expression name="DSOSD_FullSeek">[String.IsEqual(Skin.String(district.seek.ground),full) | String.IsEqual(Skin.String(district.seek.ground),soft)]</expression>
+	<expression name="DSOSD_SoftSeek">String.IsEqual(Skin.String(district.seek.ground),soft)</expression>
 	<expression name="DSOSD_GradNone">false</expression>
 	<expression name="DSOSD_FullNone">false</expression>
+	<expression name="DSOSD_SoftNone">false</expression>
 	<include name="DSOSD_GradClear">
 		<definition>
 			<animation effect="fade" start="99" end="99" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),1)">Conditional</animation>
@@ -739,7 +744,23 @@
 					<width>screen_w</width>
 					<height>589</height>
 					<texture colordiffuse="$VAR[DSOSD_Solid]">common/white.png</texture>
-					<visible>$EXP[DSOSD_Full$PARAM[kind]]</visible>
+					<visible>$EXP[DSOSD_Full$PARAM[kind]] + !$EXP[DSOSD_Soft$PARAM[kind]]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>181</top>
+					<width>screen_w</width>
+					<height>120</height>
+					<texture colordiffuse="$VAR[DSOSD_Solid]">district/osd_floor_full.png</texture>
+					<visible>$EXP[DSOSD_Soft$PARAM[kind]]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>301</top>
+					<width>screen_w</width>
+					<height>559</height>
+					<texture colordiffuse="$VAR[DSOSD_Solid]">common/white.png</texture>
+					<visible>$EXP[DSOSD_Soft$PARAM[kind]]</visible>
 				</control>
 				<control type="image">
 					<left>0</left>

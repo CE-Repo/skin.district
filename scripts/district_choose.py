@@ -49,7 +49,7 @@ def end_time(name):
 
 
 def ground(name):
-    return [(31994, {name: ''}), (31277, {name: 'full'}), (31993, {name: 'card'})]
+    return [(31994, {name: ''}), (31277, {name: 'full'}), (31318, {name: 'soft'}), (31993, {name: 'card'})]
 
 
 ROWS = {
