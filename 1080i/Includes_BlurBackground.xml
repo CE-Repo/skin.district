@@ -353,19 +353,19 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(district.blurbg))">$INFO[Window(Home).Property(district.blurbg)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
 	</variable>
-	<!-- the picture to blur (district_host.py): the one on show; in the video library the focused item's own, with Cycle fanart as well: the
-	     online one comes a moment later, and the background would change twice -->
+	<!-- the picture to blur (district_host.py): the one on show; in the video library the focused item's own, for its info page -->
 	<variable name="DSPy_BlurArt">
-		<value condition="$EXP[DSPyE_LibFront] + [ListItem.IsParentFolder | [$EXP[DS_NoLibBlur] + $EXP[DS_NoAmbient]]]"/>
+		<value condition="$EXP[DS_NoAmbient]"/>
+		<value condition="$EXP[DSPyE_LibFront] + ListItem.IsParentFolder"/>
 		<value condition="$EXP[DSPyE_LibFront] + ![$EXP[BlurBg_LibFanart]]">$VAR[DSPy_InfoPoster]</value>
 		<value condition="$EXP[DSPyE_LibFront]">$VAR[DSPy_LibArt]</value>
-		<value condition="$EXP[DS_NoAmbient]"/>
 		<!-- as BlurBg_InfoArt -->
 		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_IsPerson]]">$VAR[DSPy_PersonArt]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_NoArt]]">$VAR[DSPy_InfoPoster]</value>
 		<value condition="$EXP[DSPyE_InfoFront]">$VAR[DSPy_InfoFanart]</value>
 		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[DSPy_HeroArt]</value>
 	</variable>
+	<expression name="BlurBg_LibFanart">[[!String.IsEmpty(ListItem.Art(fanart)) + !String.StartsWith(ListItem.Art(fanart),Default)] | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape)) | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))]]</expression>
 	<variable name="DSPy_LibArt">
 		<value condition="true + [$EXP[VidInfo_Still]]">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
@@ -494,7 +494,7 @@
 			<include>Home_MenuShade</include>
 		</control>
 	</include>
-	<!-- the video info: as Home, in its own size (district.blurbg.info), person pages in theirs (district.blurbg.person) -->
+	<!-- the video info: as Home, in its own size (district.blurbg.info), person pages too -->
 	<include name="BlurBg_Info">
 		<!-- fades in and out with the window. Kodi fades every picture by itself, not the page as a whole: all alike, the page before would
 		     go dark or light up in between. So the blur comes evenly, the sharp picture and the shades over it sooner (1 - (1 - t)^3), and
@@ -511,37 +511,20 @@
 		<control type="group">
 			<animation effect="fade" start="0" end="100" time="380">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<control type="group">
-				<visible>!$EXP[VidInfo_IsPerson]</visible>
-				<include content="BlurBg_BySize">
-					<param name="part">BlurBg_InfoColours</param>
-					<param name="by">district.blurbg.info</param>
-				</include>
-			</control>
-			<control type="group">
-				<visible>$EXP[VidInfo_IsPerson]</visible>
-				<include content="BlurBg_BySize">
-					<param name="part">BlurBg_InfoColours</param>
-					<param name="by">district.blurbg.person</param>
-				</include>
-			</control>
+			<include content="BlurBg_BySize">
+				<param name="part">BlurBg_InfoColours</param>
+				<param name="by">district.blurbg.info</param>
+			</include>
 		</control>
 		<control type="group">
 			<animation effect="fade" start="0" end="100" time="380" tween="cubic" easing="out">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="300" tween="cubic" easing="in">WindowClose</animation>
-			<control type="group">
-				<visible>!$EXP[VidInfo_IsPerson]</visible>
-				<include content="BlurBg_BySize">
-					<param name="part">BlurBg_InfoArtwork</param>
-					<param name="by">district.blurbg.info</param>
-				</include>
-			</control>
+			<include content="BlurBg_BySize">
+				<param name="part">BlurBg_InfoArtwork</param>
+				<param name="by">district.blurbg.info</param>
+			</include>
 			<control type="group">
 				<visible>$EXP[VidInfo_IsPerson]</visible>
-				<include content="BlurBg_BySize">
-					<param name="part">BlurBg_InfoArtwork</param>
-					<param name="by">district.blurbg.person</param>
-				</include>
 				<!-- the biography ends at 1169, further right than the text of Home: a soft shade between it and the picture -->
 				<control type="group">
 					<visible>$EXP[BlurBg_PersonArt]</visible>
@@ -605,48 +588,14 @@
 			</include>
 		</control>
 	</include>
-	<!-- the video library: the blurred picture of the focused item over the whole screen, evenly darkened by its tint, in as few layers as
-	     possible. An entry without a picture (the way back, genres, empty folders) or with Skin settings > Display > film colour off
-	     (district.lib.noblur): the background colour -->
-	<expression name="BlurBg_LibFanart">[[!String.IsEmpty(ListItem.Art(fanart)) + !String.StartsWith(ListItem.Art(fanart),Default)] | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape)) | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))]]</expression>
-	<expression name="BlurBg_LibOn">[!$EXP[DS_NoLibBlur] + ![$EXP[DS_ListEmpty]] + [!String.IsEmpty(Window(Home).Property(district.blurbg)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))] + [Container.IsUpdating | [!ListItem.IsParentFolder + [$EXP[BlurBg_LibFanart] | !String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]]]]</expression>
-	<include name="BlurBg_Library">
-		<control type="group">
-			<!-- not drawn underneath, but there until the blur has come in over it -->
-			<visible>![$EXP[BlurBg_LibOn]]</visible>
-			<animation effect="fade" start="100" end="100" time="400">Hidden</animation>
-			<include>DS_GroundImage</include>
-		</control>
-		<control type="group">
-			<visible>$EXP[BlurBg_LibOn]</visible>
-			<include>Anim_FadeVisible</include>
-			<include content="Background_Blur">
-				<param name="flixart_size_w">1920</param>
-				<param name="flixart_size_h">1080</param>
-				<param name="tint">ff686868</param>
-			</include>
-		</control>
-		<include>DS_RainOverlay</include>
-	</include>
-	<!-- between two pages of the video info (Custom_1170_InfoBase.xml): in the size of the page before (district.infobase.type,
-	     DialogVideoInfo.xml) -->
+	<!-- between two pages of the video info (Custom_1170_InfoBase.xml) -->
 	<include name="BlurBg_InfoBase">
 		<control type="group">
 			<visible>!$EXP[DS_NoAmbient] + !String.IsEmpty(Window(Home).Property(district.blurbg))</visible>
-			<control type="group">
-				<visible>!String.IsEqual(Window(Home).Property(district.infobase.type),person)</visible>
-				<include content="BlurBg_BySize">
-					<param name="part">BlurBg_InfoBaseSized</param>
-					<param name="by">district.blurbg.info</param>
-				</include>
-			</control>
-			<control type="group">
-				<visible>String.IsEqual(Window(Home).Property(district.infobase.type),person)</visible>
-				<include content="BlurBg_BySize">
-					<param name="part">BlurBg_InfoBaseSized</param>
-					<param name="by">district.blurbg.person</param>
-				</include>
-			</control>
+			<include content="BlurBg_BySize">
+				<param name="part">BlurBg_InfoBaseSized</param>
+				<param name="by">district.blurbg.info</param>
+			</include>
 			<include>Background_Main_Overlay</include>
 		</control>
 	</include>

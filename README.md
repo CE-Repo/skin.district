@@ -9,7 +9,7 @@ A skin for Kodi 22 "Piers" and later in English and German, built on [Moonrise](
 ## Features
 
 - **Home:** spotlight, recently added films, up to 10 widgets of your own and a menu bar you arrange yourself
-- **Colours:** a background colour of your choice, the accent from the title's clearlogo (else its artwork) on Home, the info pages, the Video OSD, the library, the add-ons, the search and live TV, matching the background everywhere else, adjustable opacity
+- **Colours:** a background colour of your choice, the accent from the title's clearlogo (else its artwork) on Home, the info pages and the Video OSD, matching the background everywhere else, adjustable opacity
 - **Library:** several views for films, shows and music, progress rings, season bar, next episode, optional spoiler protection
 - **Info page:** cast and crew, film series, recommendations, trailers, images, reviews and pages for people; the rows of films and shows as posters or landscape images
 - **Ratings:** IMDb, TMDb, Metacritic, Rotten Tomatoes and more, plus awards
@@ -50,6 +50,6 @@ After uninstalling, delete `userdata/keymaps/district_playnext.xml`: the keymap 
 
 [GPL-2.0-or-later](LICENSE.txt). The Archivo and Inter fonts are under the SIL Open Font License (`fonts/OFL-*.txt`).
 
-The blurred background of Home, the info pages and the video library comes from another skin and stays under its licence, CC BY-NC-SA 4.0; origin and author are in [extras/LICENSE-background.txt](extras/LICENSE-background.txt). It covers `1080i/Includes_BlurBackground.xml`, `extras/`, `media/diffuse/`, `media/shadows/`, `media/common/box.png` and three colours in `colors/defaults.xml`.
+The blurred background of Home and the info pages comes from another skin and stays under its licence, CC BY-NC-SA 4.0; origin and author are in [extras/LICENSE-background.txt](extras/LICENSE-background.txt). It covers `1080i/Includes_BlurBackground.xml`, `extras/`, `media/diffuse/`, `media/shadows/`, `media/common/box.png` and three colours in `colors/defaults.xml`.
 
 The rating marks in `media/district/ratings/` come from [TinyPPI](https://github.com/CE-Repo/script.tinyppi). IMDb, TMDB, Trakt, Letterboxd, Metacritic, Rotten Tomatoes (and its Popcornmeter) and MyAnimeList wear those services' own logos: no licence to them is held or granted, and copyright and trademarks stay with their owners. The other marks are simplified drawings. All of them only name the source of a rating; no affiliation with or endorsement by their owners is claimed.

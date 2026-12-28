@@ -66,7 +66,6 @@ ROWS = {
     '9525': (31671, fanart_size('district.blurbg.spot')),
     '9524': (31626, fanart_size('district.blurbg.size')),
     '9529': (31703, fanart_size('district.blurbg.info')),
-    '9528': (31700, fanart_size('district.blurbg.person')),
     '9531': (31706, [(31710, {'district.blurbg.blur': ''}), (31711, {'district.blurbg.blur': 'medium'}),
                      (31712, {'district.blurbg.blur': 'high'})]),
     # rain & snow
