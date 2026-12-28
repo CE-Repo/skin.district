@@ -9,6 +9,8 @@ Where the colour comes from
     On Home, the video info, person pages: the fanart on screen or, in the lists, of the focused
     item ($VAR[DSPy_TitleArt]; with Cycle fanart the one that is on now); without one the title's poster. $VAR[DSPy_TitleOn] says
     whether there is a title.
+    The video info and person pages take their colours once per opening (FilmColour.once): what has the focus there, or artwork
+    that comes later, does not change them.
     A person page has the colours of the video info it was opened from, the accent's and the clearlogo's (FilmColour.info);
     opened from elsewhere those of its picture.
     Elsewhere: the focused item's artwork, fanart first (SOURCE: fanart, the
@@ -119,6 +121,9 @@ PLAIN = '$VAR[DSPy_Plain]'
 TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleArt]')
 SOURCE = ('Art(fanart)', 'Art(tvshow.fanart)', 'Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'
+# which opening of the video info or a person page it is, '' while none is open (DialogVideoInfo.xml)
+OPENED = 'Window(Home).Property(district.info.opened)'
+ONCE_WAIT = 1.0     # so long an opened page may still get its fanart, or another logo; then its colours stand
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
 EDGE = 'edge:'     # the cache key's start for the colour of a fanart's left edge (edge_colour)
@@ -869,6 +874,8 @@ class FilmColour:
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
         self.fanart = False  # the title's picture is a fanart (source)
         self.info, self.info_at = None, 0.0  # (accent's colour, clearlogo's, edge's, is the logo white) of the last video info, for the person pages
+        # the info page's opening (OPENED), since when, its picture (source, fanart, title) and its logo: None until they stand (once)
+        self.opened, self.opened_at, self.once_picture, self.once_logo = '', 0.0, None, None
         self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done (read)
         self.played_file, self.played_art, self.player_rgb, self.art_until = '', '', None, 0.0
         home.clearProperty(RECHECK)
@@ -901,8 +908,13 @@ class FilmColour:
         """The colour of the clearlogo; values: the last of labels(), without them nothing changes."""
         waiting = False
         if values and not still:
-            logo = LOGO + values[0]
-            waiting = self.logo.rest(values[0], now, logo in self.reading and logo not in self.found)
+            shown = values[0] if self.once_logo is None else self.once_logo
+            logo = LOGO + shown
+            waiting = self.logo.rest(shown, now, logo in self.reading and logo not in self.found)
+            # no logo: one may still come from TMDb Helper
+            if self.opened and self.once_logo is None and not waiting \
+                    and now - max(self.opened_at, self.logo.since) >= (ONCE_WAIT if shown else TINT_WAIT):
+                self.once_logo = shown
         self.show_tints()
         return waiting or self.logo.busy
 
@@ -935,7 +947,7 @@ class FilmColour:
         """The info labels this tick needs: the page's title, the focused item's artwork and type."""
         self.prefix = 'Container(%s).ListItem.' % widget if widget.isdigit() and not info_open else 'ListItem.'
         return (PLAIN,) + TITLE_LABELS + tuple(
-            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + (SHOWN_LOGO,)
+            self.prefix + part for part in SOURCE + MUSIC_SOURCE + ('DBType',)) + (SHOWN_LOGO, OPENED)
 
     def settings(self, recheck=False):
         """Read the settings again (every few seconds, and at once on recheck)."""
@@ -962,6 +974,17 @@ class FilmColour:
         self.title = title
         self.fanart = not cover and bool(picture) and picture in (fanart,) + tuple(values[:2])
         return COVER + picture if cover and picture else picture
+
+    def once(self, page, values, now):
+        """source() for an info or person page: the first fanart of this opening, without one after ONCE_WAIT what there is
+        then; it stays until the page closes."""
+        if self.once_picture is None:
+            picture = self.source(page, values)
+            if picture is None or not self.fanart and now - self.opened_at < ONCE_WAIT:
+                return None
+            self.once_picture = picture, self.fanart, self.title
+        picture, self.fanart, self.title = self.once_picture
+        return picture
 
     def player_colour(self, now):
         """The playing video's colour (player_rgb): its poster's, else its fanart's, else the default."""
@@ -1005,7 +1028,9 @@ class FilmColour:
 
     def update(self, values, now):
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
-        values, tints = values[:-1], values[-1:]
+        values, tints, opened = values[:-2], values[-2:-1], ''.join(values[-1:])
+        if opened != self.opened:
+            self.opened, self.opened_at, self.once_picture, self.once_logo = opened, now, None, None
         busy = self.accent(values, now)
         still = not values or values[0] == 'menu' or values[1] == 'wait'
         person = not still and values[1] == 'person' and self.info
@@ -1033,15 +1058,18 @@ class FilmColour:
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
+        once = bool(self.opened) and page in ('info', 'person')
         kept = None
         if page == 'person':
             kept = self.info[0] if self.info and plain != 'menu' else None
-            page = '1' if kept or values[2] else 'wait'  # values[2]: its picture
+            page = '1' if kept or values[2] or self.once_picture else 'wait'  # values[2]: its picture
         still = plain == 'menu' or page == 'wait'  # a dialog over any page, or a title still to come: nothing changes
         if still:
             plain = ''
         elif values and plain != '1':
-            value = self.source(page, values[2:])
+            value = self.once(page, values[2:], now) if once else self.source(page, values[2:])
+            if once and not kept and self.once_picture is None:  # its fanart may still come: the colour stays until then
+                still = True
         rgb = edge = None
         current = playing_file(self.player)
         if current:
