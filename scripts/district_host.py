@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '156'
+REV = '157'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -64,10 +64,12 @@ FILM_PAGE_LABEL = '$VAR[DSPy_FilmPage]'
 SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
 # the picture whose colours are the background (BackgroundBlur)
 BLUR_LABEL = '$VAR[DSPy_BlurArt]'
+# Skin settings > Spotlight > Blur
+BLUR_LEVEL_LABEL = 'Skin.String(district.blurbg.blur)'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', FILM_PAGE_LABEL, SHOWN_LOGO_LABEL,
-                                                          BLUR_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
+                                                          BLUR_LEVEL_LABEL, BLUR_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
                                                           district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
@@ -394,7 +396,7 @@ class LightLogo(MadePicture):
 
 class BackgroundBlur(MadePicture):
     """The picture of the blurred background (Includes_BlurBackground.xml, Image_Background): as TMDb Helper's blur
-    (480 px, radius 40, a 2 x 2 tile with the picture top right, mirrored to the left and down), but of
+    (480 px, a 2 x 2 tile with the picture top right, mirrored to the left and down), but of
     exactly the picture District shows ($VAR[DSPy_BlurArt]), the online fanart of OnlineFanart and an episode's still
     included. Window(Home).Property(district.blurbg) = the file without TILED, which the skin adds.
     The last one stays until the next is there; without PIL the skin takes TMDb Helper's.
@@ -407,7 +409,7 @@ class BackgroundBlur(MadePicture):
     EXT = '.jpg'
     TILED = '-tiled.jpg'
     SIZE = 480
-    RADIUS = 40
+    RADIUS = {'': 60, 'medium': 90, 'high': 130}  # Skin.String(district.blurbg.blur), '' = low
     SCALE = 4       # blurred at a quarter of the size, then scaled up
     SETTLE = 0.15   # not for every item the focus only passes
     TONE_FADE = 0.4      # as the picture (background_fadetime)
@@ -427,13 +429,27 @@ class BackgroundBlur(MadePicture):
         self.dir = xbmcvfs.translatePath('special://temp/skin.district/%s/' % self.FOLDER)
         self.seen = ''
         self.since = 0.0
+        self.radius = self.RADIUS['']
 
-    @classmethod
-    def name(cls, source):
-        return '%s-%d-%d.jpg%s' % (hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest(), cls.RADIUS, cls.SIZE, cls.TILED)
+    def name(self, source):
+        return '%s-%d-%d.jpg%s' % (hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest(), self.radius, self.SIZE, self.TILED)
+
+    def level(self, value):
+        """Another level was chosen: the picture on show is made again."""
+        radius = self.RADIUS.get(value, self.RADIUS[''])
+        if radius == self.radius:
+            return
+        with self.lock:
+            self.radius = radius
+            source, self.wanted, self.shown, self.toned = self.wanted, '', '', ''
+            self.tones.clear()
+        self.update(source)
 
     def show(self, source, path):
-        super().show(source, path[:-len(self.TILED)])
+        with self.lock:
+            if path and path != os.path.join(self.dir, self.name(source)):
+                return  # made at the level before; finish has it made again
+            super().show(source, path[:-len(self.TILED)])
 
     def rest(self, source, now):
         """source: '' while there is no picture or a dialog lies over the page: the last one stays."""
@@ -504,7 +520,8 @@ class BackgroundBlur(MadePicture):
         return '%02x%02x%02x%02x' % tuple(max(0, min(255, round(c))) for c in [cls.CARD * 255] + rgb)
 
     def tile(self, source):
-        path = os.path.join(self.dir, self.name(source))
+        with self.lock:
+            path, radius = os.path.join(self.dir, self.name(source)), self.radius
         try:
             from PIL import Image, ImageFilter
             img = open_image(source)
@@ -512,7 +529,7 @@ class BackgroundBlur(MadePicture):
             img.draft('RGB', (work, work))  # a JPEG is decoded at the smallest size that will do
             img = img.convert('RGB')
             img.thumbnail((work, work))
-            img = img.filter(ImageFilter.GaussianBlur(self.RADIUS / self.SCALE))
+            img = img.filter(ImageFilter.GaussianBlur(radius / self.SCALE))
             self.keep_tone(source, img)
             img = img.resize((img.width * self.SCALE, img.height * self.SCALE), Image.BILINEAR)
             os.makedirs(self.dir, exist_ok=True)
@@ -864,12 +881,13 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, film_page, logo, blur_art, person_wait, nav_rest, \
+        run_token, info_open, widget, idle, film_page, logo, blur_level, blur_art, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
         layer.update(now)
         light_logo.rest(logo, now)
+        blur.level(blur_level)
         blur.rest(blur_art, now)
         blur_fades = blur.fade()
         person.update(person_wait, now)
