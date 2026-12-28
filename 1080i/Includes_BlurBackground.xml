@@ -353,24 +353,16 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(district.blurbg))">$INFO[Window(Home).Property(district.blurbg)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
 	</variable>
-	<!-- the picture to blur (district_host.py): the one on show; in the video library the focused item's own, for its info page -->
+	<!-- the picture to blur (district_host.py): the one on show. "none": the video library shows no picture, so none
+	     is made there; the last one goes, that the info page does not start with another film's colours -->
 	<variable name="DSPy_BlurArt">
 		<value condition="$EXP[DS_NoAmbient]"/>
-		<value condition="$EXP[DSPyE_LibFront] + ListItem.IsParentFolder"/>
-		<value condition="$EXP[DSPyE_LibFront] + ![$EXP[BlurBg_LibFanart]]">$VAR[DSPy_InfoPoster]</value>
-		<value condition="$EXP[DSPyE_LibFront]">$VAR[DSPy_LibArt]</value>
+		<value condition="$EXP[DSPyE_LibFront]">none</value>
 		<!-- as BlurBg_InfoArt -->
 		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_IsPerson]]">$VAR[DSPy_PersonArt]</value>
 		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_NoArt]]">$VAR[DSPy_InfoPoster]</value>
 		<value condition="$EXP[DSPyE_InfoFront]">$VAR[DSPy_InfoFanart]</value>
 		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">$VAR[DSPy_HeroArt]</value>
-	</variable>
-	<expression name="BlurBg_LibFanart">[[!String.IsEmpty(ListItem.Art(fanart)) + !String.StartsWith(ListItem.Art(fanart),Default)] | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape)) | [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))]]</expression>
-	<variable name="DSPy_LibArt">
-		<value condition="true + [$EXP[VidInfo_Still]]">$INFO[ListItem.Art(thumb)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
-		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
 	<!-- the colours of the picture over the whole screen: the blur over Background_Colour, which stands in for it until it is there. Off in Skin settings > Spotlight (district.home.noambient): black -->
 	<include name="BlurBg_Colours">

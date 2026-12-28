@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '158'
+REV = '160'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -64,12 +64,15 @@ FILM_PAGE_LABEL = '$VAR[DSPy_FilmPage]'
 SHOWN_LOGO_LABEL = '$VAR[DSPy_ShownLogo]'
 # the picture whose colours are the background (BackgroundBlur)
 BLUR_LABEL = '$VAR[DSPy_BlurArt]'
+BLUR_NONE = 'none'  # its value on a page that shows no picture
+BLUR_SOURCE_LABEL = '$VAR[DSPy_BlurSource]'  # what TMDb Helper blurs
+BLUR_SOURCE = 'TMDbHelper.Blur.SourceImage'
 # Skin settings > Spotlight > Blur
 BLUR_LEVEL_LABEL = 'Skin.String(district.blurbg.blur)'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
 HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', FILM_PAGE_LABEL, SHOWN_LOGO_LABEL,
-                                                          BLUR_LEVEL_LABEL, BLUR_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
+                                                          BLUR_LEVEL_LABEL, BLUR_LABEL, BLUR_SOURCE_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
                                                           district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
@@ -99,6 +102,8 @@ class OnlineFanart:
         self.show = ''        # the focused season's or episode's show (its library id)
         self.known = {}       # id: its online fanart, oldest first
         self.shows = {}       # a show's library id: its tmdb id ('' when it has none)
+        self.read = ('', [])  # TMDb Helper's id and pictures as last read,
+        self.owned = ('', [])  # and as last taken for an item's
         self.clear()
 
     def clear(self):
@@ -118,6 +123,15 @@ class OnlineFanart:
                 self.shows.clear()
             self.shows[dbid] = tmdb_id
         return self.shows[dbid]
+
+    def settled(self, helper_id, found):
+        """Whether the pictures are helper_id's: TMDb Helper writes its properties one by one, the id before the fanart, so for a
+        moment the last item's pictures stand under the new id. Read the same twice, and not the last item's any more."""
+        read, self.read = self.read, (helper_id, found)
+        if read != self.read or (helper_id != self.owned[0] and found and found == self.owned[1]):
+            return False
+        self.owned = self.read
+        return True
 
     def update(self, values, item_id, dbtype, show_dbid, extras, now, hold=False, first=False):
         """values: what the loop read for FANART_LABELS this tick; item_id, dbtype, show_dbid: the focused
@@ -139,6 +153,8 @@ class OnlineFanart:
             for value in values[1:]:
                 if value and value not in found:
                     found.append(value)
+            if not self.settled(helper_id, found):
+                found = []
             if len(found) > 1:
                 self.known.pop(key, None)
                 self.known[key] = found
@@ -438,7 +454,15 @@ class BackgroundBlur(MadePicture):
             super().show(source, path[:-len(self.TILED)])
 
     def rest(self, source, now):
-        """source: '' while there is no picture or a dialog lies over the page: the last one stays."""
+        """source: '' while there is no picture or a dialog lies over the page: the last one stays; BLUR_NONE: it goes."""
+        if source == BLUR_NONE:
+            if self.wanted or self.shown:
+                with self.lock:
+                    self.wanted = self.seen = ''
+                    self.clear()
+            return
+        if source and not self.wanted:  # nothing on show: at once
+            self.update(source)
         if source and source != self.seen:
             self.seen, self.since = source, now
         if source and (now - self.since >= self.SETTLE or os.path.exists(os.path.join(self.dir, self.name(source)))):
@@ -534,7 +558,8 @@ class NextInfoFanart:
         for prop in (self.PROP, self.ID, self.SHOW, self.LABEL):
             self.home.clearProperty(prop)
 
-    def update(self, online, label, info_open, rested):
+    def update(self, online, label, info_open, rested, blurred):
+        """blurred: also blur the picture ahead (not in the library: only once the info page is open)."""
         if info_open:  # it has its picture: the next opening gets another one
             if self.ident:
                 self.last[self.ident[0]] = self.picture
@@ -560,7 +585,7 @@ class NextInfoFanart:
         if rested >= self.LOAD_AFTER and self.loaded != self.picture and not self.busy:
             self.loaded = self.picture
             self.busy = True
-            threading.Thread(target=self.load, args=(self.picture,)).start()
+            threading.Thread(target=self.load, args=(self.picture, blurred)).start()
 
     def draw(self, key, pictures, on_home):
         if len(self.decks) > KNOWN_MAX:
@@ -575,10 +600,11 @@ class NextInfoFanart:
         self.decks[key] = deck
         return picture
 
-    def load(self, picture):
+    def load(self, picture, blurred):
         try:
             open_image(picture)
-            self.blur.prepare(picture)
+            if blurred:
+                self.blur.prepare(picture)
         except Exception as exc:  # the dialog loads it itself then
             log('info fanart not preloaded: %s' % exc)
         finally:
@@ -792,7 +818,7 @@ def run(home, token, tasks=None):
     was_home = False
     cycle_on = info_labels(CYCLE_LABEL)[0] == '1'
     slow_due = time.time() + SLOW_EVERY
-    last_widget = last_info = ''
+    last_widget = last_info = last_source = ''
     last_key, moved = None, time.time()
     while not monitor.abortRequested():
         now = time.time()
@@ -805,7 +831,7 @@ def run(home, token, tasks=None):
             extra = ()
         film_labels = film.labels(last_widget, last_info)
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + film_labels))
-        run_token, info_open, widget, idle, film_page, logo, blur_level, blur_art, person_wait, nav_rest, \
+        run_token, info_open, widget, idle, film_page, logo, blur_level, blur_art, blur_source, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
         nav_fade.update(nav_loaded, now)
@@ -813,6 +839,9 @@ def run(home, token, tasks=None):
         light_logo.rest(logo, now)
         blur.level(blur_level)
         blur.rest(blur_art, now)
+        if blur_source and blur_source != last_source:
+            last_source = blur_source
+            home.setProperty(BLUR_SOURCE, blur_source)
         person.update(person_wait, now)
         # Home behind the info dialog keeps its picture; nor is the tick used that read the wrong list (dialog just closed,
         # Home just opened)
@@ -851,7 +880,7 @@ def run(home, token, tasks=None):
                 if settled:
                     online.update(fanart[:-8], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now, on_home,
                                   not (fanart[-8] or fanart[-7]))
-                next_info.update(online, fanart[-1], info_open, now - moved)
+                next_info.update(online, fanart[-1], info_open, now - moved, bool(film_page))
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK
