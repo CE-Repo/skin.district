@@ -70,9 +70,9 @@ STRINGS = {
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate', 'district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info',
                   'district.blurbg.blur'],
-    'osd': places('osd') + ['district.osdhide', 'district.osd.clear', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
-    'seek': ['district.seek.clear', 'district.seek.corner', 'district.seek.time', 'district.seek.badgealign'],
-    'mosd': ['district.mosd.clear', 'district.mosd.title', 'district.mosd.corner', 'district.mosd.time', 'district.mosd.hide'],
+    'osd': places('osd') + ['district.osdhide', 'district.osd.ground', 'district.osd.clear', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
+    'seek': ['district.seek.ground', 'district.seek.clear', 'district.seek.corner', 'district.seek.time', 'district.seek.badgealign'],
+    'mosd': ['district.mosd.ground', 'district.mosd.clear', 'district.mosd.title', 'district.mosd.corner', 'district.mosd.time', 'district.mosd.hide'],
     'weather': ['district.snow.density', 'district.snow.speed', 'district.snow.start', 'district.snow.end',
                 'district.snow.range'],
     'menu': ['district.nav.%d' % n for n in range(1, len(NAV_DEFAULT) + 1)]

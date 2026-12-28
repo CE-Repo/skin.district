@@ -34,7 +34,6 @@ DEFAULT = '1f1f1f'    # the grey of the OSD's card; its page is drawn as that ca
 TEAL = '071d1f'       # the default of before: nearly black, a dark petrol that goes with that mint
 TONE = '091b34'       # the picker's blue: the other colours are as light and colourful as this one
 BLACK = '000000'
-OSD_DARKEST = '101010'  # nothing darker for the OSD (too_dark)
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
 HEX_TILE_EMPTY = '00000000'
 AUTO = 'auto'               # the OSD's colour: that of the playing video's clearlogo (district_filmcolour.py)
@@ -95,11 +94,6 @@ EXTRA = [
 
 def white_contrast(rgb):
     return 1.05 / (luminance(rgb) + 0.05)
-
-
-def too_dark(rgb):
-    """rgb is under OSD_DARKEST: none of its three parts is above it, and it is not that colour itself."""
-    return rgb != OSD_DARKEST and all(rgb[i:i + 2] <= OSD_DARKEST[i:i + 2] for i in (0, 2, 4))
 
 
 def dark_enough(rgb):
@@ -253,9 +247,6 @@ def ask(prefix=BG_PREFIX):
         if not value:
             return
         colour = clean(value)
-        if colour and prefix == OSD_PREFIX and too_dark(colour):
-            xbmcgui.Dialog().ok(loc(TITLES[prefix]), loc(31974))
-            continue
         if colour:
             apply(colour, prefix=prefix)
             return
@@ -270,8 +261,8 @@ def pick(prefix=BG_PREFIX):
         return
     colour = current(prefix)
     tiles = palette_tiles()
-    if prefix == OSD_PREFIX:
-        tiles = [(name, rgb) for name, rgb in tiles if not too_dark(rgb)]
+    if prefix == OSD_PREFIX:  # room for Automatic (48 tiles): without District, nearly the black beside it
+        tiles = [tile for tile in tiles if tile[1] != DISTRICT]
     known = {rgb: name for name, rgb in reversed(tiles)}
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
@@ -306,8 +297,6 @@ def refresh():
             builtin('Skin.Reset(%s%s)' % (BG_PREFIX, name))
     if not clean(skin_string(BG_PREFIX + 'colour')):
         district_accent.reset()
-    if too_dark(clean(skin_string(OSD_PREFIX + 'colour')) or DEFAULT):  # chosen before it was barred
-        reset(OSD_PREFIX)
     if skin_string(OSD_PREFIX + 'colour') == AUTO and skin_string(OSD_PREFIX + 'version') != PALETTE_VERSION:
         automatic(OSD_PREFIX)
     for prefix in TITLES:

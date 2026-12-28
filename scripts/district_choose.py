@@ -48,6 +48,10 @@ def end_time(name):
     return [(31179, {name: ''}), (31180, {name: 'left'})]
 
 
+def ground(name):
+    return [(31993, {name: ''}), (31994, {name: 'gradient'})]
+
+
 ROWS = {
     # display
     '9500': (31026, [(S_TEXT, {'district.title.text': True}), (S_LOGO, {'district.title.text': False})]),
@@ -75,6 +79,7 @@ ROWS = {
                      (31519, {'district.snow.speed': 'fast'})]),
     # Video OSD
     '9530': (31764, seconds('district.osdhide', '5', 'off', '3', '5', '10')),
+    '9573': (31992, ground('district.osd.ground')),
     '9501': (31030, title('district.osd')),
     '9566': (31159, corner('district.osd.corner')),
     '9567': (31174, end_time('district.osd.time')),
@@ -83,11 +88,13 @@ ROWS = {
     '9594': (31601, [(31612, {'district.osd.badgesjoin': False}), (31613, {'district.osd.badgesjoin': True})]),
     # seek bar
     '9570': (31030, title('district.seek')),
+    '9599': (31992, ground('district.seek.ground')),
     '9574': (31159, corner('district.seek.corner')),
     '9575': (31174, end_time('district.seek.time')),
     '9595': (31516, side('district.seek.badgealign')),
     # music OSD
     '9577': (31764, seconds('district.mosd.hide', '5', 'off', '3', '5', '10')),
+    '9560': (31992, ground('district.mosd.ground')),
     '9578': (31030, [(S_TEXT, {'district.mosd.title': ''}), (S_LOGO, {'district.mosd.title': 'logo'}),
                      (S_NOTHING, {'district.mosd.title': 'none'})]),
     '9580': (31159, corner('district.mosd.corner')),
