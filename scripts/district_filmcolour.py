@@ -376,10 +376,13 @@ def page_colours(colours):
 
 
 def osd_colours(film, level):
-    """The panels' tokens and those of the OSD's card in the film's hue; a grey one: the default grey."""
+    """The panels' tokens and those of the OSD's card in the film's hue; {} for a grey one: the OSD's default, black, is stored."""
     import district_ground
-    colours = panel_colours(film, (None, None, level, GROUND))
-    colours.update(district_ground.osd_tokens(film_ground(film, GROUND, level)))
+    colour = film_ground(film, district_ground.BLACK, level)
+    if district_ground.is_dark(colour):
+        return {}
+    colours = panel_colours(film, (None, None, level, district_ground.BLACK))
+    colours.update(district_ground.osd_tokens(colour))
     return colours
 
 
@@ -788,9 +791,9 @@ class FilmColour:
 
     def show_osd(self):
         fallback, backs, level, auto = self.osd
-        film, panels = NEUTRAL, {}
-        if auto and self.osd_film:
-            film, panels = self.osd_film, osd_colours(self.osd_film, level)
+        film, panels = NEUTRAL, osd_colours(self.osd_film, level) if auto and self.osd_film else {}
+        if panels:
+            film = self.osd_film
             backs = tuple(panels[name][2:] for name in ('ground', 'surface', 'raised'))
         self.osds.go(interface(film, (fallback, backs, level)), instant=True)
         self.osd_panels.show(panels)

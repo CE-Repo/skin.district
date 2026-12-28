@@ -27,7 +27,7 @@
 	     info dialog, the video library, the video OSD (ratings, subtitle / audio lists) and the search as threads of it.
 	     DS_PyHostDown: none runs, or the running one is of another skin version or revision (after an update; the number is
 	     district_host.REV) -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),173)</expression>
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),174)</expression>
 	<!-- a window asks the instance for its task (home, player, info, videos, streams, search): the request property, a
 	     notification that wakes the instance at once, and the instance started first while none runs. While a new
 	     instance starts there is no notification: an outdated one (after a skin update) would otherwise take the request
@@ -176,10 +176,10 @@
 	     over a page with the film colour. Decided here, not in the script: at once with the window. A list beside the Video OSD (OSD_SidePanel) belongs to that.
 	     Window.IsVisible, not Window.Is: Kodi evaluates a colour once per frame for all windows, so the page behind takes it as well meanwhile -->
 	<!-- the video and the music page with their OSDs, no menu over them: they have a colour of their own (Skin settings > Colours > OSD
-	     colour, district_ground.py with osd: Skin.String(district.osdbg.<token>), empty = the default grey; its accent: district.osdacc.*,
+	     colour, district_ground.py with osd: Skin.String(district.osdbg.<token>), by default black; without tokens the skin's own grey; its accent: district.osdacc.*,
 	     district_filmcolour.py), not the film's and not the background colour -->
 	<expression name="DS_OsdOwn">[$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.osdbg.ground))</expression>
-	<!-- its colour is Automatic: that of the playing video's clearlogo (district_filmcolour.py, show_osd); the grey until it is known -->
+	<!-- its colour is Automatic: that of the playing video's clearlogo (district_filmcolour.py, show_osd); black until it is known -->
 	<expression name="DS_OsdFilm">[$EXP[DS_OsdNow]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.ground))</expression>
 	<expression name="DS_OsdPalette">!String.IsEmpty(Window(Home).Property(district.osdacc.accent)) + [$EXP[DS_OsdNow]]</expression>
 	<expression name="DS_OsdNow">[Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)] + !Window.IsActive(movieinformation) + !Window.IsActive(musicinformation) + ![[$EXP[DSPyE_Menu]] + ![$EXP[OSD_SidePanel]]]</expression>
@@ -238,13 +238,12 @@
 	</variable>
 	<variable name="DS_OsdColour">
 		<value condition="String.IsEqual(Skin.String(district.osdbg.colour),auto) + !String.IsEmpty(Window(Home).Property(district.osdfilm.glow))">$INFO[Window(Home).Property(district.osdfilm.glow)]</value>
-		<value condition="String.IsEqual(Skin.String(district.osdbg.colour),auto)">d_glow</value>
-		<value condition="!String.IsEmpty(Skin.String(district.osdbg.colour))">ff$INFO[Skin.String(district.osdbg.colour)]</value>
-		<value>d_glow</value>
+		<value condition="String.IsEqual(Skin.String(district.osdbg.colour),auto) | String.IsEmpty(Skin.String(district.osdbg.colour))">ff000000</value>
+		<value>ff$INFO[Skin.String(district.osdbg.colour)]</value>
 	</variable>
 	<variable name="DS_OsdColourName">
 		<value condition="String.IsEqual(Skin.String(district.osdbg.colour),auto)">$LOCALIZE[31972]</value>
-		<value condition="String.IsEmpty(Skin.String(district.osdbg.colour))">$LOCALIZE[31334]</value>
+		<value condition="String.IsEmpty(Skin.String(district.osdbg.colour))">$LOCALIZE[31635]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.osdbg.name))">$INFO[Skin.String(district.osdbg.name)]</value>
 		<value>#$INFO[Skin.String(district.osdbg.colour)]</value>
 	</variable>
@@ -450,7 +449,7 @@
 	<expression name="DS_DarkPage">[Window.IsActive(home) | Window.IsActive(movieinformation) | Window.IsActive(1170)] + ![$EXP[DS_BlueNow]]</expression>
 	<!-- the video, the music page and their OSDs in black or nearly black (district_ground.py, OSD_DARK): the glass is stronger there, too.
 	     DS_OsdGlass: that of the OSD's badges, seek bar and small buttons -->
-	<expression name="DS_OsdDark">[$EXP[DS_OsdNow]] + [String.IsEqual(Skin.String(district.osdbg.colour),000000) | !String.IsEmpty(Skin.String(district.osdbg.dark))]</expression>
+	<expression name="DS_OsdDark">[$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.osdbg.dark)) + String.IsEmpty(Window(Home).Property(district.osdfilm.ground))</expression>
 	<variable name="DS_OsdGlass">
 		<value condition="$EXP[DS_OsdDark]">1bffffff</value>
 		<value>12ffffff</value>

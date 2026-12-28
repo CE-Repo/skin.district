@@ -28,7 +28,7 @@ from district_common import builtin, loc, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '10'
+PALETTE_VERSION = '11'
 DISTRICT = '100e0c'
 DEFAULT = '1f1f1f'    # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
 TEAL = '071d1f'       # the default of before: nearly black, a dark petrol that goes with that mint
@@ -40,7 +40,7 @@ AUTO = 'auto'               # the OSD's colour: that of the playing video's clea
 AUTO_TILE = '01000000'      # its tile, drawn as a word (DialogColorPicker.xml)
 
 BG_PREFIX = 'district.bg.'
-OSD_PREFIX = 'district.osdbg.'    # the OSD's colour, chosen in the same way
+OSD_PREFIX = 'district.osdbg.'    # the OSD's colour, chosen in the same way; its default is BLACK, always stored (Home.xml: refresh)
 TITLES = {BG_PREFIX: 31615, OSD_PREFIX: 31970}
 # the chosen colour's share in the page's ground and in what the panels, cards and lines are stepped from
 GROUND = 0.45
@@ -145,25 +145,30 @@ def accent_of(colour):
 
 
 def current(prefix=BG_PREFIX):
-    return clean(skin_string(prefix + 'colour')) or DEFAULT
+    return clean(skin_string(prefix + 'colour')) or (BLACK if prefix == OSD_PREFIX else DEFAULT)
 
 
-def reset(prefix=BG_PREFIX):
+def clear(prefix):
     for name in ('colour', 'name', 'version', 'accent', 'dark') + TOKENS + OSD:
         builtin('Skin.Reset(%s%s)' % (prefix, name))
     for name in RGB_TOKENS:
         builtin('Skin.Reset(%s%s.rgb)' % (prefix, name))
-    if prefix == BG_PREFIX:
-        district_accent.reset()
-    else:
-        district_accent.recheck()
+
+
+def reset(prefix=BG_PREFIX):
+    if prefix == OSD_PREFIX:
+        apply(BLACK, loc(31635), prefix)
+        return
+    clear(prefix)
+    district_accent.reset()
 
 
 def automatic(prefix):
-    """The colour of the playing video's clearlogo: nothing derived is stored, the host makes it."""
-    reset(prefix)
-    builtin('Skin.SetString(%scolour,%s)' % (prefix, AUTO))
+    """The colour of the playing video's clearlogo, made by the host; stored is black, for what has none."""
+    clear(prefix)
+    store(BLACK, prefix)
     builtin('Skin.SetString(%sversion,%s)' % (prefix, PALETTE_VERSION))
+    builtin('Skin.SetString(%scolour,%s)' % (prefix, AUTO))
     district_accent.recheck()
 
 
@@ -188,18 +193,17 @@ def osd_tokens(colour):
             'osdsolid': 'ff' + scale(colour, OSD_CARD * (1 - OSD_CORNER) + glow * OSD_CORNER)}
 
 
-def apply(colour, label='', prefix=BG_PREFIX):
-    colour = dark_enough(colour.lower())
-    if colour == DEFAULT:
-        reset(prefix)
-        return
-    # the colour key last: the skin uses the stored colours only once it is set
-    builtin('Skin.Reset(%scolour)' % prefix)
+def is_dark(colour):
+    return max(int(colour[i:i + 2], 16) for i in (0, 2, 4)) <= OSD_DARK
+
+
+def store(colour, prefix):
+    """The tokens derived from the colour."""
     tokens = derive(colour)
     if prefix == OSD_PREFIX:
         tokens.update(osd_tokens(colour))
         tokens['accent'] = accent_of(colour)  # district_filmcolour.py makes the OSD's accent tokens of it
-        if max(int(colour[i:i + 2], 16) for i in (0, 2, 4)) <= OSD_DARK:
+        if is_dark(colour):
             tokens['dark'] = '1'
         else:
             builtin('Skin.Reset(%sdark)' % prefix)
@@ -207,6 +211,19 @@ def apply(colour, label='', prefix=BG_PREFIX):
         builtin('Skin.SetString(%s%s,%s)' % (prefix, name, value))
     for name in RGB_TOKENS:
         builtin('Skin.SetString(%s%s.rgb,%s)' % (prefix, name, tokens[name][2:]))
+
+
+def apply(colour, label='', prefix=BG_PREFIX):
+    colour = dark_enough(colour.lower())
+    if colour == DEFAULT and prefix == BG_PREFIX:
+        reset(prefix)
+        return
+    # the colour key last: the skin uses the stored colours only once it is set
+    if colour == DEFAULT:  # the OSD in the grey the skin's own colours are made for: no tokens
+        clear(prefix)
+    else:
+        builtin('Skin.Reset(%scolour)' % prefix)
+        store(colour, prefix)
     builtin('Skin.SetString(%sversion,%s)' % (prefix, PALETTE_VERSION))
     if label:
         builtin('Skin.SetString(%sname,"%s")' % (prefix, label.replace('"', '')))
@@ -267,8 +284,10 @@ def pick(prefix=BG_PREFIX):
     colour = current(prefix)
     tiles = palette_tiles()
     if prefix == OSD_PREFIX:  # room for Automatic (48 tiles): without District, nearly the black beside it
-        tiles = [tile for tile in tiles if tile[1] != DISTRICT]
+        tiles = [(loc(31635), BLACK), (loc(31334), DEFAULT)] + [tile for tile in tiles if tile[1] not in (BLACK, DEFAULT, DISTRICT)]
     known = {rgb: name for name, rgb in reversed(tiles)}
+    if prefix == OSD_PREFIX:
+        tiles[0] = ('%s %s' % (loc(31635), loc(31185)), BLACK)
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]
@@ -289,7 +308,7 @@ def pick(prefix=BG_PREFIX):
         return
     rgb = chosen[-6:]
     if rgb in known:
-        apply(rgb, '' if rgb == DEFAULT else known[rgb], prefix)
+        apply(rgb, known[rgb], prefix)
 
 
 def refresh():
@@ -304,6 +323,8 @@ def refresh():
         district_accent.reset()
     if skin_string(OSD_PREFIX + 'colour') == AUTO and skin_string(OSD_PREFIX + 'version') != PALETTE_VERSION:
         automatic(OSD_PREFIX)
+    if not skin_string(OSD_PREFIX + 'colour'):
+        reset(OSD_PREFIX)
     for prefix in TITLES:
         colour = clean(skin_string(prefix + 'colour'))
         if colour and skin_string(prefix + 'version') != PALETTE_VERSION:

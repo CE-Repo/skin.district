@@ -132,6 +132,7 @@ def reset_all():
     for name in ON.values():
         builtin('Skin.SetBool(%s)' % name)
     builtin('Skin.SetString(district.fanart.cycle,on)')
+    district_ground.reset(district_ground.OSD_PREFIX)
     builtin('ReloadSkin()')
 
 
