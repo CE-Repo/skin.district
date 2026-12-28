@@ -36,7 +36,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '162'
+REV = '163'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -221,11 +221,12 @@ class OnlineFanart:
 
 
 class MadePicture:
-    """A picture made of another one (tile, in the subclass), kept as a file (dir) and shown as Window(Home).Property(PROP); SRC = the
+    """A picture made of another one (tile, in the subclass), kept as a file (dir) and shown as Window(Home).Property(PROP); SRC (if set) = the
     picture it is of. Made in a thread of its own; needs PIL (script.module.pil), without it nothing is set. After a skin update or
     reload a new instance starts in a fresh Python interpreter, and there PIL can fail until Kodi restarts (a C extension loaded
     once per process); then this stays out of the way for the rest of the session (broken)."""
     KEEP = 300  # pictures kept in the cache
+    SRC = ''
     WORKERS = 3  # tiles made at once: one whose picture Kodi has to load first does not keep the next item waiting
 
     def __init__(self, home):
@@ -247,7 +248,8 @@ class MadePicture:
         with self.lock:
             self.shown = ''
             self.home.clearProperty(self.PROP)
-            self.home.clearProperty(self.SRC)
+            if self.SRC:
+                self.home.clearProperty(self.SRC)
 
     def show(self, source, path):
         """The tile of the wanted picture; '': none could be made, the last one goes."""
@@ -256,7 +258,8 @@ class MadePicture:
                 return
             if path:
                 self.home.setProperty(self.PROP, path)
-                self.home.setProperty(self.SRC, source)
+                if self.SRC:
+                    self.home.setProperty(self.SRC, source)
             else:
                 self.clear()
             self.shown = source
@@ -417,7 +420,6 @@ class BackgroundBlur(MadePicture):
     included. Window(Home).Property(district.blurbg) = the file without TILED, which the skin adds.
     The last one stays until the next is there; without PIL the skin takes TMDb Helper's."""
     PROP = 'district.blurbg'
-    SRC = 'district.blurbg.src'
     FOLDER = 'blur'
     EXT = '.jpg'
     TILED = '-tiled.jpg'
@@ -903,8 +905,3 @@ def run(home, token, tasks=None):
     if quitting:
         online.clear()
         next_info.clear()
-
-
-if __name__ == '__main__':  # started on its own, it is the one instance all the same
-    import district_service
-    district_service.main()

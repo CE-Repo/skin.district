@@ -1,8 +1,7 @@
 """The search window's loop: the query, the searches it starts, the recent searches and the genre tiles.
 
 main() is the task "search" of District's one Python instance (district_service.py), asked for by
-Custom_1150_Search.xml (DS_PyRun), so opening the search starts no Python interpreter of its own. Run on its
-own it works as before: RunScript(special://skin/scripts/district_search.py).
+Custom_1150_Search.xml (DS_PyRun), so opening the search starts no Python interpreter of its own.
 
 The query is Window(Home).Property(District.Search.Text). It is written here only, from two sources:
 
@@ -374,7 +373,3 @@ def main():
                 break
     finally:
         home.clearProperty(LOCK)
-
-
-if __name__ == '__main__':
-    main()

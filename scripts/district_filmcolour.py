@@ -3,7 +3,7 @@
 page (the libraries, add-ons, search, live TV ...) has the accent of the background colour, as the menus.
 
 It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
-and the ground of these pages (PAGE). Text stays as it is.
+and the ground of the playing song's page (PAGE). Text stays as it is.
 
 Where the colour comes from
     The video info: only the clearlogo on screen ($VAR[DSPy_ShownLogo]); without one, or with a white, grey or black one, the
@@ -68,10 +68,6 @@ BUTTONS = 'district.tint.btn.'  # the glass buttons with the focus on Home and t
 PAGE = 'district.page.'         # the page's ground in the film's colour (Includes_Common.xml, DS_FilmGround)
 PAGE_TOKENS = ('ground', 'glow', 'glow2')
 PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is; higher is lighter
-PAGE_CHROMA = 0.5           # how colourful it is, of the most sRGB allows at its lightness (at 100 % colour intensity)
-PAGE_PALE = 0.4             # the least of that, for the palest film
-# beside a white or light grey edge the ground is a lighter grey: its glow at the most (the white text still reads on it)
-PAGE_WHITE = '585858'
 PAGE_FADE = 0.6             # it is the whole screen: eased more slowly than the accent
 DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
 # set by the settings (and district_accent.py / district_ground.py): look at the settings at once
@@ -119,8 +115,7 @@ OPENED = 'Window(Home).Property(district.info.opened)'
 ONCE_WAIT = 1.0     # so long an info page waits for its clearlogo before it shows the chosen accent
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
-EDGE = 'edge:'     # the cache key's start for the colour of a fanart's left edge (edge_colour)
-LOGO = 'logo:'     # the same for a clearlogo (logo_colour)
+LOGO = 'logo:'     # the cache key's start for the colour of a clearlogo (logo_colour)
 COVER = 'poster:'  # the cache key's start for the colour of a cover or poster as it is, not blurred (poster_colour)
 # a title of these types without a picture to take a colour from shows the chosen accent; anything else without
 # artwork (menus, settings, a list still loading) keeps the last film's colour
@@ -169,12 +164,6 @@ LIGHT_L = 0.95
 COLOURFUL_C = 0.025
 HUE_GROUP = math.radians(32)
 CHROMA_BIAS = 0.03
-# the left edge of a fanart (edge_colour): how much of its width, and how light and colourful (of the most sRGB allows)
-# it must be at least; a black or dark grey one has no colour, a white or grey one (from EDGE_GREY_L) gives a grey ground
-EDGE_SHARE = 0.05
-EDGE_DARK_L = 0.15
-EDGE_COLOURED = 0.2
-EDGE_GREY_L = 0.3
 # clearlogos: only what is not see-through counts, and so much of it must be coloured (else white, grey or black)
 LOGO_SIZE = 160
 LOGO_COLOURED = 0.12
@@ -183,7 +172,7 @@ LOGO_GREY = 0.05         # chroma below which a logo's colour counts as grey
 LOGO_TINT = 0.028
 LOGO_TINTED = 0.4
 LOGO_LIFT = 0.08
-NO_COLOUR = '-'          # in the cache: a logo or an edge without colour
+NO_COLOUR = '-'          # in the cache: a logo without colour
 # a logo is dark (logo_dark) when less than LOGO_READ of it has at least this lightness
 LOGO_READ_L = 0.36
 LOGO_READ = 0.15
@@ -390,27 +379,10 @@ def panel_colours(film, look):
     return colours
 
 
-def page_colours(film, colours, level, edge=False):
-    """The page's ground (PAGE): as light as that of the panel_colours(), but in the film's own hue and as colourful as the film,
-    so that the fanart goes on in it. The greyer the film, the closer to the panel_colours(); but the colour of a
-    fanart's edge is taken as it is, a grey one gives a grey ground, the lighter the lighter."""
+def page_colours(colours):
+    """The page's ground (PAGE): that of the panel_colours(), PAGE_LIGHT times as light."""
     import district_ground
-    hue = film_hue(film)
-    film_light, chroma, own_hue = lch(lab(film))
-    weight = 1.0 if edge else _smoothstep(GREY_FROM, GREY_TO, chroma)
-    share = min(1.0, chroma / max_chroma(film_light, own_hue))
-    share = max(PAGE_PALE * (_smoothstep(0.1, 0.25, share) if edge else 1.0), share)  # a pale film: a pale ground
-    share *= PAGE_CHROMA * level / HIGHEST_INTENSITY
-    white = _smoothstep(0.45, 0.95, film_light) * (1.0 - _smoothstep(0.04, 0.1, chroma)) if edge else 0.0
-    top = lab(PAGE_WHITE)[0]
-    out = {}
-    for name in PAGE_TOKENS:
-        plain = lab(district_ground.scale(colours[name][2:], PAGE_LIGHT))
-        light = plain[0]
-        light += (top * (0.9 if name == 'ground' else 1.0) - light) * white
-        full = from_lch(light, max_chroma(light, hue) * share, hue)
-        out[name] = 'ff' + lab_hex(mix_lab(plain, full, weight))
-    return out
+    return {name: 'ff' + district_ground.scale(colours[name][2:], PAGE_LIGHT) for name in PAGE_TOKENS}
 
 
 def osd_colours(film, level):
@@ -553,34 +525,6 @@ def main_colour(img, blur=True):
     return lab_hex(_lab_linear(*mean))
 
 
-def edge_colour(img):
-    """The average colour of a fanart's left edge as rrggbb, there the page's ground goes on; NO_COLOUR for a black or dark
-    grey one."""
-    from PIL import Image
-    img = img.crop((0, 0, max(1, int(round(img.width * EDGE_SHARE))), img.height)).convert('RGBA')
-    back = Image.new('RGBA', img.size, (0, 0, 0, 255))
-    back.alpha_composite(img)
-    img = back.convert('RGB')
-    img.thumbnail((ANALYSE_SIZE, ANALYSE_SIZE), getattr(Image, 'BOX', 4))
-    colours = img.getcolors(ANALYSE_SIZE * ANALYSE_SIZE)
-    total = float(sum(count for count, _ in colours))
-    mean = [0.0, 0.0, 0.0]  # in linear light
-    for count, rgb in colours:
-        for i, c in enumerate(rgb):
-            mean[i] += _to_linear(c / 255.0) * count / total
-    L, C, h = lch(_lab_linear(*mean))
-    share = C / max_chroma(L, h)
-    if L < (EDGE_DARK_L if share >= EDGE_COLOURED else EDGE_GREY_L):
-        return NO_COLOUR
-    return lab_hex(from_lch(L, C, h))
-
-
-def fanart_colour(img):
-    """'<main colour>,<edge's>' (ColourCache.learn)"""
-    main = main_colour(img)
-    return main and '%s,%s' % (main, edge_colour(img))
-
-
 def poster_colour(img):
     return main_colour(img, blur=False)
 
@@ -622,17 +566,14 @@ class ColourCache:
         value = self.get(key)
         if value is None and not self.broken:
             value = image_colour(key[len(COVER):], poster_colour) if key.startswith(COVER) \
-                else image_colour(key, fanart_colour)
+                else image_colour(key)
             value = self.learn(key, value)
         return value
 
     def learn(self, key, value):
-        """Keep and return the colour value of the picture key, None: it gave none. fanart_colour()'s: the edge's under EDGE."""
+        """Keep and return the colour value of the picture key, None: it gave none."""
         if value:
             self.failed = 0
-            value, _, edge = value.partition(',')
-            if edge:
-                self.put(EDGE + key, edge)
             self.put(key, value)
             return value
         self.failed += 1
@@ -854,8 +795,6 @@ class FilmColour:
         self.logo = Tint(home, self.cache, 'district.tint.logo.', LOGO, logo_colour, 0.6)
         self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(skin_string(LAST))
-        # the colour of the fanart's left edge, for the page's ground: on show, of the title (seen), of the page; None: the film's
-        self.edge = self.seen_edge = self.page_edge = None
         self.ground_on = False  # the page shows its ground: the playing song's; elsewhere it is set without easing
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
@@ -865,7 +804,6 @@ class FilmColour:
         # the picture of the page's title (source), since when they stand, their colour, and whether they are done
         # (nothing more read for them)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
-        self.fanart = False  # the title's picture is a fanart (source)
         # the info page's opening (OPENED), since when, and its clearlogo: None until there is one
         self.opened, self.opened_at, self.once_logo = '', 0.0, None
         self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done (read)
@@ -915,8 +853,7 @@ class FilmColour:
         colours = panel_colours(self.last, look) if self.last else {}
         self.panels.show(colours)
         if colours:
-            ground = self.edge or self.last
-            self.page.go(page_colours(ground, panel_colours(ground, look), look[2], bool(self.edge)), instant or not self.ground_on)
+            self.page.go(page_colours(colours), instant or not self.ground_on)
         if self.last and not self.plain:
             self.home.setProperty(PANELS_ON, '1')
         else:
@@ -957,7 +894,6 @@ class FilmColour:
         if not (picture or title):
             return None
         self.title = title
-        self.fanart = bool(picture) and picture in (fanart,) + tuple(values[:2])
         return picture
 
     def player_colour(self, now):
@@ -996,7 +932,7 @@ class FilmColour:
             elif picture.startswith(LOGO):
                 colour = image_colour(picture[len(LOGO):], logo_colour)
             else:
-                colour = image_colour(picture, fanart_colour)
+                colour = image_colour(picture)
         finally:
             self.found[picture] = colour
 
@@ -1013,10 +949,6 @@ class FilmColour:
         busy = self.accent(values, logo, now)
         return self.tints(tints, still, now) or busy
 
-    def edge_of(self, picture):
-        colour = self.cache.get(EDGE + picture)
-        return None if colour == NO_COLOUR else colour
-
     def accent(self, values, logo, now):
         """logo: the clearlogo on screen, on the info page the one of this opening."""
         plain, page, value = '', '', None
@@ -1027,14 +959,14 @@ class FilmColour:
         if still:
             plain = ''
         elif page == 'info' and logo:
-            value, self.title, self.fanart = LOGO + logo, True, False
+            value, self.title = LOGO + logo, True
         elif page == 'info' and now - self.opened_at < ONCE_WAIT:
             still, plain = True, ''  # its logo may still come: the colour stays until then
         elif page in ('info', 'person', 'song'):
             default = True
         elif values and plain != '1':
             value = self.source(page, values[2:])
-        rgb = edge = None
+        rgb = None
         current = playing_file(self.player)
         if current:
             if current != self.played_file:
@@ -1067,16 +999,15 @@ class FilmColour:
                     rgb, self.done = known or (self.cache.get(self.seen) if self.seen else None), True
                     if rgb == NO_COLOUR or not rgb and self.title and not self.cache.broken:
                         rgb = NEUTRAL
-                    self.seen_rgb, self.seen_edge = rgb, self.edge_of(self.seen) if rgb and self.fanart else None
-                    edge = self.seen_edge
+                    self.seen_rgb = rgb
             elif value is not None:
-                rgb, edge = self.seen_rgb, self.seen_edge
+                rgb = self.seen_rgb
         if player:
             self.from_player = True
         elif rgb:
-            self.page_rgb, self.page_edge, self.from_player = rgb, edge, False
+            self.page_rgb, self.from_player = rgb, False
         elif self.from_player and not still and not pending:  # left the video for a page without a colour: the last page's again
-            rgb, edge, self.from_player = self.page_rgb or NEUTRAL, self.page_edge, False
+            rgb, self.from_player = self.page_rgb or NEUTRAL, False
         osd_film = self.player_rgb if current else None if page == 'song' else self.osd_film
         if osd_film != self.osd_film:
             self.osd_film = osd_film
@@ -1090,8 +1021,8 @@ class FilmColour:
             self.plain = False
         if values and not still:
             self.ground_on = page in ('', 'song')
-        if rgb and (rgb, edge) != (self.last, self.edge):
-            self.last, self.edge, self.changed = rgb, edge, now
+        if rgb and rgb != self.last:
+            self.last, self.changed = rgb, now
             self.show()
         elif self.plain != was:
             self.show()

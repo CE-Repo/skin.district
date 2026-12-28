@@ -44,7 +44,6 @@ lock and so competes with drawing, so the loops read as little as they can while
 
 main      info dialog: a task of district_service.py (DialogVideoInfo.xml, DS_PyRun task "info")
 videos    video library: task "videos" (MyVideoNav.xml)
-On their own, as before: RunScript(special://skin/scripts/district_studio.py[,videos])
 """
 import datetime
 import json
@@ -911,10 +910,3 @@ def videos():
             library.clearProperty(mh.PAUSE)
     if home.getProperty(VIDEOS_TOKEN) == token:
         home.clearProperty(VIDEOS_TOKEN)
-
-
-if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == 'videos':
-        videos()
-    else:
-        main()

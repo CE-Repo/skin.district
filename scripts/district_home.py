@@ -2,7 +2,6 @@
 
 home_main     Home: a task of district_service.py (Home.xml, DS_PyRun task "home")
 player_main   Video OSD / fullscreen info: task "player" (Includes_OSD_District.xml)
-On their own, as before: RunScript(special://skin/scripts/district_home.py[,player])
 
 Spotlight rotation
     Advances the Home spotlight (list 9101) every Skin.String(district.herorotate) seconds. Paused
@@ -892,10 +891,3 @@ def _player(home, token):
             break
     if fetch.busy:
         fetch.stop()
-
-
-if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == 'player':
-        player_main()
-    else:
-        home_main()
