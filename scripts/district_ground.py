@@ -28,7 +28,7 @@ from district_common import builtin, loc, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '9'
+PALETTE_VERSION = '10'
 DISTRICT = '100e0c'
 DEFAULT = '1f1f1f'    # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
 TEAL = '071d1f'       # the default of before: nearly black, a dark petrol that goes with that mint
@@ -65,6 +65,7 @@ OSD_GREY = 1.69     # the share of the gradient's light in DEFAULT: as the defau
 OSD_CARD = 0.14     # the card's own share, under the black
 OSD_COVER = 0.465    # how much the gradient (osd_gradient.png) covers on average, and in the corners
 OSD_CORNER = 0.58
+OSD_DARK = 0x10     # a colour with no part above this: buttons and badges of the OSD get a stronger glass (DS_OsdDark)
 # the shares of the ground, the glow and the second glow in the page (ground_glow*.png), on average
 PAGE_SHARES = (0.381, 0.345, 0.274)
 TOKENS = tuple(OFFSETS) + tuple(GROUNDS) + ('dimdialog', 'glow', 'glow2')
@@ -148,7 +149,7 @@ def current(prefix=BG_PREFIX):
 
 
 def reset(prefix=BG_PREFIX):
-    for name in ('colour', 'name', 'version', 'accent') + TOKENS + OSD:
+    for name in ('colour', 'name', 'version', 'accent', 'dark') + TOKENS + OSD:
         builtin('Skin.Reset(%s%s)' % (prefix, name))
     for name in RGB_TOKENS:
         builtin('Skin.Reset(%s%s.rgb)' % (prefix, name))
@@ -198,6 +199,10 @@ def apply(colour, label='', prefix=BG_PREFIX):
     if prefix == OSD_PREFIX:
         tokens.update(osd_tokens(colour))
         tokens['accent'] = accent_of(colour)  # district_filmcolour.py makes the OSD's accent tokens of it
+        if max(int(colour[i:i + 2], 16) for i in (0, 2, 4)) <= OSD_DARK:
+            tokens['dark'] = '1'
+        else:
+            builtin('Skin.Reset(%sdark)' % prefix)
     for name, value in tokens.items():
         builtin('Skin.SetString(%s%s,%s)' % (prefix, name, value))
     for name in RGB_TOKENS:
