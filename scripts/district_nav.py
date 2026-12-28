@@ -9,13 +9,13 @@ properties; a button is called by its number, "38" (place 8) or "60003" (own ite
     district.nav.gone         the name that went
     district.nav.ready        set once this has run; until then the bar shows the names in Skin.String(district.nav.start), the first
                               ones when Kodi ran last (empty: all), so that it looks right from the first picture on
-    district.nav.faded        1 .. 4 once Home has loaded: so many of the fades from the first name to the last are on (NavFade)
+    district.nav.faded        1 once Home has loaded: the names from the second on are fainter (NavFade)
 and for the button in place 1 .. 17 (p1 .. p17) and own item 1 .. 10 (o1 .. o10), with district.nav.<p1>. in front:
     right                     the names on show once the focus came to it from the left: it is the last one
     left                      the same from the right: it is the first one
     rightmove, rightgone, leftmove, leftgone    district.nav.move and .gone for that
     next                      the names that begin behind it: with them on show the focus comes from the right
-    at2 .. at5                the names on show when it is the second .. fifth of them (DS_NavFade: fainter from the first to the last)
+    at2 .. at5                the names on show when it is the second .. fifth of them (DS_NavFade: fainter than the first)
     pos                       its place, when the bar shows all names
 Runs in the host loop (district_host.py), which calls update() every few seconds and when Home opens, rest() with every tick.
 """
@@ -50,9 +50,7 @@ REST_LABEL = '$VAR[DSPy_NavRest]'
 LOADED_LABEL = '$VAR[DSPy_NavLoaded]'
 FADED = PREFIX + 'faded'
 START = PREFIX + 'start'
-STEPS = 4          # the fades in DS_NavFade
-STEP_EVERY = 0.4   # secs from one to the next; each takes 0.5
-PAUSE = 2.0        # secs from the last list that loaded to the first fade
+PAUSE = 2.0        # secs from the last list that loaded to the fade
 LOAD_MAX = 30.0    # a list that never ends (an add-on without an answer) does not hold it up for longer
 AWAY_MAX = 10.0    # Kodi started in another window
 LABELS = ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range(1, PLACES + 1)) \
@@ -72,39 +70,33 @@ def shown_at_once(widths, first, limit=WIDTH - SPARE):
 
 class NavFade:
     """Lets the names of the menu bar get fainter (DS_NavFade) once Home has loaded after Kodi's start: district.nav.faded
-    counts the fades that are on, STEPS in the end, which stays until Kodi quits."""
+    is then 1, until Kodi quits."""
 
     def __init__(self, home):
         self.home = home
-        value = home.getProperty(FADED)
-        self.step = int(value) if value.isdigit() else 0
+        self.done = bool(home.getProperty(FADED))
         self.began = self.since = None
-        self.due = 0.0
 
     @property
     def waiting(self):
-        """It is about to go on: the loop should not rest long."""
-        return self.step < STEPS and (self.step > 0 or self.since is not None)
+        """It is about to come: the loop should not rest long."""
+        return not self.done and self.since is not None
 
     def update(self, loaded, now):
         """loaded: what LOADED_LABEL just read."""
-        if self.step >= STEPS:
+        if self.done:
             return
-        if not self.step:
-            if self.began is None:
-                self.began = now
-            if loaded != '1':
-                self.since = None
-            elif self.since is None:
-                self.since = now
-            if (self.since is None or now - self.since < PAUSE) \
-                    and now - self.began < (LOAD_MAX if loaded else AWAY_MAX):
-                return
-        elif now < self.due:
+        if self.began is None:
+            self.began = now
+        if loaded != '1':
+            self.since = None
+        elif self.since is None:
+            self.since = now
+        if (self.since is None or now - self.since < PAUSE) \
+                and now - self.began < (LOAD_MAX if loaded else AWAY_MAX):
             return
-        self.step += 1
-        self.due = now + STEP_EVERY
-        self.home.setProperty(FADED, str(self.step))
+        self.done = True
+        self.home.setProperty(FADED, '1')
 
 
 class NavPages:

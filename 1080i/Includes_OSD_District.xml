@@ -454,12 +454,53 @@
 	</variable>
 	<!-- behind the cards: a soft gradient from the bottom, even over the whole width, 80 % at most. top: where it begins, 384 px above the card;
 	     it may end below the screen. Not over the music page on its lighter ground (NP_CoverPage) -->
+	<!-- the transparency of the Video OSD, the music OSD and the seek bar (Skin settings, 0-100 %, empty = 0): param clear of DSOSD_Veil and
+	     DSOSD_Card. Several layers lie over each other there, so the fades are not in even steps: at 50 % half of the picture shows through -->
+	<include name="DSOSD_Clear">
+		<definition>
+			<animation effect="fade" start="68" end="68" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),5)">Conditional</animation>
+			<animation effect="fade" start="57" end="57" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),10)">Conditional</animation>
+			<animation effect="fade" start="49" end="49" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),15)">Conditional</animation>
+			<animation effect="fade" start="43" end="43" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),20)">Conditional</animation>
+			<animation effect="fade" start="39" end="39" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),25)">Conditional</animation>
+			<animation effect="fade" start="34" end="34" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),30)">Conditional</animation>
+			<animation effect="fade" start="31" end="31" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),35)">Conditional</animation>
+			<animation effect="fade" start="27" end="27" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),40)">Conditional</animation>
+			<animation effect="fade" start="24" end="24" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),45)">Conditional</animation>
+			<animation effect="fade" start="21" end="21" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),50)">Conditional</animation>
+			<animation effect="fade" start="18" end="18" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),55)">Conditional</animation>
+			<animation effect="fade" start="16" end="16" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),60)">Conditional</animation>
+			<animation effect="fade" start="14" end="14" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),65)">Conditional</animation>
+			<animation effect="fade" start="11" end="11" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),70)">Conditional</animation>
+			<animation effect="fade" start="9" end="9" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),75)">Conditional</animation>
+			<animation effect="fade" start="7" end="7" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),80)">Conditional</animation>
+			<animation effect="fade" start="5" end="5" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),85)">Conditional</animation>
+			<animation effect="fade" start="4" end="4" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),90)">Conditional</animation>
+			<animation effect="fade" start="2" end="2" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),95)">Conditional</animation>
+			<animation effect="fade" start="0" end="0" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),100)">Conditional</animation>
+		</definition>
+	</include>
+	<include name="DSOSD_ClearVideo">
+		<include content="DSOSD_Clear"><param name="name" value="district.osd.clear"/></include>
+	</include>
+	<include name="DSOSD_ClearMusic">
+		<include content="DSOSD_Clear"><param name="name" value="district.mosd.clear"/></include>
+	</include>
+	<include name="DSOSD_ClearSeek">
+		<include content="DSOSD_Clear"><param name="name" value="district.seek.clear"/></include>
+	</include>
+	<!-- the other windows: always as they are -->
+	<include name="DSOSD_ClearNone">
+		<animation effect="fade" start="100" end="100" time="0" condition="false">Conditional</animation>
+	</include>
 	<include name="DSOSD_Veil">
+		<param name="clear">DSOSD_ClearNone</param>
 		<param name="top">140</param>
 		<param name="colour">DSOSD_FloorColour</param>
 		<definition>
 			<control type="group">
 				<visible>!$EXP[NP_CoverPage]</visible>
+				<include>$PARAM[clear]</include>
 				<control type="image">
 					<left>0</left>
 					<top>$PARAM[top]</top>
@@ -571,6 +612,7 @@
 		<param name="colour">DSOSD_CardColour</param>
 		<param name="line">DSOSD_CardLine</param>
 		<param name="blur">true</param>
+		<param name="clear">DSOSD_ClearNone</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -578,6 +620,7 @@
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<nested />
+				<include>$PARAM[clear]</include>
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
