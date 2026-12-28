@@ -13,9 +13,9 @@ Where the colour comes from
     chosen accent. $VAR[DSPy_TitleOn] says whether there is a title.
     The fullscreen video (with its OSD, while the OSD's colour is Automatic): the playing video's clearlogo, whether the OSD shows
     it or not; without one, or with one without colour, the default. Taken once at the start of the video.
-    One more colour has a source of its own (Tint); without a colour there it is the accent:
-        the clearlogo's (district.tint.logo.*): Home's buttons, the line in the menu bar, the focus ring of the cards and the marks
-        on them, of the logo on screen ($VAR[DSPy_ShownLogo]); a white, grey or black one has no colour
+    One more colour has a source of its own (Tint); without a logo it is the accent:
+        the clearlogo's (district.tint.logo.*): the buttons of Home and the video info, the line in the menu bar, the focus ring of
+        the cards and the marks on them, of the logo on screen ($VAR[DSPy_ShownLogo]); white for a white, grey or black one
     A logo is decoded once (small, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
     group with the largest share x colourfulness wins) and its colour is kept in memory and in
     special://profile/addon_data/skin.district/filmcolour.json.
@@ -60,7 +60,6 @@ TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
 OSDS = 'district.osdacc.'   # and for the video and music page with their OSDs: the accent of the OSD's own colour
 OSD_PANELS = 'district.osdfilm.'  # its panels, while the OSD's colour is Automatic (district_ground.AUTO): that of the playing video's clearlogo
-BUTTONS = 'district.tint.btn.'  # the glass buttons with the focus on Home and the info pages: the clearlogo's colour or white
 PAGE = 'district.page.'         # the page's ground in the film's colour (Includes_Common.xml, DS_FilmGround)
 PAGE_TOKENS = ('ground', 'glow', 'glow2')
 PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is; higher is lighter
@@ -121,7 +120,7 @@ SETTLE = 0.08
 DECODE_SETTLE = 0.25
 NO_LOGO_SETTLE = 0.6    # no logo for this long: there is none (it often comes in two steps, TMDb Helper's crop)
 NO_TITLE_SETTLE = 5.0   # Home without a title for this long: there is none (the spotlight may still be loading)
-WHITE_BUTTONS = {'accent': 'ffffffff', 'btntext': 'ffffffff'}  # for a white, grey or black logo (Tint.white)
+WHITE = 'ffffff'    # for a white, grey or black logo (Tint.white)
 TINT_RETRY = 10.0   # a logo that could not be read is tried again after that
 TINT_WAIT = 4.0     # how long a logo's colour is awaited (Tint)
 PLAIN_SETTLE = 0.15  # a list passes through a state without items while it changes
@@ -342,6 +341,12 @@ def interface(film, look):
     colours = palette(film, *look[:3])
     colours['btntext'] = button_text(colours['accent'][2:])
     return colours
+
+
+def white(look):
+    """The same tokens for a clearlogo without colour: white, on it the page colour."""
+    return {'accent': 'ff' + WHITE, 'accenttext': 'ff' + WHITE, 'btntext': 'ff' + WHITE, 'onaccent': 'ff' + look[1][0],
+            'halo': HALO_ALPHA + WHITE}
 
 
 def film_ground(film, ground, level):
@@ -609,14 +614,12 @@ class Fader:
 
 class Tint:
     """A colour of its own next to the accent, of the picture rest() is told, as Window(Home).Property(<prefix><token>). The
-    accent's film colour stands in without a picture, or for one without a colour; the buttons (buttons, district.tint.btn.*) are
-    white for that one. Read in a thread: Kodi may have to load it first."""
+    accent's film colour stands in without a picture; for one without a colour it is white. Read in a thread: Kodi may have to load it first."""
 
     def __init__(self, home, cache, prefix, none_settle):
         self.cache = cache
         self.none_settle = none_settle  # how long there must be no picture before the accent stands in
         self.fader = Fader(home, prefix)
-        self.buttons = Fader(home, BUTTONS)
         self.seen, self.since = None, 0.0
         self.rgb = None
         self.white = False        # the picture has no colour
@@ -669,19 +672,15 @@ class Tint:
         target = self.rgb or film, look, self.white
         if target != self.shown:
             self.shown = target
-            colours = interface(*target[:2])
-            self.fader.go(colours, instant)
-            self.buttons.go(WHITE_BUTTONS if self.white else {name: colours[name] for name in WHITE_BUTTONS}, instant)
+            self.fader.go(white(look) if self.white else interface(film if self.rgb is None else self.rgb, look), instant)
         self.fader.step()
-        self.buttons.step()
 
     @property
     def busy(self):
-        return self.fader.busy or self.buttons.busy
+        return self.fader.busy
 
     def clear(self):
         self.fader.clear()
-        self.buttons.clear()
 
 
 class Panels:
