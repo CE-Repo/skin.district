@@ -39,6 +39,7 @@ WRITERS = 3      # a show's or season's most frequent writers
 TOP = 3          # cast1 is one of the first so many, another one each time the item gets the focus
 KEEP = 300
 LOOK = 0.08      # seconds between two looks at the focused item
+REST_LOOK = 0.25 # the same while the library rests (no key for 15 s)
 SCROLL = 0.25    # focus changes closer than this are scrolling: an item not read yet waits until it rests
 WAIT = 6.0       # seconds the service is waited for
 LATE = 1.5       # and once it holds the item: for the names it adds a moment later
@@ -183,15 +184,17 @@ class Facts:
         self.due = False    # it is not written yet
         self.list = None    # the list looked at last
 
-    def wait(self, monitor, seconds):
-        """monitor.waitForAbort(seconds), writing a newly focused item meanwhile."""
-        end = time.time() + seconds
+    def wait(self, monitor, seconds, look=LOOK):
+        """monitor.waitForAbort(seconds), writing a newly focused item meanwhile. look: REST_LOOK until the focus moves."""
+        end, item = time.time() + seconds, self.item
         while True:
             self.check()
+            if self.item != item:
+                look = LOOK
             left = end - time.time()
             if left <= 0:
                 return monitor.abortRequested()
-            if monitor.waitForAbort(min(LOOK, left)):
+            if monitor.waitForAbort(min(look, left)):
                 return True
 
     def count(self, folder, items, left):

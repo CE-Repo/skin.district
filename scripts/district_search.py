@@ -35,6 +35,7 @@ the hits are there at once, back from a show too.
 """
 import sys
 import threading
+import time
 import traceback
 from urllib.parse import quote, quote_plus
 
@@ -86,6 +87,8 @@ TICK_LABELS = ('$VAR[DSPy_SearchOpen]', FIELD, 'System.CurrentControlID',
                'Window(Home).Property(%s)' % KEYS, 'Window(Home).Property(%s)' % FILTER,
                ) + tuple('Container(%d).NumItems' % row for row in ROWS)
 POLL = 0.05
+REST_POLL = 0.2   # nothing typed or moved for REST_AFTER seconds
+REST_AFTER = 5.0  # by then all timers of Search, which count POLL per tick, have run out
 SETTLE = 0.2
 RETURN_WAIT = 4.0  # how long the hits are awaited to go back to the last one
 ONLINE = 0.6
@@ -361,15 +364,19 @@ def main():
         if home.getProperty(GENRE_COUNT) in ('', '0'):
             threading.Thread(target=genres, args=(home,), name='district_genres').start()
         search = Search(home)
+        last, moved = None, time.time()
         while not monitor.abortRequested():
-            is_open, field, focus, keys, chosen, *counts = info_labels(*TICK_LABELS)
+            values = info_labels(*TICK_LABELS)
+            if values != last:
+                last, moved = values, time.time()
+            is_open, field, focus, keys, chosen, *counts = values
             if not is_open:
                 break
             if is_open == '1':
                 search.tick(field, focus, keys, chosen, counts)
             else:
                 search.search(HITS[0])
-            if monitor.waitForAbort(POLL):
+            if monitor.waitForAbort(POLL if time.time() - moved < REST_AFTER else REST_POLL):
                 break
     finally:
         home.clearProperty(LOCK)

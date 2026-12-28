@@ -37,7 +37,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the instance's code (this file, district_service.py, district_filmcolour.py and all they
 # import) and change the number in $EXP[DS_PyHostDown] with it
-REV = '170'
+REV = '171'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose focused item counts on Home (the spotlight or the focused row)
@@ -56,6 +56,9 @@ TICK = 0.1
 IDLE_AFTER = 3.0
 IDLE_TICK = 0.25
 REST_TICK = 0.5
+# the fullscreen video, no key for 15 s: nothing changes there; what does (the OSD opens, another video) wakes the loop
+WATCH_TICK = 1.0
+WAKE_LOOK = 0.1
 # Cycle fanart on: read every SLOW_EVERY seconds
 CYCLE_LABEL = '$VAR[DSPy_FanartCycle]'
 SLOW_EVERY = 5.0
@@ -521,13 +524,29 @@ class BackgroundBlur(MadePicture):
 
 
 class Events(xbmc.Monitor):
-    """Hands the windows' task requests (NotifyAll(district.run,...)) to district_service.Tasks at once."""
+    """Hands the windows' task requests (NotifyAll(district.run,...)) to district_service.Tasks at once. They and the
+    player's messages end a rest()."""
 
     def __init__(self, tasks=None):
         super().__init__()
         self.tasks = tasks
+        self.woken = False
+
+    def rest(self, seconds):
+        """waitForAbort(seconds) that a message ends early; asks Kodi nothing meanwhile."""
+        end = time.time() + seconds
+        while not self.woken:
+            left = end - time.time()
+            if left <= 0:
+                break
+            if self.waitForAbort(min(WAKE_LOOK, left)):
+                return True
+        self.woken = False
+        return self.abortRequested()
 
     def onNotification(self, sender, method, data):
+        if sender == RUN_SENDER or method.startswith('Player.'):
+            self.woken = True
         if sender == RUN_SENDER and self.tasks:
             self.tasks.poll()
 
@@ -882,7 +901,9 @@ def run(home, token, tasks=None):
                     online.clear()
                     next_info.clear()
         # the film colour, with the labels read this tick
-        film_busy = film.update(values[TICK_BASE + len(extra):], now)
+        film_values = values[TICK_BASE + len(extra):]
+        film_busy = film.update(film_values, now)
+        watching = idle == '1' and film_values[1] == 'player' and not film_busy
         if cycle_on and extra:
             fanart = values[TICK_BASE:TICK_BASE + len(extra)]
             key = fanart[-6:]
@@ -903,7 +924,9 @@ def run(home, token, tasks=None):
             wait = district_filmcolour.FRAME
         elif wait == REST_TICK and idle != '1':
             wait = IDLE_TICK  # a new focus is coloured quickly
-        if film_page:
+        if watching:
+            wait = WATCH_TICK
+        elif film_page:
             wait = min(wait, IDLE_TICK if idle == '1' else TICK)
         if blur.busy or blur.seen != blur.wanted:
             wait = min(wait, TICK)  # the colours come soon after the picture
@@ -911,7 +934,7 @@ def run(home, token, tasks=None):
             wait = min(wait, IDLE_TICK)  # the raw logo comes in time
         if nav_fade.waiting:
             wait = min(wait, TICK)  # the menu bar's fades follow each other evenly
-        if monitor.waitForAbort(wait):
+        if monitor.rest(wait) if watching else monitor.waitForAbort(wait):
             break
     quitting = home.getProperty(TOKEN) == token  # no newer run took over (Kodi quits)
     film.close(quitting)

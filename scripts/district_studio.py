@@ -843,7 +843,7 @@ def videos():
                 # new episodes, or another item in the focus without a key (the watched ones hidden): no rest
                 rest, *card = info_labels('$VAR[DSPy_LibRest]', *district_next.Card.LABELS)
                 if rest == '1' and not upnext.due(card):
-                    if facts.wait(monitor, mh.IDLE_TICK):
+                    if facts.wait(monitor, mh.IDLE_TICK, district_facts.REST_LOOK):
                         break
                     continue
                 resting = False
