@@ -1,26 +1,20 @@
-"""Film colour: the accent follows the focused film on Home, the info and person pages, in the fullscreen video with its OSD and the
-playing song on its page with the music OSD (Includes_District.xml, DSPyE_FilmPage). Every other
+"""Film colour: the accent follows the focused film on Home, the info pages and the fullscreen video with its OSD
+(Includes_District.xml, DSPyE_FilmPage). The person pages and the playing song's page with the music OSD have the chosen accent. Every other
 page (the libraries, add-ons, search, live TV ...) has the accent of the background colour, as the menus.
 
 It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
 and the ground of these pages (PAGE). Text stays as it is.
 
 Where the colour comes from
-    On Home, the video info, person pages: the fanart on screen or, in the lists, of the focused
-    item ($VAR[DSPy_TitleArt]; with Cycle fanart the one that is on now); without one the title's poster. $VAR[DSPy_TitleOn] says
-    whether there is a title.
-    The video info and person pages take their colours once per opening (FilmColour.once): what has the focus there, or artwork
-    that comes later, does not change them.
-    A person page has the colours of the video info it was opened from, the accent's and the clearlogo's (FilmColour.info);
-    opened from elsewhere those of its picture.
-    Elsewhere: the focused item's artwork, fanart first (SOURCE: fanart, the
-    show's fanart, poster, thumb; albums, songs and artists: their thumb first). On Home the item is the one of
-    Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row), elsewhere ListItem; while the video
-    info is open (Window(Home).Property(district.art.info)) it is the info's own item.
+    The video info: only the clearlogo on screen ($VAR[DSPy_ShownLogo]); without one, or with a white, grey or black one, the
+    chosen accent. It is taken once per opening: the first logo stays until the page closes.
+    Person pages and the playing song's page with the music OSD: always the chosen accent.
+    Home: the fanart on screen ($VAR[DSPy_TitleArt]; with Cycle fanart the one that is on now), without one the title's own
+    artwork (SOURCE: fanart, the show's fanart, poster, thumb; albums, songs and artists: their thumb first). The item is the
+    one of Container(TMDbHelper.WidgetContainer) (the spotlight or the focused row). $VAR[DSPy_TitleOn] says whether there is a
+    title.
     Only the fullscreen video (with its OSD) takes the playing video's: its poster (else fanart), as it is, not
     blurred (COVER), without any usable picture the chosen accent; taken once at the start of the video.
-    On the page of the playing song with the music OSD it is the cover, also where there is a fanart: its colour as it is, not blurred, the one its focus
-    ring has (COVER).
     Elsewhere what counts is the picture blurred (blurred), so the accent is a colour that fills a good part of it. Pictures with see-through parts (channel logos, icons) are taken as they are.
     One more colour has a source of its own (Tint); without a colour there it is the accent:
         the clearlogo's (district.tint.logo.*): Home's buttons, the line in the menu bar, the focus ring of the cards and the marks
@@ -74,7 +68,6 @@ BUTTONS = 'district.tint.btn.'  # the glass buttons with the focus on Home and t
 PAGE = 'district.page.'         # the page's ground in the film's colour (Includes_Common.xml, DS_FilmGround)
 PAGE_TOKENS = ('ground', 'glow', 'glow2')
 PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is; higher is lighter
-INFO_KEPT = 4.0             # seconds after an info page in which a person page still counts as opened from it
 PAGE_CHROMA = 0.5           # how colourful it is, of the most sRGB allows at its lightness (at 100 % colour intensity)
 PAGE_PALE = 0.4             # the least of that, for the palest film
 # beside a white or light grey edge the ground is a lighter grey: its glow at the most (the white text still reads on it)
@@ -117,13 +110,13 @@ BACKS = ('0e0e0e', '242423', '2f2e2c')   # ground, surface, raised (colors/defau
 # 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
 PLAIN = '$VAR[DSPy_Plain]'
 # the title the page shows (Includes_District.xml): '1', 'info', 'person', 'player', 'song', 'wait' or '' (a page without
-# one), and its fanart, or its cover for 'song'
+# one), and Home's fanart
 TITLE_LABELS = ('$VAR[DSPy_TitleOn]', '$VAR[DSPy_TitleArt]')
 SOURCE = ('Art(fanart)', 'Art(tvshow.fanart)', 'Art(poster)', 'Art(tvshow.poster)', 'Art(thumb)')
 SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'
 # which opening of the video info or a person page it is, '' while none is open (DialogVideoInfo.xml)
 OPENED = 'Window(Home).Property(district.info.opened)'
-ONCE_WAIT = 1.0     # so long an opened page may still get its fanart, or another logo; then its colours stand
+ONCE_WAIT = 1.0     # so long an info page waits for its clearlogo before it shows the chosen accent
 MUSIC_SOURCE = ('Art(thumb)', 'Art(album.thumb)', 'Art(fanart)')
 MUSIC_TYPES = ('album', 'song', 'artist')
 EDGE = 'edge:'     # the cache key's start for the colour of a fanart's left edge (edge_colour)
@@ -852,7 +845,7 @@ class FilmColour:
         self.dialogs = Fader(home, DIALOGS)
         self.osds = Fader(home, OSDS)
         self.osd = None  # read_settings: the OSD accent's fallback, backs and level, and whether it is the film's
-        self.osd_film = None  # the playing video's or song's colour
+        self.osd_film = None  # the playing video's colour
         self.osd_panels = Panels(home, OSD_PANELS)
         self.player = xbmc.Player()
         self.panels = Panels(home, PANELS)
@@ -873,9 +866,8 @@ class FilmColour:
         # (nothing more read for them)
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
         self.fanart = False  # the title's picture is a fanart (source)
-        self.info, self.info_at = None, 0.0  # (accent's colour, clearlogo's, edge's, is the logo white) of the last video info, for the person pages
-        # the info page's opening (OPENED), since when, its picture (source, fanart, title) and its logo: None until they stand (once)
-        self.opened, self.opened_at, self.once_picture, self.once_logo = '', 0.0, None, None
+        # the info page's opening (OPENED), since when, and its clearlogo: None until there is one
+        self.opened, self.opened_at, self.once_logo = '', 0.0, None
         self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done (read)
         self.played_file, self.played_art, self.player_rgb, self.art_until = '', '', None, 0.0
         home.clearProperty(RECHECK)
@@ -908,13 +900,9 @@ class FilmColour:
         """The colour of the clearlogo; values: the last of labels(), without them nothing changes."""
         waiting = False
         if values and not still:
-            shown = values[0] if self.once_logo is None else self.once_logo
+            shown = self.once_logo or values[0]
             logo = LOGO + shown
             waiting = self.logo.rest(shown, now, logo in self.reading and logo not in self.found)
-            # no logo: one may still come from TMDb Helper
-            if self.opened and self.once_logo is None and not waiting \
-                    and now - max(self.opened_at, self.logo.since) >= (ONCE_WAIT if shown else TINT_WAIT):
-                self.once_logo = shown
         self.show_tints()
         return waiting or self.logo.busy
 
@@ -960,30 +948,16 @@ class FilmColour:
         self.show()
 
     def source(self, page, values):
-        """The picture to take the colour from ('' for a title without one), None without any; on the playing song's page with COVER
-        before it. page: DSPy_TitleOn; values: of labels(), without PLAIN and that."""
+        """The picture to take Home's colour from ('' for a title without one), None without any.
+        values: of labels(), without PLAIN and DSPy_TitleOn."""
         fanart, values, dbtype = values[0], values[1:-1], values[-1]
         n = len(SOURCE)
-        cover = page == 'song'
-        # the page's fanart or cover, else the item's own artwork
-        music = cover or dbtype in MUSIC_TYPES
-        picture = fanart or next(filter(None, values[n:] if music else values[:n]), '')
-        title = dbtype in TITLE_TYPES or page == 'song'
+        picture = fanart or next(filter(None, values[n:] if dbtype in MUSIC_TYPES else values[:n]), '')
+        title = dbtype in TITLE_TYPES
         if not (picture or title):
             return None
         self.title = title
-        self.fanart = not cover and bool(picture) and picture in (fanart,) + tuple(values[:2])
-        return COVER + picture if cover and picture else picture
-
-    def once(self, page, values, now):
-        """source() for an info or person page: the first fanart of this opening, without one after ONCE_WAIT what there is
-        then; it stays until the page closes."""
-        if self.once_picture is None:
-            picture = self.source(page, values)
-            if picture is None or not self.fanart and now - self.opened_at < ONCE_WAIT:
-                return None
-            self.once_picture = picture, self.fanart, self.title
-        picture, self.fanart, self.title = self.once_picture
+        self.fanart = bool(picture) and picture in (fanart,) + tuple(values[:2])
         return picture
 
     def player_colour(self, now):
@@ -1030,46 +1004,36 @@ class FilmColour:
         """values: what the loop read for labels(); returns True while something moves (the loop then ticks fast)."""
         values, tints, opened = values[:-2], values[-2:-1], ''.join(values[-1:])
         if opened != self.opened:
-            self.opened, self.opened_at, self.once_picture, self.once_logo = opened, now, None, None
-        busy = self.accent(values, now)
+            self.opened, self.opened_at, self.once_logo = opened, now, None
         still = not values or values[0] == 'menu' or values[1] == 'wait'
-        person = not still and values[1] == 'person' and self.info
-        if person:
-            self.logo.rgb, self.logo.white = self.info[1], self.info[3]
-        busy = self.tints(tints, still or person, now) or busy
-        if values:
-            self.keep_info(values[1], still, now)
-        return busy
-
-    def keep_info(self, page, still, now):
-        if page == 'info' and not still:
-            self.info = (self.seen_rgb, self.logo.rgb, self.seen_edge, self.logo.white) \
-                if self.done and self.seen_rgb else None
-        elif page not in ('info', 'person', 'wait') and now - self.info_at > INFO_KEPT:
-            self.info = None
-        if page in ('info', 'person', 'wait'):
-            self.info_at = now
+        logo = ''.join(tints)
+        if self.opened and not still and values[1] == 'info':
+            self.once_logo = self.once_logo or logo or None
+            logo = self.once_logo or ''
+        busy = self.accent(values, logo, now)
+        return self.tints(tints, still, now) or busy
 
     def edge_of(self, picture):
         colour = self.cache.get(EDGE + picture)
         return None if colour == NO_COLOUR else colour
 
-    def accent(self, values, now):
+    def accent(self, values, logo, now):
+        """logo: the clearlogo on screen, on the info page the one of this opening."""
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
-        once = bool(self.opened) and page in ('info', 'person')
-        kept = None
-        if page == 'person':
-            kept = self.info[0] if self.info and plain != 'menu' else None
-            page = '1' if kept or values[2] or self.once_picture else 'wait'  # values[2]: its picture
         still = plain == 'menu' or page == 'wait'  # a dialog over any page, or a title still to come: nothing changes
+        default = False  # the page has the chosen accent
         if still:
             plain = ''
+        elif page == 'info' and logo:
+            value, self.title, self.fanart = LOGO + logo, True, False
+        elif page == 'info' and now - self.opened_at < ONCE_WAIT:
+            still, plain = True, ''  # its logo may still come: the colour stays until then
+        elif page in ('info', 'person', 'song'):
+            default = True
         elif values and plain != '1':
-            value = self.once(page, values[2:], now) if once else self.source(page, values[2:])
-            if once and not kept and self.once_picture is None:  # its fanart may still come: the colour stays until then
-                still = True
+            value = self.source(page, values[2:])
         rgb = edge = None
         current = playing_file(self.player)
         if current:
@@ -1083,8 +1047,8 @@ class FilmColour:
         player = bool(self.player_rgb) and page == 'player' and not still  # the video is in front: its colour
         if player:
             rgb, plain, self.seen = self.player_rgb, '', None
-        elif kept:
-            rgb, edge, plain, self.seen, self.done = kept, self.info[2], '', None, True
+        elif default:
+            rgb, plain, self.seen = NEUTRAL, '', None
         elif plain == '1':
             if not self.plain_since:
                 self.plain_since = now
@@ -1101,7 +1065,7 @@ class FilmColour:
                     pending = rested < TINT_WAIT  # after that it is still taken, but not looked for with every frame
                 else:
                     rgb, self.done = known or (self.cache.get(self.seen) if self.seen else None), True
-                    if not rgb and self.title and not self.cache.broken:
+                    if rgb == NO_COLOUR or not rgb and self.title and not self.cache.broken:
                         rgb = NEUTRAL
                     self.seen_rgb, self.seen_edge = rgb, self.edge_of(self.seen) if rgb and self.fanart else None
                     edge = self.seen_edge
@@ -1113,7 +1077,7 @@ class FilmColour:
             self.page_rgb, self.page_edge, self.from_player = rgb, edge, False
         elif self.from_player and not still and not pending:  # left the video for a page without a colour: the last page's again
             rgb, edge, self.from_player = self.page_rgb or NEUTRAL, self.page_edge, False
-        osd_film = self.player_rgb if current else rgb if page == 'song' and rgb else self.osd_film
+        osd_film = self.player_rgb if current else None if page == 'song' else self.osd_film
         if osd_film != self.osd_film:
             self.osd_film = osd_film
             self.show_osd()
