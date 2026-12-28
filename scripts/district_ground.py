@@ -37,7 +37,7 @@ BLACK = '000000'
 OSD_DARKEST = '101010'  # nothing darker for the OSD (too_dark)
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
 HEX_TILE_EMPTY = '00000000'
-AUTO = 'auto'               # the OSD's colour: that of the playing film's cover (district_filmcolour.py)
+AUTO = 'auto'               # the OSD's colour: that of the playing video's clearlogo (district_filmcolour.py)
 AUTO_TILE = '01000000'      # its tile, drawn as a word (DialogColorPicker.xml)
 
 BG_PREFIX = 'district.bg.'
@@ -159,7 +159,7 @@ def reset(prefix=BG_PREFIX):
 
 
 def automatic(prefix):
-    """The colour of the playing film's cover: nothing derived is stored, the host makes it."""
+    """The colour of the playing video's clearlogo: nothing derived is stored, the host makes it."""
     reset(prefix)
     builtin('Skin.SetString(%scolour,%s)' % (prefix, AUTO))
     builtin('Skin.SetString(%sversion,%s)' % (prefix, PALETTE_VERSION))
