@@ -104,7 +104,27 @@
 				<height>$PARAM[icon]</height>
 				<aspectratio scalediffuse="false">scale</aspectratio>
 				<texture background="true" diffuse="masks/square_round8_48.png">$VAR[DS_RowIcon]</texture>
+				<visible>!$EXP[DS_RowSymbol]</visible>
 			</control>
+			<!-- a symbol, not a picture: with the other symbols, on the row with the focus with its text -->
+			<control type="image">
+				<left>22</left>
+				<top>$PARAM[icon_y]</top>
+				<width>$PARAM[icon]</width>
+				<height>$PARAM[icon]</height>
+				<texture colordiffuse="$VAR[DS_IconInkFull]">$VAR[DS_RowIcon]</texture>
+				<visible>$EXP[DS_RowSymbol] + [!$PARAM[focused] | !Control.HasFocus($PARAM[id])]</visible>
+			</control>
+			<include content="DS_Nest" condition="$PARAM[focused]">
+				<control type="image">
+					<left>22</left>
+					<top>$PARAM[icon_y]</top>
+					<width>$PARAM[icon]</width>
+					<height>$PARAM[icon]</height>
+					<texture colordiffuse="$VAR[DS_GlassText]">$VAR[DS_RowIcon]</texture>
+					<visible>$EXP[DS_RowSymbol] + Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</include>
 			<control type="label">
 				<left>90</left>
 				<top>0</top>
@@ -314,6 +334,7 @@
 	</variable>
 	<!-- no picture of its own: nothing, or only one of Kodi's Default*.png, which the skin does not have -->
 	<expression name="DS_RowNoArt">[String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)] + String.IsEmpty(ListItem.Art(poster)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
+	<expression name="DS_RowSymbol">ListItem.IsParentFolder | [$EXP[DS_RowNoArt] + [Window.IsActive(games) | Window.IsActive(favouritesbrowser) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(music) | ListItem.IsFolder | Window.IsActive(pictures) | Window.IsActive(videos)]]</expression>
 	<variable name="DS_RowIcon">
 		<value condition="ListItem.IsParentFolder">district/icons/back_l.png</value>
 		<value condition="$EXP[DS_RowNoArt] + Window.IsActive(games)">district/icons/gamepad_l.png</value>

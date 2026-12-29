@@ -341,7 +341,7 @@ PILL = '''			<control type="button" id="{id}">
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
 				<texturenofocus/>
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
-				<textcolor>$VAR[DS_NavInkOff]</textcolor>
+				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
 					<param name="key" value="o{n}"/>
 					<param name="lit" value="Control.HasFocus({id})"/>

@@ -11,8 +11,6 @@ the default background (DEFAULT) stores nothing: colors/defaults.xml.
 import colorsys
 import re
 
-import xbmcgui
-
 from district_common import builtin, skin_string
 
 DEFAULT = 'b0b0b0'   # a light grey, that of the OSD's gradient (DSOSD_BlurColour)
