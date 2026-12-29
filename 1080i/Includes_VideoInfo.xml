@@ -1248,6 +1248,8 @@
 		<param name="right1_if">false</param>
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
+		<param name="right3">noop</param>
+		<param name="right3_if">false</param>
 		<definition>
 			<onleft condition="$PARAM[left1_if]">$PARAM[left1]</onleft>
 			<onleft condition="$PARAM[left2_if]">$PARAM[left2]</onleft>
@@ -1255,6 +1257,7 @@
 			<onleft condition="$PARAM[left4_if]">$PARAM[left4]</onleft>
 			<onright condition="$PARAM[right1_if]">$PARAM[right1]</onright>
 			<onright condition="$PARAM[right2_if]">$PARAM[right2]</onright>
+			<onright condition="$PARAM[right3_if]">$PARAM[right3]</onright>
 			<onup>noop</onup>
 			<include>VidInfo_DownRows</include>
 		</definition>
@@ -1374,6 +1377,9 @@
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
 				<include content="VidInfo_ButtonNav">
+					<!-- the first of the row: on to the last one, "More" -->
+					<param name="left1" value="9010"/>
+					<param name="left1_if" value="true"/>
 					<param name="right1" value="$PARAM[right1]"/>
 					<param name="right1_if" value="$PARAM[right1_if]"/>
 					<param name="right2" value="$PARAM[right2]"/>
@@ -1398,6 +1404,8 @@
 		<param name="right1_if">false</param>
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
+		<param name="right3">noop</param>
+		<param name="right3_if">false</param>
 		<definition>
 			<!-- as wide as its word, the measures of Home's buttons (Home_HeroButtons), so they stand in the same place -->
 			<control type="button" id="$PARAM[id]">
@@ -1428,6 +1436,8 @@
 					<param name="right1_if" value="$PARAM[right1_if]"/>
 					<param name="right2" value="$PARAM[right2]"/>
 					<param name="right2_if" value="$PARAM[right2_if]"/>
+					<param name="right3" value="$PARAM[right3]"/>
+					<param name="right3_if" value="$PARAM[right3_if]"/>
 				</include>
 				<visible>$PARAM[visible]</visible>
 			</control>
@@ -1452,6 +1462,7 @@
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>$PARAM[onclick2]</onclick>
+				<nested/>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
@@ -2394,6 +2405,13 @@
 				<param name="left3_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidInfo_ShowPlay]"/>
 				<param name="left4" value="9012"/>
 				<param name="left4_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidView_IsFolderType]"/>
+				<!-- the last one: on to the first -->
+				<param name="right1" value="9"/>
+				<param name="right1_if" value="$EXP[VidInfo_ShowResume]"/>
+				<param name="right2" value="8"/>
+				<param name="right2_if" value="$EXP[VidInfo_ShowPlay]"/>
+				<param name="right3" value="9012"/>
+				<param name="right3_if" value="$EXP[VidView_IsFolderType]"/>
 				<param name="label" value="$LOCALIZE[31206]"/>
 			</include>
 		</control>
@@ -2679,6 +2697,8 @@
 				<param name="onclick" value="Dialog.Close(all,true)"/>
 				<param name="onclick2" value="$VAR[VidInfo_CollectionAction]"/>
 				<param name="visible" value="!String.IsEmpty(ListItem.SetID)"/>
+				<!-- endless: the first and the last one lead to each other; Kodi goes on past those that are not there -->
+				<onleft>9021</onleft>
 			</include>
 			<!-- TMDb Helper: choose a player (also for titles outside the library), the seasons of a show outside the library -->
 			<include content="VidInfo_MoreButton">
@@ -2749,6 +2769,7 @@
 				<param name="label" value="$LOCALIZE[31066]"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,refresh_details,$VAR[VidInfo_ScriptIdent])"/>
 				<param name="visible" value="$EXP[DS_TMDbH] + [$EXP[VidInfo_TmdbMovieOrShow]]"/>
+				<onright>443</onright>
 			</include>
 			<control type="image">
 				<width>80</width>

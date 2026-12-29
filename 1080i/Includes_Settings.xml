@@ -290,11 +290,13 @@
 	<!-- a category; the first of a group brings the group's name (heading) and, but for the topmost, a line above it. The name takes
 	     as much room as a button, so the column always scrolls by whole buttons and shows none cut off -->
 	<include name="Dlg_SkinCategory">
+		<param name="page">true</param>
 		<definition>
 			<control type="group">
 				<width>360</width>
 				<height>settings_cat_h</height>
 				<include content="Dlg_SkinCategoryButton">
+					<param name="page" value="$PARAM[page]"/>
 					<param name="id" value="$PARAM[id]"/>
 					<param name="label" value="$PARAM[label]"/>
 					<param name="key" value="$PARAM[key]"/>
@@ -341,7 +343,9 @@
 			</control>
 		</definition>
 	</include>
+	<!-- page: false = only a button (Reset, 9553), it leaves the page as it is; with the focus on it no category is marked -->
 	<include name="Dlg_SkinCategoryButton">
+		<param name="page">true</param>
 		<param name="top">0</param>
 		<definition>
 			<control type="group">
@@ -354,7 +358,7 @@
 					<width>360</width>
 					<height>settings_cat_h</height>
 					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
-					<visible>String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key]) + !Control.HasFocus($PARAM[id])</visible>
+					<visible>String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key]) + !Control.HasFocus($PARAM[id]) + !Control.HasFocus(9553)</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -372,7 +376,7 @@
 					<label/>
 					<texturefocus/>
 					<texturenofocus/>
-					<onfocus>SetProperty(district.skincat,$PARAM[key],home)</onfocus>
+					<onfocus condition="$PARAM[page]">SetProperty(district.skincat,$PARAM[key],home)</onfocus>
 					<!-- OK: the settings of this category back to their defaults, after a question -->
 					<onclick>RunScript(special://skin/scripts/district_reset.py,$PARAM[key])</onclick>
 					<onup>$PARAM[onup]</onup>
@@ -401,7 +405,7 @@
 					<font>ui_28_semibold</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$PARAM[label]</label>
-					<visible>!Control.HasFocus($PARAM[id]) + String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key])</visible>
+					<visible>!Control.HasFocus($PARAM[id]) + String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key]) + !Control.HasFocus(9553)</visible>
 				</control>
 				<control type="label">
 					<left>28</left>
@@ -412,7 +416,7 @@
 					<font>ui_28</font>
 					<textcolor>$VAR[DS_Ink2]</textcolor>
 					<label>$PARAM[label]</label>
-					<visible>!Control.HasFocus($PARAM[id]) + !String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key])</visible>
+					<visible>!Control.HasFocus($PARAM[id]) + [!String.IsEqual(Window(Home).Property(district.skincat),$PARAM[key]) | Control.HasFocus(9553)]</visible>
 				</control>
 			</control>
 		</definition>
@@ -3000,6 +3004,7 @@
 		<value condition="Control.HasFocus(9770)">$LOCALIZE[31790]</value>
 		<value condition="Control.HasFocus(9791) | Control.HasFocus(9792) | Control.HasFocus(9793)">$LOCALIZE[31984]</value>
 		<value condition="Control.HasFocus(9681) | Control.HasFocus(9682) | Control.HasFocus(9683) | Control.HasFocus(9684) | Control.HasFocus(9685) | Control.HasFocus(9686) | Control.HasFocus(9687) | Control.HasFocus(9688) | Control.HasFocus(9689) | Control.HasFocus(9690)">$LOCALIZE[31805]</value>
+		<value condition="Control.HasFocus(9553)">$LOCALIZE[31653].[CR][CR]$LOCALIZE[31316].</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.skincat),menu) + !Control.HasFocus(9554)">$LOCALIZE[31007]</value>
 		<value condition="Control.HasFocus(9721) | Control.HasFocus(9722)">$LOCALIZE[31169]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.skincat),rows) + !Control.HasFocus(9555)">$LOCALIZE[31833]</value>
@@ -3022,7 +3027,6 @@
 		<value condition="Control.HasFocus(9545)">$LOCALIZE[31243][CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9542)">$LOCALIZE[31124].[CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9557)">$LOCALIZE[31523].[CR][CR]$LOCALIZE[31952]</value>
-		<value condition="Control.HasFocus(9553)">$LOCALIZE[31639].[CR][CR]$LOCALIZE[31316].</value>
 		<value condition="Control.HasFocus(9554)">$LOCALIZE[31338][CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9555)">$LOCALIZE[31950][CR][CR]$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(9558)">$LOCALIZE[31829][CR][CR]$LOCALIZE[31952]</value>
@@ -3032,7 +3036,6 @@
 		<value condition="Control.HasFocus(9544)">[B]$LOCALIZE[31615][/B][CR]$LOCALIZE[31634].</value>
 		<value condition="Control.HasFocus(9596)">[B]$LOCALIZE[31970][/B][CR]$LOCALIZE[31971].</value>
 		<value condition="Control.HasFocus(9526)">[B]$LOCALIZE[31175][/B][CR]$LOCALIZE[31322].</value>
-		<value condition="Control.HasFocus(9561)">[B]$LOCALIZE[31420][/B][CR]$LOCALIZE[31421].</value>
 		<value condition="Control.HasFocus(9520)">[B]$LOCALIZE[31077][/B][CR]$LOCALIZE[31082].</value>
 		<value condition="Control.HasFocus(9500)">[B]$LOCALIZE[31026][/B][CR]$LOCALIZE[31046].</value>
 		<value condition="Control.HasFocus(9521)">[B]$LOCALIZE[31055][/B][CR]$LOCALIZE[31648].</value>
@@ -3088,7 +3091,6 @@
 		<value condition="Control.HasFocus(9516)">[B]$LOCALIZE[31339][/B][CR]$LOCALIZE[31521].</value>
 		<value condition="Control.HasFocus(9517)">[B]$LOCALIZE[31349][/B][CR]$LOCALIZE[31522].</value>
 		<value condition="Control.HasFocus(9515)">[B]$LOCALIZE[31195][/B][CR]$LOCALIZE[31025].</value>
-		<value condition="Control.HasFocus(9541)">[B]$LOCALIZE[31059][/B][CR]$LOCALIZE[31653].</value>
 		<value condition="Control.HasFocus(9533)">[B]$LOCALIZE[31862][/B][CR]$LOCALIZE[31864]</value>
 		<value condition="Control.HasFocus(9513)">[B]$LOCALIZE[31988][/B][CR]$LOCALIZE[31989].[CR][CR]$LOCALIZE[31645].</value>
 		<value>$LOCALIZE[31654].</value>

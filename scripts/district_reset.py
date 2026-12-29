@@ -66,7 +66,7 @@ SWITCHES = {
 }
 STRINGS = {
     'colours': ['district.colour.intensity',
-                'district.ring.alpha', 'district.ring.alpha.hex', 'district.btn.tint', 'district.btn.tint.hex'],
+                'district.ring.alpha', 'district.ring.alpha.hex'],
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate', 'district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info',
                   'district.blurbg.blur'],
