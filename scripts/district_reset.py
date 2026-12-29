@@ -15,6 +15,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_ground  # noqa: E402
+import district_owncolour  # noqa: E402
 import district_spoiler  # noqa: E402
 from district_common import builtin, loc, skin_string  # noqa: E402
 from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NAV_BOOL, NAV_DEFAULT,  # noqa: E402
@@ -65,8 +66,7 @@ SWITCHES = {
                                               'district.pill.yearonly'],
 }
 STRINGS = {
-    'colours': ['district.colour.intensity',
-                'district.ring.alpha', 'district.ring.alpha.hex'],
+    'colours': [name for key in district_owncolour.KEYS for name in district_owncolour.names(key)],
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate', 'district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info',
                   'district.blurbg.blur'],
@@ -115,7 +115,8 @@ def reset(category):
             builtin('Skin.Reset(%s)' % name)
     if category == 'colours':
         district_ground.reset()
-        district_ground.reset(district_ground.OSD_PREFIX)
+    elif category in district_ground.TARGETS:
+        district_ground.reset(district_ground.TARGETS[category])
     elif category == 'online' and not skin_string('district.fanart.cycle'):  # on by default (district.defaults4)
         builtin('Skin.SetString(district.fanart.cycle,on)')
     elif category == 'ratings':
@@ -133,7 +134,8 @@ def reset_all():
         builtin('Skin.SetBool(%s)' % name)
     builtin('Skin.SetString(district.fanart.cycle,on)')
     district_ground.reset()
-    district_ground.reset(district_ground.OSD_PREFIX)
+    for prefix in district_ground.TARGETS.values():
+        district_ground.reset(prefix)
     builtin('ReloadSkin()')
 
 

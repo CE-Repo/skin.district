@@ -579,6 +579,40 @@
 			</include>
 		</definition>
 	</include>
+	<!-- a row with a colour: a disc of it and its name; OK opens the picker -->
+	<include name="Dlg_SkinColour">
+		<definition>
+			<include content="Dlg_SkinRow">
+				<param name="id" value="$PARAM[id]"/>
+				<param name="label" value="$PARAM[label]"/>
+				<param name="hint" value="$PARAM[hint]"/>
+				<control type="button" id="$PARAM[id]">
+					<include>Dlg_SkinRowButton</include>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onback>$PARAM[back]</onback>
+					<onleft>SetFocus($PARAM[back])</onleft>
+					<onright>noop</onright>
+					<onclick>$PARAM[onclick]</onclick>
+				</control>
+				<control type="image">
+					<left>540</left>
+					<top>28</top>
+					<width>44</width>
+					<height>44</height>
+					<texture colordiffuse="$VAR[DS_Line2]">district/circle_48.png</texture>
+				</control>
+				<control type="image">
+					<left>544</left>
+					<top>32</top>
+					<width>36</width>
+					<height>36</height>
+					<texture colordiffuse="$PARAM[colour]">district/circle_40.png</texture>
+				</control>
+				<include content="Dlg_SkinRowValue"><param name="label" value="$PARAM[name]"/></include>
+			</include>
+		</definition>
+	</include>
 	<!-- the value at the right end of a row -->
 	<include name="Dlg_SkinRowValue">
 		<param name="enable">true</param>
@@ -618,24 +652,6 @@
 			<onclick condition="$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]">Skin.SetString($PARAM[name],$PARAM[hi])</onclick>
 			<onright condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name],$PARAM[hi])</onright>
 			<onleft condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_hi] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreater(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLessOrEqual(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name],$PARAM[lo])</onleft>
-		</definition>
-	</include>
-	<!-- the same for an opacity: its alpha byte goes with it as Skin.String(name.hex) (Includes_District.xml) -->
-	<include name="Dlg_SliderStepAlpha">
-		<param name="at_lo">false</param>
-		<param name="at_hi">false</param>
-		<definition>
-			<include content="Dlg_SliderStep">
-				<param name="id" value="$PARAM[id]"/>
-				<param name="name" value="$PARAM[name]"/>
-				<param name="lo" value="$PARAM[lo]"/>
-				<param name="hi" value="$PARAM[hi]"/>
-				<param name="at_lo" value="$PARAM[at_lo]"/>
-				<param name="at_hi" value="$PARAM[at_hi]"/>
-			</include>
-			<onclick condition="$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]">Skin.SetString($PARAM[name].hex,$PARAM[hi_hex])</onclick>
-			<onright condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_lo] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreaterOrEqual(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLess(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name].hex,$PARAM[hi_hex])</onright>
-			<onleft condition="Control.HasFocus($PARAM[id]) + [$PARAM[at_hi] | [!String.IsEmpty(Skin.String($PARAM[name])) + Integer.IsGreater(Skin.String($PARAM[name]),$PARAM[lo]) + Integer.IsLessOrEqual(Skin.String($PARAM[name]),$PARAM[hi])]]">Skin.SetString($PARAM[name].hex,$PARAM[lo_hex])</onleft>
 		</definition>
 	</include>
 	<include name="Dlg_SliderTrack">
@@ -1018,7 +1034,7 @@
 					<top>-2</top>
 					<width>904</width>
 					<height>104</height>
-					<texture border="16" colordiffuse="$VAR[DS_Accent]">focus/outline_3_round.png</texture>
+					<texture border="16" colordiffuse="$VAR[DS_FocusLine]">focus/outline_3_round.png</texture>
 				</control>
 			</control>
 			<control type="label">
@@ -2894,7 +2910,7 @@
 							<top>-2</top>
 							<right>-2</right>
 							<height>76</height>
-							<texture border="16" colordiffuse="$VAR[DS_Accent]">focus/outline_3_round.png</texture>
+							<texture border="16" colordiffuse="$VAR[DS_FocusLine]">focus/outline_3_round.png</texture>
 						</control>
 					</control>
 					<control type="image">
@@ -3034,9 +3050,17 @@
 		<value condition="Control.HasFocus(9549)">$LOCALIZE[31130][CR][CR]$LOCALIZE[31952]</value>
 		<!-- the rows: their name and what they do -->
 		<value condition="Control.HasFocus(9544)">[B]$LOCALIZE[31615][/B][CR]$LOCALIZE[31634].</value>
-		<value condition="Control.HasFocus(9596)">[B]$LOCALIZE[31970][/B][CR]$LOCALIZE[31971].</value>
-		<value condition="Control.HasFocus(9526)">[B]$LOCALIZE[31175][/B][CR]$LOCALIZE[31322].</value>
-		<value condition="Control.HasFocus(9520)">[B]$LOCALIZE[31077][/B][CR]$LOCALIZE[31082].</value>
+		<value condition="Control.HasFocus(9596)">[B]$LOCALIZE[31615][/B][CR]$LOCALIZE[31971].</value>
+		<value condition="Control.HasFocus(9597)">[B]$LOCALIZE[31615][/B][CR]$LOCALIZE[31608].</value>
+		<value condition="Control.HasFocus(9598)">[B]$LOCALIZE[31615][/B][CR]$LOCALIZE[31609].</value>
+		<value condition="Control.HasFocus(9505)">[B]$LOCALIZE[31639][/B][CR]$LOCALIZE[31732].[CR][CR]$LOCALIZE[31611]</value>
+		<value condition="Control.HasFocus(9506)">[B]$LOCALIZE[31640][/B][CR]$LOCALIZE[31733].[CR][CR]$LOCALIZE[31611]</value>
+		<value condition="Control.HasFocus(9528)">[B]$LOCALIZE[31819][/B][CR]$LOCALIZE[31836].[CR][CR]$LOCALIZE[31611]</value>
+		<value condition="Control.HasFocus(9507)">[B]$LOCALIZE[31641][/B][CR]$LOCALIZE[31753].[CR][CR]$LOCALIZE[31611]</value>
+		<value condition="Control.HasFocus(9508)">[B]$LOCALIZE[31642][/B][CR]$LOCALIZE[31755].[CR][CR]$LOCALIZE[31611]</value>
+		<value condition="Control.HasFocus(9509)">[B]$LOCALIZE[31643][/B][CR]$LOCALIZE[31766].[CR][CR]$LOCALIZE[31611]</value>
+		<value condition="Control.HasFocus(9512)">[B]$LOCALIZE[31700][/B][CR]$LOCALIZE[31771].[CR][CR]$LOCALIZE[31611]</value>
+		<value condition="Control.HasFocus(9518)">[B]$LOCALIZE[31701][/B][CR]$LOCALIZE[31774].[CR][CR]$LOCALIZE[31611]</value>
 		<value condition="Control.HasFocus(9500)">[B]$LOCALIZE[31026][/B][CR]$LOCALIZE[31046].</value>
 		<value condition="Control.HasFocus(9521)">[B]$LOCALIZE[31055][/B][CR]$LOCALIZE[31648].</value>
 		<value condition="Control.HasFocus(9539)">[B]$LOCALIZE[31325][/B][CR]$LOCALIZE[31754].</value>

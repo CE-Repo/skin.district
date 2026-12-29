@@ -2083,6 +2083,7 @@
 	<!-- the line under the focused menu item -->
 	<!-- in the clearlogo's colour (DS_LogoAccent), see-through: 50 % (80), more than the buttons with the focus, as it is so thin -->
 	<variable name="DS_NavLine">
+		<value condition="!String.IsEmpty(Skin.String(district.own.nav))">80$INFO[Skin.String(district.own.nav)]</value>
 		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">80$INFO[Window(Home).Property(district.tint.logo.accent.rgb)]</value>
 		<value condition="$EXP[DS_DlgPalette]">80$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">80$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
@@ -2215,8 +2216,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- focus ring and hero outline opacity (Skin settings > Colours > Focus frame opacity, Skin.String(district.ring.alpha):
-	     0-100 % in steps of 5, empty = 60) is the alpha of their colour, DS_AccentRing (Includes_District.xml) -->
+	<!-- focus ring and hero outline: their opacity (60 %) is the alpha of their colour, DS_AccentRing (Includes_District.xml) -->
 	<!-- the focus ring looks like the hero's outline (Includes_Home.xml, Home_Hero): one faint accent line around the
 	     box, no glow and no gap in the card's colour (that one stayed opaque on see-through cards) -->
 	<include name="DS_FocusRingImages">
@@ -2251,7 +2251,7 @@
 				<top>focus_out</top>
 				<right>focus_out</right>
 				<bottom>focus_out</bottom>
-				<texture border="16" colordiffuse="$VAR[DS_Accent]">focus/outline_3_round.png</texture>
+				<texture border="16" colordiffuse="$VAR[DS_FocusLine]">focus/outline_3_round.png</texture>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
@@ -2480,7 +2480,7 @@
 			<top>5</top>
 			<width>35</width>
 			<height>35</height>
-			<visible>$EXP[ShowUnwatchedMarkers] + $EXP[ListItemIsVideoFile] + ListItem.IsResumable</visible>
+			<visible>$EXP[ShowProgressMarkers] + $EXP[ListItemIsVideoFile] + ListItem.IsResumable</visible>
 			<include>DS_RingBase</include>
 			<include content="DS_RingArcs">
 				<param name="value" value="ListItem.PercentPlayed"/>
@@ -2560,7 +2560,7 @@
 		<!-- bg: the chip's texture, 28 or 32 -->
 		<param name="bg">28</param>
 		<param name="border">8</param>
-		<param name="glass">$VAR[DS_BtnGlass]</param>
+		<param name="glass">$VAR[DS_BadgeFill]</param>
 		<param name="left">10</param>
 		<param name="stars_w">122</param>
 		<param name="stars_h">22</param>
@@ -2723,29 +2723,29 @@
 	<include name="DS_BadgeFace">
 		<height>28</height>
 		<font>district_caps_16</font>
-		<texturefocus border="8" colordiffuse="$VAR[DS_BtnGlass]">district/badge_28.png</texturefocus>
-		<texturenofocus border="8" colordiffuse="$VAR[DS_BtnGlass]">district/badge_28.png</texturenofocus>
+		<texturefocus border="8" colordiffuse="$VAR[DS_BadgeFill]">district/badge_28.png</texturefocus>
+		<texturenofocus border="8" colordiffuse="$VAR[DS_BadgeFill]">district/badge_28.png</texturenofocus>
 	</include>
 	<include name="DS_BadgeFaceBig">
 		<height>36</height>
 		<font>district_caps_22</font>
-		<texturefocus border="9" colordiffuse="$VAR[DS_BtnGlass]">district/badge_32.png</texturefocus>
-		<texturenofocus border="9" colordiffuse="$VAR[DS_BtnGlass]">district/badge_32.png</texturenofocus>
+		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturefocus>
+		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturenofocus>
 	</include>
 	<!-- the library's card on the left is drawn at 94.5 %: this one is there 10 % smaller than Big elsewhere -->
 	<include name="DS_BadgeFaceLib">
 		<height>34</height>
 		<font>district_caps_21</font>
-		<texturefocus border="9" colordiffuse="$VAR[DS_BtnGlass]">district/badge_32.png</texturefocus>
-		<texturenofocus border="9" colordiffuse="$VAR[DS_BtnGlass]">district/badge_32.png</texturenofocus>
+		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturefocus>
+		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturenofocus>
 	</include>
 	<!-- the OSD: the same faint glass as its buttons (DSOSD_Button) -->
 	<!-- as large as on Home (DS_BadgeFaceBig) -->
 	<include name="DS_BadgeFaceOsd">
 		<height>36</height>
 		<font>district_caps_22</font>
-		<texturefocus border="9" colordiffuse="$VAR[DS_OsdGlass]">district/badge_32.png</texturefocus>
-		<texturenofocus border="9" colordiffuse="$VAR[DS_OsdGlass]">district/badge_32.png</texturenofocus>
+		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFillOsd]">district/badge_32.png</texturefocus>
+		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFillOsd]">district/badge_32.png</texturenofocus>
 	</include>
 	<include name="DS_BadgeGlass">
 		<param name="label"></param>
@@ -2753,7 +2753,7 @@
 		<param name="max">520</param>
 		<param name="pad">10</param>
 		<param name="size"></param>
-		<param name="ink">e6ffffff</param>
+		<param name="ink">$VAR[DS_BtnInk]</param>
 		<definition>
 			<control type="button">
 				<width max="$PARAM[max]">auto</width>
@@ -3425,7 +3425,7 @@
 				<width>720</width>
 				<height>40</height>
 				<font>district_plot_28</font>
-				<textcolor>D1FFFFFF</textcolor>
+				<textcolor>$VAR[DS_InkSoft]</textcolor>
 				<label>$VAR[Plot_Line_$PARAM[key]_$PARAM[set]]</label>
 				<visible>$EXP[Plot_Has_$PARAM[key]_$PARAM[set]]</visible>
 			</control>

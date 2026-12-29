@@ -26,9 +26,7 @@ the accent of the background colour, also over a page with the film's: it has pr
 
 How the accent is built (palette)
     In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
-    with a chroma of Skin.String(district.colour.intensity) (Skin settings > Colours > Colour intensity, 0-100 %,
-    empty = DEFAULT_INTENSITY) of the most sRGB allows there: 100 % is HIGHEST_INTENSITY of it, 0 %
-    a pale one (LOWEST_INTENSITY of it), never a grey. How much the film's hue shows follows its colourfulness:
+    with a chroma of INTENSITY of the most sRGB allows there. How much the film's hue shows follows its colourfulness:
     a black and white or grey picture leaves the chosen accent colour (it goes with the background colour:
     district_ground.accent_of). Last, the accent is lightened where it would read below 3:1 on the backgrounds
     (also the global background colour of district_ground.py); the text on it is the page colour or white, whichever
@@ -58,8 +56,10 @@ log = logger('district_filmcolour')
 PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
-OSDS = 'district.osdacc.'   # and for the video and music page with their OSDs: the accent of the OSD's own colour
-OSD_PANELS = 'district.osdfilm.'  # its panels, while the OSD's colour is Automatic (district_ground.AUTO): that of the playing video's clearlogo
+# and for the video and music page with their OSDs: the accents of the OSDs' own colours, by where these are stored (district_ground.TARGETS)
+OSDS = {'district.osdbg.': 'district.osdacc.', 'district.mosdbg.': 'district.mosdacc.', 'district.seekbg.': 'district.seekacc.'}
+OSD_KEYS = ('colour', 'accent', 'ground', 'surface', 'raised')
+OSD_PANELS = 'district.osdfilm.'  # its panels, while the Video OSD's or the seek bar's colour is Automatic (district_ground.AUTO): that of the playing video's clearlogo
 PAGE = 'district.page.'         # the page's ground in the film's colour (Includes_Common.xml, DS_FilmGround)
 PAGE_TOKENS = ('ground', 'glow', 'glow2')
 PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is; higher is lighter
@@ -74,12 +74,8 @@ DEFAULT = 'b0b0b0'
 # the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
 # (darker would not read on black, lighter turns pastel)
 ACCENT_L = (0.64, 0.80)
-# colour intensity slider (0-100 %): share of the most chroma sRGB has at that lightness and hue, from LOWEST_INTENSITY
-# (0 %) to HIGHEST_INTENSITY (100 %; all of it would be glaring)
-INTENSITY = 'district.colour.intensity'
-LOWEST_INTENSITY = 0.3
-HIGHEST_INTENSITY = 0.85
-DEFAULT_INTENSITY = HIGHEST_INTENSITY
+# share of the most chroma sRGB has at that lightness and hue (all of it would be glaring)
+INTENSITY = 0.85
 # how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
 # stays, above GREY_TO the film's hue shows fully, in between they are blended
 GREY_FROM = 0.02
@@ -128,11 +124,10 @@ PLAIN_SETTLE = 0.15  # a list passes through a state without items while it chan
 FADE = 0.3
 FRAME = 0.075
 
-# the settings, read every few seconds in one call: the intensity, the chosen accent, the global background
-SETTINGS_LABELS = ('Skin.String(%s)' % INTENSITY, 'Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
+# the settings, read every few seconds in one call: the chosen accent, the global background
+SETTINGS_LABELS = ('Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
                    'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)',
-                   'Skin.String(district.osdbg.colour)', 'Skin.String(district.osdbg.accent)', 'Skin.String(district.osdbg.ground)',
-                   'Skin.String(district.osdbg.surface)', 'Skin.String(district.osdbg.raised)')
+                   *('Skin.String(%s%s)' % (prefix, key) for prefix in OSDS for key in OSD_KEYS))
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
 
@@ -306,26 +301,17 @@ def cusp(h):
     return _CUSP[key]
 
 
-def intensity(value):
-    """The slider's value (Skin.String(district.colour.intensity)) as LOWEST_INTENSITY-HIGHEST_INTENSITY."""
-    try:
-        share = max(0.0, min(1.0, int(value) / 100.0))
-    except (TypeError, ValueError):
-        return DEFAULT_INTENSITY
-    return LOWEST_INTENSITY + (HIGHEST_INTENSITY - LOWEST_INTENSITY) * share
-
-
 def button_text(rgb, white=0.45):
     """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white
     (as district_accent.button_text)."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
-def palette(film, fallback=DEFAULT, backs=BACKS, level=DEFAULT_INTENSITY):
+def palette(film, fallback=DEFAULT, backs=BACKS, level=INTENSITY):
     """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
-    backgrounds backs (ground, surface, raised), at the colour intensity level (LOWEST_INTENSITY-HIGHEST_INTENSITY)."""
+    backgrounds backs (ground, surface, raised), at the colour intensity level."""
     L, a, b = lab(fallback)
-    own = L, a * level, b * level  # the slider sets how vivid this one is as well
+    own = L, a * level, b * level
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
     hue = film_hue(film)
     L = max(ACCENT_L[0], min(ACCENT_L[1], cusp(hue)))
@@ -718,8 +704,8 @@ class FilmColour:
         self.cache = ColourCache(kinds=(LOGO,))
         self.fader = Fader(home)
         self.dialogs = Fader(home, DIALOGS)
-        self.osds = Fader(home, OSDS)
-        self.osd = None  # read_settings: the OSD accent's fallback, backs and level, and whether it is the film's
+        self.osds = [Fader(home, prefix) for prefix in OSDS.values()]
+        self.osd = None  # read_settings, for each of OSDS: the accent's fallback, backs and level, and whether it is the film's
         self.osd_film = None  # the playing video's colour
         self.osd_panels = Panels(home, OSD_PANELS)
         self.player = xbmc.Player()
@@ -742,16 +728,17 @@ class FilmColour:
         self.show(instant=True)  # the last film's colour at once (after a restart)
 
     def read_settings(self):
-        level, colour, bg, ground, surface, raised, osd_colour, *osd = info_labels(*SETTINGS_LABELS)
-        osd_accent, *osd_backs = (clean(c) for c in osd)
-        self.osd = osd_accent or DEFAULT, tuple(osd_backs) if all(osd_backs) else BACKS, intensity(level), \
-            osd_colour == 'auto'
+        colour, bg, ground, surface, raised, *osd = info_labels(*SETTINGS_LABELS)
+        self.osd = []
+        for start in range(0, len(osd), len(OSD_KEYS)):
+            accent, *own = (clean(c) for c in osd[start + 1:start + len(OSD_KEYS)])
+            self.osd.append((accent or DEFAULT, tuple(own) if all(own) else BACKS, INTENSITY, osd[start] == 'auto'))
         backs = BACKS
         if bg:
             stored = tuple(clean(c) for c in (ground, surface, raised))
             if all(stored):
                 backs = stored
-        return intensity(level), clean(colour) or DEFAULT, backs, clean(bg) or GROUND
+        return INTENSITY, clean(colour) or DEFAULT, backs, clean(bg) or GROUND
 
     def look(self):
         """The settings the colours are made with: palette()'s fallback, backs and level, and the background colour."""
@@ -790,12 +777,13 @@ class FilmColour:
             self.home.clearProperty(PANELS_ON)
 
     def show_osd(self):
-        fallback, backs, level, auto = self.osd
-        film, panels = NEUTRAL, osd_colours(self.osd_film, level) if auto and self.osd_film else {}
-        if panels:
-            film = self.osd_film
-            backs = tuple(panels[name][2:] for name in ('ground', 'surface', 'raised'))
-        self.osds.go(interface(film, (fallback, backs, level)), instant=True)
+        panels = osd_colours(self.osd_film, self.osd[0][2]) if self.osd_film and any(osd[3] for osd in self.osd) else {}
+        for fader, (fallback, backs, level, auto) in zip(self.osds, self.osd):
+            film = NEUTRAL
+            if auto and panels:
+                film = self.osd_film
+                backs = tuple(panels[name][2:] for name in ('ground', 'surface', 'raised'))
+            fader.go(interface(film, (fallback, backs, level)), instant=True)
         self.osd_panels.show(panels)
 
     def settings(self, recheck=False):
@@ -950,7 +938,8 @@ class FilmColour:
         if quitting:
             self.fader.clear()
             self.dialogs.clear()
-            self.osds.clear()
+            for fader in self.osds:
+                fader.clear()
             self.osd_panels.show({})
             self.logo.clear()
             self.home.clearProperty(PANELS_ON)

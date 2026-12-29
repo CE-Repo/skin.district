@@ -187,8 +187,8 @@
 		<param name="genre_on">$EXP[DSOSD_On_genre]</param>
 		<!-- face: DS_BadgeFace<face>, glass: the same for the stars -->
 		<param name="face"></param>
-		<param name="ink">e6ffffff</param>
-		<param name="glass">15ffffff</param>
+		<param name="ink">$VAR[DS_BtnInk]</param>
+		<param name="glass">$VAR[DS_BadgeFill]</param>
 		<definition>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
@@ -444,8 +444,10 @@
 	<!-- behind cast and crew in the Video OSD: the dark ground of the OSD colour, which lets
 	     the picture through at the top and is solid further down -->
 	<variable name="DSOSD_FloorColour">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.osdfilm.ground))">$INFO[Window(Home).Property(district.osdfilm.ground)]</value>
-		<value condition="!String.IsEmpty(Skin.String(district.osdbg.ground))">$INFO[Skin.String(district.osdbg.ground)]</value>
+		<value condition="[$EXP[DS_OsdAuto]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.ground))">$INFO[Window(Home).Property(district.osdfilm.ground)]</value>
+		<value condition="[$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekbg.ground))">$INFO[Skin.String(district.seekbg.ground)]</value>
+		<value condition="[$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdbg.ground))">$INFO[Skin.String(district.mosdbg.ground)]</value>
+		<value condition="[$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdbg.ground))">$INFO[Skin.String(district.osdbg.ground)]</value>
 		<value>ff0e0e0e</value>
 	</variable>
 	<!-- the edge of the cards: grey, 2 % -->
@@ -791,13 +793,29 @@
 	<!-- on it a gradient (osd_gradient.png, without a colour of its own) in the chosen OSD colour (scripts/district_ground.py, OSD), by default in grey, 15 % in the four corners, 11 % in the middle.
 	     Always as large as the highest card (mask_osd_card_1888x860: its upper corners), it ends below the screen as they do -->
 	<variable name="DSOSD_BlurColour">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.osdfilm.osdglow))">$INFO[Window(Home).Property(district.osdfilm.osdglow)]</value>
-		<value condition="!String.IsEmpty(Skin.String(district.osdbg.osdglow))">$INFO[Skin.String(district.osdbg.osdglow)]</value>
+		<value condition="[$EXP[DS_OsdAuto]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.osdglow))">$INFO[Window(Home).Property(district.osdfilm.osdglow)]</value>
+		<value condition="[$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekbg.osdglow))">$INFO[Skin.String(district.seekbg.osdglow)]</value>
+		<value condition="[$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdbg.osdglow))">$INFO[Skin.String(district.mosdbg.osdglow)]</value>
+		<value condition="[$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdbg.osdglow))">$INFO[Skin.String(district.osdbg.osdglow)]</value>
 		<value>44b0b0b0</value>
 	</variable>
 	<!-- the accent colour of the OSD (seek bar, "Paused", focused button, focus ring): as DS_GlassFocus, but a little brighter,
 	     35 % (59) instead of 26 % -->
 	<variable name="DSOSD_Glass">
+		<value condition="!String.IsEmpty(Skin.String(district.own.btn))">59$INFO[Skin.String(district.own.btn)]</value>
+		<value>$VAR[DSOSD_GlassAuto]</value>
+	</variable>
+	<variable name="DSOSD_GlassBadge">
+		<value condition="!String.IsEmpty(Skin.String(district.own.badge))">59$INFO[Skin.String(district.own.badge)]</value>
+		<value>$VAR[DSOSD_GlassAuto]</value>
+	</variable>
+	<variable name="DSOSD_GlassBar">
+		<value condition="!String.IsEmpty(Skin.String(district.own.bar))">59$INFO[Skin.String(district.own.bar)]</value>
+		<value>$VAR[DSOSD_GlassAuto]</value>
+	</variable>
+	<variable name="DSOSD_GlassAuto">
+		<value condition="$EXP[DS_OsdPaletteSeek]">59$INFO[Window(Home).Property(district.seekacc.accent.rgb)]</value>
+		<value condition="$EXP[DS_OsdPaletteMusic]">59$INFO[Window(Home).Property(district.mosdacc.accent.rgb)]</value>
 		<value condition="$EXP[DS_OsdPalette]">59$INFO[Window(Home).Property(district.osdacc.accent.rgb)]</value>
 		<value condition="$EXP[DS_DlgPalette]">59$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
 		<value condition="$EXP[DS_ArtPalette]">59$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
@@ -806,13 +824,17 @@
 	</variable>
 	<!-- the colour of the card as one sees it, solid: below the glass where something else would shine through -->
 	<variable name="DSOSD_Solid">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.osdfilm.osdsolid))">$INFO[Window(Home).Property(district.osdfilm.osdsolid)]</value>
-		<value condition="!String.IsEmpty(Skin.String(district.osdbg.osdsolid))">$INFO[Skin.String(district.osdbg.osdsolid)]</value>
+		<value condition="[$EXP[DS_OsdAuto]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.osdsolid))">$INFO[Window(Home).Property(district.osdfilm.osdsolid)]</value>
+		<value condition="[$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekbg.osdsolid))">$INFO[Skin.String(district.seekbg.osdsolid)]</value>
+		<value condition="[$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdbg.osdsolid))">$INFO[Skin.String(district.mosdbg.osdsolid)]</value>
+		<value condition="[$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdbg.osdsolid))">$INFO[Skin.String(district.osdbg.osdsolid)]</value>
 		<value>ff202020</value>
 	</variable>
 	<variable name="DSOSD_CardColour">
-		<value condition="!String.IsEmpty(Window(Home).Property(district.osdfilm.osdcard))">$INFO[Window(Home).Property(district.osdfilm.osdcard)]</value>
-		<value condition="!String.IsEmpty(Skin.String(district.osdbg.osdcard))">$INFO[Skin.String(district.osdbg.osdcard)]</value>
+		<value condition="[$EXP[DS_OsdAuto]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.osdcard))">$INFO[Window(Home).Property(district.osdfilm.osdcard)]</value>
+		<value condition="[$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekbg.osdcard))">$INFO[Skin.String(district.seekbg.osdcard)]</value>
+		<value condition="[$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdbg.osdcard))">$INFO[Skin.String(district.mosdbg.osdcard)]</value>
+		<value condition="[$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdbg.osdcard))">$INFO[Skin.String(district.osdbg.osdcard)]</value>
 		<value>f0282828</value>
 	</variable>
 	<!-- a panel's card on it (DSOSD_PanelCard): black, 10 % -->
@@ -916,10 +938,10 @@
 					<height>36</height>
 					<font>district_caps_22</font>
 					<textoffsetx>$PARAM[pad]</textoffsetx>
-					<texturefocus border="9" colordiffuse="$VAR[DSOSD_Glass]">district/badge_32.png</texturefocus>
-					<texturenofocus border="9" colordiffuse="$VAR[DSOSD_Glass]">district/badge_32.png</texturenofocus>
-					<textcolor>$VAR[DS_GlassText]</textcolor>
-					<disabledcolor>$VAR[DS_GlassText]</disabledcolor>
+					<texturefocus border="9" colordiffuse="$VAR[DSOSD_GlassBadge]">district/badge_32.png</texturefocus>
+					<texturenofocus border="9" colordiffuse="$VAR[DSOSD_GlassBadge]">district/badge_32.png</texturenofocus>
+					<textcolor>$VAR[DS_BadgeText]</textcolor>
+					<disabledcolor>$VAR[DS_BadgeText]</disabledcolor>
 					<align>$PARAM[align]</align>
 					<aligny>center</aligny>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
@@ -1056,8 +1078,8 @@
 				<include content="DSOSD_LeadSlot" condition="$PARAM[tech] + ![$PARAM[hide]]"/>
 				<include content="DSOSD_Pills">
 					<param name="face" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="glass" value="$VAR[DS_OsdGlass]"/>
+					<param name="ink" value="$VAR[DS_Ink]"/>
+					<param name="glass" value="$VAR[DS_BadgeFillOsd]"/>
 					<param name="tech" value="$PARAM[tech]"/>
 					<param name="cut" value="![$PARAM[hide]] + $EXP[DSOSD_LineCut2]"/>
 					<param name="genre" value="$PARAM[genre]"/>
@@ -1066,7 +1088,7 @@
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="size" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
+					<param name="ink" value="$VAR[DS_Ink]"/>
 					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
 					<param name="visible" value="$EXP[DSOSD_On_chapter] + $PARAM[meta] + $PARAM[chapter] + ![![$PARAM[hide]] + $EXP[DSOSD_LineCut]]"/>
 				</include>
@@ -1674,7 +1696,7 @@
 				<width>200%</width>
 				<height>200%</height>
 				<info>Player.ProgressCache</info>
-				<texturebg border="10,0,10,0" colordiffuse="$VAR[DS_OsdGlass]">district/track_10_2x.png</texturebg>
+				<texturebg border="10,0,10,0" colordiffuse="$VAR[DS_OsdTrack]">district/track_10_2x.png</texturebg>
 				<midtexture border="10,0,10,0" colordiffuse="12ffffff">district/track_10_2x.png</midtexture>
 				<visible>!$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
@@ -1698,7 +1720,7 @@
 				<height>200%</height>
 				<info>Player.SeekBar</info>
 				<texturebg border="10,0,10,0" colordiffuse="clear">district/track_10_2x.png</texturebg>
-				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Glass]">district/track_10_2x.png</midtexture>
+				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_GlassBar]">district/track_10_2x.png</midtexture>
 				<visible>!$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
@@ -1709,7 +1731,7 @@
 				<width>200%</width>
 				<height>200%</height>
 				<info>PVR.EpgEventProgress</info>
-				<texturebg border="10,0,10,0" colordiffuse="$VAR[DS_OsdGlass]">district/track_10_2x.png</texturebg>
+				<texturebg border="10,0,10,0" colordiffuse="$VAR[DS_OsdTrack]">district/track_10_2x.png</texturebg>
 				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Solid]">district/track_10_2x.png</midtexture>
 				<visible>$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
@@ -1721,7 +1743,7 @@
 				<height>200%</height>
 				<info>PVR.EpgEventProgress</info>
 				<texturebg border="10,0,10,0" colordiffuse="clear">district/track_10_2x.png</texturebg>
-				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_Glass]">district/track_10_2x.png</midtexture>
+				<midtexture border="10,0,10,0" colordiffuse="$VAR[DSOSD_GlassBar]">district/track_10_2x.png</midtexture>
 				<visible>$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
@@ -1759,8 +1781,8 @@
 	     is a line of its own under it, with the same texts unseen for the same places -->
 	<include name="DSOSD_TimeLine">
 		<param name="ink">$VAR[DS_Ink]</param>
-		<param name="chip">$VAR[DSOSD_Glass]</param>
-		<param name="chip_ink">$VAR[DS_GlassText]</param>
+		<param name="chip">$VAR[DSOSD_GlassBadge]</param>
+		<param name="chip_ink">$VAR[DS_BadgeText]</param>
 		<param name="chapter">true</param>
 		<param name="state">$EXP[DSOSD_HasState]</param>
 		<param name="visible">true</param>
@@ -1867,8 +1889,8 @@
 				</include>
 				<include content="DSOSD_Pills">
 					<param name="face" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="glass" value="$VAR[DS_OsdGlass]"/>
+					<param name="ink" value="$VAR[DS_Ink]"/>
+					<param name="glass" value="$VAR[DS_BadgeFillOsd]"/>
 					<param name="tech" value="Player.HasVideo"/>
 					<param name="meta" value="Player.HasVideo"/>
 					<param name="names" value="$PARAM[names]"/>
@@ -1878,7 +1900,7 @@
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="size" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
+					<param name="ink" value="$VAR[DS_Ink]"/>
 					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
 					<param name="visible" value="[$PARAM[chapter]]"/>
 				</include>
@@ -1910,8 +1932,8 @@
 				</include>
 				<include content="DSOSD_Pills">
 					<param name="face" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
-					<param name="glass" value="$VAR[DS_OsdGlass]"/>
+					<param name="ink" value="$VAR[DS_Ink]"/>
+					<param name="glass" value="$VAR[DS_BadgeFillOsd]"/>
 					<param name="tech" value="Player.HasVideo"/>
 					<param name="meta" value="Player.HasVideo"/>
 					<param name="names" value="$PARAM[names]"/>
@@ -1922,7 +1944,7 @@
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="size" value="Osd"/>
-					<param name="ink" value="ffffffff"/>
+					<param name="ink" value="$VAR[DS_Ink]"/>
 					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
 					<param name="visible" value="[$PARAM[chapter]] + !$EXP[DSOSD_RowCut]"/>
 				</include>

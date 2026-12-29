@@ -1,6 +1,6 @@
 """Background colour (Skin settings > Colours), from Kodi's colour picker: the colour of every window and, with it, the accent.
 
-RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>[,osd])
+RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>[,<osd|mosd|seek>])
 
 Default: PETROL, stored like every colour (Home.xml: refresh). The grey of the OSD (GREY) stores no colour, only the
 version, which tells it from "nothing chosen yet": colors/defaults.xml holds what derive() and accent_of() give for it.
@@ -10,7 +10,8 @@ The panels, cards and lines are derived from it as well (PANELS, OFFSETS); store
 (AARRGGBB) and district.bg.<ground|surface|raised>.rgb. Includes_District.xml picks them up while $EXP[DS_BgPalette] is true
 (district.bg.colour set, last).
 The accent is the same hue, light and soft (accent_of), stored by district_accent.py.
-With osd: the colour of the OSDs, a setting of its own with the same tiles (Skin.String(district.osdbg.<token>), $EXP[DS_OsdNow]).
+With osd, mosd, seek: the background of the Video OSD, the music OSD and the seek bar, a setting of its own each with the same tiles
+(Skin.String(district.<osdbg|mosdbg|seekbg>.<token>), $EXP[DS_OsdNow]).
 A colour too light for white text is darkened (lightness only) until it reads.
 """
 import colorsys
@@ -40,8 +41,13 @@ AUTO = 'auto'               # the OSD's colour: that of the playing video's clea
 AUTO_TILE = '01000000'      # its tile, drawn as a word (DialogColorPicker.xml)
 
 BG_PREFIX = 'district.bg.'
-OSD_PREFIX = 'district.osdbg.'    # the OSD's colour, chosen in the same way; its default is BLACK, always stored (Home.xml: refresh)
-TITLES = {BG_PREFIX: 31615, OSD_PREFIX: 31970}
+# the colours of the OSDs, chosen in the same way; their default is BLACK, always stored (Home.xml: refresh)
+OSD_PREFIX = 'district.osdbg.'
+MOSD_PREFIX = 'district.mosdbg.'
+SEEK_PREFIX = 'district.seekbg.'
+TARGETS = {'osd': OSD_PREFIX, 'mosd': MOSD_PREFIX, 'seek': SEEK_PREFIX}
+AUTOMATIC = (OSD_PREFIX, SEEK_PREFIX)   # these can be AUTO: music has no clearlogo
+TITLES = {BG_PREFIX: 31615, OSD_PREFIX: 31970, MOSD_PREFIX: 31420, SEEK_PREFIX: 31421}
 # the chosen colour's share in the page's ground and in what the panels, cards and lines are stepped from
 GROUND = 0.45
 PANELS = 0.85
@@ -145,7 +151,7 @@ def accent_of(colour):
 
 
 def current(prefix=BG_PREFIX):
-    return clean(skin_string(prefix + 'colour')) or (BLACK if prefix == OSD_PREFIX else GREY)
+    return clean(skin_string(prefix + 'colour')) or (GREY if prefix == BG_PREFIX else BLACK)
 
 
 def clear(prefix):
@@ -156,10 +162,10 @@ def clear(prefix):
 
 
 def reset(prefix=BG_PREFIX):
-    if prefix == OSD_PREFIX:
-        apply(BLACK, loc(31635), prefix)
-    else:
+    if prefix == BG_PREFIX:
         apply(PETROL, loc(31289), prefix)
+    else:
+        apply(BLACK, loc(31635), prefix)
 
 
 def automatic(prefix):
@@ -199,7 +205,7 @@ def is_dark(colour):
 def store(colour, prefix):
     """The tokens derived from the colour."""
     tokens = derive(colour)
-    if prefix == OSD_PREFIX:
+    if prefix != BG_PREFIX:
         tokens.update(osd_tokens(colour))
         tokens['accent'] = accent_of(colour)  # district_filmcolour.py makes the OSD's accent tokens of it
         if is_dark(colour):
@@ -283,7 +289,7 @@ def pick(prefix=BG_PREFIX):
         return
     colour = current(prefix)
     tiles = palette_tiles()
-    if prefix == OSD_PREFIX:  # room for Automatic (48 tiles): without District, nearly the black beside it
+    if prefix != BG_PREFIX:  # room for Automatic (48 tiles): without District, nearly the black beside it
         tiles = [(loc(31635), BLACK), (loc(31334), GREY)] + [tile for tile in tiles if tile[1] not in (BLACK, GREY, DISTRICT)]
     known = {rgb: name for name, rgb in reversed(tiles)}
     tiles[0] = ('%s %s' % (tiles[0][0], loc(31185)), tiles[0][1])  # the default
@@ -291,7 +297,7 @@ def pick(prefix=BG_PREFIX):
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]
     selected = ('ff' + colour) if colour in known else hex_tile
-    if prefix == OSD_PREFIX:  # after the default
+    if prefix in AUTOMATIC:  # after the default
         items.insert(2, xbmcgui.ListItem(loc(31972), AUTO_TILE, offscreen=True))
         if skin_string(prefix + 'colour') == AUTO:
             selected = AUTO_TILE
@@ -323,10 +329,19 @@ def refresh():
             district_accent.reset()
         else:
             reset()
-    if skin_string(OSD_PREFIX + 'colour') == AUTO and skin_string(OSD_PREFIX + 'version') != PALETTE_VERSION:
-        automatic(OSD_PREFIX)
-    if not skin_string(OSD_PREFIX + 'colour'):
-        reset(OSD_PREFIX)
+    shared, name = skin_string(OSD_PREFIX + 'colour'), skin_string(OSD_PREFIX + 'name')
+    for prefix in TARGETS.values():
+        stored = skin_string(prefix + 'colour')
+        # the music OSD and the seek bar had the colour of the Video OSD before they got their own
+        colour = stored or shared
+        if colour == AUTO and prefix in AUTOMATIC:
+            if not stored or skin_string(prefix + 'version') != PALETTE_VERSION:
+                automatic(prefix)
+        elif not stored:
+            if clean(colour):
+                apply(clean(colour), name, prefix)
+            else:
+                reset(prefix)
     for prefix in TITLES:
         colour = clean(skin_string(prefix + 'colour'))
         if colour and skin_string(prefix + 'version') != PALETTE_VERSION:
@@ -337,7 +352,7 @@ def main(args):
     if args and args[0] == 'refresh':
         refresh()
         return
-    prefix = OSD_PREFIX if 'osd' in args else BG_PREFIX
+    prefix = TARGETS.get(args[1], BG_PREFIX) if len(args) > 1 else BG_PREFIX
     (reset if args and args[0] == 'reset' else pick)(prefix)
 
 
