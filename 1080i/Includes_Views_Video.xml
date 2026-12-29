@@ -732,7 +732,7 @@
 	</include>
 	<!-- shows and seasons with unwatched episodes: the progress ring (Includes_Common.xml) fills with the share of
 	     episodes watched, the number of unwatched ones inside (99+ above 99), with only Watched marked just those that have been started; a set with unwatched films: their number in
-	     the empty ring (Kodi gives no share of it); a show or set watched to the end: the full disc with a check -->
+	     the empty ring (Kodi gives no share of it); a show or set watched to the end: the whole ring with a check -->
 	<include name="VidView_TVMarkers">
 		<control type="group">
 			<right>5</right>
@@ -755,12 +755,28 @@
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<selectedcolor>$VAR[DS_Ink]</selectedcolor>
 				<label>$VAR[VidView_RingCount]</label>
+				<visible>![$EXP[VidView_RingWide]]</visible>
+			</control>
+			<control type="label">
+				<left>0</left>
+				<top>0</top>
+				<width>35</width>
+				<height>35</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>num_8_bold</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<selectedcolor>$VAR[DS_Ink]</selectedcolor>
+				<label>$VAR[VidView_RingCount]</label>
+				<visible>$EXP[VidView_RingWide]</visible>
 			</control>
 		</control>
 		<include content="DS_RingDone">
 			<param name="visible" value="$EXP[ShowWatchedMarkers] + [[$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]] | $EXP[VidView_SetDone]]"/>
 		</include>
 	</include>
+	<!-- three characters: smaller, or they run over the ring -->
+	<expression name="VidView_RingWide">Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99) | [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(UnWatched),99)]</expression>
 	<variable name="VidView_RingCount">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)">99+</value>
@@ -2073,6 +2089,7 @@
 				<control type="group">
 					<visible>!ListItem.IsParentFolder</visible>
 					<include>DS_WatchedMarkers</include>
+					<include>VidView_TVMarkers</include>
 				</control>
 				<include content="DS_FocusRing" condition="$PARAM[focused]">
 					<param name="r" value="16"/>
