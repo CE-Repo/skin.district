@@ -84,8 +84,8 @@ STRINGS = {
     'ratings': ['district.rating.%d' % n for n in range(1, RATING_SLOTS + 1)],
     'hero': places('pill') + places('pill2') + [STARS_KEPT],
 }
-# switches that are on by default (Home.xml, district.defaults3)
-ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end'}
+# switches that are on by default (Home.xml, district.defaults3 and 7)
+ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end', 'spotlight': 'district.hero.hidebuttons'}
 
 
 def switched(name):
@@ -132,6 +132,7 @@ def reset_all():
     for name in ON.values():
         builtin('Skin.SetBool(%s)' % name)
     builtin('Skin.SetString(district.fanart.cycle,on)')
+    district_ground.reset()
     district_ground.reset(district_ground.OSD_PREFIX)
     builtin('ReloadSkin()')
 

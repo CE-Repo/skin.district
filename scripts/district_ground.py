@@ -2,8 +2,8 @@
 
 RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>[,osd])
 
-Default: the grey of the OSD (DEFAULT, stores nothing: colors/defaults.xml holds what derive() and
-accent_of() give for it).
+Default: PETROL, stored like every colour (Home.xml: refresh). The grey of the OSD (GREY) stores no colour, only the
+version, which tells it from "nothing chosen yet": colors/defaults.xml holds what derive() and accent_of() give for it.
 The colour is the glow of a soft gradient (DS_GroundImage in Includes_Common.xml): a dark ground of it (GROUND), over that
 the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask (media/district/ground_glow*.png).
 The panels, cards and lines are derived from it as well (PANELS, OFFSETS); stored as Skin.String(district.bg.<token>)
@@ -30,8 +30,8 @@ from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
 PALETTE_VERSION = '11'
 DISTRICT = '100e0c'
-DEFAULT = '1f1f1f'    # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
-TEAL = '071d1f'       # the default of before: nearly black, a dark petrol that goes with that mint
+GREY = '1f1f1f'       # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
+PETROL = '071d1f'     # the default: nearly black, a dark petrol that goes with the logo's mint
 TONE = '091b34'       # the picker's blue: the other colours are as light and colourful as this one
 BLACK = '000000'
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
@@ -46,7 +46,7 @@ TITLES = {BG_PREFIX: 31615, OSD_PREFIX: 31970}
 GROUND = 0.45
 PANELS = 0.85
 GLOW = 1.25         # the glow is a little lighter than the chosen colour
-HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's; TEAL has none, it would turn green
+HUE_STEP = -15 / 360.0   # the second glow's hue against the first one's; PETROL has none, it would turn green
 # token: (alpha, RGB offset from the PANELS colour)
 OFFSETS = {
     'surface': ('ff', (10, 10, 9)),
@@ -61,7 +61,7 @@ DIM = 0.63          # behind dialogs: the ground at 63 %
 # the OSD in the chosen colour (Includes_OSD_District.xml, DSOSD_CardBlur), see osd_tokens(): the card (under 85 % black),
 # the light of its gradient, the card as one sees it, solid
 OSD = ('osdcard', 'osdglow', 'osdsolid')
-OSD_GREY = 1.69     # the share of the gradient's light in DEFAULT: as the default page, which is drawn like the card
+OSD_GREY = 1.69     # the share of the gradient's light in GREY: as the default page, which is drawn like the card
 OSD_CARD = 0.14     # the card's own share, under the black
 OSD_COVER = 0.465    # how much the gradient (osd_gradient.png) covers on average, and in the corners
 OSD_CORNER = 0.58
@@ -126,16 +126,16 @@ def derive(colour):
     tokens.update((name, alpha + ground) for name, alpha in GROUNDS.items())
     tokens['dimdialog'] = 'd9' + scale(ground, DIM)
     tokens['glow'] = 'ff' + scale(colour, GLOW)
-    tokens['glow2'] = 'ff' + scale(colour if colour in (DEFAULT, TEAL) else turn(colour, HUE_STEP), GLOW)
+    tokens['glow2'] = 'ff' + scale(colour if colour in (GREY, PETROL) else turn(colour, HUE_STEP), GLOW)
     return tokens
 
 
 def accent_of(colour):
     """The accent of a background colour: its hue, light and soft; the less colourful the background is
-    (against TONE), the closer it is to a light grey. That of DEFAULT is a light grey, that of TEAL the logo's mint."""
-    if colour == DEFAULT:
+    (against TONE), the closer it is to a light grey. That of GREY is a light grey, that of PETROL the logo's mint."""
+    if colour == GREY:
         return district_accent.DEFAULT
-    if colour == TEAL:
+    if colour == PETROL:
         return district_accent.MINT
     _, chroma, hue = lch(lab(colour))
     share = min(1.0, chroma / lch(lab(TONE))[1])
@@ -145,7 +145,7 @@ def accent_of(colour):
 
 
 def current(prefix=BG_PREFIX):
-    return clean(skin_string(prefix + 'colour')) or (BLACK if prefix == OSD_PREFIX else DEFAULT)
+    return clean(skin_string(prefix + 'colour')) or (BLACK if prefix == OSD_PREFIX else GREY)
 
 
 def clear(prefix):
@@ -158,9 +158,8 @@ def clear(prefix):
 def reset(prefix=BG_PREFIX):
     if prefix == OSD_PREFIX:
         apply(BLACK, loc(31635), prefix)
-        return
-    clear(prefix)
-    district_accent.reset()
+    else:
+        apply(PETROL, loc(31289), prefix)
 
 
 def automatic(prefix):
@@ -174,7 +173,7 @@ def automatic(prefix):
 
 def osd_glow(colour):
     """The share of the colour in the OSD's light with which the OSD is as light to the eye as the page in that colour."""
-    if colour == DEFAULT:
+    if colour == GREY:
         return OSD_GREY
     tokens = derive(colour)
     parts = [tokens[name][2:] for name in ('ground', 'glow', 'glow2')]
@@ -215,11 +214,13 @@ def store(colour, prefix):
 
 def apply(colour, label='', prefix=BG_PREFIX):
     colour = dark_enough(colour.lower())
-    if colour == DEFAULT and prefix == BG_PREFIX:
-        reset(prefix)
+    if colour == GREY and prefix == BG_PREFIX:  # the skin's own colours; the version: it was chosen (refresh)
+        clear(prefix)
+        builtin('Skin.SetString(%sversion,%s)' % (prefix, PALETTE_VERSION))
+        district_accent.reset()
         return
     # the colour key last: the skin uses the stored colours only once it is set
-    if colour == DEFAULT:  # the OSD in the grey the skin's own colours are made for: no tokens
+    if colour == GREY:  # the OSD in the grey the skin's own colours are made for: no tokens
         clear(prefix)
     else:
         builtin('Skin.Reset(%scolour)' % prefix)
@@ -248,9 +249,8 @@ def tones():
 
 
 def palette_tiles():
-    """(name, rrggbb) in picker order: the default grey first, then black / District, then the hues, then EXTRA."""
-    tiles = [('%s %s' % (loc(31334), loc(31185)), DEFAULT), (loc(31635), BLACK), (loc(31637), DISTRICT),
-             (loc(31289), TEAL)]
+    """(name, rrggbb) in picker order: the default first, then black / District / grey, then the hues, then EXTRA."""
+    tiles = [(loc(31289), PETROL), (loc(31635), BLACK), (loc(31637), DISTRICT), (loc(31334), GREY)]
     tiles += [(name, TONE if name == loc(31292) else dark_enough(rgb)) for name, rgb in tones()
               if name not in (loc(31289), loc(31334))]
     tiles += [(loc(name), dark_enough(rgb)) for name, rgb in EXTRA]
@@ -284,10 +284,9 @@ def pick(prefix=BG_PREFIX):
     colour = current(prefix)
     tiles = palette_tiles()
     if prefix == OSD_PREFIX:  # room for Automatic (48 tiles): without District, nearly the black beside it
-        tiles = [(loc(31635), BLACK), (loc(31334), DEFAULT)] + [tile for tile in tiles if tile[1] not in (BLACK, DEFAULT, DISTRICT)]
+        tiles = [(loc(31635), BLACK), (loc(31334), GREY)] + [tile for tile in tiles if tile[1] not in (BLACK, GREY, DISTRICT)]
     known = {rgb: name for name, rgb in reversed(tiles)}
-    if prefix == OSD_PREFIX:
-        tiles[0] = ('%s %s' % (loc(31635), loc(31185)), BLACK)
+    tiles[0] = ('%s %s' % (tiles[0][0], loc(31185)), tiles[0][1])  # the default
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
     items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]
@@ -320,7 +319,10 @@ def refresh():
         if skin_string(BG_PREFIX + name):
             builtin('Skin.Reset(%s%s)' % (BG_PREFIX, name))
     if not clean(skin_string(BG_PREFIX + 'colour')):
-        district_accent.reset()
+        if skin_string(BG_PREFIX + 'version'):  # the grey was chosen
+            district_accent.reset()
+        else:
+            reset()
     if skin_string(OSD_PREFIX + 'colour') == AUTO and skin_string(OSD_PREFIX + 'version') != PALETTE_VERSION:
         automatic(OSD_PREFIX)
     if not skin_string(OSD_PREFIX + 'colour'):

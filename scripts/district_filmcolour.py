@@ -93,7 +93,7 @@ INK = 'ffffff'
 # while the accent on show is a film's
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
-GROUND = '1f1f1f'         # district_ground.DEFAULT
+GROUND = '1f1f1f'         # district_ground.GREY
 BACKS = ('0e0e0e', '242423', '2f2e2c')   # ground, surface, raised (colors/defaults.xml)
 
 # 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS

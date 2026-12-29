@@ -147,7 +147,9 @@ def nav_migrate():
 
 
 def save_nav(order):
-    for i, key in enumerate(order, 1):
+    # place 1 last: while it is empty the default order counts (DS_NavIs<n>_<key>). Set first, all other places would be
+    # empty for a moment, the settings' tile in focus would go and the focus with it to another category
+    for i, key in reversed(list(enumerate(order, 1))):
         if skin_string('district.nav.%d' % i) != key:
             builtin('Skin.SetString(district.nav.%d,%s)' % (i, key))
 
