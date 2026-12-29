@@ -404,6 +404,8 @@
 	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem(0).VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem(0).HdrType) | !String.IsEmpty(ListItem(0).VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem(0).AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem(0).UserRating,0) | [!String.IsEmpty(ListItem(0).Rating) + !String.IsEqual(ListItem(0).Rating,0.0) + !String.IsEqual(ListItem(0).Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(ListItem(0).Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(ListItem(0).Mpaa) + !String.IsEqual(ListItem(0).Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(ListItem(0).Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(ListItem(0).Genre)] | [!Skin.HasSetting(district.hero.hide.end) + !ListItem(0).IsFolder + [ListItem(0).IsResumable | Integer.IsGreater(ListItem(0).Duration(mins),0)]]]</expression>
 	<!-- District: the row under the hero shows landscape tiles (28 lower): the buttons 14 lower, in the middle between ratings and row title -->
 	<expression name="Home_HeroLand">[!$EXP[Home_RowsFocus] + $EXP[Home_FirstLand]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]</expression>
+	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, district.hero.nobuttons) only while the spotlight has the focus -->
+	<expression name="Home_BtnsShown">!Skin.HasSetting(district.hero.nobuttons) | $EXP[Home_HeroFocused]</expression>
 	<!-- Infos hands the focus to the hidden list 9101 while the info page is open (VidInfo_Instant): Infos stays lit then, not Play -->
 	<expression name="Home_PlayLit">Control.HasFocus(9110) | [Control.HasFocus(9101) + !$EXP[VidInfo_Instant]]</expression>
 	<expression name="Home_InfoLit">Control.HasFocus(9111) | [Control.HasFocus(9101) + $EXP[VidInfo_Instant]]</expression>
@@ -594,8 +596,9 @@
 			     from one spotlight item to the next -->
 			<control type="group">
 				<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
-				<!-- with the menu bar shown 56 lower, level with the texts of the faces below -->
-				<animation effect="slide" start="0,0" end="0,56" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
+				<!-- with the menu bar shown 92 lower (56 when the buttons are always there), level with the texts of the faces below -->
+				<animation effect="slide" start="0,0" end="0,92" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + Skin.HasSetting(district.hero.nobuttons)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,56" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + !Skin.HasSetting(district.hero.nobuttons)">Conditional</animation>
 				<include content="Home_HeroLogo">
 					<param name="logo" value="[[$EXP[Home_CardHero] + $EXP[DS_LogoHeroLI]] | [!$EXP[Home_CardHero] + $EXP[DS_LogoHero]]]"/>
 					<param name="logoimg" value="$VAR[Home_LogoImgNow]"/>
@@ -609,6 +612,8 @@
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
 				<param name="cid" value="7820"/>
+				<param name="nobtn" value="[!$EXP[Home_BtnsShown]]"/>
+				<param name="back" value="!$EXP[Home_CardHero]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="single" value="[$EXP[Home_HeroOneRow]]"/>
@@ -622,6 +627,7 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="cid" value="7821"/>
+				<param name="nobtn" value="Skin.HasSetting(district.hero.nobuttons)"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<!-- only with a card focused: without one ListItem is empty, which counts as a single row, and line 1 would glide
@@ -786,8 +792,8 @@
 	     only the plot above moves. Else their place changes with it. Twice in each face: short (the plot fits in three lines,
 	     measured by tid7) and the other -->
 	<expression name="Home_RatingsStay">!$EXP[Home_NoBtnRoom]</expression>
-	<!-- the hero keeps no room for buttons: the library's spotlight view (VidView_502_Spotlight) has none -->
-	<expression name="Home_NoBtnRoom">Window.Is(videos)</expression>
+	<!-- the hero keeps no room for buttons: they show only with the focus, or (the library's spotlight view, VidView_502_Spotlight) there are none -->
+	<expression name="Home_NoBtnRoom">Skin.HasSetting(district.hero.nobuttons) | Window.Is(videos)</expression>
 	<include name="Home_HeroRatings">
 		<definition>
 			<!-- ratings: their own row right under the plot -->
@@ -805,6 +811,7 @@
 				     down when the focus comes into the rows, up when it goes back to the spotlight. down / up: the way (px), one row of
 				     ratings for each length, so nothing glides from card to card -->
 				<animation effect="slide" start="0,$PARAM[down]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[nobtn] + $PARAM[spot] + [$PARAM[on]]">Conditional</animation>
+				<animation effect="slide" start="0,$PARAM[up]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[back]">Conditional</animation>
 				<width>1260</width>
 				<height>36</height>
 				<orientation>horizontal</orientation>
@@ -881,6 +888,8 @@
 	<include name="Home_HeroFace">
 		<param name="v"/>
 		<param name="nobtn">false</param>
+		<!-- the focus came back from the rows (the spotlight's face only) -->
+		<param name="back">false</param>
 		<param name="onerow">false</param>
 		<!-- District: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
 		<param name="spot">false</param>
@@ -893,7 +902,7 @@
 				<control type="group">
 					<visible>$PARAM[has]</visible>
 					<!-- District: with the menu bar shown (not Home_SpotFocus) title / clearlogo down to the ratings 20 lower; not
-					     where there are buttons: room between them and the ratings -->
+					     when the buttons are always there (district.hero.nobuttons off): room between ratings and buttons -->
 					<!-- not with a single row of chips: the plot is a line longer there and needs the room above the first row -->
 					<animation effect="slide" start="0,0" end="0,20" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $EXP[Home_NoBtnRoom] + ![$PARAM[single]]">Conditional</animation>
 					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !$EXP[Home_NoBtnRoom]">Conditional</animation>
@@ -1026,7 +1035,9 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="0"/>
+						<param name="up" value="0"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1041,7 +1052,9 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="0"/>
+						<param name="up" value="0"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1056,7 +1069,9 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="-40"/>
+						<param name="up" value="40"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1071,7 +1086,9 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
+						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="-80"/>
+						<param name="up" value="80"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1223,6 +1240,11 @@
 		<control type="group">
 			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="inout" condition="[$EXP[Home_HeroLand]] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
 			<control type="group">
+				<!-- not with the focus elsewhere when "Always show the buttons" is off (Home_BtnsShown) -->
+				<include content="Anim_TitleBtnFade">
+					<param name="on" value="$EXP[Home_BtnsShown]"/>
+					<param name="delay" value="120"/>
+				</include>
 				<left>-4</left>
 				<top>605</top>
 				<width>1200</width>
