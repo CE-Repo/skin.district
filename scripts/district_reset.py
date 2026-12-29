@@ -21,7 +21,7 @@ if SCRIPTS_DIR not in sys.path:
 import district_ground  # noqa: E402
 import district_owncolour  # noqa: E402
 import district_spoiler  # noqa: E402
-from district_common import builtin, loc, skin_string  # noqa: E402
+from district_common import batch, builtin, loc, skin_string  # noqa: E402
 from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NAV_BOOL, NAV_DEFAULT,  # noqa: E402
                             PLACE_FIXED, PLACE_FORMATS, PLACE_LAND, PLACE_ROWS, RATING_DEFAULT, RATING_SLOTS, SLOT_FIELDS,
                             SLOT_SCAN, SOURCES, STARS_KEPT, cmenu_load, rating_bool, rating_migrate, row_used)
@@ -116,19 +116,20 @@ def confirm(category):
 def reset(category):
     spoiler = any(district_spoiler.wanted())
     on = ON.get(category)
-    for name in SWITCHES.get(category, ()):
-        if name != on and switched(name):
-            builtin('Skin.Reset(%s)' % name)
-    if on and not switched(on):
-        builtin('Skin.SetBool(%s)' % on)
-    for name in STRINGS.get(category, ()):
-        if skin_string(name):
-            builtin('Skin.Reset(%s)' % name)
-    if category == 'colours':
-        district_ground.reset()
-    elif category in district_ground.TARGETS:
-        district_ground.reset(district_ground.TARGETS[category])
-    elif category == 'online' and not skin_string('district.fanart.cycle'):  # on by default (district.defaults4)
+    with batch():
+        for name in SWITCHES.get(category, ()):
+            if name != on and switched(name):
+                builtin('Skin.Reset(%s)' % name)
+        if on and not switched(on):
+            builtin('Skin.SetBool(%s)' % on)
+        for name in STRINGS.get(category, ()):
+            if skin_string(name):
+                builtin('Skin.Reset(%s)' % name)
+        if category == 'colours':
+            district_ground.reset()
+        elif category in district_ground.TARGETS:
+            district_ground.reset(district_ground.TARGETS[category])
+    if category == 'online' and not skin_string('district.fanart.cycle'):  # on by default (district.defaults4)
         builtin('Skin.SetString(district.fanart.cycle,on)')
     elif category == 'ratings':
         rating_migrate()
@@ -139,14 +140,15 @@ def reset(category):
 def reset_all():
     if any(district_spoiler.wanted()):
         district_spoiler.protect(False, False)
-    builtin('Skin.ResetSettings')
-    # Home.xml sets these at its next start; the skin settings are open now
-    for name in ON.values():
-        builtin('Skin.SetBool(%s)' % name)
-    builtin('Skin.SetString(district.fanart.cycle,on)')
-    district_ground.reset()
-    for prefix in district_ground.TARGETS.values():
-        district_ground.reset(prefix)
+    with batch():
+        builtin('Skin.ResetSettings')
+        district_ground.reset()  # at once after it: without a colour the page is grey
+        for prefix in district_ground.TARGETS.values():
+            district_ground.reset(prefix)
+        # Home.xml sets these at its next start; the skin settings are open now
+        for name in ON.values():
+            builtin('Skin.SetBool(%s)' % name)
+        builtin('Skin.SetString(district.fanart.cycle,on)')
     builtin('ReloadSkin()')
 
 

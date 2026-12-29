@@ -25,7 +25,7 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
 from district_accent import clean, hls_hex, luminance  # noqa: E402
-from district_common import builtin, loc, skin_string  # noqa: E402
+from district_common import batch, builtin, loc, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
@@ -168,6 +168,7 @@ def reset(prefix=BG_PREFIX):
         apply(BLACK, loc(31635), prefix)
 
 
+@batch()
 def automatic(prefix):
     """The colour of the playing video's clearlogo, made by the host; stored is black, for what has none."""
     clear(prefix)
@@ -218,6 +219,7 @@ def store(colour, prefix):
         builtin('Skin.SetString(%s%s.rgb,%s)' % (prefix, name, tokens[name][2:]))
 
 
+@batch()
 def apply(colour, label='', prefix=BG_PREFIX):
     colour = dark_enough(colour.lower())
     if colour == GREY and prefix == BG_PREFIX:  # the skin's own colours; the version: it was chosen (refresh)

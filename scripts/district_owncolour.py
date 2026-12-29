@@ -8,7 +8,7 @@ key: one of KEYS. Stored as Skin.String(<PREFIXES><key>) (rrggbb) with its name 
 colour is Automatic, the default: that of the film, the background or the OSD (district_filmcolour.py). Includes_District.xml has
 it first in the variables of its kind. The colour is taken as it is; its opacity is that of the
 element or the one chosen for its kind (clearness).
-Derived from it: .text, the text on a button with the focus or a highlighted badge, and .on, what stands on a mark or an accent, black or white.
+Derived from it: .text, the text on a button with the focus (unless btntext is set) or a highlighted badge, and .on, what stands on a mark or an accent, black or white.
 split (Home.xml, once): the OSDs start with the colours of the interface, which were theirs as well before.
 """
 import os
@@ -24,14 +24,14 @@ from district_common import builtin, loc, skin_string  # noqa: E402
 from district_filmcolour import ACCENT_L, cusp, from_lch, lab, lab_hex, lch, max_chroma  # noqa: E402
 from district_ground import AUTO_TILE, FAMILIES, HEX_TILE_EMPTY, MUTED  # noqa: E402
 
-KEYS = {'btn': 31639, 'btnoff': 31640, 'badge': 31819, 'ring': 31641, 'mark': 31642,
-        'bar': 31643, 'nav': 31700, 'accent': 31701}
-CLEAR = ('btn', 'btnoff', 'badge', 'ring', 'mark', 'nav')  # those with a transparency of their own
+KEYS = {'btn': 31639, 'btntext': 31852, 'btnoff': 31640, 'icon': 31876, 'badge': 31819, 'ring': 31641, 'mark': 31642,
+        'bar': 31643, 'nav': 31700, 'accent': 31701, 'text': 31028, 'rate': 31886}
+CLEAR = ('btn', 'btnoff', 'icon', 'badge', 'ring', 'mark', 'nav')  # those with a transparency of their own
 PREFIXES = {'own': 'district.own.', 'osd': 'district.osdown.', 'mosd': 'district.mosdown.', 'seek': 'district.seekown.'}
 GROUPS = {'osd': 31146, 'mosd': 31235, 'seek': 31189}
 # the colours each of them offers: what there is in it (SkinSettings.xml, Includes_District.xml DS_OwnSet_<key>)
 OFFERED = {'own': tuple(KEYS), 'osd': tuple(key for key in KEYS if key != 'nav'),
-           'mosd': ('btn', 'btnoff', 'badge', 'bar', 'accent'), 'seek': ('badge', 'bar')}
+           'mosd': ('btn', 'btntext', 'btnoff', 'icon', 'badge', 'bar', 'accent', 'text'), 'seek': ('icon', 'badge', 'bar', 'text')}
 SPLIT = 'district.defaults8'
 PARTS = ('', '.name', '.text', '.on')
 STRONG = 0.85        # the tiles: share of the most chroma sRGB has for the hue ...

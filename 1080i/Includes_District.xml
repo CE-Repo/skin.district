@@ -246,8 +246,8 @@
 	</variable>
 	<!-- colours of one's own (Skin settings > Colours, scripts/district_owncolour.py), each by itself: Skin.String(district.own.<key>) as rrggbb,
 	     empty = Automatic (the film's, the background's or the OSD's, as below). It comes first in the variables of its kind (DS_OwnSet_<key>, at the end of this file):
-	     btn = buttons and rows with the focus (.text: the text on them), btnoff = without it, badge = badges (.text: on the highlighted ones), ring = focus frame, mark = the marks on the posters
-	     (.on: the check on them), bar = progress bars and sliders, nav = the line in the menu bar, accent = ticks, icons and highlighted text
+	     btn = buttons and rows with the focus (.text: the text on them), btnoff = without it, icon = symbols and words on those without it, badge = badges (.text: on the highlighted ones), ring = focus frame, mark = the marks on the posters
+	     (.on: the check on them), bar = progress bars and sliders, nav = the line in the menu bar, accent = ticks, icons and highlighted text, text = all other text, rate = ratings in one colour
 	     (.on: what stands on it). DS_<name>Auto: the automatic colour, for the others to fall back on -->
 	<!-- colour tokens. District: the background colour (Skin settings > Colours, scripts/district_ground.py), by default petrol: empty =
 	     the grey of the OSD (colors/defaults.xml), else the ground, its two glows (DS_GroundImage) and the panels, cards, lines and chips derived from it,
@@ -302,10 +302,19 @@
 		<value condition="!String.IsEmpty(Skin.String(district.own.btnoff))">ff$INFO[Skin.String(district.own.btnoff)]</value>
 		<value>ffffffff</value>
 	</variable>
+	<variable name="DS_Own_own_icon">
+		<value condition="!String.IsEmpty(Skin.String(district.own.icon))">ff$INFO[Skin.String(district.own.icon)]</value>
+		<value>ffffffff</value>
+	</variable>
 	<variable name="DS_OwnName_own_btnoff">
 		<value condition="String.IsEmpty(Skin.String(district.own.btnoff))">$LOCALIZE[31972]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.own.btnoff.name))">$INFO[Skin.String(district.own.btnoff.name)]</value>
 		<value>#$INFO[Skin.String(district.own.btnoff)]</value>
+	</variable>
+	<variable name="DS_OwnName_own_icon">
+		<value condition="String.IsEmpty(Skin.String(district.own.icon))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.own.icon.name))">$INFO[Skin.String(district.own.icon.name)]</value>
+		<value>#$INFO[Skin.String(district.own.icon)]</value>
 	</variable>
 	<variable name="DS_Own_own_badge">
 		<value condition="!String.IsEmpty(Skin.String(district.own.badge))">ff$INFO[Skin.String(district.own.badge)]</value>
@@ -411,26 +420,34 @@
 		<value condition="$EXP[DS_BgPalette]">$INFO[Skin.String(district.bg.raised)]</value>
 		<value>d_raised</value>
 	</variable>
+	<!-- the text (Skin settings, Text; DS_OwnSet_text): a colour of one's own as strong as each kind of text is light by itself -->
 	<variable name="DS_Ink">
+		<value condition="$EXP[DS_OwnSet_text]">ff$VAR[DS_OwnRgb_text]</value>
 		<value>d_ink</value>
 	</variable>
 	<variable name="DS_Body">
+		<value condition="$EXP[DS_OwnSet_text]">e3$VAR[DS_OwnRgb_text]</value>
 		<value>d_body</value>
 	</variable>
 	<variable name="DS_Ink2">
+		<value condition="$EXP[DS_OwnSet_text]">bd$VAR[DS_OwnRgb_text]</value>
 		<value>d_ink2</value>
 	</variable>
 	<variable name="DS_Ink3">
+		<value condition="$EXP[DS_OwnSet_text]">9e$VAR[DS_OwnRgb_text]</value>
 		<value>d_ink3</value>
 	</variable>
 	<!-- see-through text on the pictures of Home and the info pages -->
 	<variable name="DS_InkSoft">
+		<value condition="$EXP[DS_OwnSet_text]">d1$VAR[DS_OwnRgb_text]</value>
 		<value>d1ffffff</value>
 	</variable>
 	<variable name="DS_InkFaint">
+		<value condition="$EXP[DS_OwnSet_text]">9e$VAR[DS_OwnRgb_text]</value>
 		<value>9effffff</value>
 	</variable>
 	<variable name="DS_Disabled">
+		<value condition="$EXP[DS_OwnSet_text]">80$VAR[DS_OwnRgb_text]</value>
 		<value>d_disabled</value>
 	</variable>
 	<variable name="DS_Line">
@@ -466,7 +483,7 @@
 		<value condition="$EXP[DS_FixPalette]">$INFO[Skin.String(district.fix.d.accent)]</value>
 		<value>d_accent</value>
 	</variable>
-	<!-- progress bars, sliders and scroll bars; the plain focus frame -->
+	<!-- progress bars and scroll bars; the plain focus frame -->
 	<variable name="DS_Bar">
 		<value condition="$EXP[DS_OwnSet_bar]">ff$VAR[DS_OwnRgb_bar]</value>
 		<value>$VAR[DS_AccentAuto]</value>
@@ -616,7 +633,39 @@
 		<value condition="$EXP[DS_OwnSet_btnoff]">43$VAR[DS_OwnRgb_btnoff]</value>
 		<value>2bffffff</value>
 	</variable>
+	<!-- all symbols without the focus, and the words on such buttons (Skin settings, Symbols; DS_OwnSet_icon): DS_IconInk, on those of the OSD
+	     DS_IconInkFull, on the quieter ones DS_IconInkSoft. DS_BtnInk: the words on badges and tiles, with the text -->
+	<variable name="DS_IconInk">
+		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconWhite]</value>
+		<value condition="$EXP[DS_OwnSet_icon]">e6$VAR[DS_OwnRgb_icon]</value>
+		<value>e6ffffff</value>
+	</variable>
+	<variable name="DS_IconInkFull">
+		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconWhite]</value>
+		<value condition="$EXP[DS_OwnSet_icon]">ff$VAR[DS_OwnRgb_icon]</value>
+		<value>d_ink</value>
+	</variable>
+	<variable name="DS_IconInkSoft">
+		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconSoft]</value>
+		<value condition="$EXP[DS_OwnSet_icon]">ff$VAR[DS_OwnRgb_icon]</value>
+		<value>d_ink2</value>
+	</variable>
+	<!-- beside the facts of a title in the library (VidView_CardRow, VidView_FactLine) -->
+	<variable name="DS_IconInkBody">
+		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconBody]</value>
+		<value condition="$EXP[DS_OwnSet_icon]">ff$VAR[DS_OwnRgb_icon]</value>
+		<value>d_body</value>
+	</variable>
+	<variable name="DS_Rgb_iconBody">
+		<value condition="$EXP[DS_OwnSet_icon]">$VAR[DS_OwnRgb_icon]</value>
+		<value>e3e3e3</value>
+	</variable>
+	<variable name="DS_Rgb_iconSoft">
+		<value condition="$EXP[DS_OwnSet_icon]">$VAR[DS_OwnRgb_icon]</value>
+		<value>bdbdbd</value>
+	</variable>
 	<variable name="DS_BtnInk">
+		<value condition="$EXP[DS_OwnSet_text]">e6$VAR[DS_OwnRgb_text]</value>
 		<value>e6ffffff</value>
 	</variable>
 	<!-- the transparency sliders of the Video OSD, the seek bar and the music OSD (DSOSD_Clear) -->
@@ -633,8 +682,8 @@
 		<value>$INFO[Skin.String(district.mosd.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill">
-		<value condition="Control.HasFocus(9562) | Control.HasFocus(9564) | Control.HasFocus(9565)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9562) | Control.HasFocus(9564) | Control.HasFocus(9565)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<!-- the glass with the focus in the interface's colour (DS_Accent; in the Video OSD that of the playing video, as its seek bar) -->
 	<variable name="DS_GlassFocus">
@@ -657,6 +706,7 @@
 		<value>$VAR[DS_GlassFocusAuto]</value>
 	</variable>
 	<variable name="DS_GlassText">
+		<value condition="$EXP[DS_OwnSet_btntext]">ff$VAR[DS_OwnRgb_btntext]</value>
 		<value condition="$EXP[DS_OwnSet_btn]">$VAR[DS_OwnText_btn]</value>
 		<value>$VAR[DS_GlassTextAuto]</value>
 	</variable>
@@ -719,6 +769,7 @@
 		<value>$VAR[DS_GlassFocus]</value>
 	</variable>
 	<variable name="DS_LogoGlassText">
+		<value condition="$EXP[DS_OwnSet_btntext]">ff$VAR[DS_OwnRgb_btntext]</value>
 		<value condition="$EXP[DS_OwnSet_btn]">$VAR[DS_OwnText_btn]</value>
 		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">$INFO[Window(Home).Property(district.tint.logo.btntext)]</value>
 		<value>$VAR[DS_GlassText]</value>
@@ -1029,6 +1080,10 @@
 		<value condition="$EXP[DS_OwnSet_btnoff]">$VAR[DS_OwnRgb_btnoff]</value>
 		<value>ffffff</value>
 	</variable>
+	<variable name="DS_Rgb_iconWhite">
+		<value condition="$EXP[DS_OwnSet_icon]">$VAR[DS_OwnRgb_icon]</value>
+		<value>ffffff</value>
+	</variable>
 	<variable name="DS_Rgb_markLogo">
 		<value condition="$EXP[DS_OwnSet_mark]">$VAR[DS_OwnRgb_mark]</value>
 		<value>$VAR[DS_RgbLogo]</value>
@@ -1085,48 +1140,56 @@
 		<value>$INFO[Skin.String(district.own.btn.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_own_btn">
-		<value condition="Control.HasFocus(9519)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9519)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Clear_own_btnoff">
 		<value condition="String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)">90 %</value>
 		<value>$INFO[Skin.String(district.own.btnoff.clear)] %</value>
 	</variable>
+	<variable name="DS_Clear_own_icon">
+		<value condition="String.IsEmpty(Skin.String(district.own.icon.clear))">10 %</value>
+		<value>$INFO[Skin.String(district.own.icon.clear)] %</value>
+	</variable>
 	<variable name="DS_ClearFill_own_btnoff">
-		<value condition="Control.HasFocus(9526)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9526)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
+	</variable>
+	<variable name="DS_ClearFill_own_icon">
+		<value condition="Control.HasFocus(9608)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Clear_own_badge">
 		<value condition="String.IsEmpty(Skin.String(district.own.badge.clear)) | Integer.IsLess(Skin.String(district.own.badge.clear),90)">90 %</value>
 		<value>$INFO[Skin.String(district.own.badge.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_own_badge">
-		<value condition="Control.HasFocus(9534)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9534)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Clear_own_ring">
 		<value condition="String.IsEmpty(Skin.String(district.own.ring.clear))">40 %</value>
 		<value>$INFO[Skin.String(district.own.ring.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_own_ring">
-		<value condition="Control.HasFocus(9536)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9536)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Clear_own_mark">
 		<value condition="String.IsEmpty(Skin.String(district.own.mark.clear))">0 %</value>
 		<value>$INFO[Skin.String(district.own.mark.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_own_mark">
-		<value condition="Control.HasFocus(9541)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9541)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Clear_own_nav">
 		<value condition="String.IsEmpty(Skin.String(district.own.nav.clear))">50 %</value>
 		<value>$INFO[Skin.String(district.own.nav.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_own_nav">
-		<value condition="Control.HasFocus(9552)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9552)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<!-- colours of one's own: the Video OSD, the music OSD and the seek bar have sets apart from the interface's (Skin settings, each in its category):
 	     Skin.String(district.<own|osdown|mosdown|seekown>.<key>), see above. DS_OwnSet_<key>: the set for the place on show has this colour,
@@ -1148,6 +1211,12 @@
 		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.btnoff.alpha)]</value>
 		<value>$INFO[Skin.String(district.own.btnoff.alpha)]</value>
 	</variable>
+	<variable name="DS_OwnAlpha_icon">
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]]">$INFO[Skin.String(district.seekown.icon.alpha)]</value>
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.mosdown.icon.alpha)]</value>
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]]">$INFO[Skin.String(district.osdown.icon.alpha)]</value>
+		<value>$INFO[Skin.String(district.own.icon.alpha)]</value>
+	</variable>
 	<variable name="DS_OwnAlpha_mark">
 		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.mark.alpha)]</value>
 		<value>$INFO[Skin.String(district.own.mark.alpha)]</value>
@@ -1159,6 +1228,7 @@
 	<expression name="DS_OwnClear_badge">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekown.badge.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.badge.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdown.badge.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.badge.alpha))]</expression>
 	<expression name="DS_OwnClear_btn">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btn.alpha))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btn.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.btn.alpha))]</expression>
 	<expression name="DS_OwnClear_btnoff">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btnoff.alpha))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btnoff.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.btnoff.alpha))]</expression>
+	<expression name="DS_OwnClear_icon">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekown.icon.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.icon.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdown.icon.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.icon.alpha))]</expression>
 	<expression name="DS_OwnClear_mark">[[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.mark.alpha))] | [[![$EXP[DS_OsdNow]] | [$EXP[DS_OsdMusic]]] + !String.IsEmpty(Skin.String(district.own.mark.alpha))]</expression>
 	<expression name="DS_OwnClear_ring">[[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.ring.alpha))] | [[![$EXP[DS_OsdNow]] | [$EXP[DS_OsdMusic]]] + !String.IsEmpty(Skin.String(district.own.ring.alpha))]</expression>
 	<variable name="DS_OwnOn_accent">
@@ -1197,6 +1267,12 @@
 		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.btnoff)]</value>
 		<value>$INFO[Skin.String(district.own.btnoff)]</value>
 	</variable>
+	<variable name="DS_OwnRgb_icon">
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]]">$INFO[Skin.String(district.seekown.icon)]</value>
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.mosdown.icon)]</value>
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]]">$INFO[Skin.String(district.osdown.icon)]</value>
+		<value>$INFO[Skin.String(district.own.icon)]</value>
+	</variable>
 	<variable name="DS_OwnRgb_mark">
 		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.mark)]</value>
 		<value>$INFO[Skin.String(district.own.mark)]</value>
@@ -1210,6 +1286,7 @@
 	<expression name="DS_OwnSet_bar">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekown.bar))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.bar))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdown.bar))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.bar))]</expression>
 	<expression name="DS_OwnSet_btn">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btn))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btn))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.btn))]</expression>
 	<expression name="DS_OwnSet_btnoff">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btnoff))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btnoff))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.btnoff))]</expression>
+	<expression name="DS_OwnSet_icon">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekown.icon))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.icon))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdown.icon))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.icon))]</expression>
 	<expression name="DS_OwnSet_mark">[[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.mark))] | [[![$EXP[DS_OsdNow]] | [$EXP[DS_OsdMusic]]] + !String.IsEmpty(Skin.String(district.own.mark))]</expression>
 	<expression name="DS_OwnSet_ring">[[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.ring))] | [[![$EXP[DS_OsdNow]] | [$EXP[DS_OsdMusic]]] + !String.IsEmpty(Skin.String(district.own.ring))]</expression>
 	<variable name="DS_OwnText_badge">
@@ -1238,11 +1315,15 @@
 		<value>$INFO[Skin.String(district.osdown.btn.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_osdown_btn">
-		<value condition="Control.HasFocus(9867)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9867)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_osdown_btnoff">
 		<value condition="!String.IsEmpty(Skin.String(district.osdown.btnoff))">ff$INFO[Skin.String(district.osdown.btnoff)]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_Own_osdown_icon">
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.icon))">ff$INFO[Skin.String(district.osdown.icon)]</value>
 		<value>ffffffff</value>
 	</variable>
 	<variable name="DS_OwnName_osdown_btnoff">
@@ -1250,14 +1331,27 @@
 		<value condition="!String.IsEmpty(Skin.String(district.osdown.btnoff.name))">$INFO[Skin.String(district.osdown.btnoff.name)]</value>
 		<value>#$INFO[Skin.String(district.osdown.btnoff)]</value>
 	</variable>
+	<variable name="DS_OwnName_osdown_icon">
+		<value condition="String.IsEmpty(Skin.String(district.osdown.icon))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.icon.name))">$INFO[Skin.String(district.osdown.icon.name)]</value>
+		<value>#$INFO[Skin.String(district.osdown.icon)]</value>
+	</variable>
 	<variable name="DS_Clear_osdown_btnoff">
 		<value condition="String.IsEmpty(Skin.String(district.osdown.btnoff.clear)) + !String.IsEmpty(Skin.String(district.osdown.btnoff))">65 %</value>
 		<value condition="String.IsEmpty(Skin.String(district.osdown.btnoff.clear))">90 %</value>
 		<value>$INFO[Skin.String(district.osdown.btnoff.clear)] %</value>
 	</variable>
+	<variable name="DS_Clear_osdown_icon">
+		<value condition="String.IsEmpty(Skin.String(district.osdown.icon.clear))">0 %</value>
+		<value>$INFO[Skin.String(district.osdown.icon.clear)] %</value>
+	</variable>
 	<variable name="DS_ClearFill_osdown_btnoff">
-		<value condition="Control.HasFocus(9869)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9869)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
+	</variable>
+	<variable name="DS_ClearFill_osdown_icon">
+		<value condition="Control.HasFocus(9615)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_osdown_badge">
 		<value condition="!String.IsEmpty(Skin.String(district.osdown.badge))">ff$INFO[Skin.String(district.osdown.badge)]</value>
@@ -1273,8 +1367,8 @@
 		<value>$INFO[Skin.String(district.osdown.badge.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_osdown_badge">
-		<value condition="Control.HasFocus(9871)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9871)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_osdown_ring">
 		<value condition="!String.IsEmpty(Skin.String(district.osdown.ring))">ff$INFO[Skin.String(district.osdown.ring)]</value>
@@ -1291,8 +1385,8 @@
 		<value>$INFO[Skin.String(district.osdown.ring.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_osdown_ring">
-		<value condition="Control.HasFocus(9873)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9873)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_osdown_mark">
 		<value condition="!String.IsEmpty(Skin.String(district.osdown.mark))">ff$INFO[Skin.String(district.osdown.mark)]</value>
@@ -1309,8 +1403,8 @@
 		<value>$INFO[Skin.String(district.osdown.mark.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_osdown_mark">
-		<value condition="Control.HasFocus(9875)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9875)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_osdown_bar">
 		<value condition="!String.IsEmpty(Skin.String(district.osdown.bar))">ff$INFO[Skin.String(district.osdown.bar)]</value>
@@ -1347,11 +1441,15 @@
 		<value>$INFO[Skin.String(district.mosdown.btn.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_mosdown_btn">
-		<value condition="Control.HasFocus(9879)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9879)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_mosdown_btnoff">
 		<value condition="!String.IsEmpty(Skin.String(district.mosdown.btnoff))">ff$INFO[Skin.String(district.mosdown.btnoff)]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_Own_mosdown_icon">
+		<value condition="!String.IsEmpty(Skin.String(district.mosdown.icon))">ff$INFO[Skin.String(district.mosdown.icon)]</value>
 		<value>ffffffff</value>
 	</variable>
 	<variable name="DS_OwnName_mosdown_btnoff">
@@ -1359,14 +1457,27 @@
 		<value condition="!String.IsEmpty(Skin.String(district.mosdown.btnoff.name))">$INFO[Skin.String(district.mosdown.btnoff.name)]</value>
 		<value>#$INFO[Skin.String(district.mosdown.btnoff)]</value>
 	</variable>
+	<variable name="DS_OwnName_mosdown_icon">
+		<value condition="String.IsEmpty(Skin.String(district.mosdown.icon))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.mosdown.icon.name))">$INFO[Skin.String(district.mosdown.icon.name)]</value>
+		<value>#$INFO[Skin.String(district.mosdown.icon)]</value>
+	</variable>
 	<variable name="DS_Clear_mosdown_btnoff">
 		<value condition="String.IsEmpty(Skin.String(district.mosdown.btnoff.clear)) + !String.IsEmpty(Skin.String(district.mosdown.btnoff))">65 %</value>
 		<value condition="String.IsEmpty(Skin.String(district.mosdown.btnoff.clear))">90 %</value>
 		<value>$INFO[Skin.String(district.mosdown.btnoff.clear)] %</value>
 	</variable>
+	<variable name="DS_Clear_mosdown_icon">
+		<value condition="String.IsEmpty(Skin.String(district.mosdown.icon.clear))">0 %</value>
+		<value>$INFO[Skin.String(district.mosdown.icon.clear)] %</value>
+	</variable>
 	<variable name="DS_ClearFill_mosdown_btnoff">
-		<value condition="Control.HasFocus(9881)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9881)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
+	</variable>
+	<variable name="DS_ClearFill_mosdown_icon">
+		<value condition="Control.HasFocus(9617)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_mosdown_badge">
 		<value condition="!String.IsEmpty(Skin.String(district.mosdown.badge))">ff$INFO[Skin.String(district.mosdown.badge)]</value>
@@ -1382,8 +1493,8 @@
 		<value>$INFO[Skin.String(district.mosdown.badge.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_mosdown_badge">
-		<value condition="Control.HasFocus(9883)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9883)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_mosdown_bar">
 		<value condition="!String.IsEmpty(Skin.String(district.mosdown.bar))">ff$INFO[Skin.String(district.mosdown.bar)]</value>
@@ -1419,8 +1530,8 @@
 		<value>$INFO[Skin.String(district.seekown.badge.clear)] %</value>
 	</variable>
 	<variable name="DS_ClearFill_seekown_badge">
-		<value condition="Control.HasFocus(9887)">$VAR[DS_Bar]</value>
-		<value>$VAR[DS_Ink2]</value>
+		<value condition="Control.HasFocus(9887)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
 	</variable>
 	<variable name="DS_Own_seekown_bar">
 		<value condition="!String.IsEmpty(Skin.String(district.seekown.bar))">ff$INFO[Skin.String(district.seekown.bar)]</value>
@@ -1431,5 +1542,212 @@
 		<value condition="String.IsEmpty(Skin.String(district.seekown.bar))">$LOCALIZE[31972]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.seekown.bar.name))">$INFO[Skin.String(district.seekown.bar.name)]</value>
 		<value>#$INFO[Skin.String(district.seekown.bar)]</value>
+	</variable>
+	<variable name="DS_InkDate">
+		<value condition="$EXP[DS_OwnSet_text]">b3$VAR[DS_OwnRgb_text]</value>
+		<value>b3ffffff</value>
+	</variable>
+	<variable name="DS_InkBeside">
+		<value condition="$EXP[DS_OwnSet_text]">bf$VAR[DS_OwnRgb_text]</value>
+		<value>bfffffff</value>
+	</variable>
+	<!-- the marks and numbers of the ratings: a colour of one's own (Skin settings, Ratings; DS_OwnSet_rate) only while they are in one colour -->
+	<variable name="DS_RateInk">
+		<value condition="$EXP[DS_OwnSet_rate] + !Skin.HasSetting(district.ratings.color)">ff$VAR[DS_OwnRgb_rate]</value>
+		<value>$VAR[DS_Body]</value>
+	</variable>
+	<expression name="DS_OwnSet_text">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekown.text))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.text))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdown.text))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.text))]</expression>
+	<variable name="DS_OwnRgb_text">
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]]">$INFO[Skin.String(district.seekown.text)]</value>
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.mosdown.text)]</value>
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]]">$INFO[Skin.String(district.osdown.text)]</value>
+		<value>$INFO[Skin.String(district.own.text)]</value>
+	</variable>
+	<variable name="DS_Own_seekown_text">
+		<value condition="!String.IsEmpty(Skin.String(district.seekown.text))">ff$INFO[Skin.String(district.seekown.text)]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_OwnName_seekown_text">
+		<value condition="String.IsEmpty(Skin.String(district.seekown.text))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.seekown.text.name))">$INFO[Skin.String(district.seekown.text.name)]</value>
+		<value>#$INFO[Skin.String(district.seekown.text)]</value>
+	</variable>
+	<variable name="DS_Own_mosdown_text">
+		<value condition="!String.IsEmpty(Skin.String(district.mosdown.text))">ff$INFO[Skin.String(district.mosdown.text)]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_OwnName_mosdown_text">
+		<value condition="String.IsEmpty(Skin.String(district.mosdown.text))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.mosdown.text.name))">$INFO[Skin.String(district.mosdown.text.name)]</value>
+		<value>#$INFO[Skin.String(district.mosdown.text)]</value>
+	</variable>
+	<variable name="DS_Own_osdown_text">
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.text))">ff$INFO[Skin.String(district.osdown.text)]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_OwnName_osdown_text">
+		<value condition="String.IsEmpty(Skin.String(district.osdown.text))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.text.name))">$INFO[Skin.String(district.osdown.text.name)]</value>
+		<value>#$INFO[Skin.String(district.osdown.text)]</value>
+	</variable>
+	<variable name="DS_Own_own_text">
+		<value condition="!String.IsEmpty(Skin.String(district.own.text))">ff$INFO[Skin.String(district.own.text)]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_OwnName_own_text">
+		<value condition="String.IsEmpty(Skin.String(district.own.text))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.own.text.name))">$INFO[Skin.String(district.own.text.name)]</value>
+		<value>#$INFO[Skin.String(district.own.text)]</value>
+	</variable>
+	<expression name="DS_OwnSet_rate">[[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.rate))] | [[![$EXP[DS_OsdNow]] | [$EXP[DS_OsdMusic]]] + !String.IsEmpty(Skin.String(district.own.rate))]</expression>
+	<variable name="DS_OwnRgb_rate">
+		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.rate)]</value>
+		<value>$INFO[Skin.String(district.own.rate)]</value>
+	</variable>
+	<variable name="DS_Own_osdown_rate">
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.rate))">ff$INFO[Skin.String(district.osdown.rate)]</value>
+		<value>$VAR[DS_Own_osdown_text]</value>
+	</variable>
+	<variable name="DS_OwnName_osdown_rate">
+		<value condition="String.IsEmpty(Skin.String(district.osdown.rate))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.rate.name))">$INFO[Skin.String(district.osdown.rate.name)]</value>
+		<value>#$INFO[Skin.String(district.osdown.rate)]</value>
+	</variable>
+	<variable name="DS_Own_own_rate">
+		<value condition="!String.IsEmpty(Skin.String(district.own.rate))">ff$INFO[Skin.String(district.own.rate)]</value>
+		<value>$VAR[DS_Own_own_text]</value>
+	</variable>
+	<variable name="DS_OwnName_own_rate">
+		<value condition="String.IsEmpty(Skin.String(district.own.rate))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.own.rate.name))">$INFO[Skin.String(district.own.rate.name)]</value>
+		<value>#$INFO[Skin.String(district.own.rate)]</value>
+	</variable>
+	<variable name="DS_Own_seekown_icon">
+		<value condition="!String.IsEmpty(Skin.String(district.seekown.icon))">ff$INFO[Skin.String(district.seekown.icon)]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_OwnName_seekown_icon">
+		<value condition="String.IsEmpty(Skin.String(district.seekown.icon))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.seekown.icon.name))">$INFO[Skin.String(district.seekown.icon.name)]</value>
+		<value>#$INFO[Skin.String(district.seekown.icon)]</value>
+	</variable>
+	<variable name="DS_Clear_seekown_icon">
+		<value condition="String.IsEmpty(Skin.String(district.seekown.icon.clear))">0 %</value>
+		<value>$INFO[Skin.String(district.seekown.icon.clear)] %</value>
+	</variable>
+	<variable name="DS_ClearFill_seekown_icon">
+		<value condition="Control.HasFocus(9629)">$VAR[DS_SliderOn]</value>
+		<value>$VAR[DS_SliderOff]</value>
+	</variable>
+	<!-- symbols that stand for a missing picture or lead on, and those of what is off or cannot be used now: weaker by themselves -->
+	<variable name="DS_IconInkDim">
+		<value condition="$EXP[DS_OwnClear_icon] + $EXP[DS_OwnSet_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_OwnRgb_icon]</value>
+		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]9e9e9e</value>
+		<value condition="$EXP[DS_OwnSet_icon]">9e$VAR[DS_OwnRgb_icon]</value>
+		<value>d_ink3</value>
+	</variable>
+	<variable name="DS_IconInkFaint">
+		<value condition="$EXP[DS_OwnSet_icon]">59$VAR[DS_OwnRgb_icon]</value>
+		<value>59ffffff</value>
+	</variable>
+	<variable name="DS_IconInkOff">
+		<value condition="$EXP[DS_OwnSet_icon]">55$VAR[DS_OwnRgb_icon]</value>
+		<value>55ffffff</value>
+	</variable>
+	<variable name="DS_IconDisabled">
+		<value condition="$EXP[DS_OwnSet_icon]">5e$VAR[DS_OwnRgb_icon]</value>
+		<value>d_disabled</value>
+	</variable>
+	<!-- text and symbols on buttons with the focus, and on active ones (DS_ActiveText, DS_ActiveAccent): DS_OwnSet_btntext -->
+	<expression name="DS_OwnSet_btntext">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btntext))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btntext))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.btntext))]</expression>
+	<variable name="DS_OwnRgb_btntext">
+		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.mosdown.btntext)]</value>
+		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.btntext)]</value>
+		<value>$INFO[Skin.String(district.own.btntext)]</value>
+	</variable>
+	<variable name="DS_Own_own_btntext">
+		<value condition="!String.IsEmpty(Skin.String(district.own.btntext))">ff$INFO[Skin.String(district.own.btntext)]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.own.btn))">$INFO[Skin.String(district.own.btn.text)]</value>
+		<value>$VAR[DS_GlassTextAuto]</value>
+	</variable>
+	<variable name="DS_OwnName_own_btntext">
+		<value condition="String.IsEmpty(Skin.String(district.own.btntext))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.own.btntext.name))">$INFO[Skin.String(district.own.btntext.name)]</value>
+		<value>#$INFO[Skin.String(district.own.btntext)]</value>
+	</variable>
+	<variable name="DS_Own_osdown_btntext">
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.btntext))">ff$INFO[Skin.String(district.osdown.btntext)]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.btn))">$INFO[Skin.String(district.osdown.btn.text)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(district.osdacc.btntext))">$INFO[Window(Home).Property(district.osdacc.btntext)]</value>
+		<value>ffd4d4d4</value>
+	</variable>
+	<variable name="DS_OwnName_osdown_btntext">
+		<value condition="String.IsEmpty(Skin.String(district.osdown.btntext))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.osdown.btntext.name))">$INFO[Skin.String(district.osdown.btntext.name)]</value>
+		<value>#$INFO[Skin.String(district.osdown.btntext)]</value>
+	</variable>
+	<variable name="DS_Own_mosdown_btntext">
+		<value condition="!String.IsEmpty(Skin.String(district.mosdown.btntext))">ff$INFO[Skin.String(district.mosdown.btntext)]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.mosdown.btn))">$INFO[Skin.String(district.mosdown.btn.text)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(district.mosdacc.btntext))">$INFO[Window(Home).Property(district.mosdacc.btntext)]</value>
+		<value>ffd4d4d4</value>
+	</variable>
+	<variable name="DS_OwnName_mosdown_btntext">
+		<value condition="String.IsEmpty(Skin.String(district.mosdown.btntext))">$LOCALIZE[31972]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.mosdown.btntext.name))">$INFO[Skin.String(district.mosdown.btntext.name)]</value>
+		<value>#$INFO[Skin.String(district.mosdown.btntext)]</value>
+	</variable>
+	<variable name="DS_ActiveText">
+		<value condition="$EXP[DS_OwnSet_btntext]">ff$VAR[DS_OwnRgb_btntext]</value>
+		<value>$VAR[DS_AccentText]</value>
+	</variable>
+	<variable name="DS_ActiveAccent">
+		<value condition="$EXP[DS_OwnSet_btntext]">ff$VAR[DS_OwnRgb_btntext]</value>
+		<value>$VAR[DS_Accent]</value>
+	</variable>
+	<!-- sliders: the colours of the buttons with and without the focus, solid; DS_SliderNibOn: on a row that is glass itself -->
+	<variable name="DS_SliderOn">
+		<value condition="$EXP[DS_OwnSet_btn]">ff$VAR[DS_OwnRgb_btn]</value>
+		<value>$VAR[DS_AccentAuto]</value>
+	</variable>
+	<variable name="DS_SliderNibOn">
+		<value condition="$EXP[DS_OwnSet_btn]">ff$VAR[DS_OwnRgb_btn]</value>
+		<value>$VAR[DS_GlassText]</value>
+	</variable>
+	<variable name="DS_SliderOff">
+		<value condition="$EXP[DS_OwnSet_btnoff]">ff$VAR[DS_OwnRgb_btnoff]</value>
+		<value>d_ink2</value>
+	</variable>
+	<!-- the dividers between time, weather and title during playback: with the text -->
+	<variable name="DS_InkLine">
+		<value condition="$EXP[DS_OwnSet_text]">59$VAR[DS_OwnRgb_text]</value>
+		<value>59ffffff</value>
+	</variable>
+	<!-- the knobs on the seek bar, the volume and the OSD's sliders, and the thin bar of the music library's Now playing: with the progress bars -->
+	<variable name="DS_BarKnob">
+		<value condition="$EXP[DS_OwnSet_bar]">ff$VAR[DS_OwnRgb_bar]</value>
+		<value>d_ink</value>
+	</variable>
+	<!-- the five stars: as the ratings (DS_RateInk), else with the text -->
+	<variable name="DS_StarInk">
+		<value condition="$EXP[DS_OwnSet_rate] + !Skin.HasSetting(district.ratings.color)">ff$VAR[DS_OwnRgb_rate]</value>
+		<value>$VAR[DS_Ink]</value>
+	</variable>
+	<variable name="DS_StarInkOff">
+		<value condition="$EXP[DS_OwnSet_rate] + !Skin.HasSetting(district.ratings.color)">59$VAR[DS_OwnRgb_rate]</value>
+		<value>$VAR[DS_Ink3]</value>
+	</variable>
+	<!-- scroll bars without the focus: as the buttons without it -->
+	<variable name="DS_ScrollOff">
+		<value condition="$EXP[DS_OwnSet_btnoff]">ff$VAR[DS_OwnRgb_btnoff]</value>
+		<value>d_ink3</value>
+	</variable>
+	<variable name="DS_ScrollLine">
+		<value condition="$EXP[DS_OwnSet_btnoff]">66$VAR[DS_OwnRgb_btnoff]</value>
+		<value>$VAR[DS_Line2]</value>
+	</variable>
+	<variable name="DS_ScrollFaint">
+		<value condition="$EXP[DS_OwnSet_btnoff]">66$VAR[DS_OwnRgb_btnoff]</value>
+		<value>66ffffff</value>
 	</variable>
 </includes>

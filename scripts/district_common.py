@@ -14,8 +14,8 @@ RowStarts
 read_items / write_items
     The JSON cache files ({'v': version, 'items': {...}}) of the colour and ratings caches.
 
-rpc, loc, builtin, skin_string
-    Kodi's JSON-RPC, a string of the skin or of Kodi, a built-in function (waits until it is done), a skin setting.
+rpc, loc, builtin, batch, skin_string
+    Kodi's JSON-RPC, a string of the skin or of Kodi, a built-in function (waits until it is done), several of them at once, a skin setting.
 
 HOME, TMDBH, logger
     What every script needs: Window(Home)'s id, the condition "TMDb Helper there and not switched off"
@@ -24,6 +24,7 @@ HOME, TMDBH, logger
 The scripts import this after putting the skin's scripts folder on sys.path themselves (Kodi does not
 always add it).
 """
+import contextlib
 import io
 import json
 import os
@@ -62,8 +63,25 @@ def loc(num):
     return xbmc.getLocalizedString(num)
 
 
+_batch = 0
+
+
 def builtin(cmd):
-    xbmc.executebuiltin(cmd, True)
+    xbmc.executebuiltin(cmd, not _batch)
+
+
+@contextlib.contextmanager
+def batch():
+    """Built-in functions queued instead of one per picture: Kodi runs them together, so nothing half set (the skin's grey) is seen.
+    What they set can be read only after the block, which waits for them."""
+    global _batch
+    _batch += 1
+    try:
+        yield
+    finally:
+        _batch -= 1
+        if not _batch:
+            xbmc.executebuiltin('ClearProperty(district.batch,home)', True)
 
 
 def skin_string(name):

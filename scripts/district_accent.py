@@ -81,7 +81,7 @@ def palette(accent):
 
 def recheck():
     """the film colour (district_filmcolour.py in the host loop) takes the new default at once"""
-    xbmcgui.Window(10000).setProperty('district.art.recheck', '1')
+    builtin('SetProperty(district.art.recheck,1,home)')  # in turn with the settings before it (batch)
 
 
 def reset():
