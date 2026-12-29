@@ -78,7 +78,7 @@ SWITCHES = {
 }
 STRINGS = {
     'colours': district_owncolour.settings('own'),
-    'display': ['district.watchedmarkers'],
+    'display': ['district.watchedmarkers', 'district.view.spotart'],
     'spotlight': ['district.herorotate', 'district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info',
                   'district.blurbg.blur'],
     'osd': district_owncolour.settings('osd') + places('osd') + ['district.osdhide', 'district.osd.ground', 'district.osd.clear', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],

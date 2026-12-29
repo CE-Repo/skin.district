@@ -38,8 +38,6 @@
 	<expression name="VidView_Svc">$EXP[DS_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)] | $EXP[VidView_AllSvc]]</expression>
 	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows) -->
 	<expression name="VidView_PillsTwo">[$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]] | $EXP[VidMeta_ShowRow2]</expression>
-	<!-- the spotlight view shows two chip rows (codecs, then the details; VidInfo_PillRows) -->
-	<expression name="VidView_SpotPillsTwo">$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]</expression>
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
 	<!-- "all seasons" has no plot or tagline of its own: the show's (the tagline from district_facts.py) -->
 	<expression name="VidView_AllSeasons">String.IsEqual(ListItem.DBType,season) + String.StartsWith(ListItem.FolderPath,videodb://) + String.Contains(ListItem.FolderPath,/-1/) + !$EXP[VidView_OwnPlot]</expression>
@@ -63,7 +61,6 @@
 	<expression name="VidView_BarItem">$EXP[VidView_IsTVType] + String.IsEmpty(ListItem.Property(WatchedEpisodePercent)) + !String.IsEmpty(ListItem.Property(watchedprogress))</expression>
 	<expression name="VidView_BarSvc">$EXP[VidView_IsTVType] + $EXP[VidView_Svc] + String.IsEmpty(ListItem.Property(WatchedEpisodePercent)) + String.IsEmpty(ListItem.Property(watchedprogress)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.watchedprogress)) + String.IsEqual(Container(9021).ListItem.Property(watched),Window(Home).Property(TMDbHelper.ListItem.watchedprogress))</expression>
 	<expression name="VidView_EpKnown">$EXP[VidView_EpOwn] | $EXP[VidView_EpSvc] | Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
-	<expression name="VidView_EpTotal1">[!$EXP[VidView_EpSvc] + Integer.IsEqual(ListItem.Property(TotalEpisodes),1)] | [$EXP[VidView_EpSvc] + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.totalepisodes),1)]</expression>
 	<expression name="VidView_EpStarted">[$EXP[VidView_EpOwn] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)] | [$EXP[VidView_EpSvc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.watchedepisodes),0)]</expression>
 	<expression name="VidView_TVDoneAny">$EXP[VidView_TVDone] | [$EXP[VidView_EpSvc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.watchedepisodes),0) + Integer.IsEqual(Window(Home).Property(TMDbHelper.ListItem.unwatchedepisodes),0)]</expression>
 	<expression name="VidView_SeasonsOn">!String.IsEmpty(ListItem.Property(TotalSeasons)) | [$EXP[VidView_Svc] + String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.totalseasons))]</expression>
@@ -228,13 +225,6 @@
 	<variable name="VidView_RuntimeMeta">
 		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[DS_DurItem]</value>
 	</variable>
-	<variable name="VidView_Credits">
-		<value condition="!String.IsEmpty(ListItem.Director)">$LOCALIZE[31697] $INFO[ListItem.Director]</value>
-		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))">$LOCALIZE[31697] $INFO[Window(Home).Property(TMDbHelper.ListItem.director)]</value>
-		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator))">$LOCALIZE[31003] $INFO[Window(Home).Property(TMDbHelper.ListItem.creator)]</value>
-		<value condition="!String.IsEmpty(ListItem.Studio)">$LOCALIZE[572]: $INFO[ListItem.Studio]</value>
-		<value condition="$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))">$LOCALIZE[572]: $INFO[Window(Home).Property(TMDbHelper.ListItem.studio)]</value>
-	</variable>
 	<!-- the same in parts, for the card (VidView_FillLine): director, else creator, else studio -->
 	<expression name="VidView_HasDir">!String.IsEmpty(ListItem.Director) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
 	<expression name="VidView_HasIdea">$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator))</expression>
@@ -371,16 +361,6 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0) + !String.IsEmpty(Container(9101).ListItem.Duration(m)) + !String.IsEqual(Container(9101).ListItem.Duration(m),0) + !String.IsEqual(Container(9101).ListItem.Duration(m),00)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[Container(9101).ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
-	</variable>
-	<variable name="VidView_ProgressTitle">
-		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(Watched),, $LOCALIZE[31542] ]$VAR[PL_Total_Film2]</value>
-		<value condition="$EXP[VidView_TVDone] + Integer.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[31707]</value>
-		<value condition="$EXP[VidView_TVDone]">$LOCALIZE[31689] $INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[31633]</value>
-		<value condition="$EXP[VidView_EpSvc] + $EXP[VidView_TVDoneAny] + $EXP[VidView_EpTotal1]">$LOCALIZE[31707]</value>
-		<value condition="$EXP[VidView_EpSvc] + $EXP[VidView_TVDoneAny]">$LOCALIZE[31689] $VAR[VidView_EpTotal] $LOCALIZE[31633]</value>
-		<value condition="$EXP[VidView_EpSvc] + $EXP[VidView_EpTotal1]">$VAR[VidView_EpWatched] $LOCALIZE[31542] $LOCALIZE[31632]</value>
-		<value condition="$EXP[VidView_EpSvc]">$VAR[VidView_EpWatched] $LOCALIZE[31542] $VAR[VidView_EpTotal] $LOCALIZE[31633]</value>
-		<value>$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31542] ]$VAR[PL_TotalEpisodes_Episode2]</value>
 	</variable>
 	<variable name="VidView_EpLine">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31232]</value>
@@ -1107,10 +1087,29 @@
 			<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
 			<animation effect="slide" start="0,0" end="0,4" time="0" condition="Control.IsVisible(501)">Conditional</animation>
 		</control>
-		<control type="grouplist" id="9000">
-			<left>1062</left>
+		<!-- Spotlight: the bar stands on the picture there, so every button has a dark ground: the same places and widths -->
+		<control type="grouplist">
+			<left>882</left>
 			<top>171</top>
-			<width>780</width>
+			<width>960</width>
+			<height>47</height>
+			<orientation>horizontal</orientation>
+			<align>right</align>
+			<itemgap>10</itemgap>
+			<visible>Control.IsVisible(502)</visible>
+			<include>VidView_BarPlace</include>
+			<include content="VidView_PillGround"><param name="w" value="180"/><param name="when" value="$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]"/></include>
+			<include content="VidView_PillGround"><param name="w" value="202"/><param name="when" value="$EXP[VidView_IsLibraryVideo] + !$EXP[VidView_IsInProgressTV]"/></include>
+			<include content="VidView_PillGround"><param name="w" value="162"/><param name="when" value="Control.IsEnabled(3)"/></include>
+			<include content="VidView_PillGround"><param name="w" value="50"/><param name="when" value="Control.IsEnabled(4)"/></include>
+			<include content="VidView_PillGround"><param name="w" value="166"/><param name="when" value="Control.IsVisible(502) + !Container.Content(seasons)"/></include>
+			<include content="VidView_PillGround"><param name="w" value="136"/><param name="when" value="Integer.IsGreater(Container.ViewCount,1) + !Container.Content(episodes)"/></include>
+			<include content="VidView_PillGround"><param name="w" value="136"/><param name="when" value="Integer.IsGreater(Container.ViewCount,1) + Container.Content(episodes)"/></include>
+		</control>
+		<control type="grouplist" id="9000">
+			<left>882</left>
+			<top>171</top>
+			<width>960</width>
 			<height>47</height>
 			<orientation>horizontal</orientation>
 			<align>right</align>
@@ -1121,11 +1120,7 @@
 			<onleft>50</onleft>
 			<onright>ActivateWindow(1160)</onright>
 			<onback>50</onback>
-			<animation effect="slide" start="0,0" end="0,5" time="0" condition="Control.IsVisible(501)">Conditional</animation>
-			<!-- shown only while it has focus: right from the items brings it in (it stays focusable while faded) -->
-			<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
-				<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
-			</animation>
+			<include>VidView_BarPlace</include>
 			<control type="button" id="9323">
 				<include content="VidView_PillFixed">
 					<param name="w" value="180"/>
@@ -1158,6 +1153,15 @@
 				<label>$VAR[SortArrow]</label>
 				<onclick>SendClick(4)</onclick>
 				<visible>Control.IsEnabled(4)</visible>
+			</control>
+			<control type="button" id="9328">
+				<include content="VidView_PillFixed">
+					<param name="w" value="166"/>
+				</include>
+				<label>$VAR[VidView_SpotArtLabel]</label>
+				<onclick condition="$EXP[VidView_SpotLand]">Skin.SetString(district.view.spotart,poster)</onclick>
+				<onclick condition="!$EXP[VidView_SpotLand]">Skin.SetString(district.view.spotart,land)</onclick>
+				<visible>Control.IsVisible(502) + !Container.Content(seasons)</visible>
 			</control>
 			<control type="button" id="9326">
 				<include content="VidView_PillFixed">
@@ -1195,6 +1199,26 @@
 		<value condition="$EXP[VidView_IsInProgressTV]">$LOCALIZE[31713]</value>
 		<value>$LOCALIZE[31690]</value>
 	</variable>
+	<!-- where the button bar (9000) stands: at the top right, in the spotlight view on the line of the row's title, above the cards
+	     (28 lower with it, VidView_502_Spotlight). Shown only while it has focus: right from the items brings it in (it stays focusable while faded) -->
+	<include name="VidView_BarPlace">
+		<animation effect="slide" start="0,0" end="0,5" time="0" condition="Control.IsVisible(501)">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,530" time="0" condition="Control.IsVisible(502)">Conditional</animation>
+		<animation effect="slide" start="0,0" end="0,28" time="0" condition="Control.IsVisible(502) + $EXP[VidView_SpotLand] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
+		<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
+			<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
+		</animation>
+	</include>
+	<include name="VidView_PillGround">
+		<definition>
+			<control type="image">
+				<width>$PARAM[w]</width>
+				<height>47</height>
+				<texture border="20" colordiffuse="f0141414">district/pill_48.png</texture>
+				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="VidView_PillFixed">
 		<param name="w">160</param>
 		<definition>
@@ -2587,462 +2611,256 @@
 			</control>
 		</control>
 	</include>
-	<!-- Spotlight (502) -->
-	<expression name="VidView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | !String.IsEmpty(ListItem.Art(landscape))]</expression>
-	<!-- with Cycle fanart only a picture of this item (VidView_CycleOnline), not the last one's until its own is there; TMDb Helper's own
+	<!-- Spotlight (502): Home in the library. The hero of the focused title (Home_HeroLogo, Home_HeroFace) and under it the titles as Home's
+	     cards, with or without text as its fixed row; behind them Home's background, as large as on the info pages (BlurBg_Spot), and over
+	     them the menu bar, which goes while the titles have the focus. In the film's colour, as Home (DSPyE_SpotView, Includes_District.xml).
+	     The settings of the spotlight, the info line and the background count here too -->
+	<!-- the focus is on the titles (or the buttons above them), not in the menu bar: as Home with the focus in its rows -->
+	<expression name="VidView_SpotDown">Control.IsVisible(502) + !ControlGroup(9400).HasFocus</expression>
+	<!-- landscape or posters: the button 9328 beside "View" (Skin.String(district.view.spotart): land, poster), until it is used as Home's fixed row.
+	     Seasons always as posters: their landscape picture is the show's, the same for all -->
+	<expression name="VidView_SpotLand">!Container.Content(seasons) + [String.IsEqual(Skin.String(district.view.spotart),land) | [String.IsEmpty(Skin.String(district.view.spotart)) + $EXP[Home_LandC]]]</expression>
+	<variable name="VidView_SpotArtLabel">
+		<value condition="$EXP[VidView_SpotLand]">$LOCALIZE[31816]</value>
+		<value>$LOCALIZE[31009]</value>
+	</variable>
+	<!-- ListItem(0) as in Home's names ending in LI: with the wording of the cards below the hero would get a card's answer.
+	     With Cycle fanart only a picture of this item (VidView_CycleOnline), not the last one's until its own is there; TMDb Helper's own
 	     for an item without a fanart or an id in Kodi -->
 	<variable name="VidView_SpotFanart">
-		<value condition="true + [$EXP[VidView_CycleOnline]]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
-		<value condition="true + [$EXP[VidView_CycleKodi]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
-		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
-		<value condition="$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb))">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
-		<value condition="$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original))">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
-		<value>$INFO[ListItem.Art(landscape)]</value>
+		<value condition="ListItem(0).IsParentFolder"/>
+		<value condition="$EXP[Home_HeroGreyLI]">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
+		<value condition="$EXP[VidView_CycleOnline]">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
+		<value condition="$EXP[VidView_CycleKodi]">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value>$INFO[ListItem.Art(tvshow.poster)]</value>
+	</variable>
+	<!-- the same picture for the scripts (DSPy_BlurArt): a variable of its own, see "Conditions of the Python loops" in
+	     Includes_District.xml. To be changed together with the one above -->
+	<variable name="DSPy_SpotArt">
+		<value condition="true + [$EXP[Home_HeroGreyLI]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
+		<value condition="[$EXP[VidView_CycleOnline]] + true">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
+		<value condition="[$EXP[VidView_CycleKodi]] + true">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+		<value condition="!String.IsEmpty(ListItem(0).Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value>$INFO[ListItem.Art(tvshow.poster)]</value>
 	</variable>
 	<!-- with Cycle fanart the picture of the item that is on now: the online one (district_host.py, OnlineFanart), or that of its
 	     extra fanart in Kodi TMDb Helper's cycle is at; both only when they are this item's -->
 	<expression name="VidView_CycleOnline">$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),ListItem.TvShowDBID)]]</expression>
 	<expression name="VidView_CycleKodi">$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart1)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart2)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart3)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart4)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart5)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart6)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart7)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart8)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart9)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart1)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart2)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart3)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart4)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart5)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart6)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart7)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart8)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart9))]</expression>
-	<!-- no time for folders: Kodi calls a set or show with a started title resumable, too -->
-	<variable name="VidView_StripCaption">
-		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
-		<value condition="!ListItem.IsFolder + ListItem.IsResumable + !String.IsEmpty(ListItem.EndTimeResume)">$LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
-		<value condition="$EXP[VidView_IsPlayable] + Integer.IsGreater(ListItem.Duration(mins),0)">$LOCALIZE[31540] $INFO[ListItem.EndTime]</value>
+	<!-- second line under the titles: as on Home (landscape: Home_TileSub, poster: the runtime), shows, seasons and collections with their count.
+	     No time for folders: Kodi calls a set or show with a started title resumable, too -->
+	<variable name="VidView_SpotSubLand">
+		<value condition="!ListItem.IsFolder">$VAR[Home_TileSub]</value>
+		<value>$VAR[VidView_SpotCount]</value>
+	</variable>
+	<variable name="VidView_SpotSubPoster">
+		<value condition="!ListItem.IsFolder + !String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
+		<value>$VAR[VidView_SpotCount]</value>
+	</variable>
+	<variable name="VidView_SpotCount">
 		<value condition="$EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)">$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31717]]</value>
 		<value condition="$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]">$LOCALIZE[31301]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Total_Film3]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- Spotlight, two small lines under Regie: "5 von 55  ·  53 ungesehen  ·  Ende um 18:10" /
-	     "Gesehen  ·  Hinzugefügt am 01.07.2026" -->
-	<variable name="VidView_SpotHead">
-		<value condition="!ListItem.IsParentFolder + [[$EXP[VidView_IsPlayable] + Integer.IsGreater(ListItem.Duration(mins),0)] | $EXP[VidView_IsTVType] | String.IsEqual(ListItem.DBType,set)]">$VAR[VidView_Caption]  ·  $VAR[VidView_SpotEnd]</value>
-		<value>$VAR[VidView_Caption]</value>
-	</variable>
-	<variable name="VidView_SpotEnd">
-		<value condition="$EXP[VidView_IsTVType] | String.IsEqual(ListItem.DBType,set)">$VAR[VidView_ProgressTitle]</value>
-		<value condition="$EXP[DS_LIResumable]">$LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
-		<value>$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
-	</variable>
-	<variable name="VidView_SpotState">
-		<value condition="$EXP[VidView_IsPlayable]">$VAR[VidView_Status]$INFO[ListItem.DateAdded,  ·  $LOCALIZE[31693] ,]</value>
-		<value>$VAR[VidView_Kicker]</value>
-	</variable>
-	<!-- Spotlight text block: title room, pills, tagline, plot, ratings (ghost = invisible twin, same layout) -->
-	<include name="VidView_SpotFlow">
-		<param name="ghost">false</param>
-		<definition>
-			<include content="T_Spot_Measure">
-				<param name="w" value="670"/>
-				<param name="logo" value="$EXP[DS_LogoView]"/>
-				<param name="label" value="$VAR[VidView_ItemTitle]"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>4</height>
-				<texture/>
-			</control>
-			<include content="VidInfo_PillRows">
-				<param name="ghost" value="$PARAM[ghost]"/>
-				<param name="width" value="760"/>
-				<param name="visible" value="!ListItem.IsParentFolder"/>
-				<param name="gap" value="7"/>
-			</include>
-			<control type="image">
-				<width>10</width>
-				<height>4</height>
-				<texture/>
-			</control>
-			<!-- tagline above the plot (plot font, bold, like the home hero) -->
-			<control type="label">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height>32</height>
-				<font>district_tag_28</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Tagline]</label>
-				<include condition="Skin.HasSetting(district.tag.scroll)">DS_TagScroll</include>
-				<visible>$EXP[VidView_TaglineOn]</visible>
-			</control>
-			<control type="image">
-				<width>10</width>
-				<height>2</height>
-				<texture/>
-				<visible>$EXP[VidView_TaglineOn]</visible>
-				<include>Anim_FadeVisible</include>
-			</control>
-			<!-- 7 lines under a one-line title, 6 under a two-line title or a logo (so Regie still fit); one line less
-			     with two rows of chips (codecs and details, VidView_SpotPillsTwo), which take that line's room;
-			     a collection has no tagline, ratings or credits: 9 / 7 lines -->
-			<!-- District: without a ratings row one line more (in its place) -->
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="252">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="216">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="286">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="252">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<!-- District: without a ratings row one line more (in its place) -->
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="216">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="180">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="252">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="216">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + $EXP[VidView_SpotPillsTwo]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="319">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="284">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="249">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow]</visible>
-			</control>
-			<control type="textbox">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>670</width>
-				<height max="214">auto</height>
-				<font>district_plot_lib</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Plot]</label>
-				<autoscroll delay="8000" time="3000" repeat="10000">!Skin.HasSetting(district.plot.noscroll) + !Container.Scrolling</autoscroll>
-				<visible>$EXP[VidView_PlotOn] + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7783).NumPages,1)] + String.IsEqual(ListItem.DBType,set) + $EXP[VidInfo_RatingsRow]</visible>
-			</control>
-			<!-- Regie above the ratings: they are the block's last line -->
-			<control type="label">
-				<include condition="$PARAM[ghost]">Anim_Ghost</include>
-				<width>760</width>
-				<height>32</height>
-				<font>ui_24_reg</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
-				<label>$VAR[VidView_Credits]</label>
-				<visible>$EXP[VidView_CreditsOn]</visible>
-			</control>
-			<include content="DS_GapIf"><param name="h" value="10"/><param name="when" value="$EXP[VidView_CreditsOn]"/></include>
-			<!-- as large as on Home (VidInfo_RatingSlotBig) -->
-			<include content="VidView_RatingsBar">
-				<param name="ghost" value="$PARAM[ghost]"/>
-				<param name="width" value="760"/>
-				<param name="gap" value="20"/>
-				<param name="icon" value="32"/>
-				<param name="icon_top" value="0"/>
-				<param name="wide" value="53"/>
-				<param name="lbl_left" value="9"/>
-				<param name="font" value="district_rating_28"/>
-			</include>
-		</definition>
+	<!-- behind the page, over the plain background of the other views -->
+	<include name="VidView_SpotBackground">
+		<control type="group">
+			<visible>Control.IsVisible(502)</visible>
+			<include>Anim_FadeVisible</include>
+			<include>Home_Background</include>
+			<include>BlurBg_Spot</include>
+		</control>
 	</include>
 	<include name="VidView_SpotHero">
 		<control type="group">
-			<left>page_margin</left>
-			<top>vv_top</top>
-			<width>page_width</width>
-			<height>580</height>
+			<left>home_margin</left>
+			<top>0</top>
+			<width>home_width</width>
+			<height>700</height>
 			<visible>Control.IsVisible(502) + Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- as wide as the screen, so its middle is the screen's; the mask leaves it faint under the text on the left
-			     and fades it out above the posters -->
-			<control type="image">
-				<left>-80</left>
-				<top>-168</top>
-				<width>1920</width>
-				<height>960</height>
-				<aspectratio scalediffuse="false">scale</aspectratio>
-				<fadetime>340</fadetime>
-				<texture background="true" diffuse="district/fanart_mask_wide.png" colordiffuse="d_spotdim">$VAR[VidView_SpotFanart]</texture>
-				<visible>$EXP[VidView_SpotHasFanart]</visible>
-				<include>Anim_FadeVisible</include>
-			</control>
 			<control type="group">
-				<left>1340</left>
-				<top>96</top>
-				<width>220</width>
-				<height>330</height>
-				<visible>!$EXP[VidView_SpotHasFanart] + !ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]</visible>
-				<control type="image">
-					<left>-120</left>
-					<top>-90</top>
-					<right>-120</right>
-					<bottom>-150</bottom>
-					<texture border="120" colordiffuse="$VAR[DS_Shadow]">district/card_shadow.png</texture>
-				</control>
-				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[ListItemArt]"/>
-					<param name="mask" value="district/mask_poster_info_220x330.png"/>
-					<param name="fade" value="200"/>
+				<!-- as in Home_Hero -->
+				<animation effect="slide" start="0,0" end="0,92" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
+				<include content="Home_HeroLogo">
+					<param name="logo" value="$EXP[DS_LogoHeroLI]"/>
+					<param name="logoimg" value="$VAR[DS_LogoImgHeroLI]"/>
+					<param name="logodown" value="$EXP[Home_SpotFocus] + $EXP[Home_HeroOneRowLI]"/>
 				</include>
 			</control>
-			<control type="image">
-				<left>-80</left>
-				<top>-168</top>
-				<width>1920</width>
-				<height>180</height>
-				<texture colordiffuse="$VAR[DS_Ground]">district/fade_top.png</texture>
-			</control>
-			<control type="grouplist">
-				<include>Anim_ScrollDim</include>
-				<left>0</left>
-				<top>32</top>
-				<width>760</width>
-				<height>526</height>
-				<orientation>vertical</orientation>
-				<itemgap>0</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="VidView_SpotFlow"/>
-			</control>
-			<!-- the status lines docked right above the posters: bottom-aligned twin of the block above + the lines -->
-			<control type="grouplist">
-				<include>Anim_ScrollDim</include>
-				<left>0</left>
-				<top>32</top>
-				<width>760</width>
-				<height>524</height>
-				<orientation>vertical</orientation>
-				<!-- vertical grouplist: "right" = bottom -->
-				<align>right</align>
-				<itemgap>0</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="VidView_SpotFlow">
-					<param name="ghost" value="true"/>
-				</include>
-				<!-- less under a text title: so both lines just fit -->
-				<control type="image">
-					<width>10</width>
-					<height>13</height>
-					<texture/>
-					<visible>$EXP[DS_LogoView]</visible>
-				</control>
-				<control type="image">
-					<width>10</width>
-					<height>4</height>
-					<texture/>
-					<visible>!$EXP[DS_LogoView]</visible>
-				</control>
-				<control type="label">
-					<width>760</width>
-					<height>24</height>
-					<font>small_18_semibold</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$VAR[VidView_SpotHead]</label>
-				</control>
-				<control type="label">
-					<width>760</width>
-					<height>26</height>
-					<font>small_18_semibold</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$VAR[VidView_SpotState]</label>
-					<visible>!ListItem.IsParentFolder</visible>
-				</control>
-			</control>
-			<!-- one line of the title font: more than one page = the title wraps -->
-			<control type="textbox" id="7783">
-				<left>0</left>
-				<top>32</top>
-				<width>670</width>
-				<height>70</height>
-				<font>display_52</font>
-				<textcolor>00ffffff</textcolor>
-				<label>$VAR[VidView_ItemTitle]</label>
-			</control>
-			<control type="group">
-				<!-- no Anim_ScrollDim: the clearlogo only fades over quickly -->
-				<left>0</left>
-				<top>25</top>
-				<width>670</width>
-				<include content="T_Spot_Title">
-					<param name="w" value="670"/>
-					<param name="logo" value="$EXP[DS_LogoView]"/>
-					<param name="logoimg" value="$VAR[DS_LogoImgView]"/>
-					<param name="sub" value="$EXP[DS_LogoSub]"/>
-					<param name="sublabel" value="$VAR[DS_LogoSubLabel]"/>
-					<param name="label" value="$VAR[VidView_ItemTitle]"/>
-				</include>
-			</control>
-		</control>
-	</include>
-	<include name="VidView_StripItem">
-		<param name="focused">false</param>
-		<definition>
-			<control type="group">
-				<left>18</left>
-				<top>18</top>
-				<width>146</width>
-				<height>219</height>
-				<animation type="Focus" reversible="true" condition="$PARAM[focused]">
-					<effect type="zoom" start="100" end="106" center="auto" time="250" tween="sine" easing="out"/>
-				</animation>
-				<include content="VidView_ArtFallback">
-					<param name="mask" value="district/mask_poster_140x210.png"/>
-					<param name="label_visible" value="String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))"/>
-					<param name="icon_visible" value="true"/>
-					<param name="icon_size" value="56"/>
-					<param name="parent_icon" value="36"/>
-					<param name="parent_tex" value="district/icons/36/back.png"/>
-					<param name="parent_caption" value="false"/>
-				</include>
-				<include content="VidView_ArtImage">
-					<param name="art" value="$VAR[ListItemArt]"/>
-					<param name="mask" value="district/mask_poster_140x210.png"/>
-				</include>
-				<control type="group">
-					<visible>!ListItem.IsParentFolder</visible>
-					<include>DS_WatchedMarkers</include>
-					<include>VidView_TVMarkers</include>
-				</control>
-				<include content="DS_FocusRing" condition="$PARAM[focused]">
-					<param name="r" value="16"/>
-					<param name="visible" value="Control.HasFocus(502)"/>
-				</include>
-			</control>
-			<control type="label">
-				<left>14</left>
-				<top>249</top>
-				<width>154</width>
-				<height>28</height>
-				<align>center</align>
-				<font>small_20_semibold</font>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
-				<label>$VAR[VidView_StripCaption]</label>
-				<visible>!$PARAM[focused] | !Control.HasFocus(502)</visible>
-			</control>
-			<include content="DS_Nest" condition="$PARAM[focused]">
-				<control type="label">
-					<left>14</left>
-					<top>249</top>
-					<width>154</width>
-					<height>28</height>
-					<align>center</align>
-					<font>small_20_bold</font>
-					<textcolor>$VAR[DS_AccentText]</textcolor>
-					<selectedcolor>$VAR[DS_AccentText]</selectedcolor>
-					<label>$VAR[VidView_StripCaption]</label>
-					<include condition="!Skin.HasSetting(district.tile.noscroll)">DS_TileScroll</include>
-					<visible>Control.HasFocus(502)</visible>
-				</control>
+			<include content="Home_HeroFace">
+				<param name="li" value="ListItem"/>
+				<param name="v" value="LI"/>
+				<param name="logo" value="$EXP[DS_LogoHeroLI]"/>
+				<param name="on" value="true"/>
+				<param name="has" value="true"/>
+				<param name="tid" value="779"/>
+				<param name="cid" value="7821"/>
+				<param name="nobtn" value="true"/>
+				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
+				<param name="spot" value="$EXP[Home_SpotFocus]"/>
+				<param name="single" value="[$EXP[Home_HeroOneRowLI]]"/>
+				<param name="ratings" value="!ListItem(0).IsParentFolder + !Skin.HasSetting(district.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
-		</definition>
+		</control>
 	</include>
 	<include name="VidView_502_Spotlight">
 		<include>VidView_SpotHero</include>
 		<control type="group">
 			<visible>Control.IsVisible(502)</visible>
 			<include>Anim_FadeVisible</include>
-			<control type="list" id="502">
-				<!-- 10 tiles, from page margin to page margin (left 80, right 1840);
-				     10 px wider than 10 items so the last focus ring fits, but short of the 11th poster -->
-				<left>62</left>
-				<top>726</top>
-				<width>1800</width>
-				<height>290</height>
-				<orientation>horizontal</orientation>
-				<onup>9400</onup>
-				<!-- Spotlight: down brings in the button bar -->
-				<ondown>9000</ondown>
-				<onleft>ActivateWindow(1160)</onleft>
-				<onright>Action(firstpage)</onright>
-				<preloaditems>2</preloaditems>
-				<scrolltime tween="sine" easing="out">300</scrolltime>
-				<viewtype label="31320">biginfo</viewtype>
-				<visible>!$EXP[DS_AddonsPage]</visible>
-				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
-				<itemlayout width="179" height="312" infoupdate="100">
-					<include>VidView_StripItem</include>
-				</itemlayout>
-				<focusedlayout width="179" height="312" infoupdate="100">
-					<include content="VidView_StripItem">
-						<param name="focused" value="true"/>
-					</include>
-				</focusedlayout>
+			<!-- the place of Home's first row (Home_FirstCellC, Home_PosterCard) -->
+			<control type="group">
+				<left>52</left>
+				<top>home_cards_y</top>
+				<width>home_width</width>
+				<height>home_card_h</height>
+				<animation effect="slide" start="0,0" end="0,28" time="0" condition="$EXP[VidView_SpotLand] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
+				<include content="Home_CardHeader">
+					<param name="title" value="$VAR[VidView_Title]"/>
+					<param name="titlew" value="780"/>
+				</include>
+				<!-- how many titles, and how many of them unwatched; the button bar takes its place (VidView_BarPlace) -->
+				<control type="label">
+					<left>1148</left>
+					<top>34</top>
+					<width>640</width>
+					<height>32</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<label>$VAR[VidView_Caption]</label>
+					<visible>$EXP[VidView_BarHidden]</visible>
+					<include>Anim_FadeVisible</include>
+				</control>
+				<control type="list" id="502">
+					<left>14</left>
+					<top>64</top>
+					<width>1854</width>
+					<height>326</height>
+					<orientation>horizontal</orientation>
+					<onup>9400</onup>
+					<!-- Spotlight: down brings in the button bar -->
+					<ondown>9000</ondown>
+					<onleft>ActivateWindow(1160)</onleft>
+					<onright>Action(firstpage)</onright>
+					<preloaditems>6</preloaditems>
+					<scrolltime tween="sine" easing="out">280</scrolltime>
+					<viewtype label="31320">biginfo</viewtype>
+					<visible>!$EXP[DS_AddonsPage]</visible>
+					<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
+					<itemlayout width="194" height="326" condition="!$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubPoster]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+						</include>
+					</itemlayout>
+					<itemlayout width="218" height="326" condition="!$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="w" value="192"/>
+							<param name="h" value="288"/>
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubPoster]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+						</include>
+					</itemlayout>
+					<itemlayout width="426" height="314" condition="$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardLand">
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubLand]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+						</include>
+					</itemlayout>
+					<itemlayout width="506" height="326" condition="$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardLand">
+							<param name="w" value="480"/>
+							<param name="h" value="270"/>
+							<param name="mask" value="district/mask_land_421x237.png"/>
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubLand]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+						</include>
+					</itemlayout>
+					<focusedlayout width="194" height="326" condition="!$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubPoster]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<focusedlayout width="218" height="326" condition="!$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardPoster">
+							<param name="w" value="192"/>
+							<param name="h" value="288"/>
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubPoster]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<focusedlayout width="426" height="314" condition="$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardLand">
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubLand]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+					<focusedlayout width="506" height="326" condition="$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="100">
+						<include content="Home_CardLand">
+							<param name="w" value="480"/>
+							<param name="h" value="270"/>
+							<param name="mask" value="district/mask_land_421x237.png"/>
+							<param name="id" value="502"/>
+							<param name="text" value="$EXP[Home_TextC]"/>
+							<param name="caption" value="$VAR[VidView_ItemTitle]"/>
+							<param name="sub" value="$VAR[VidView_SpotSubLand]"/>
+							<param name="ismore" value="ListItem.IsParentFolder"/>
+							<param name="moretext" value="$LOCALIZE[31245]"/>
+							<param name="tv" value="true"/>
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+				</control>
 			</control>
 		</control>
 	</include>
@@ -3220,6 +3038,7 @@
 	<!-- the lists lie on a card (DS_LibCard), but not in the spotlight view (502), whose picture fills the page -->
 	<include name="VidView_Window">
 		<include>DS_PlainBackground</include>
+		<include>VidView_SpotBackground</include>
 		<!-- the next episode of the focused show or season (VidView_NextOn). Keep it "visible", Kodi does not load
 		     hidden containers -->
 		<control type="list" id="9660">
@@ -3272,11 +3091,26 @@
 					<include>VidView_Empty</include>
 					<include>VidView_Header</include>
 				</control>
-				<include content="DS_LibraryTopLine">
-					<param name="gid" value="9400"/>
-					<param name="p" value="940"/>
-					<param name="ondown" value="50"/>
-				</include>
+				<control type="group">
+					<!-- Spotlight: as on Home the bar goes upwards while the titles have the focus, the clearlogo grows into its place (Home_TopLine) -->
+					<animation type="Conditional" condition="$EXP[VidView_SpotDown]" reversible="true">
+						<effect type="fade" start="100" end="0" time="320" tween="sine" easing="inout"/>
+						<effect type="slide" start="0,0" end="0,-40" time="320" tween="sine" easing="inout"/>
+					</animation>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>1920</width>
+						<height>240</height>
+						<texture colordiffuse="c0000000">district/fade_top.png</texture>
+						<visible>Control.IsVisible(502)</visible>
+					</control>
+					<include content="DS_LibraryTopLine">
+						<param name="gid" value="9400"/>
+						<param name="p" value="940"/>
+						<param name="ondown" value="50"/>
+					</include>
+				</control>
 			</control>
 			<include content="Misc_AddonsPage">
 				<param name="title" value="$LOCALIZE[1037]"/>

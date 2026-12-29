@@ -339,6 +339,7 @@
 	<!-- the sharp picture: the one the page shows -->
 	<variable name="Image_Foreground">
 		<value condition="Window.Is(movieinformation)">$VAR[BlurBg_InfoArt]</value>
+		<value condition="Window.Is(videos)">$VAR[VidView_SpotFanart]</value>
 		<value>$VAR[Home_HeroArtNow]</value>
 	</variable>
 	<!-- the video info without any fanart: the colours of its poster -->
@@ -353,10 +354,11 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(district.blurbg))">$INFO[Window(Home).Property(district.blurbg)]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</value>
 	</variable>
-	<!-- the picture to blur (district_host.py): the one on show. "none": the video library shows no picture, so none
-	     is made there; the last one goes, that the info page does not start with another film's colours -->
+	<!-- the picture to blur (district_host.py): the one on show. "none": the video library shows no picture (but
+	     in its spotlight view), so none is made there; the last one goes, that the info page does not start with another film's colours -->
 	<variable name="DSPy_BlurArt">
 		<value condition="$EXP[DS_NoAmbient]"/>
+		<value condition="$EXP[DSPyE_LibFront] + [$EXP[DSPyE_SpotView]] + !ListItem(0).IsParentFolder">$VAR[DSPy_SpotArt]</value>
 		<value condition="$EXP[DSPyE_LibFront]">none</value>
 		<!-- as BlurBg_InfoArt -->
 		<value condition="$EXP[DSPyE_InfoFront] + [$EXP[VidInfo_IsPerson]]">$VAR[DSPy_PersonArt]</value>
@@ -485,6 +487,31 @@
 			<include>Background_Main_Overlay</include>
 			<include>Home_MenuShade</include>
 		</control>
+	</include>
+	<!-- the video library's spotlight view (VidView_SpotBackground): as Home, in the size of the info pages (district.blurbg.info), always the same -->
+	<include name="BlurBg_Spot">
+		<control type="group">
+			<visible>Integer.IsGreater(Container.NumItems,0)</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="BlurBg_BySize">
+				<param name="part">BlurBg_SpotSized</param>
+				<param name="by">district.blurbg.info</param>
+			</include>
+			<include>Background_Main_Overlay</include>
+			<include>Home_MenuShade</include>
+		</control>
+	</include>
+	<include name="BlurBg_SpotSized">
+		<include content="BlurBg_Colours">
+			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+		</include>
+		<include content="Background_Artwork">
+			<param name="flixart_size">$PARAM[flixart_size]</param>
+			<param name="flixart_full">$PARAM[flixart_full]</param>
+			<param name="flixart_size_w">$PARAM[flixart_size_w]</param>
+			<param name="flixart_size_h">$PARAM[flixart_size_h]</param>
+		</include>
 	</include>
 	<!-- the video info: as Home, in its own size (district.blurbg.info), person pages too -->
 	<include name="BlurBg_Info">

@@ -192,11 +192,18 @@
 		<value>$INFO[Container(9101).ListItem.Tagline]</value>
 	</variable>
 	<expression name="Home_HeroStillLI">String.IsEqual(ListItem(0).DBType,episode) + !String.IsEmpty(ListItem(0).Art(thumb)) + [!Skin.HasSetting(district.spoiler.img) | Integer.IsGreater(ListItem(0).PlayCount,0)]</expression>
+	<!-- in the library's spotlight view (Window.Is(videos)) with what the library knows besides: a season has its show's logo and its own
+	     name in the line above the plot, an add-on's item the texts of TMDb Helper's service -->
 	<variable name="Home_HeroNameLI">
+		<value condition="Window.Is(videos) + ListItem(0).IsParentFolder">$LOCALIZE[31245]</value>
+		<value condition="Window.Is(videos) + !String.IsEmpty(ListItem(0).Title)">$INFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem(0).DBType,episode) + !String.IsEmpty(ListItem(0).Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="Home_HeroTagLI">
+		<value condition="$EXP[DS_LogoHeroEpLI] + String.IsEqual(ListItem(0).DBType,season) + !String.IsEmpty(ListItem(0).Title)">$INFO[ListItem.Title]</value>
+		<value condition="$EXP[DS_LogoHeroEpLI] + String.IsEqual(ListItem(0).DBType,season)">$INFO[ListItem.Label]</value>
+		<value condition="Window.Is(videos) + !String.IsEqual(ListItem(0).DBType,episode)">$VAR[VidView_Tagline]</value>
 		<value condition="$EXP[DS_LogoHeroEpLI]">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.Title,  |  ,]</value>
 		<value condition="String.IsEqual(ListItem(0).DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.TVShowTitle,  |  ,]</value>
 		<value>$INFO[ListItem.Tagline]</value>
@@ -393,8 +400,8 @@
 		<value condition="String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
 	</variable>
 	<!-- hero: only one of the two info lines (technology or film) is shown: tagline and plot move up a row, the plot gets a line more -->
-	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(district.hero.hide.end) + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
-	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem(0).VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem(0).HdrType) | !String.IsEmpty(ListItem(0).VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem(0).AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem(0).UserRating,0) | [!String.IsEmpty(ListItem(0).Rating) + !String.IsEqual(ListItem(0).Rating,0.0) + !String.IsEqual(ListItem(0).Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(ListItem(0).Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(ListItem(0).Mpaa) + !String.IsEqual(ListItem(0).Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(ListItem(0).Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(ListItem(0).Genre)] | [!Skin.HasSetting(district.hero.hide.end) + [ListItem(0).IsResumable | Integer.IsGreater(ListItem(0).Duration(mins),0)]]]</expression>
+	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(district.hero.hide.end) + !Container(9101).ListItem.IsFolder + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
+	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem(0).VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem(0).HdrType) | !String.IsEmpty(ListItem(0).VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem(0).AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem(0).UserRating,0) | [!String.IsEmpty(ListItem(0).Rating) + !String.IsEqual(ListItem(0).Rating,0.0) + !String.IsEqual(ListItem(0).Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(ListItem(0).Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(ListItem(0).Mpaa) + !String.IsEqual(ListItem(0).Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(ListItem(0).Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(ListItem(0).Genre)] | [!Skin.HasSetting(district.hero.hide.end) + !ListItem(0).IsFolder + [ListItem(0).IsResumable | Integer.IsGreater(ListItem(0).Duration(mins),0)]]]</expression>
 	<!-- District: the row under the hero shows landscape tiles (28 lower): the buttons 14 lower, in the middle between ratings and row title -->
 	<expression name="Home_HeroLand">[!$EXP[Home_RowsFocus] + $EXP[Home_FirstLand]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]</expression>
 	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, district.hero.hidebuttons) only while the spotlight has the focus -->
@@ -459,7 +466,7 @@
 	<!-- hero buttons (Home_HeroButtons): glass, with the focus in the clearlogo's colour (DS_LogoGlassFocus, the text on it DS_LogoGlassText) -->
 	<!-- top line -->
 	<!-- District: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
-	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101) | Control.HasFocus(9140) | $EXP[Home_RowsFocus]</expression>
+	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101) | Control.HasFocus(9140) | $EXP[Home_RowsFocus] | $EXP[VidView_SpotDown]</expression>
 	<include name="Home_TopLine">
 		<control type="group">
 			<animation type="Conditional" condition="$EXP[Home_SpotFocus]" reversible="true">
@@ -601,6 +608,7 @@
 			</control>
 			<include content="Home_HeroFace">
 				<param name="li" value="Container(9101).ListItem"/>
+				<param name="logo" value="$EXP[DS_LogoHero]"/>
 				<param name="on" value="!$EXP[Home_CardHero]"/>
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
@@ -615,6 +623,7 @@
 			<include content="Home_HeroFace">
 				<param name="li" value="ListItem"/>
 				<param name="v" value="LI"/>
+				<param name="logo" value="$EXP[DS_LogoHeroLI]"/>
 				<param name="on" value="$EXP[Home_CardHero]"/>
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
@@ -676,9 +685,9 @@
 				<height>$PARAM[h]</height>
 				<font>district_plot_28</font>
 				<textcolor>$VAR[DS_InkSoft]</textcolor>
-				<label>$INFO[$PARAM[li].Plot]</label>
+				<label>$VAR[Plot_Text_$PARAM[set]]</label>
 				<autoscroll delay="6000" time="3000" repeat="8000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
-				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$EXP[Plot_NoTag_$PARAM[set]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-46" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
 				<include>Anim_HeroPlotLine</include>
@@ -698,7 +707,7 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$EXP[Plot_NoTag_$PARAM[set]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-46" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
 				<include content="Home_HeroPlotMoreText">
@@ -717,7 +726,7 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$EXP[Plot_NoTag_$PARAM[set]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-46" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
 				<!-- on the piece, not on the text: the texts of both pieces are shown and hidden in the same moment, so they scroll in step -->
@@ -746,8 +755,8 @@
 					<height max="$PARAM[h]">auto</height>
 					<font>district_plot_28</font>
 					<textcolor>$VAR[DS_InkSoft]</textcolor>
-					<label>$INFO[$PARAM[li].Plot]</label>
-					<visible>!String.IsEmpty($PARAM[li].Plot) + $PARAM[when]</visible>
+					<label>$VAR[Plot_Text_$PARAM[set]]</label>
+					<visible>!$EXP[Plot_None_$PARAM[set]] + $PARAM[when]</visible>
 					<include>Anim_HeroPlotLine</include>
 					<autoscroll delay="6000" time="3000" repeat="8000">!Skin.HasSetting(district.plot.noscroll)</autoscroll>
 				</control>
@@ -783,7 +792,9 @@
 	<!-- the ratings of the hero. Home_RatingsStay: they keep their place when the menu bar comes or goes (as high as the info page's),
 	     only the plot above moves. Else their place changes with it. Twice in each face: short (the plot fits in three lines,
 	     measured by tid7) and the other -->
-	<expression name="Home_RatingsStay">!Skin.HasSetting(district.hero.hidebuttons)</expression>
+	<expression name="Home_RatingsStay">!$EXP[Home_NoBtnRoom]</expression>
+	<!-- the hero keeps no room for buttons: they show only with the focus, or (the library's spotlight view, VidView_502_Spotlight) there are none -->
+	<expression name="Home_NoBtnRoom">Skin.HasSetting(district.hero.hidebuttons) | Window.Is(videos)</expression>
 	<include name="Home_HeroRatings">
 		<definition>
 			<!-- ratings: their own row right under the plot -->
@@ -800,8 +811,8 @@
 				<!-- without buttons they glide between their place above the buttons and the one below the longer plot, as on the info page:
 				     down when the focus comes into the rows, up when it goes back to the spotlight. down / up: the way (px), one row of
 				     ratings for each length, so nothing glides from card to card -->
-				<animation effect="slide" start="0,$PARAM[down]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="Skin.HasSetting(district.hero.hidebuttons) + $PARAM[nobtn] + $PARAM[spot] + [$PARAM[on]]">Conditional</animation>
-				<animation effect="slide" start="0,$PARAM[up]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="Skin.HasSetting(district.hero.hidebuttons) + $PARAM[back]">Conditional</animation>
+				<animation effect="slide" start="0,$PARAM[down]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[nobtn] + $PARAM[spot] + [$PARAM[on]]">Conditional</animation>
+				<animation effect="slide" start="0,$PARAM[up]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[back]">Conditional</animation>
 				<width>1260</width>
 				<height>36</height>
 				<orientation>horizontal</orientation>
@@ -825,8 +836,8 @@
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[short] + [$PARAM[nobtn] | $PARAM[onerow]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]3).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]4).NumPages,1)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-58" time="0" condition="String.IsEmpty($PARAM[li].Plot) + String.IsEmpty(Control.GetLabel($PARAM[cid]))">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-58" time="0" condition="$EXP[Plot_None_$PARAM[set]] + String.IsEmpty(Control.GetLabel($PARAM[cid]))">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$EXP[Plot_NoTag_$PARAM[set]]">Conditional</animation>
 				<include content="VidInfo_RatingSlotBig">
 					<param name="n" value="1"/>
 				</include>
@@ -894,12 +905,12 @@
 					<!-- District: with the menu bar shown (not Home_SpotFocus) title / clearlogo down to the ratings 20 lower; not
 					     when the buttons are always there (district.hero.hidebuttons off): room between ratings and buttons -->
 					<!-- not with a single row of chips: the plot is a line longer there and needs the room above the first row -->
-					<animation effect="slide" start="0,0" end="0,20" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + Skin.HasSetting(district.hero.hidebuttons) + ![$PARAM[single]]">Conditional</animation>
-					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !Skin.HasSetting(district.hero.hidebuttons)">Conditional</animation>
+					<animation effect="slide" start="0,0" end="0,20" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $EXP[Home_NoBtnRoom] + ![$PARAM[single]]">Conditional</animation>
+					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !$EXP[Home_NoBtnRoom]">Conditional</animation>
 					<include content="Home_HeroTitle">
 						<param name="tid" value="$PARAM[tid]"/>
 						<param name="label" value="$VAR[Home_HeroName$PARAM[v]]"/>
-						<param name="logo" value="$EXP[DS_LogoHero$PARAM[v]]"/>
+						<param name="logo" value="$PARAM[logo]"/>
 						<param name="logodown" value="$PARAM[spot] + $PARAM[single]"/>
 					</include>
 					<!-- badges, line 1: resolution, HDR, sound. 52 higher without the menu bar (spot); alone there: lower, next to the tagline,
@@ -945,7 +956,7 @@
 							<param name="vis_age" value="!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty($PARAM[li].Mpaa) + !String.IsEqual($PARAM[li].Mpaa,Rated)"/>
 							<param name="vis_year" value="!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty($PARAM[li].Year)"/>
 							<param name="vis_genre" value="!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty($PARAM[li].Genre)"/>
-							<param name="vis_end" value="!Skin.HasSetting(district.hero.hide.end) + [$PARAM[li].IsResumable | Integer.IsGreater($PARAM[li].Duration(mins),0)]"/>
+							<param name="vis_end" value="!Skin.HasSetting(district.hero.hide.end) + !$PARAM[li].IsFolder + [$PARAM[li].IsResumable | Integer.IsGreater($PARAM[li].Duration(mins),0)]"/>
 							<param name="vis_stars" value="Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
 						</include>
 					</control>
@@ -967,12 +978,12 @@
 					     (spotlight focused, a single row of chips) two, down to the buttons -->
 					<!-- plot: up to three lines of 40 px with the buttons, four without them; with a single row of chips (or the menu bar hidden) four and six
 					     (one line higher without a tagline, a row higher with a single row of chips) -->
-					<include content="Home_HeroPlotBox"><param name="h" value="126"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="126"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + [$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
+					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[ratings]]"/><param name="li" value="$PARAM[li]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<!-- the longest ones, with their fill lines: what is more than beside the buttons fades in (Home_HeroPlotMore) -->
 					<include content="Home_HeroPlotMore"><param name="h" value="246"/><param name="seam" value="160"/><param name="low" value="600"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + [$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="li" value="$PARAM[li]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotMore"><param name="h" value="286"/><param name="seam" value="200"/><param name="low" value="640"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="li" value="$PARAM[li]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
@@ -1015,6 +1026,7 @@
 					<!-- ratings right under the plot: one row for a plot of up to three lines, one for a longer one, one each when it is
 					     one / two lines longer than beside the buttons -->
 					<include content="Home_HeroRatings">
+						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="short" value="true"/>
 						<param name="when" value="!Integer.IsGreater(Container($PARAM[tid]7).NumPages,1)"/>
 						<param name="li" value="$PARAM[li]"/>
@@ -1031,6 +1043,7 @@
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
 					<include content="Home_HeroRatings">
+						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="short" value="false"/>
 						<param name="when" value="Integer.IsGreater(Container($PARAM[tid]7).NumPages,1) + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)"/>
 						<param name="li" value="$PARAM[li]"/>
@@ -1047,6 +1060,7 @@
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
 					<include content="Home_HeroRatings">
+						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="short" value="false"/>
 						<param name="when" value="Integer.IsGreater(Container($PARAM[tid]6).NumPages,1) + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)"/>
 						<param name="li" value="$PARAM[li]"/>
@@ -1063,6 +1077,7 @@
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
 					<include content="Home_HeroRatings">
+						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="short" value="false"/>
 						<param name="when" value="Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)"/>
 						<param name="li" value="$PARAM[li]"/>
@@ -1701,6 +1716,9 @@
 	<expression name="Home_TextC">!String.IsEqual(Skin.String(CustomRow.CardC.Text),off)</expression>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
+		<!-- the library's spotlight view: the rings of shows, seasons and collections; the word on the card that is no title -->
+		<param name="tv">false</param>
+		<param name="moretext">$LOCALIZE[31228]</param>
 		<!-- District: the Home cards grow less (Anim_FocusZoomCard); text: the title under the poster (Home_TextC, Home_TextCustom<n>),
 		     left aligned -->
 		<param name="text">true</param>
@@ -1727,6 +1745,7 @@
 						<param name="mask_round" value="district/mask_poster_176x264.png"/>
 					</include>
 					<include>DS_WatchedMarkers</include>
+					<include condition="$PARAM[tv]">VidView_TVMarkers</include>
 				</control>
 				<control type="group">
 					<visible>$PARAM[ismore]</visible>
@@ -1746,7 +1765,7 @@
 						<align>center</align>
 						<font>ui_22_semibold</font>
 						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$LOCALIZE[31228]</label>
+						<label>$PARAM[moretext]</label>
 					</control>
 				</control>
 				<include content="DS_FocusRing" condition="$PARAM[focused]">
@@ -1811,6 +1830,9 @@
 	     under it, left aligned -->
 	<include name="Home_CardLand">
 		<param name="focused">false</param>
+		<!-- the library's spotlight view: the rings of shows, seasons and collections; the word on the card that is no title -->
+		<param name="tv">false</param>
+		<param name="moretext">$LOCALIZE[31228]</param>
 		<!-- District: the Home cards grow less (Anim_FocusZoomCard), the text moves down 5 -->
 		<param name="art">$VAR[Home_LandArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
@@ -1836,6 +1858,7 @@
 						<param name="mask_round" value="$PARAM[mask]"/>
 					</include>
 					<include>DS_WatchedMarkers</include>
+					<include condition="$PARAM[tv]">VidView_TVMarkers</include>
 				</control>
 				<control type="group">
 					<visible>$PARAM[ismore]</visible>
@@ -1855,7 +1878,7 @@
 						<align>center</align>
 						<font>district_caps_18</font>
 						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$LOCALIZE[31228]</label>
+						<label>$PARAM[moretext]</label>
 					</control>
 				</control>
 				<include content="DS_FocusRing" condition="$PARAM[focused]">

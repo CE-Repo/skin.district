@@ -510,8 +510,8 @@
 		<value condition="$EXP[DS_LogoNoWait] | String.IsEqual(Window(Home).Property(district.logo.raw),Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
 	</variable>
 	<expression name="DS_CropOKHeroLI">!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.CropImage)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.CropImage.Original),ListItem(0).Art(clearlogo)) | [!String.IsEmpty(ListItem(0).UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem(0).UniqueID(tmdb))]]</expression>
-	<!-- an episode: its show's clearlogo, its own name is in the line above the plot (Home_HeroTagLI) -->
-	<expression name="DS_LogoHeroEpLI">$EXP[DS_LogoOn] + String.IsEqual(ListItem(0).DBType,episode) + !String.IsEmpty(ListItem(0).Art(tvshow.clearlogo))</expression>
+	<!-- an episode: its show's clearlogo, its own name is in the line above the plot (Home_HeroTagLI); in the library's spotlight view a season too -->
+	<expression name="DS_LogoHeroEpLI">$EXP[DS_LogoOn] + [String.IsEqual(ListItem(0).DBType,episode) | [Window.Is(videos) + String.IsEqual(ListItem(0).DBType,season)]] + !String.IsEmpty(ListItem(0).Art(tvshow.clearlogo))</expression>
 	<expression name="DS_LogoHeroLI">$EXP[DS_LogoHeroEpLI] | [$EXP[DS_LogoOn] + !String.IsEqual(ListItem(0).DBType,episode) + !String.IsEqual(ListItem(0).DBType,season) + [$EXP[DS_CropOKHeroLI] | !String.IsEmpty(ListItem(0).Art(clearlogo))]]</expression>
 	<variable name="DS_LogoImgHeroLI">
 		<value condition="$EXP[DS_LogoHeroEpLI] + String.IsEqual(Window(Home).Property(district.logo.src),ListItem(0).Art(tvshow.clearlogo))">$INFO[Window(Home).Property(district.logo)]</value>
@@ -546,11 +546,6 @@
 		<value condition="$EXP[DS_LogoSub] + [$EXP[DS_LogoNoWaitView] | String.IsEqual(Window(Home).Property(district.logo.raw),ListItem.Art(tvshow.clearlogo))]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 		<value condition="$EXP[DS_LogoSub]"/>
 		<value>$VAR[DS_LogoImgInfo]</value>
-	</variable>
-	<variable name="DS_LogoSubLabel">
-		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Episode)">S$INFO[ListItem.Season] · E$INFO[ListItem.Episode]$INFO[ListItem.Title,  |  ,]</value>
-		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
-		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<!-- Video OSD / fullscreen info: own switch, the clearlogo by default (district.osd.text = text). TMDb Helper's player monitor crops the playing
 	     item's logo (TMDbHelper.Player.CropImage, also found online); else the show's or film's own clearlogo -->

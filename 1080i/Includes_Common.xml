@@ -3257,7 +3257,7 @@
 		<value condition="$EXP[Plot_Has_country_HeroLI]">[CR]x</value>
 	</variable>
 	<variable name="Plot_Total_HeroLI">
-		<value condition="!String.IsEmpty(ListItem(0).Plot)">$INFO[ListItem.Plot]$VAR[Plot_R_dir_HeroLI]$VAR[Plot_R_cast_HeroLI]$VAR[Plot_R_wri_HeroLI]$VAR[Plot_R_genre_HeroLI]$VAR[Plot_R_studio_HeroLI]$VAR[Plot_R_country_HeroLI]</value>
+		<value condition="!$EXP[Plot_None_HeroLI]">$VAR[Plot_Text_HeroLI]$VAR[Plot_R_dir_HeroLI]$VAR[Plot_R_cast_HeroLI]$VAR[Plot_R_wri_HeroLI]$VAR[Plot_R_genre_HeroLI]$VAR[Plot_R_studio_HeroLI]$VAR[Plot_R_country_HeroLI]</value>
 		<value condition="String.IsEqual(Control.GetLabel(7821),xxxxxx)">x[CR]x[CR]x[CR]x[CR]x[CR]x</value>
 		<value condition="String.IsEqual(Control.GetLabel(7821),xxxxx)">x[CR]x[CR]x[CR]x[CR]x</value>
 		<value condition="String.IsEqual(Control.GetLabel(7821),xxxx)">x[CR]x[CR]x[CR]x</value>
@@ -3344,6 +3344,20 @@
 		<value condition="String.IsEqual(Control.GetLabel(7822),xx)">x[CR]x</value>
 		<value condition="String.IsEqual(Control.GetLabel(7822),x)">x</value>
 	</variable>
+	<!-- the plot itself, whether there is none, and whether the line above it (tagline, or an episode's or season's name) is missing. HeroLI is the
+	     library's spotlight view as well (Window.Is(videos)), with the texts it has found (VidView_Plot, VidView_Tagline) -->
+	<variable name="Plot_Text_Hero">
+		<value>$INFO[Container(9101).ListItem.Plot]</value>
+	</variable>
+	<variable name="Plot_Text_HeroLI">
+		<value condition="Window.Is(videos)">$VAR[VidView_Plot]</value>
+		<value>$INFO[ListItem.Plot]</value>
+	</variable>
+	<expression name="Plot_None_Hero">String.IsEmpty(Container(9101).ListItem.Plot)</expression>
+	<expression name="Plot_None_HeroLI">[!Window.Is(videos) + String.IsEmpty(ListItem(0).Plot)] | [Window.Is(videos) + !$EXP[VidView_PlotOn]]</expression>
+	<expression name="Plot_None_Info">String.IsEmpty(ListItem.Plot)</expression>
+	<expression name="Plot_NoTag_Hero">String.IsEmpty(Container(9101).ListItem.Tagline) + !String.IsEqual(Container(9101).ListItem.DBType,episode)</expression>
+	<expression name="Plot_NoTag_HeroLI">!String.IsEqual(ListItem(0).DBType,episode) + [[!Window.Is(videos) + String.IsEmpty(ListItem(0).Tagline)] | [Window.Is(videos) + !$EXP[VidView_TaglineOn] + !$EXP[DS_LogoHeroEpLI]]]</expression>
 	<include name="Plot_Counter">
 		<definition>
 			<control type="label" id="$PARAM[id]">
@@ -3372,7 +3386,7 @@
 	<include name="Plot_FillLines">
 		<definition>
 			<!-- no plot: the 6 a plot is higher than its lines, so the last line that does not fit stays out completely -->
-			<include content="DS_GapIf"><param name="h" value="6"/><param name="when" value="String.IsEmpty($PARAM[li].Plot)"/></include>
+			<include content="DS_GapIf"><param name="h" value="6"/><param name="when" value="$EXP[Plot_None_$PARAM[set]]"/></include>
 			<include content="Plot_FillLine">
 				<param name="key" value="dir"/>
 				<param name="set" value="$PARAM[set]"/>
@@ -3409,7 +3423,7 @@
 				<height>$PARAM[height]</height>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
-				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="String.IsEmpty($PARAM[li].Tagline) + !String.IsEqual($PARAM[li].DBType,episode)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$EXP[Plot_NoTag_$PARAM[set]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-46" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
 				<include>Anim_HeroPlotLine</include>
@@ -3419,8 +3433,8 @@
 					<height max="$PARAM[height]">auto</height>
 					<font>district_plot_28</font>
 					<textcolor>00ffffff</textcolor>
-					<label>$INFO[$PARAM[li].Plot]</label>
-					<visible>!String.IsEmpty($PARAM[li].Plot)</visible>
+					<label>$VAR[Plot_Text_$PARAM[set]]</label>
+					<visible>!$EXP[Plot_None_$PARAM[set]]</visible>
 				</control>
 				<include content="Plot_FillLines">
 					<param name="li" value="$PARAM[li]"/>

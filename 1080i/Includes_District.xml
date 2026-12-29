@@ -86,11 +86,14 @@
 	<variable name="DSPy_Idle15"><value condition="System.IdleTime(15)">1</value></variable>
 	<!-- a page with the film colour is up: the loop looks often, a new item is to get its colour at once (district_host.py) -->
 	<variable name="DSPy_FilmPage"><value condition="$EXP[DSPyE_FilmPage]">1</value></variable>
-	<!-- the film colour (district_filmcolour.py) is only on Home, the video info and the person pages, in the fullscreen video with its
+	<!-- the film colour (district_filmcolour.py) is only on Home, in the video library's spotlight view, on the video info and the person pages, in the fullscreen video with its
 	     OSD and on the playing song's page with the music OSD. Every other page (the libraries, add-ons, search, live TV, queues,
 	     favourites, pictures, games, settings) is in the background colour, with the accent that goes with it (DS_BlueNow), and has no
 	     picture behind it (DS_PlainBackground). The music info lies over the page it was opened from -->
-	<expression name="DSPyE_FilmPage">[Window.IsActive(movieinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(1170)] + !Window.IsActive(musicinformation)</expression>
+	<expression name="DSPyE_FilmPage">[Window.IsActive(movieinformation) | Window.IsActive(home) | Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation) | Window.IsActive(1170) | [Window.IsActive(videos) + $EXP[DSPyE_SpotView]]] + !Window.IsActive(musicinformation)</expression>
+	<!-- the video library in its spotlight view (502), which looks like Home. By the view's name, not Control.IsVisible(502): that is asked of the
+	     dialog on top while one is open, Container.* of the library behind it -->
+	<expression name="DSPyE_SpotView">String.IsEqual(Container.Viewmode,$LOCALIZE[31320])</expression>
 	<!-- the menus and dialogs with a panel of their own: they are in the colours of the background colour (DS_BlueNow), and while one is
 	     open the film colour does not change. Not here: the video and music info (pages of their own), the OSD's panels, and what only lies over the page
 	     (notification, busy, volume, seek bar).
@@ -116,7 +119,7 @@
 		<value condition="true + [Player.HasVideo] + ![$EXP[DSOSD_IsPVR]]">$INFO[Window(Home).Property(TMDbHelper.Player.CropImage)]</value>
 	</variable>
 	<!-- DSPy_TitleOn: which page shows a title, for its colour (district_filmcolour.py). 1 = Home, from the clearlogo of the
-	     spotlight or the focused card, info = the video info, from its clearlogo (both DSPy_ShownLogo); person and song (the
+	     spotlight or the focused card (the library's spotlight view too), info = the video info, from its clearlogo (both DSPy_ShownLogo); person and song (the
 	     playing song's page) = the chosen accent; player = the fullscreen video, from its clearlogo; wait = none yet, or a
 	     dialog lies over the page: the colour stays -->
 	<variable name="DSPy_TitleOn">
@@ -131,6 +134,8 @@
 		<value condition="Window.IsActive(visualisation)">wait</value>
 		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value>
 		<value condition="Window.IsActive(home) + !$EXP[DSPyE_HomeFront]">wait</value>
+		<value condition="$EXP[DSPyE_LibFront] + $EXP[DSPyE_SpotView] + Integer.IsGreater(Container.NumItems,0)">1</value>
+		<value condition="Window.IsActive(videos) + $EXP[DSPyE_SpotView] + !$EXP[DSPyE_LibFront]">wait</value>
 	</variable>
 	<!-- the clearlogo of that title, on Home and the video info -->
 	<variable name="DSPy_TitleLogo">
@@ -158,10 +163,9 @@
 	<variable name="DSPy_PersonArtWait"><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation) + Integer.IsGreater(Container(9480).NumItems,0) + !Container(9480).IsUpdating">rows</value><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation)">open</value></variable>
 	<variable name="DSPy_FanartCycle"><value condition="true + [$EXP[DS_FanartCycleOn]]">1</value></variable>
 	<!-- what TMDb Helper's service blurs (TMDbHelper.Blur.SourceImage, written by district_host.py; Home.xml and SkinSettings.xml set the
-	     same from the start): nothing in the video library, which shows no blurred picture. Only its spotlight view with Cycle fanart
-	     needs the picture the service took (VidView_CycleKodi) -->
+	     same from the start): nothing in the video library, which shows no blurred picture, but in its spotlight view as on Home -->
 	<variable name="DSPy_BlurSource">
-		<value condition="$EXP[DSPyE_LibFront] + ![Control.IsVisible(502) + [$EXP[DS_FanartCycleOn]]]">Property(district.none)</value>
+		<value condition="$EXP[DSPyE_LibFront] + ![$EXP[DSPyE_SpotView]]">Property(district.none)</value>
 		<value condition="[$EXP[DS_FanartCycleOn]] + true">Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath</value>
 		<value condition="[$EXP[DS_TMDbH]] + true">Art(fanart)|Art(tvshow.fanart)|Property(fanart)||PicturePath</value>
 	</variable>
