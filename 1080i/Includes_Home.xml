@@ -404,8 +404,6 @@
 	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem(0).VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem(0).HdrType) | !String.IsEmpty(ListItem(0).VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem(0).AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem(0).UserRating,0) | [!String.IsEmpty(ListItem(0).Rating) + !String.IsEqual(ListItem(0).Rating,0.0) + !String.IsEqual(ListItem(0).Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(ListItem(0).Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(ListItem(0).Mpaa) + !String.IsEqual(ListItem(0).Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(ListItem(0).Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(ListItem(0).Genre)] | [!Skin.HasSetting(district.hero.hide.end) + !ListItem(0).IsFolder + [ListItem(0).IsResumable | Integer.IsGreater(ListItem(0).Duration(mins),0)]]]</expression>
 	<!-- District: the row under the hero shows landscape tiles (28 lower): the buttons 14 lower, in the middle between ratings and row title -->
 	<expression name="Home_HeroLand">[!$EXP[Home_RowsFocus] + $EXP[Home_FirstLand]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]</expression>
-	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, district.hero.hidebuttons) only while the spotlight has the focus -->
-	<expression name="Home_BtnsShown">!Skin.HasSetting(district.hero.hidebuttons) | $EXP[Home_HeroFocused]</expression>
 	<!-- Infos hands the focus to the hidden list 9101 while the info page is open (VidInfo_Instant): Infos stays lit then, not Play -->
 	<expression name="Home_PlayLit">Control.HasFocus(9110) | [Control.HasFocus(9101) + !$EXP[VidInfo_Instant]]</expression>
 	<expression name="Home_InfoLit">Control.HasFocus(9111) | [Control.HasFocus(9101) + $EXP[VidInfo_Instant]]</expression>
@@ -463,7 +461,6 @@
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- hero buttons (Home_HeroButtons): glass, with the focus in the clearlogo's colour (DS_LogoGlassFocus, the text on it DS_LogoGlassText) -->
 	<!-- top line -->
 	<!-- District: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
 	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101) | Control.HasFocus(9140) | $EXP[Home_RowsFocus] | $EXP[VidView_SpotDown]</expression>
@@ -597,9 +594,8 @@
 			     from one spotlight item to the next -->
 			<control type="group">
 				<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
-				<!-- with the menu bar shown 92 lower (56 when the buttons are always there), level with the texts of the faces below -->
-				<animation effect="slide" start="0,0" end="0,92" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + Skin.HasSetting(district.hero.hidebuttons)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,56" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + !Skin.HasSetting(district.hero.hidebuttons)">Conditional</animation>
+				<!-- with the menu bar shown 56 lower, level with the texts of the faces below -->
+				<animation effect="slide" start="0,0" end="0,56" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 				<include content="Home_HeroLogo">
 					<param name="logo" value="[[$EXP[Home_CardHero] + $EXP[DS_LogoHeroLI]] | [!$EXP[Home_CardHero] + $EXP[DS_LogoHero]]]"/>
 					<param name="logoimg" value="$VAR[Home_LogoImgNow]"/>
@@ -613,8 +609,6 @@
 				<param name="has" value="$EXP[Home_HasHero]"/>
 				<param name="tid" value="773"/>
 				<param name="cid" value="7820"/>
-				<param name="nobtn" value="[!$EXP[Home_BtnsShown]]"/>
-				<param name="back" value="!$EXP[Home_CardHero]"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRow] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<param name="single" value="[$EXP[Home_HeroOneRow]]"/>
@@ -628,7 +622,6 @@
 				<param name="has" value="true"/>
 				<param name="tid" value="779"/>
 				<param name="cid" value="7821"/>
-				<param name="nobtn" value="Skin.HasSetting(district.hero.hidebuttons)"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
 				<!-- only with a card focused: without one ListItem is empty, which counts as a single row, and line 1 would glide
@@ -793,8 +786,8 @@
 	     only the plot above moves. Else their place changes with it. Twice in each face: short (the plot fits in three lines,
 	     measured by tid7) and the other -->
 	<expression name="Home_RatingsStay">!$EXP[Home_NoBtnRoom]</expression>
-	<!-- the hero keeps no room for buttons: they show only with the focus, or (the library's spotlight view, VidView_502_Spotlight) there are none -->
-	<expression name="Home_NoBtnRoom">Skin.HasSetting(district.hero.hidebuttons) | Window.Is(videos)</expression>
+	<!-- the hero keeps no room for buttons: the library's spotlight view (VidView_502_Spotlight) has none -->
+	<expression name="Home_NoBtnRoom">Window.Is(videos)</expression>
 	<include name="Home_HeroRatings">
 		<definition>
 			<!-- ratings: their own row right under the plot -->
@@ -812,7 +805,6 @@
 				     down when the focus comes into the rows, up when it goes back to the spotlight. down / up: the way (px), one row of
 				     ratings for each length, so nothing glides from card to card -->
 				<animation effect="slide" start="0,$PARAM[down]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[nobtn] + $PARAM[spot] + [$PARAM[on]]">Conditional</animation>
-				<animation effect="slide" start="0,$PARAM[up]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[back]">Conditional</animation>
 				<width>1260</width>
 				<height>36</height>
 				<orientation>horizontal</orientation>
@@ -889,8 +881,6 @@
 	<include name="Home_HeroFace">
 		<param name="v"/>
 		<param name="nobtn">false</param>
-		<!-- the focus came back from the rows (the spotlight's face only) -->
-		<param name="back">false</param>
 		<param name="onerow">false</param>
 		<!-- District: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
 		<param name="spot">false</param>
@@ -903,7 +893,7 @@
 				<control type="group">
 					<visible>$PARAM[has]</visible>
 					<!-- District: with the menu bar shown (not Home_SpotFocus) title / clearlogo down to the ratings 20 lower; not
-					     when the buttons are always there (district.hero.hidebuttons off): room between ratings and buttons -->
+					     where there are buttons: room between them and the ratings -->
 					<!-- not with a single row of chips: the plot is a line longer there and needs the room above the first row -->
 					<animation effect="slide" start="0,0" end="0,20" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $EXP[Home_NoBtnRoom] + ![$PARAM[single]]">Conditional</animation>
 					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !$EXP[Home_NoBtnRoom]">Conditional</animation>
@@ -1036,9 +1026,7 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
-						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="0"/>
-						<param name="up" value="0"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1053,9 +1041,7 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
-						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="0"/>
-						<param name="up" value="0"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1070,9 +1056,7 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
-						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="-40"/>
-						<param name="up" value="40"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1087,9 +1071,7 @@
 						<param name="onerow" value="$PARAM[onerow]"/>
 						<param name="nobtn" value="$PARAM[nobtn]"/>
 						<param name="on" value="$PARAM[on]"/>
-						<param name="back" value="$PARAM[back]"/>
 						<param name="down" value="-80"/>
-						<param name="up" value="80"/>
 						<param name="single" value="$PARAM[single]"/>
 						<param name="ratings" value="$PARAM[ratings]"/>
 					</include>
@@ -1235,241 +1217,78 @@
 			</control>
 		</definition>
 	</include>
-	<!-- hero buttons: Play (filled), Trailer, Info; as wide as their words, so each is one auto-width button per
-	     layer: the coloured glass, the glass and the texts are drawn by disabled twins with the same label (the
-	     same width), the focusable buttons (9110, 9112, 9111) lie on top with nothing drawn -->
+	<!-- the spotlight's buttons: Play, Trailer, Info (Includes_TitleButtons). While a row or the menu bar has the focus only Play is
+	     there; it works for the spotlight: up from the rows brings it back -->
 	<include name="Home_HeroButtons">
 		<control type="group">
 			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="inout" condition="[$EXP[Home_HeroLand]] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
 			<control type="group">
-				<!-- District: always there, also while a row or the menu bar has the focus (plain glass then); they work for the
-				     spotlight: up from the rows brings it back. Or only with the focus on the spotlight (Home_BtnsShown) -->
-				<include content="Anim_HeroFaceSwap">
-					<param name="on" value="$EXP[Home_BtnsShown]"/>
-				</include>
-				<!-- back from the rows: when the ratings gliding up are out of their place -->
-				<animation effect="fade" start="0" end="100" time="170" delay="150" tween="sine" easing="inout" reversible="false" condition="Skin.HasSetting(district.hero.hidebuttons) + !$EXP[Home_CardHero]">Conditional</animation>
-				<!-- glass like the badges: with the focus in the accent colour, its text too, without it white; the two fade over -->
+				<left>-4</left>
+				<top>605</top>
+				<width>1200</width>
+				<height>101</height>
 				<control type="grouplist">
-					<left>-14</left>
-					<top>605</top>
-					<width>1100</width>
+					<width>1200</width>
 					<height>101</height>
 					<orientation>horizontal</orientation>
-					<itemgap>-12</itemgap>
+					<itemgap>42</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$VAR[Home_PlayLabel]</label>
-						<enable>false</enable>
-						<textcolor>00000000</textcolor>
-						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturenofocus>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_PlayLit]">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31229]</label>
-						<enable>false</enable>
-						<textcolor>00000000</textcolor>
-						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_TrailerOn]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31524]</label>
-						<enable>false</enable>
-						<textcolor>00000000</textcolor>
-						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_InfoLit]">Conditional</animation>
-					</control>
+					<include content="TitleBtn_Icon"><param name="visible" value="true"/><param name="icon" value="$VAR[Home_PlayIcon]"/><param name="on" value="true"/><param name="lit" value="$EXP[Home_PlayLit]"/></include>
+					<include content="TitleBtn_Icon"><param name="visible" value="$EXP[Home_TrailerOn]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="on" value="[Control.HasFocus(9112)] | [$EXP[Home_InfoLit]]"/><param name="lit" value="Control.HasFocus(9112)"/></include>
+					<include content="TitleBtn_Icon"><param name="visible" value="$EXP[Home_HasHero]"/><param name="icon" value="district/icons/36/info.png"/><param name="on" value="[$EXP[Home_InfoLit]]"/><param name="lit" value="$EXP[Home_InfoLit]"/></include>
 				</control>
 				<control type="grouplist">
-					<left>-14</left>
-					<top>605</top>
-					<width>1100</width>
+					<width>1200</width>
 					<height>101</height>
 					<orientation>horizontal</orientation>
-					<itemgap>-12</itemgap>
+					<itemgap>42</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$VAR[Home_PlayLabel]</label>
-						<enable>false</enable>
-						<textcolor>00000000</textcolor>
-						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_PlayLit]">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31229]</label>
-						<enable>false</enable>
-						<textcolor>00000000</textcolor>
-						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_TrailerOn]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9112)">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31524]</label>
-						<enable>false</enable>
-						<textcolor>00000000</textcolor>
-						<disabledcolor>00000000</disabledcolor>
-						<texturefocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturefocus>
-						<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_InfoLit]">Conditional</animation>
-					</control>
+					<include content="Anim_TitleBtnFade"><param name="on" value="$EXP[Home_PlayLit] | !$EXP[Home_HeroFocused]"/><param name="delay" value="120"/></include>
+					<include content="TitleBtn_Word"><param name="label" value="$VAR[Home_PlayLabel]"/><param name="open" value="$EXP[Home_PlayLit] | !$EXP[Home_HeroFocused]"/></include>
 				</control>
 				<control type="grouplist">
-					<left>-14</left>
-					<top>605</top>
-					<width>1100</width>
+					<width>1200</width>
 					<height>101</height>
 					<orientation>horizontal</orientation>
-					<itemgap>-12</itemgap>
+					<itemgap>42</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$VAR[Home_PlayLabel]</label>
-						<enable>false</enable>
-						<textcolor>$VAR[DS_IconInk]</textcolor>
-						<disabledcolor>$VAR[DS_IconInk]</disabledcolor>
-						<texturefocus/>
-						<texturenofocus/>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_PlayLit]">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31229]</label>
-						<enable>false</enable>
-						<textcolor>$VAR[DS_IconInk]</textcolor>
-						<disabledcolor>$VAR[DS_IconInk]</disabledcolor>
-						<texturefocus/>
-						<texturenofocus/>
-						<visible>$EXP[Home_TrailerOn]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="Control.HasFocus(9112)">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31524]</label>
-						<enable>false</enable>
-						<textcolor>$VAR[DS_IconInk]</textcolor>
-						<disabledcolor>$VAR[DS_IconInk]</disabledcolor>
-						<texturefocus/>
-						<texturenofocus/>
-						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="$EXP[Home_InfoLit]">Conditional</animation>
-					</control>
+					<include content="Anim_TitleBtnFade"><param name="on" value="$EXP[Home_PlayLit]"/><param name="delay" value="120"/></include>
+					<include content="TitleBtn_WordLit"><param name="label" value="$VAR[Home_PlayLabel]"/><param name="visible" value="true"/><param name="open" value="$EXP[Home_PlayLit] | !$EXP[Home_HeroFocused]"/></include>
+					<include content="TitleBtn_Next"><param name="visible" value="$EXP[Home_TrailerOn]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="open" value="$EXP[Home_PlayLit]"/></include>
+					<include content="TitleBtn_Next"><param name="visible" value="$EXP[Home_HasHero]"/><param name="icon" value="district/icons/36/info.png"/><param name="open" value="$EXP[Home_PlayLit]"/></include>
 				</control>
 				<control type="grouplist">
-					<left>-14</left>
-					<top>605</top>
-					<width>1100</width>
+					<width>1200</width>
 					<height>101</height>
 					<orientation>horizontal</orientation>
-					<itemgap>-12</itemgap>
+					<itemgap>42</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$VAR[Home_PlayLabel]</label>
-						<enable>false</enable>
-						<textcolor>$VAR[DS_LogoGlassText]</textcolor>
-						<disabledcolor>$VAR[DS_LogoGlassText]</disabledcolor>
-						<texturefocus/>
-						<texturenofocus/>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_PlayLit]">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31229]</label>
-						<enable>false</enable>
-						<textcolor>$VAR[DS_LogoGlassText]</textcolor>
-						<disabledcolor>$VAR[DS_LogoGlassText]</disabledcolor>
-						<texturefocus/>
-						<texturenofocus/>
-						<visible>$EXP[Home_TrailerOn]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="![Control.HasFocus(9112)]">Conditional</animation>
-					</control>
-					<control type="button">
-						<width>auto</width>
-						<height>101</height>
-						<font>district_button</font>
-						<textoffsetx>60</textoffsetx>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[31524]</label>
-						<enable>false</enable>
-						<textcolor>$VAR[DS_LogoGlassText]</textcolor>
-						<disabledcolor>$VAR[DS_LogoGlassText]</disabledcolor>
-						<texturefocus/>
-						<texturenofocus/>
-						<visible>$EXP[Home_HasHero]</visible>
-						<animation effect="fade" start="100" end="0" time="240" tween="sine" easing="inout" condition="!$EXP[Home_InfoLit]">Conditional</animation>
-					</control>
+					<include>Anim_TitleBtnLayer</include>
+					<visible>Control.HasFocus(9112)</visible>
+					<include content="TitleBtn_Gap"><param name="visible" value="true"/></include>
+					<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31229]"/><param name="visible" value="$EXP[Home_TrailerOn]"/><param name="open" value="Control.HasFocus(9112)"/></include>
+					<include content="TitleBtn_Next"><param name="visible" value="$EXP[Home_HasHero]"/><param name="icon" value="district/icons/36/info.png"/><param name="open" value="Control.HasFocus(9112)"/></include>
+				</control>
+				<control type="grouplist">
+					<width>1200</width>
+					<height>101</height>
+					<orientation>horizontal</orientation>
+					<itemgap>42</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include>Anim_TitleBtnLayer</include>
+					<visible>$EXP[Home_InfoLit]</visible>
+					<include content="TitleBtn_Gap"><param name="visible" value="true"/></include>
+					<include content="TitleBtn_Gap"><param name="visible" value="$EXP[Home_TrailerOn]"/></include>
+					<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31524]"/><param name="visible" value="$EXP[Home_HasHero]"/><param name="open" value="$EXP[Home_InfoLit]"/></include>
 				</control>
 			</control>
 			<control type="grouplist" id="9119">
-				<left>-14</left>
+				<left>-4</left>
 				<top>605</top>
-				<width>1100</width>
+				<width>1200</width>
 				<height>101</height>
 				<orientation>horizontal</orientation>
-				<itemgap>-12</itemgap>
+				<itemgap>42</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<!-- endless: left of Play comes the last button, with the previous spotlight item, right of the last one Play, with
 				     the next item. One of the conditions is always true: when none of a grouplist's onleft / onright is while the
@@ -1483,16 +1302,8 @@
 				<onup>9000</onup>
 				<ondown>$VAR[Home_DownFromHero]</ondown>
 				<control type="button" id="9110">
-					<width>auto</width>
-					<height>101</height>
-					<font>district_button</font>
-					<textoffsetx>60</textoffsetx>
-					<aligny>center</aligny>
-					<label>$VAR[Home_PlayLabel]</label>
-					<textcolor>00000000</textcolor>
-					<focusedcolor>00000000</focusedcolor>
-					<texturefocus/>
-					<texturenofocus/>
+					<include>TitleBtn_Hit</include>
+					<label>$VAR[TitleBtn_L9110]</label>
 					<onclick>$VAR[Home_PlayAction]</onclick>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<onup>9000</onup>
@@ -1500,16 +1311,8 @@
 					<onback>9000</onback>
 				</control>
 				<control type="button" id="9112">
-					<width>auto</width>
-					<height>101</height>
-					<font>district_button</font>
-					<textoffsetx>60</textoffsetx>
-					<aligny>center</aligny>
-					<label>$LOCALIZE[31229]</label>
-					<textcolor>00000000</textcolor>
-					<focusedcolor>00000000</focusedcolor>
-					<texturefocus/>
-					<texturenofocus/>
+					<include>TitleBtn_Hit</include>
+					<label>$VAR[TitleBtn_L9112]</label>
 					<onclick>$VAR[Home_TrailerAction]</onclick>
 					<onfocus>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<onup>9000</onup>
@@ -1518,16 +1321,8 @@
 					<visible>$EXP[Home_TrailerOn]</visible>
 				</control>
 				<control type="button" id="9111">
-					<width>auto</width>
-					<height>101</height>
-					<font>district_button</font>
-					<textoffsetx>60</textoffsetx>
-					<aligny>center</aligny>
-					<label>$LOCALIZE[31524]</label>
-					<textcolor>00000000</textcolor>
-					<focusedcolor>00000000</focusedcolor>
-					<texturefocus/>
-					<texturenofocus/>
+					<include>TitleBtn_Hit</include>
+					<label>$VAR[TitleBtn_L9111]</label>
 					<!-- the info page fades in with its pictures already there (VidInfo_Instant) -->
 					<onclick>SetProperty(district.info.instant,1,home)</onclick>
 					<onclick>SetFocus(9101)</onclick>
@@ -1559,6 +1354,10 @@
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">$LOCALIZE[31668]</value>
 		<value condition="$EXP[Home_HasHero]">$LOCALIZE[208]</value>
 		<value>$LOCALIZE[31331]</value>
+	</variable>
+	<variable name="Home_PlayIcon">
+		<value condition="$EXP[Home_HasHero] + !Container(9101).ListItem.IsFolder">district/icons/36/play.png</value>
+		<value>district/icons/36/folder.png</value>
 	</variable>
 	<variable name="Home_PlayAction">
 		<!-- a show or folder of an own spotlight source opens instead -->
