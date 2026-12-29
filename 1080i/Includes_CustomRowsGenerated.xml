@@ -2274,20 +2274,74 @@
 	<expression name="CustomMenu10Used">!String.IsEmpty(Skin.String(CustomMenu.10.Path))</expression>
 	<expression name="CustomMenu10Last">$EXP[CustomMenu10Used]</expression>
 	<expression name="CustomMenu_Has">$EXP[CustomMenu1Used]</expression>
+	<!-- the page of the own item chosen last is open: its path or a folder below it, or its add-on (district.custommenu: the item;
+	     .path, .addon: what it opens, set by its pill, so that this stays short: every name of the menu bar asks it; Home clears it) -->
+	<expression name="CustomMenu_On">!String.IsEmpty(Window(Home).Property(district.custommenu)) + [Window.IsActive(videos) | Window.IsActive(music)] + [String.StartsWith(Container.FolderPath,Window(Home).Property(district.custommenu.path)) | [!String.IsEmpty(Container.PluginName) + String.IsEqual(Container.PluginName,Window(Home).Property(district.custommenu.addon))]]</expression>
+	<expression name="CustomMenu1Active">String.IsEqual(Window(Home).Property(district.custommenu),60001) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line1">
+		<value condition="$EXP[CustomMenu1Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu2Active">String.IsEqual(Window(Home).Property(district.custommenu),60002) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line2">
+		<value condition="$EXP[CustomMenu2Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu3Active">String.IsEqual(Window(Home).Property(district.custommenu),60003) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line3">
+		<value condition="$EXP[CustomMenu3Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu4Active">String.IsEqual(Window(Home).Property(district.custommenu),60004) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line4">
+		<value condition="$EXP[CustomMenu4Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu5Active">String.IsEqual(Window(Home).Property(district.custommenu),60005) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line5">
+		<value condition="$EXP[CustomMenu5Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu6Active">String.IsEqual(Window(Home).Property(district.custommenu),60006) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line6">
+		<value condition="$EXP[CustomMenu6Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu7Active">String.IsEqual(Window(Home).Property(district.custommenu),60007) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line7">
+		<value condition="$EXP[CustomMenu7Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu8Active">String.IsEqual(Window(Home).Property(district.custommenu),60008) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line8">
+		<value condition="$EXP[CustomMenu8Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu9Active">String.IsEqual(Window(Home).Property(district.custommenu),60009) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line9">
+		<value condition="$EXP[CustomMenu9Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
+	<expression name="CustomMenu10Active">String.IsEqual(Window(Home).Property(district.custommenu),60010) + $EXP[CustomMenu_On]</expression>
+	<variable name="CustomMenu_Line10">
+		<value condition="$EXP[CustomMenu10Active]">$VAR[DS_NavLineOn]</value>
+		<value>00ffffff</value>
+	</variable>
 	<!-- own main-menu items: pill n is control 60000 + n - 1, inside the bar's grouplist -->
 	<include name="DS_CustomMenuPills">
 		<definition>
 			<control type="button" id="60001">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line1]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.1.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o1"/>
-					<param name="lit" value="Control.HasFocus(60001)"/>
+					<param name="lit" value="Control.HasFocus(60001) | $EXP[CustomMenu1Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60001,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.1.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.1.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.1.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.1.Target)],"$INFO[Skin.String(CustomMenu.1.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.1.Target))">$INFO[Skin.String(CustomMenu.1.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2303,14 +2357,15 @@
 			<control type="button" id="60002">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line2]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.2.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o2"/>
-					<param name="lit" value="Control.HasFocus(60002)"/>
+					<param name="lit" value="Control.HasFocus(60002) | $EXP[CustomMenu2Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60002,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.2.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.2.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.2.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.2.Target)],"$INFO[Skin.String(CustomMenu.2.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.2.Target))">$INFO[Skin.String(CustomMenu.2.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2326,14 +2381,15 @@
 			<control type="button" id="60003">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line3]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.3.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o3"/>
-					<param name="lit" value="Control.HasFocus(60003)"/>
+					<param name="lit" value="Control.HasFocus(60003) | $EXP[CustomMenu3Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60003,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.3.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.3.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.3.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.3.Target)],"$INFO[Skin.String(CustomMenu.3.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.3.Target))">$INFO[Skin.String(CustomMenu.3.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2349,14 +2405,15 @@
 			<control type="button" id="60004">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line4]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.4.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o4"/>
-					<param name="lit" value="Control.HasFocus(60004)"/>
+					<param name="lit" value="Control.HasFocus(60004) | $EXP[CustomMenu4Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60004,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.4.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.4.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.4.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.4.Target)],"$INFO[Skin.String(CustomMenu.4.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.4.Target))">$INFO[Skin.String(CustomMenu.4.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2372,14 +2429,15 @@
 			<control type="button" id="60005">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line5]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.5.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o5"/>
-					<param name="lit" value="Control.HasFocus(60005)"/>
+					<param name="lit" value="Control.HasFocus(60005) | $EXP[CustomMenu5Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60005,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.5.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.5.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.5.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.5.Target)],"$INFO[Skin.String(CustomMenu.5.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.5.Target))">$INFO[Skin.String(CustomMenu.5.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2395,14 +2453,15 @@
 			<control type="button" id="60006">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line6]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.6.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o6"/>
-					<param name="lit" value="Control.HasFocus(60006)"/>
+					<param name="lit" value="Control.HasFocus(60006) | $EXP[CustomMenu6Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60006,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.6.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.6.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.6.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.6.Target)],"$INFO[Skin.String(CustomMenu.6.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.6.Target))">$INFO[Skin.String(CustomMenu.6.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2418,14 +2477,15 @@
 			<control type="button" id="60007">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line7]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.7.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o7"/>
-					<param name="lit" value="Control.HasFocus(60007)"/>
+					<param name="lit" value="Control.HasFocus(60007) | $EXP[CustomMenu7Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60007,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.7.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.7.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.7.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.7.Target)],"$INFO[Skin.String(CustomMenu.7.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.7.Target))">$INFO[Skin.String(CustomMenu.7.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2441,14 +2501,15 @@
 			<control type="button" id="60008">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line8]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.8.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o8"/>
-					<param name="lit" value="Control.HasFocus(60008)"/>
+					<param name="lit" value="Control.HasFocus(60008) | $EXP[CustomMenu8Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60008,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.8.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.8.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.8.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.8.Target)],"$INFO[Skin.String(CustomMenu.8.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.8.Target))">$INFO[Skin.String(CustomMenu.8.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2464,14 +2525,15 @@
 			<control type="button" id="60009">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line9]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.9.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o9"/>
-					<param name="lit" value="Control.HasFocus(60009)"/>
+					<param name="lit" value="Control.HasFocus(60009) | $EXP[CustomMenu9Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60009,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.9.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.9.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.9.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.9.Target)],"$INFO[Skin.String(CustomMenu.9.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.9.Target))">$INFO[Skin.String(CustomMenu.9.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -2487,14 +2549,15 @@
 			<control type="button" id="60010">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line10]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.10.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o10"/>
-					<param name="lit" value="Control.HasFocus(60010)"/>
+					<param name="lit" value="Control.HasFocus(60010) | $EXP[CustomMenu10Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,60010,home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.10.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.10.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.10.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.10.Target)],"$INFO[Skin.String(CustomMenu.10.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.10.Target))">$INFO[Skin.String(CustomMenu.10.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>

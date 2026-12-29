@@ -9,14 +9,12 @@ properties; a button is called by its number, "38" (place 8) or "60003" (own ite
     district.nav.gone         the name that went
     district.nav.ready        set once this has run; until then the bar shows the names in Skin.String(district.nav.start), the first
                               ones when Kodi ran last (empty: all), so that it looks right from the first picture on
-    district.nav.faded        1 once Home has loaded: the names from the second on are fainter (NavFade)
+    district.nav.faded        1 once Home has loaded: the names of the pages not shown are fainter (NavFade)
 and for the button in place 1 .. 17 (p1 .. p17) and own item 1 .. 10 (o1 .. o10), with district.nav.<p1>. in front:
     right                     the names on show once the focus came to it from the left: it is the last one
     left                      the same from the right: it is the first one
     rightmove, rightgone, leftmove, leftgone    district.nav.move and .gone for that
     next                      the names that begin behind it: with them on show the focus comes from the right
-    at2 .. at5                the names on show when it is the second .. fifth of them (DS_NavFade: fainter than the first)
-    pos                       its place, when the bar shows all names
 Runs in the host loop (district_host.py), which calls update() every few seconds and when Home opens, rest() with every tick.
 """
 import os
@@ -42,8 +40,7 @@ NAV_NAMES = {'home': 31408, 'films': 31331, 'shows': 31332, 'livetv': 31201, 'we
 PLACES = len(NAV_NAMES)
 OWN = 10
 PREFIX = 'district.nav.'
-NAMES = ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next', 'pos') \
-    + tuple('at%d' % place for place in range(2, VISIBLE + 1))
+NAMES = ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next')
 # the names on show with the button of the window shown, while the bar has no focus
 REST_LABEL = '$VAR[DSPy_NavRest]'
 # has Home loaded: '1' yes, '0' not yet, '' another window is shown
@@ -148,13 +145,8 @@ class NavPages:
         self.set('move', '')
         self.set('gone', '')
         state = {}
-        if last <= 0:
-            state = {key + '.pos': str(i) for i, (key, _button, _name) in enumerate(items, 1)}
-        else:
+        if last > 0:
             for i, (key, _button, _name) in enumerate(items):
-                for place in range(1, count):
-                    if 0 <= i - place <= last:
-                        state['%s.at%d' % (key, place + 1)] = shows[i - place]
                 start = max(0, i - count + 1)
                 state[key + '.right'] = shows[start]
                 state[key + '.rightmove'] = move('r', start, widths[start - 1]) if start else ''

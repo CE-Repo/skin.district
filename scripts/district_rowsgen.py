@@ -339,14 +339,15 @@ def rows_part():
 PILL = '''			<control type="button" id="{id}">
 				<include>DS_NavPillLook</include>
 				<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
-				<texturenofocus/>
+				<texturenofocus colordiffuse="$VAR[CustomMenu_Line{n}]">district/nav_line.png</texturenofocus>
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="key" value="o{n}"/>
-					<param name="lit" value="Control.HasFocus({id})"/>
+					<param name="lit" value="Control.HasFocus({id}) | $EXP[CustomMenu{n}Active]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,{id},home)</onclick>
+				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.{n}.Path)],home)</onclick>
+				<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.{n}.Addon)],home)</onclick>
 				<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$PARAM[open]($INFO[Skin.String(CustomMenu.{n}.Target)],"$INFO[Skin.String(CustomMenu.{n}.Path)]",return)</onclick>
 				<onclick condition="String.IsEmpty(Skin.String(CustomMenu.{n}.Target))">$INFO[Skin.String(CustomMenu.{n}.Path)]</onclick>
 				<ondown>$PARAM[ondown]</ondown>
@@ -371,6 +372,15 @@ def pills_part():
         last = '$EXP[CustomMenu%dUsed]' % n + (' + !$EXP[CustomMenu%dUsed]' % (n + 1) if n < pills else '')
         out += expression('CustomMenu%dLast' % n, last)
     out += expression('CustomMenu_Has', '$EXP[CustomMenu1Used]')
+    out += ['\t<!-- the page of the own item chosen last is open: its path or a folder below it, or its add-on (district.custommenu: the item;',
+            '\t     .path, .addon: what it opens, set by its pill, so that this stays short: every name of the menu bar asks it; Home clears it) -->']
+    out += expression('CustomMenu_On', '!String.IsEmpty(Window(Home).Property(district.custommenu)) + [Window.IsActive(videos) | Window.IsActive(music)] + '
+                      '[String.StartsWith(Container.FolderPath,Window(Home).Property(district.custommenu.path)) | [!String.IsEmpty(Container.PluginName) + '
+                      'String.IsEqual(Container.PluginName,Window(Home).Property(district.custommenu.addon))]]')
+    for n in range(1, pills + 1):
+        out += expression('CustomMenu%dActive' % n, 'String.IsEqual(Window(Home).Property(district.custommenu),%d) + $EXP[CustomMenu_On]' % (PILL_BASE + n - 1))
+        out += variable('CustomMenu_Line%d' % n, ['\t\t<value condition="$EXP[CustomMenu%dActive]">$VAR[DS_NavLineOn]</value>' % n,
+                                                  '\t\t<value>00ffffff</value>'])
     out.append('\t<!-- own main-menu items: pill n is control %d + n - 1, inside the bar\'s grouplist -->' % (PILL_BASE - 1))
     out += ['\t<include name="DS_CustomMenuPills">', '\t\t<definition>']
     for n in range(1, pills + 1):

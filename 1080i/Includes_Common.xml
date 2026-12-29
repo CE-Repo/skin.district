@@ -352,6 +352,7 @@
 	<expression name="DS_MenuMusicAddons">Skin.HasSetting(ShowMenu.MusicAddons)</expression>
 	<expression name="DS_MenuPictureAddons">Skin.HasSetting(ShowMenu.PictureAddons)</expression>
 	<expression name="DS_MenuGameAddons">Skin.HasSetting(ShowMenu.GameAddons)</expression>
+	<!-- the page of an own menu item lights up that alone (CustomMenu_On, Includes_CustomRowsGenerated.xml) -->
 	<expression name="DS_NavOn1">Window.IsActive(home)</expression>
 	<expression name="DS_NavOn2">Window.IsActive(videos) + $EXP[VidView_IsFilmsPage]</expression>
 	<expression name="DS_NavOn3">Window.IsActive(videos) + $EXP[VidView_IsShowsPage]</expression>
@@ -366,6 +367,10 @@
 	<expression name="DS_NavOn11">Window.IsActive(music) + [String.StartsWith(Container.FolderPath,addons://sources/audio) | String.StartsWith(Container.FolderPath,plugin://)]</expression>
 	<expression name="DS_NavOn12">Window.IsActive(pictures) + [String.StartsWith(Container.FolderPath,addons://sources/image) | String.StartsWith(Container.FolderPath,plugin://)]</expression>
 	<expression name="DS_NavOn13">Window.IsActive(games) + [String.StartsWith(Container.FolderPath,addons://sources/game) | String.StartsWith(Container.FolderPath,plugin://)]</expression>
+	<!-- files: what no other name stands for -->
+	<expression name="DS_NavOn14">Window.IsActive(videos) + ![$EXP[DS_NavOn2] | $EXP[DS_NavOn3] | $EXP[DS_NavOn7] | $EXP[DS_NavOn10]]</expression>
+	<!-- one of the names stands for the page shown -->
+	<expression name="DS_NavKnown">$EXP[DS_NavOn1] | [$EXP[DS_NavOn2] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavOn3] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavOn4] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavOn7] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavOn10] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavOn11] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavOn14] + $EXP[DS_MenuFiles]] | $EXP[CustomMenu_On] | Window.IsActive(1150)</expression>
 	<!-- main menu order: district.nav.1 .. 17 (district_slots.py, NAV_DEFAULT); empty = never saved, the default order -->
 	<expression name="DS_NavIs1_home">String.IsEqual(Skin.String(district.nav.1),home) | String.IsEmpty(Skin.String(district.nav.1))</expression>
 	<expression name="DS_NavIs1_films">String.IsEqual(Skin.String(district.nav.1),films)</expression>
@@ -676,7 +681,7 @@
 		<value condition="$EXP[DS_NavIs1_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown1">$EXP[DS_NavIs1_home] | [$EXP[DS_NavIs1_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs1_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs1_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs1_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs1_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs1_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs1_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs1_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs1_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs1_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs1_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs1_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs1_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs1_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs1_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs1_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive1">[$EXP[DS_NavIs1_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs1_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs1_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs1_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs1_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs1_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs1_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs1_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs1_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs1_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs1_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs1_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs1_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive1">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs1_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs1_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs1_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs1_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs1_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs1_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs1_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs1_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs1_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs1_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs1_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs1_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs1_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs1_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName2">
 		<value condition="$EXP[DS_NavIs2_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs2_films]">$LOCALIZE[31331]</value>
@@ -697,7 +702,7 @@
 		<value condition="$EXP[DS_NavIs2_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown2">$EXP[DS_NavIs2_home] | [$EXP[DS_NavIs2_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs2_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs2_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs2_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs2_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs2_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs2_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs2_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs2_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs2_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs2_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs2_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs2_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs2_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs2_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs2_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive2">[$EXP[DS_NavIs2_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs2_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs2_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs2_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs2_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs2_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs2_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs2_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs2_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs2_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs2_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs2_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs2_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive2">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs2_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs2_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs2_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs2_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs2_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs2_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs2_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs2_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs2_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs2_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs2_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs2_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs2_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs2_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName3">
 		<value condition="$EXP[DS_NavIs3_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs3_films]">$LOCALIZE[31331]</value>
@@ -718,7 +723,7 @@
 		<value condition="$EXP[DS_NavIs3_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown3">$EXP[DS_NavIs3_home] | [$EXP[DS_NavIs3_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs3_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs3_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs3_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs3_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs3_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs3_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs3_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs3_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs3_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs3_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs3_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs3_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs3_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs3_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs3_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive3">[$EXP[DS_NavIs3_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs3_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs3_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs3_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs3_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs3_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs3_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs3_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs3_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs3_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs3_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs3_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs3_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive3">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs3_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs3_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs3_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs3_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs3_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs3_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs3_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs3_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs3_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs3_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs3_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs3_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs3_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs3_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName4">
 		<value condition="$EXP[DS_NavIs4_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs4_films]">$LOCALIZE[31331]</value>
@@ -739,7 +744,7 @@
 		<value condition="$EXP[DS_NavIs4_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown4">$EXP[DS_NavIs4_home] | [$EXP[DS_NavIs4_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs4_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs4_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs4_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs4_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs4_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs4_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs4_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs4_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs4_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs4_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs4_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs4_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs4_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs4_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs4_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive4">[$EXP[DS_NavIs4_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs4_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs4_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs4_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs4_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs4_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs4_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs4_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs4_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs4_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs4_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs4_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs4_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive4">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs4_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs4_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs4_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs4_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs4_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs4_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs4_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs4_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs4_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs4_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs4_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs4_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs4_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs4_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName5">
 		<value condition="$EXP[DS_NavIs5_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs5_films]">$LOCALIZE[31331]</value>
@@ -760,7 +765,7 @@
 		<value condition="$EXP[DS_NavIs5_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown5">$EXP[DS_NavIs5_home] | [$EXP[DS_NavIs5_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs5_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs5_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs5_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs5_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs5_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs5_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs5_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs5_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs5_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs5_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs5_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs5_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs5_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs5_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs5_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive5">[$EXP[DS_NavIs5_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs5_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs5_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs5_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs5_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs5_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs5_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs5_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs5_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs5_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs5_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs5_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs5_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive5">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs5_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs5_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs5_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs5_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs5_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs5_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs5_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs5_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs5_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs5_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs5_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs5_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs5_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs5_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName6">
 		<value condition="$EXP[DS_NavIs6_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs6_films]">$LOCALIZE[31331]</value>
@@ -781,7 +786,7 @@
 		<value condition="$EXP[DS_NavIs6_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown6">$EXP[DS_NavIs6_home] | [$EXP[DS_NavIs6_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs6_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs6_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs6_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs6_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs6_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs6_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs6_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs6_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs6_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs6_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs6_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs6_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs6_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs6_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs6_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive6">[$EXP[DS_NavIs6_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs6_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs6_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs6_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs6_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs6_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs6_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs6_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs6_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs6_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs6_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs6_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs6_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive6">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs6_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs6_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs6_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs6_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs6_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs6_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs6_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs6_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs6_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs6_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs6_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs6_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs6_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs6_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName7">
 		<value condition="$EXP[DS_NavIs7_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs7_films]">$LOCALIZE[31331]</value>
@@ -802,7 +807,7 @@
 		<value condition="$EXP[DS_NavIs7_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown7">$EXP[DS_NavIs7_home] | [$EXP[DS_NavIs7_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs7_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs7_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs7_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs7_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs7_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs7_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs7_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs7_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs7_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs7_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs7_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs7_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs7_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs7_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs7_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive7">[$EXP[DS_NavIs7_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs7_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs7_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs7_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs7_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs7_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs7_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs7_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs7_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs7_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs7_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs7_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs7_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive7">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs7_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs7_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs7_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs7_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs7_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs7_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs7_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs7_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs7_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs7_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs7_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs7_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs7_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs7_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName8">
 		<value condition="$EXP[DS_NavIs8_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs8_films]">$LOCALIZE[31331]</value>
@@ -823,7 +828,7 @@
 		<value condition="$EXP[DS_NavIs8_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown8">$EXP[DS_NavIs8_home] | [$EXP[DS_NavIs8_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs8_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs8_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs8_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs8_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs8_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs8_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs8_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs8_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs8_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs8_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs8_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs8_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs8_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs8_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs8_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive8">[$EXP[DS_NavIs8_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs8_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs8_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs8_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs8_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs8_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs8_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs8_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs8_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs8_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs8_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs8_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs8_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive8">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs8_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs8_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs8_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs8_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs8_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs8_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs8_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs8_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs8_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs8_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs8_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs8_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs8_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs8_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName9">
 		<value condition="$EXP[DS_NavIs9_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs9_films]">$LOCALIZE[31331]</value>
@@ -844,7 +849,7 @@
 		<value condition="$EXP[DS_NavIs9_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown9">$EXP[DS_NavIs9_home] | [$EXP[DS_NavIs9_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs9_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs9_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs9_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs9_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs9_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs9_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs9_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs9_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs9_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs9_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs9_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs9_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs9_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs9_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs9_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive9">[$EXP[DS_NavIs9_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs9_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs9_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs9_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs9_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs9_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs9_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs9_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs9_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs9_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs9_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs9_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs9_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive9">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs9_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs9_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs9_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs9_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs9_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs9_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs9_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs9_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs9_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs9_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs9_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs9_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs9_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs9_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName10">
 		<value condition="$EXP[DS_NavIs10_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs10_films]">$LOCALIZE[31331]</value>
@@ -865,7 +870,7 @@
 		<value condition="$EXP[DS_NavIs10_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown10">$EXP[DS_NavIs10_home] | [$EXP[DS_NavIs10_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs10_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs10_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs10_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs10_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs10_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs10_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs10_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs10_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs10_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs10_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs10_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs10_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs10_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs10_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs10_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive10">[$EXP[DS_NavIs10_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs10_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs10_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs10_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs10_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs10_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs10_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs10_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs10_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs10_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs10_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs10_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs10_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive10">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs10_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs10_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs10_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs10_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs10_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs10_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs10_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs10_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs10_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs10_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs10_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs10_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs10_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs10_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName11">
 		<value condition="$EXP[DS_NavIs11_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs11_films]">$LOCALIZE[31331]</value>
@@ -886,7 +891,7 @@
 		<value condition="$EXP[DS_NavIs11_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown11">$EXP[DS_NavIs11_home] | [$EXP[DS_NavIs11_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs11_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs11_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs11_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs11_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs11_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs11_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs11_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs11_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs11_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs11_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs11_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs11_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs11_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs11_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs11_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive11">[$EXP[DS_NavIs11_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs11_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs11_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs11_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs11_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs11_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs11_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs11_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs11_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs11_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs11_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs11_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs11_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive11">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs11_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs11_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs11_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs11_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs11_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs11_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs11_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs11_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs11_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs11_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs11_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs11_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs11_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs11_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName12">
 		<value condition="$EXP[DS_NavIs12_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs12_films]">$LOCALIZE[31331]</value>
@@ -907,7 +912,7 @@
 		<value condition="$EXP[DS_NavIs12_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown12">$EXP[DS_NavIs12_home] | [$EXP[DS_NavIs12_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs12_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs12_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs12_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs12_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs12_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs12_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs12_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs12_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs12_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs12_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs12_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs12_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs12_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs12_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs12_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive12">[$EXP[DS_NavIs12_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs12_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs12_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs12_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs12_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs12_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs12_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs12_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs12_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs12_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs12_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs12_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs12_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive12">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs12_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs12_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs12_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs12_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs12_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs12_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs12_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs12_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs12_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs12_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs12_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs12_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs12_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs12_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName13">
 		<value condition="$EXP[DS_NavIs13_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs13_films]">$LOCALIZE[31331]</value>
@@ -928,7 +933,7 @@
 		<value condition="$EXP[DS_NavIs13_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown13">$EXP[DS_NavIs13_home] | [$EXP[DS_NavIs13_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs13_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs13_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs13_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs13_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs13_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs13_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs13_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs13_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs13_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs13_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs13_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs13_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs13_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs13_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs13_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive13">[$EXP[DS_NavIs13_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs13_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs13_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs13_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs13_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs13_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs13_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs13_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs13_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs13_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs13_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs13_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs13_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive13">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs13_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs13_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs13_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs13_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs13_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs13_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs13_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs13_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs13_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs13_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs13_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs13_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs13_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs13_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName14">
 		<value condition="$EXP[DS_NavIs14_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs14_films]">$LOCALIZE[31331]</value>
@@ -949,7 +954,7 @@
 		<value condition="$EXP[DS_NavIs14_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown14">$EXP[DS_NavIs14_home] | [$EXP[DS_NavIs14_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs14_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs14_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs14_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs14_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs14_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs14_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs14_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs14_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs14_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs14_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs14_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs14_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs14_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs14_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs14_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive14">[$EXP[DS_NavIs14_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs14_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs14_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs14_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs14_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs14_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs14_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs14_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs14_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs14_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs14_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs14_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs14_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive14">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs14_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs14_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs14_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs14_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs14_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs14_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs14_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs14_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs14_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs14_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs14_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs14_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs14_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs14_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName15">
 		<value condition="$EXP[DS_NavIs15_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs15_films]">$LOCALIZE[31331]</value>
@@ -970,7 +975,7 @@
 		<value condition="$EXP[DS_NavIs15_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown15">$EXP[DS_NavIs15_home] | [$EXP[DS_NavIs15_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs15_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs15_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs15_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs15_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs15_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs15_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs15_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs15_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs15_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs15_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs15_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs15_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs15_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs15_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs15_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive15">[$EXP[DS_NavIs15_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs15_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs15_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs15_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs15_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs15_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs15_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs15_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs15_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs15_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs15_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs15_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs15_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive15">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs15_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs15_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs15_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs15_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs15_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs15_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs15_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs15_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs15_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs15_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs15_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs15_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs15_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs15_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName16">
 		<value condition="$EXP[DS_NavIs16_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs16_films]">$LOCALIZE[31331]</value>
@@ -991,7 +996,7 @@
 		<value condition="$EXP[DS_NavIs16_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown16">$EXP[DS_NavIs16_home] | [$EXP[DS_NavIs16_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs16_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs16_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs16_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs16_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs16_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs16_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs16_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs16_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs16_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs16_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs16_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs16_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs16_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs16_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs16_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive16">[$EXP[DS_NavIs16_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs16_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs16_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs16_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs16_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs16_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs16_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs16_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs16_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs16_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs16_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs16_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs16_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive16">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs16_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs16_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs16_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs16_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs16_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs16_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs16_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs16_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs16_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs16_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs16_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs16_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs16_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs16_files] + $EXP[DS_NavOn14]]]</expression>
 	<variable name="DS_NavName17">
 		<value condition="$EXP[DS_NavIs17_home]">$LOCALIZE[31408]</value>
 		<value condition="$EXP[DS_NavIs17_films]">$LOCALIZE[31331]</value>
@@ -1012,21 +1017,27 @@
 		<value condition="$EXP[DS_NavIs17_files]">$LOCALIZE[744]</value>
 	</variable>
 	<expression name="DS_NavShown17">$EXP[DS_NavIs17_home] | [$EXP[DS_NavIs17_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs17_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs17_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs17_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs17_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs17_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs17_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs17_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs17_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs17_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs17_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs17_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs17_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs17_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs17_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs17_files] + $EXP[DS_MenuFiles]]</expression>
-	<expression name="DS_NavActive17">[$EXP[DS_NavIs17_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs17_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs17_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs17_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs17_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs17_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs17_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs17_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs17_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs17_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs17_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs17_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs17_gameaddons] + $EXP[DS_NavOn13]]</expression>
+	<expression name="DS_NavActive17">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs17_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs17_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs17_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs17_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs17_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs17_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs17_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs17_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs17_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs17_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs17_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs17_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs17_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs17_files] + $EXP[DS_NavOn14]]]</expression>
 	<!-- the menu bar: the names (their font and colours: DS_NavPillLook), a line as long as the name under the focused one and one under
 	     that of the page shown (DS_NavLineOn). Own menu items (Home and the library windows, pill 60001 on) come after the 17 slots. The search is hidden
 	     left of the first name until it has the focus. Five names at most, none cut off: the bar moves on by one
 	     with the focus (scripts/district_nav.py) -->
-	<!-- from the second on the names are fainter, all alike (DS_NavFade); the one that has the focus and the page shown do not -->
-	<!-- key: p1 .. p17, o1 .. o10; at2 .. at5: the names on show with this one there, pos: its place when all show (scripts/district_nav.py).
-	     All of them alike from the second place on: 35 %. After Kodi has started only once Home has loaded (district.nav.faded);
-	     until then all are bright -->
+	<!-- only the name of the page shown and the one with the focus (lit) are bright, all others fainter, 35 %: also the first one.
+	     All are bright on a page none of them stands for (DS_NavKnown), until the bar has the focus. After Kodi has
+	     started only once Home has loaded (district.nav.faded, scripts/district_nav.py); until then all are bright -->
 	<include name="DS_NavFade">
 		<param name="lit">false</param>
 		<definition>
-			<animation effect="fade" start="100" end="35" time="500" tween="sine" easing="inout" condition="Integer.IsGreater(Window(Home).Property(district.nav.faded),0) + ![$PARAM[lit]] + [[$EXP[DS_NavPaged] + [String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at2),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at3),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at4),Window(Home).Property(district.nav.page)) | String.IsEqual(Window(Home).Property(district.nav.$PARAM[key].at5),Window(Home).Property(district.nav.page))]] | [!$EXP[DS_NavPaged] + Integer.IsGreater(Window(Home).Property(district.nav.$PARAM[key].pos),1)]]">Conditional</animation>
+			<animation effect="fade" start="100" end="35" time="500" tween="sine" easing="inout" condition="Integer.IsGreater(Window(Home).Property(district.nav.faded),0) + ![$PARAM[lit]] + [$EXP[DS_NavKnown] | ControlGroup(9000).HasFocus | ControlGroup(9400).HasFocus]">Conditional</animation>
 		</definition>
 	</include>
+	<!-- the name that goes on the left: as bright as it was -->
+	<variable name="DS_NavGoneInk">
+		<value condition="$EXP[DS_NavOn1] + String.IsEqual(Window(Home).Property(district.nav.gone),$LOCALIZE[31408])">$VAR[DS_Ink]</value>
+		<value condition="$EXP[DS_NavOn2] + String.IsEqual(Window(Home).Property(district.nav.gone),$LOCALIZE[31331])">$VAR[DS_Ink]</value>
+		<value condition="$EXP[DS_NavOn3] + String.IsEqual(Window(Home).Property(district.nav.gone),$LOCALIZE[31332])">$VAR[DS_Ink]</value>
+		<value>$VAR[DS_InkLine]</value>
+	</variable>
 	<variable name="DS_NavOnSearch">
 		<value condition="Window.IsActive(1150)">$VAR[DS_NavLineOn]</value>
 		<value>00ffffff</value>
@@ -1064,6 +1075,16 @@
 		<value condition="$EXP[DS_NavActive15]">$INFO[Window(Home).Property(district.nav.p15.right)]</value>
 		<value condition="$EXP[DS_NavActive16]">$INFO[Window(Home).Property(district.nav.p16.right)]</value>
 		<value condition="$EXP[DS_NavActive17]">$INFO[Window(Home).Property(district.nav.p17.right)]</value>
+		<value condition="$EXP[CustomMenu1Active]">$INFO[Window(Home).Property(district.nav.o1.right)]</value>
+		<value condition="$EXP[CustomMenu2Active]">$INFO[Window(Home).Property(district.nav.o2.right)]</value>
+		<value condition="$EXP[CustomMenu3Active]">$INFO[Window(Home).Property(district.nav.o3.right)]</value>
+		<value condition="$EXP[CustomMenu4Active]">$INFO[Window(Home).Property(district.nav.o4.right)]</value>
+		<value condition="$EXP[CustomMenu5Active]">$INFO[Window(Home).Property(district.nav.o5.right)]</value>
+		<value condition="$EXP[CustomMenu6Active]">$INFO[Window(Home).Property(district.nav.o6.right)]</value>
+		<value condition="$EXP[CustomMenu7Active]">$INFO[Window(Home).Property(district.nav.o7.right)]</value>
+		<value condition="$EXP[CustomMenu8Active]">$INFO[Window(Home).Property(district.nav.o8.right)]</value>
+		<value condition="$EXP[CustomMenu9Active]">$INFO[Window(Home).Property(district.nav.o9.right)]</value>
+		<value condition="$EXP[CustomMenu10Active]">$INFO[Window(Home).Property(district.nav.o10.right)]</value>
 	</variable>
 	<!-- what district_nav.py reads: which places are shown (their names: NAV_NAMES there) -->
 	<variable name="DSPy_NavSearch">
@@ -1269,7 +1290,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>nav_28</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
+					<textcolor>$VAR[DS_NavGoneInk]</textcolor>
 					<label>$INFO[Window(Home).Property(district.nav.gone)]</label>
 					<include>DS_NavMoves</include>
 					<include content="DS_NavGone"><param name="way" value="r"/></include>
@@ -1309,7 +1330,6 @@
 						<label>$VAR[DS_NavName1]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p1"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]31) | $EXP[DS_NavActive1]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs1_home]">$PARAM[click1]</onclick>
@@ -1346,7 +1366,6 @@
 						<label>$VAR[DS_NavName2]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p2"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]32) | $EXP[DS_NavActive2]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs2_home]">$PARAM[click1]</onclick>
@@ -1383,7 +1402,6 @@
 						<label>$VAR[DS_NavName3]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p3"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]33) | $EXP[DS_NavActive3]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs3_home]">$PARAM[click1]</onclick>
@@ -1420,7 +1438,6 @@
 						<label>$VAR[DS_NavName4]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p4"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]34) | $EXP[DS_NavActive4]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs4_home]">$PARAM[click1]</onclick>
@@ -1457,7 +1474,6 @@
 						<label>$VAR[DS_NavName5]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p5"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]35) | $EXP[DS_NavActive5]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs5_home]">$PARAM[click1]</onclick>
@@ -1494,7 +1510,6 @@
 						<label>$VAR[DS_NavName6]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p6"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]36) | $EXP[DS_NavActive6]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs6_home]">$PARAM[click1]</onclick>
@@ -1531,7 +1546,6 @@
 						<label>$VAR[DS_NavName7]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p7"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]37) | $EXP[DS_NavActive7]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs7_home]">$PARAM[click1]</onclick>
@@ -1568,7 +1582,6 @@
 						<label>$VAR[DS_NavName8]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p8"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]38) | $EXP[DS_NavActive8]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs8_home]">$PARAM[click1]</onclick>
@@ -1605,7 +1618,6 @@
 						<label>$VAR[DS_NavName9]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p9"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]39) | $EXP[DS_NavActive9]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs9_home]">$PARAM[click1]</onclick>
@@ -1642,7 +1654,6 @@
 						<label>$VAR[DS_NavName10]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p10"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]40) | $EXP[DS_NavActive10]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs10_home]">$PARAM[click1]</onclick>
@@ -1679,7 +1690,6 @@
 						<label>$VAR[DS_NavName11]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p11"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]41) | $EXP[DS_NavActive11]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs11_home]">$PARAM[click1]</onclick>
@@ -1716,7 +1726,6 @@
 						<label>$VAR[DS_NavName12]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p12"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]42) | $EXP[DS_NavActive12]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs12_home]">$PARAM[click1]</onclick>
@@ -1753,7 +1762,6 @@
 						<label>$VAR[DS_NavName13]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p13"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]43) | $EXP[DS_NavActive13]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs13_home]">$PARAM[click1]</onclick>
@@ -1790,7 +1798,6 @@
 						<label>$VAR[DS_NavName14]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p14"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]44) | $EXP[DS_NavActive14]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs14_home]">$PARAM[click1]</onclick>
@@ -1827,7 +1834,6 @@
 						<label>$VAR[DS_NavName15]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p15"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]45) | $EXP[DS_NavActive15]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs15_home]">$PARAM[click1]</onclick>
@@ -1864,7 +1870,6 @@
 						<label>$VAR[DS_NavName16]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p16"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]46) | $EXP[DS_NavActive16]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs16_home]">$PARAM[click1]</onclick>
@@ -1901,7 +1906,6 @@
 						<label>$VAR[DS_NavName17]</label>
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<include content="DS_NavFade">
-							<param name="key" value="p17"/>
 							<param name="lit" value="Control.HasFocus($PARAM[p]47) | $EXP[DS_NavActive17]"/>
 						</include>
 						<onclick condition="$EXP[DS_NavIs17_home]">$PARAM[click1]</onclick>
