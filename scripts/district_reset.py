@@ -33,9 +33,11 @@ NAMES = {
 }
 
 # the sliders: the heading of the question, and what goes with them
-SLIDERS = {'district.%s.clear' % key: (NAMES[key], ()) for key in ('osd', 'seek', 'mosd')}
-SLIDERS.update({district_owncolour.PREFIX + key + '.clear': (district_owncolour.KEYS[key], district_owncolour.clearness(key))
-                for key in district_owncolour.CLEAR})
+SLIDERS = {'district.%s.clear' % key: ((lambda key=key: loc(NAMES[key])), ()) for key in ('osd', 'seek', 'mosd')}
+for _group, _keys in district_owncolour.OFFERED.items():
+    for _key in _keys:
+        for _name in district_owncolour.clearness(_group, _key)[-1:]:
+            SLIDERS[_name] = ((lambda group=_group, key=_key: district_owncolour.title(group, key)), district_owncolour.clearness(_group, _key))
 
 
 def places(kind):
@@ -75,13 +77,13 @@ SWITCHES = {
                                               'district.pill.yearonly'],
 }
 STRINGS = {
-    'colours': [name for key in district_owncolour.KEYS for name in district_owncolour.names(key) + district_owncolour.clearness(key)],
+    'colours': district_owncolour.settings('own'),
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate', 'district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info',
                   'district.blurbg.blur'],
-    'osd': places('osd') + ['district.osdhide', 'district.osd.ground', 'district.osd.clear', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
-    'seek': ['district.seek.ground', 'district.seek.clear', 'district.seek.corner', 'district.seek.time', 'district.seek.badgealign'],
-    'mosd': ['district.mosd.ground', 'district.mosd.clear', 'district.mosd.title', 'district.mosd.corner', 'district.mosd.time', 'district.mosd.hide'],
+    'osd': district_owncolour.settings('osd') + places('osd') + ['district.osdhide', 'district.osd.ground', 'district.osd.clear', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
+    'seek': district_owncolour.settings('seek') + ['district.seek.ground', 'district.seek.clear', 'district.seek.corner', 'district.seek.time', 'district.seek.badgealign'],
+    'mosd': district_owncolour.settings('mosd') + ['district.mosd.ground', 'district.mosd.clear', 'district.mosd.title', 'district.mosd.corner', 'district.mosd.time', 'district.mosd.hide'],
     'weather': ['district.snow.density', 'district.snow.speed', 'district.snow.start', 'district.snow.end',
                 'district.snow.range'],
     'menu': ['district.nav.%d' % n for n in range(1, len(NAV_DEFAULT) + 1)]
@@ -149,10 +151,10 @@ def reset_all():
 
 
 def reset_slider(setting):
-    name, others = SLIDERS[setting]
+    heading, others = SLIDERS[setting]
     names = [n for n in dict.fromkeys((*others, setting)) if skin_string(n)]
     # the focus is on Cancel
-    if names and xbmcgui.Dialog().yesno(loc(name), loc(31175), nolabel=loc(222), yeslabel=loc(31756)):
+    if names and xbmcgui.Dialog().yesno(heading(), loc(31175), nolabel=loc(222), yeslabel=loc(31756)):
         for n in names:
             builtin('Skin.Reset(%s)' % n)
 
