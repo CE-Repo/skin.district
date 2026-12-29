@@ -4,6 +4,10 @@ RunScript(special://skin/scripts/district_reset.py,<category>)
 
 category: its key in SkinSettings.xml (Dlg_SkinCategory). The defaults are those of a new installation (Home.xml sets the
 ones that are not simply empty, once). The spoiler protection has changed a setting of Kodi's: it goes back with it.
+
+RunScript(special://skin/scripts/district_reset.py,slider,<setting>)
+
+OK on a slider: the same for it alone. setting: one of SLIDERS; at its default there is nothing to ask.
 """
 import os
 import sys
@@ -27,6 +31,11 @@ NAMES = {
     'colours': 31115, 'display': 31116, 'menu': 31330, 'spotlight': 31117, 'rows': 31173, 'inforows': 31828, 'hero': 31129,
     'ratings': 31886, 'osd': 31146, 'seek': 31189, 'mosd': 31235, 'online': 31118, 'weather': 31991, EVERYTHING: 31059,
 }
+
+# the sliders: the heading of the question, and what goes with them
+SLIDERS = {'district.%s.clear' % key: (NAMES[key], ()) for key in ('osd', 'seek', 'mosd')}
+SLIDERS.update({district_owncolour.PREFIX + key + '.clear': (district_owncolour.KEYS[key], district_owncolour.clearness(key))
+                for key in district_owncolour.CLEAR})
 
 
 def places(kind):
@@ -66,7 +75,7 @@ SWITCHES = {
                                               'district.pill.yearonly'],
 }
 STRINGS = {
-    'colours': [name for key in district_owncolour.KEYS for name in district_owncolour.names(key)],
+    'colours': [name for key in district_owncolour.KEYS for name in district_owncolour.names(key) + district_owncolour.clearness(key)],
     'display': ['district.watchedmarkers'],
     'spotlight': ['district.herorotate', 'district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info',
                   'district.blurbg.blur'],
@@ -139,7 +148,20 @@ def reset_all():
     builtin('ReloadSkin()')
 
 
+def reset_slider(setting):
+    name, others = SLIDERS[setting]
+    names = [n for n in dict.fromkeys((*others, setting)) if skin_string(n)]
+    # the focus is on Cancel
+    if names and xbmcgui.Dialog().yesno(loc(name), loc(31175), nolabel=loc(222), yeslabel=loc(31756)):
+        for n in names:
+            builtin('Skin.Reset(%s)' % n)
+
+
 def main(args):
+    if args[:1] == ['slider']:
+        if len(args) > 1 and args[1] in SLIDERS:
+            reset_slider(args[1])
+        return
     category = args[0] if args else ''
     if category not in NAMES or not confirm(category):
         return

@@ -4,7 +4,8 @@ RunScript(special://skin/scripts/district_owncolour.py,<key>)
 
 key: one of KEYS. Stored as Skin.String(district.own.<key>) (rrggbb) with its name (.name, empty for a HEX colour); without it the
 colour is Automatic, the default: that of the film, the background or the OSD (district_filmcolour.py). Includes_District.xml has
-it first in the variables of its kind. The colour is taken as it is; its opacity is that of the element.
+it first in the variables of its kind. The colour is taken as it is; its opacity is that of the
+element or the one chosen for its kind (clearness).
 Derived from it: .text, the text on a button with the focus or a highlighted badge, and .on, what stands on a mark or an accent, black or white.
 """
 import os
@@ -23,6 +24,7 @@ from district_ground import AUTO_TILE, FAMILIES, HEX_TILE_EMPTY, MUTED  # noqa: 
 PREFIX = 'district.own.'
 KEYS = {'btn': 31639, 'btnoff': 31640, 'badge': 31819, 'ring': 31641, 'mark': 31642,
         'bar': 31643, 'nav': 31700, 'accent': 31701}
+CLEAR = ('btn', 'btnoff', 'badge', 'ring', 'mark', 'nav')  # those with a transparency of their own
 PARTS = ('', '.name', '.text', '.on')
 STRONG = 0.85        # the tiles: share of the most chroma sRGB has for the hue ...
 LIGHT = (0.88, 0.08)    # ... and the lightness and chroma of the light ones
@@ -33,6 +35,11 @@ GREYS = [(31783, WHITE), (31334, 'b0b0b0'), (31635, '000000')]
 def names(key):
     """The skin settings of a colour."""
     return [PREFIX + key + part for part in PARTS]
+
+
+def clearness(key):
+    """The skin settings of its transparency (SkinSettings.xml, Dlg_SkinClear): apart from the colour, Automatic keeps them."""
+    return [PREFIX + key + part for part in ('.alpha', '.clear')] if key in CLEAR else []
 
 
 def clear(key):

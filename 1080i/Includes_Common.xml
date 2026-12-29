@@ -239,8 +239,8 @@
 				<aligny>center</aligny>
 				<textoffsetx>0</textoffsetx>
 				<enable>false</enable>
-				<textcolor>$VAR[DS_Ink]</textcolor>
-				<disabledcolor>$VAR[DS_Ink]</disabledcolor>
+				<textcolor>$VAR[DS_ClockInk]</textcolor>
+				<disabledcolor>$VAR[DS_ClockInk]</disabledcolor>
 				<texturefocus colordiffuse="$VAR[DS_ClockLine]">district/nav_line_clock.png</texturefocus>
 				<texturenofocus colordiffuse="$VAR[DS_ClockLine]">district/nav_line_clock.png</texturenofocus>
 			</control>
@@ -2083,6 +2083,7 @@
 	<!-- the line under the focused menu item -->
 	<!-- in the clearlogo's colour (DS_LogoAccent), see-through: 50 % (80), more than the buttons with the focus, as it is so thin -->
 	<variable name="DS_NavLine">
+		<value condition="!String.IsEmpty(Skin.String(district.own.nav.alpha))">$INFO[Skin.String(district.own.nav.alpha)]$VAR[DS_Rgb_navLogo]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.own.nav))">80$INFO[Skin.String(district.own.nav)]</value>
 		<value condition="![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent))">80$INFO[Window(Home).Property(district.tint.logo.accent.rgb)]</value>
 		<value condition="$EXP[DS_DlgPalette]">80$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
@@ -2094,6 +2095,11 @@
 	<variable name="DS_NavLineOn">
 		<value condition="ControlGroup(9000).HasFocus | ControlGroup(9400).HasFocus">00ffffff</value>
 		<value>$VAR[DS_NavLine]</value>
+	</variable>
+	<!-- the line more than 80 % see-through: the clock is fainter until it has the focus (as the names, DS_NavFade), where there is a menu bar -->
+	<variable name="DS_ClockInk">
+		<value condition="Integer.IsGreater(Skin.String(district.own.nav.clear),80) + [Control.IsVisible(9006) | Control.IsVisible(9406)] + ![Control.HasFocus(9006) | Control.HasFocus(9406)]">bfffffff</value>
+		<value>$VAR[DS_Ink]</value>
 	</variable>
 	<variable name="DS_ClockLine">
 		<value condition="Control.HasFocus(9006) | Control.HasFocus(9406)">$VAR[DS_NavLine]</value>
