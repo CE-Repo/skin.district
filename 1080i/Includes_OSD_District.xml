@@ -705,10 +705,22 @@
 	<include name="DSOSD_GradClearNone">
 		<include>DSOSD_ClearNone</include>
 	</include>
+	<!-- the plot in the seek bar starts at the top whenever the bar comes up: a textbox goes back only with a changed text, so its label ends in an
+	     empty [COLOR] with the time of the last opening. The bar's window also stays open, hidden, behind the OSD and the info windows
+	     (OSD_SeekBarHidden), so these set it when they close -->
+	<include name="DSOSD_SeekPlotOnload">
+		<onload>SetProperty(district.seekplotkey,$INFO[System.Time(mm)]$INFO[System.Time(ss)],home)</onload>
+	</include>
+	<include name="DSOSD_SeekPlotOnunload">
+		<onunload>SetProperty(district.seekplotkey,$INFO[System.Time(mm)]$INFO[System.Time(ss)],home)</onunload>
+	</include>
 	<include name="DSOSD_Veil">
 		<param name="kind">None</param>
 		<param name="top">140</param>
 		<param name="from">253</param>
+		<!-- the gradient begins 200 px above "from" and is higher by as much, so it is solid at the same place -->
+		<param name="grad_top">-200</param>
+		<param name="grad_h">1060</param>
 		<param name="colour">DSOSD_FloorColour</param>
 		<definition>
 			<control type="group">
@@ -723,8 +735,8 @@
 					<texture colordiffuse="$VAR[$PARAM[colour]]">district/osd_floor_full.png</texture>
 				</control>
 			</control>
-			<!-- instead of the card: a steeper gradient, faint at its beginning, all solid in the lower part. from: where it begins, 271 px above the
-			     window's card (its top on the screen); the title, 56 px below that edge, has 6 to 7 tenths of the colour behind it. Below the
+			<!-- instead of the card: a steeper gradient, faint at its beginning, all solid in the lower part. from: 271 px above the
+			     window's card (its top on the screen); it begins there or higher (grad_top). Below the
 			     gradient it goes on in the solid colour, for windows where it moves up -->
 			<control type="group">
 				<top>$PARAM[from]</top>
@@ -732,9 +744,9 @@
 				<include>DSOSD_GradClear$PARAM[kind]</include>
 				<control type="image">
 					<left>0</left>
-					<top>0</top>
+					<top>$PARAM[grad_top]</top>
 					<width>screen_w</width>
-					<height>860</height>
+					<height>$PARAM[grad_h]</height>
 					<texture colordiffuse="$VAR[DSOSD_Solid]">district/osd_floor_full.png</texture>
 					<visible>!$EXP[DSOSD_Full$PARAM[kind]]</visible>
 				</control>
