@@ -343,7 +343,7 @@ PILL = '''			<control type="button" id="{id}">
 				<label>$INFO[Skin.String(CustomMenu.{n}.Label)]</label>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<include content="DS_NavFade">
-					<param name="lit" value="Control.HasFocus({id}) | $EXP[CustomMenu{n}Active]"/>
+					<param name="lit" value="Control.HasFocus({id}) | [$EXP[CustomMenu{n}Active] + ![$EXP[DS_NavInBar]]]"/>
 				</include>
 				<onclick>SetProperty(district.custommenu,{id},home)</onclick>
 				<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.{n}.Path)],home)</onclick>
