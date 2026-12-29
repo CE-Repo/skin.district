@@ -714,16 +714,10 @@
 	     episodes watched, the number of unwatched ones inside (99+ above 99), with only Watched marked just those that have been started; a set with unwatched films: their number in
 	     the empty ring (Kodi gives no share of it); a show or set watched to the end: the whole ring with a check -->
 	<include name="VidView_TVMarkers">
-		<control type="group">
-			<right>5</right>
-			<top>5</top>
-			<width>35</width>
-			<height>35</height>
-			<visible>[$EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0) + [[$EXP[ShowUnwatchedMarkers]] | [$EXP[ShowProgressMarkers] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)]]] | [[$EXP[ShowUnwatchedMarkers]] + [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(UnWatched),0)]]</visible>
-			<include>DS_RingBase</include>
-			<include content="DS_RingArcs">
-				<param name="value" value="ListItem.Property(WatchedEpisodePercent)"/>
-			</include>
+		<include content="DS_Ring">
+			<param name="visible" value="[$EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0) + [[$EXP[ShowUnwatchedMarkers]] | [$EXP[ShowProgressMarkers] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)]]] | [[$EXP[ShowUnwatchedMarkers]] + [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(UnWatched),0)]] | [$EXP[ShowWatchedMarkers] + $EXP[VidView_RingFull]]"/>
+			<param name="face" value="$VAR[VidView_RingFace]"/>
+			<param name="done" value="$EXP[VidView_RingFull]"/>
 			<control type="label">
 				<left>0</left>
 				<top>0</top>
@@ -750,14 +744,25 @@
 				<label>$VAR[VidView_RingCount]</label>
 				<visible>$EXP[VidView_RingWide]</visible>
 			</control>
-		</control>
-		<include content="DS_RingDone">
-			<param name="visible" value="$EXP[ShowWatchedMarkers] + [[$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]] | $EXP[VidView_SetDone]]"/>
 		</include>
 	</include>
+	<expression name="VidView_RingFull">[[$EXP[VidView_IsTVType] + $EXP[VidView_TVDone]] | $EXP[VidView_SetDone]]</expression>
+	<variable name="VidView_RingFace">
+		<value condition="$EXP[VidView_RingFull]">district/ring/track.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),85)">district/ring/arc_90.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),75)">district/ring/arc_80.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),65)">district/ring/arc_70.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),55)">district/ring/arc_60.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),45)">district/ring/arc_50.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),35)">district/ring/arc_40.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),25)">district/ring/arc_30.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.Property(WatchedEpisodePercent),15)">district/ring/arc_20.png</value>
+		<value condition="Integer.IsGreater(ListItem.Property(WatchedEpisodePercent),0)">district/ring/arc_10.png</value>
+	</variable>
 	<!-- three characters: smaller, or they run over the ring -->
 	<expression name="VidView_RingWide">Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99) | [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(UnWatched),99)]</expression>
 	<variable name="VidView_RingCount">
+		<value condition="$EXP[VidView_RingFull]"/>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Property(UnWatched)]</value>
 		<value condition="Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)">99+</value>
 		<value>$INFO[ListItem.Property(UnWatchedEpisodes)]</value>
@@ -2026,6 +2031,9 @@
 		<control type="group">
 			<visible>Control.IsVisible(500)</visible>
 			<include>Anim_FadeVisible</include>
+			<!-- in all views no fast infoupdate on the tiles without the focus: it works out every label and picture of every tile again, 36 to 60
+			     tiles here ten times a second, and the scrolling stuttered. What they show is their item's own (Kodi refreshes the tile when
+			     that changes), colours come with every frame. Views with lines of text: every 5 s, for the end time of a started title -->
 			<!-- 6 x 3 posters, 34 px between them both ways; the panel ends short of the next row and column, with room for the focus ring -->
 			<control type="panel" id="500">
 				<left>735</left>
@@ -2042,7 +2050,7 @@
 				<viewtype label="31312">icon</viewtype>
 				<visible>!$EXP[DS_AddonsPage]</visible>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
-				<itemlayout width="188" height="265" infoupdate="100">
+				<itemlayout width="188" height="265">
 					<include content="VidView_GridItem">
 						<param name="id" value="500"/>
 						<param name="w" value="154"/>
@@ -2085,7 +2093,7 @@
 				<viewtype label="31313">wrap</viewtype>
 				<visible>!$EXP[DS_AddonsPage]</visible>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres) | Container.Content(videos)</visible>
-				<itemlayout width="179" height="256" infoupdate="100">
+				<itemlayout width="179" height="256">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
 						<param name="w" value="154"/>
@@ -2309,7 +2317,7 @@
 				<viewtype label="31314">list</viewtype>
 				<visible>!$EXP[DS_AddonsPage]</visible>
 				<visible>Container.Content(episodes)</visible>
-				<itemlayout width="1140" height="157" infoupdate="100">
+				<itemlayout width="1140" height="157" infoupdate="5000">
 					<include>VidView_EpisodeRow</include>
 				</itemlayout>
 				<focusedlayout width="1140" height="157" infoupdate="100">
@@ -2605,7 +2613,7 @@
 				<viewtype label="31329">bigwide</viewtype>
 				<visible>!$EXP[DS_AddonsPage]</visible>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
-				<itemlayout width="1140" height="157" infoupdate="100">
+				<itemlayout width="1140" height="157" infoupdate="5000">
 					<include content="VidView_EpisodeRow">
 						<param name="id" value="509"/>
 						<param name="wide" value="true"/>
@@ -2812,7 +2820,7 @@
 					<viewtype label="31320">biginfo</viewtype>
 					<visible>!$EXP[DS_AddonsPage]</visible>
 					<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos)</visible>
-					<itemlayout width="194" height="326" condition="!$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="100">
+					<itemlayout width="194" height="326" condition="!$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="5000">
 						<include content="Home_CardPoster">
 							<param name="id" value="502"/>
 							<param name="text" value="$EXP[Home_TextC]"/>
@@ -2823,7 +2831,7 @@
 							<param name="tv" value="true"/>
 						</include>
 					</itemlayout>
-					<itemlayout width="218" height="326" condition="!$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="100">
+					<itemlayout width="218" height="326" condition="!$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="5000">
 						<include content="Home_CardPoster">
 							<param name="w" value="192"/>
 							<param name="h" value="288"/>
@@ -2836,7 +2844,7 @@
 							<param name="tv" value="true"/>
 						</include>
 					</itemlayout>
-					<itemlayout width="426" height="314" condition="$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="100">
+					<itemlayout width="426" height="314" condition="$EXP[VidView_SpotLand] + $EXP[Home_TextC]" infoupdate="5000">
 						<include content="Home_CardLand">
 							<param name="id" value="502"/>
 							<param name="text" value="$EXP[Home_TextC]"/>
@@ -2847,7 +2855,7 @@
 							<param name="tv" value="true"/>
 						</include>
 					</itemlayout>
-					<itemlayout width="506" height="326" condition="$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="100">
+					<itemlayout width="506" height="326" condition="$EXP[VidView_SpotLand] + !$EXP[Home_TextC]" infoupdate="5000">
 						<include content="Home_CardLand">
 							<param name="w" value="480"/>
 							<param name="h" value="270"/>
@@ -3077,7 +3085,7 @@
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31321">wide</viewtype>
 				<visible>!$EXP[DS_AddonsPage]</visible>
-				<itemlayout width="360" height="264" infoupdate="100">
+				<itemlayout width="360" height="264" infoupdate="5000">
 					<include>VidView_WideItem</include>
 				</itemlayout>
 				<focusedlayout width="360" height="264" infoupdate="100">

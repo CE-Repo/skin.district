@@ -2243,8 +2243,8 @@
 		</definition>
 	</include>
 	<!-- Progress ring (35 px, tucked into the top right corner of a poster or card): the dark disc and the ring's track, a dot in it while
-	     unwatched (DS_RingNew), the share watched as an arc in steps of 10 % (DS_RingArcs: Kodi cannot fill a ring smoothly), or
-	     the whole ring with a check in it once watched (DS_RingDone; media/district/ring/). All in the colour of the focus ring
+	     unwatched, the share watched as an arc in steps of 10 % (DS_RingFace: Kodi cannot fill a ring smoothly), or
+	     the whole ring with a check in it once watched (media/district/ring/). All in the colour of the focus ring
 	     (DS_CardAccent). Films, episodes, music videos: DS_WatchedMarkers; shows, seasons, sets: VidView_TVMarkers -->
 	<include name="DS_RingBase">
 		<!-- twice: 96 % instead of 80, or a white picture turns the disc grey -->
@@ -2273,113 +2273,10 @@
 			<texture>district/ring/track.png</texture>
 		</control>
 	</include>
-	<include name="DS_RingArcs">
-		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_10.png</texture>
-				<visible>Integer.IsGreater($PARAM[value],0) + Integer.IsLess($PARAM[value],15)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_20.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],15) + Integer.IsLess($PARAM[value],25)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_30.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],25) + Integer.IsLess($PARAM[value],35)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_40.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],35) + Integer.IsLess($PARAM[value],45)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_50.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],45) + Integer.IsLess($PARAM[value],55)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_60.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],55) + Integer.IsLess($PARAM[value],65)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_70.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],65) + Integer.IsLess($PARAM[value],75)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_80.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],75) + Integer.IsLess($PARAM[value],85)</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>35</width>
-				<height>35</height>
-				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-				<texture>district/ring/arc_90.png</texture>
-				<visible>Integer.IsGreaterOrEqual($PARAM[value],85)</visible>
-			</control>
-		</definition>
-	</include>
-	<include name="DS_RingNew">
-		<param name="visible">true</param>
-		<definition>
-			<control type="group">
-				<right>5</right>
-				<top>5</top>
-				<width>35</width>
-				<height>35</height>
-				<visible>$PARAM[visible]</visible>
-				<include>DS_RingBase</include>
-				<control type="image">
-					<left>10.5</left>
-					<top>10.5</top>
-					<width>14</width>
-					<height>14</height>
-					<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-					<texture>district/circle_12.png</texture>
-				</control>
-			</control>
-		</definition>
-	</include>
-	<include name="DS_RingDone">
+	<!-- one marker, whatever it shows: every tile of a list carries it and Kodi works through all its controls again and again, also through
+	     the hidden ones. A control for each arc and a group for each state were 45 of the 57 controls of a poster, and the lists stuttered.
+	     face: the picture of the arc or of the whole ring; nested: what stands inside -->
+	<include name="DS_Ring">
 		<param name="visible">true</param>
 		<definition>
 			<control type="group">
@@ -2395,7 +2292,7 @@
 					<width>35</width>
 					<height>35</height>
 					<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
-					<texture>district/ring/track.png</texture>
+					<texture>$PARAM[face]</texture>
 				</control>
 				<control type="image">
 					<left>8</left>
@@ -2404,28 +2301,40 @@
 					<height>19</height>
 					<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
 					<texture>district/icons/22/check.png</texture>
+					<visible>$PARAM[done]</visible>
 				</control>
+				<nested/>
 			</control>
 		</definition>
 	</include>
+	<variable name="DS_RingFace">
+		<value condition="!ListItem.IsResumable + $EXP[ListItemWatched]">district/ring/track.png</value>
+		<value condition="!ListItem.IsResumable"/>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,85)">district/ring/arc_90.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,75)">district/ring/arc_80.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,65)">district/ring/arc_70.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,55)">district/ring/arc_60.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,45)">district/ring/arc_50.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,35)">district/ring/arc_40.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,25)">district/ring/arc_30.png</value>
+		<value condition="Integer.IsGreaterOrEqual(ListItem.PercentPlayed,15)">district/ring/arc_20.png</value>
+		<value condition="Integer.IsGreater(ListItem.PercentPlayed,0)">district/ring/arc_10.png</value>
+	</variable>
 	<include name="DS_WatchedMarkers">
-		<!-- not watched yet: a dot; started: the ring fills with the resume point -->
-		<include content="DS_RingNew">
-			<param name="visible" value="$EXP[ShowUnwatchedMarkers] + $EXP[ListItemIsVideoFile] + !$EXP[ListItemWatched] + !ListItem.IsResumable"/>
-		</include>
-		<control type="group">
-			<right>5</right>
-			<top>5</top>
-			<width>35</width>
-			<height>35</height>
-			<visible>$EXP[ShowProgressMarkers] + $EXP[ListItemIsVideoFile] + ListItem.IsResumable</visible>
-			<include>DS_RingBase</include>
-			<include content="DS_RingArcs">
-				<param name="value" value="ListItem.PercentPlayed"/>
-			</include>
-		</control>
-		<include content="DS_RingDone">
-			<param name="visible" value="$EXP[ShowWatchedMarkers] + $EXP[ListItemIsVideoFile] + $EXP[ListItemWatched] + !ListItem.IsResumable"/>
+		<!-- not watched yet: a dot; started: the ring fills with the resume point; watched: the whole ring with a check -->
+		<include content="DS_Ring">
+			<param name="visible" value="$EXP[ListItemIsVideoFile] + [[$EXP[ShowProgressMarkers] + ListItem.IsResumable] | [$EXP[ShowUnwatchedMarkers] + !$EXP[ListItemWatched] + !ListItem.IsResumable] | [$EXP[ShowWatchedMarkers] + $EXP[ListItemWatched] + !ListItem.IsResumable]]"/>
+			<param name="face" value="$VAR[DS_RingFace]"/>
+			<param name="done" value="$EXP[ListItemWatched] + !ListItem.IsResumable"/>
+			<control type="image">
+				<left>10.5</left>
+				<top>10.5</top>
+				<width>14</width>
+				<height>14</height>
+				<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
+				<texture>district/circle_12.png</texture>
+				<visible>!$EXP[ListItemWatched] + !ListItem.IsResumable</visible>
+			</control>
 		</include>
 	</include>
 	<!-- buttons -->
