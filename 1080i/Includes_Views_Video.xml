@@ -1087,97 +1087,41 @@
 			<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
 			<animation effect="slide" start="0,0" end="0,4" time="0" condition="Control.IsVisible(501)">Conditional</animation>
 		</control>
-		<!-- Spotlight: the bar stands on the picture there, so every button has a dark ground: the same places and widths -->
-		<control type="grouplist">
-			<left>882</left>
-			<top>171</top>
-			<width>960</width>
-			<height>47</height>
-			<orientation>horizontal</orientation>
-			<align>right</align>
-			<itemgap>10</itemgap>
-			<visible>Control.IsVisible(502)</visible>
-			<include>VidView_BarPlace</include>
-			<include content="VidView_PillGround"><param name="w" value="180"/><param name="when" value="$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]"/></include>
-			<include content="VidView_PillGround"><param name="w" value="202"/><param name="when" value="$EXP[VidView_IsLibraryVideo] + !$EXP[VidView_IsInProgressTV]"/></include>
-			<include content="VidView_PillGround"><param name="w" value="162"/><param name="when" value="Control.IsEnabled(3)"/></include>
-			<include content="VidView_PillGround"><param name="w" value="50"/><param name="when" value="Control.IsEnabled(4)"/></include>
-			<include content="VidView_PillGround"><param name="w" value="166"/><param name="when" value="Control.IsVisible(502) + !Container.Content(seasons)"/></include>
-			<include content="VidView_PillGround"><param name="w" value="136"/><param name="when" value="Integer.IsGreater(Container.ViewCount,1) + !Container.Content(episodes)"/></include>
-			<include content="VidView_PillGround"><param name="w" value="136"/><param name="when" value="Integer.IsGreater(Container.ViewCount,1) + Container.Content(episodes)"/></include>
-		</control>
-		<control type="grouplist" id="9000">
-			<left>882</left>
-			<top>171</top>
-			<width>960</width>
-			<height>47</height>
-			<orientation>horizontal</orientation>
-			<align>right</align>
-			<itemgap>10</itemgap>
-			<!-- reached with right from the items; left / down / back return to them -->
-			<onup>9400</onup>
-			<ondown>50</ondown>
-			<onleft>50</onleft>
-			<onright>ActivateWindow(1160)</onright>
-			<onback>50</onback>
-			<include>VidView_BarPlace</include>
-			<control type="button" id="9323">
-				<include content="VidView_PillFixed">
-					<param name="w" value="180"/>
+		<!-- the button bar. 9000 holds both: at the top right, and in the spotlight view at the right on the line of the row's title, on a ground of its own -->
+		<control type="group" id="9000">
+			<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
+				<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
+			</animation>
+			<control type="grouplist">
+				<left>1062</left>
+				<top>171</top>
+				<width>780</width>
+				<height>47</height>
+				<align>right</align>
+				<include>VidView_BarList</include>
+				<animation effect="slide" start="0,0" end="0,5" time="0" condition="Control.IsVisible(501)">Conditional</animation>
+				<visible>!Control.IsVisible(502)</visible>
+				<include content="VidView_BarButtons">
+					<param name="p" value="932"/>
 				</include>
-				<label>$VAR[VidView_InProgressLabel]</label>
-				<onclick condition="$EXP[VidView_IsInProgressTV]">Action(ParentDir)</onclick>
-				<onclick condition="!$EXP[VidView_IsInProgressTV]">Container.Update(videodb://inprogresstvshows/)</onclick>
-				<visible>$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]</visible>
 			</control>
-			<control type="button" id="9322">
-				<include content="VidView_PillFixed">
-					<param name="w" value="202"/>
-				</include>
-				<label>$VAR[VidView_FilterLabel]</label>
-				<onclick>SendClick(14)</onclick>
-				<visible>$EXP[VidView_IsLibraryVideo] + !$EXP[VidView_IsInProgressTV]</visible>
-			</control>
-			<control type="button" id="9324">
-				<include content="VidView_PillFixed">
-					<param name="w" value="162"/>
-				</include>
-				<label>$LOCALIZE[31010]</label>
-				<onclick>SendClick(3)</onclick>
-				<visible>Control.IsEnabled(3)</visible>
-			</control>
-			<control type="button" id="9325">
-				<include content="VidView_PillFixed">
-					<param name="w" value="50"/>
-				</include>
-				<label>$VAR[SortArrow]</label>
-				<onclick>SendClick(4)</onclick>
-				<visible>Control.IsEnabled(4)</visible>
-			</control>
-			<control type="button" id="9328">
-				<include content="VidView_PillFixed">
-					<param name="w" value="166"/>
-				</include>
-				<label>$VAR[VidView_SpotArtLabel]</label>
-				<onclick condition="$EXP[VidView_SpotLand]">Skin.SetString(district.view.spotart,poster)</onclick>
-				<onclick condition="!$EXP[VidView_SpotLand]">Skin.SetString(district.view.spotart,land)</onclick>
-				<visible>Control.IsVisible(502) + !Container.Content(seasons)</visible>
-			</control>
-			<control type="button" id="9326">
-				<include content="VidView_PillFixed">
-					<param name="w" value="136"/>
-				</include>
-				<label>$LOCALIZE[31011]</label>
-				<onclick>ActivateWindow(1161)</onclick>
-				<visible>Integer.IsGreater(Container.ViewCount,1) + !Container.Content(episodes)</visible>
-			</control>
-			<control type="button" id="9327">
-				<include content="VidView_PillFixed">
-					<param name="w" value="136"/>
-				</include>
-				<label>$LOCALIZE[31011]</label>
-				<onclick>ActivateWindow(1161)</onclick>
-				<visible>Integer.IsGreater(Container.ViewCount,1) + Container.Content(episodes)</visible>
+			<control type="group">
+				<visible>Control.IsVisible(502)</visible>
+				<!-- lower with the cards (VidView_502_Spotlight) -->
+				<animation effect="slide" start="0,0" end="0,28" time="0" condition="$EXP[VidView_SpotLand] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
+				<include>VidView_BarGround</include>
+				<control type="grouplist">
+					<left>875</left>
+					<top>704</top>
+					<width>960</width>
+					<height>40</height>
+					<align>right</align>
+					<include>VidView_BarList</include>
+					<include content="VidView_BarButtons">
+						<param name="p" value="933"/>
+						<param name="h" value="40"/>
+					</include>
+				</control>
 			</control>
 		</control>
 		<control type="button" id="3">
@@ -1199,31 +1143,133 @@
 		<value condition="$EXP[VidView_IsInProgressTV]">$LOCALIZE[31713]</value>
 		<value>$LOCALIZE[31690]</value>
 	</variable>
-	<!-- where the button bar (9000) stands: at the top right, in the spotlight view on the line of the row's title, above the cards
-	     (28 lower with it, VidView_502_Spotlight). Shown only while it has focus: right from the items brings it in (it stays focusable while faded) -->
-	<include name="VidView_BarPlace">
-		<animation effect="slide" start="0,0" end="0,5" time="0" condition="Control.IsVisible(501)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,530" time="0" condition="Control.IsVisible(502)">Conditional</animation>
-		<animation effect="slide" start="0,0" end="0,28" time="0" condition="Control.IsVisible(502) + $EXP[VidView_SpotLand] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
-		<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
-			<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
-		</animation>
+	<!-- what both button bars (in 9000) share. Reached with right from the items, in the spotlight view with down; left / down / back return to them -->
+	<include name="VidView_BarList">
+		<orientation>horizontal</orientation>
+		<itemgap>10</itemgap>
+		<onup>9400</onup>
+		<ondown>50</ondown>
+		<onleft>50</onleft>
+		<onright>ActivateWindow(1160)</onright>
+		<onback>50</onback>
 	</include>
-	<include name="VidView_PillGround">
+	<!-- one ground under the buttons of the spotlight view, 5 larger all round: a rounded end, a part for each button that is there (its width
+	     and the gap), a rounded end. The two ends (24 each) are taken off the part of "View", which is always there -->
+	<include name="VidView_BarGround">
+		<control type="grouplist">
+			<left>880</left>
+			<top>699</top>
+			<width>960</width>
+			<height>50</height>
+			<align>right</align>
+			<orientation>horizontal</orientation>
+			<itemgap>0</itemgap>
+			<control type="image">
+				<width>24</width>
+				<height>50</height>
+				<texture border="20,20,1,20" colordiffuse="662a2a2a">district/pill_48_start.png</texture>
+			</control>
+			<include content="VidView_BarGroundPart"><param name="w" value="190"/><param name="when" value="$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]"/></include>
+			<include content="VidView_BarGroundPart"><param name="w" value="212"/><param name="when" value="$EXP[VidView_IsLibraryVideo] + !$EXP[VidView_IsInProgressTV]"/></include>
+			<include content="VidView_BarGroundPart"><param name="w" value="172"/><param name="when" value="Control.IsEnabled(3)"/></include>
+			<include content="VidView_BarGroundPart"><param name="w" value="60"/><param name="when" value="Control.IsEnabled(4)"/></include>
+			<include content="VidView_BarGroundPart"><param name="w" value="176"/><param name="when" value="Control.IsVisible(502) + !Container.Content(seasons)"/></include>
+			<include content="VidView_BarGroundPart"><param name="w" value="98"/><param name="when" value="Integer.IsGreater(Container.ViewCount,1) + !Container.Content(episodes)"/></include>
+			<include content="VidView_BarGroundPart"><param name="w" value="98"/><param name="when" value="Integer.IsGreater(Container.ViewCount,1) + Container.Content(episodes)"/></include>
+			<control type="image">
+				<width>24</width>
+				<height>50</height>
+				<texture border="1,20,20,20" colordiffuse="662a2a2a">district/pill_48_end.png</texture>
+			</control>
+		</control>
+	</include>
+	<include name="VidView_BarGroundPart">
 		<definition>
 			<control type="image">
 				<width>$PARAM[w]</width>
-				<height>47</height>
-				<texture border="20" colordiffuse="f0141414">district/pill_48.png</texture>
+				<height>50</height>
+				<texture colordiffuse="662a2a2a">common/white.png</texture>
 				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- p: the first three digits of their ids -->
+	<include name="VidView_BarButtons">
+		<param name="h">47</param>
+		<definition>
+			<control type="button" id="$PARAM[p]3">
+				<include content="VidView_PillFixed">
+					<param name="w" value="180"/>
+					<param name="h" value="$PARAM[h]"/>
+				</include>
+				<label>$VAR[VidView_InProgressLabel]</label>
+				<onclick condition="$EXP[VidView_IsInProgressTV]">Action(ParentDir)</onclick>
+				<onclick condition="!$EXP[VidView_IsInProgressTV]">Container.Update(videodb://inprogresstvshows/)</onclick>
+				<visible>$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]</visible>
+			</control>
+			<control type="button" id="$PARAM[p]2">
+				<include content="VidView_PillFixed">
+					<param name="w" value="202"/>
+					<param name="h" value="$PARAM[h]"/>
+				</include>
+				<label>$VAR[VidView_FilterLabel]</label>
+				<onclick>SendClick(14)</onclick>
+				<visible>$EXP[VidView_IsLibraryVideo] + !$EXP[VidView_IsInProgressTV]</visible>
+			</control>
+			<control type="button" id="$PARAM[p]4">
+				<include content="VidView_PillFixed">
+					<param name="w" value="162"/>
+					<param name="h" value="$PARAM[h]"/>
+				</include>
+				<label>$LOCALIZE[31010]</label>
+				<onclick>SendClick(3)</onclick>
+				<visible>Control.IsEnabled(3)</visible>
+			</control>
+			<control type="button" id="$PARAM[p]5">
+				<include content="VidView_PillFixed">
+					<param name="w" value="50"/>
+					<param name="h" value="$PARAM[h]"/>
+				</include>
+				<label>$VAR[SortArrow]</label>
+				<onclick>SendClick(4)</onclick>
+				<visible>Control.IsEnabled(4)</visible>
+			</control>
+			<control type="button" id="$PARAM[p]8">
+				<include content="VidView_PillFixed">
+					<param name="w" value="166"/>
+					<param name="h" value="$PARAM[h]"/>
+				</include>
+				<label>$VAR[VidView_SpotArtLabel]</label>
+				<onclick condition="$EXP[VidView_SpotLand]">Skin.SetString(district.view.spotart,poster)</onclick>
+				<onclick condition="!$EXP[VidView_SpotLand]">Skin.SetString(district.view.spotart,land)</onclick>
+				<visible>Control.IsVisible(502) + !Container.Content(seasons)</visible>
+			</control>
+			<control type="button" id="$PARAM[p]6">
+				<include content="VidView_PillFixed">
+					<param name="w" value="136"/>
+					<param name="h" value="$PARAM[h]"/>
+				</include>
+				<label>$LOCALIZE[31011]</label>
+				<onclick>ActivateWindow(1161)</onclick>
+				<visible>Integer.IsGreater(Container.ViewCount,1) + !Container.Content(episodes)</visible>
+			</control>
+			<control type="button" id="$PARAM[p]7">
+				<include content="VidView_PillFixed">
+					<param name="w" value="136"/>
+					<param name="h" value="$PARAM[h]"/>
+				</include>
+				<label>$LOCALIZE[31011]</label>
+				<onclick>ActivateWindow(1161)</onclick>
+				<visible>Integer.IsGreater(Container.ViewCount,1) + Container.Content(episodes)</visible>
 			</control>
 		</definition>
 	</include>
 	<include name="VidView_PillFixed">
 		<param name="w">160</param>
+		<param name="h">47</param>
 		<definition>
 			<width>$PARAM[w]</width>
-			<height>47</height>
+			<height>$PARAM[h]</height>
 			<font>small_20_semibold</font>
 			<textcolor>$VAR[DS_IconInk]</textcolor>
 			<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
@@ -2724,23 +2770,31 @@
 				<width>home_width</width>
 				<height>home_card_h</height>
 				<animation effect="slide" start="0,0" end="0,28" time="0" condition="$EXP[VidView_SpotLand] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
-				<include content="Home_CardHeader">
-					<param name="title" value="$VAR[VidView_Title]"/>
-					<param name="titlew" value="780"/>
-				</include>
-				<!-- how many titles, and how many of them unwatched; the button bar takes its place (VidView_BarPlace) -->
-				<control type="label">
-					<left>1148</left>
+				<!-- the title as in Home_CardHeader, beside it how many titles, and how many of them unwatched. Ends where the button bar
+				     (VidView_BarGround) begins with films; with shows it is wider, but their titles are short -->
+				<control type="grouplist">
+					<left>28</left>
 					<top>34</top>
-					<width>640</width>
+					<width>980</width>
 					<height>32</height>
-					<align>right</align>
-					<aligny>center</aligny>
-					<font>small_20_semibold</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$VAR[VidView_Caption]</label>
-					<visible>$EXP[VidView_BarHidden]</visible>
-					<include>Anim_FadeVisible</include>
+					<orientation>horizontal</orientation>
+					<itemgap>16</itemgap>
+					<control type="label">
+						<width max="660">auto</width>
+						<height>32</height>
+						<aligny>center</aligny>
+						<font>serif_28</font>
+						<textcolor>$VAR[DS_Ink]</textcolor>
+						<label>$VAR[VidView_Title]</label>
+					</control>
+					<control type="label">
+						<width max="300">auto</width>
+						<height>32</height>
+						<aligny>center</aligny>
+						<font>small_20_semibold</font>
+						<textcolor>$VAR[DS_Ink2]</textcolor>
+						<label>$VAR[VidView_Caption]</label>
+					</control>
 				</control>
 				<control type="list" id="502">
 					<left>14</left>
