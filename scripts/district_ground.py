@@ -10,7 +10,7 @@ The panels, cards and lines are derived from it as well (PANELS, OFFSETS); store
 (AARRGGBB) and district.bg.<ground|surface|raised>.rgb. Includes_District.xml picks them up while $EXP[DS_BgPalette] is true
 (district.bg.colour set, last).
 The accent is the same hue, light and soft (accent_of), stored by district_accent.py.
-With osd, mosd, seek: the background of the Video OSD, the music OSD and the seek bar, a setting of its own each with the same tiles
+With osd, mosd, seek: the background of the Video OSD, the music OSD and the seek bar (beside Interface, on pages of their own), a setting of its own each with the same tiles
 (Skin.String(district.<osdbg|mosdbg|seekbg>.<token>), $EXP[DS_OsdNow]).
 A colour too light for white text is darkened (lightness only) until it reads.
 """

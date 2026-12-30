@@ -17,7 +17,10 @@ PILL_BASE = 60001     # control id of the pill of own menu item 1
 ROW_TILES = 9730      # skin settings: the tile of row n is ROW_TILES + n, of own menu item n CMENU_TILES + n (district_slots.py)
 CMENU_TILES = 9680
 CLOCK_TILES = 9790    # below them: beside the clock (SkinSettings.xml)
-MENU_LAST_LINE = 9785  # the first tile of the last line of the skin's own menu entries (SkinSettings.xml)
+MENU_LAST_LINE = 9782  # the first tile of the last line of the skin's own menu entries (SkinSettings.xml)
+HOME_AREA = 9696      # the icon of the area "Home" (SkinSettings.xml), its page Widgets is ROWS_PAGE
+ROWS_PAGE = 9555
+PAGE_WIDTH = 1592     # a page of the skin settings
 
 # focus ids: cell g is custom row g (9741..); 9902.. count the cells shown before cell g, 9930 counts them all.
 # District: one row per line, full width, under the one fixed row of Includes_Home.xml (C, 9140)
@@ -241,47 +244,51 @@ def tile_shown(used, n):
     return 'true' if n == 1 else '$EXP[%s] | $EXP[%s]' % (used % (n - 1), used % n)
 
 
-def tiles(name, places, base, top, back, up, first, used, **look):
-    """the include with the tiles of all places, two in a line: place n is control base + n; up = the controls above the
-    first line, first = the top of the page, where down leads from the last line"""
+def tiles(name, places, base, top, cols, back, area, up, down, used, **look):
+    """the include with the tiles of all places, cols in a line: place n is control base + n; up = the controls above the
+    first line, down = where Down leads from the last line; back = the name of the category, area = the icon of its area"""
     out = ['\t<include name="%s">' % name]
+    width = (PAGE_WIDTH - 12 * (cols - 1)) // cols
     for n in range(1, places + 1):
-        right = n % 2 == 0
+        col, first = (n - 1) % cols, n - (n - 1) % cols
         out += TILE.format(
-            n=n, id=base + n, back=back, left=436 if right else 0, top=top + 84 * ((n - 1) // 2), w=424, text=78, textw=330,
-            show=tile_shown(used, n), before=base + n - 1 if right else first, line='true', below='noop',
-            onup=up[right] if n < 3 else base + n - 2, ondown=base + n + 2 if n + 2 <= places else first,
-            onleft=base + n - 1 if right else 'SetFocus(%d)' % back,
-            onright='noop' if right or n == places else base + n + 1,
+            n=n, id=base + n, back=back, left=(width + 12) * col, top=top + 84 * ((n - 1) // cols), w=width, text=78, textw=width - 92,
+            show=tile_shown(used, n), before=base + n - 1 if col else 'noop', line=tile_shown(used, first), below=down,
+            onup=up[col] if n <= cols else base + n - cols,
+            ondown=base + min(n + cols, places) if first + cols <= places else down,
+            onleft=base + n - 1 if col else 'SetFocus(%d)' % area,
+            onright='noop' if col == cols - 1 or n == places else base + n + 1,
             **{key: value.replace('#', str(n)) for key, value in look.items()}).split('\n')
     return out + ['\t</include>']
 
 
-def cmenu_tiles(places):
-    """the own menu items on the page of the menu bar (SkinSettings.xml): lines of three below the places of the skin's
+def cmenu_tiles(places, cols=6):
+    """the own menu items on the page of the menu bar (SkinSettings.xml): lines of six below the places of the skin's
     entries, in the same list; the first line has the heading"""
     used = 'CustomMenu%dUsed'
+    width = (PAGE_WIDTH - 12 * (cols - 1)) // cols
     out = ['\t<include name="CustomMenu_SettingsTiles">']
-    for first in range(1, places + 1, 3):
+    for first in range(1, places + 1, cols):
         line = tile_shown(used, first)
-        out += ['\t\t<control type="group">', '\t\t\t<left>6</left>', '\t\t\t<width>860</width>',
-                '\t\t\t<height>%d</height>' % (84 if first > 1 else 124)]
+        out += ['\t\t<control type="group">', '\t\t\t<left>6</left>', '\t\t\t<width>%d</width>' % PAGE_WIDTH,
+                '\t\t\t<height>%d</height>' % (84 if first > 1 else 120)]
         if first > 1:
             out.append('\t\t\t<visible>%s</visible>' % line)
         else:
-            out += ['\t\t\t<include content="Dlg_RHeading">', '\t\t\t\t<param name="top" value="10"/>',
+            out += ['\t\t\t<include content="Dlg_RHeading">', '\t\t\t\t<param name="top" value="4"/>',
                     '\t\t\t\t<param name="label" value="$LOCALIZE[31804]"/>', '\t\t\t</include>']
-        for n in range(first, min(first + 3, places + 1)):
+        for n in range(first, min(first + cols, places + 1)):
             col = n - first
+            below = CLOCK_TILES + 1 + min(col, 2)  # three tiles there
             tile = TILE.format(
-                n=n, id=CMENU_TILES + n, back=9554, left=(0, 291, 582)[col], top=4 if first > 1 else 44, w=278, text=72, textw=196,
+                n=n, id=CMENU_TILES + n, back=9554, left=(width + 12) * col, top=4 if first > 1 else 40, w=width, text=72, textw=width - 86,
                 show=tile_shown(used, n), before=CMENU_TILES + n - 1 if col else 'noop', line=line,
-                onup=CMENU_TILES + n - 3 if first > 1 else MENU_LAST_LINE + col,
+                onup=CMENU_TILES + n - cols if first > 1 else MENU_LAST_LINE + col,
                 # below the last whole line there may be fewer tiles
-                ondown=CMENU_TILES + min(n + 3, places) if first + 3 <= places else CLOCK_TILES + 1 + col,
-                below=CLOCK_TILES + 1 + col,
-                onleft=CMENU_TILES + n - 1 if col else 'SetFocus(9554)',
-                onright=CMENU_TILES + n + 1 if col < 2 and n < places else 'noop',
+                ondown=CMENU_TILES + min(n + cols, places) if first + cols <= places else below,
+                below=below,
+                onleft=CMENU_TILES + n - 1 if col else 'SetFocus(%d)' % HOME_AREA,
+                onright=CMENU_TILES + n + 1 if col < cols - 1 and n < places else 'noop',
                 title='$LOCALIZE[31872] %d' % n, value='$VAR[CustomMenu_Value%d]' % n, icon='$VAR[CustomMenu_Icon%d]' % n,
                 iconoff='', tint='$VAR[CustomMenu_Tint%d]' % n, plus='+', on='$EXP[CustomMenu%dUsed]' % n, call='cmenu')
             out += ['\t' + part for part in tile.split('\n')]
@@ -317,7 +324,7 @@ def rows_part():
         out += ROW.format(n=n, id=9740 + n).split('\n')
         out += icon_part('CustomRow', n, 'folder')
     out += expression('CustomRows_ProbeStale', ' | '.join('$EXP[CustomRow%d_ProbeStale]' % n for n in range(1, rows + 1)))
-    out += tiles('CustomRows_SettingsTiles', rows, ROW_TILES, 530, 9555, (9721, 9722), 9656, 'CustomRow%dUsed',
+    out += tiles('CustomRows_SettingsTiles', rows, ROW_TILES, 326, 5, ROWS_PAGE, HOME_AREA, (9721, 9721, 9721, 9722, 9722), 9656, 'CustomRow%dUsed',
                  title='$VAR[CustomRow_Place#]', value='$VAR[CustomRow_Value#]', icon='$VAR[CustomRow_Icon#]',
                  iconoff='$VAR[CustomRow_IconOff#]', tint='$VAR[CustomRow_Tint#]', plus='$VAR[CustomRow_Plus#]',
                  on='$EXP[CustomRow#Used] + String.IsEmpty(Skin.String(CustomRow.#.Hidden))', call='row')
@@ -328,7 +335,8 @@ def rows_part():
         out += ['\t\t<include content="Dlg_WPreview">', '\t\t\t<param name="id" value="9656%02d"/>' % (n + 2),
                 '\t\t\t<param name="left" value="9656%02d"/>' % (n + 1),
                 '\t\t\t<param name="right" value="%s"/>' % ('9656%02d' % (n + 3) if n < rows else 'noop'),
-                '\t\t\t<param name="up" value="%d"/>' % ((ROW_TILES + rows - 1) | 1), '\t\t\t<param name="down" value="9721"/>', '\t\t\t<param name="onclick" value="SetFocus(%d)"/>' % (ROW_TILES + n),
+                '\t\t\t<param name="up" value="%d"/>' % ROWS_PAGE, '\t\t\t<param name="back" value="%d"/>' % ROWS_PAGE,
+                '\t\t\t<param name="down" value="9721"/>', '\t\t\t<param name="onclick" value="SetFocus(%d)"/>' % (ROW_TILES + n),
                 '\t\t\t<param name="label" value="$VAR[CustomRow_Title%d]"/>' % n,
                 '\t\t\t<param name="when" value="$EXP[CustomRow%dThere]"/>' % n,
                 '\t\t\t<param name="land" value="$EXP[Home_LandCustom%d]"/>' % n, '\t\t</include>']

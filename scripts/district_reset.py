@@ -1,8 +1,8 @@
-"""Skin settings: OK on a category puts its settings back to their defaults, after a question.
+"""Skin settings: OK on the name of a category puts its settings back to their defaults, after a question.
 
 RunScript(special://skin/scripts/district_reset.py,<category>)
 
-category: its key in SkinSettings.xml (Dlg_SkinCategory). The defaults are those of a new installation (Home.xml sets the
+category: its key in SkinSettings.xml (Dlg_SkinTab, Dlg_SkinArea). The defaults are those of a new installation (Home.xml sets the
 ones that are not simply empty, once). The spoiler protection has changed a setting of Kodi's: it goes back with it.
 
 RunScript(special://skin/scripts/district_reset.py,slider,<setting>)
@@ -28,12 +28,22 @@ from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NA
 
 EVERYTHING = 'all'  # the category with the row that resets all of them
 NAMES = {
-    'colours': 31115, 'display': 31116, 'menu': 31330, 'spotlight': 31117, 'rows': 31173, 'inforows': 31828, 'hero': 31129,
-    'ratings': 31886, 'osd': 31146, 'seek': 31189, 'mosd': 31235, 'online': 31118, 'weather': 31991, EVERYTHING: 31059,
+    'colours': (31115, 31404), 'osdcolours': (31115, 31146), 'mosdcolours': (31115, 31235), 'seekcolours': (31115, 31189),
+    'background': (31992,), 'display': (31865,), 'weather': (31991,),
+    'menu': (31330,), 'spotlight': (31117,), 'rows': (31173,), 'inforows': (31828,), 'hero': (31129,), 'ratings': (31886,),
+    'osd': (31146,), 'mosd': (31235,), 'seek': (31189,), 'online': (31118,), EVERYTHING: (31059,),
 }
+# the pages with the colours of the OSDs: their key in district_ground.TARGETS and district_owncolour.OFFERED
+OWN = {'osdcolours': 'osd', 'mosdcolours': 'mosd', 'seekcolours': 'seek'}
+
+
+def title(category):
+    """What the question and the note call it: the colours of an OSD apart from the OSD itself"""
+    return ': '.join(loc(part) for part in NAMES[category])
+
 
 # the sliders: the heading of the question, and what goes with them
-SLIDERS = {'district.%s.clear' % key: ((lambda key=key: loc(NAMES[key])), ()) for key in ('osd', 'seek', 'mosd')}
+SLIDERS = {'district.%s.clear' % OWN[page]: ((lambda page=page: title(page)), ()) for page in OWN}
 for _group, _keys in district_owncolour.OFFERED.items():
     for _key in _keys:
         for _name in district_owncolour.clearness(_group, _key)[-1:]:
@@ -54,11 +64,10 @@ def hides(kind):
 # The settings of each category. Switches and strings apart: asking Kodi for a switch as a string (or the other way
 # round) makes one of that name, and Skin.Reset would then only find that one
 SWITCHES = {
-    'display': ['district.title.text', 'district.lib.noblur',
-                'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll', 'district.tag.scroll',
-                'district.tile.noscroll'],
-    'spotlight': ['district.hero.stay', 'district.hero.nobuttons', 'district.trailer', 'district.home.noambient',
-                  'district.hero.desat'],
+    'background': ['district.home.noambient', 'district.lib.noblur'],
+    'display': ['district.title.text', 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll',
+                'district.tag.scroll', 'district.tile.noscroll'],
+    'spotlight': ['district.hero.stay', 'district.hero.nobuttons', 'district.trailer', 'district.hero.desat'],
     'osd': hides('osd') + ['district.osd.text', 'district.osd.notitle', 'district.osd.noposter', 'district.osd.noslogan',
                            'district.osd.noscroll', 'district.osd.chapter', 'district.osd.pauseinfo',
                            'district.osd.end', 'district.osd.badgesup', 'district.osd.badgesjoin'],
@@ -78,12 +87,13 @@ SWITCHES = {
 }
 STRINGS = {
     'colours': district_owncolour.settings('own'),
+    **{page: district_owncolour.settings(key) + ['district.%s.ground' % key, 'district.%s.clear' % key] for page, key in OWN.items()},
+    'background': ['district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info', 'district.blurbg.blur'],
     'display': ['district.watchedmarkers', 'district.view.spotart'],
-    'spotlight': ['district.herorotate', 'district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info',
-                  'district.blurbg.blur'],
-    'osd': district_owncolour.settings('osd') + places('osd') + ['district.osdhide', 'district.osd.ground', 'district.osd.clear', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
-    'seek': district_owncolour.settings('seek') + ['district.seek.ground', 'district.seek.clear', 'district.seek.corner', 'district.seek.time', 'district.seek.badgealign'],
-    'mosd': district_owncolour.settings('mosd') + ['district.mosd.ground', 'district.mosd.clear', 'district.mosd.title', 'district.mosd.corner', 'district.mosd.time', 'district.mosd.hide'],
+    'spotlight': ['district.herorotate'],
+    'osd': places('osd') + ['district.osdhide', 'district.osd.corner', 'district.osd.time', 'district.osd.badgealign'],
+    'seek': ['district.seek.corner', 'district.seek.time', 'district.seek.badgealign'],
+    'mosd': ['district.mosd.title', 'district.mosd.corner', 'district.mosd.time', 'district.mosd.hide'],
     'weather': ['district.snow.density', 'district.snow.speed', 'district.snow.start', 'district.snow.end',
                 'district.snow.range'],
     'menu': ['district.nav.%d' % n for n in range(1, len(NAV_DEFAULT) + 1)]
@@ -110,7 +120,7 @@ def confirm(category):
     elif category == 'rows' and row_used():
         text.append(loc(31942))
     # the focus is on Cancel
-    return xbmcgui.Dialog().yesno(loc(NAMES[category]), '[CR][CR]'.join(text), nolabel=loc(222), yeslabel=loc(31756))
+    return xbmcgui.Dialog().yesno(title(category), '[CR][CR]'.join(text), nolabel=loc(222), yeslabel=loc(31756))
 
 
 def reset(category):
@@ -127,9 +137,9 @@ def reset(category):
                 builtin('Skin.Reset(%s)' % name)
         if category == 'colours':
             district_ground.reset()
-        elif category in district_ground.TARGETS:
-            district_ground.reset(district_ground.TARGETS[category])
-    if category == 'online' and not skin_string('district.fanart.cycle'):  # on by default (district.defaults4)
+        elif category in OWN:
+            district_ground.reset(district_ground.TARGETS[OWN[category]])
+    if category == 'background' and not skin_string('district.fanart.cycle'):  # on by default (district.defaults4)
         builtin('Skin.SetString(district.fanart.cycle,on)')
     elif category == 'ratings':
         rating_migrate()
@@ -173,7 +183,7 @@ def main(args):
         reset_all()
         return
     reset(category)
-    xbmcgui.Dialog().notification(loc(NAMES[category]), loc(31944), time=3000, sound=False)
+    xbmcgui.Dialog().notification(title(category), loc(31944), time=3000, sound=False)
 
 
 if __name__ == '__main__':

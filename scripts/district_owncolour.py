@@ -1,5 +1,5 @@
 """Colours of one's own for each kind of element, from Kodi's colour picker or typed as HEX: for the interface (Skin settings > Colours) and,
-apart from it, for the Video OSD, the music OSD and the seek bar (in their categories).
+apart from it, for the Video OSD, the music OSD and the seek bar (on their pages beside it).
 
 RunScript(special://skin/scripts/district_owncolour.py,<key>[,<osd|mosd|seek>])
 RunScript(special://skin/scripts/district_owncolour.py,split)
