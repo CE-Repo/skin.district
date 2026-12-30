@@ -17,7 +17,8 @@ title and detail are the two texts of a row, the language and what tells the str
 and "DTS-HD MA 5.1" or "Forced"): only as much detail as fits beside the title (audio_texts, sub_texts).
 flag is the name of a picture in media/district/flags, empty when the language is unknown or has none (flag).
 
-It keeps both lists on the running stream while the user is not in them (show_playing).
+It keeps both lists on the running stream while the user is neither in them nor on their button after that
+(show_playing).
 
 It also keeps the OSD's rows Besetzung and Regie & Crew on their first item until the user moves in them
 (RowStarts in district_common.py).
@@ -51,9 +52,11 @@ SIGNATURE = ('$INFO[Player.Filenameandpath]$INFO[Window(home).Property(district.
 # ($VAR[DSPy_OsdOpen], Includes_District.xml), the cast's moment, the signature
 TICK_LABELS = ('$VAR[DSPy_OsdOpen]', 'Window(Home).Property(district.osd.cast)', SIGNATURE, 'System.CurrentControlId')
 LISTS = {'audio': 7202, 'sub': 7201}  # the two lists; the first item of the subtitles is "off"
+BUTTONS = {'audio': 70049, 'sub': 70046}  # the buttons below them
 LIST_LABELS = ('$VAR[DSPy_SubsOn]', 'Container(7202).CurrentItem', 'Container(7202).NumItems',
                'Container(7201).CurrentItem', 'Container(7201).NumItems')
 _playing = {}  # kind: the place (from 1) of the running stream among those stored, None = none
+_shown = {}  # kind: the place its list was on last without the user's doing
 ROWS = (7100, 7110)  # Besetzung, Regie & Crew
 _rows = {}  # 'file': the video the rows belong to, 'starts': its RowStarts, kept while the OSD opens and closes
 
@@ -381,15 +384,21 @@ def load(home):
 
 def show_playing(focused, subs_on, *places):
     """Put the lists on the running stream (or "off"), so that it is in view when a list opens; not the list the user
-    is in. places: the values of LIST_LABELS after the first. Control.Move does not take the focus."""
+    is in, nor one just left for its button: it would jump while the user goes round, and they may be back in it before
+    the move is done. places: the values of LIST_LABELS after the first. Control.Move does not take the focus."""
     for kind, position, count in (('audio',) + places[:2], ('sub',) + places[2:]):
         place = _playing.get(kind)
         if kind == 'sub':  # "off" stands in front
             place = 1 if subs_on != '1' else place and place + 1
-        if not place or str(LISTS[kind]) == focused or not position.isdigit() or not count.isdigit():
+        if str(LISTS[kind]) == focused or str(BUTTONS[kind]) == focused and _shown.get(kind) == place:
+            _shown[kind] = place
+            continue
+        if not place or not position.isdigit() or not count.isdigit():
             continue
         position, count = int(position), int(count)
-        if place != position and 0 < position <= count and place <= count:
+        if place == position:
+            _shown[kind] = place
+        elif 0 < position <= count and place <= count:
             xbmc.executebuiltin('Control.Move(%d,%d)' % (LISTS[kind], place - position))
 
 
@@ -401,6 +410,7 @@ def watch():
     try:
         monitor = xbmc.Monitor()
         seen = None
+        _shown.clear()
         # another video than last time: no streams of the old one during the first second
         playing = xbmc.getInfoLabel('Player.Filenameandpath')
         if home.getProperty(FILE) != playing:
