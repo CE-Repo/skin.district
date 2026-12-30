@@ -5,6 +5,10 @@ RunScript(special://skin/scripts/district_reset.py,<category>)
 category: its key in SkinSettings.xml (Dlg_SkinTab, Dlg_SkinArea). The defaults are those of a new installation (Home.xml sets the
 ones that are not simply empty, once). The spoiler protection has changed a setting of Kodi's: it goes back with it.
 
+RunScript(special://skin/scripts/district_reset.py,area,<area>)
+
+OK on the icon of an area: all its categories at once. area: one of AREAS.
+
 RunScript(special://skin/scripts/district_reset.py,slider,<setting>)
 
 OK on a slider: the same for it alone. setting: one of SLIDERS; at its default there is nothing to ask.
@@ -35,6 +39,15 @@ NAMES = {
 }
 # the pages with the colours of the OSDs: their key in district_ground.TARGETS and district_owncolour.OFFERED
 OWN = {'osdcolours': 'osd', 'mosdcolours': 'mosd', 'seekcolours': 'seek'}
+
+# the areas (Dlg_SkinIn_<area>, Includes_Settings.xml): their name and their categories
+AREAS = {
+    'colours': (31115, ('colours', 'osdcolours', 'mosdcolours', 'seekcolours')),
+    'look': (31116, ('background', 'display', 'weather')),
+    'home': (31142, ('menu', 'spotlight', 'rows')),
+    'films': (31143, ('inforows', 'hero', 'ratings')),
+    'player': (31878, ('osd', 'mosd', 'seek')),
+}
 
 
 def title(category):
@@ -113,14 +126,16 @@ def switched(name):
     return xbmc.getCondVisibility('Skin.HasSetting(%s)' % name)
 
 
-def confirm(category):
-    text = [loc(31943 if category == EVERYTHING else 31940)]
-    if category == 'menu' and cmenu_load():
+def confirm(heading, categories):
+    text = [loc(31943 if EVERYTHING in categories else 31144 if len(categories) > 1 else 31940)]
+    if len(categories) > 1:
+        text.append(', '.join(loc(NAMES[category][-1]) for category in categories))
+    if 'menu' in categories and cmenu_load():
         text.append(loc(31941))
-    elif category == 'rows' and row_used():
+    if 'rows' in categories and row_used():
         text.append(loc(31942))
     # the focus is on Cancel
-    return xbmcgui.Dialog().yesno(title(category), '[CR][CR]'.join(text), nolabel=loc(222), yeslabel=loc(31756))
+    return xbmcgui.Dialog().yesno(heading, '[CR][CR]'.join(text), nolabel=loc(222), yeslabel=loc(31756))
 
 
 def reset(category):
@@ -176,14 +191,23 @@ def main(args):
         if len(args) > 1 and args[1] in SLIDERS:
             reset_slider(args[1])
         return
-    category = args[0] if args else ''
-    if category not in NAMES or not confirm(category):
+    if args[:1] == ['area']:
+        if len(args) < 2 or args[1] not in AREAS:
+            return
+        name, categories = AREAS[args[1]]
+        heading = loc(name)
+    else:
+        if not args or args[0] not in NAMES:
+            return
+        categories, heading = (args[0],), title(args[0])
+    if not confirm(heading, categories):
         return
-    if category == EVERYTHING:
+    if EVERYTHING in categories:
         reset_all()
         return
-    reset(category)
-    xbmcgui.Dialog().notification(title(category), loc(31944), time=3000, sound=False)
+    for category in categories:
+        reset(category)
+    xbmcgui.Dialog().notification(heading, loc(31944), time=3000, sound=False)
 
 
 if __name__ == '__main__':

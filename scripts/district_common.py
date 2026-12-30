@@ -84,6 +84,17 @@ def batch():
             xbmc.executebuiltin('ClearProperty(district.batch,home)', True)
 
 
+def pick_colour(prefix, *args, **kwargs):
+    """Kodi's colour picker. prefix: the skin settings of the colour (district.<...>); the dialog shows the slider for its transparency
+    by it, if it has one (DialogColorPicker.xml, Dlg_PickSliders)."""
+    home = xbmcgui.Window(10000)
+    home.setProperty('district.pick', prefix[len('district.'):].rstrip('.'))
+    try:
+        return xbmcgui.Dialog().colorpicker(*args, **kwargs)
+    finally:
+        home.clearProperty('district.pick')
+
+
 def skin_string(name):
     return xbmc.getInfoLabel('Skin.String(%s)' % name)
 

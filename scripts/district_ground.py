@@ -25,7 +25,7 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
 from district_accent import clean, hls_hex, luminance  # noqa: E402
-from district_common import batch, builtin, loc, skin_string  # noqa: E402
+from district_common import batch, builtin, loc, pick_colour, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
@@ -285,8 +285,7 @@ def ask(prefix=BG_PREFIX):
 
 def pick(prefix=BG_PREFIX):
     """Kodi's colour picker with the tiles; the first tile types a HEX colour."""
-    dialog = xbmcgui.Dialog()
-    if not hasattr(dialog, 'colorpicker'):
+    if not hasattr(xbmcgui.Dialog, 'colorpicker'):
         ask(prefix)
         return
     colour = current(prefix)
@@ -303,7 +302,7 @@ def pick(prefix=BG_PREFIX):
         items.insert(2, xbmcgui.ListItem(loc(31972), AUTO_TILE, offscreen=True))
         if skin_string(prefix + 'colour') == AUTO:
             selected = AUTO_TILE
-    chosen = dialog.colorpicker(loc(TITLES[prefix]), selected, colorlist=items)
+    chosen = pick_colour(prefix, loc(TITLES[prefix]), selected, colorlist=items)
     if not chosen:
         return
     chosen = chosen.lower()

@@ -20,7 +20,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_accent import button_text, clean, contrast, hls_hex  # noqa: E402
-from district_common import builtin, loc, skin_string  # noqa: E402
+from district_common import builtin, loc, pick_colour, skin_string  # noqa: E402
 from district_filmcolour import ACCENT_L, cusp, from_lch, lab, lab_hex, lch, max_chroma  # noqa: E402
 from district_ground import AUTO_TILE, FAMILIES, HEX_TILE_EMPTY, MUTED  # noqa: E402
 
@@ -47,7 +47,7 @@ def names(base):
 
 
 def clearness(group, key):
-    """The skin settings of its transparency (SkinSettings.xml, Dlg_SkinClear): apart from the colour, Automatic keeps them."""
+    """The skin settings of its transparency (DialogColorPicker.xml, Dlg_PickClear): apart from the colour, Automatic keeps them."""
     return [PREFIXES[group] + key + part for part in ('.alpha', '.clear')] if key in CLEAR else []
 
 
@@ -120,8 +120,11 @@ def ask(base, heading):
 
 def pick(key, group='own'):
     base, heading = PREFIXES[group] + key, title(group, key)
-    dialog = xbmcgui.Dialog()
-    if not hasattr(dialog, 'colorpicker'):
+    chosen = skin_string(base + '.clear') if key == 'btn' else ''
+    if chosen.isdigit() and int(chosen) < 50:  # from before its slider began at 50 % (Dlg_PickClear50)
+        builtin('Skin.SetString(%s.clear,50)' % base)
+        builtin('Skin.SetString(%s.alpha,80)' % base)
+    if not hasattr(xbmcgui.Dialog, 'colorpicker'):
         ask(base, heading)
         return
     colour = clean(skin_string(base))
@@ -131,7 +134,7 @@ def pick(key, group='own'):
     items = [xbmcgui.ListItem('%s %s' % (loc(31972), loc(31185)), AUTO_TILE, offscreen=True),
              xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
     items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in choices]
-    chosen = dialog.colorpicker(heading, 'ff' + colour if colour else AUTO_TILE, colorlist=items).lower()
+    chosen = pick_colour(base, heading, 'ff' + colour if colour else AUTO_TILE, colorlist=items).lower()
     if not chosen:
         return
     if chosen == AUTO_TILE:
