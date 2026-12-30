@@ -24,6 +24,7 @@ It also keeps the OSD's rows Besetzung and Regie & Crew on their first item unti
 
 The lists hold MAX fixed items each that show those properties and hide when index is empty.
 """
+import re
 import sys
 
 import xbmc
@@ -134,6 +135,12 @@ REGIONS = dict.fromkeys((
 # Latin American Spanish, Chinese by its script
 REGIONS.update({'419': 'mx', 'hans': 'cn', 'hant': 'tw'})
 UNKNOWN = ('', 'und', 'unk', 'mis', 'zxx')
+# what may stand behind the language in a stream's name ("German Forced", "Deutsch DTS-HD MA 5.1") while it still only says
+# which language this is (named_code)
+QUALIFIERS = frozenset((
+    'forced erzwungen full voll complete komplett sdh cc hi default standard sub subs subtitle subtitles untertitel '
+    'pgs sup srt subrip vobsub ass ssa audio ton dubbed dts hd hra ma x es ac aac lc he eac dd ddp dolby digital plus '
+    'truehd atmos flac pcm lpcm opus mp core stereo mono surround uhd bd bluray blu ray dvd web dl remux').split())
 # Kodi's codec names -> as the skin writes them; the second name is for a row with little room
 CODECS = {
     'aac': ('AAC',), 'aac_latm': ('AAC',), 'aac_lc': ('AAC-LC',), 'he_aac': ('HE-AAC',), 'he_aac_v2': ('HE-AAC v2',),
@@ -169,6 +176,32 @@ def player_id():
 def width(text, px):
     """About how wide a text is in the skin's font (Inter), a little on the wide side."""
     return px * sum(.33 if c in "iljI1.,:'\u00b7()/ ftr-" else .82 if c in 'mwMWOQGCDNHU@+&' else .61 for c in text)
+
+
+def base_code(code):
+    """The language of a stream's code without its region, in two letters where there are any."""
+    base = CODES.get(code.lower(), code).replace('_', '-').partition('-')[0]
+    return xbmc.convertLanguage(base, xbmc.ISO_639_1) or base.lower()
+
+
+def named_code(stream):
+    """The language a stream's name gives when it is nothing but that ("German Forced", not "English parts"), else ''."""
+    words = re.findall(r'[^\W\d_]+', (stream.get('name') or '').lower())
+    if not words or any(word not in QUALIFIERS for word in words[1:]):
+        return ''
+    codes = [iso for iso, names in LANGUAGES.items() if words[0] in (name.lower() for name in names)]
+    return '' if base_code(stream.get('language') or '') in codes else next(iter(codes), '')
+
+
+def correct_codes(streams):
+    """Put right the wrong language codes of a file's streams (audio and subtitles together): "German Forced" with amh.
+    As often it is the name that is wrong ("English TrueHD" with ger). So the name only counts if no other stream has
+    the language of the code and one has that of the name, or if the code says nothing."""
+    codes = [base_code(stream.get('language') or '') for stream in streams]
+    for stream, code in zip(streams, codes):
+        named = named_code(stream)
+        if named and (code in UNKNOWN or codes.count(code) == 1 and named in codes):
+            stream['language'] = named
 
 
 def language(code):
@@ -273,6 +306,7 @@ def load(home):
     for kind in ('audio', 'sub'):
         props += KEYS[kind]
     result = rpc('Player.GetProperties', {'playerid': pid, 'properties': props}) if pid is not None else {}
+    correct_codes([stream for kind in ('audio', 'sub') for stream in result.get(KEYS[kind][0]) or []])
     for kind in ('audio', 'sub'):
         streams_key, current_key = KEYS[kind]
         current = (result.get(current_key) or {}).get('index')
