@@ -1038,26 +1038,82 @@
 		</definition>
 	</include>
 	<include name="DS_KeyboardKey">
-		<font>ui_26_semibold</font>
+		<font>ui_30_semibold</font>
+		<textoffsetx>0</textoffsetx>
+		<include>DS_KeyboardLook</include>
+	</include>
+	<include name="DS_KeyboardFunc">
+		<font>ui_22_semibold</font>
+		<textoffsetx>12</textoffsetx>
+		<include>DS_KeyboardLook</include>
+	</include>
+	<include name="DS_KeyboardLook">
 		<textcolor>$VAR[DS_BtnInk]</textcolor>
 		<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
 		<disabledcolor>$VAR[DS_Disabled]</disabledcolor>
 		<align>center</align>
 		<aligny>center</aligny>
-		<textoffsetx>0</textoffsetx>
 		<pulseonselect>false</pulseonselect>
 		<include>Dlg_Tex_DialogButton</include>
 	</include>
-	<include name="DS_KeyboardFunc">
-		<font>cap_20</font>
-		<textcolor>$VAR[DS_Ink2]</textcolor>
-		<focusedcolor>$VAR[DS_GlassText]</focusedcolor>
-		<disabledcolor>$VAR[DS_Disabled]</disabledcolor>
-		<align>center</align>
-		<aligny>center</aligny>
-		<textoffsetx>0</textoffsetx>
-		<pulseonselect>false</pulseonselect>
-		<include>Dlg_Tex_DialogButton</include>
+	<include name="DS_KbKey">
+		<width>kb_key_w</width>
+		<height>kb_key_h</height>
+		<include>DS_KeyboardKey</include>
+	</include>
+	<!-- the keys around the letters -->
+	<include name="DS_KbSide">
+		<param name="left">page_margin</param>
+		<param name="top">586</param>
+		<param name="width">248</param>
+		<param name="height">kb_key_h</param>
+		<param name="label"/>
+		<param name="visible">true</param>
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<label>$PARAM[label]</label>
+				<include>DS_KeyboardFunc</include>
+				<visible>$PARAM[visible]</visible>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<!-- a key that stays on: a line under its text while it is -->
+	<include name="DS_KbMode">
+		<param name="top">586</param>
+		<definition>
+			<control type="radiobutton" id="$PARAM[id]">
+				<left>page_margin</left>
+				<top>$PARAM[top]</top>
+				<width>248</width>
+				<height>kb_key_h</height>
+				<label>$PARAM[label]</label>
+				<include>DS_KeyboardFunc</include>
+				<radioposx>100</radioposx>
+				<radioposy>60</radioposy>
+				<radiowidth>48</radiowidth>
+				<radioheight>4</radioheight>
+				<textureradioonfocus colordiffuse="$VAR[DS_GlassText]">district/key_line.png</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="$VAR[DS_Accent]">district/key_line.png</textureradioonnofocus>
+				<textureradioofffocus/>
+				<textureradiooffnofocus/>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<!-- left from the right column: to the last key of the row -->
+	<include name="DS_KbRowEnd">
+		<definition>
+			<onleft condition="Control.IsVisible($PARAM[k13])">$PARAM[k13]</onleft>
+			<onleft condition="Control.IsVisible($PARAM[k12]) + !Control.IsVisible($PARAM[k13])">$PARAM[k12]</onleft>
+			<onleft condition="Control.IsVisible($PARAM[k11]) + !Control.IsVisible($PARAM[k12])">$PARAM[k11]</onleft>
+			<onleft condition="Control.IsVisible($PARAM[k10]) + !Control.IsVisible($PARAM[k11])">$PARAM[k10]</onleft>
+			<onleft condition="!Control.IsVisible($PARAM[k10])">$PARAM[row]</onleft>
+		</definition>
 	</include>
 	<expression name="DS_KbAutoOn">System.AddonIsEnabled(plugin.program.autocompletion) + !Skin.HasSetting(district.kb.nosuggest) + !Control.IsVisible(310)</expression>
 	<expression name="DS_KbSuggest">$EXP[DS_KbAutoOn] + Integer.IsGreater(Container(9850).NumItems,0)</expression>
@@ -1070,7 +1126,7 @@
 			<control type="image">
 				<left>4</left>
 				<top>4</top>
-				<width>264</width>
+				<width>285</width>
 				<height>48</height>
 				<texture border="24,0,24,0" colordiffuse="$VAR[DS_BtnGlass]">district/pill_48.png</texture>
 				<visible>![$PARAM[focused] + Control.HasFocus(9850)]</visible>
@@ -1079,7 +1135,7 @@
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
-					<width>264</width>
+					<width>285</width>
 					<height>48</height>
 					<texture border="24,0,24,0" colordiffuse="$VAR[DS_GlassFocus]">district/pill_48.png</texture>
 					<visible>Control.HasFocus(9850)</visible>
@@ -1088,7 +1144,7 @@
 			<control type="label">
 				<left>24</left>
 				<top>4</top>
-				<width>224</width>
+				<width>245</width>
 				<height>48</height>
 				<align>center</align>
 				<aligny>center</aligny>
@@ -1101,7 +1157,7 @@
 				<control type="label">
 					<left>24</left>
 					<top>4</top>
-					<width>224</width>
+					<width>245</width>
 					<height>48</height>
 					<align>center</align>
 					<aligny>center</aligny>
