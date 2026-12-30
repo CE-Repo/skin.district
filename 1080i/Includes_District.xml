@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- TMDb Helper is optional: everything that asks it runs only while it is enabled and not switched off. Keep TMDBH in scripts/district_common.py in step -->
+	<!-- TMDb Helper is optional: everything that asks it runs only while it is enabled and not switched off. Keep TMDBH in district_common.py in step -->
 	<expression name="DS_TMDbHInstalled">System.AddonIsEnabled(plugin.video.themoviedb.helper)</expression>
 	<expression name="DS_TMDbH">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(district.tmdbh.off)</expression>
-	<!-- the running Python instance is missing or outdated; the number is REV in scripts/district_host.py -->
-	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(skin.district)) | !String.IsEqual(Window(Home).Property(district.host.rev),184)</expression>
+	<!-- The scripts are in the add-on script.district.helper (district_*.py). Its running instance is missing or outdated: -->
+	<expression name="DS_PyHostDown">String.IsEmpty(Window(Home).Property(district.host.token)) | !String.IsEqual(Window(Home).Property(district.host.version),System.AddonVersion(script.district.helper))</expression>
 	<!-- starts a task of the Python instance (district_service.py). No notification while a new instance starts: an outdated one would run the task with its old code -->
 	<include name="DS_PyRun">
 		<param name="condition">true</param>
 		<definition>
-			<onload condition="$PARAM[condition] + $EXP[DS_PyHostDown]">RunScript(special://skin/scripts/district_service.py)</onload>
+			<onload condition="$PARAM[condition] + $EXP[DS_PyHostDown]">RunScript(script.district.helper,service)</onload>
 			<onload condition="$PARAM[condition]">SetProperty(district.run.$PARAM[task],1,home)</onload>
 			<onload condition="$PARAM[condition] + !$EXP[DS_PyHostDown]">NotifyAll(district.run,$PARAM[task])</onload>
 		</definition>
@@ -18,7 +18,7 @@
 	<include name="DS_PyRunClick">
 		<param name="value">1</param>
 		<definition>
-			<onclick condition="$EXP[DS_PyHostDown]">RunScript(special://skin/scripts/district_service.py)</onclick>
+			<onclick condition="$EXP[DS_PyHostDown]">RunScript(script.district.helper,service)</onclick>
 			<onclick>SetProperty(district.run.$PARAM[task],$PARAM[value],home)</onclick>
 			<onclick condition="!$EXP[DS_PyHostDown]">NotifyAll(district.run,$PARAM[task])</onclick>
 		</definition>
