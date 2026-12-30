@@ -6455,12 +6455,17 @@
 	<include name="VidInfo_CastItem">
 		<param name="focused">false</param>
 		<param name="listid">50</param>
+		<param name="line1">$INFO[ListItem.Label]</param>
 		<param name="line2">$VAR[VidInfo_CastLine2]</param>
 		<param name="ink2">$VAR[DS_Ink2]</param>
 		<param name="art">$VAR[VidInfo_CastArt]</param>
 		<param name="placeholder">!String.IsEqual(ListItem.DBType,movie) + String.IsEmpty(ListItem.Art(thumb))</param>
 		<!-- false for a row that has no people -->
 		<param name="people">true</param>
+		<!-- the icon under a missing picture -->
+		<param name="title_icon">$VAR[VidInfo_TitlePlaceholderIcon]</param>
+		<!-- true: the picture is a channel logo, in the middle of the tile -->
+		<param name="logo">false</param>
 		<param name="w">146</param>
 		<param name="h">219</param>
 		<param name="mask">district/mask_poster_146x219.png</param>
@@ -6485,12 +6490,23 @@
 					<centertop>50%</centertop>
 					<width>72</width>
 					<height>72</height>
-					<texture colordiffuse="$VAR[DS_Ink3]">$VAR[VidInfo_TitlePlaceholderIcon]</texture>
+					<texture colordiffuse="$VAR[DS_Ink3]">$PARAM[title_icon]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.Property(tmdb_type),person) + ![$PARAM[placeholder]]</visible>
 				</control>
-				<include content="VidView_ArtImage">
+				<include content="VidView_ArtImage" condition="!$PARAM[logo]">
 					<param name="art" value="$PARAM[art]"/>
 					<param name="mask" value="$PARAM[mask]"/>
+				</include>
+				<include content="DS_Nest" condition="$PARAM[logo]">
+					<!-- a channel without a logo can still have an address, one that leads nowhere -->
+					<control type="image">
+						<left>60</left>
+						<top>40</top>
+						<right>60</right>
+						<bottom>40</bottom>
+						<aspectratio>keep</aspectratio>
+						<texture background="true" fallback="district/icons/antenna_missing.png">$PARAM[art]</texture>
+					</control>
 				</include>
 				<!-- without a photo only a faint outline -->
 				<include content="DS_Nest" condition="$PARAM[people]">
@@ -6518,7 +6534,7 @@
 					<height>28</height>
 					<font>small_20_semibold</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$INFO[ListItem.Label]</label>
+					<label>$PARAM[line1]</label>
 					<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[listid])</visible>
 				</control>
 				<include content="DS_Nest" condition="$PARAM[focused]">
@@ -6529,7 +6545,7 @@
 						<height>28</height>
 						<font>small_20_semibold</font>
 						<textcolor>$VAR[DS_Ink]</textcolor>
-						<label>$INFO[ListItem.Label]</label>
+						<label>$PARAM[line1]</label>
 						<include condition="!Skin.HasSetting(district.tile.noscroll)">DS_TileScroll</include>
 						<visible>Control.HasFocus($PARAM[listid])</visible>
 					</control>
@@ -7023,7 +7039,7 @@
 				<height>900</height>
 				<aspectratio>keep</aspectratio>
 				<fadetime>250</fadetime>
-				<texture background="true">$INFO[Container(9460).ListItem.Art(thumb)]</texture>
+				<texture background="true" diffuse="district/mask_image_1600x900.png">$INFO[Container(9460).ListItem.Art(thumb)]</texture>
 			</control>
 			<control type="label">
 				<left>160</left>

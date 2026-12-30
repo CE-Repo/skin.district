@@ -337,6 +337,37 @@
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
 	<expression name="DS_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
+	<!-- sorted by a name: Kodi's numbers for label, file, title, artist, artist and year, album, show, sort title and original title -->
+	<expression name="DS_SortedByName">Container.SortMethod(1) | Container.SortMethod(4) | Container.SortMethod(7) | Container.SortMethod(10) | Container.SortMethod(11) | Container.SortMethod(12) | Container.SortMethod(28) | Container.SortMethod(29) | Container.SortMethod(57)</expression>
+	<!-- the first letter, large over a long list while it goes on scrolling (Kodi: from 300 ms on) or jumps by a page. In views as wide as the page (wide) it moves by slide, to the middle of the screen -->
+	<include name="DS_ScrollLetter">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>520</top>
+				<width>200</width>
+				<height>200</height>
+				<visible>Container.Scrolling + $EXP[DS_SortedByName] + Integer.IsGreater(Container.NumItems,50) + !ListItem.IsParentFolder + !String.IsEmpty(ListItem.SortLetter)</visible>
+				<animation effect="fade" start="0" end="100" time="150" tween="sine" easing="out">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="250" delay="350" tween="sine" easing="in">Hidden</animation>
+				<control type="group">
+					<animation effect="slide" start="0,0" end="$PARAM[slide],0" time="0" condition="$PARAM[wide]">Conditional</animation>
+					<include>DS_Card</include>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>200</width>
+						<height>200</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>display_160</font>
+						<textcolor>$VAR[DS_Ink]</textcolor>
+						<label>$INFO[ListItem.SortLetter]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="View_50_List">
 		<param name="id">50</param>
 		<param name="bar">9000</param>

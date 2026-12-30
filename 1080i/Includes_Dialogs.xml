@@ -162,7 +162,7 @@
 				<label>$PARAM[label]</label>
 			</control>
 			<control type="label">
-				<left>172</left>
+				<left>196</left>
 				<top>$PARAM[top]</top>
 				<width>$PARAM[valuew]</width>
 				<height>28</height>
@@ -194,11 +194,46 @@
 			</control>
 		</definition>
 	</include>
+	<!-- the name in a row of DS_ListLayout. It ends before the second label (room) or, in a row without one, at the edge (free) -->
+	<include name="Dlg_ListName">
+		<param name="font">ui_24_semibold</param>
+		<param name="color">$VAR[DS_Ink2]</param>
+		<param name="picked">$VAR[DS_Ink]</param>
+		<param name="scroll">false</param>
+		<param name="when">true</param>
+		<definition>
+			<control type="label">
+				<left>dlg_check_gutter</left>
+				<top>0</top>
+				<right>$PARAM[room]</right>
+				<height>$PARAM[height]</height>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<selectedcolor>$PARAM[picked]</selectedcolor>
+				<scroll>$PARAM[scroll]</scroll>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>[$PARAM[when]] + !String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+			<control type="label">
+				<left>dlg_check_gutter</left>
+				<top>0</top>
+				<right>$PARAM[free]</right>
+				<height>$PARAM[height]</height>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<selectedcolor>$PARAM[picked]</selectedcolor>
+				<scroll>$PARAM[scroll]</scroll>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>[$PARAM[when]] + String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="DS_ListLayout">
 		<param name="width">800</param>
 		<param name="height">64</param>
 		<param name="list_id">50</param>
 		<param name="room">240</param>
+		<param name="free">24</param>
 		<definition>
 			<itemlayout width="$PARAM[width]" height="$PARAM[height]" infoupdate="100">
 				<control type="image">
@@ -216,15 +251,11 @@
 					<texture colordiffuse="$VAR[DS_Accent]">district/icons/26/check.png</texture>
 					<visible>ListItem.IsSelected</visible>
 				</control>
-				<control type="label">
-					<left>dlg_check_gutter</left>
-					<top>0</top>
-					<right>$PARAM[room]</right>
-					<height>$PARAM[height]</height>
-					<font>ui_24_semibold</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$INFO[ListItem.Label]</label>
-				</control>
+				<include content="Dlg_ListName">
+					<param name="height" value="$PARAM[height]"/>
+					<param name="room" value="$PARAM[room]"/>
+					<param name="free" value="$PARAM[free]"/>
+				</include>
 				<control type="label">
 					<right>24</right>
 					<top>0</top>
@@ -263,29 +294,25 @@
 					<texture colordiffuse="$VAR[DS_GlassText]">district/icons/26/check.png</texture>
 					<visible>[ListItem.IsSelected] + Control.HasFocus($PARAM[list_id])</visible>
 				</control>
-				<control type="label">
-					<left>dlg_check_gutter</left>
-					<top>0</top>
-					<right>$PARAM[room]</right>
-					<height>$PARAM[height]</height>
-					<font>ui_24_bold</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<scroll>true</scroll>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>!Control.HasFocus($PARAM[list_id])</visible>
-				</control>
-				<control type="label">
-					<left>dlg_check_gutter</left>
-					<top>0</top>
-					<right>$PARAM[room]</right>
-					<height>$PARAM[height]</height>
-					<font>ui_24_bold</font>
-					<textcolor>$VAR[DS_GlassText]</textcolor>
-					<selectedcolor>$VAR[DS_GlassText]</selectedcolor>
-					<scroll>true</scroll>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>Control.HasFocus($PARAM[list_id])</visible>
-				</control>
+				<include content="Dlg_ListName">
+					<param name="height" value="$PARAM[height]"/>
+					<param name="room" value="$PARAM[room]"/>
+					<param name="free" value="$PARAM[free]"/>
+					<param name="font" value="ui_24_bold"/>
+					<param name="color" value="$VAR[DS_Ink]"/>
+					<param name="scroll" value="true"/>
+					<param name="when" value="!Control.HasFocus($PARAM[list_id])"/>
+				</include>
+				<include content="Dlg_ListName">
+					<param name="height" value="$PARAM[height]"/>
+					<param name="room" value="$PARAM[room]"/>
+					<param name="free" value="$PARAM[free]"/>
+					<param name="font" value="ui_24_bold"/>
+					<param name="color" value="$VAR[DS_GlassText]"/>
+					<param name="picked" value="$VAR[DS_GlassText]"/>
+					<param name="scroll" value="true"/>
+					<param name="when" value="Control.HasFocus($PARAM[list_id])"/>
+				</include>
 				<control type="label">
 					<right>24</right>
 					<top>0</top>
