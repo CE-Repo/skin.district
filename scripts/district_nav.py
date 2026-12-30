@@ -24,9 +24,10 @@ from district_common import Labels, loc, logger, put, skin_string
 
 log = logger('district_nav')
 
-# as in Constants.xml: dl_nav_w, dl_nav_gap; the font is nav_28
+# as in Constants.xml: dl_nav_w, dl_nav_gap, dl_nav_search_w; the font is nav_28
 WIDTH = 1220
 GAP = 44
+SEARCH = 28        # the magnifier
 FONT, SIZE = 'Inter-SemiBold.ttf', 28
 SPARE = 12         # Kodi may draw text a little wider
 VISIBLE = 5        # names on show at most, without the search
@@ -129,7 +130,7 @@ class NavPages:
         items = [('p%d' % n, str(30 + n), name) for n, name in enumerate(names, 1) if name]
         items += [('o%d' % (n + 1), str(60001 + n), own[2 * n + 1]) for n in range(OWN) if own[2 * n]]
         widths = [self.width(name) for _key, _button, name in items]
-        count = shown_at_once(widths, self.width(search) if search else 0)
+        count = shown_at_once(widths, SEARCH if search else 0)
         last = len(items) - count   # where the last names begin
         shows = ['.%s.' % '.'.join(button for _key, button, _name in items[i:i + count]) for i in range(last + 1)]
 
