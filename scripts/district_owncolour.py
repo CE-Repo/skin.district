@@ -29,6 +29,7 @@ KEYS = {'btn': 31639, 'btntext': 31852, 'btnoff': 31640, 'icon': 31876, 'badge':
 CLEAR = ('btn', 'btnoff', 'icon', 'badge', 'ring', 'mark', 'nav')  # those with a transparency of their own
 PREFIXES = {'own': 'district.own.', 'osd': 'district.osdown.', 'mosd': 'district.mosdown.', 'seek': 'district.seekown.'}
 GROUPS = {'osd': 31146, 'mosd': 31235, 'seek': 31189}
+# own: also those the page no longer shows (btntext, icon, badge, bar, accent, text, rate): a colour chosen before still applies until it is reset
 # the colours each of them offers: what there is in it (SkinSettings.xml, Includes_District.xml DS_OwnSet_<key>)
 OFFERED = {'own': tuple(KEYS), 'osd': tuple(key for key in KEYS if key != 'nav'),
            'mosd': ('btn', 'btntext', 'btnoff', 'icon', 'badge', 'bar', 'accent', 'text'), 'seek': ('icon', 'badge', 'bar', 'text')}

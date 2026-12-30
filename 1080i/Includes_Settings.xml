@@ -483,7 +483,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the name of a category, looking like one in the menu bar of Home (DS_NavPills). list: the names it stands in; down: the first control of its page -->
+	<!-- the name of a category, looking like one in the menu bar of Home (DS_NavPills). list: the names it stands in; down: the first control of its page; up: the last, so the page goes round both ways -->
 	<include name="Dlg_SkinTab">
 		<param name="onright">noop</param>
 		<definition>
@@ -497,7 +497,7 @@
 				<onfocus>SetProperty(district.skincat,$PARAM[key],home)</onfocus>
 				<!-- OK: the settings of this category back to their defaults, after a question -->
 				<onclick>RunScript(special://skin/scripts/district_reset.py,$PARAM[key])</onclick>
-				<onup>noop</onup>
+				<onup>$PARAM[onup]</onup>
 				<ondown>$PARAM[ondown]</ondown>
 				<onleft>$PARAM[onleft]</onleft>
 				<onright>$PARAM[onright]</onright>
@@ -659,6 +659,8 @@
 	</include>
 	<include name="Dlg_SkinSwitch">
 		<param name="enable">true</param>
+		<!-- first: only on the last of a page: SetFocus(the first), so that the page is at its top again when Down goes on to its name -->
+		<param name="first">noop</param>
 		<definition>
 			<include content="Dlg_SkinRow">
 				<param name="id" value="$PARAM[id]"/>
@@ -669,6 +671,7 @@
 					<include>Dlg_SkinRowButton</include>
 					<enable>$PARAM[enable]</enable>
 					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[first]</ondown>
 					<ondown>$PARAM[ondown]</ondown>
 					<onback>$PARAM[back]</onback>
 					<onclick condition="$PARAM[on]">$PARAM[turn_off]</onclick>
@@ -688,6 +691,7 @@
 	<!-- a row with a colour: a disc of it and its name; OK opens the picker -->
 	<include name="Dlg_SkinColour">
 		<param name="visible">true</param>
+		<param name="first">noop</param>
 		<definition>
 			<include content="Dlg_SkinRow">
 				<param name="id" value="$PARAM[id]"/>
@@ -697,6 +701,7 @@
 				<control type="button" id="$PARAM[id]">
 					<include>Dlg_SkinRowButton</include>
 					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[first]</ondown>
 					<ondown>$PARAM[ondown]</ondown>
 					<onback>$PARAM[back]</onback>
 					<onleft>SetFocus($PARAM[area])</onleft>
@@ -738,6 +743,7 @@
 		<param name="alt_x">1401</param>
 		<param name="lo">0</param>
 		<param name="lo_a">ff</param>
+		<param name="first">noop</param>
 		<definition>
 			<include content="Dlg_SkinRow">
 				<param name="id" value="$PARAM[id]"/>
@@ -746,6 +752,7 @@
 				<control type="button" id="$PARAM[id]">
 					<include>Dlg_SkinRowButton</include>
 					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[first]</ondown>
 					<ondown>$PARAM[ondown]</ondown>
 					<onback>$PARAM[back]</onback>
 					<onclick>RunScript(special://skin/scripts/district_reset.py,slider,district.$PARAM[set].$PARAM[key].clear)</onclick>
@@ -3109,6 +3116,7 @@
 		<param name="text">18</param>
 		<param name="textw">172</param>
 		<param name="w">206</param>
+		<param name="first">noop</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -3218,6 +3226,7 @@
 					<pulseonselect>false</pulseonselect>
 					<onup condition="[$PARAM[show]] | ![$PARAM[line]]">$PARAM[onup]</onup>
 					<onup condition="![$PARAM[show]] + [$PARAM[line]]">$PARAM[before]</onup>
+					<ondown condition="[$PARAM[show]]">$PARAM[first]</ondown>
 					<ondown condition="[$PARAM[show]]">$PARAM[ondown]</ondown>
 					<ondown condition="![$PARAM[show]] + [$PARAM[line]]">$PARAM[before]</ondown>
 					<ondown condition="![$PARAM[show]] + ![$PARAM[line]]">$PARAM[below]</ondown>
@@ -3296,7 +3305,7 @@
 		<value condition="Control.HasFocus(9596)">[B]$LOCALIZE[31615][/B]    $LOCALIZE[31971].</value>
 		<value condition="Control.HasFocus(9597)">[B]$LOCALIZE[31615][/B]    $LOCALIZE[31608].</value>
 		<value condition="Control.HasFocus(9598)">[B]$LOCALIZE[31615][/B]    $LOCALIZE[31609].</value>
-		<value condition="Control.HasFocus(9519) | Control.HasFocus(9629) | Control.HasFocus(9608) | Control.HasFocus(9615) | Control.HasFocus(9617) | Control.HasFocus(9867) | Control.HasFocus(9869) | Control.HasFocus(9871) | Control.HasFocus(9873) | Control.HasFocus(9875) | Control.HasFocus(9879) | Control.HasFocus(9881) | Control.HasFocus(9883) | Control.HasFocus(9887) | Control.HasFocus(9526) | Control.HasFocus(9534) | Control.HasFocus(9536) | Control.HasFocus(9541) | Control.HasFocus(9552)">[B]$LOCALIZE[31985][/B]    $LOCALIZE[31082]</value>
+		<value condition="Control.HasFocus(9519) | Control.HasFocus(9629) | Control.HasFocus(9615) | Control.HasFocus(9617) | Control.HasFocus(9867) | Control.HasFocus(9869) | Control.HasFocus(9871) | Control.HasFocus(9873) | Control.HasFocus(9875) | Control.HasFocus(9879) | Control.HasFocus(9881) | Control.HasFocus(9883) | Control.HasFocus(9887) | Control.HasFocus(9526) | Control.HasFocus(9536) | Control.HasFocus(9541) | Control.HasFocus(9552)">[B]$LOCALIZE[31985][/B]    $LOCALIZE[31082]</value>
 		<value condition="Control.HasFocus(9866) | Control.HasFocus(9878)">[B]$LOCALIZE[31639][/B]    $LOCALIZE[31732]. $LOCALIZE[31781]</value>
 		<value condition="Control.HasFocus(9868) | Control.HasFocus(9880)">[B]$LOCALIZE[31640][/B]    $LOCALIZE[31733]. $LOCALIZE[31781]</value>
 		<value condition="Control.HasFocus(9870) | Control.HasFocus(9886)">[B]$LOCALIZE[31819][/B]    $LOCALIZE[31836]. $LOCALIZE[31781]</value>
@@ -3305,22 +3314,16 @@
 		<value condition="Control.HasFocus(9876) | Control.HasFocus(9884) | Control.HasFocus(9888)">[B]$LOCALIZE[31643][/B]    $LOCALIZE[31077]. $LOCALIZE[31781]</value>
 		<value condition="Control.HasFocus(9877) | Control.HasFocus(9885)">[B]$LOCALIZE[31701][/B]    $LOCALIZE[31774]. $LOCALIZE[31781]</value>
 		<value condition="Control.HasFocus(9882)">[B]$LOCALIZE[31819][/B]    $LOCALIZE[31322]. $LOCALIZE[31781]</value>
-		<value condition="Control.HasFocus(9691) | Control.HasFocus(9692) | Control.HasFocus(9693)">[B]$LOCALIZE[31852][/B]    $LOCALIZE[31858]. $LOCALIZE[31859]</value>
+		<value condition="Control.HasFocus(9692) | Control.HasFocus(9693)">[B]$LOCALIZE[31852][/B]    $LOCALIZE[31858]. $LOCALIZE[31859]</value>
 		<value condition="Control.HasFocus(9505)">[B]$LOCALIZE[31639][/B]    $LOCALIZE[31732]. $LOCALIZE[31860] $LOCALIZE[31611]</value>
 		<value condition="Control.HasFocus(9609) | Control.HasFocus(9616)">[B]$LOCALIZE[31876][/B]    $LOCALIZE[31702]. $LOCALIZE[31781]</value>
 		<value condition="Control.HasFocus(9628)">[B]$LOCALIZE[31876][/B]    $LOCALIZE[31847]. $LOCALIZE[31781]</value>
-		<value condition="Control.HasFocus(9607)">[B]$LOCALIZE[31876][/B]    $LOCALIZE[31702]. $LOCALIZE[31611]</value>
-		<value condition="Control.HasFocus(9618)">[B]$LOCALIZE[31028][/B]    $LOCALIZE[31775]. $LOCALIZE[31787]</value>
 		<value condition="Control.HasFocus(9620) | Control.HasFocus(9626) | Control.HasFocus(9627)">[B]$LOCALIZE[31028][/B]    $LOCALIZE[31775]. $LOCALIZE[31838]</value>
-		<value condition="Control.HasFocus(9619)">[B]$LOCALIZE[31886][/B]    $LOCALIZE[31780]. $LOCALIZE[31844]</value>
 		<value condition="Control.HasFocus(9625)">[B]$LOCALIZE[31886][/B]    $LOCALIZE[31780]. $LOCALIZE[31844]</value>
 		<value condition="Control.HasFocus(9506)">[B]$LOCALIZE[31640][/B]    $LOCALIZE[31733]. $LOCALIZE[31861] $LOCALIZE[31611]</value>
-		<value condition="Control.HasFocus(9528)">[B]$LOCALIZE[31819][/B]    $LOCALIZE[31836]. $LOCALIZE[31611]</value>
 		<value condition="Control.HasFocus(9507)">[B]$LOCALIZE[31641][/B]    $LOCALIZE[31753]. $LOCALIZE[31611]</value>
 		<value condition="Control.HasFocus(9508)">[B]$LOCALIZE[31642][/B]    $LOCALIZE[31755]. $LOCALIZE[31611]</value>
-		<value condition="Control.HasFocus(9509)">[B]$LOCALIZE[31643][/B]    $LOCALIZE[31766]. $LOCALIZE[31611]</value>
 		<value condition="Control.HasFocus(9512)">[B]$LOCALIZE[31700][/B]    $LOCALIZE[31771]. $LOCALIZE[31611]</value>
-		<value condition="Control.HasFocus(9518)">[B]$LOCALIZE[31701][/B]    $LOCALIZE[31774]. $LOCALIZE[31611]</value>
 		<value condition="Control.HasFocus(9500)">[B]$LOCALIZE[31026][/B]    $LOCALIZE[31046].</value>
 		<value condition="Control.HasFocus(9521)">[B]$LOCALIZE[31055][/B]    $LOCALIZE[31648].</value>
 		<value condition="Control.HasFocus(9539)">[B]$LOCALIZE[31325][/B]    $LOCALIZE[31754].</value>

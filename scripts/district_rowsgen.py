@@ -324,7 +324,7 @@ def rows_part():
         out += ROW.format(n=n, id=9740 + n).split('\n')
         out += icon_part('CustomRow', n, 'folder')
     out += expression('CustomRows_ProbeStale', ' | '.join('$EXP[CustomRow%d_ProbeStale]' % n for n in range(1, rows + 1)))
-    out += tiles('CustomRows_SettingsTiles', rows, ROW_TILES, 326, 5, ROWS_PAGE, HOME_AREA, (9721, 9721, 9721, 9722, 9722), 9656, 'CustomRow%dUsed',
+    out += tiles('CustomRows_SettingsTiles', rows, ROW_TILES, 326, 5, ROWS_PAGE, HOME_AREA, (9721, 9721, 9721, 9722, 9722), ROWS_PAGE, 'CustomRow%dUsed',
                  title='$VAR[CustomRow_Place#]', value='$VAR[CustomRow_Value#]', icon='$VAR[CustomRow_Icon#]',
                  iconoff='$VAR[CustomRow_IconOff#]', tint='$VAR[CustomRow_Tint#]', plus='$VAR[CustomRow_Plus#]',
                  on='$EXP[CustomRow#Used] + String.IsEmpty(Skin.String(CustomRow.#.Hidden))', call='row')
