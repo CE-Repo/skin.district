@@ -1,21 +1,19 @@
-"""The names the menu bar shows (DS_NavPills in Includes_Common.xml): VISIBLE at most, and none cut off at its end.
+"""The names in the menu bar (DS_NavPills): VISIBLE at most, and none cut off. With more entries the bar moves on by one
+name with the focus.
 
-When there are more of the chosen buttons and own items, the bar moves on by one name with the focus. All in Window(Home)
-properties; a button is called by its number, "38" (place 8) or "60003" (own item 3), the names on show are ".31.32.33.34.35.":
-    district.nav.pages        how many buttons there are; empty: the bar shows all of them
-    district.nav.page         the names on show; the buttons set it when they get the focus, rest() when the bar has lost it
-    district.nav.first        the first names (for the search)
-    district.nav.move         how the bar got there (DS_NavMoves): r / l, a / b in turn, the px as powers of two: "ra.128.32.4."
-    district.nav.gone         the name that went
-    district.nav.ready        set once this has run; until then the bar shows the names in Skin.String(district.nav.start), the first
-                              ones when Kodi ran last (empty: all), so that it looks right from the first picture on
-    district.nav.faded        1 once Home has loaded: the names of the pages not shown are fainter (NavFade)
-and for the button in place 1 .. 17 (p1 .. p17) and own item 1 .. 10 (o1 .. o10), with district.nav.<p1>. in front:
-    right                     the names on show once the focus came to it from the left: it is the last one
-    left                      the same from the right: it is the first one
-    rightmove, rightgone, leftmove, leftgone    district.nav.move and .gone for that
-    next                      the names that begin behind it: with them on show the focus comes from the right
-Runs in the host loop (district_host.py), which calls update() every few seconds and when Home opens, rest() with every tick.
+Window(Home) properties; "38" is the button of place 8, "60003" own item 3:
+district.nav.pages     number of buttons, empty: all of them show
+district.nav.page      the names on show, ".31.32.33.34.35."
+district.nav.first     the first names (for the search)
+district.nav.move      how the bar got there (DS_NavMoves): r / l, a / b in turn, the px as powers of two
+district.nav.gone      the name that went
+district.nav.ready     set once this has run; until then Skin.String(district.nav.start) counts
+district.nav.faded     1 once Home has loaded (NavFade)
+district.nav.<p1..p17|o1..o10>.*  for each button: left / right = the names on show when the focus comes to it from
+                                  the right / left, with .gone and .move; next = with these on show it comes from the
+                                  right
+
+The host loop calls update() every few seconds and rest() with every tick.
 """
 import os
 
@@ -26,14 +24,14 @@ from district_common import info_labels, loc, logger, skin_string
 
 log = logger('district_nav')
 
-# as in Constants.xml: dl_nav_w, dl_nav_gap; and the font nav_28 (Font.xml)
+# as in Constants.xml: dl_nav_w, dl_nav_gap; the font is nav_28
 WIDTH = 1220
 GAP = 44
 FONT, SIZE = 'Inter-SemiBold.ttf', 28
-SPARE = 12         # Kodi may draw a line of text a little wider
-VISIBLE = 5        # names on show at most (the search, hidden without the focus, does not count)
+SPARE = 12         # Kodi may draw text a little wider
+VISIBLE = 5        # names on show at most, without the search
 MOVE_MAX = 511     # px, the sum of the slides in DS_NavMoves
-# the buttons in their first order, Skin.String(district.nav.<place>), and the string with their name (DS_NavName*)
+# the buttons in their first order and the string with their name
 NAV_NAMES = {'home': 31408, 'films': 31331, 'shows': 31332, 'livetv': 31201, 'weather': 8, 'radio': 19021, 'music': 31305,
              'musicvideos': 20389, 'pictures': 1, 'games': 15016, 'programs': 10001, 'videoaddons': 1037,
              'musicaddons': 1038, 'pictureaddons': 1039, 'gameaddons': 35049, 'favourites': 10134, 'files': 744}
@@ -41,14 +39,14 @@ PLACES = len(NAV_NAMES)
 OWN = 10
 PREFIX = 'district.nav.'
 NAMES = ('right', 'rightmove', 'rightgone', 'left', 'leftmove', 'leftgone', 'next')
-# the names on show with the button of the window shown, while the bar has no focus
+# the names on show while the bar has no focus
 REST_LABEL = '$VAR[DSPy_NavRest]'
 # has Home loaded: '1' yes, '0' not yet, '' another window is shown
 LOADED_LABEL = '$VAR[DSPy_NavLoaded]'
 FADED = PREFIX + 'faded'
 START = PREFIX + 'start'
-PAUSE = 2.0        # secs from the last list that loaded to the fade
-LOAD_MAX = 30.0    # a list that never ends (an add-on without an answer) does not hold it up for longer
+PAUSE = 2.0        # seconds from the last list that loaded to the fade
+LOAD_MAX = 30.0    # a list that never ends does not hold it up for longer
 AWAY_MAX = 10.0    # Kodi started in another window
 LABELS = ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range(1, PLACES + 1)) \
     + tuple('Skin.String(district.nav.%d)' % n for n in range(1, PLACES + 1)) \
@@ -56,8 +54,7 @@ LABELS = ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range
 
 
 def shown_at_once(widths, first, limit=WIDTH - SPARE):
-    """How many names the bar shows: VISIBLE, fewer when as many in a row are wider than limit px anywhere;
-    first: what the first ones need besides (the search)."""
+    """How many names fit anywhere in a row, VISIBLE at most. first: what the first ones need besides (the search)."""
     for count in range(min(VISIBLE, len(widths)), 1, -1):
         if all(sum(widths[i:i + count]) + GAP * (count - 1) + (first + GAP if first and not i else 0) <= limit
                for i in range(len(widths) - count + 1)):
@@ -66,8 +63,7 @@ def shown_at_once(widths, first, limit=WIDTH - SPARE):
 
 
 class NavFade:
-    """Lets the names of the menu bar get fainter (DS_NavFade) once Home has loaded after Kodi's start: district.nav.faded
-    is then 1, until Kodi quits."""
+    """Lets the names get fainter (DS_NavFade) once Home has loaded after Kodi's start."""
 
     def __init__(self, home):
         self.home = home
@@ -76,7 +72,7 @@ class NavFade:
 
     @property
     def waiting(self):
-        """It is about to come: the loop should not rest long."""
+        """True when the fade is about to come."""
         return not self.done and self.since is not None
 
     def update(self, loaded, now):
@@ -110,7 +106,7 @@ class NavPages:
                     from PIL import ImageFont
                     self.font = ImageFont.truetype(os.path.join(xbmcvfs.translatePath('special://skin/fonts/'), FONT), SIZE)
                 self.known[text] = self.font.getlength(text)
-            except Exception as exc:  # no PIL, PIL without FreeType, ...
+            except Exception as exc:
                 log('no text widths (%s)' % exc)
                 return len(text) * SIZE * 0.62  # wide letters
         return self.known[text]
@@ -125,7 +121,7 @@ class NavPages:
         search, on, keys, own = values[0], values[1:PLACES + 1], values[PLACES + 1:2 * PLACES + 1], values[2 * PLACES + 1:]
         if not keys[0]:  # never saved
             keys = list(NAV_NAMES)
-        # 'search' was a button once: Weather stands in its place (DS_NavIs*_weather)
+        # 'search' was a button once: Weather stands in its place
         names = [loc(NAV_NAMES.get(key, NAV_NAMES['weather'])) if shown else '' for shown, key in zip(on, keys)]
         if (search, names, own) == self.last:
             return
@@ -154,7 +150,7 @@ class NavPages:
                 if i < last:  # only these can be left of the names on show
                     state[key + '.left'] = shows[i]
                     state[key + '.leftmove'] = move('l', i, widths[i])
-                    # not when it would make the names wider than the bar, which would then scroll
+                    # not when the names would get wider than the bar
                     fits = sum(widths[i:i + count + 1]) + GAP * count <= WIDTH - SPARE
                     state[key + '.leftgone'] = items[i + count][2] if fits else ''
                     state[key + '.next'] = shows[i + 1]

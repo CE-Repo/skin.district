@@ -4,8 +4,7 @@
 	<onload>SetProperty(district.origin.dbid,$INFO[ListItem.DBID],home)</onload>
 	<onload>SetProperty(district.origin.type,$VAR[VidInfo_OriginType],home)</onload>
 	<onload>SetProperty(district.origin.tmdb_id,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
-	<!-- what this dialog shows, fixed while it is open (VidInfo_IsPerson in Includes_VideoInfo.xml). Plain labels only: a
-	     condition could be the wrong one here too -->
+	<!-- what this dialog shows, fixed while it is open. Plain labels only: a condition could be wrong here -->
 	<onload>SetProperty(district.info.imdb,$INFO[ListItem.IMDBNumber],home)</onload>
 	<onload>SetProperty(district.info.title,$ESCINFO[ListItem.Title],home)</onload>
 	<onload>SetProperty(district.info.year,$INFO[ListItem.Year],home)</onload>
@@ -14,15 +13,9 @@
 	<onload>SetProperty(district.info.kind,$INFO[ListItem.DBType],home)</onload>
 	<onload>SetProperty(district.origin.season,$INFO[ListItem.Season],home)</onload>
 	<onload>SetProperty(district.origin.episode,$INFO[ListItem.Episode],home)</onload>
-	<!-- person pages load their rows page by page (lazy loading, see district_studio.py) -->
+	<!-- person pages load their rows page by page (district_studio.py) -->
 	<onload>ClearProperty(district.lazy.id,home)</onload>
-	<!-- lower rows, crew and images: 2 s later (VidInfo_Late), or as soon as the user moves into the rows. Kodi loads
-	     the containers before these onload actions run, so the flags are cleared again on unload (and the alarms
-	     cancelled): kept from the last opening they would load every row at once and again after 2 s.
-	     district.info.step2-4 (3, 4, 5 s): the next rows, a few at a time (VidInfo_Step2).
-	     district.info.settled (6 s) ends VidInfo_Wake, which shows the late rows long enough for their lists to load.
-	     district.info.open: the rows' focus only counts once the dialog is open (Kodi keeps the last focused control
-	     while it is closed) -->
+	<!-- later rows load 2 to 5 s after opening or as soon as the focus is in the rows. Cleared again on unload: Kodi loads the containers before these actions run -->
 	<onload>ClearProperty(district.info.late,home)</onload>
 	<onload>ClearProperty(district.info.step2,home)</onload>
 	<onload>ClearProperty(district.info.step3,home)</onload>
@@ -52,35 +45,29 @@
 	<onunload condition="System.HasAlarm(district_infostep3)">CancelAlarm(district_infostep3,true)</onunload>
 	<onunload condition="System.HasAlarm(district_infostep4)">CancelAlarm(district_infostep4,true)</onunload>
 	<onunload condition="System.HasAlarm(district_infosettled)">CancelAlarm(district_infosettled,true)</onunload>
-	<!-- info dialog loop; also fetches the reviews in all languages (TMDb Helper only fetches Kodi's language) -->
 	<include content="DS_PyRun"><param name="task" value="info"/></include>
-	<!-- the picture of this opening, kept until the dialog closes (Includes_VideoInfo.xml, VidInfo_Fanart). Before
-	     district.art.info: with that district_host.py drops the drawn one -->
+	<!-- must come before district.art.info: with that district_host.py drops the drawn picture -->
 	<onload>ClearProperty(district.infofanart,home)</onload>
 	<onload>ClearProperty(district.personfanart,home)</onload>
 	<onload>SetProperty(district.infofanart,$ESCVAR[VidInfo_FanartPick],home)</onload>
-	<!-- this opening, for the film colour: it is taken once per opening (district_filmcolour.py, FilmColour.once). After
-	     district.infofanart: before it is set nothing is read (DSPy_TitleOn) -->
+	<!-- must come after district.infofanart: the film colour is taken once per opening -->
 	<onload>SetProperty(district.info.opened,$INFO[System.Time(hh:mm:ss)] $INFO[ListItem.DBType]$INFO[ListItem.DBID] $INFO[ListItem.UniqueID(tmdb)],home)</onload>
 	<onunload>ClearProperty(district.info.opened,home)</onunload>
 	<onunload>ClearProperty(district.infofanart,home)</onunload>
 	<onunload>ClearProperty(district.personfanart,home)</onunload>
-	<!-- Cycle fanart: district_host.py takes the info's own item, not the focused one of Home underneath -->
+	<!-- Cycle fanart: take the item of this dialog, not the one of Home underneath -->
 	<onload>SetProperty(district.art.info,1,home)</onload>
 	<onunload>ClearProperty(district.art.info,home)</onunload>
 	<onload condition="$EXP[DS_TMDbH] + [[!Skin.HasSetting(district.info.hide.ratings) | $EXP[DS_LogoOn]] + !Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
-	<!-- opened with Home's Infos button: its pictures are there at once (VidInfo_Instant). The flag goes 1 s after closing, so nothing swaps while the
-	     page fades out -->
+	<!-- opened from Home the pictures are there at once. The flag goes 1 s after closing, so nothing swaps during the fade -->
 	<onload condition="System.HasAlarm(district_infoinstant)">CancelAlarm(district_infoinstant,true)</onload>
 	<onunload condition="$EXP[VidInfo_Instant]">AlarmClock(district_infoinstant,ClearProperty(district.info.instant,home),00:01,silent)</onunload>
 	<controls>
-		<!-- the mark of the info page ($EXP[VidInfo_IsInfoPage]), before the rating flags: they read it -->
+		<!-- must come before the rating flags: they read it -->
 		<control type="image" id="69900"><width>0</width><height>0</height><texture/></control>
-		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
 		<include>VidInfo_RatingFlags</include>
-		<!-- the places of the rows: which one can take the focus, which stand above it -->
 		<include>VidInfo_Flags</include>
-		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+		<!-- keep it visible: Kodi does not load hidden containers -->
 		<control type="list" id="9455">
 			<left>-20</left>
 			<top>-20</top>
@@ -120,7 +107,6 @@
 			<content target="videos" limit="10">$VAR[VidInfo_Path_fact_wri]</content>
 		</control>
 		<include>VidInfo_CrNames</include>
-		<!-- backdrop (Includes_BlurBackground.xml) -->
 		<include>BlurBg_Info</include>
 		<control type="group">
 			<include>Anim_PageOpen</include>

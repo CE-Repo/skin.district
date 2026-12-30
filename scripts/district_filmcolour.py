@@ -1,45 +1,13 @@
-"""Film colour: the accent follows the focused film on Home, the info pages and the fullscreen video with its OSD
-(Includes_District.xml, DSPyE_FilmPage). The person pages and the playing song's page with the music OSD have the chosen accent. Every other
-page (the libraries, add-ons, search, live TV ...) has the accent of the background colour, as the menus.
+"""Film colour: the accent follows the clearlogo of the title on Home, the video info and the playing video. Person
+pages, the playing song and titles without a coloured logo keep the chosen accent (district_accent.py).
 
-It colours the accent (buttons, the active menu item, progress lines, focus ring, halo) and the dark panels of the info pages
-and the ground of the playing song's page (PAGE). Text stays as it is.
+A logo is reduced to a few colours, grouped by hue; the group with the largest share x colourfulness wins. The accent
+is that hue in OKLCH, as light as it is most colourful in sRGB, and lightened until it reads on the backgrounds.
+Colours are cached in addon_data/skin.district/filmcolour.json.
 
-Where the colour comes from
-    The video info: only the clearlogo on screen ($VAR[DSPy_ShownLogo]); without one, or with a white, grey or black one, the
-    chosen accent. It is taken once per opening: the first logo stays until the page closes.
-    Person pages and the playing song's page with the music OSD: always the chosen accent.
-    Home: the clearlogo on screen too, that of the spotlight or the focused card; without one, or with one without colour, the
-    chosen accent. $VAR[DSPy_TitleOn] says whether there is a title.
-    The fullscreen video (with its OSD, while the OSD's colour is Automatic): the playing video's clearlogo, whether the OSD shows
-    it or not; without one, or with one without colour, the default. Taken once at the start of the video.
-    One more colour has a source of its own (Tint); without a logo it is the accent:
-        the clearlogo's (district.tint.logo.*): the buttons of Home and the video info, the line in the menu bar, the focus ring of
-        the cards and the marks on them, of the logo on screen ($VAR[DSPy_ShownLogo]); white for a white, grey or black one
-    A logo is decoded once (small, reduced to QUANT_COLOURS colours, the coloured clusters grouped by hue, the
-    group with the largest share x colourfulness wins) and its colour is kept in memory and in
-    special://profile/addon_data/skin.district/filmcolour.json.
-
-The menus and dialogs (Includes_District.xml, DSPyE_Menu) and the pages without the film colour (DS_BlueNow) always have
-the accent of the background colour, also over a page with the film's: it has properties of its own
-(Window(Home).Property(district.menu.*)). While one is open nothing changes.
-
-How the accent is built (palette)
-    In OKLCH: the film's hue at the lightness where sRGB has the most colour for it (its cusp, kept within ACCENT_L),
-    with a chroma of INTENSITY of the most sRGB allows there. How much the film's hue shows follows its colourfulness:
-    a black and white or grey picture leaves the chosen accent colour (it goes with the background colour:
-    district_ground.accent_of). Last, the accent is lightened where it would read below 3:1 on the backgrounds
-    (also the global background colour of district_ground.py); the text on it is the page colour or white, whichever
-    reads better.
-
-The chosen accent colour is the default: it shows until the first title gives a colour, and for every title without one.
-Under menus and on the pages without the film colour the last film's stays until another title brings a new one; it is saved
-in Skin.String(district.art.last) once it has stood for SAVE_AFTER seconds, so it is back at once after a restart.
-
-The result: Window(Home).Property(district.art.<accent|accenttext|btntext|onaccent|halo>) and district.art.accent.rgb (the
-see-through focus ring). Includes_District.xml picks them up while $EXP[DS_ArtPalette] is true. It runs in the host
-loop of District's one Python instance (district_host.py), which reads LABELS in its one info label call
-per tick and hands the values to FilmColour.update().
+Result: Window(Home).Property(district.art.<token>), district.tint.logo.* (white for a colourless logo),
+district.menu.* for the menus and district.film.* for the panels. The host loop (district_host.py) reads LABELS and
+calls FilmColour.update().
 """
 import colorsys
 import math
@@ -56,75 +24,68 @@ log = logger('district_filmcolour')
 PREFIX = 'district.art.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')
 RGB = 'accent.rgb'
-# and for the video and music page with their OSDs: the accents of the OSDs' own colours, by where these are stored (district_ground.TARGETS)
+# the accents of the OSDs' own colours, by where these are stored (district_ground.TARGETS)
 OSDS = {'district.osdbg.': 'district.osdacc.', 'district.mosdbg.': 'district.mosdacc.', 'district.seekbg.': 'district.seekacc.'}
 OSD_KEYS = ('colour', 'accent', 'ground', 'surface', 'raised')
-OSD_PANELS = 'district.osdfilm.'  # its panels, while the Video OSD's or the seek bar's colour is Automatic (district_ground.AUTO): that of the playing video's clearlogo
-PAGE = 'district.page.'         # the page's ground in the film's colour (Includes_Common.xml, DS_FilmGround)
+OSD_PANELS = 'district.osdfilm.'  # the OSD's panels while its colour is Automatic
+PAGE = 'district.page.'         # the page's ground in the film's colour (DS_FilmGround)
 PAGE_TOKENS = ('ground', 'glow', 'glow2')
-PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is; higher is lighter
-PAGE_FADE = 0.6             # it is the whole screen: eased more slowly than the accent
-DIALOGS = 'district.menu.'  # the same tokens for the menus and dialogs: the chosen accent on every page
-# set by the settings (and district_accent.py / district_ground.py): look at the settings at once
+PAGE_LIGHT = 1.22           # how much lighter than a chosen background colour it is
+PAGE_FADE = 0.6             # the whole screen: slower than the accent
+DIALOGS = 'district.menu.'  # the menus and dialogs: the chosen accent on every page
+# set by the settings: read them again at once
 RECHECK = 'district.art.recheck'
 LAST = 'district.art.last'
 SAVE_AFTER = 3.0
-# the chosen accent's default (colors/defaults.xml d_accent)
+# the chosen accent's default (colors/defaults.xml)
 DEFAULT = 'b0b0b0'
-# the film accent's lightness: its hue's cusp (the lightness with the most chroma in sRGB), kept within this range
-# (darker would not read on black, lighter turns pastel)
+# darker would not read on black, lighter turns pastel
 ACCENT_L = (0.64, 0.80)
-# share of the most chroma sRGB has at that lightness and hue (all of it would be glaring)
+# share of the most chroma sRGB has there; all of it would be glaring
 INTENSITY = 0.85
-# how colourful the film's colour must be for its hue to show (OKLCH chroma): below GREY_FROM the chosen accent
-# stays, above GREY_TO the film's hue shows fully, in between they are blended
+# chroma of the film's colour: below GREY_FROM the chosen accent stays, above GREY_TO the film's hue shows fully
 GREY_FROM = 0.02
 GREY_TO = 0.07
-# contrast of the accent against the backgrounds (as district_accent.NEED)
+# contrast against the backgrounds
 NEED = 3.0
 HALO_ALPHA = '59'
 INK = 'ffffff'
-# the dark panels of the info pages and the OSD in the last film's hue: the tokens of district_ground.derive(), as
-# Window(Home).Property(district.film.<token>) (AARRGGBB; <surface|raised>.rgb without the alpha), and district.film.on
-# while the accent on show is a film's
+# the panels of the info pages and the OSD in the film's hue (tokens of district_ground.derive())
 PANELS = 'district.film.'
 PANELS_ON = PANELS + 'on'
 GROUND = '1f1f1f'         # district_ground.GREY
 BACKS = ('0e0e0e', '242423', '2f2e2c')   # ground, surface, raised (colors/defaults.xml)
 
-# 'menu': a menu or dialog is open, or a page without the film colour: nothing changes, the skin takes DIALOGS
-# '1': a page on the plain ground: the chosen accent
+# 'menu': a menu, dialog or page without the film colour: nothing changes. '1': the chosen accent
 PLAIN = '$VAR[DSPy_Plain]'
-# the title the page shows (Includes_District.xml): '1' (Home), 'info', 'person', 'player', 'song', 'wait' or '' (a page
-# without one)
+# '1' (Home), 'info', 'person', 'player', 'song', 'wait' or '' (none)
 TITLE_ON = '$VAR[DSPy_TitleOn]'
 SHOWN_LOGO = '$VAR[DSPy_ShownLogo]'
-# which opening of the video info or a person page it is, '' while none is open (DialogVideoInfo.xml)
+# which opening of the info page it is, '' while none is open
 OPENED = 'Window(Home).Property(district.info.opened)'
-ONCE_WAIT = 1.0     # so long an info page waits for its clearlogo before it shows the chosen accent
-# what FilmColour.update() gets, read by the host loop with every tick
+ONCE_WAIT = 1.0     # an info page waits this long for its clearlogo
+# read by the host loop with every tick
 LABELS = (PLAIN, TITLE_ON, SHOWN_LOGO, OPENED)
-LOGO = 'logo:'     # the cache key's start for the colour of a clearlogo (logo_colour)
-NEUTRAL = '808080'       # a grey: palette() gives exactly the chosen accent for it
+LOGO = 'logo:'     # start of the cache key of a logo's colour
+NEUTRAL = '808080'       # a grey: palette() gives the chosen accent for it
 PLAYER_LOGO = ('Player.Art(tvshow.clearlogo)', 'Player.Art(clearlogo)')
-PLAYER_CROP = '$VAR[DSPy_PlayerCrop]'  # TMDb Helper's, for a video without one of its own
-PLAYER_CROP_AFTER = 3.0  # not at once: it may still be the last video's
-PLAYER_LOGO_WAIT = 10.0  # so long the playing video's logo is awaited
-# a title's logo must stand this long before the accent follows it (one recolouring when scrolling stops); one not in the
-# cache a little longer, so no picture is decoded for a film only passed over
+PLAYER_CROP = '$VAR[DSPy_PlayerCrop]'  # TMDb Helper's, for a video without a logo of its own
+PLAYER_CROP_AFTER = 3.0  # before that it may still be the last video's
+PLAYER_LOGO_WAIT = 10.0  # the playing video's logo is awaited this long
+# a logo must stand this long before the accent follows; one that is not cached a little longer
 SETTLE = 0.08
 DECODE_SETTLE = 0.25
-NO_LOGO_SETTLE = 0.6    # no logo for this long: there is none (it often comes in two steps, TMDb Helper's crop)
-NO_TITLE_SETTLE = 5.0   # Home without a title for this long: there is none (the spotlight may still be loading)
-WHITE = 'ffffff'    # for a white, grey or black logo (Tint.white)
+NO_LOGO_SETTLE = 0.6    # no logo for this long: there is none
+NO_TITLE_SETTLE = 5.0   # Home without a title for this long: there is none
+WHITE = 'ffffff'    # for a colourless logo
 TINT_RETRY = 10.0   # a logo that could not be read is tried again after that
-TINT_WAIT = 4.0     # how long a logo's colour is awaited (Tint)
-PLAIN_SETTLE = 0.15  # a list passes through a state without items while it changes
-# the accent is eased from one colour to the next in FADE seconds, FRAME seconds per step
+TINT_WAIT = 4.0     # a logo's colour is awaited this long
+PLAIN_SETTLE = 0.15  # a list has no items for a moment while it changes
+# seconds from one colour to the next, and per step
 FADE = 0.3
 FRAME = 0.075
 
-# the settings, read every few seconds in one call: the chosen accent, the global background
+# read every few seconds in one call
 SETTINGS_LABELS = ('Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
                    'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)',
                    *('Skin.String(%s%s)' % (prefix, key) for prefix in OSDS for key in OSD_KEYS))
@@ -143,23 +104,21 @@ LIGHT_L = 0.95
 COLOURFUL_C = 0.025
 HUE_GROUP = math.radians(32)
 CHROMA_BIAS = 0.03
-# clearlogos: only what is not see-through counts, and so much of it must be coloured (else white, grey or black)
+# only what is not see-through counts, and this much of it must be coloured
 LOGO_SIZE = 160
 LOGO_COLOURED = 0.12
-LOGO_GREY = 0.05         # chroma below which a logo's colour counts as grey
-# a logo with only a tint (chroma from LOGO_TINT) all over (LOGO_TINTED of it) has that colour too, raised to chroma LOGO_LIFT
+LOGO_GREY = 0.05         # below this chroma a colour counts as grey
+# a logo with only a tint, but all over: raised to chroma LOGO_LIFT
 LOGO_TINT = 0.028
 LOGO_TINTED = 0.4
 LOGO_LIFT = 0.08
 NO_COLOUR = '-'          # in the cache: a logo without colour
-# a logo is dark (logo_dark) when less than LOGO_READ of it has at least this lightness
+# dark: less than LOGO_READ of it has at least this lightness
 LOGO_READ_L = 0.36
 LOGO_READ = 0.15
 
 
-# ==============================================================================================
 # colour maths: sRGB <-> OKLab / OKLCH (Bjoern Ottosson), WCAG contrast
-# ==============================================================================================
 def _to_linear(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -261,8 +220,7 @@ def _hex(h, l, s):
 
 
 def warp(hue):
-    """Pull crimson / magenta hues (HLS 300-360 deg) halfway towards red: tints of them read mauve or pink, while
-    the film's colour is usually a red."""
+    """Pulls crimson and magenta halfway towards red: tints of them read mauve or pink."""
     deg = hue * 360.0
     if deg > 300.0:
         deg = 360.0 - (360.0 - deg) * 0.5
@@ -270,13 +228,12 @@ def warp(hue):
 
 
 def film_hue(rgb):
-    """The film colour's OKLCH hue after warp()."""
     h, l, s = _hls(rgb)
     return lch(lab(_hex(warp(h), l, s)))[2]
 
 
 def lift(rgb, backs, need=NEED):
-    """rgb lightened (OKLCH lightness up, hue and chroma kept where sRGB allows) until it reads on every background."""
+    """rgb lightened until it reads on every background."""
     if all(contrast(rgb, bg) >= need for bg in backs):
         return rgb
     L, C, h = lch(lab(rgb))
@@ -293,7 +250,7 @@ _CUSP = {}
 
 
 def cusp(h):
-    """The OKLab lightness at which sRGB has the most chroma for hue h (in steps of 0.01, cached per degree)."""
+    """The lightness at which sRGB has the most chroma for hue h (cached per degree)."""
     key = int(round(math.degrees(h))) % 360
     if key not in _CUSP:
         hue = math.radians(key)
@@ -302,14 +259,12 @@ def cusp(h):
 
 
 def button_text(rgb, white=0.45):
-    """The text on a focused glass button ($VAR[DS_GlassText]): the accent mixed with white
-    (as district_accent.button_text)."""
+    """The text on a focused button: the accent mixed with white."""
     return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
 def palette(film, fallback=DEFAULT, backs=BACKS, level=INTENSITY):
-    """The accent tokens for the film's colour film (rrggbb), next to the chosen accent fallback (rrggbb), on the
-    backgrounds backs (ground, surface, raised), at the colour intensity level."""
+    """The accent tokens for the colour film; fallback: the chosen accent, backs: ground, surface, raised."""
     L, a, b = lab(fallback)
     own = L, a * level, b * level
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
@@ -323,22 +278,21 @@ def palette(film, fallback=DEFAULT, backs=BACKS, level=INTENSITY):
 
 
 def interface(film, look):
-    """palette() at the settings look (FilmColour.look), with the text on the glass buttons ($VAR[DS_GlassText])."""
+    """palette() with the settings look (FilmColour.look)."""
     colours = palette(film, *look[:3])
     colours['btntext'] = button_text(colours['accent'][2:])
     return colours
 
 
 def white(look):
-    """The same tokens for a clearlogo without colour: white, on it the page colour."""
+    """The same tokens for a colourless logo."""
     return {'accent': 'ff' + WHITE, 'accenttext': 'ff' + WHITE, 'btntext': 'ff' + WHITE, 'onaccent': 'ff' + look[1][0],
             'halo': HALO_ALPHA + WHITE}
 
 
 def film_ground(film, ground, level):
-    """The film's colour as a background colour: its hue in the tone of the picker's colours; the greyer the film, the
-    closer to the chosen background colour ground."""
-    import district_ground  # it imports this module
+    """The film's colour as a background colour; the greyer the film, the closer to the chosen one."""
+    import district_ground  # here, as it imports this module
     light, chroma, _ = lch(lab(district_ground.TONE))
     weight = _smoothstep(GREY_FROM, GREY_TO, lch(lab(film))[1])
     tinted = from_lch(light, min(level * chroma, max_chroma(light, film_hue(film))), film_hue(film))
@@ -346,7 +300,7 @@ def film_ground(film, ground, level):
 
 
 def panel_colours(film, look):
-    """The panels' tokens in the film's hue, at the settings look (FilmColour.look)."""
+    """The tokens of the panels in the film's hue."""
     import district_ground
     _, _, level, ground = look
     colours = district_ground.derive(film_ground(film, ground, level))
@@ -356,13 +310,13 @@ def panel_colours(film, look):
 
 
 def page_colours(colours):
-    """The page's ground (PAGE): that of the panel_colours(), PAGE_LIGHT times as light."""
+    """The page's ground: that of panel_colours(), a little lighter."""
     import district_ground
     return {name: 'ff' + district_ground.scale(colours[name][2:], PAGE_LIGHT) for name in PAGE_TOKENS}
 
 
 def osd_colours(film, level):
-    """The panels' tokens and those of the OSD's card in the film's hue; {} for a grey one: the OSD's default, black, is stored."""
+    """The tokens of the panels and the OSD's card; {} for a grey one: the OSD's default is stored."""
     import district_ground
     colour = film_ground(film, district_ground.BLACK, level)
     if district_ground.is_dark(colour):
@@ -385,9 +339,6 @@ def clean(value):
     return value
 
 
-# ==============================================================================================
-# the colour of a picture
-# ==============================================================================================
 def hue_groups(clusters):
     """The coloured ones of clusters [(count, lab, rgb)] by hue: [hue, score, count, sum L, sum a, sum b]."""
     groups = []
@@ -415,7 +366,7 @@ def group_colour(groups):
 
 
 def logo_clusters(img):
-    """The colours of a clearlogo (a PIL image), of what is not see-through: [(count, lab, rrggbb)]."""
+    """The visible colours of a clearlogo (a PIL image): [(count, lab, rrggbb)]."""
     from PIL import Image
     img = img.convert('RGBA')
     if max(img.size) > LOGO_SIZE:
@@ -435,14 +386,14 @@ def logo_clusters(img):
 
 
 def logo_dark(img):
-    """Is a clearlogo (a PIL image) too dark to read on the skin's ground?"""
+    """True for a clearlogo too dark to read on the skin's ground."""
     clusters = logo_clusters(img)
     total = sum(c[0] for c in clusters)
     return bool(total) and sum(c[0] for c in clusters if c[1][0] >= LOGO_READ_L) < LOGO_READ * total
 
 
 def logo_colour(img):
-    """The main colour of a clearlogo (a PIL image) as rrggbb, NO_COLOUR when it is (nearly) all white, grey or black."""
+    """The main colour of a clearlogo (a PIL image) as rrggbb, else NO_COLOUR."""
     clusters = logo_clusters(img)
     total = sum(c[0] for c in clusters)
     tints = hue_groups(clusters)
@@ -457,21 +408,21 @@ def logo_colour(img):
 
 
 def image_colour(path):
-    """The logo_colour() of the clearlogo at path, None when it cannot be read."""
+    """logo_colour() of the logo at path, None when it cannot be read."""
     try:
         img = open_image(path)
         try:
             return logo_colour(img)
         finally:
             img.close()
-    except Exception as exc:  # no PIL, unreadable picture, ...
+    except Exception as exc:
         log('no colour from %s (%s)' % (path, exc))
         return None
 
 
 class ColourCache:
-    """{artwork path: rrggbb} in memory and on disk; the least recently used entries are dropped first.
-    kinds: the starts of the keys that are kept, None: all. Others are of an earlier version and go."""
+    """{artwork path: rrggbb} in memory and on disk, the least recently used dropped first. kinds: the starts of the keys
+    to keep, None = all."""
 
     def __init__(self, path=CACHE_FILE, kinds=None):
         self.path = xbmcvfs.translatePath(path)
@@ -479,8 +430,8 @@ class ColourCache:
         self.dirty = False
         self.data = self.stored()
         self.touched = 0.0
-        # pictures in a row that gave no colour: from BROKEN_AFTER on PIL is taken as unusable in this interpreter (after
-        # a skin update or reload it can fail until Kodi restarts) and only colours already cached are used
+        # pictures in a row without a colour: from BROKEN_AFTER on PIL counts as unusable (it can fail after a skin
+        # update until Kodi restarts)
         self.failed = 0
         self.broken = False
 
@@ -500,7 +451,7 @@ class ColourCache:
         return value
 
     def learn(self, key, value):
-        """Keep and return the colour value of the picture key, None: it gave none."""
+        """Keeps and returns the colour of the picture key, None: it gave none."""
         if value:
             self.failed = 0
             self.put(key, value)
@@ -543,7 +494,7 @@ def _mix(a, b, t):
 
 
 class Fader:
-    """Eases the accent properties from what is shown to a new target (sine in-out)."""
+    """Eases the accent properties to a new target."""
 
     def __init__(self, home, prefix=PREFIX, seconds=None):
         self.home = home
@@ -573,7 +524,7 @@ class Fader:
             self.target = {}
             return
         if all(self.shown.get(k) == _argb(v) for k, v in colours.items()):
-            self.target = {}  # back before it had left
+            self.target = {}
             return
         self.start = dict(self.shown)
         self.target = {k: _argb(v) for k, v in colours.items()}
@@ -602,20 +553,20 @@ class Fader:
 
 
 class Tint:
-    """A colour of its own next to the accent, of the picture rest() is told, as Window(Home).Property(<prefix><token>). The
-    accent's film colour stands in without a picture; for one without a colour it is white. Read in a thread: Kodi may have to load it first."""
+    """A colour of its own next to the accent, of the picture given to rest(). Without a picture it is the accent, for a
+    colourless one white."""
 
     def __init__(self, home, cache, prefix, none_settle):
         self.cache = cache
-        self.none_settle = none_settle  # how long there must be no picture before the accent stands in
+        self.none_settle = none_settle  # no picture for this long: the accent stands in
         self.fader = Fader(home, prefix)
         self.seen, self.since = None, 0.0
         self.rgb = None
-        self.white = False        # the picture has no colour
+        self.white = False
         self.shown = None
         self.reading = ''
         self.found = None         # (picture, colour), from the thread
-        self.bad = {}             # pictures that could not be read, and when: tried again after TINT_RETRY
+        self.bad = {}             # pictures that could not be read, and when
 
     def read(self, picture):
         colour = None
@@ -625,8 +576,8 @@ class Tint:
             self.found = picture, colour
 
     def rest(self, picture, now, coming=False):
-        """The picture on show, '' for none; returns True while its colour is still to come. coming: it is being read for the
-        accent already."""
+        """picture: the one on show, '' for none. True while its colour is still to come. coming: already being read for
+        the accent."""
         if self.found:
             (done, colour), self.found, self.reading = self.found, None, ''
             if colour:
@@ -657,7 +608,6 @@ class Tint:
         return rested < TINT_WAIT
 
     def show(self, film, look, instant=False):
-        """film: the accent's film colour."""
         target = self.rgb or film, look, self.white
         if target != self.shown:
             self.shown = target
@@ -697,7 +647,7 @@ def playing_file(player):
 
 
 class FilmColour:
-    """The film colour in the host loop: update() with what the tick read for LABELS."""
+    """The film colour in the host loop."""
 
     def __init__(self, home):
         self.home = home
@@ -705,7 +655,7 @@ class FilmColour:
         self.fader = Fader(home)
         self.dialogs = Fader(home, DIALOGS)
         self.osds = [Fader(home, prefix) for prefix in OSDS.values()]
-        self.osd = None  # read_settings, for each of OSDS: the accent's fallback, backs and level, and whether it is the film's
+        self.osd = None  # for each of OSDS: fallback, backs, level, and whether it is the film's
         self.osd_film = None  # the playing video's colour
         self.osd_panels = Panels(home, OSD_PANELS)
         self.player = xbmc.Player()
@@ -714,18 +664,18 @@ class FilmColour:
         self.logo = Tint(home, self.cache, 'district.tint.logo.', NO_LOGO_SETTLE)
         self.level, self.fallback, self.backs, self.ground = self.read_settings()
         self.last = self.saved = clean(skin_string(LAST))
-        self.ground_on = False  # the page shows its ground: the playing song's; elsewhere it is set without easing
+        self.ground_on = False  # only the playing song's page shows it; elsewhere it is set without easing
         self.page_rgb, self.from_player = self.last, False  # the last title's of a page; last is the playing video's
         self.changed = 0.0
         self.plain, self.plain_since = False, 0.0  # the chosen accent shows, last is kept
-        # the logo of the page's title ('': none), since when it stands, its colour, and whether it is done (nothing more read)
+        # the logo of the page's title, since when, its colour, and whether it is done
         self.seen, self.since, self.seen_rgb, self.done = None, time.time(), None, False
-        # the info page's opening (OPENED), since when, and its clearlogo: None until there is one
+        # the info page's opening, since when, and its logo
         self.opened, self.opened_at, self.once_logo = '', 0.0, None
-        self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done (read)
+        self.reading, self.found = set(), {}  # pictures read in threads, and the colours of those that are done
         self.played_file, self.played_logo, self.player_rgb, self.played_at = '', '', None, 0.0
         home.clearProperty(RECHECK)
-        self.show(instant=True)  # the last film's colour at once (after a restart)
+        self.show(instant=True)  # the last film's colour at once after a restart
 
     def read_settings(self):
         colour, bg, ground, surface, raised, *osd = info_labels(*SETTINGS_LABELS)
@@ -741,18 +691,17 @@ class FilmColour:
         return INTENSITY, clean(colour) or DEFAULT, backs, clean(bg) or GROUND
 
     def look(self):
-        """The settings the colours are made with: palette()'s fallback, backs and level, and the background colour."""
+        """The settings the colours are made with."""
         return self.fallback, self.backs, self.level, self.ground
 
     def film(self):
-        """The colour the accent shows."""
         return NEUTRAL if self.plain or not self.last else self.last
 
     def show_tints(self, instant=False):
         self.logo.show(self.film(), self.look(), instant)
 
     def tints(self, values, still, now):
-        """The colour of the clearlogo; values: the logo of LABELS, without it nothing changes."""
+        """The colour of the clearlogo; without values nothing changes."""
         waiting = False
         if values and not still:
             shown = self.once_logo or values[0]
@@ -787,7 +736,7 @@ class FilmColour:
         self.osd_panels.show(panels)
 
     def settings(self, recheck=False):
-        """Read the settings again (every few seconds, and at once on recheck)."""
+        """Reads the settings again."""
         if recheck:
             self.home.clearProperty(RECHECK)
         osd, look = self.osd, self.read_settings()
@@ -797,7 +746,7 @@ class FilmColour:
         self.show()
 
     def player_colour(self, now):
-        """The playing video's colour (player_rgb), once: that of its clearlogo, else the default."""
+        """The playing video's colour, once per video: that of its logo, else the default."""
         if self.player_rgb:
             return
         waited, colour = now - self.played_at, None
@@ -812,8 +761,7 @@ class FilmColour:
             self.player_rgb = NEUTRAL if colour in (None, NO_COLOUR) else colour
 
     def read(self, picture):
-        """Have the colour of a logo read in a thread: Kodi may take seconds to load it, and the loop must not wait. True
-        until it is there (or none could be found)."""
+        """Has the colour of a logo read in a thread, as Kodi may take seconds to load it. True until it is there."""
         for done in list(self.found):
             self.cache.learn(done, self.found.pop(done))
             self.reading.discard(done)
@@ -832,7 +780,7 @@ class FilmColour:
             self.found[picture] = colour
 
     def update(self, values, now):
-        """values: what the loop read for LABELS; returns True while something moves (the loop then ticks fast)."""
+        """values: what the loop read for LABELS. True while something moves."""
         values, tints, opened = values[:-2], values[-2:-1], ''.join(values[-1:])
         if opened != self.opened:
             self.opened, self.opened_at, self.once_logo = opened, now, None
@@ -845,21 +793,21 @@ class FilmColour:
         return self.tints(tints, still, now) or busy
 
     def accent(self, values, logo, now):
-        """logo: the clearlogo on screen, on the info page the one of this opening."""
+        """logo: the one on screen, on the info page that of this opening."""
         plain, page, value = '', '', None
         if values:
             plain, page = values[0], values[1]
-        still = plain == 'menu' or page == 'wait'  # a dialog over any page, or a title still to come: nothing changes
-        default = False  # the page has the chosen accent
+        still = plain == 'menu' or page == 'wait'
+        default = False
         if still:
             plain = ''
         elif page == 'info' and logo:
             value = LOGO + logo
         elif page == 'info' and now - self.opened_at < ONCE_WAIT:
-            still, plain = True, ''  # its logo may still come: the colour stays until then
+            still, plain = True, ''  # its logo may still come
         elif page in ('info', 'person', 'song'):
             default = True
-        elif values and page in ('1', ''):  # Home
+        elif values and page in ('1', ''):
             value = LOGO + logo if logo else ''
         rgb = None
         current = playing_file(self.player)
@@ -870,7 +818,7 @@ class FilmColour:
         else:
             self.played_file, self.played_logo, self.player_rgb = '', '', None
         pending = False
-        player = bool(self.player_rgb) and page == 'player' and not still  # the video is in front: its colour
+        player = bool(self.player_rgb) and page == 'player' and not still
         if player:
             rgb, plain, self.seen = self.player_rgb, '', None
         elif default:
@@ -882,7 +830,7 @@ class FilmColour:
         else:
             if value != self.seen and not still:
                 self.seen, self.since, self.seen_rgb, self.done = value, now, None, value is None
-            if self.seen is not None and not self.done:  # under a dialog too: that of the title focused just before it opened
+            if self.seen is not None and not self.done:  # under a dialog too: that of the title focused before it opened
                 known = self.cache.get(self.seen) if self.seen else None
                 rested = now - self.since
                 if self.seen:
@@ -892,7 +840,7 @@ class FilmColour:
                 if rested < settle:
                     pending = True
                 elif self.seen and not known and not self.cache.broken and self.read(self.seen):
-                    pending = rested < TINT_WAIT  # after that it is still taken, but not looked for with every frame
+                    pending = rested < TINT_WAIT  # after that it is still taken, but not waited for
                 else:
                     rgb, self.done = known or (self.cache.get(self.seen) if self.seen else None), True
                     if not rgb or rgb == NO_COLOUR:
@@ -904,7 +852,7 @@ class FilmColour:
             self.from_player = True
         elif rgb:
             self.page_rgb, self.from_player = rgb, False
-        elif self.from_player and not still and not pending:  # left the video for a page without a colour: the last page's again
+        elif self.from_player and not still and not pending:  # back from the video on a page without a colour
             rgb, self.from_player = self.page_rgb or NEUTRAL, False
         osd_film = self.player_rgb if current else None if page == 'song' else self.osd_film
         if osd_film != self.osd_film:
@@ -915,7 +863,7 @@ class FilmColour:
         was = self.plain
         if plain == '1':
             self.plain = was or not pending
-        elif not still and rgb:  # not before the new item's colour is known: no flash of the last film's
+        elif not still and rgb:  # not before the new item's colour is known
             self.plain = False
         if values and not still:
             self.ground_on = page in ('', 'song')

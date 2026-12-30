@@ -3,26 +3,23 @@
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff000000</backgroundcolor>
-	<!-- district_home.py pauses TMDb Helper while Home rests: never start paused (e.g. after a crash) -->
+	<!-- never start paused, for example after a crash -->
 	<onload>ClearProperty(TMDbHelper.ServicePause,home)</onload>
-	<!-- District: the full premiere date in the hero / info year chip by default. Earlier versions switched on
-	     "year only" once (district.defaults); undo that once, after that the setting is the user's again -->
+	<!-- once: undo "year only" set by earlier versions -->
 	<onload condition="!Skin.HasSetting(district.defaults2)">Skin.Reset(district.pill.yearonly)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults2)">Skin.SetBool(district.defaults2)</onload>
-	<!-- District defaults, set once: no snow; of the new genre / ends-at chips the spotlight keeps what the former
-	     switch (district.hero.endchip) showed -->
+	<!-- once: defaults for snow and the spotlight's info line -->
 	<onload condition="!Skin.HasSetting(district.defaults3)">Skin.SetBool(district.nosnow)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults3) + !Skin.HasSetting(district.hero.endchip)">Skin.SetBool(district.hero.hide.end)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults3) + Skin.HasSetting(district.hero.endchip)">Skin.SetBool(district.hero.hide.genre)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults3)">Skin.Reset(district.hero.endchip)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults3)">Skin.SetBool(district.defaults3)</onload>
-	<!-- District: Cycle fanart (Skin settings > Display > Background) on by default, once -->
+	<!-- once: Cycle fanart on -->
 	<onload condition="!Skin.HasSetting(district.defaults4) + String.IsEmpty(Skin.String(district.fanart.cycle))">Skin.SetString(district.fanart.cycle,on)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults4)">Skin.SetBool(district.defaults4)</onload>
-	<!-- the default colours, District (a dark blue) and for the OSDs and the seek bar black, are stored with the colours derived from them (district_ground.py); a
-	     background without a colour but with a version is the chosen grey -->
+	<!-- the default colours and those derived from them (district_ground.py) -->
 	<onload condition="String.IsEmpty(Skin.String(district.osdbg.colour)) | String.IsEmpty(Skin.String(district.mosdbg.colour)) | String.IsEmpty(Skin.String(district.seekbg.colour)) | [String.IsEmpty(Skin.String(district.bg.colour)) + String.IsEmpty(Skin.String(district.bg.version))]">RunScript(special://skin/scripts/district_ground.py,refresh)</onload>
-	<!-- the seek bar has settings of its own: once those of the Video OSD, which it followed until then -->
+	<!-- once: the seek bar takes over the settings of the Video OSD -->
 	<onload condition="!Skin.HasSetting(district.defaults5) + Skin.HasSetting(district.osd.text)">Skin.SetBool(district.seek.text)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults5) + Skin.HasSetting(district.osd.notitle)">Skin.SetBool(district.seek.notitle)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults5) + Skin.HasSetting(district.osd.noslogan)">Skin.SetBool(district.seek.noslogan)</onload>
@@ -30,7 +27,7 @@
 	<onload condition="!Skin.HasSetting(district.defaults5) + String.IsEqual(Skin.String(district.osd.corner),weather)">Skin.SetString(district.seek.corner,weather)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults5) + String.IsEqual(Skin.String(district.osd.time),left)">Skin.SetString(district.seek.time,left)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults5)">Skin.SetBool(district.defaults5)</onload>
-	<!-- the music OSD too -->
+	<!-- once: the Music OSD takes over the settings of the Video OSD -->
 	<onload condition="!Skin.HasSetting(district.defaults6) + String.IsEqual(Skin.String(district.osd.corner),clock)">Skin.SetString(district.mosd.corner,clock)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults6) + String.IsEqual(Skin.String(district.osd.corner),weather)">Skin.SetString(district.mosd.corner,weather)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults6) + String.IsEqual(Skin.String(district.osd.time),left)">Skin.SetString(district.mosd.time,left)</onload>
@@ -38,30 +35,26 @@
 	<onload condition="!Skin.HasSetting(district.defaults6) + String.IsEqual(Skin.String(district.osdhide),3)">Skin.SetString(district.mosd.hide,3)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults6) + String.IsEqual(Skin.String(district.osdhide),10)">Skin.SetString(district.mosd.hide,10)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults6)">Skin.SetBool(district.defaults6)</onload>
-	<!-- ratings: the chosen ones (6 at most) in the first places, awards last (once; again after a reset of the skin settings) -->
+	<!-- once: the chosen ratings to the first places -->
 	<onload condition="!Skin.HasSetting(district.rating.places)">RunScript(special://skin/scripts/district_slots.py,rating:migrate)</onload>
-	<!-- a saved main menu order from before a button was added: complete it (district_slots.py, nav_order) -->
+	<!-- complete a menu order saved before a button was added -->
 	<onload condition="[!String.IsEmpty(Skin.String(district.nav.1)) + String.IsEmpty(Skin.String(district.nav.17))] | String.IsEqual(Skin.String(district.nav.1),search) | String.IsEqual(Skin.String(district.nav.2),search) | String.IsEqual(Skin.String(district.nav.3),search) | String.IsEqual(Skin.String(district.nav.4),search) | String.IsEqual(Skin.String(district.nav.5),search) | String.IsEqual(Skin.String(district.nav.6),search) | String.IsEqual(Skin.String(district.nav.7),search) | String.IsEqual(Skin.String(district.nav.8),search) | String.IsEqual(Skin.String(district.nav.9),search)">RunScript(special://skin/scripts/district_slots.py,menu:migrate)</onload>
-	<!-- the same for the rows of the info page, from before the cast had a place -->
+	<!-- complete a row order of the info page saved before the cast had a place -->
 	<onload condition="$EXP[DS_InfoOld]">RunScript(special://skin/scripts/district_slots.py,info:pack)</onload>
-	<!-- the cards are always at 50 %: what their earlier slider left goes -->
+	<!-- remove settings that no longer exist (down to the buttons' opacity) -->
 	<onload condition="!String.IsEmpty(Skin.String(district.home.cardalpha.hex))">Skin.Reset(district.home.cardalpha.hex)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.home.cardalpha))">Skin.Reset(district.home.cardalpha)</onload>
-	<!-- text under the images is chosen per widget: what the setting for all of them left goes -->
 	<onload condition="Skin.HasSetting(district.home.postertext)">Skin.Reset(district.home.postertext)</onload>
 	<onload condition="Skin.HasSetting(district.home.hidelandtext)">Skin.Reset(district.home.hidelandtext)</onload>
-	<!-- the stars take the last place of the second row of the info line (district_slots.py, pill:stars) -->
+	<!-- the stars take the last place of the second row -->
 	<onload condition="Skin.HasSetting(district.hero.show.stars) + $EXP[Dlg_PBSet4]">RunScript(special://skin/scripts/district_slots.py,pill:pack)</onload>
-	<!-- the second row of the info line has four places: with all five entries on, the end time goes -->
+	<!-- the second row has four places: with five entries on, the end time goes -->
 	<onload condition="!Skin.HasSetting(district.hero.hide.runtime) + !Skin.HasSetting(district.hero.hide.age) + !Skin.HasSetting(district.hero.hide.year) + !Skin.HasSetting(district.hero.hide.genre) + !Skin.HasSetting(district.hero.hide.end)">Skin.SetBool(district.hero.hide.end)</onload>
-	<!-- the Video OSD is always at 100 %: what its earlier slider left goes -->
 	<onload condition="!String.IsEmpty(Skin.String(district.osd.alpha.hex))">Skin.Reset(district.osd.alpha.hex)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.osd.alpha))">Skin.Reset(district.osd.alpha)</onload>
-	<!-- the focus ring is always at 60 %, the colours at their full intensity: what their earlier settings left goes -->
 	<onload condition="!String.IsEmpty(Skin.String(district.ring.alpha))">Skin.Reset(district.ring.alpha)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.ring.alpha.hex))">Skin.Reset(district.ring.alpha.hex)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.colour.intensity))">Skin.Reset(district.colour.intensity)</onload>
-	<!-- progress bars and accents have no transparency of their own, buttons without the focus and badges one of 90-100 %: what earlier sliders left goes -->
 	<onload condition="!String.IsEmpty(Skin.String(district.own.bar.alpha))">Skin.Reset(district.own.bar.alpha)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.own.bar.clear))">Skin.Reset(district.own.bar.clear)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.own.accent.alpha))">Skin.Reset(district.own.accent.alpha)</onload>
@@ -70,7 +63,6 @@
 	<onload condition="!String.IsEmpty(Skin.String(district.own.btnoff.clear)) + Integer.IsLess(Skin.String(district.own.btnoff.clear),90)">Skin.Reset(district.own.btnoff.clear)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.own.badge.clear)) + Integer.IsLess(Skin.String(district.own.badge.clear),90)">Skin.Reset(district.own.badge.alpha)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.own.badge.clear)) + Integer.IsLess(Skin.String(district.own.badge.clear),90)">Skin.Reset(district.own.badge.clear)</onload>
-	<!-- the buttons' opacity is fixed: what its earlier sliders left goes -->
 	<onload condition="!String.IsEmpty(Skin.String(district.btn.tint))">Skin.Reset(district.btn.tint)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.btn.tint.hex))">Skin.Reset(district.btn.tint.hex)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.btn.glass))">Skin.Reset(district.btn.glass)</onload>
@@ -78,26 +70,23 @@
 	<onload condition="!String.IsEmpty(Skin.String(district.btn.opacity))">Skin.Reset(district.btn.opacity)</onload>
 	<onload condition="!String.IsEmpty(Skin.String(district.btn.opacity.hex))">Skin.Reset(district.btn.opacity.hex)</onload>
 	<onload>SetProperty(TMDbHelper.WidgetContainer,9101,home)</onload>
-	<!-- TMDb Helper's image functions follow the skin settings (Display, Spotlight): crop for clearlogos (titles and the player), desaturate for watched heroes -->
+	<!-- TMDb Helper's image functions follow the skin settings -->
 	<onload condition="$EXP[DS_TMDbH] + [[$EXP[DS_LogoOn] | $EXP[DS_PlayerLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)]">Skin.SetBool(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[DS_LogoOn] + !$EXP[DS_PlayerLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
-	<!-- TMDb Helper's focus monitor, kept lean: no cast / crew / genre / studio lists
-	     (the skin reads none of them; hundreds of window properties per focused item otherwise), and no
-	     online ratings while the skin hides them -->
+	<!-- keep TMDb Helper's focus monitor lean: no lists the skin does not read -->
 	<onload condition="$EXP[DS_TMDbH] + [!Skin.HasSetting(TMDbHelper.DisableExtendedProperties)]">Skin.SetBool(TMDbHelper.DisableExtendedProperties)</onload>
 	<onload condition="$EXP[DS_TMDbH] + [Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)]">Skin.SetBool(TMDbHelper.DisableRatings)</onload>
 	<onload condition="!Skin.HasSetting(district.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onload>
 	<onload condition="$EXP[DS_TMDbH] + [$EXP[DS_DesatOn] + !Skin.HasSetting(TMDbHelper.EnableDesaturate)]">Skin.SetBool(TMDbHelper.EnableDesaturate)</onload>
 	<onload condition="!$EXP[DS_DesatOn] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
 	<onload condition="$EXP[DS_DesatOn]">SetProperty(TMDbHelper.Desaturate.SourceImage,Art(fanart)||Art(tvshow.fanart),home)</onload>
-	<!-- TMDb Helper's service (focus monitor: online ratings + borrowed colour) only runs while the skin needs it -->
+	<!-- TMDb Helper's service runs only while the skin needs it -->
 	<onload condition="$EXP[DS_TMDbH] + [!Skin.HasSetting(TMDbHelper.Service)]">Skin.SetBool(TMDbHelper.Service)</onload>
-	<!-- other windows must not inherit Home's container id (TMDb Helper reads it globally) -->
+	<!-- TMDb Helper reads Home's container id globally: other windows must not inherit it -->
 	<onload condition="!$EXP[DS_TMDbH] + Skin.HasSetting(TMDbHelper.Service)">Skin.Reset(TMDbHelper.Service)</onload>
 	<onload condition="!$EXP[DS_TMDbH] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onload>
 	<onload condition="!$EXP[DS_TMDbH] + Skin.HasSetting(TMDbHelper.EnableDesaturate)">Skin.Reset(TMDbHelper.EnableDesaturate)</onload>
-	<!-- Cycle fanart (Includes_District.xml, DS_FanartCycleOn): TMDb Helper's blur with Art(fanart{x}). District: always on with
-	     TMDb Helper, at its full size (480, radius 60: the lowest level of district.blurbg.blur; TMDb Helper reads these when Kodi starts) -->
+	<!-- TMDb Helper reads these when Kodi starts -->
 	<onload condition="$EXP[DS_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onload>
 	<onload condition="$EXP[DS_TMDbH] + !$EXP[DS_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)|Art(tvshow.fanart)|Property(fanart)||PicturePath,home)</onload>
 	<onload condition="$EXP[DS_TMDbH] + !String.IsEqual(Skin.String(TMDbHelper.Blur.Size),480)">Skin.SetString(TMDbHelper.Blur.Size,480)</onload>
@@ -105,33 +94,29 @@
 	<onload condition="$EXP[DS_TMDbH] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onload>
 	<onload condition="!$EXP[DS_TMDbH] + Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.Reset(TMDbHelper.EnableBlur)</onload>
 	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
-	<!-- second page (Next Up, own rows): loads once the spotlight is there (district_home.py sets
-	     district.home.rows; the alarm only in case the script does not run). Kept when Home was left from a
-	     row there, so the focus finds that row again -->
+	<!-- second page: loads once the spotlight is there; the alarm is only for when the script does not run -->
 	<onload condition="String.IsEmpty(Window(Home).Property(district.home.keeprows))">ClearProperty(district.home.rows,home)</onload>
 	<onload condition="String.IsEmpty(Window(Home).Property(district.home.keeprows))">CancelAlarm(district_rows,true)</onload>
 	<onload condition="String.IsEmpty(Window(Home).Property(district.home.keeprows))">AlarmClock(district_rows,SetProperty(district.home.rows,1,home),00:06,silent)</onload>
 	<onunload condition="$EXP[Home_RowsFocus]">SetProperty(district.home.keeprows,1,home)</onunload>
 	<onunload condition="!$EXP[Home_RowsFocus]">ClearProperty(district.home.keeprows,home)</onunload>
-	<!-- left with a widget (not the menu): the library fades in slowly then (Anim_PageOpen) -->
+	<!-- the library fades in slowly after a widget -->
 	<onunload condition="Control.HasFocus(9140) | $EXP[Home_RowsFocus]">SetProperty(district.home.widget,1,home)</onunload>
 	<onunload condition="!Control.HasFocus(9140) + ![$EXP[Home_RowsFocus]]">ClearProperty(district.home.widget,home)</onunload>
-	<!-- one loop for spotlight rotation, award counts and the TMDb cache (ratings, trailer) -->
-	<!-- the colour loop and the Home loop (district_service.py: one Python instance for the session) -->
 	<include content="DS_PyRun"><param name="task" value="home"/></include>
-	<!-- the OSDs and the seek bar have colours of their own: once those of the interface, which they followed until then (sets district.defaults8) -->
+	<!-- once: the OSDs and the seek bar take over the colours of the interface -->
 	<onload condition="!Skin.HasSetting(district.defaults8)">RunScript(special://skin/scripts/district_owncolour.py,split)</onload>
-	<!-- the ratings of the Video OSD have a setting of their own for the colour: once that of Home, which they followed until then -->
+	<!-- once: the Video OSD takes over the rating colours of Home -->
 	<onload condition="!Skin.HasSetting(district.defaults9) + Skin.HasSetting(district.ratings.color)">Skin.SetBool(district.osd.ratings.color)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults9)">Skin.SetBool(district.defaults9)</onload>
-	<!-- back from an own menu item: focus its pill again (the property holds the pill's control id) -->
+	<!-- back from an own menu item: focus it again -->
 	<onload condition="!String.IsEmpty(Window(Home).Property(district.custommenu))">SetFocus($INFO[Window(Home).Property(district.custommenu)])</onload>
 	<onload>ClearProperty(district.custommenu,home)</onload>
 	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(special://skin/scripts/district_slots.py,probe)</onload>
 	<controls>
-		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<!-- must come first: everything below reads these flags -->
 		<include>VidInfo_RatingFlags</include>
-		<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+		<!-- keep it visible: Kodi does not load hidden containers -->
 		<control type="list" id="9102">
 			<left>-20</left>
 			<top>-20</top>
@@ -142,11 +127,10 @@
 			<content target="videos" limit="1">$VAR[Home_HeroRatingsPath]</content>
 		</control>
 		<include>Home_Background</include>
-		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
 			<include>Home_DataLists</include>
-			<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+			<!-- keep it visible: Kodi does not load hidden containers -->
 			<control type="list" id="9157">
 				<left>-20</left>
 				<top>-20</top>
@@ -157,7 +141,6 @@
 				<content target="videos" limit="1">$VAR[Home_TrailerFetch]</content>
 			</control>
 			<include>Home_GridCounters</include>
-			<!-- the spotlight stays; only the rows below it scroll (Home_RowsPageAnim) -->
 			<include>BlurBg_Home</include>
 			<control type="group">
 				<include>Home_RowsPageAnim</include>

@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Building blocks for the remaining windows (PVR, files, weather, games, ...). -->
 <includes>
-	<!-- constants -->
 	<constant name="misc_nav1_top">118</constant>
 	<constant name="misc_nav2_top">177</constant>
 	<constant name="misc_pvr_top">252</constant>
 	<constant name="misc_pvr_list_h">748</constant>
 	<constant name="misc_col_w">1264</constant>
 	<constant name="misc_menu_w">400</constant>
-	<!-- variables -->
 	<variable name="Misc_PVRMedium">
 		<value condition="!String.IsEmpty(Window.Property(IsRadio))">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[19020]</value>
@@ -41,7 +38,6 @@
 		<value condition="!String.IsEmpty(ListItem.StartTime)">$INFO[ListItem.StartDate,,  ·  ]$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, - ,]$INFO[ListItem.Genre,  ·  ,]</value>
 		<value>$INFO[ListItem.Date]$INFO[ListItem.Duration,  ·  ,]$INFO[ListItem.Genre,  ·  ,]</value>
 	</variable>
-	<!-- small pieces -->
 	<include name="Misc_HiddenLabel">
 		<param name="id"/>
 		<definition>
@@ -111,7 +107,6 @@
 					<left>16</left>
 					<top>0</top>
 					<width>820</width>
-					<!-- whole rows only (10 x 76): the last one ends as far from the card's edge as the rows do at the side -->
 					<height>760</height>
 					<onup>$PARAM[list]</onup>
 					<ondown>$PARAM[list]</ondown>
@@ -307,7 +302,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- weather: one fact on a tile (334x80): icon, caption, value -->
 	<include name="Misc_WeatherTile">
 		<definition>
 			<control type="group">
@@ -419,7 +413,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the pictures have three buttons more: without the method, so that they end before the counter -->
 	<variable name="Misc_SortLabel">
 		<value condition="Window.IsActive(pictures) + !$EXP[DS_AddonsPage]">$LOCALIZE[31010]</value>
 		<value>$LOCALIZE[31010]: $INFO[Container.SortMethod]</value>
@@ -537,18 +530,17 @@
 			</focusedlayout>
 		</definition>
 	</include>
-	<!-- media list window -->
 	<include name="Misc_MediaWindow">
 		<param name="title"/>
 		<param name="sub"/>
 		<param name="extra">Misc_None</param>
-		<!-- as a second page of a library window (Misc_AddonsPage): own ids, Kodi's sort buttons are there already -->
+		<!-- as a second page of a library window it needs own ids -->
 		<param name="list">50</param>
 		<param name="bar">9000</param>
 		<param name="when">true</param>
 		<param name="sort">true</param>
 		<definition>
-			<!-- no DS_Background here: the window draws it itself, outside the content that fades -->
+			<!-- no DS_Background here: the window draws it, outside the content that fades -->
 			<include content="DS_TopBar">
 				<param name="title" value="$PARAM[title]"/>
 				<param name="sub" value="$PARAM[sub]"/>
@@ -599,7 +591,7 @@
 				<width>1120</width>
 				<height>60</height>
 				<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
-				<!-- below the ".." (back) row the list keeps in an empty folder, as in the video and music views -->
+				<!-- below the ".." row of an empty folder -->
 				<animation effect="slide" start="0,0" end="0,90" time="0" condition="Container.HasParent + Control.IsVisible($PARAM[list])">Conditional</animation>
 				<control type="label">
 					<left>0</left>
@@ -614,7 +606,6 @@
 			<include condition="$PARAM[sort]">Misc_HiddenSortControls</include>
 		</definition>
 	</include>
-	<!-- the add-ons of one kind in the video / music window -->
 	<include name="Misc_AddonsPage">
 		<param name="title"/>
 		<param name="extra"/>
@@ -701,7 +692,6 @@
 			<param name="kind" value="image"/>
 		</include>
 	</include>
-	<!-- PVR -->
 	<include name="Misc_PVRAreaButton">
 		<definition>
 			<control type="button" id="$PARAM[id]">
@@ -727,7 +717,7 @@
 		<param name="show_group">false</param>
 		<param name="options">Misc_None</param>
 		<definition>
-			<!-- no DS_Background here: the window draws it itself, outside the content that fades -->
+			<!-- no DS_Background here: the window draws it, outside the content that fades -->
 			<include content="DS_TopBar">
 				<param name="title" value="$VAR[Misc_PVRMedium]  ·  $PARAM[title]"/>
 				<param name="sub" value="$PARAM[group_label]"/>
@@ -867,8 +857,6 @@
 	</include>
 	<include name="Misc_PVRRowLayouts">
 		<param name="width">1080</param>
-		<!-- row height; the focus highlight is inset by pad at top and bottom (hl_h = row_h - 2 x pad) -->
-		<!-- progress under a row starts and ends where the highlight's rounding ends (rule_w = width - 2 x rule_x) -->
 		<param name="rule_w">1048</param>
 		<param name="row_h">list_row_h</param>
 		<param name="pad">0</param>
@@ -878,7 +866,6 @@
 		<param name="label">$INFO[ListItem.Label]</param>
 		<param name="label2">$INFO[ListItem.Label2]</param>
 		<param name="progress">false</param>
-		<!-- where the label ends, seen from the right, and the width of label2 -->
 		<definition>
 			<itemlayout width="$PARAM[width]" height="$PARAM[row_h]" infoupdate="1000">
 				<control type="label">
@@ -925,7 +912,7 @@
 					<width>$PARAM[rule_w]</width>
 					<height>3</height>
 					<info>ListItem.Progress</info>
-					<!-- thin track: the 4 px pill keeps round ends at 3 px (the default 12 px pill turns into points) -->
+					<!-- 4 px pill: the default one loses its round ends at this height -->
 					<texturebg border="2,0,2,0" colordiffuse="$VAR[DS_Line2]">district/track_4.png</texturebg>
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[DS_Bar]">district/track_4.png</midtexture>
 					<visible>$PARAM[progress]</visible>
@@ -1036,7 +1023,7 @@
 					<width>$PARAM[rule_w]</width>
 					<height>3</height>
 					<info>ListItem.Progress</info>
-					<!-- thin track: the 4 px pill keeps round ends at 3 px (the default 12 px pill turns into points) -->
+					<!-- 4 px pill: the default one loses its round ends at this height -->
 					<texturebg border="2,0,2,0" colordiffuse="$VAR[DS_Line2]">district/track_4.png</texturebg>
 					<midtexture border="2,0,2,0" colordiffuse="$VAR[DS_Bar]">district/track_4.png</midtexture>
 					<visible>$PARAM[progress]</visible>
@@ -1176,7 +1163,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- beside the list (its card: 120-1200, 238-1016): a card with the channel's logo, below it one with the text -->
 	<variable name="Misc_PVRSymbol">
 		<value condition="ListItem.IsParentFolder">district/icons/back_xl.png</value>
 		<value condition="ListItem.IsFolder">district/icons/folder_xl.png</value>
@@ -1184,10 +1170,8 @@
 	</variable>
 	<expression name="Misc_PVRPlotOnline">[Window.IsActive(tvchannels) | Window.IsActive(tvguide) | Window.IsActive(tvrecordings) | Window.IsActive(tvtimers) | Window.IsActive(tvtimerrules) | Window.IsActive(tvsearch)] + $EXP[DS_TMDbH] + !ListItem.IsParentFolder + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Plot))</expression>
 	<expression name="Misc_PVRHasPlot">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.PlotOutline) | $EXP[Misc_PVRPlotOnline]</expression>
-	<!-- recordings and timers have the disk space or the next timer in this place (their window files) -->
 	<expression name="Misc_PVRHasNext">!String.IsEmpty(ListItem.NextTitle) + !Window.IsActive(tvrecordings) + !Window.IsActive(tvtimers) + !Window.IsActive(tvtimerrules) + !Window.IsActive(radiorecordings) + !Window.IsActive(radiotimers) + !Window.IsActive(radiotimerrules)</expression>
 	<expression name="Misc_PVRFacts">!String.IsEmpty(ListItem.StartTime) + !String.IsEmpty(ListItem.EndTime)</expression>
-	<!-- the station's description, else the one TMDb Helper finds by the title -->
 	<variable name="Misc_PVRPlot">
 		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
 		<value condition="!String.IsEmpty(ListItem.PlotOutline)">$INFO[ListItem.PlotOutline]</value>
@@ -1218,7 +1202,6 @@
 					<texture background="true">$INFO[ListItem.Icon]</texture>
 					<visible>![String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</visible>
 				</control>
-				<!-- no logo (a folder of recordings ...): a symbol -->
 				<control type="image">
 					<left>232</left>
 					<top>83</top>
@@ -1292,7 +1275,6 @@
 						<width>512</width>
 						<height>4</height>
 					</control>
-					<!-- as many lines of 35 as fit above "next" -->
 					<control type="textbox">
 						<width>512</width>
 						<height>180</height>
@@ -1329,7 +1311,6 @@
 						<visible>![$EXP[Misc_PVRHasPlot]] + ![$EXP[Misc_PVRFacts]]</visible>
 					</control>
 				</control>
-				<!-- no description: start, end and length in its place, and more about what comes next -->
 				<control type="group">
 					<left>24</left>
 					<top>196</top>
@@ -1493,7 +1474,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- weather -->
 	<include name="Misc_WeatherDay">
 		<definition>
 			<item>
@@ -1518,7 +1498,6 @@
 			</item>
 		</definition>
 	</include>
-	<!-- games -->
 	<include name="Misc_GameControllers">
 		<control type="group">
 			<centerleft>50%</centerleft>
@@ -2007,8 +1986,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- programme guide: rows 66 high (9 fill the grid), the programme blocks and the focus bar 64 high and 1 px inside (air between the channels);
-	     infoupdate on the channel / ruler layouts, so their colours follow the accent (without it they kept the one they were first drawn in) -->
+	<!-- infoupdate, so the colours follow the accent -->
 	<include name="Misc_EPGLayouts">
 		<rulerlayout height="45" width="238" infoupdate="200">
 			<control type="image">

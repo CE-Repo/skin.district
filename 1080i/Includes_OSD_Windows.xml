@@ -1,17 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The windows of playback, built from the parts of the Video OSD (Includes_OSD_District.xml): head, badges, cards, side panel, volume. -->
 <includes>
 	<expression name="DSOSD_VolumeShown">Window.IsVisible(volumebar) | Window.IsVisible(sliderdialog)</expression>
-	<!-- a panel at the right beside the title: settings, stream choice, subtitle search. The Video OSD keeps its buttons below it -->
 	<expression name="OSD_SidePanel">[Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(osdcmssettings) | Window.IsVisible(subtitlesearch) | [Window.IsVisible(selectdialog) + Window.IsActive(fullscreenvideo)]] + !Window.IsVisible(sliderdialog)</expression>
-	<!-- what lies at the bottom makes room for the volume and the offset -->
 	<include name="Anim_VolumeAway">
 		<param name="when">true</param>
 		<definition>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" condition="[$EXP[DSOSD_VolumeShown]] + [$PARAM[when]]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- the first badge of a window, in the accent colour -->
 	<include name="DSOSD_Lead">
 		<param name="label"></param>
 		<param name="visible">true</param>
@@ -46,7 +42,6 @@
 			</include>
 		</definition>
 	</include>
-	<!-- badges below the title beside a side panel: picture and sound only -->
 	<include name="DSOSD_BadgesSide">
 		<include condition="Skin.HasSetting(district.osd.badgesup)">DSOSD_BadgesTech</include>
 	</include>
@@ -75,7 +70,6 @@
 			<top>0</top>
 			<width>1510</width>
 			<height>36</height>
-			<!-- "Paused" fades in before the others, as in the Video OSD -->
 			<include>Anim_LeadRoom</include>
 			<orientation>horizontal</orientation>
 			<itemgap>10</itemgap>
@@ -100,7 +94,6 @@
 				<top>0</top>
 				<width>1510</width>
 				<height>36</height>
-				<!-- "Paused" fades in before the others, as in the Video OSD -->
 				<include>Anim_LeadRoom</include>
 				<orientation>horizontal</orientation>
 				<itemgap>10</itemgap>
@@ -191,18 +184,14 @@
 			</include>
 		</control>
 	</include>
-	<!-- a stream list of one or two rows leaves the top line free: time and weather stay, in one line (DSOSD_Clock) -->
 	<expression name="DSOSD_StreamsLow">$EXP[DSOSD_StreamsOpen] + ![$EXP[DSOSD_StreamsTall]]</expression>
-	<!-- time and weather, at the right edge of the card, the symbol's top level with that of the cover; or in a lower line
-	     (DSOSD_ClockLine). With both the weather stands smaller below the time; without a logo (DSOSD_ClockRow) before
-	     it. crowded: the window has a line of ratings, where they stand without any title (DSOSD_NextUp) -->
+	<!-- crowded: the window has a line of ratings -->
 	<include name="DSOSD_Clock">
 		<param name="crowded">false</param>
 		<param name="when">true</param>
 		<definition>
 			<control type="group">
 				<visible>$PARAM[when]</visible>
-				<!-- without any title only above a low stream list: DSOSD_NextUp is gone then -->
 				<animation type="Conditional" condition="[$PARAM[crowded]] + $EXP[DSOSD_NoTitle] + ![$EXP[DSOSD_StreamsLow]]" reversible="true">
 					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 				</animation>
@@ -222,8 +211,6 @@
 						<param name="stack" value="!$EXP[DSOSD_ClockRow]"/>
 					</include>
 				</control>
-				<!-- the weather below the time gives way to the one before it above a low stream list, and comes back; the time stays
-				     where it is -->
 				<control type="group">
 					<animation type="Conditional" condition="$EXP[DSOSD_StreamsOpen]" reversible="true">
 						<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
@@ -258,13 +245,12 @@
 			</control>
 		</definition>
 	</include>
-	<!-- before weather and time in a line (DSOSD_ClockLine): what goes on, with its symbol -->
 	<include name="DSOSD_StateParts">
 		<!-- paused: "Paused" among them; the seek bar goes without -->
 		<param name="paused">true</param>
 		<definition>
 			<include content="DS_Nest" condition="$PARAM[paused]">
-				<!-- "Paused" is always there and only fades: at the outer end its empty place does no harm -->
+				<!-- always there and only fades: at the outer end its empty place does no harm -->
 				<control type="image">
 					<top>8</top>
 					<width>26</width>
@@ -312,15 +298,13 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the same at the end of a lower line, where the window has one. stack: false where there is no room for the second line: weather |
-	     time. when: its visibility -->
+	<!-- stack: false where there is no room for a second line -->
 	<include name="DSOSD_ClockLine">
 		<param name="top">774</param>
-		<!-- the line between time and weather. Kodi rounds to whole pixels: where it lies decides how thick it gets in a scaled window -->
+		<!-- its place decides how thick it gets in a scaled window: Kodi rounds to whole pixels -->
 		<param name="rule_top">23</param>
 		<param name="stack">true</param>
 		<param name="when">true</param>
-		<!-- what shows; the seek bar has a choice of its own -->
 		<param name="weather">$EXP[DSOSD_ShowWeather]</param>
 		<param name="clock">$EXP[DSOSD_ShowClock]</param>
 		<param name="both">$EXP[DSOSD_ShowBoth]</param>
@@ -354,7 +338,6 @@
 			</include>
 		</definition>
 	</include>
-	<!-- the weather below the time. top: 20 px below that of the time's line -->
 	<include name="DSOSD_WeatherBelow">
 		<param name="rule_top">23</param>
 		<param name="when">true</param>
@@ -366,7 +349,6 @@
 				<width>$PARAM[width]</width>
 				<height>54</height>
 				<visible>[$PARAM[when]] + [$PARAM[both]]</visible>
-				<!-- a little shorter than symbol and time -->
 				<control type="image">
 					<right>0</right>
 					<top>$PARAM[rule_top]</top>
@@ -400,19 +382,14 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Skin settings > Video OSD (district.osd.corner), for music > Music OSD (district.mosd.corner): clock, weather or (unset) both; one of them always shows: without weather
-	     data the clock -->
+	<!-- clock, weather or (empty) both; without weather data the clock -->
 	<expression name="DSOSD_ShowWeather">$EXP[DS_HasWeather] + ![[!Player.HasAudio + String.IsEqual(Skin.String(district.osd.corner),clock)] | [Player.HasAudio + String.IsEqual(Skin.String(district.mosd.corner),clock)]]</expression>
 	<expression name="DSOSD_ShowClock">!$EXP[DS_HasWeather] | ![[!Player.HasAudio + String.IsEqual(Skin.String(district.osd.corner),weather)] | [Player.HasAudio + String.IsEqual(Skin.String(district.mosd.corner),weather)]]</expression>
 	<expression name="DSOSD_ShowBoth">$EXP[DS_HasWeather] + [[!Player.HasAudio + String.IsEmpty(Skin.String(district.osd.corner))] | [Player.HasAudio + String.IsEmpty(Skin.String(district.mosd.corner))]]</expression>
-	<!-- Skin settings > Seek bar (district.seek.corner) -->
 	<expression name="DSOSD_SeekWeather">$EXP[DS_HasWeather] + !String.IsEqual(Skin.String(district.seek.corner),clock)</expression>
 	<expression name="DSOSD_SeekClock">!$EXP[DS_HasWeather] | !String.IsEqual(Skin.String(district.seek.corner),weather)</expression>
 	<expression name="DSOSD_SeekBoth">$EXP[DS_HasWeather] + String.IsEmpty(Skin.String(district.seek.corner))</expression>
-	<!-- the seek bar: when it ends, while nothing else goes on (a jump, fast forward ...) -->
-	<!-- Skin settings > Seek bar, off by default -->
 	<expression name="DSOSD_SeekEnd">Skin.HasSetting(district.seek.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
-	<!-- in the font of the clock -->
 	<include name="DSOSD_SeekEndText">
 		<definition>
 			<control type="image">
@@ -438,7 +415,6 @@
 		<param name="font">osd_clock</param>
 		<param name="clock_ink">$VAR[DS_IconInk]</param>
 		<param name="clock_text">$VAR[DS_BtnInk]</param>
-		<!-- what shows; the seek bar has a choice of its own -->
 		<param name="weather">$EXP[DSOSD_ShowWeather]</param>
 		<param name="clock">$EXP[DSOSD_ShowClock]</param>
 		<param name="both">$EXP[DSOSD_ShowBoth]</param>
@@ -484,7 +460,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the head of the windows that are not about a film: music, channel list, programme guide. As DSOSD_TitleBlock, with a square picture -->
 	<include name="DSOSD_Head">
 		<param name="top">540</param>
 		<param name="art">DSOSD_ArtMusic</param>
@@ -492,12 +467,11 @@
 		<param name="title"></param>
 		<param name="clock">true</param>
 		<param name="clock_when">true</param>
-		<!-- logo, notitle: instead of the title a logo or nothing; nocover: without the picture, what stands beside it moves to the edge -->
+		<!-- nocover: what stands beside the picture moves to the edge -->
 		<param name="logo">false</param>
 		<param name="logo_img"></param>
 		<param name="notitle">false</param>
 		<param name="nocover">false</param>
-		<!-- the title; with the clock beside it narrower -->
 		<param name="head_w">1438</param>
 		<definition>
 			<control type="group">
@@ -515,7 +489,6 @@
 						<texture diffuse="district/mask_cover_332.png" colordiffuse="$VAR[DS_BtnGlass]">common/white.png</texture>
 					</control>
 					<include>$PARAM[art]</include>
-					<!-- a fine edge, as around the cards: a dark cover would vanish in the gradient -->
 					<control type="image">
 						<left>-1</left>
 						<top>-1</top>
@@ -593,7 +566,6 @@
 			<texture background="true" fallback="district/osd_channel_sq.png">$INFO[Container(11).ListItem.Icon]</texture>
 		</control>
 	</include>
-	<!-- channel list and programme guide: what is in focus as the Video OSD shows a film, below it the list (id 11) as cards -->
 	<include name="DSOSD_PVRWindow">
 		<include content="DSOSD_Veil">
 			<param name="kind" value="Video"/>
@@ -670,7 +642,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- five cards fill the page (4 x 357 + 332); 12 px around each for the frame of the one in focus -->
 	<include name="DSOSD_Cards">
 		<param name="onup">noop</param>
 		<param name="ondown">noop</param>
@@ -816,7 +787,6 @@
 						<width>332</width>
 						<height>187</height>
 						<visible>Control.HasFocus(11)</visible>
-						<!-- the ring of the people cards; its corners fit the card's (radius 14) -->
 						<include content="DS_FocusRingImages">
 							<param name="r" value="14"/>
 						</include>
@@ -847,7 +817,6 @@
 			<label>$INFO[ListItem.StartTime]</label>
 		</control>
 	</include>
-	<!-- beside the title as the Video OSD shows it: a card at the right for a panel (DSOSD_PanelCard). Opened over the Video OSD everything stays where it is; without it the lines go down to the page's edge -->
 	<variable name="DSOSD_PanelTitle">
 		<value condition="Window.IsVisible(osdaudiosettings)">$LOCALIZE[31128]</value>
 		<value condition="Window.IsVisible(osdsubtitlesettings)">$LOCALIZE[31127]</value>
@@ -857,7 +826,6 @@
 		<param name="label"></param>
 		<param name="head">true</param>
 		<param name="head_top">372</param>
-		<!-- the panel's own card: from 20 px above its heading to just above the bar (836) -->
 		<param name="card_top">354</param>
 		<param name="card_h">482</param>
 		<definition>
@@ -865,10 +833,8 @@
 				<include content="Anim_VolumeAway">
 					<param name="when" value="!Window.IsVisible(videoosd)"/>
 				</include>
-				<!-- over the Video OSD its own card is there -->
 				<control type="group">
 					<visible>!Window.IsVisible(videoosd)</visible>
-					<!-- without the gradient: up to above the heading of the subtitle search, which is the highest of them -->
 					<animation type="Conditional" condition="$EXP[DSOSD_FullVideo] + Window.IsVisible(subtitlesearch)" reversible="true">
 						<effect type="slide" start="0,0" end="0,-90" time="0"/>
 					</animation>
@@ -900,7 +866,6 @@
 						<param name="color" value="$VAR[DS_InkBeside]"/>
 					</include>
 					<control type="group">
-						<!-- where the Video OSD has them -->
 						<animation effect="slide" end="0,-16" time="0" condition="Window.IsVisible(videoosd)">Conditional</animation>
 						<include>DSOSD_Bar</include>
 						<include>DSOSD_FilmRow</include>
@@ -922,7 +887,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a panel's card, on the card of the window: its edge and a faint ground -->
 	<include name="DSOSD_PanelCard">
 		<param name="top">354</param>
 		<param name="height">482</param>
@@ -941,7 +905,6 @@
 			</include>
 		</definition>
 	</include>
-	<!-- the place of a panel's own controls, measured as the Video OSD's -->
 	<include name="DSOSD_PanelPlace">
 		<top>62</top>
 		<animation effect="slide" end="0,70" time="0" condition="!Window.IsVisible(videoosd)">Conditional</animation>
@@ -949,7 +912,6 @@
 			<param name="when" value="!Window.IsVisible(videoosd)"/>
 		</include>
 	</include>
-	<!-- a value of the statistics, its name above; Long: two lines -->
 	<include name="DSOSD_Stat">
 		<param name="key"></param>
 		<param name="value"></param>
@@ -1011,7 +973,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the Video OSD's bar for the volume. knob_w: twice the width + 40 -->
+	<!-- knob_w: twice the width + 40 -->
 	<include name="DSOSD_VolumeBar">
 		<param name="left">page_margin</param>
 		<param name="top">958</param>
@@ -1041,7 +1003,6 @@
 				<height>10</height>
 				<visible>!Player.Muted</visible>
 				<include>Anim_FocusFill</include>
-				<!-- without the track below it: what has played is exactly the ground of "Paused" -->
 				<control type="progress">
 					<left>0</left>
 					<top>0</top>
@@ -1081,6 +1042,5 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the buttons of the Video OSD or the music OSD are on screen: the volume fits between them -->
 	<expression name="DSOSD_ButtonsShown">Window.IsVisible(musicosd) | [Window.IsVisible(videoosd) + [!$EXP[OSD_PanelOpen] | $EXP[OSD_SidePanel]]]</expression>
 </includes>

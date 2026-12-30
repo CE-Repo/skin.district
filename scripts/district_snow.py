@@ -1,12 +1,8 @@
-"""Christmas snow (Skin settings > Rain & snow): the days it snows.
-
+"""The days with Christmas snow.
 RunScript(special://skin/scripts/district_snow.py,pick)
 
-A short menu: first day, last day, or back to the default (1 December to 6 January). Kodi's date entry picks the day;
-its year is ignored, the range comes back every year. The days are stored as MMDD in Skin.String(district.snow.start)
-and Skin.String(district.snow.end) (both days included, a range may run over New Year, see DS_SnowSeason in
-Includes_District.xml), and the range as text for the settings row in Skin.String(district.snow.range).
-Nothing stored: the default range.
+Stored as MMDD in Skin.String(district.snow.start) and (district.snow.end), both days included; the range may run over
+New Year. (district.snow.range) is its text for the settings. Nothing stored: 1 December to 6 January.
 """
 import os
 import re
@@ -16,7 +12,7 @@ import time
 import xbmc
 import xbmcgui
 
-# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
@@ -27,12 +23,11 @@ END = 'district.snow.end'
 RANGE = 'district.snow.range'
 DEFAULT_START = '1201'
 DEFAULT_END = '0106'
-# skin strings (language/*/strings.po)
-S_FORMAT = 31191    # "{day} {month}": one day as shown, e.g. 1 Dec / 1. Dez.
+S_FORMAT = 31191    # "{day} {month}", e.g. 1 Dec / 1. Dez.
 S_FIRST = 31197     # "First day of snow"
 S_LAST = 31198      # "Last day of snow"
 S_DEFAULT = 31199   # "Default"
-S_RANGE = 31196     # "Snow from {start} to {end}" (the menu's heading)
+S_RANGE = 31196     # "Snow from {start} to {end}"
 # Kodi's short month names: 51 = Jan ... 62 = Dec
 MONTH_SHORT = 51
 DAYS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
@@ -53,7 +48,7 @@ def label(mmdd):
 
 
 def current():
-    """(start, end) as stored, or the default range when not both are set."""
+    """(start, end) as stored, or the default range."""
     start, end = valid(skin_string(START)), valid(skin_string(END))
     if start and end:
         return start, end
@@ -71,7 +66,7 @@ def store(start, end):
 
 
 def ask_day(heading, mmdd):
-    """Kodi's date entry, preset to the given day (this year); the chosen day as MMDD, or '' when cancelled."""
+    """Kodi's date entry, preset to the given day; the chosen day as MMDD, '' when cancelled."""
     preset = '%s/%s/%04d' % (mmdd[2:], mmdd[:2], time.localtime().tm_year)
     answer = xbmcgui.Dialog().numeric(1, heading, preset)
     numbers = re.findall(r'\d+', answer or '')

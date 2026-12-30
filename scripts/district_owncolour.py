@@ -1,15 +1,10 @@
-"""Colours of one's own for each kind of element, from Kodi's colour picker or typed as HEX: for the interface (Skin settings > Colours) and,
-apart from it, for the Video OSD, the music OSD and the seek bar (on their pages beside it).
-
+"""Own colours for each kind of element, from Kodi's colour picker or as HEX, for the interface, the Video OSD, the Music
+OSD and the seek bar.
 RunScript(special://skin/scripts/district_owncolour.py,<key>[,<osd|mosd|seek>])
 RunScript(special://skin/scripts/district_owncolour.py,split)
 
-key: one of KEYS. Stored as Skin.String(<PREFIXES><key>) (rrggbb) with its name (.name, empty for a HEX colour); without it the
-colour is Automatic, the default: that of the film, the background or the OSD (district_filmcolour.py). Includes_District.xml has
-it first in the variables of its kind. The colour is taken as it is; its opacity is that of the
-element or the one chosen for its kind (clearness).
-Derived from it: .text, the text on a button with the focus (unless btntext is set) or a highlighted badge, and .on, what stands on a mark or an accent, black or white.
-split (Home.xml, once): the OSDs start with the colours of the interface, which were theirs as well before.
+key: one of KEYS. Stored as Skin.String(<PREFIXES><key>) = rrggbb with .name, empty = Automatic; .text and .on: black
+or white text on it. split (Home.xml, once): the OSDs start with the colours of the interface.
 """
 import os
 import sys
@@ -26,17 +21,16 @@ from district_ground import AUTO_TILE, FAMILIES, HEX_TILE_EMPTY, MUTED  # noqa: 
 
 KEYS = {'btn': 31639, 'btntext': 31852, 'btnoff': 31640, 'icon': 31876, 'badge': 31819, 'ring': 31641, 'mark': 31642,
         'bar': 31643, 'nav': 31700, 'accent': 31701, 'text': 31028, 'rate': 31886}
-CLEAR = ('btn', 'btnoff', 'icon', 'badge', 'ring', 'mark', 'nav')  # those with a transparency of their own
+CLEAR = ('btn', 'btnoff', 'icon', 'badge', 'ring', 'mark', 'nav')  # those with a transparency
 PREFIXES = {'own': 'district.own.', 'osd': 'district.osdown.', 'mosd': 'district.mosdown.', 'seek': 'district.seekown.'}
 GROUPS = {'osd': 31146, 'mosd': 31235, 'seek': 31189}
-# own: also those the page no longer shows (btntext, icon, badge, bar, accent, text, rate): a colour chosen before still applies until it is reset
-# the colours each of them offers: what there is in it (SkinSettings.xml, Includes_District.xml DS_OwnSet_<key>)
+# the colours each of them offers. own: also those the page no longer shows, as a colour chosen before still applies
 OFFERED = {'own': tuple(KEYS), 'osd': tuple(key for key in KEYS if key != 'nav'),
            'mosd': ('btn', 'btntext', 'btnoff', 'icon', 'badge', 'bar', 'accent', 'text'), 'seek': ('icon', 'badge', 'bar', 'text')}
 SPLIT = 'district.defaults8'
 PARTS = ('', '.name', '.text', '.on')
-STRONG = 0.85        # the tiles: share of the most chroma sRGB has for the hue ...
-LIGHT = (0.88, 0.08)    # ... and the lightness and chroma of the light ones
+STRONG = 0.85        # share of the most chroma sRGB has for the hue
+LIGHT = (0.88, 0.08)    # lightness and chroma of the light tiles
 DARK, WHITE = '0e0e0e', 'ffffff'
 GREYS = [(31783, WHITE), (31334, 'b0b0b0'), (31635, '000000')]
 
@@ -47,7 +41,7 @@ def names(base):
 
 
 def clearness(group, key):
-    """The skin settings of its transparency (DialogColorPicker.xml, Dlg_PickClear): apart from the colour, Automatic keeps them."""
+    """The skin settings of its transparency."""
     return [PREFIXES[group] + key + part for part in ('.alpha', '.clear')] if key in CLEAR else []
 
 
@@ -119,7 +113,7 @@ def ask(base, heading):
 
 
 def tile(name, value, colour=''):
-    """An item of the picker and what its preview needs (Includes_Settings.xml, Dlg_PickPreview); without a colour: Automatic."""
+    """An item of the picker and what its preview needs (Dlg_PickPreview); without a colour: Automatic."""
     item = xbmcgui.ListItem(name, value, offscreen=True)
     if colour:
         item.setProperties({'rgb': colour, 'text': button_text(colour)})
@@ -129,10 +123,10 @@ def tile(name, value, colour=''):
 def pick(key, group='own'):
     base, heading = PREFIXES[group] + key, title(group, key)
     chosen = skin_string(base + '.clear') if key == 'btn' else ''
-    if chosen.isdigit() and int(chosen) < 50:  # from before its slider began at 50 % (Dlg_PickClear50)
+    if chosen.isdigit() and int(chosen) < 50:  # from before the slider began at 50 %
         builtin('Skin.SetString(%s.clear,50)' % base)
         builtin('Skin.SetString(%s.alpha,80)' % base)
-    if key in CLEAR and skin_string(base + '.alpha') == '00':  # from before 100 % was 01 (Dlg_PickClear): black was drawn white with it
+    if key in CLEAR and skin_string(base + '.alpha') == '00':  # from before 100 % was 01: black was drawn white with 00
         builtin('Skin.SetString(%s.alpha,01)' % base)
     if not hasattr(xbmcgui.Dialog, 'colorpicker'):
         ask(base, heading)

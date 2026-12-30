@@ -1,49 +1,13 @@
-"""Info dialog helper loop.
+"""Loops of the video info dialog (main) and the video library (videos), tasks of district_service.py.
 
-- Writes the first studio of the info dialog's item to Window(Home).Property(district.studio.first),
-  the first writer / director to Window(Home).Property(district.writer.first / district.director.first)
-  (each with a .src property: the full label).
-- Lazy loading on person pages: the rows "films", "TV shows" and "behind the camera" load page 1
-  (20 titles) at once; the next page is only asked for (Window(Home).Property(district.lazy.<row>))
-  once the focus comes within PREFETCH titles of the end of what is loaded. Includes_VideoInfo.xml
-  loads page N only while that property is >= N, for the person in Window(Home).Property(district.lazy.id).
+Info dialog: first studio, writer and director, the next page of a person's rows, reviews (a thread of their own), the
+focus when a row turns out empty, and the TMDb timeout after which the skin shows the Kodi rating.
 
-- TMDb timeout: when TMDb Helper has not answered for the focused item after TMDB_TIMEOUT seconds (error,
-  slow connection), Window(Home).Property(district.tmdb.timeout) gets its TMDb id; the skin then stops
-  waiting and shows the Kodi rating (VidInfo_TmdbPending).
+Video library: the view per add-on, the ratings of the focused item (cache of district_home.py, else TMDb Helper's
+service; the previous ones stay until then), the card "Continue with" and the season bar.
 
-- Person pages have no buttons to start on: the focus goes to the first person row that is shown
-  (films, else TV shows, else behind the camera), once per person.
-
-- Rows that are still loading can take focus (they pulse meanwhile). When such a row then turns out
-  empty its card hides with the focus in it; the focus goes to the nearest row above that is shown
-  (or the buttons).
-
-- The rows start at their first item: a new title's would otherwise start where the user left the last one's,
-  and Regie & Crew (eleven sources) at whichever source answered first (RowStarts in district_common.py).
-
-- Reviews: fetched in a thread of their own next to this loop, see Reviews below.
-
-- Video library: the view remembered per add-on (ViewMemory below; the view picker saves it), and the ratings of the focused
-  film, show, season or episode from district_home.py's TMDb cache (Window(Home).Property(district.rt.*),
-  src "lib"): a title in the cache shows at once, a new one is taken from TMDb Helper's service (which
-  looks the focused item up anyway; no plugin call of our own) once it has finished it. Until then the
-  previous title's stay, so the row never drops to the Kodi rating while switching titles. Other items
-  (sets, folders): the TMDb timeout above.
-
-Like the other loops it looks every TICK seconds while something changes and only every IDLE_TICK
-seconds once nothing has for IDLE_AFTER seconds. Every getInfoLabel / getCondVisibility takes Kodi's GUI
-lock and so competes with drawing, so the loops read as little as they can while the user moves:
-- info dialog: per tick only Window.IsTopMost, the focused control and (ROWS_SECS long) the rows' places, in one
-  call; the item's labels (studio, writer,
-  director, TMDb id, art) only when the focus rests, at most every FULL_EVERY (idle: FULL_IDLE) seconds. The review thread
-  polls nothing: it waits until the main loop reports a new item.
-- video library: per tick only the focused item's identity; ratings, TMDb timeout and the view per add-on
-  only once the focus has rested on an item for one tick (not for every item scrolled past).
-- the token property (a newer run takes over) is looked at once every TOKEN_EVERY seconds.
-
-main      info dialog: a task of district_service.py (DialogVideoInfo.xml, DS_PyRun task "info")
-videos    video library: task "videos" (MyVideoNav.xml)
+Every label read takes Kodi's GUI lock and competes with drawing, so the loops read as little as possible while the
+user moves.
 """
 import datetime
 import json
@@ -58,7 +22,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-# the skin's scripts folder, for the helper modules below (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 sys.path.insert(0, xbmcvfs.translatePath('special://skin/scripts/'))
 import district_home as mh  # noqa: E402  (TMDb cache, ratings / awards properties)
 import district_next  # noqa: E402  (a show's next episode)
@@ -69,12 +33,12 @@ from district_common import HOME, TMDBH, RowStarts, flag, info_labels, logger, o
 LIBRARY = 10025
 TOKEN = 'district.studio.token'
 VIDEOS_TOKEN = 'district.studio.videos.token'
-TICK = 0.33           # while something changes
+TICK = 0.33
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
 IDLE_TICK = 1.0
-FULL_EVERY = 1.0      # info dialog: the item's labels at most this often (and never while the focus moves),
+FULL_EVERY = 1.0      # the item's labels at most this often (never while the focus moves),
 FULL_IDLE = 5.0       # and only this often once nothing has changed for IDLE_AFTER seconds
-TOKEN_EVERY = 1.0     # look at the token property this often
+TOKEN_EVERY = 1.0     # whether a newer run has taken over
 SEPARATORS = (' / ', '/')
 PAGE = 20
 PAGES = 15
@@ -83,44 +47,40 @@ LAZY = 'district.lazy.'
 LAZY_ROWS = (('pmovies', 9480), ('ptv', 9485), ('pcrew', 9490))
 TMDB_TIMEOUT = 8.0
 RATINGS_ON = TMDBH + ' + !Skin.HasSetting(district.info.hide.ratings)'  # TMDb Helper is optional
-# who wrote Window(Home).Property(district.rt.*): "lib" = this loop
+# who wrote the ratings: "lib" = this loop
 RT_SRC = 'district.rt.src'
-# TmdbWatch: the item TMDb Helper's service has answered for, and the one marked as timed out
+# TmdbWatch: the item the service has answered for, and the one marked as timed out
 WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Home).Property(district.tmdb.timeout)')
-# video library: what each tick reads (one info label call): the library in front ($VAR[DSPy_LibFront],
-# Includes_District.xml), the focused item's identity (its path, else its folder and label), who wrote the ratings last
+# video library: what each tick reads
 LIB_TICK = ('$VAR[DSPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderPath', 'ListItem.Label',
             'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS + district_next.Card.LABELS
-# info dialog: what each tick reads: the dialog on top ($VAR[DSPy_InfoTop]), the focused control, the
-# focused row's card hidden ($VAR[DSPy_InfoRowGone]: it loaded empty, rescue_focus moves the focus on)
+# info dialog: what each tick reads
 INFO_TICK = ('$VAR[DSPy_InfoTop]', 'System.CurrentControlId', '$VAR[DSPy_InfoRowGone]') + WATCH_LABELS
-# info dialog: the item's labels read when the focus rests (one info label call)
+# info dialog: read when the focus rests
 ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
                'ListItem.Director', 'ListItem.Property(birthday)', 'ListItem.Property(deathday)')
-# the video library in front (DSPy_LibFront): Window.IsTopMost only knows dialogs (always false for the library
-# window), so Window.IsActive(videos) without a modal dialog
-# library items whose ratings come from the cache (same as $EXP[VidInfo_RLib])
+# Window.IsTopMost only knows dialogs, so DSPy_LibFront is Window.IsActive(videos) without a modal dialog. LIB_ITEM:
+# as $EXP[VidInfo_RLib]
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
             ' | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)'
             ' | String.IsEqual(ListItem.DBType,set)]')
-SET_LIST = 9662  # hidden list: the details of a collection's first film (Includes_Views_Video.xml)
-# the info dialog's rows: (list id, id of the card group around it), in the order chosen in the settings (rows_in_order);
-# listed here in the default order, by their name in Skin.String(<prefix>.<place>). The cast has two lists, TMDb's and
-# Kodi's own, and shows one of them
+SET_LIST = 9662  # hidden list: the first film of a collection
+# (list id, id of the group around it) in the default order; the chosen one: rows_in_order. The cast has two lists,
+# TMDb's and Kodi's own, and shows one of them
 CAST_ROWS = ((9405, 9406), (50, 9401))
 CAST_GROUP = 9407  # around both
 TITLE_ROWS = {'cast': CAST_ROWS, 'crew': ((9410, 9411),), 'set': ((9420, 9421),), 'recs': ((9430, 9431),),
               'similar': ((9440, 9441),), 'videos': ((9450, 9451),), 'images': ((9460, 9461),), 'reviews': ((9470, 9471),)}
 PERSON_ROWS = {'pmovies': ((9480, 9481),), 'ptv': ((9485, 9486),), 'pcrew': ((9490, 9491),)}
 TITLE_ORDER, PERSON_ORDER = 'district.info.order', 'district.info.porder'
-ROWS_SECS = 20.0   # the rows are kept on their first item this long after opening (they load in steps, until 5 s)
-# which title the dialog shows (DialogVideoInfo.xml sets them once when it opens). Not its IMDb number or the show's
-# name: TMDb Helper leaves them out when it opens the title again on the way back from a person
+ROWS_SECS = 20.0   # the rows are kept on their first item this long after opening: they load in steps
+# which title the dialog shows. Not its IMDb number or the show's name: TMDb Helper leaves them out on the way back
+# from a person
 OPENED = window_labels('district.info.type', 'district.origin.tmdb_id', 'district.info.title', 'district.info.year',
                        'district.origin.season', 'district.origin.episode')
-_opened = {}  # row_starts: the title shown last, and the title and the person whose rows were loaded last
+_opened = {}  # row_starts: the title shown last, and whose rows were loaded last
 BIO_BUTTON = 9002  # person pages: Biography
-BIO_WAIT = 1.5     # seconds a biography is awaited before the focus goes to the rows
+BIO_WAIT = 1.5     # a biography is awaited this long before the focus goes to the rows
 
 
 class TmdbWatch:
@@ -128,13 +88,12 @@ class TmdbWatch:
 
     def __init__(self, home):
         self.home = home
-        self.uid = None      # uid still waited for
+        self.uid = None      # the id still waited for
         self.since = 0.0
-        self.settled = None  # uid the service answered for, or marked as timed out: nothing more to read
+        self.settled = None  # the id that is answered or timed out
 
     def tick(self, uid, helper_id, timeout_id):
-        """helper_id, timeout_id: TMDbHelper.ListItem.tmdb_id and district.tmdb.timeout, read with the
-        loop's tick (WATCH_LABELS)."""
+        """helper_id, timeout_id: from the loop's tick (WATCH_LABELS)."""
         if not uid or uid == self.settled:
             self.uid = None
             return
@@ -159,8 +118,8 @@ def _int(value, default=0):
 
 
 def lazy_pages(home, state, tmdb_type, person, focused):
-    """Ask for the next page of a person row once the focus nears the end of what is loaded.
-    state: {'id': person, row: pages}, what this loop has written (no property reads per tick)."""
+    """Asks for the next page of a person's row once the focus nears its end. state: {'id': person, row: pages}, what
+    this loop has written."""
     if tmdb_type != 'person':
         return
     if not person:
@@ -171,7 +130,7 @@ def lazy_pages(home, state, tmdb_type, person, focused):
             for row, _list_id in LAZY_ROWS:
                 home.clearProperty(LAZY + row)
             home.setProperty(LAZY + 'id', person)
-        else:  # the same person again (dialog reopened): carry on from the pages already asked for
+        else:  # the same person again: carry on with the pages already asked for
             for row, _list_id in LAZY_ROWS:
                 state[row] = max(1, _int(home.getProperty(LAZY + row), 1))
         state['id'] = person
@@ -183,7 +142,7 @@ def lazy_pages(home, state, tmdb_type, person, focused):
             continue
         loaded, position = (_int(v) for v in info_labels('Container(%d).NumItems' % list_id,
                                                          'Container(%d).CurrentItem' % list_id))
-        if loaded < pages * PAGE:  # still loading, or the last page was not full: nothing more
+        if loaded < pages * PAGE:  # still loading, or the last page was not full
             continue
         if position > loaded - PREFETCH:
             state[row] = pages + 1
@@ -191,19 +150,19 @@ def lazy_pages(home, state, tmdb_type, person, focused):
 
 
 def rows_in_order(prefix, rows):
-    """The rows from top to bottom, as the info page shows them (nothing saved, or an incomplete order: the default one)"""
+    """The rows from top to bottom as the info page shows them; without a complete order the default one."""
     chosen = info_labels(*['Skin.String(%s.%d)' % (prefix, place) for place in range(1, len(rows) + 1)])
     return [row for key in (chosen if set(chosen) == set(rows) else rows) for row in rows[key]]
 
 
 def row_visible(group_id):
-    """The card group of a row shows. Kodi leaves the two groups of the cast as they were when the one around them hides"""
+    """Whether the group of a row shows. The two groups of the cast stay as they were when the one around them hides."""
     around = 'Control.IsVisible(%d) + ' % CAST_GROUP if group_id in [group for _list, group in CAST_ROWS] else ''
     return xbmc.getCondVisibility('%sControl.IsVisible(%d)' % (around, group_id))
 
 
 def rescue_focus(focused):
-    """Focus sits in a row whose card has just been hidden (it loaded empty): move it up."""
+    """The focus is in a row that has just been hidden: move it up."""
     rows = rows_in_order(TITLE_ORDER, TITLE_ROWS) + rows_in_order(PERSON_ORDER, PERSON_ROWS)
     for index, (list_id, group_id) in enumerate(rows):
         if list_id != focused:
@@ -212,12 +171,12 @@ def rescue_focus(focused):
             return
         # the other list of the cast, in the same place
         same = [row for row in CAST_ROWS if (list_id, group_id) in CAST_ROWS and row[0] != focused]
-        # the rows above; person pages: nothing above (no buttons), so the next row below
+        # the rows above, else the next one below
         for other, other_group in same + rows[:index][::-1] + rows[index + 1:]:
             if row_visible(other_group):
                 xbmc.executebuiltin('SetFocus(%d)' % other)
                 return
-        # a person's "Read biography" button, else the first button there is (resume, play, browse), else the group
+        # the biography button of a person, else the first button there is, else the group
         button = next((button for button in (9002, 9, 8, 9012)
                        if xbmc.getCondVisibility('Control.IsVisible(%d)' % button)), 9000)
         xbmc.executebuiltin('SetFocus(%d)' % button)
@@ -225,8 +184,7 @@ def rescue_focus(focused):
 
 
 def row_starts():
-    """The rows that start at their first item in the dialog just opened: all of them, but none on the way back
-    (from a cast member to the film): they still hold this title's content and the place the user left."""
+    """The rows that start at their first item: all of them, but none on the way back from a cast member."""
     tmdb_type, tmdb_id, *title = info_labels(*OPENED)
     kind = 'person' if tmdb_type == 'person' else 'title'
     if kind == 'person':
@@ -238,8 +196,8 @@ def row_starts():
 
 
 def person_focus(state, tmdb_type, person, focused):
-    """Person page: put the focus on the Biography button, once per person; without a biography (none after BIO_WAIT)
-    into the first person row that is shown. True when it moved the focus."""
+    """Person page: puts the focus on the Biography button, once per person; without a biography into the first row. True
+    when it moved the focus."""
     if tmdb_type != 'person':
         state['person'] = state['opened'] = None
         return False
@@ -263,7 +221,7 @@ def person_focus(state, tmdb_type, person, focused):
 
 
 def region_date(stamp):
-    """TMDb's date (1954-03-04) as the region set in Kodi writes it (04.03.1954); anything else stays as it is."""
+    """TMDb's date (1954-03-04) as the region set in Kodi writes it; anything else stays as it is."""
     match = re.match(r'(\d{4})-(\d{2})-(\d{2})$', stamp)
     if not match:
         return stamp
@@ -273,10 +231,10 @@ def region_date(stamp):
         return stamp
 
 
-# where a person died: TMDb does not know it, Wikidata does (found by the person's TMDb id, P4985)
+# where a person died: only Wikidata knows (by the TMDb person id, P4985)
 WIKIDATA = 'https://query.wikidata.org/sparql?'
 WIKIDATA_TIMEOUT = 10
-# place (P20), the state / province / part of the UK it is in, country; in English, as TMDb writes the birthplaces
+# place (P20), state and country; in English, as TMDb writes the birthplaces
 DEATH_PLACE = """SELECT ?placeLabel ?stateLabel ?countryLabel WHERE {
   ?person wdt:P4985 "%s"; wdt:P20 ?place.
   OPTIONAL { ?place wdt:P17 ?country. }
@@ -298,7 +256,7 @@ def death_place(person):
     for name in ('placeLabel', 'stateLabel', 'countryLabel') if rows else ():
         value = rows[0].get(name, {}).get('value', '')
         value = COUNTRY_SHORT.get(value, value)
-        if re.match(r'(Q\d+$|https?:)', value):  # no name for it
+        if re.match(r'(Q\d+$|https?:)', value):
             value = ''
         if name == 'placeLabel' and not value:
             break
@@ -308,8 +266,8 @@ def death_place(person):
 
 
 def show_death_place(home, person):
-    """Window(Home).Property(district.person.place) for the person in district.person.place.id (VidInfo_PersonDeathLine).
-    Runs in a thread of its own; a failed request is shown as not known and asked again next time."""
+    """Window(Home).Property(district.person.place) for the person in district.person.place.id. Runs in a thread; a
+    failed request is asked again next time."""
     try:
         cache = json.loads(home.getProperty(DEATH_CACHE) or '{}')
     except ValueError:
@@ -323,7 +281,7 @@ def show_death_place(home, person):
         except Exception as exc:
             logger('district_studio')('death place: %s' % exc, xbmc.LOGWARNING)
             place = ''
-        if xbmc.getInfoLabel('ListItem.UniqueID(tmdb)') != person:  # another page meanwhile
+        if xbmc.getInfoLabel('ListItem.UniqueID(tmdb)') != person:
             return
     home.setProperty('district.person.place', place)
     home.setProperty('district.person.place.id', person)
@@ -336,17 +294,14 @@ def first_studio(studio):
     return studio.strip()
 
 
-# ==============================================================================================
-# view per add-on
-# ==============================================================================================
-# Kodi stores the view per folder path, and every page or sub folder of a plugin has a path of its
-# own, so each new page fell back to the default view. The view picker (Custom_1161_ViewPicker.xml)
-# saves the picked view per plugin and content type in Skin.String(district.view.<plugin id>.<content
-# type or "none">); the video library loop below applies it to each new plugin folder.
+# --- view per add-on ---
+# Kodi stores the view per folder path, but every page of an add-on has a path of its own. So the view picker saves it
+# per add-on and content type (Skin.String(district.view.<plugin id>.<content type or "none">)), and the library loop
+# applies it
 
 
 class ViewMemory:
-    """Call check() from a loop while the video window is in front."""
+    """check() is called from the loop while the video window is in front."""
 
     def __init__(self):
         self.done = None    # folder path the saved view was applied to
@@ -354,8 +309,7 @@ class ViewMemory:
         self.loading = False
 
     def check(self):
-        """True while it matters to look again soon: a folder is loading or new, or inside an add-on
-        (its next page can come any moment). self.loading: check again next tick."""
+        """True while it matters to look again soon. self.loading: check again next tick."""
         self.loading = xbmc.getCondVisibility('Container.IsUpdating')
         if self.loading:
             return True
@@ -374,9 +328,7 @@ class ViewMemory:
 
 
 def skip_parent():
-    """A folder that has just opened with the focus on its ".." item (Kodi's 'Show parent folder items'):
-    the focus goes to the first real item, so OK opens a title, not the folder above. Coming back up a
-    level Kodi focuses the folder left, and a ".." picked on purpose stays (only new folders are looked at)."""
+    """A new folder with the focus on "..": it goes to the first real item, so OK opens a title."""
     control = xbmc.getInfoLabel('System.CurrentControlId')
     if not control.isdigit():
         return
@@ -385,28 +337,11 @@ def skip_parent():
         xbmc.executebuiltin('SetFocus(%s,1,absolute)' % control)
 
 
-# ==============================================================================================
-# reviews (runs in a thread next to the info dialog loop)
-# ==============================================================================================
-# Reviews for the info dialog, in every language that is there (Kodi's language first, then English).
-#
-# TMDb Helper asks TMDb for reviews in Kodi's language only, and TMDb filters reviews by that language,
-# so most titles showed one review or none (nearly all reviews on TMDb are English). This loop fetches
-# them itself, while the info dialog is open, and writes them to Window(Home):
-#
-#     district.reviews.count        number of reviews (0 while none / loading)
-#     district.reviews.loading      '1' while they are fetched
-#     district.review.<n>.author    n = 1 .. MAX
-#     district.review.<n>.text
-#     district.review.<n>.rating    "8.0" or empty
-#     district.review.<n>.date      "24.12.2023" or empty
-#
-# The static list 9470 in Includes_VideoInfo.xml (VidInfo_ReviewItems) shows them. TMDb Helper's own
-# API key is read from its add-on folder, so nothing has to be set up.
-#
-# Found reviews are also kept in Window(Home).Property(district.reviews.cache) (JSON, the last CACHE_ITEMS
-# titles), so opening the same title again in this Kodi session asks TMDb nothing. Titles without reviews
-# (or a failed request) are not kept there and are asked for again next time, as before.
+# --- reviews ---
+# TMDb Helper asks for reviews in Kodi's language only, and most are in English. So this thread fetches both and
+# writes them to Window(Home) for the list 9470 (VidInfo_ReviewItems): district.reviews.count, .loading and
+# district.review.<n>.author / .text / .rating / .date. It uses TMDb Helper's API key. The last titles are kept in
+# district.reviews.cache for this session
 REVIEWS_TOKEN = 'district.reviews.token'
 REVIEWS_MAX = 20
 REVIEWS_TIMEOUT = 10
@@ -442,7 +377,7 @@ REVIEW_LABELS = tuple('ListItem.' + name for name in (
 
 
 def reviews_current_item():
-    """(tmdb type, what identifies it) of the dialog's item, or None for items without reviews."""
+    """(tmdb type, what identifies it) of the dialog's item, None for items without reviews."""
     dbtype, uid, imdb, title, year, show_id, show = info_labels(*REVIEW_LABELS)
     if dbtype == 'movie':
         return ('movie', uid, imdb, title, year)
@@ -454,7 +389,7 @@ def reviews_current_item():
 
 
 def reviews_resolve(key, item):
-    """The TMDb id of the item: its own, else found by IMDb number, else by title (and year)."""
+    """The TMDb id of the item: its own, else found by IMDb number, else by title and year."""
     tmdb_type, tmdb_id, imdb, title, year = item
     if tmdb_id.isdigit():
         return tmdb_id
@@ -488,7 +423,7 @@ def reviews_date(stamp):
 
 
 def reviews_fetch(key, tmdb_type, tmdb_id):
-    """Reviews in Kodi's language first, then English (newest first within each), at most REVIEWS_MAX."""
+    """Reviews in Kodi's language first, then English, the newest first, at most REVIEWS_MAX."""
     lang = xbmc.getLanguage(xbmc.ISO_639_1) or 'en'
     reviews, seen = [], set()
     for language in (lang, 'en') if lang != 'en' else ('en',):
@@ -522,7 +457,7 @@ def reviews_save_cache(home, cache):
 
 
 def reviews_show(home, reviews, written):
-    """Write the review properties; `written` remembers what is set, so unchanged ones are not written again."""
+    """Writes the review properties; written remembers what is set."""
     values = {'district.reviews.count': str(len(reviews))}
     for n in range(1, REVIEWS_MAX + 1):
         review = reviews[n - 1] if n <= len(reviews) else {}
@@ -535,8 +470,7 @@ def reviews_show(home, reviews, written):
 
 
 def reviews_main(stop, changed):
-    """Thread next to main(): fetches and shows the reviews of the dialog's item. Polls nothing: main()
-    sets `changed` when the item (may have) changed and `stop` when the dialog is gone."""
+    """Thread next to main(), which sets changed when the item may have changed and stop when the dialog is gone."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(REVIEWS_TOKEN, token)
@@ -552,9 +486,9 @@ def reviews_main(stop, changed):
             break
         if not changed.is_set():
             continue
-        # only the info dialog in front: not while a dialog on top of it (context menu, ...) changes ListItem
+        # not while a dialog on top changes ListItem
         if not xbmc.getCondVisibility('Window.IsTopMost(movieinformation)'):
-            if monitor.waitForAbort(TICK):  # `changed` stays set: looked at again once the dialog is in front
+            if monitor.waitForAbort(TICK):  # changed stays set: looked at again once the dialog is in front
                 break
             continue
         changed.clear()
@@ -563,7 +497,7 @@ def reviews_main(stop, changed):
             continue
         shown = item
         wanted = item and key and not xbmc.getCondVisibility('Skin.HasSetting(district.info.hide.reviews)')
-        if not (wanted and item in cache):  # cached: straight to the reviews, no empty step between
+        if not (wanted and item in cache):  # cached: no empty step between
             reviews_show(home, [], written)
         if wanted:
             if item not in cache:
@@ -590,7 +524,7 @@ def main():
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(TOKEN, token)
-    # the reviews have a loop of their own (a TMDb request can take seconds): a thread, not a second script
+    # a TMDb request can take seconds: a thread of its own
     stop, changed = threading.Event(), threading.Event()
     reviews = threading.Thread(target=reviews_main, args=(stop, changed), name='district_reviews')
     reviews.start()
@@ -619,14 +553,14 @@ def main():
             dt, tick_at = now - tick_at, now
             topmost, focused, row_gone, helper_id, timeout_id, *places = info_labels(*INFO_TICK + rows.labels)
             topmost = topmost == '1'
-            # Window.IsTopMost implies Window.IsActive: the second condition only when the first is false
+            # on top implies active: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
                 away = 0.0
             else:
                 away += dt
                 if away > 3:
                     break
-            # ListItem.* resolves to the topmost window, so only read while the info dialog is on top
+            # ListItem.* is read from the topmost window
             if topmost:
                 if places:
                     rows.tick(places, focused)
@@ -636,7 +570,7 @@ def main():
                 if moving:
                     activity = now
                 elif item is None or now - full_at >= (FULL_EVERY if now - activity < IDLE_AFTER else FULL_IDLE):
-                    # the item's labels: not while the focus moves (the page slides then)
+                    # not while the focus moves
                     full_at = now
                     tmdb_type, uid, *labels = info_labels(*ITEM_LABELS)
                     labels = tuple(labels)
@@ -677,9 +611,8 @@ def main():
 
 
 class LibRatings:
-    """Ratings of the focused library item: from the cache at once, else from TMDb Helper's service
-    (it looks the focused item up anyway) once it has finished that item; see the module doc. A collection shows
-    its first film's: the service does not look that one up, so the hidden list SET_LIST does."""
+    """Ratings of the focused library item: from the cache, else from TMDb Helper's service once it has finished the
+    item. A collection shows its first film's, from the hidden list SET_LIST."""
 
     def __init__(self, home):
         self.home = home
@@ -688,11 +621,11 @@ class LibRatings:
         self.service = mh.ServiceRatings(home)
         self.fetch = mh.Fetch(home, 'district.rt.setpath', SET_LIST)
         self.is_set = False
-        self.item = None          # (key, type, id)
-        self.focused = False      # the focused item is a library item (self.item)
+        self.item = None
+        self.focused = False      # the focused item is a library item
         self.ident = ''
         self.since = 0.0
-        self.done = None          # key whose ratings are written
+        self.done = None
         self.last_save = time.time()
 
     def _write(self, ratings):
@@ -705,7 +638,7 @@ class LibRatings:
         self.done = key
 
     def _first_film(self, path):
-        """The ratings of the focused collection's first film from SET_LIST, None while it loads."""
+        """The ratings of the collection's first film, None while they load."""
         key, _tmdb_type, tmdb_id = self.item
         if self.fetch.key != key:
             self.fetch.start(key, path)
@@ -723,8 +656,7 @@ class LibRatings:
         return ratings
 
     def tick(self, now, read=True):
-        """True while the focused item's ratings are still awaited (short ticks). read=False: the focus
-        has not moved since the last tick, so the item read then still holds (no ListItem reads)."""
+        """True while the ratings are awaited. read=False: the focus has not moved since the last tick."""
         if read:
             current = mh.listitem_item() if xbmc.getCondVisibility(LIB_ITEM) else None
             self.focused = current is not None
@@ -750,7 +682,7 @@ class LibRatings:
         if self.done != key:
             got = self._first_film(path) if self.is_set else self.service.poll(key)
             if got is not None:
-                if got:  # an empty answer may only mean the service was not done: not cached
+                if got:  # an empty answer may only mean that the service was not done: not cached
                     self.cache.set_ratings(key, got)
                 self._write(got)
             elif now - self.since >= mh.FETCH_TIMEOUT:
@@ -763,8 +695,7 @@ class LibRatings:
         return self.done != key
 
     def again(self, now):
-        """Write the focused item's ratings once more (someone wrote over them): from the cache, else
-        waited for as for a new item. True while they are still awaited."""
+        """Someone wrote over the ratings: write them again. True while they are awaited."""
         if self.item is None:
             return False
         self.done, self.since = None, now
@@ -783,8 +714,8 @@ class LibRatings:
 
 
 def season_bar(home, done):
-    """Another season opened: the bar over the episodes (list 9661) scrolls to it, unless the user is in the bar.
-    Returns the folder it has been moved for."""
+    """Another season opened: the bar over the episodes (list 9661) scrolls to it, unless the user is in the bar. Returns
+    the folder it was moved for."""
     folder, count, current, pos, season = info_labels('Container.FolderPath', 'Container(9661).NumItems',
                                               'Container(9661).CurrentItem', '$VAR[VidView_SeasonPos]',
                                               'Container(503).ListItemAbsolute(1).Season')
@@ -795,8 +726,8 @@ def season_bar(home, done):
         return folder
     if _int(count) < 2:
         return done
-    home.setProperty('district.seasons.open', season)  # the brighter chip
-    home.setProperty('district.seasons.pos', str(_int(pos)))  # where up from the episodes goes
+    home.setProperty('district.seasons.open', season)
+    home.setProperty('district.seasons.pos', str(_int(pos)))
     if not xbmc.getCondVisibility('Control.HasFocus(9661)'):
         step = _int(pos) + 1 - _int(current, 1)
         if step:
@@ -805,8 +736,7 @@ def season_bar(home, done):
 
 
 def videos():
-    """Video library: the view per add-on, the focused item's ratings, and the TMDb timeout watcher
-    for other items, while the window is open."""
+    """The loop of the video library."""
     home = xbmcgui.Window(HOME)
     token = '%.6f' % time.time()
     home.setProperty(VIDEOS_TOKEN, token)
@@ -821,16 +751,15 @@ def videos():
     away = 0.0
     tick_at = activity = time.time()
     token_at = 0.0
-    seen = None          # identity of the focused item
-    settled = False      # the focus has rested on `seen` for a tick and it has been looked at
+    seen = None
+    settled = False      # the focus has rested on seen for a tick
     views_hot = lib_wait = ratings_on = False
     sets_folder = None   # the film folder set_ratings was last read for
-    bar_folder = ''      # season_bar: the folder whose season the bar was moved to
+    bar_folder = ''      # the folder whose season the bar was moved to
     uid = ''
     # rest (as on Home): one label per tick, TMDb Helper paused on this window
     library = xbmcgui.Window(LIBRARY)
     resting = False
-    # its condition: $VAR[DSPy_LibRest] (Includes_District.xml)
     timeout_id = ''
     try:
         while not monitor.abortRequested():
@@ -841,7 +770,7 @@ def videos():
                     break
             dt, tick_at = now - tick_at, now
             if resting:
-                # new episodes, or another item in the focus without a key (the watched ones hidden): no rest
+                # new episodes, or another item in focus without a key press: no rest
                 rest, *card = info_labels('$VAR[DSPy_LibRest]', *district_next.Card.LABELS)
                 if rest == '1' and not upnext.due(card):
                     if facts.wait(monitor, mh.IDLE_TICK, district_facts.REST_LOOK):
@@ -852,7 +781,7 @@ def videos():
                 activity = now
             topmost, file_path, folder, label, rt_src, helper_id, timeout_id, *card = info_labels(*LIB_TICK)
             topmost = topmost == '1'
-            # in front implies Window.IsActive: the second condition only when the first is false
+            # in front implies active: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(videos)'):
                 away = 0.0
             else:
@@ -862,7 +791,7 @@ def videos():
             if topmost:
                 ident = file_path or folder + label
                 if ident != seen:
-                    # the focus moves (scrolling, a new folder): nothing more until it rests for a tick
+                    # the focus moves: nothing more until it rests for a tick
                     seen, settled, activity = ident, False, now
                 elif not settled:
                     settled = True
@@ -887,7 +816,7 @@ def videos():
                         views.check()
                         views_hot = views.loading or bool(views.plugin)
                     if ratings_on and lib.focused and not lib_wait and rt_src != 'lib':
-                        # someone else (the Home loop) wrote over this item's ratings: write them again
+                        # the Home loop wrote over this item's ratings
                         lib_wait = lib.again(now)
                     if lib_wait:
                         lib_wait = lib.tick(now, read=False)

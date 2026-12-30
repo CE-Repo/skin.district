@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Video library views. -->
 <includes>
-	<!-- constants -->
 	<constant name="vv_top">168</constant>
-	<!-- the cards on the left: 606 wide; what is in them is 591 wide and drawn at 94.5 % -->
+	<!-- 606 wide; the content is 591 wide, drawn at 94.5 % -->
 	<constant name="vv_panel_w">591</constant>
 	<constant name="vv_card_w">606</constant>
 	<constant name="vv_panel_h">848</constant>
-	<!-- the items' area in every library view: whole rows only -->
+	<!-- whole rows only -->
 	<constant name="vv_list_y">226</constant>
-	<!-- the few px past the last whole row only reach the next row's empty top padding -->
+	<!-- the few px more only reach the next row's empty padding -->
 	<constant name="vv_list_h">792</constant>
-	<!-- expressions -->
 	<expression name="VidView_IsInProgressTV">String.StartsWith(Container.FolderPath,videodb://inprogresstvshows)</expression>
 	<expression name="VidView_IsMoviesRoot">Container.Content(movies) + String.StartsWith(Container.FolderPath,videodb://movies/titles)</expression>
 	<expression name="VidView_IsTVRoot">Container.Content(tvshows) + String.StartsWith(Container.FolderPath,videodb://tvshows/titles)</expression>
@@ -23,41 +20,33 @@
 	<expression name="VidView_HasRating">!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)</expression>
 	<expression name="VidView_TVDone">!String.IsEmpty(ListItem.Property(UnWatchedEpisodes)) + Integer.IsEqual(ListItem.Property(UnWatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
 	<expression name="VidView_SetDone">String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(ListItem.Property(Total)) + String.IsEqual(ListItem.Property(Watched),ListItem.Property(Total))</expression>
-	<!-- an add-on video (no library type, or "video") with a running time counts too: it gets the facts card
-	     (length, end time, resume) instead of an empty "Fortschritt" that only knows episode counts -->
+	<!-- an add-on video without a type counts too if it has a running time -->
 	<expression name="VidView_IsPlayable">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo) | [[String.IsEmpty(ListItem.DBType) | String.IsEqual(ListItem.DBType,video)] + !ListItem.IsFolder + !String.IsEmpty(ListItem.Duration)]</expression>
 	<expression name="VidView_DetailOn">!$EXP[VidView_Wide] + Integer.IsGreater(Container.NumItems,0)</expression>
-	<!-- the button bar (9000) shows only while it has focus: items, top menu or anything else -> faded out -->
 	<expression name="VidView_BarHidden">!ControlGroup(9000).HasFocus</expression>
 	<expression name="VidView_Wide">Control.IsVisible(501) | Control.IsVisible(502) | Control.IsVisible(505)</expression>
-	<!-- TMDb Helper's service holds the focused item: the same TMDb id or, without one, the same title. What an
-	     add-on leaves out (PyPlexer's Watchlist and Discover rows, plugin folders) is filled in from there; what the
-	     item has itself always comes first -->
-	<!-- "all seasons" of the library: the service holds the show itself -->
+	<!-- TMDb Helper holds the focused item (same TMDb id, else same title): it fills in what an add-on leaves out -->
+	<!-- "all seasons": the service holds the show itself -->
 	<expression name="VidView_AllSvc">String.IsEqual(ListItem.DBType,season) + String.Contains(ListItem.FolderPath,/-1/) + !String.IsEmpty(ListItem.TVShowTitle) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.TVShowTitle)</expression>
 	<expression name="VidView_Svc">$EXP[DS_TMDbH] + !ListItem.IsParentFolder + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.title)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)] | $EXP[VidView_AllSvc]]</expression>
-	<!-- the detail panel shows both chip rows (codecs and details, VidInfo_PillRows) -->
 	<expression name="VidView_PillsTwo">[$EXP[VidInfo_HasMedia] + $EXP[VidMeta_Has]] | $EXP[VidMeta_ShowRow2]</expression>
 	<expression name="VidView_OwnPlot">!String.IsEmpty(ListItem.Plot) + !String.IsEqual(ListItem.Plot,&#x2008;)</expression>
-	<!-- "all seasons" has no plot or tagline of its own: the show's (the tagline from district_facts.py) -->
+	<!-- "all seasons" has no plot of its own: the show's -->
 	<expression name="VidView_AllSeasons">String.IsEqual(ListItem.DBType,season) + String.StartsWith(ListItem.FolderPath,videodb://) + String.Contains(ListItem.FolderPath,/-1/) + !$EXP[VidView_OwnPlot]</expression>
 	<expression name="VidView_AllPlot">$EXP[VidView_AllSeasons] + !String.IsEmpty(Container.ShowPlot)</expression>
 	<expression name="VidView_PlotOn">$EXP[VidView_OwnPlot] | $EXP[VidView_AllPlot] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.plot))]</expression>
 	<expression name="VidView_AllTagline">$EXP[VidView_AllSeasons] + $EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(district.facts.tagline))</expression>
 	<expression name="VidView_TaglineOn">!String.IsEmpty(ListItem.Tagline) | [$EXP[VidView_AllTagline]] | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tagline))]</expression>
-	<!-- District: how many credit rows (Regie / cast, VidView_DetailFlow) a collection shows under its plot -->
+	<!-- how many credit rows a collection shows under its plot -->
 	<expression name="VidView_SetRows0">!$EXP[VidView_CreditsOn] + !$EXP[VidView_CastOn]</expression>
 	<expression name="VidView_SetRows2">$EXP[VidView_CreditsOn] + $EXP[VidView_CastOn]</expression>
 	<expression name="VidView_SetRows1">!$EXP[VidView_SetRows0] + !$EXP[VidView_SetRows2]</expression>
 	<expression name="VidView_CastOn">!String.IsEmpty(ListItem.Cast) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.cast))]</expression>
 	<expression name="VidView_CreditsOn">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio) | [$EXP[VidView_Svc] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.studio))]]</expression>
-	<!-- episode counts of a show or season: its own (Kodi's library, PyPlexer's Plex library) or else TMDb Helper's,
-	     whose watched count comes from Trakt or the Kodi library -->
+	<!-- its own counts, else TMDb Helper's -->
 	<expression name="VidView_EpOwn">!String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidView_EpSvc">!$EXP[VidView_EpOwn] + $EXP[VidView_IsTVType] + $EXP[VidView_Svc] + Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.totalepisodes),0)</expression>
-	<!-- the bar under the count: Kodi's library brings WatchedEpisodePercent, TMDb Helper's lists watchedprogress, for other
-	     add-ons TMDb Helper's service answers. A bar reads no window property as a number, so list 9021 carries that one; it
-	     follows up to a second later, until then the bar is empty -->
+	<!-- a bar reads no window property as a number: list 9021 carries it -->
 	<expression name="VidView_BarItem">$EXP[VidView_IsTVType] + String.IsEmpty(ListItem.Property(WatchedEpisodePercent)) + !String.IsEmpty(ListItem.Property(watchedprogress))</expression>
 	<expression name="VidView_BarSvc">$EXP[VidView_IsTVType] + $EXP[VidView_Svc] + String.IsEmpty(ListItem.Property(WatchedEpisodePercent)) + String.IsEmpty(ListItem.Property(watchedprogress)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.watchedprogress)) + String.IsEqual(Container(9021).ListItem.Property(watched),Window(Home).Property(TMDbHelper.ListItem.watchedprogress))</expression>
 	<expression name="VidView_EpKnown">$EXP[VidView_EpOwn] | $EXP[VidView_EpSvc] | Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
@@ -97,7 +86,6 @@
 		<value condition="!String.IsEmpty(ListItem.Property(TotalSeasons))">$INFO[ListItem.Property(TotalSeasons)]</value>
 		<value condition="$EXP[VidView_Svc] + String.IsEqual(ListItem.DBType,tvshow)">$INFO[Window(Home).Property(TMDbHelper.ListItem.totalseasons)]</value>
 	</variable>
-	<!-- variables -->
 	<variable name="VidView_Title">
 		<value condition="$EXP[VidView_IsMoviesRoot]">$LOCALIZE[31331]</value>
 		<value condition="$EXP[VidView_IsTVRoot]">$LOCALIZE[31332]</value>
@@ -106,23 +94,20 @@
 		<!-- TMDb Helper: the list's own name; "season 1" gets its show in front -->
 		<value condition="String.StartsWith(Container.FolderPath,plugin://plugin.video.themoviedb.helper) + !String.IsEmpty(Container.PluginCategory) + String.Contains(Container.FolderPath,info=episodes) + !String.IsEmpty(Container.ListItem.TVShowTitle)">$INFO[Container.ListItem.TVShowTitle]  ·  $INFO[Container.PluginCategory]</value>
 		<value condition="String.StartsWith(Container.FolderPath,plugin://plugin.video.themoviedb.helper) + !String.IsEmpty(Container.PluginCategory)">$INFO[Container.PluginCategory]</value>
-		<!-- other add-ons: the list's own name, but the add-on's on its first page, where the category is often a slogan. A path
-		     without "?" may be either, district_facts.py tells -->
+		<!-- other add-ons: the add-on's name on its first page, where the category is often a slogan -->
 		<value condition="$EXP[VidView_IsAddon] + !String.IsEmpty(Container.PluginCategory) + [String.Contains(Container.FolderPath,?) | [!String.IsEmpty(Window(Home).Property(district.list.sub)) + String.IsEqual(Window(Home).Property(district.list.sub),Container.FolderPath)]]">$INFO[Container.PluginCategory]</value>
 		<value condition="!String.IsEmpty(Container.FolderName)">$INFO[Container.FolderName]</value>
 		<value>$LOCALIZE[3]</value>
 	</variable>
-	<!-- the seasons of a library show: how many there are (district_facts.py) and, from "all seasons" (first, or behind ".."), the
-	     episodes left. Kodi's own numbers count "all seasons" as one -->
+	<!-- Kodi's own numbers count "all seasons" as one -->
 	<expression name="VidView_IsLibSeasons">Container.Content(seasons) + String.StartsWith(Container.FolderPath,videodb://)</expression>
 	<expression name="VidView_IsLibEpisodes">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://)</expression>
 	<expression name="VidView_IsLibMovies">[Container.Content(movies) | Container.Content(sets)] + String.StartsWith(Container.FolderPath,videodb://)</expression>
 	<expression name="VidView_IsLibShows">Container.Content(tvshows) + String.StartsWith(Container.FolderPath,videodb://)</expression>
-	<!-- an add-on's list: district_facts.py counts it, without "next page" -->
+	<!-- an add-on's list: counted by district_facts.py, without "next page" -->
 	<expression name="VidView_IsAddon">String.StartsWith(Container.FolderPath,plugin://)</expression>
 	<expression name="VidView_AddonCounted">$EXP[VidView_IsAddon] + !String.IsEmpty(Window(Home).Property(district.list.for)) + String.IsEqual(Window(Home).Property(district.list.for),Container.FolderPath) + String.IsEqual(Window(Home).Property(district.list.items),Container.NumItems)</expression>
 	<expression name="VidView_HeadFull">[$EXP[VidView_IsLibSeasons]] | [$EXP[VidView_IsLibEpisodes]] | [$EXP[VidView_IsLibMovies]] | [$EXP[VidView_IsLibShows]] | [$EXP[VidView_IsAddon]]</expression>
-	<!-- one button more (9323) leaves the title less room -->
 	<expression name="VidView_HeadWide">[$EXP[VidView_HeadFull]] + ![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</expression>
 	<expression name="VidView_ShowKnown">!String.IsEmpty(Window(Home).Property(district.show.title)) + String.IsEqual(Window(Home).Property(district.show.title),Container.ShowTitle)</expression>
 	<variable name="VidView_ShowSeasons">
@@ -199,8 +184,7 @@
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-	<!-- a title of one single word: Kodi breaks a word too long for the line in the middle. With these two lines more the measuring
-	     boxes of three lines (T_VidView_Title) hold it only unbroken; else it takes the next smaller size -->
+	<!-- a single word too long for the line: with these two lines more the measuring boxes choose the next smaller size -->
 	<variable name="VidView_OneWord">
 		<value condition="ListItem.IsParentFolder"></value>
 		<value condition="!String.IsEmpty(ListItem.Title) + !String.Contains(ListItem.Title,&quot; &quot;)">[CR]x[CR]x</value>
@@ -225,7 +209,6 @@
 	<variable name="VidView_RuntimeMeta">
 		<value condition="!String.IsEmpty(ListItem.Duration)">  ·  $VAR[DS_DurItem]</value>
 	</variable>
-	<!-- the same in parts, for the card (VidView_FillLine): director, else creator, else studio -->
 	<expression name="VidView_HasDir">!String.IsEmpty(ListItem.Director) | [$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
 	<expression name="VidView_HasIdea">$EXP[VidView_Svc] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.creator))</expression>
 	<variable name="VidView_DirNames">
@@ -241,7 +224,6 @@
 		<param name="width">500</param>
 		<param name="gap">24</param>
 		<param name="align">left</param>
-		<!-- size of the icons and the font, height of the row -->
 		<param name="show">VidInfo_RShow</param>
 		<param name="h">32</param>
 		<param name="icon">28</param>
@@ -272,7 +254,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- VidInfo_RShow<n> keeps the row at 6 ratings, like on the home screen -->
+	<!-- VidInfo_RShow<n> keeps the row at six ratings -->
 	<include name="VidView_RatingSlots">
 		<param name="gap">24</param>
 		<param name="show">VidInfo_RShow</param>
@@ -300,9 +282,7 @@
 			<include content="VidInfo_RatingSlot"><param name="show" value="$PARAM[show]"/><param name="h" value="$PARAM[h]"/><param name="gap" value="$PARAM[gap]"/><param name="icon" value="$PARAM[icon]"/><param name="icon_top" value="$PARAM[icon_top]"/><param name="wide" value="$PARAM[wide]"/><param name="lbl_left" value="$PARAM[lbl_left]"/><param name="font" value="$PARAM[font]"/><param name="n" value="15"/></include>
 		</definition>
 	</include>
-	<!-- the ratings in the library's card: up to 5, 10 % smaller than on Home (27 px drawn at 94.5 %); closer together when
-	     the IMDb Top 250 place ("#179") is there too. As wide as the card (641 in here,
-	     25 left of the text) and in its middle: a gap wider, for the one after the last rating -->
+	<!-- up to five; closer together with the IMDb Top 250 place. As wide as the card, centred -->
 	<include name="VidView_CardRatings">
 		<control type="group">
 			<left>-25</left>
@@ -334,30 +314,22 @@
 		</control>
 	</include>
 	<variable name="DS_DurItem">
-		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
-		<!-- string checks, not Integer.IsGreater: in the info dialog that flipped between true and false for the
-		     same item, so the label switched between "1 Std. 59 Min." and "120 Min." -->
+		<!-- string checks: Integer.IsGreater flipped between true and false for the same item in the info dialog -->
 		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0) + !String.IsEmpty(ListItem.Duration(m)) + !String.IsEqual(ListItem.Duration(m),0) + !String.IsEqual(ListItem.Duration(m),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
-	<!-- DS_DurItem outside a list (info dialog, panel, card hero): the same text, but conditions of their own.
-	     Kodi keeps one value per condition text: a list that checks ListItem.Duration(h) for each of its cards
-	     overwrites it, and a label outside the list then reads the value of some card in the same frame - the
-	     chip jumped between "2 Std. 9 Min." and "129 Min.". hh/mm are not used in any list. -->
+	<!-- for use outside a list, with conditions of its own: Kodi keeps one value per wording, and a list with the same one would overwrite it. Do not use hh / mm in a list -->
 	<variable name="DS_DurFocus">
-		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + !String.IsEqual(ListItem.Duration(mm),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<variable name="DS_DurHero">
-		<!-- "Show runtime as: minutes only" (Skin settings, info line) -->
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
-		<!-- string checks, not Integer.IsGreater: in the info dialog that flipped between true and false for the
-		     same item, so the label switched between "1 Std. 59 Min." and "120 Min." -->
+		<!-- string checks, see DS_DurItem -->
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0) + !String.IsEmpty(Container(9101).ListItem.Duration(m)) + !String.IsEqual(Container(9101).ListItem.Duration(m),0) + !String.IsEqual(Container(9101).ListItem.Duration(m),00)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[Container(9101).ListItem.Duration(m),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
@@ -371,8 +343,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[VidView_SeasonsWord]$VAR[PL_TotalEpisodes_Episode]$INFO[ListItem.Studio,  ·  ,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Property(UnWatchedEpisodes),  ·  , $LOCALIZE[31544]]</value>
 	</variable>
-	<!-- spoiler protection (skin setting; district_spoiler.py): an unwatched episode shows the show's fanart, in the episode
-	     rows its own still blurred (VidView_SpoilerArt, a file per episode) -->
+	<!-- an unwatched episode shows the show's fanart, or its own still blurred (district_spoiler.py) -->
 	<expression name="VidView_Spoiler">Skin.HasSetting(district.spoiler.img) + String.IsEqual(ListItem.DBType,episode) + !Integer.IsGreater(ListItem.PlayCount,0)</expression>
 	<variable name="VidView_SpoilerArt">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.spoiler.ready)) + !String.IsEmpty(ListItem.DBID)">special://profile/addon_data/skin.district/spoiler/$INFO[ListItem.DBID].jpg</value>
@@ -384,14 +355,8 @@
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
 	</variable>
-	<!-- palette colours of the card pieces on the control (<colordiffuse>), not on the texture: refreshed every frame,
-	     so the cards need no fast infoupdate for them (see DS_Artwork, Includes_Common.xml) -->
-	<!-- the plot of the detail panel, max px high (35 px per line) -->
-	<!-- District: a short plot leaves room in the card: under Regie a line each for cast, writers and country, as many as fit
-	     (cast and writers from scripts/district_facts.py). The card holds 10 lines of 35 px for plot and lines, less one each for
-	     tagline, ratings, second chip row, a wrapped title and TMDb Helper's cast line (the heights of VidView_PlotBox).
-	     Hidden textboxes 7744-7746 of 10 lines hold the plot, an x for each line gone (VidView_FillUsed) and for each line
-	     to add: one page = it fits -->
+	<!-- the colours are on the control, not on the texture: refreshed every frame, so the cards need no fast infoupdate -->
+	<!-- under a short plot a line for each fact, as many as fit. The card holds 10 lines of 35 px, less those of tagline, ratings, chips and title (VidView_FillUsed). 7744-7746 measure it: one page = it fits -->
 	<expression name="VidView_FactsMine">[!String.IsEmpty(ListItem.DBID) | String.IsEqual(Window(Home).Property(district.facts.label),ListItem.Label)] + String.IsEqual(Window(Home).Property(district.facts.id),ListItem.DBID) + String.IsEqual(Window(Home).Property(district.facts.type),ListItem.DBType)</expression>
 	<expression name="VidView_HasFill_cast">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(district.facts.cast)) + ![$EXP[VidView_CastOn]]</expression>
 	<expression name="VidView_HasFill_wri">$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(district.facts.writer))</expression>
@@ -427,8 +392,7 @@
 	<variable name="VidView_FillUsed">
 		<value>$VAR[VidView_Plot]$VAR[VidView_FillR_tag]$VAR[VidView_FillR_rate]$VAR[VidView_FillR_pill]$VAR[VidView_FillR_title]$VAR[VidView_FillR_castrow]</value>
 	</variable>
-	<!-- the plot is longer than its box: only then it scrolls (a box of auto height scrolls a line even when all of it fits); autoscroll resolves no $EXP.
-	     7748: a collection's box holds up to 12 lines, less one for logo or wrapped title and one per credit row -->
+	<!-- only then it scrolls: a box of auto height would scroll even when all of it fits. 7748: a collection's box -->
 	<variable name="VidView_FillR_settitle">
 		<value condition="$EXP[DS_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)">[CR]x</value>
 	</variable>
@@ -441,16 +405,13 @@
 		<value condition="$EXP[VidView_SetRows2]">[CR]x[CR]x</value>
 		<value condition="$EXP[VidView_SetRows1]">[CR]x</value>
 	</variable>
-	<!-- Regie to Land on a flat card of their own, one name each, two columns, between the two cards; the card above then ends
-	     140 px higher and holds 7 lines instead of 10 (VidView_FillUsed). Every film, collection, show, season and episode.
-	     It does not ask for the names, which come later, so the cards stand still. 7739: more than one page = the plot is
-	     longer. 7738: one line high, so its pages are the lines gone (tagline, ratings ...) plus one -->
-	<!-- its lines go at once and fade in like the card below; with a next episode there (VidView_NextOn) both come together -->
+	<!-- director to country on a card of their own; the card above holds 7 lines then. It does not wait for the names, so the cards stand still. 7739: more than one page = the plot is longer. 7738: its pages are the lines gone plus one -->
+	<!-- together with the next episode, if there is one -->
 	<expression name="VidView_FactsShow">$EXP[VidView_FactsMine] + [!$EXP[VidView_NextOn] | $EXP[VidView_NextHere]]</expression>
-	<!-- the lower cards wait: the middle one for district_facts.py, the bottom one for the next episode -->
+	<!-- waiting for district_facts.py and the next episode -->
 	<expression name="VidView_FactsWait">$EXP[VidView_DetailOn] + $EXP[VidView_PartsOn] + ![$EXP[VidView_FactsShow]]</expression>
 	<expression name="VidView_NextWait">$EXP[VidView_DetailOn] + $EXP[VidView_NextOn] + ![$EXP[VidView_NextHere]]</expression>
-	<!-- the card's four values; one that is not known is named as such, once nobody is asked any more (district.facts.done) -->
+	<!-- an unknown value is named as such once nobody is asked any more (district.facts.done) -->
 	<variable name="VidView_Fact_director1">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.director1))">$INFO[Window(Home).Property(district.facts.director1)]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.done))">$LOCALIZE[31525]</value>
@@ -467,17 +428,14 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.country1))">$INFO[Window(Home).Property(district.facts.country1)]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(district.facts.done))">$LOCALIZE[31525]</value>
 	</variable>
-	<!-- nothing known about a title: no card. district_facts.py says so (district.facts.none) once it has looked; an
-	     add-on's title brings its names itself, or TMDb Helper's service has them a little later -->
+	<!-- nothing known about a title: no card (district.facts.none) -->
 	<expression name="VidView_InLib">!String.IsEmpty(ListItem.DBID) | String.StartsWith(ListItem.FolderPath,videodb://)</expression>
 	<expression name="VidView_AddonParts">!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Writer) | !String.IsEmpty(ListItem.Cast) | !String.IsEmpty(ListItem.Country) | [$EXP[VidView_Svc] + [!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.writer)) | !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.country))]]</expression>
 	<expression name="VidView_PartsOn">$EXP[VidView_FactsOn] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [$EXP[VidView_InLib] | $EXP[VidView_AddonParts]] + ![$EXP[VidView_FactsMine] + !String.IsEmpty(Window(Home).Property(district.facts.none))]</expression>
-	<!-- for district_facts.py: TMDb Helper's service holds the focused item -->
 	<variable name="VidView_SvcOn">
 		<value condition="true + [$EXP[VidView_Svc]]">1</value>
 	</variable>
-	<!-- a line "Regie: names": names too long for the rest of the width w end in "...".
-	     w_de / w_en: that rest beside the caption in German / English (a list gives no "what is left") -->
+	<!-- w_de / w_en: the room beside the caption in German / English, as a list gives no "what is left" -->
 	<include name="VidView_FillLine">
 		<param name="w">500</param>
 		<param name="font">ui_24_reg</param>
@@ -524,7 +482,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a line of the card of Regie to Land: an icon (clapper, pencil, person, flag) and the name -->
 	<include name="VidView_FactLine">
 		<definition>
 			<control type="group">
@@ -554,7 +511,7 @@
 				</control>
 				<include content="VidView_WaitGroup">
 					<param name="cond" value="$EXP[VidView_FactsShow] + String.IsEmpty(Window(Home).Property(district.facts.$PARAM[name])) + String.IsEmpty(Window(Home).Property(district.facts.done))"/>
-					<!-- at its real size, not halved like VidView_Wait: this line is in a grouplist, which cuts by the size before the zoom -->
+					<!-- at its real size: a grouplist cuts by the size before the zoom -->
 					<control type="image">
 						<left>34</left>
 						<top>11</top>
@@ -598,7 +555,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- art pieces -->
 	<include name="VidView_ParentTile">
 		<param name="icon">40</param>
 		<param name="icon_tex">district/icons/40/back.png</param>
@@ -710,9 +666,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- shows and seasons with unwatched episodes: the progress ring (Includes_Common.xml) fills with the share of
-	     episodes watched, the number of unwatched ones inside (99+ above 99), with only Watched marked just those that have been started; a set with unwatched films: their number in
-	     the empty ring (Kodi gives no share of it); a show or set watched to the end: the whole ring with a check -->
+	<!-- a ring with the share watched and the number left; a set: the number only; watched: a check -->
 	<include name="VidView_TVMarkers">
 		<include content="DS_Ring">
 			<param name="visible" value="[$EXP[VidView_IsTVType] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0) + [[$EXP[ShowUnwatchedMarkers]] | [$EXP[ShowProgressMarkers] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)]]] | [[$EXP[ShowUnwatchedMarkers]] + [String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(UnWatched),0)]] | [$EXP[ShowWatchedMarkers] + $EXP[VidView_RingFull]]"/>
@@ -812,9 +766,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- window pieces -->
-	<!-- in an add-on Grid names the focused item beside the title, as Wall does. The narrower the title, the more room it gets:
-	     hidden textboxes of one line hold the title (7800-7803) and the item (7804); more than one page = it is wider -->
+	<!-- hidden textboxes measure the title (7800-7803) and the item (7804): more than one page = it is wider -->
 	<expression name="VidView_GridNamed">Control.IsVisible(500) + $EXP[VidView_IsAddon] + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder</expression>
 	<expression name="VidView_HeadOver130">Integer.IsGreater(Container(7800).NumPages,1)</expression>
 	<expression name="VidView_HeadOver200">Integer.IsGreater(Container(7801).NumPages,1)</expression>
@@ -827,7 +779,7 @@
 			<top>vv_top</top>
 			<width>1114</width>
 			<height>112</height>
-			<!-- not over the episodes of a show: its name is on the left, the numbers are beside the seasons (VidView_SeasonBar) -->
+			<!-- not over the episodes of a show: the numbers are in VidView_SeasonBar -->
 			<visible>!$EXP[VidView_Wide] + ![$EXP[VidView_NoHead]]</visible>
 			<control type="textbox" id="7800">
 				<left>0</left>
@@ -882,7 +834,7 @@
 				<orientation>horizontal</orientation>
 				<itemgap>18</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- the title is only cut short while the buttons are there; in the library the numbers make room for it -->
+				<!-- only cut short while the buttons are there -->
 				<control type="label">
 					<width max="680">auto</width>
 					<top>-4</top>
@@ -933,7 +885,6 @@
 					<label>$VAR[VidView_Title]</label>
 					<visible>[$EXP[VidView_HeadWide]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				</control>
-				<!-- Grid: the focused item and its year -->
 				<control type="label">
 					<width max="560">auto</width>
 					<top>-3</top>
@@ -984,7 +935,6 @@
 					<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
 					<visible>[$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]] + [$EXP[VidView_GridNamed]] + $EXP[VidView_HeadOver320]</visible>
 				</control>
-				<!-- beside the title only while the buttons are there; else at the right edge, see below -->
 				<control type="label">
 					<width max="300">auto</width>
 					<top>-3</top>
@@ -997,7 +947,6 @@
 					<include>Anim_FadeVisible</include>
 				</control>
 			</control>
-			<!-- the numbers at the right edge, where the buttons are while they have the focus -->
 			<control type="label">
 				<left>704</left>
 				<top>1</top>
@@ -1013,7 +962,6 @@
 				<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
 			</control>
 		</control>
-		<!-- the caption is beside the title only while the buttons are there, else at the right edge (below). It runs up to just before the buttons (they start near x 1230, or ~1060 with the in-progress pill) -->
 		<control type="grouplist">
 			<left>78</left>
 			<top>172</top>
@@ -1023,7 +971,6 @@
 			<itemgap>18</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
 			<visible>$EXP[VidView_Wide] + !Control.IsVisible(502)</visible>
-			<!-- Wall: the whole line lower (its posters are too), left and right on one height -->
 			<animation effect="slide" start="0,0" end="0,8" time="0" condition="Control.IsVisible(501)">Conditional</animation>
 			<control type="label">
 				<width max="586">auto</width>
@@ -1092,7 +1039,7 @@
 			<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
 			<animation effect="slide" start="0,0" end="0,4" time="0" condition="Control.IsVisible(501)">Conditional</animation>
 		</control>
-		<!-- the button bar. 9000 holds both: at the top right, and in the spotlight view at the right on the line of the row's title, on a ground of its own -->
+		<!-- 9000 holds both button bars: at the top right, and beside the row's title in the spotlight view -->
 		<control type="group" id="9000">
 			<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
 				<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
@@ -1112,7 +1059,6 @@
 			</control>
 			<control type="group">
 				<visible>Control.IsVisible(502)</visible>
-				<!-- lower with the cards (VidView_502_Spotlight) -->
 				<animation effect="slide" start="0,0" end="0,28" time="0" condition="$EXP[VidView_SpotLand] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
 				<include>VidView_BarGround</include>
 				<control type="grouplist">
@@ -1138,7 +1084,7 @@
 			<include>DS_Hidden</include>
 		</control>
 	</include>
-	<!-- Wall names the focused item beside the title, as its posters have no name -->
+	<!-- its posters have no name -->
 	<expression name="VidView_WallItem">Control.IsVisible(501) + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder</expression>
 	<variable name="VidView_WideCaption">
 		<value condition="$EXP[VidView_WallItem]">·  $VAR[VidView_Caption]</value>
@@ -1148,7 +1094,6 @@
 		<value condition="$EXP[VidView_IsInProgressTV]">$LOCALIZE[31713]</value>
 		<value>$LOCALIZE[31690]</value>
 	</variable>
-	<!-- what both button bars (in 9000) share. Reached with right from the items, in the spotlight view with down; left / down / back return to them -->
 	<include name="VidView_BarList">
 		<orientation>horizontal</orientation>
 		<itemgap>10</itemgap>
@@ -1158,8 +1103,7 @@
 		<onright>ActivateWindow(1160)</onright>
 		<onback>50</onback>
 	</include>
-	<!-- one ground under the buttons of the spotlight view, 5 larger all round: a rounded end, a part for each button that is there (its width
-	     and the gap), a rounded end. The two ends (24 each) are taken off the part of "View", which is always there -->
+	<!-- a rounded end, a part for each button that is there, a rounded end -->
 	<include name="VidView_BarGround">
 		<control type="grouplist">
 			<left>880</left>
@@ -1294,7 +1238,7 @@
 		<texturefocus border="20" colordiffuse="$VAR[DS_GlassFocus]">district/pill_48.png</texturefocus>
 		<texturenofocus border="20" colordiffuse="$VAR[DS_BtnGlass]">district/pill_48.png</texturenofocus>
 	</include>
-	<!-- detail panel: title room, pills, plot and ratings (ghost = an invisible twin with the same layout) -->
+	<!-- ghost: an invisible twin with the same layout -->
 	<include name="VidView_DetailFlow">
 		<definition>
 			<include content="T_VidView_Measure">
@@ -1306,7 +1250,6 @@
 				<height>28</height>
 				<texture/>
 			</control>
-			<!-- the badges 10 % smaller than on Home (these numbers are drawn at 94.5 %), in the middle of the card. The gaps gave up what the rows grew, so the plot stays where it was -->
 			<include content="VidInfo_PillRows">
 				<param name="width" value="591"/>
 				<param name="align" value="center"/>
@@ -1328,9 +1271,7 @@
 				<height>17</height>
 				<texture/>
 			</control>
-			<!-- District: only one row of chips (no codecs, or no details): the row's room (36 px) goes to the plot, one line
-			     more; each box below has a twin for that (VidView_PillsTwo) -->
-			<!-- tagline above the plot, both centred as the logo and the badges: the plot's size and colour, only bold (like the home hero); the plot gives up one line for it (district_plot_card = 35 px per line) -->
+			<!-- each box below has a twin for a single row of chips (VidView_PillsTwo) -->
 			<control type="label">
 				<width>vv_panel_w</width>
 				<height>32</height>
@@ -1348,8 +1289,6 @@
 				<visible>$EXP[VidView_TaglineOn]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
-			<!-- District: without a ratings row one line more (in its place) -->
-			<!-- over the flat card: 7 lines less those gone -->
 			<include content="VidView_PlotBox"><param name="max" value="250"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsEqual(Container(7738).NumPages,1)"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="215"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsEqual(Container(7738).NumPages,2)"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="180"/><param name="long" value="Integer.IsGreater(Container(7739).NumPages,1)"/><param name="when" value="$EXP[VidView_PlotOn] + $EXP[VidView_PartsOn] + Integer.IsEqual(Container(7738).NumPages,3)"/><param name="ghost" value="false"/></include>
@@ -1371,18 +1310,13 @@
 			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[DS_LogoView]] + Integer.IsGreater(Container(7749).NumPages,1)] + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[DS_LogoView]] + Integer.IsGreater(Container(7749).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="284"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![$EXP[DS_LogoView]] + Integer.IsGreater(Container(7749).NumPages,1) + !$EXP[VidView_TaglineOn] + !String.IsEqual(ListItem.DBType,set) + !$EXP[VidInfo_RatingsRow] + !$EXP[VidView_PillsTwo]"/><param name="ghost" value="false"/></include>
-			<!-- (the lines named here: all one less since the badges stand lower) the plots' heights: 35 per line (district_plot_card) and up to 5 to spare; with more the next line shows cut off.
-			     A collection (no ratings) without / with 1 / with 2 rows of credits under it (Regie / cast): 12, 10, 9 lines
-			     under a one-line title, 10, 9, 8 under a two-line title or a logo; since the card grew two lines more each
-			     (the first only one). Any other item: one line less under a title of more than three of the smallest lines (7749)
-			     and one less with a cast row -->
+			<!-- 35 px per line (district_plot_card) and up to 5 to spare; with more the next line shows cut off. The three are for a collection with none, one and two credit rows -->
 			<include content="VidView_PlotBox"><param name="max" value="424"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + ![$EXP[DS_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="389"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows0]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="354"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows1]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="319"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + !$EXP[VidView_TaglineOn] + String.IsEqual(ListItem.DBType,set) + [$EXP[DS_LogoView] | Integer.IsGreater(Container(7743).NumPages,1)] + $EXP[VidView_SetRows2]"/><param name="ghost" value="false"/></include>
-			<!-- District: without a ratings row one line more (in its place) -->
 			<include content="VidView_PlotBox"><param name="max" value="250"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![![$EXP[DS_LogoView]] + Integer.IsGreater(Container(7749).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="215"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + $EXP[VidView_CastOn] + ![![$EXP[DS_LogoView]] + Integer.IsGreater(Container(7749).NumPages,1)] + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="false"/></include>
 			<include content="VidView_PlotBox"><param name="max" value="215"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_PlotOn] + ![$EXP[VidView_CastOn]] + ![$EXP[DS_LogoView]] + Integer.IsGreater(Container(7749).NumPages,1) + $EXP[VidView_TaglineOn] + $EXP[VidInfo_RatingsRow] + $EXP[VidView_PillsTwo]"/><param name="ghost" value="false"/></include>
@@ -1405,7 +1339,6 @@
 				<texture/>
 			</control>
 			<include content="DS_GapIf"><param name="h" value="4"/><param name="when" value="!$EXP[VidView_PartsOn] + [[$EXP[VidView_HasFill_cast] + !Integer.IsGreater(Container(7744).NumPages,1)] | [$EXP[VidView_HasFill_wri] + !Integer.IsGreater(Container(7745).NumPages,1)] | [$EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)]]"/></include>
-			<!-- Regie / cast right under the plot; the ratings are docked to the bottom of the card (VidView_Detail) -->
 			<include content="VidView_FillLine"><param name="w" value="591"/><param name="caption" value="$LOCALIZE[31697]"/><param name="value" value="$VAR[VidView_DirNames]"/><param name="w_de" value="504"/><param name="w_en" value="440"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasDir]"/></include>
 			<include content="VidView_FillLine"><param name="w" value="591"/><param name="caption" value="$LOCALIZE[31003]"/><param name="value" value="$INFO[Window(Home).Property(TMDbHelper.ListItem.creator)]"/><param name="w_de" value="522"/><param name="w_en" value="446"/><param name="when" value="!$EXP[VidView_PartsOn] + ![$EXP[VidView_HasDir]] + [$EXP[VidView_HasIdea]]"/></include>
 			<include content="VidView_FillLine"><param name="w" value="591"/><param name="caption" value="$LOCALIZE[572]:"/><param name="value" value="$VAR[VidView_StudioNames]"/><param name="w_de" value="496"/><param name="w_en" value="496"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_CreditsOn] + ![$EXP[VidView_HasDir]] + ![$EXP[VidView_HasIdea]]"/></include>
@@ -1415,13 +1348,9 @@
 			<include content="VidView_FillLine"><param name="w" value="591"/><param name="caption" value="$LOCALIZE[31960]:"/><param name="value" value="$VAR[VidView_Fill_land]"/><param name="w_de" value="514"/><param name="w_en" value="475"/><param name="when" value="!$EXP[VidView_PartsOn] + $EXP[VidView_HasFill_land] + !Integer.IsGreater(Container(7746).NumPages,1)"/></include>
 		</definition>
 	</include>
-	<!-- Regie / cast, docked (the genre is a chip above) right above the bottom card (or the panel's bottom line): a bottom-aligned
-	     grouplist holding [invisible twin of everything above + credits]; when the panel is too full the twin
-	     keeps the credits below the ratings instead of on top of them -->
-	<!-- the focused item has the facts card: length, end time, progress -->
+	<!-- a bottom-aligned grouplist with an invisible twin of everything above: a full panel moves the credits down instead of over the ratings -->
 	<expression name="VidView_FactsOn">[$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration)] | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<include name="VidView_Detail">
-		<!-- the card from the logo to Regie / cast, 40 px above the facts card; without that one down to the bottom -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>vv_top</top>
@@ -1433,7 +1362,6 @@
 				<param name="page" value="true"/>
 			</include>
 		</control>
-		<!-- the same with the flat card of Regie to Land below it (VidView_PartsOn), 40 px between all three -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>vv_top</top>
@@ -1467,8 +1395,7 @@
 				<param name="page" value="true"/>
 			</include>
 		</control>
-		<!-- the glass card behind the facts; beside the panel, not in it, so that it does not dim while the list moves.
-		     40 px to the list's card, like the cards of the other windows -->
+		<!-- beside the panel, not in it, so it does not dim while the list moves -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>833</top>
@@ -1488,18 +1415,15 @@
 			<height>vv_panel_h</height>
 			<visible>$EXP[VidView_DetailOn]</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 94.5 % (591 becomes 559): 23 px inside the card on every side; 612 and 848 px high become 579 and 802 -->
 			<control type="group">
 				<animation effect="zoom" start="94.545" end="94.545" center="433,425" time="0" condition="true">Conditional</animation>
-				<!-- status line (Ungesehen · hinzugefügt …) on the panel's bottom line, for an item without the
-				     facts card (that card shows the same in its columns) -->
+				<!-- for an item without the facts card -->
 				<control type="group">
 					<left>0</left>
 					<top>820</top>
 					<width>vv_panel_w</width>
 					<height>28</height>
 					<visible>!$EXP[VidView_FactsOn]</visible>
-					<!-- above the ratings, which are the last line -->
 					<animation effect="slide" end="0,-40" time="0" condition="$EXP[VidInfo_RatingsRow]">Conditional</animation>
 					<include>Anim_FadeVisible</include>
 					<control type="image">
@@ -1529,14 +1453,12 @@
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="VidView_DetailFlow"/>
 				</control>
-				<!-- the ratings docked to the bottom of the card (612 or 848 high in here) -->
 				<control type="group">
 					<left>0</left>
 					<top>583</top>
 					<width>651</width>
 					<height>32</height>
 					<visible>$EXP[VidView_FactsOn]</visible>
-					<!-- 140 px on screen -->
 					<animation effect="slide" end="0,-148" time="0" condition="$EXP[VidView_PartsOn]">Conditional</animation>
 					<include>VidView_CardRatings</include>
 				</control>
@@ -1548,7 +1470,6 @@
 					<visible>!$EXP[VidView_FactsOn]</visible>
 					<include>VidView_CardRatings</include>
 				</control>
-				<!-- what still fits under Regie (VidView_FillLine) -->
 				<include content="VidView_FillMeasure"><param name="w" value="vv_panel_w"/><param name="font" value="district_plot_card"/><param name="id" value="7738"/><param name="h" value="38"/><param name="label" value="x$VAR[VidView_PartsUsed]"/></include>
 				<include content="VidView_FillMeasure"><param name="w" value="vv_panel_w"/><param name="font" value="district_plot_card"/><param name="id" value="7739"/><param name="h" value="250"/><param name="label" value="$VAR[VidView_Plot]$VAR[VidView_PartsUsed]"/></include>
 				<include content="VidView_FillMeasure"><param name="w" value="vv_panel_w"/><param name="font" value="district_plot_card"/><param name="id" value="7747"/><param name="h" value="357"/><param name="label" value="$VAR[VidView_FillUsed]"/></include>
@@ -1556,7 +1477,7 @@
 				<include content="VidView_FillMeasure"><param name="w" value="vv_panel_w"/><param name="font" value="district_plot_card"/><param name="id" value="7744"/><param name="h" value="357"/><param name="label" value="$VAR[VidView_FillUsed]$VAR[VidView_FillR_cast]"/></include>
 				<include content="VidView_FillMeasure"><param name="w" value="vv_panel_w"/><param name="font" value="district_plot_card"/><param name="id" value="7745"/><param name="h" value="357"/><param name="label" value="$VAR[VidView_FillUsed]$VAR[VidView_FillR_cast]$VAR[VidView_FillR_wri]"/></include>
 				<include content="VidView_FillMeasure"><param name="w" value="vv_panel_w"/><param name="font" value="district_plot_card"/><param name="id" value="7746"/><param name="h" value="357"/><param name="label" value="$VAR[VidView_FillUsed]$VAR[VidView_FillR_cast]$VAR[VidView_FillR_wri]$VAR[VidView_FillR_land]"/></include>
-				<!-- one line of the title font: more than one page = the title wraps -->
+				<!-- one line high: more than one page = the title wraps -->
 				<control type="textbox" id="7743">
 					<left>0</left>
 					<top>0</top>
@@ -1567,7 +1488,6 @@
 					<label>$VAR[VidView_ItemTitle]</label>
 				</control>
 			</control>
-			<!-- Regie to Land on their own card, 94.5 % like the rest -->
 			<control type="group">
 				<left>0</left>
 				<top>525</top>
@@ -1623,14 +1543,9 @@
 				<width>vv_panel_w</width>
 				<height>236</height>
 				<visible>$EXP[VidView_FactsOn]</visible>
-				<!-- 94.5 % (591 becomes 559): 24 px inside the card on every side -->
 				<control type="group">
 					<animation effect="zoom" start="94.545" end="94.545" center="433,134" time="0" condition="true">Conditional</animation>
-					<!-- on the left, large, when a film or episode ends, or how many episodes / films are still to watch, over a bar of
-					     how much is seen; on the right three rows: Länge / Gesehen / Hinzugefügt (an episode: Ausgestrahlt), a show or season Gesehen / Staffeln /
-					     Status, a collection Gesehen / Filme / Status. A library show or season with unwatched episodes (VidView_NextOn):
-					     its next episode instead, from the hidden list 9660 -->
-					<!-- level with the first of the three rows on the right. "Weiter mit" and the bar come with the episode, not before it (VidView_NextWait) -->
+					<!-- "Continue with" and the bar come together with the episode (VidView_NextWait) -->
 					<control type="image">
 						<left>0</left>
 						<top>87</top>
@@ -1663,7 +1578,6 @@
 						<textcolor>$VAR[DS_Ink]</textcolor>
 						<label>$VAR[VidView_CardBig]</label>
 						<visible>[!$EXP[VidView_IsPlayable] + !$EXP[VidView_NextOn]] | [$EXP[VidView_IsPlayable] + !$EXP[VidView_Clock12]]</visible>
-						<!-- a collection has no bar under it: a little lower -->
 						<animation effect="slide" start="0,0" end="0,11" time="0" condition="String.IsEqual(ListItem.DBType,set)">Conditional</animation>
 					</control>
 					<control type="label">
@@ -1678,7 +1592,6 @@
 						<visible>$EXP[VidView_NextOn] + $EXP[VidView_NextHere]</visible>
 						<include>Anim_FadeVisible</include>
 					</control>
-					<!-- "10:48 PM" -->
 					<control type="label">
 						<left>0</left>
 						<top>118</top>
@@ -1775,7 +1688,6 @@
 						<height>122</height>
 						<texture colordiffuse="d_line_over">common/white.png</texture>
 					</control>
-					<!-- a missing row closes up; the rest stays centred -->
 					<control type="grouplist">
 						<left>305</left>
 						<top>73</top>
@@ -1820,7 +1732,6 @@
 						<include content="VidView_Wait"><param name="x" value="307"/><param name="y" value="181"/><param name="w" value="40"/><param name="h" value="40"/></include>
 						<include content="VidView_Wait"><param name="x" value="339"/><param name="y" value="184"/><param name="w" value="280"/><param name="h" value="28"/></include>
 					</include>
-					<!-- the next episode: how long it is, when it ends, and "Press now" with the Play key -->
 					<control type="grouplist">
 						<left>305</left>
 						<top>73</top>
@@ -1849,7 +1760,7 @@
 				</control>
 			</control>
 		</control>
-		<!-- the clearlogo / title, in the panel's place but not in it: it only fades over quickly, without the panel's dimming while the list moves -->
+		<!-- not in the panel, so it does not dim while the list moves -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>vv_top</top>
@@ -1866,15 +1777,13 @@
 					<include content="T_VidView_Title">
 						<param name="logo" value="$EXP[DS_LogoView]"/>
 						<param name="logoimg" value="$VAR[DS_LogoImgView]"/>
-						<!-- no name of the season or episode under the logo: the rows and the posters name it -->
 						<param name="label" value="$VAR[VidView_ItemTitle]"/>
 					</include>
 				</control>
 			</control>
 		</control>
 	</include>
-	<!-- placeholders of the two lower cards until their contents are there: the shapes of what is to come, pulsing. They come in a
-	     little later, so that they do not flash up over what is there at once. x, y in px, w and h doubled (DS_Half) -->
+	<!-- they come in a little later, so they do not flash up. x, y in px, w and h doubled (DS_Half) -->
 	<include name="VidView_WaitGroup">
 		<definition>
 			<control type="group">
@@ -1904,7 +1813,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- one row of the facts card: an icon and the value, like VidView_FactLine -->
 	<include name="VidView_CardRow">
 		<param name="visible">true</param>
 		<definition>
@@ -1934,7 +1842,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- whether the middle row has a value (a show: its number of seasons is known) -->
 	<expression name="VidView_CardMid">String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set) | $EXP[VidView_SeasonsOn]</expression>
 	<variable name="VidView_CardBigCap">
 		<value condition="$EXP[VidView_IsPlayable]">$LOCALIZE[31423]</value>
@@ -1946,8 +1853,7 @@
 		<value condition="$EXP[VidView_NextOn]">district/icons/play_l.png</value>
 		<value>district/icons/eyeoff_l.png</value>
 	</variable>
-	<!-- a show or season of Kodi's library with episodes left: the card names the next one (district_studio.py, next_episode).
-	     NextFor: what the loop has found belongs to the focused item -->
+	<!-- NextFor: what district_studio.py (next_episode) has found belongs to the focused item -->
 	<expression name="VidView_NextFor">!String.IsEmpty(Window(Home).Property(district.next.for)) + String.IsEqual(Window(Home).Property(district.next.for),ListItem.FolderPath)</expression>
 	<expression name="VidView_NextOn">$EXP[VidView_IsTVType] + String.StartsWith(ListItem.FolderPath,videodb://) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0) + ![$EXP[VidView_NextFor] + !String.IsEmpty(Window(Home).Property(district.next.none))]</expression>
 	<expression name="VidView_NextHere">$EXP[VidView_NextFor] + !Container(9660).IsUpdating + Integer.IsGreater(Container(9660).NumItems,0)</expression>
@@ -2026,15 +1932,12 @@
 			</control>
 		</control>
 	</include>
-	<!-- View 500 -->
 	<include name="VidView_500_Grid">
 		<control type="group">
 			<visible>Control.IsVisible(500)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- in all views no fast infoupdate on the tiles without the focus: it works out every label and picture of every tile again, 36 to 60
-			     tiles here ten times a second, and the scrolling stuttered. What they show is their item's own (Kodi refreshes the tile when
-			     that changes), colours come with every frame. Views with lines of text: every 5 s, for the end time of a started title -->
-			<!-- 6 x 3 posters, 34 px between them both ways; the panel ends short of the next row and column, with room for the focus ring -->
+			<!-- no fast infoupdate on the tiles without the focus: it made scrolling stutter. Views with text: every 5 s, for the end time -->
+			<!-- 6 x 3; ends short of the next row and column, with room for the focus ring -->
 			<control type="panel" id="500">
 				<left>735</left>
 				<top>vv_list_y</top>
@@ -2072,12 +1975,11 @@
 			</control>
 		</control>
 	</include>
-	<!-- View 501 -->
 	<include name="VidView_501_Wall">
 		<control type="group">
 			<visible>Control.IsVisible(501)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 10 x 3 posters, 25 px between them both ways; the panel ends short of the next row and column, with room for the focus ring. As much air under the last row as beside the last column -->
+			<!-- 10 x 3; ends short of the next row and column, with room for the focus ring -->
 			<control type="panel" id="501">
 				<left>62</left>
 				<top>237</top>
@@ -2115,7 +2017,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- View 503 -->
 	<expression name="VidView_RowNamed">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
 	<include name="VidView_EpisodeRow">
 		<param name="focused">false</param>
@@ -2174,8 +2075,6 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- the name on top, under it a show's year, seasons, episodes and studio, a season's episodes or an episode's number; ".."
-			     has only its name, lower -->
 			<control type="label">
 				<left>254</left>
 				<top>53</top>
@@ -2274,7 +2173,7 @@
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
-			<!-- a show, season or episode has no such line (the rest is in the cards on the left): two lines of its plot; the box is as high as their descenders need (60 cut them off), but ends above a third line -->
+			<!-- two lines; the box ends above a third one -->
 			<control type="textbox">
 				<left>254</left>
 				<top>77</top>
@@ -2328,15 +2227,12 @@
 			</control>
 		</control>
 	</include>
-	<!-- the show's seasons above its episodes: up from the first episode, OK opens one in place of the open one (Back still
-	     goes to the seasons). Moved off the screen instead of hidden, as Kodi does not load hidden containers: so the
-	     seasons are there before the episodes are -->
+	<!-- moved off the screen, not hidden: Kodi does not load hidden containers -->
 	<include name="VidView_SeasonBar">
 		<control type="list" id="9661">
 			<animation effect="slide" start="0,0" end="0,-2000" time="0" condition="!$EXP[VidView_SeasonBar]">Conditional</animation>
-			<!-- the buttons (9000) come in at the same height -->
 			<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="out" condition="!$EXP[VidView_BarHidden]">Conditional</animation>
-			<!-- 5 seasons at once (135 each), the others scroll in: a sixth would touch the numbers on the right -->
+			<!-- 5 seasons at once: a sixth would touch the numbers on the right -->
 			<left>751</left>
 			<top>171</top>
 			<width>675</width>
@@ -2362,7 +2258,6 @@
 			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">SetProperty(district.seasons.open,$INFO[Container(9661).ListItem.Season],home)</onclick>
 			<onclick condition="!$EXP[VidView_SeasonOpenFocused]">Container.Update($INFO[Container(9661).ListItem.FolderPath],replace)</onclick>
 		</control>
-		<!-- how many episodes, how many of them unwatched -->
 		<control type="label">
 			<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="out" condition="!$EXP[VidView_BarHidden]">Conditional</animation>
 			<left>1541</left>
@@ -2393,7 +2288,6 @@
 					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/pill_48.png</texture>
 					<visible>![$PARAM[focused]]</visible>
 				</control>
-				<!-- the open season: brighter glass than the others -->
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -2425,8 +2319,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the seasons get fainter from the first on show to the fifth: 85, 72, 61, 52 %;
-	     the one that has the focus and the open one do not. One fade more for each place, over those before -->
+	<!-- fainter from the first to the fifth; one more fade for each place -->
 	<include name="VidView_SeasonFade">
 		<param name="lit">false</param>
 		<definition>
@@ -2436,9 +2329,7 @@
 			<animation effect="fade" start="100" end="85" time="500" tween="sine" easing="inout" condition="![$PARAM[lit]] + [$EXP[VidView_SeasonPast4]]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- in a season's chip: it stands behind the first (second .. fourth) place of the bar. An item does not know its place, only its
-	     number (from 1); so: number > seasons scrolled out on the left + 1 (2 .. 4). VidView_SeasonOut<n>: n are out (Position: the
-	     place of the selected one, from 0). Up to 40 seasons -->
+	<!-- an item only knows its number, not its place: VidView_SeasonOut<n>: n seasons are scrolled out on the left. Up to 40 seasons -->
 	<expression name="VidView_SeasonOut0">[Integer.IsEqual(Container(9661).CurrentItem,1) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,2) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,3) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,4) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,4)]</expression>
 	<expression name="VidView_SeasonOut1">[Integer.IsEqual(Container(9661).CurrentItem,2) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,3) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,4) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,6) + Integer.IsEqual(Container(9661).Position,4)]</expression>
 	<expression name="VidView_SeasonOut2">[Integer.IsEqual(Container(9661).CurrentItem,3) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,4) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,6) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,7) + Integer.IsEqual(Container(9661).Position,4)]</expression>
@@ -2479,7 +2370,6 @@
 	<expression name="VidView_SeasonPast2">[Integer.IsGreater(ListItem.CurrentItem,2) + [$EXP[VidView_SeasonOut0]]] | [Integer.IsGreater(ListItem.CurrentItem,3) + [$EXP[VidView_SeasonOut1]]] | [Integer.IsGreater(ListItem.CurrentItem,4) + [$EXP[VidView_SeasonOut2]]] | [Integer.IsGreater(ListItem.CurrentItem,5) + [$EXP[VidView_SeasonOut3]]] | [Integer.IsGreater(ListItem.CurrentItem,6) + [$EXP[VidView_SeasonOut4]]] | [Integer.IsGreater(ListItem.CurrentItem,7) + [$EXP[VidView_SeasonOut5]]] | [Integer.IsGreater(ListItem.CurrentItem,8) + [$EXP[VidView_SeasonOut6]]] | [Integer.IsGreater(ListItem.CurrentItem,9) + [$EXP[VidView_SeasonOut7]]] | [Integer.IsGreater(ListItem.CurrentItem,10) + [$EXP[VidView_SeasonOut8]]] | [Integer.IsGreater(ListItem.CurrentItem,11) + [$EXP[VidView_SeasonOut9]]] | [Integer.IsGreater(ListItem.CurrentItem,12) + [$EXP[VidView_SeasonOut10]]] | [Integer.IsGreater(ListItem.CurrentItem,13) + [$EXP[VidView_SeasonOut11]]] | [Integer.IsGreater(ListItem.CurrentItem,14) + [$EXP[VidView_SeasonOut12]]] | [Integer.IsGreater(ListItem.CurrentItem,15) + [$EXP[VidView_SeasonOut13]]] | [Integer.IsGreater(ListItem.CurrentItem,16) + [$EXP[VidView_SeasonOut14]]] | [Integer.IsGreater(ListItem.CurrentItem,17) + [$EXP[VidView_SeasonOut15]]] | [Integer.IsGreater(ListItem.CurrentItem,18) + [$EXP[VidView_SeasonOut16]]] | [Integer.IsGreater(ListItem.CurrentItem,19) + [$EXP[VidView_SeasonOut17]]] | [Integer.IsGreater(ListItem.CurrentItem,20) + [$EXP[VidView_SeasonOut18]]] | [Integer.IsGreater(ListItem.CurrentItem,21) + [$EXP[VidView_SeasonOut19]]] | [Integer.IsGreater(ListItem.CurrentItem,22) + [$EXP[VidView_SeasonOut20]]] | [Integer.IsGreater(ListItem.CurrentItem,23) + [$EXP[VidView_SeasonOut21]]] | [Integer.IsGreater(ListItem.CurrentItem,24) + [$EXP[VidView_SeasonOut22]]] | [Integer.IsGreater(ListItem.CurrentItem,25) + [$EXP[VidView_SeasonOut23]]] | [Integer.IsGreater(ListItem.CurrentItem,26) + [$EXP[VidView_SeasonOut24]]] | [Integer.IsGreater(ListItem.CurrentItem,27) + [$EXP[VidView_SeasonOut25]]] | [Integer.IsGreater(ListItem.CurrentItem,28) + [$EXP[VidView_SeasonOut26]]] | [Integer.IsGreater(ListItem.CurrentItem,29) + [$EXP[VidView_SeasonOut27]]] | [Integer.IsGreater(ListItem.CurrentItem,30) + [$EXP[VidView_SeasonOut28]]] | [Integer.IsGreater(ListItem.CurrentItem,31) + [$EXP[VidView_SeasonOut29]]] | [Integer.IsGreater(ListItem.CurrentItem,32) + [$EXP[VidView_SeasonOut30]]] | [Integer.IsGreater(ListItem.CurrentItem,33) + [$EXP[VidView_SeasonOut31]]] | [Integer.IsGreater(ListItem.CurrentItem,34) + [$EXP[VidView_SeasonOut32]]] | [Integer.IsGreater(ListItem.CurrentItem,35) + [$EXP[VidView_SeasonOut33]]] | [Integer.IsGreater(ListItem.CurrentItem,36) + [$EXP[VidView_SeasonOut34]]] | [Integer.IsGreater(ListItem.CurrentItem,37) + [$EXP[VidView_SeasonOut35]]]</expression>
 	<expression name="VidView_SeasonPast3">[Integer.IsGreater(ListItem.CurrentItem,3) + [$EXP[VidView_SeasonOut0]]] | [Integer.IsGreater(ListItem.CurrentItem,4) + [$EXP[VidView_SeasonOut1]]] | [Integer.IsGreater(ListItem.CurrentItem,5) + [$EXP[VidView_SeasonOut2]]] | [Integer.IsGreater(ListItem.CurrentItem,6) + [$EXP[VidView_SeasonOut3]]] | [Integer.IsGreater(ListItem.CurrentItem,7) + [$EXP[VidView_SeasonOut4]]] | [Integer.IsGreater(ListItem.CurrentItem,8) + [$EXP[VidView_SeasonOut5]]] | [Integer.IsGreater(ListItem.CurrentItem,9) + [$EXP[VidView_SeasonOut6]]] | [Integer.IsGreater(ListItem.CurrentItem,10) + [$EXP[VidView_SeasonOut7]]] | [Integer.IsGreater(ListItem.CurrentItem,11) + [$EXP[VidView_SeasonOut8]]] | [Integer.IsGreater(ListItem.CurrentItem,12) + [$EXP[VidView_SeasonOut9]]] | [Integer.IsGreater(ListItem.CurrentItem,13) + [$EXP[VidView_SeasonOut10]]] | [Integer.IsGreater(ListItem.CurrentItem,14) + [$EXP[VidView_SeasonOut11]]] | [Integer.IsGreater(ListItem.CurrentItem,15) + [$EXP[VidView_SeasonOut12]]] | [Integer.IsGreater(ListItem.CurrentItem,16) + [$EXP[VidView_SeasonOut13]]] | [Integer.IsGreater(ListItem.CurrentItem,17) + [$EXP[VidView_SeasonOut14]]] | [Integer.IsGreater(ListItem.CurrentItem,18) + [$EXP[VidView_SeasonOut15]]] | [Integer.IsGreater(ListItem.CurrentItem,19) + [$EXP[VidView_SeasonOut16]]] | [Integer.IsGreater(ListItem.CurrentItem,20) + [$EXP[VidView_SeasonOut17]]] | [Integer.IsGreater(ListItem.CurrentItem,21) + [$EXP[VidView_SeasonOut18]]] | [Integer.IsGreater(ListItem.CurrentItem,22) + [$EXP[VidView_SeasonOut19]]] | [Integer.IsGreater(ListItem.CurrentItem,23) + [$EXP[VidView_SeasonOut20]]] | [Integer.IsGreater(ListItem.CurrentItem,24) + [$EXP[VidView_SeasonOut21]]] | [Integer.IsGreater(ListItem.CurrentItem,25) + [$EXP[VidView_SeasonOut22]]] | [Integer.IsGreater(ListItem.CurrentItem,26) + [$EXP[VidView_SeasonOut23]]] | [Integer.IsGreater(ListItem.CurrentItem,27) + [$EXP[VidView_SeasonOut24]]] | [Integer.IsGreater(ListItem.CurrentItem,28) + [$EXP[VidView_SeasonOut25]]] | [Integer.IsGreater(ListItem.CurrentItem,29) + [$EXP[VidView_SeasonOut26]]] | [Integer.IsGreater(ListItem.CurrentItem,30) + [$EXP[VidView_SeasonOut27]]] | [Integer.IsGreater(ListItem.CurrentItem,31) + [$EXP[VidView_SeasonOut28]]] | [Integer.IsGreater(ListItem.CurrentItem,32) + [$EXP[VidView_SeasonOut29]]] | [Integer.IsGreater(ListItem.CurrentItem,33) + [$EXP[VidView_SeasonOut30]]] | [Integer.IsGreater(ListItem.CurrentItem,34) + [$EXP[VidView_SeasonOut31]]] | [Integer.IsGreater(ListItem.CurrentItem,35) + [$EXP[VidView_SeasonOut32]]] | [Integer.IsGreater(ListItem.CurrentItem,36) + [$EXP[VidView_SeasonOut33]]] | [Integer.IsGreater(ListItem.CurrentItem,37) + [$EXP[VidView_SeasonOut34]]] | [Integer.IsGreater(ListItem.CurrentItem,38) + [$EXP[VidView_SeasonOut35]]]</expression>
 	<expression name="VidView_SeasonPast4">[Integer.IsGreater(ListItem.CurrentItem,4) + [$EXP[VidView_SeasonOut0]]] | [Integer.IsGreater(ListItem.CurrentItem,5) + [$EXP[VidView_SeasonOut1]]] | [Integer.IsGreater(ListItem.CurrentItem,6) + [$EXP[VidView_SeasonOut2]]] | [Integer.IsGreater(ListItem.CurrentItem,7) + [$EXP[VidView_SeasonOut3]]] | [Integer.IsGreater(ListItem.CurrentItem,8) + [$EXP[VidView_SeasonOut4]]] | [Integer.IsGreater(ListItem.CurrentItem,9) + [$EXP[VidView_SeasonOut5]]] | [Integer.IsGreater(ListItem.CurrentItem,10) + [$EXP[VidView_SeasonOut6]]] | [Integer.IsGreater(ListItem.CurrentItem,11) + [$EXP[VidView_SeasonOut7]]] | [Integer.IsGreater(ListItem.CurrentItem,12) + [$EXP[VidView_SeasonOut8]]] | [Integer.IsGreater(ListItem.CurrentItem,13) + [$EXP[VidView_SeasonOut9]]] | [Integer.IsGreater(ListItem.CurrentItem,14) + [$EXP[VidView_SeasonOut10]]] | [Integer.IsGreater(ListItem.CurrentItem,15) + [$EXP[VidView_SeasonOut11]]] | [Integer.IsGreater(ListItem.CurrentItem,16) + [$EXP[VidView_SeasonOut12]]] | [Integer.IsGreater(ListItem.CurrentItem,17) + [$EXP[VidView_SeasonOut13]]] | [Integer.IsGreater(ListItem.CurrentItem,18) + [$EXP[VidView_SeasonOut14]]] | [Integer.IsGreater(ListItem.CurrentItem,19) + [$EXP[VidView_SeasonOut15]]] | [Integer.IsGreater(ListItem.CurrentItem,20) + [$EXP[VidView_SeasonOut16]]] | [Integer.IsGreater(ListItem.CurrentItem,21) + [$EXP[VidView_SeasonOut17]]] | [Integer.IsGreater(ListItem.CurrentItem,22) + [$EXP[VidView_SeasonOut18]]] | [Integer.IsGreater(ListItem.CurrentItem,23) + [$EXP[VidView_SeasonOut19]]] | [Integer.IsGreater(ListItem.CurrentItem,24) + [$EXP[VidView_SeasonOut20]]] | [Integer.IsGreater(ListItem.CurrentItem,25) + [$EXP[VidView_SeasonOut21]]] | [Integer.IsGreater(ListItem.CurrentItem,26) + [$EXP[VidView_SeasonOut22]]] | [Integer.IsGreater(ListItem.CurrentItem,27) + [$EXP[VidView_SeasonOut23]]] | [Integer.IsGreater(ListItem.CurrentItem,28) + [$EXP[VidView_SeasonOut24]]] | [Integer.IsGreater(ListItem.CurrentItem,29) + [$EXP[VidView_SeasonOut25]]] | [Integer.IsGreater(ListItem.CurrentItem,30) + [$EXP[VidView_SeasonOut26]]] | [Integer.IsGreater(ListItem.CurrentItem,31) + [$EXP[VidView_SeasonOut27]]] | [Integer.IsGreater(ListItem.CurrentItem,32) + [$EXP[VidView_SeasonOut28]]] | [Integer.IsGreater(ListItem.CurrentItem,33) + [$EXP[VidView_SeasonOut29]]] | [Integer.IsGreater(ListItem.CurrentItem,34) + [$EXP[VidView_SeasonOut30]]] | [Integer.IsGreater(ListItem.CurrentItem,35) + [$EXP[VidView_SeasonOut31]]] | [Integer.IsGreater(ListItem.CurrentItem,36) + [$EXP[VidView_SeasonOut32]]] | [Integer.IsGreater(ListItem.CurrentItem,37) + [$EXP[VidView_SeasonOut33]]] | [Integer.IsGreater(ListItem.CurrentItem,38) + [$EXP[VidView_SeasonOut34]]] | [Integer.IsGreater(ListItem.CurrentItem,39) + [$EXP[VidView_SeasonOut35]]]</expression>
-	<!-- the name in the middle; a season watched to the end: moved left, a check behind it -->
 	<include name="VidView_SeasonChipText">
 		<definition>
 			<control type="group">
@@ -2521,15 +2411,13 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the episodes of a show (a season or all of them), not a list across shows such as the newest episodes.
-	     Container(503), not Container.: that is the bar itself while it has the focus -->
+	<!-- Container(503), not Container.: that is the bar itself while it has the focus -->
 	<expression name="VidView_ShowEpisodes">Container.Content(episodes) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)] + !String.IsEmpty(Container(503).ListItemAbsolute(1).TvShowDBID)</expression>
-	<!-- the same by the path alone, so that the header does not flash up before the episodes are there -->
+	<!-- by the path alone, so the header does not flash up before the episodes are there -->
 	<expression name="VidView_NoHead">Control.IsVisible(503) + Container.Content(episodes) + [String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,videodb://inprogresstvshows/)]</expression>
-	<!-- a show with one season has no bar (more than one: Kodi lists "all seasons" too) -->
+	<!-- not with one season (Kodi lists "all seasons" too) -->
 	<expression name="VidView_SeasonBar">Control.IsVisible(503) + $EXP[VidView_ShowEpisodes] + Integer.IsGreater(Container(9661).NumItems,1)</expression>
-	<!-- in a season's chip. The open season comes from a property (district_studio.py, season_bar; a click sets it at once):
-	     in an item Kodi reads Container(503).ListItemAbsolute(1) as the item itself -->
+	<!-- the open season comes from a property (district_studio.py, season_bar): in an item Kodi reads ListItemAbsolute(1) as the item itself -->
 	<expression name="VidView_SeasonAll">String.Contains(Container.FolderPath,/-1/)</expression>
 	<expression name="VidView_SeasonOpen">[$EXP[VidView_SeasonAll] + String.IsEmpty(ListItem.Season)] | [!$EXP[VidView_SeasonAll] + !String.IsEmpty(ListItem.Season) + String.IsEqual(ListItem.Season,Window(Home).Property(district.seasons.open))]</expression>
 	<expression name="VidView_SeasonOpenFocused">[$EXP[VidView_SeasonAll] + String.IsEmpty(Container(9661).ListItem.Season)] | [!$EXP[VidView_SeasonAll] + !String.IsEmpty(Container(9661).ListItem.Season) + String.IsEqual(Container(9661).ListItem.Season,Container(503).ListItemAbsolute(1).Season)]</expression>
@@ -2539,15 +2427,13 @@
 		<value condition="String.IsEqual(ListItem.Season,0)">$LOCALIZE[20381]</value>
 		<value>$LOCALIZE[20373] $INFO[ListItem.Season]</value>
 	</variable>
-	<!-- the show's seasons, already while its seasons are listed; last the show whose season was just picked in the bar
-	     (its episodes are being swapped) -->
+	<!-- also the show whose season was just picked: its episodes are being swapped -->
 	<variable name="VidView_SeasonsPath">
 		<value condition="$EXP[VidView_ShowEpisodes]">videodb://tvshows/titles/$INFO[Container(503).ListItemAbsolute(1).TvShowDBID]/</value>
 		<value condition="Container.Content(seasons) + String.StartsWith(Container.FolderPath,videodb://) + !String.IsEmpty(Container.ListItemAbsolute(1).TvShowDBID)">videodb://tvshows/titles/$INFO[Container.ListItemAbsolute(1).TvShowDBID]/</value>
 		<value>$INFO[Window(Home).Property(district.seasons.path)]</value>
 	</variable>
-	<!-- the open season's place in the bar, for district_studio.py (season_bar), which keeps it in
-	     Window(Home).Property(district.seasons.pos): in the action of a control this would read the wrong container -->
+	<!-- for district_studio.py (season_bar): in the action of a control this would read the wrong container -->
 	<variable name="VidView_SeasonPos">
 		<value condition="$EXP[VidView_SeasonAll]">0</value>
 		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(0).Season,Container(503).ListItemAbsolute(1).Season)">0</value>
@@ -2593,7 +2479,6 @@
 		<value condition="String.IsEqual(Container(9661).ListItemAbsolute(40).Season,Container(503).ListItemAbsolute(1).Season)">40</value>
 		<value>0</value>
 	</variable>
-	<!-- View 509 -->
 	<include name="VidView_509_Rows">
 		<control type="group">
 			<visible>Control.IsVisible(509)</visible>
@@ -2629,7 +2514,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- View 50 -->
 	<include name="VidView_50_List">
 		<control type="group">
 			<visible>Control.IsVisible(50)</visible>
@@ -2665,22 +2549,15 @@
 			</control>
 		</control>
 	</include>
-	<!-- Spotlight (502): Home in the library. The hero of the focused title (Home_HeroLogo, Home_HeroFace) and under it the titles as Home's
-	     cards, with or without text as its fixed row; behind them Home's background, as large as on the info pages (BlurBg_Spot), and over
-	     them the menu bar, which goes while the titles have the focus. In the film's colour, as Home (DSPyE_SpotView, Includes_District.xml).
-	     The settings of the spotlight, the info line and the background count here too -->
-	<!-- the focus is on the titles (or the buttons above them), not in the menu bar: as Home with the focus in its rows -->
+	<!-- Spotlight (502): Home in the library, built from Home's own pieces -->
 	<expression name="VidView_SpotDown">Control.IsVisible(502) + !ControlGroup(9400).HasFocus</expression>
-	<!-- landscape or posters: the button 9328 beside "View" (Skin.String(district.view.spotart): land, poster), until it is used as Home's fixed row.
-	     Seasons always as posters: their landscape picture is the show's, the same for all -->
+	<!-- the button 9328 (district.view.spotart), until then as Home's fixed row. Seasons always as posters: their landscape picture is the show's -->
 	<expression name="VidView_SpotLand">!Container.Content(seasons) + [String.IsEqual(Skin.String(district.view.spotart),land) | [String.IsEmpty(Skin.String(district.view.spotart)) + $EXP[Home_LandC]]]</expression>
 	<variable name="VidView_SpotArtLabel">
 		<value condition="$EXP[VidView_SpotLand]">$LOCALIZE[31816]</value>
 		<value>$LOCALIZE[31009]</value>
 	</variable>
-	<!-- ListItem(0) as in Home's names ending in LI: with the wording of the cards below the hero would get a card's answer.
-	     With Cycle fanart only a picture of this item (VidView_CycleOnline), not the last one's until its own is there; TMDb Helper's own
-	     for an item without a fanart or an id in Kodi -->
+	<!-- ListItem(0): see Home_CardHero. With Cycle fanart only a picture of this item -->
 	<variable name="VidView_SpotFanart">
 		<value condition="ListItem(0).IsParentFolder"/>
 		<value condition="$EXP[Home_HeroGreyLI]">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
@@ -2692,8 +2569,7 @@
 		<value condition="!String.IsEmpty(ListItem(0).Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Art(tvshow.poster)]</value>
 	</variable>
-	<!-- the same picture for the scripts (DSPy_BlurArt): a variable of its own, see "Conditions of the Python loops" in
-	     Includes_District.xml. To be changed together with the one above -->
+	<!-- for the scripts only, see "Conditions for the Python loops" in Includes_District.xml. Keep in step with the one above -->
 	<variable name="DSPy_SpotArt">
 		<value condition="true + [$EXP[Home_HeroGreyLI]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)]</value>
 		<value condition="[$EXP[VidView_CycleOnline]] + true">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
@@ -2704,12 +2580,10 @@
 		<value condition="!String.IsEmpty(ListItem(0).Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Art(tvshow.poster)]</value>
 	</variable>
-	<!-- with Cycle fanart the picture of the item that is on now: the online one (district_host.py, OnlineFanart), or that of its
-	     extra fanart in Kodi TMDb Helper's cycle is at; both only when they are this item's -->
+	<!-- only when the picture belongs to this item -->
 	<expression name="VidView_CycleOnline">$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),ListItem.TvShowDBID)]]</expression>
 	<expression name="VidView_CycleKodi">$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart1)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart2)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart3)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart4)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart5)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart6)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart7)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart8)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(fanart9)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart1)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart2)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart3)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart4)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart5)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart6)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart7)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart8)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),ListItem.Art(tvshow.fanart9))]</expression>
-	<!-- second line under the titles: as on Home (landscape: Home_TileSub, poster: the runtime), shows, seasons and collections with their count.
-	     No time for folders: Kodi calls a set or show with a started title resumable, too -->
+	<!-- no time for folders: Kodi calls a set or show with a started title resumable too -->
 	<variable name="VidView_SpotSubLand">
 		<value condition="!ListItem.IsFolder">$VAR[Home_TileSub]</value>
 		<value>$VAR[VidView_SpotCount]</value>
@@ -2724,7 +2598,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Total_Film3]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- behind the page, over the plain background of the other views -->
 	<include name="VidView_SpotBackground">
 		<control type="group">
 			<visible>Control.IsVisible(502)</visible>
@@ -2742,7 +2615,6 @@
 			<visible>Control.IsVisible(502) + Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
 			<control type="group">
-				<!-- as in Home_Hero -->
 				<animation effect="slide" start="0,0" end="0,92" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 				<include content="Home_HeroLogo">
 					<param name="logo" value="$EXP[DS_LogoHeroLI]"/>
@@ -2771,15 +2643,12 @@
 		<control type="group">
 			<visible>Control.IsVisible(502)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- the place of Home's first row (Home_FirstCellC, Home_PosterCard) -->
 			<control type="group">
 				<left>52</left>
 				<top>home_cards_y</top>
 				<width>home_width</width>
 				<height>home_card_h</height>
 				<animation effect="slide" start="0,0" end="0,28" time="0" condition="$EXP[VidView_SpotLand] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
-				<!-- the title as in Home_CardHeader, beside it how many titles, and how many of them unwatched. Ends where the button bar
-				     (VidView_BarGround) begins with films; with shows it is wider, but their titles are short -->
 				<control type="grouplist">
 					<left>28</left>
 					<top>34</top>
@@ -2811,7 +2680,6 @@
 					<height>326</height>
 					<orientation>horizontal</orientation>
 					<onup>9400</onup>
-					<!-- Spotlight: down brings in the button bar -->
 					<ondown>9000</ondown>
 					<onleft>ActivateWindow(1160)</onleft>
 					<onright>Action(firstpage)</onright>
@@ -2926,7 +2794,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Wide (505) -->
 	<expression name="VidView_WideHasArt">!ListItem.IsParentFolder + [[String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !String.StartsWith(ListItem.Art(thumb),image://video@)] | [!String.IsEmpty(ListItem.DBType) + [!String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))]] | [Container.Content(addons) + !String.IsEmpty(ListItem.Art(fanart))]]</expression>
 	<expression name="VidView_WideHasIcon">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(poster)) | [!String.IsEmpty(ListItem.Art(icon)) + !String.StartsWith(ListItem.Art(icon),Default)]]</expression>
 	<variable name="VidView_WideArt">
@@ -3096,13 +2963,11 @@
 			</control>
 		</control>
 	</include>
-	<!-- window composition -->
-	<!-- the lists lie on a card (DS_LibCard), but not in the spotlight view (502), whose picture fills the page -->
+	<!-- not in the spotlight view, whose picture fills the page -->
 	<include name="VidView_Window">
 		<include>DS_PlainBackground</include>
 		<include>VidView_SpotBackground</include>
-		<!-- the next episode of the focused show or season (VidView_NextOn). Keep it "visible", Kodi does not load
-		     hidden containers -->
+		<!-- keep it visible: Kodi does not load hidden containers -->
 		<control type="list" id="9660">
 			<left>-20</left>
 			<top>-20</top>
@@ -3112,7 +2977,7 @@
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1">$INFO[Window(Home).Property(district.next.path)]</content>
 		</control>
-		<!-- the first film of the focused collection, for its ratings (district_studio.py, LibRatings) -->
+		<!-- for its ratings (district_studio.py, LibRatings) -->
 		<control type="list" id="9662">
 			<left>-20</left>
 			<top>-20</top>
@@ -3122,9 +2987,8 @@
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1">$INFO[Window(Home).Property(district.rt.setpath)]</content>
 		</control>
-		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
-			<!-- opened with a widget of Home: a slow fade (district.home.widget: Home.xml) -->
+			<!-- opened from a widget of Home: a slow fade -->
 			<include content="Anim_PageOpen">
 				<param name="soft" value="Window.Previous(home) + !String.IsEmpty(Window(Home).Property(district.home.widget))"/>
 			</include>
@@ -3154,7 +3018,6 @@
 					<include>VidView_Header</include>
 				</control>
 				<control type="group">
-					<!-- Spotlight: as on Home the bar goes upwards while the titles have the focus, the clearlogo grows into its place (Home_TopLine) -->
 					<animation type="Conditional" condition="$EXP[VidView_SpotDown]" reversible="true">
 						<effect type="fade" start="100" end="0" time="320" tween="sine" easing="inout"/>
 						<effect type="slide" start="0,0" end="0,-40" time="320" tween="sine" easing="inout"/>

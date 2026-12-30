@@ -1,19 +1,8 @@
-"""Director, cast, writers and country of the focused item for the video library's cards. Kodi's lists carry no cast, and a show
-has no directors or writers of its own: those of most of its episodes are taken.
+"""Director, cast, writers and country of the focused item for the cards of the video library, as
+Window(Home).Property(district.facts.*). Also counts add-on lists for the header.
 
-    Facts.wait()    the pause between two ticks of district_studio.videos: looks at the focused item every LOOK seconds, so its
-                    names do not wait for the tick (0.5 s when nothing moved for a while)
-    Facts.check()   a new item has the focus: sets Window(Home).Property(district.facts.*):
-                    cast, writer (several names, VidView_HasFill_*), director1, cast1, writer1, country1 (one name each, the
-                    flat card, VidView_PartsOn), .tagline ("all seasons": the show's), .none (1: nothing of that is known,
-                    no card), .done (1: nobody is asked any more) and .id, .type, .label (the item they belong to; the skin
-                    compares them). An add-on's item brings its names itself (NAMED)
-                    On a season also Window(Home).Property(district.show.title/.seasons), for the list's header
-                    An add-on's list is counted for the header, too (count)
-    Facts.tick()    every tick after that: what the library does not know (a show's country) comes from TMDb Helper's
-                    service, which answers later. True while it is waited for
-    Facts.keep()    those names, once the service has finished the item, go to district_helpercache.py: check() has them at once
-                    the next time, also after a restart
+.none = nothing is known, .done = nobody is asked any more, .id / .type / .label = the item they belong to. What the
+library does not know comes from TMDb Helper's service and is kept in district_helpercache.py.
 """
 import json
 import random
@@ -34,21 +23,21 @@ NAMED = ('ListItem.Director', 'ListItem.Writer', 'ListItem.Cast(comma)')
 ONE = ('director1', 'cast1', 'writer1', 'country1')
 SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
           'episode': ('VideoLibrary.GetEpisodeDetails', 'episodeid', 'episodedetails')}
-NAMES = 4        # names in the cast line (one line, cut at the card's edge)
+NAMES = 4        # names in the cast line
 WRITERS = 3      # a show's or season's most frequent writers
-TOP = 3          # cast1 is one of the first so many, another one each time the item gets the focus
+TOP = 3          # cast1 is one of the first so many, another one each time
 KEEP = 300
 LOOK = 0.08      # seconds between two looks at the focused item
-REST_LOOK = 0.25 # the same while the library rests (no key for 15 s)
-SCROLL = 0.25    # focus changes closer than this are scrolling: an item not read yet waits until it rests
+REST_LOOK = 0.25 # the same while the library rests
+SCROLL = 0.25    # focus changes closer than this are scrolling: a new item waits
 WAIT = 6.0       # seconds the service is waited for
-LATE = 1.5       # and once it holds the item: for the names it adds a moment later
-# $VAR[VidView_SvcOn]: the service holds this item
+LATE = 1.5       # once it holds the item: names come a moment later
+# the service holds this item
 SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
            'writer': 'Window(Home).Property(TMDbHelper.ListItem.writer)',
            'country': 'Window(Home).Property(TMDbHelper.ListItem.country)'}
 
-# what an item is known by in district_helpercache.py: not its library id, a new library gives that to another title
+# not the library id: a new library gives it to another title
 TITLE = ('ListItem.UniqueID(tmdb)', 'ListItem.TVShowTitle', 'ListItem.Title', 'ListItem.Year', 'ListItem.Season',
          'ListItem.Episode')
 KEEP_LABELS = LABELS[:5] + TITLE + ('$VAR[VidView_SvcOn]', 'Window(Home).Property(TMDbHelper.IsUpdating)') + tuple(SERVICE.values())
@@ -64,7 +53,7 @@ def saved_key(dbtype, tmdb_id, show, title, year, season, episode):
 
 
 def shown(found):
-    """The names the skin's font can show: Latin, Greek or Cyrillic (TMDb has some in Japanese, Korean ... only)."""
+    """The names the skin's font can show: Latin, Greek or Cyrillic."""
     return [name.strip() for name in found
             if name.strip() and all(ord(char) < 0x590 or 0x1e00 <= ord(char) < 0x2100 for char in name)]
 
@@ -74,7 +63,7 @@ def pick(found):
 
 
 def top(cast):
-    """Of the first TOP names those that can be shown; when none can, the first one after them."""
+    """The first TOP names that can be shown, else the first one after them."""
     cast = list(dict.fromkeys(cast))
     return shown(cast[:TOP]) or shown(cast)[:1]
 
@@ -88,7 +77,7 @@ def names(cast):
 
 
 def ranked(lists):
-    """The names, those in most of the lists first, equal ones in their order."""
+    """The names, the most frequent first."""
     return [name for name, _ in Counter(name for one in lists for name in dict.fromkeys(one)).most_common()]
 
 
@@ -97,7 +86,7 @@ def most(lists):
 
 
 def read_set(dbid):
-    """A collection: whoever is in most of its films, for the cast among each film's first five."""
+    """A collection: whoever is in most of its films."""
     details = rpc('VideoLibrary.GetMovieSetDetails', {
         'setid': int(dbid), 'movies': {'properties': ['cast', 'writer', 'director', 'country'],
                                        'sort': {'method': 'year', 'order': 'ascending'}}}).get('setdetails') or {}
@@ -109,7 +98,7 @@ def read_set(dbid):
 
 
 def show_tagline(show, title):
-    """A show's tagline. GetTVShowDetails has none, the list of shows has: the one of that title and id."""
+    """A show's tagline: only the list of shows has it, GetTVShowDetails does not."""
     xsp = {'type': 'tvshows', 'rules': {'and': [{'field': 'title', 'operator': 'is', 'value': [title]}]}}
     files = rpc('Files.GetDirectory', {
         'directory': 'videodb://tvshows/titles/?xsp=' + quote(json.dumps(xsp, separators=(',', ':')), safe=''),
@@ -129,7 +118,7 @@ def read(dbtype, dbid, folder, season):
         cast = item.get('cast') or []
         directors = item.get('director') or []
         writers = list(dict.fromkeys(item.get('writer') or []))
-        # several writers: not when the line above already names them
+        # not when the line above already names them
         several = [] if set(writers) == set(directors) else writers
     else:
         params = {'properties': ['writer', 'director']}
@@ -162,7 +151,7 @@ def read(dbtype, dbid, folder, season):
 
 
 def show_of(item):
-    """The library id of the show an item belongs to, '' for anything else."""
+    """The library id of the show an item belongs to, else ''."""
     if item[0] == 'tvshow':
         return item[1]
     found = re.search(r'[?&]tvshowid=(\d+)', item[2]) or re.match(r'videodb://tvshows/titles/(\d+)/', item[2])
@@ -170,22 +159,21 @@ def show_of(item):
 
 
 class Facts:
-
     def __init__(self, home):
         self.home = home
         self.cache = {}
         self.until = 0.0    # the service is waited for until then
         self.missing = []
-        self.key = ''       # the item's in district_helpercache.py, while its names are still to be kept there
-        self.asked = []     # these of them
-        self.seen = None    # what the service had for them at the last look
-        self.item = None    # the item looked at last
-        self.moved = 0.0    # when the focus came to it
-        self.due = False    # it is not written yet
-        self.list = None    # the list looked at last
+        self.key = ''       # the item's key while its names are still to be kept
+        self.asked = []     # the names asked for
+        self.seen = None    # what the service had at the last look
+        self.item = None
+        self.moved = 0.0
+        self.due = False
+        self.list = None
 
     def wait(self, monitor, seconds, look=LOOK):
-        """monitor.waitForAbort(seconds), writing a newly focused item meanwhile. look: REST_LOOK until the focus moves."""
+        """waitForAbort(seconds) that handles a newly focused item meanwhile."""
         end, item = time.time() + seconds, self.item
         while True:
             self.check()
@@ -198,10 +186,9 @@ class Facts:
                 return True
 
     def count(self, folder, items, left):
-        """An add-on's list for the header: district.list.count and .left (unwatched), .for and .items (the list they belong
-        to). Kodi counts "next page" behind the titles, and TMDb Helper's "Groups" behind the seasons, as unwatched titles."""
+        """Counts an add-on's list: Kodi counts "next page" and TMDb Helper's "Groups" as unwatched titles."""
         self.list = (folder, items, left)
-        # .sub: a list below the add-on's first page, for the header's title
+        # .sub: a list below the add-on's first page
         below = folder.startswith('plugin://') and folder[len('plugin://'):].partition('/')[2]
         self.home.setProperty('district.list.sub', folder if below else '')
         if not folder.startswith('plugin://') or not items.isdigit() or not int(items):
@@ -242,7 +229,7 @@ class Facts:
             return
         known = self.cache.get(item)
         library = item[1] or item[2].startswith('videodb://')
-        # an add-on's list can come without the cast at first and with it the next time
+        # an add-on's list can come without the cast at first
         if known is None or not (library or known.get('top')):
             if len(self.cache) >= KEEP:
                 self.cache.clear()
@@ -259,7 +246,7 @@ class Facts:
         facts = self.cache[item]
         self.saved(item, facts)
         if not facts.get('country1') and show_of(item):
-            # the show, or another of its seasons, may have told it already
+            # the show, or another of its seasons, may have it already
             facts['country1'] = next((other['country1'] for key, other in self.cache.items()
                                       if other.get('country1') and show_of(key) == show_of(item)), '')
         cast = facts.get('top') or ['']
@@ -275,7 +262,7 @@ class Facts:
         if facts.get('title'):  # stays while the focus moves over the seasons
             self.home.setProperty('district.show.seasons', facts.get('seasons', ''))
             self.home.setProperty('district.show.title', facts['title'])
-        # a country given as a code (US) is shown until the service has its name
+        # a country code (US) is shown until the service has its name
         self.missing = self.lacking(item, facts)
         if self.missing:
             self.until = time.time() + (LATE if facts.get('asked') else WAIT)
@@ -288,7 +275,7 @@ class Facts:
                 and (not facts.get(key + '1') or key == 'country' and len(facts[key + '1']) == 2)]
 
     def saved(self, item, facts):
-        """Fills in what the service told about the item before."""
+        """Fills in what the service told before."""
         self.key, self.asked, self.seen = '', self.lacking(item, facts), None
         if not self.asked or not xbmc.getCondVisibility(TMDBH):
             return
@@ -302,8 +289,7 @@ class Facts:
                 facts[key + '1'] = names[key]
 
     def keep(self):
-        """Keeps the service's names once it has finished the item: it writes them one by one, for a moment the last item's
-        still stand there. So only when two looks in a row find the same."""
+        """Keeps the service's names. It writes them one by one, so only when two looks in a row find the same."""
         if not self.key:
             return
         values = info_labels(*KEEP_LABELS)

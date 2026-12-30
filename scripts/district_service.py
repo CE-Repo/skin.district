@@ -1,30 +1,9 @@
-"""District's one Python instance.
+"""The skin's one Python instance. Kodi starts an interpreter for every RunScript, which is slow, so all loops run here
+for the whole session: district_host.py in the main thread, the others as threads (TASKS).
 
-Kodi starts every RunScript in a Python interpreter of its own: built, the modules imported, then torn
-down again. Home, the info dialog, the video library and the video OSD each had a loop of their own,
-started like that every time the window opened. Now one instance runs for the whole Kodi session and
-runs those loops as threads of its own:
-
-    the host loop (district_host.py)          in the main thread, the whole session
-    district_home.home_main                   while Home is open                  task "home"
-    district_home.player_main                 OSD ratings during playback         task "player"
-    district_studio.main                      while the video info dialog is open task "info"
-    district_studio.videos                    while the video library is open     task "videos"
-    district_streams.watch                    OSD subtitle / audio lists          task "streams"
-    district_streams.pick                     a stream chosen in those lists      task "streampick"
-    district_search.main                      while the search window is open     task "search"
-
-A window asks for its task with the include DS_PyRun (Includes_District.xml; DS_PyRunClick on a click):
-
-    SetProperty(district.run.<task>,1,home)   the request, kept until this instance takes it (a task that
-                                              takes a value gets the property's, e.g. "sub:3")
-    NotifyAll(district.run,<task>)            wakes it at once (Tasks.poll from onNotification)
-    RunScript(.../district_service.py)        only while no instance runs ($EXP[DS_PyHostDown])
-
-The host loop also looks at the requests with every tick (in its one info label call), so a request
-made while this instance was still starting is taken too. Each task behaves as its script did before:
-it sets its token (a newer run takes over, the older one ends), ends on its own once its window has
-gone, and an error in one task is logged and touches neither the others nor the host loop.
+A window asks for its task with the include DS_PyRun: it sets district.run.<task> (1, or a value like "sub:3") and
+wakes this instance with NotifyAll(district.run,<task>); it starts this script only while no instance runs. A newer
+run of a task replaces the older one, and an error in one task does not touch the others.
 """
 import importlib
 import sys
@@ -34,7 +13,7 @@ import traceback
 import xbmc
 import xbmcvfs
 
-# the skin's scripts folder, for the modules below (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
@@ -44,7 +23,7 @@ log = logger('district_service')
 
 RUN = 'district.run.'
 SENDER = 'district.run'
-# task: (module, function, whether the function is handed the request's value)
+# task: (module, function, whether it gets the request's value)
 TASKS = (
     ('home', 'district_home', 'home_main', False),
     ('player', 'district_home', 'player_main', False),
@@ -54,20 +33,19 @@ TASKS = (
     ('streampick', 'district_streams', 'pick', True),
     ('search', 'district_search', 'main', False),
 )
-# the requests, read by the host loop with its tick (Tasks.poll)
+# the requests, read by the host loop with its tick
 RUN_LABELS = window_labels(*(RUN + task[0] for task in TASKS))
 
 
 class Tasks:
-    """Starts the tasks the windows ask for, each in a thread of its own."""
+    """Starts the tasks the windows ask for, each in a thread."""
 
     def __init__(self, home):
         self.home = home
         self.lock = threading.Lock()  # poll() runs in the loop and in Kodi's notification callback
 
     def poll(self, flags=None):
-        """Start what has been asked for. flags: the values of RUN_LABELS the loop read with its tick
-        (only a hint: only the requests set there are looked at); None: look at all the properties here."""
+        """flags: the values of RUN_LABELS from the loop's tick; None: read the properties here."""
         if flags is not None and not any(flags):
             return
         with self.lock:

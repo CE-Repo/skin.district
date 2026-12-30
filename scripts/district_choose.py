@@ -1,10 +1,8 @@
-"""The settings with several options (Skin settings): a list to choose from.
-
+"""Settings with several options: a list to choose from.
 RunScript(special://skin/scripts/district_choose.py,<control id of the row or tile>)
 
-ROWS holds for each one its heading and its options: the label, and what the option stores. True / False: a switch of the
-skin (Skin.HasSetting), a text: Skin.String, '' = nothing stored, the default. The rows show the chosen option with
-$VAR[Dlg_Pick_<control id>] (Includes_Settings.xml), whose conditions belong to these options.
+ROWS has the heading and the options of each: label and what it stores. True / False is a switch, a text a skin
+string, '' the default. Keep $VAR[Dlg_Pick_<control id>] (Includes_Settings.xml) in step.
 """
 import os
 import sys
@@ -12,18 +10,17 @@ import sys
 import xbmc
 import xbmcgui
 
-# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_common import builtin, loc, skin_string  # noqa: E402
 
-# skin strings (language/*/strings.po)
 S_OFF, S_BOTH, S_TEXT, S_LOGO, S_NOTHING, S_SECONDS = 31072, 31080, 31028, 31029, 31181, 31093
 
 
 def seconds(name, default, *values):
-    """times to choose from; the default is stored as nothing"""
+    """the default is stored as nothing"""
     return [(S_OFF if value in ('off', '0') else value, {name: '' if value == default else value}) for value in values]
 
 
@@ -53,7 +50,7 @@ def ground(name):
 
 
 ROWS = {
-    # display
+    # look
     '9500': (31026, [(S_TEXT, {'district.title.text': True}), (S_LOGO, {'district.title.text': False})]),
     '9521': (31055, [(S_OFF, {'district.watchedmarkers': 'off'}), (31691, {'district.watchedmarkers': 'unwatched'}),
                      (31301, {'district.watchedmarkers': 'watched'}), (S_BOTH, {'district.watchedmarkers': ''})]),
@@ -72,7 +69,7 @@ ROWS = {
     '9529': (31703, fanart_size('district.blurbg.info')),
     '9531': (31706, [(31710, {'district.blurbg.blur': ''}), (31711, {'district.blurbg.blur': 'medium'}),
                      (31712, {'district.blurbg.blur': 'high'})]),
-    # rain & snow
+    # rain and snow
     '9516': (31339, [(31345, {'district.snow.density': 'low'}), (31520, {'district.snow.density': ''}),
                      (31347, {'district.snow.density': 'high'})]),
     '9517': (31349, [(31518, {'district.snow.speed': 'slow'}), (31520, {'district.snow.speed': ''}),
@@ -92,23 +89,23 @@ ROWS = {
     '9574': (31159, corner('district.seek.corner')),
     '9575': (31174, end_time('district.seek.time')),
     '9595': (31516, side('district.seek.badgealign')),
-    # music OSD
+    # Music OSD
     '9577': (31764, seconds('district.mosd.hide', '5', 'off', '3', '5', '10')),
     '9560': (31992, ground('district.mosd.ground')),
     '9578': (31030, [(S_TEXT, {'district.mosd.title': ''}), (S_LOGO, {'district.mosd.title': 'logo'}),
                      (S_NOTHING, {'district.mosd.title': 'none'})]),
     '9580': (31159, corner('district.mosd.corner')),
     '9581': (31174, end_time('district.mosd.time')),
-    # tiles: icons of the ratings, runtime and year of the badges
+    # tiles
     '9610': ((31876, 31878), [(31882, {'district.osd.ratings.color': True}), (31881, {'district.osd.ratings.color': False})]),
     '9621': ((31876, 31877), [(31882, {'district.ratings.color': True}), (31881, {'district.ratings.color': False})]),
     '9652': (31134, [(31418, {'district.runtime.minutes': False}), (31419, {'district.runtime.minutes': True})]),
     '9653': (31136, [(31157, {'district.pill.yearonly': False}), (31156, {'district.pill.yearonly': True})]),
 }
-# the lists with a preview, in a dialog of their own (Choice); for an OSD the name of its colours, as the colour picker's
+# lists with a preview; for an OSD the name of its colours
 PREVIEW = {'9573': 'osdown', '9560': 'mosdown', '9599': 'seekown', '9501': 'osdown', '9578': 'mosdown', '9570': 'seekown',
            '9500': '', '9521': '', '9546': '', '9524': '', '9525': '', '9529': ''}
-# to be run after a choice
+# run after a choice
 AFTER = {'9546': 'RunScript(special://skin/scripts/district_spoiler.py)'}
 
 
@@ -117,7 +114,7 @@ def text(label):
 
 
 def chosen(row):
-    """the number of the option in use; -1 for a mix no option stands for"""
+    """The number of the option in use, -1 for none."""
     for num, (_label, values) in enumerate(ROWS[row][1]):
         if all(xbmc.getCondVisibility('Skin.HasSetting(%s)' % name) == value if isinstance(value, bool)
                else skin_string(name) == value for name, value in values.items()):
@@ -126,7 +123,7 @@ def chosen(row):
 
 
 def default(row):
-    """the option of a row stored as text whose default is written out (from an earlier version): the one with nothing stored"""
+    """An earlier version wrote the default out: the option with nothing stored."""
     return next((num for num, (_label, values) in enumerate(ROWS[row][1]) if '' in values.values()), -1)
 
 
@@ -141,7 +138,7 @@ def store(values):
 
 
 class Choice(xbmcgui.WindowXMLDialog):
-    """script-district-choose.xml: the options with the preview of the one in focus; what Dialog().select() is without one"""
+    """Dialog().select() with a preview (script-district-choose.xml)."""
     HEADING, OPTIONS, CANCEL = 1, 50, 7
     heading, labels, now, picked = '', [], -1, -1
 
@@ -164,7 +161,7 @@ class Choice(xbmcgui.WindowXMLDialog):
 
 
 def with_preview(row, heading, labels, now):
-    """the number of the option chosen, -1 for none. The two properties tell the dialog which preview it needs (Dlg_ChoosePreview)"""
+    """The number of the option chosen, -1 for none."""
     home = xbmcgui.Window(10000)
     home.setProperty('district.pick.set', PREVIEW[row])
     home.setProperty('district.pick.kind', row)
@@ -175,7 +172,7 @@ def with_preview(row, heading, labels, now):
 
 
 def forget_preview(row):
-    """once the dialog has faded out, or its colours would change before that; not when another one has opened meanwhile"""
+    """Not before the dialog has faded out, else its colours would change."""
     xbmc.sleep(400)
     home = xbmcgui.Window(10000)
     if home.getProperty('district.pick.kind') == row:

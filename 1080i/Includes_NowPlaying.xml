@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Now playing (MusicVisualisation) and music OSD. -->
 <includes>
 	<variable name="NP_Lead">
 		<value>$LOCALIZE[556] $INFO[MusicPlayer.PlaylistPosition]$INFO[MusicPlayer.PlaylistLength, $LOCALIZE[31542] ,]</value>
 	</variable>
-	<!-- the page's picture: the artist's fanart; without one the lighter ground (NP_CoverPage) -->
 	<variable name="NP_Fanart">
 		<value condition="!String.IsEmpty(Player.Art(artist.fanart))">$INFO[Player.Art(artist.fanart)]</value>
 		<value condition="!String.IsEmpty(Player.Art(albumartist.fanart))">$INFO[Player.Art(albumartist.fanart)]</value>
 		<value condition="!String.IsEmpty(Player.Art(fanart))">$INFO[Player.Art(fanart)]</value>
 	</variable>
 	<expression name="NP_HasFanart">!String.IsEmpty(Player.Art(artist.fanart)) | !String.IsEmpty(Player.Art(albumartist.fanart)) | !String.IsEmpty(Player.Art(fanart))</expression>
-	<!-- the whole page is on the lighter ground (DS_LibBackground) -->
 	<expression name="NP_CoverPage">Window.IsActive(visualisation) + !Visualisation.Enabled + ![$EXP[NP_HasFanart]] + !$EXP[DS_NoLibBlur] + [$EXP[DS_HasFilmGround]]</expression>
 	<!-- a queued file Kodi has not read yet has no title -->
 	<expression name="NP_HasNext">MusicPlayer.HasNext + !String.IsEmpty(MusicPlayer.offset(1).Title)</expression>
@@ -39,8 +36,7 @@
 		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
 		<value>$LOCALIZE[31600]</value>
 	</variable>
-	<!-- Skin settings > Music OSD (district.mosd.*). title: empty = the song's title; logo = the artist's logo, title, artist and album then
-	     stand below it; none = neither -->
+	<!-- title: empty = the song's title, logo = the artist's logo, none = neither -->
 	<variable name="NP_LogoImg">
 		<value condition="!String.IsEmpty(Player.Art(artist.clearlogo))">$INFO[Player.Art(artist.clearlogo)]</value>
 		<value condition="!String.IsEmpty(Player.Art(albumartist.clearlogo))">$INFO[Player.Art(albumartist.clearlogo)]</value>
@@ -65,7 +61,6 @@
 				<top>0</top>
 				<width>1030</width>
 				<height>36</height>
-				<!-- "Paused" fades in before the others, as in the Video OSD -->
 				<include>Anim_LeadRoom</include>
 				<orientation>horizontal</orientation>
 				<itemgap>10</itemgap>
@@ -122,10 +117,9 @@
 			<texture background="true" colordiffuse="ffcccccc">$VAR[NP_Fanart]</texture>
 		</control>
 	</include>
-	<!-- cover, title, badges, artist, bar: as the Video OSD shows a film, and at the same places, so nothing moves when the music OSD opens but up by its buttons -->
+	<!-- at the same places as a film in the Video OSD, so nothing moves when the OSD opens -->
 	<include name="NP_Page">
 		<control type="group">
-			<!-- the gradient instead of the card moves up with the page -->
 			<animation effect="slide" start="0,0" end="0,-70" time="420" tween="sine" easing="out" condition="$EXP[DSOSD_GradMusic] + Window.IsVisible(musicosd)">Conditional</animation>
 			<include content="DSOSD_Veil">
 				<param name="kind" value="Music"/>
@@ -140,7 +134,6 @@
 			<include content="Anim_VolumeAway">
 				<param name="when" value="!Window.IsVisible(musicosd)"/>
 			</include>
-			<!-- with the buttons of the music OSD below it is higher -->
 			<include content="DSOSD_Card">
 				<param name="kind" value="Music"/>
 				<param name="top" value="462"/>
@@ -168,7 +161,6 @@
 			<control type="label">
 				<left>402</left>
 				<top>662</top>
-				<!-- without any title: in the middle between badges and the next song -->
 				<include content="DSOSD_BadgeLift">
 					<param name="logo" value="$EXP[NP_Logo]"/>
 					<param name="notitle" value="$EXP[NP_NoTitle]"/>
@@ -183,7 +175,6 @@
 			<control type="label">
 				<left>402</left>
 				<top>702</top>
-				<!-- without any title: in the middle between badges and the next song -->
 				<include content="DSOSD_BadgeLift">
 					<param name="logo" value="$EXP[NP_Logo]"/>
 					<param name="notitle" value="$EXP[NP_NoTitle]"/>
@@ -196,7 +187,6 @@
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<label>$VAR[NP_Line2]</label>
 			</control>
-			<!-- without any title weather and time stand here, else at the top right (DSOSD_Clock) -->
 			<include content="DSOSD_ClockLine">
 				<param name="top" value="774"/>
 				<param name="stack" value="false"/>
@@ -229,7 +219,6 @@
 				<visible>!MusicPlayer.HasNext + Integer.IsGreater(MusicPlayer.PlaylistLength,1)</visible>
 				<label>$LOCALIZE[31236]</label>
 			</control>
-			<!-- with the music OSD bar and times are 16 px higher, as in the Video OSD; they glide there with the page -->
 			<control type="group">
 				<animation effect="slide" start="0,0" end="0,-16" time="420" tween="sine" easing="out" condition="Window.IsVisible(musicosd)">Conditional</animation>
 				<include>NP_Bar</include>
@@ -245,7 +234,6 @@
 			</include>
 		</definition>
 	</include>
-	<!-- over a visualisation: the seek bar's lines (DialogSeekBar) with the cover before them -->
 	<include name="NP_VisCard">
 		<control type="group">
 			<visible>Visualisation.Enabled + !Player.ShowInfo + !Window.IsVisible(musicosd) + !Window.IsVisible(playerprocessinfo)</visible>
@@ -315,7 +303,6 @@
 					<visible>Visualisation.HasPresets</visible>
 				</control>
 			</control>
-			<!-- as in the seek bar: "Paused", a jump ... with weather and time in one line -->
 			<include content="DSOSD_ClockLine">
 				<param name="top" value="856"/>
 				<param name="stack" value="false"/>

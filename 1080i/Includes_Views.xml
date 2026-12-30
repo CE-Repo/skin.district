@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Generic list window and view 50. -->
 <includes>
-	<!-- the playing song's page: the ground, over it the same a little lighter (DS_FilmGround). Home and the video info have
-	     the blurred background (Includes_BlurBackground.xml) -->
 	<include name="DS_LibBackground">
 		<param name="empty">false</param>
 		<definition>
 			<include>DS_GroundImage</include>
 			<control type="group">
-				<!-- off in Skin settings > Display (district.lib.noblur) -->
 				<visible>!$EXP[DS_NoLibBlur] + ![$PARAM[empty]]</visible>
 				<include>Anim_FadeVisible</include>
 				<include>DS_FilmGround</include>
@@ -16,17 +12,14 @@
 			<include>DS_RainOverlay</include>
 		</definition>
 	</include>
-	<!-- every page without the film colour (DSPyE_FilmPage): the background colour, no picture -->
 	<include name="DS_PlainBackground">
 		<include>DS_GroundImage</include>
 		<include>DS_RainOverlay</include>
 	</include>
-	<!-- the card behind a list of the library's windows, as Favourites, Programs ...
-	     have it (Misc_MediaWindow): beside the detail panel (narrow), or around a view over the whole width (wide) -->
+	<!-- narrow: beside the detail panel; wide: over the whole width -->
 	<include name="DS_LibCard">
 		<param name="narrow">false</param>
 		<param name="wide">false</param>
-		<!-- the narrow card; the video library's is narrower than the music library's -->
 		<param name="left">640</param>
 		<param name="width">1200</param>
 		<definition>
@@ -54,9 +47,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- goes on the group of the lists and the header over DS_LibCard, same conditions: every window's cards lie between 80 and 1840
-	     and end at 1016, so the content (660, video 751, to 1845 or 78 to 1842) shrinks a little to keep 40 px inside: 94.5 % to 680 (video 766) - 1800
-	     beside the detail panel, 95.2 % to 120-1800 over the whole width; 176 becomes 196 in both -->
+	<!-- shrinks the content a little, so it keeps its distance to the card's edge -->
 	<include name="DS_LibCardFit">
 		<param name="narrow">false</param>
 		<param name="wide">false</param>
@@ -71,7 +62,7 @@
 		<param name="w">1148</param>
 		<param name="label_w">780</param>
 		<param name="value_x">880</param>
-		<!-- the row's height, its highlight (4 less at the top and the bottom) and its icon -->
+		<!-- row: its height; the highlight is 4 px less at top and bottom -->
 		<param name="row">76</param>
 		<param name="face">68</param>
 		<param name="icon">48</param>
@@ -106,7 +97,6 @@
 				<texture background="true" diffuse="masks/square_round8_48.png">$VAR[DS_RowIcon]</texture>
 				<visible>!$EXP[DS_RowSymbol]</visible>
 			</control>
-			<!-- a symbol, not a picture: with the other symbols, on the row with the focus with its text -->
 			<control type="image">
 				<left>22</left>
 				<top>$PARAM[icon_y]</top>
@@ -176,8 +166,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- a row's value on the right. A collection: Kodi's rating is the average of its films, shown is its first film's instead
-	     (scripts/district_studio.py, set_ratings: slots by the last digit of the collection's library id); none known: empty -->
+	<!-- a collection: the rating of its first film, not Kodi's average (district_studio.py, set_ratings: slots by the last digit of its library id) -->
 	<variable name="DS_RowValue">
 		<value condition="!String.IsEqual(ListItem.DBType,set)">$INFO[ListItem.Label2]</value>
 		<value condition="!String.IsEqual(ListItem.Label2,ListItem.Rating)">$INFO[ListItem.Label2]</value>
@@ -332,7 +321,7 @@
 		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.10.id))">$INFO[Window(Home).Property(district.setrating.9.10)]</value>
 		<value condition="String.IsEqual(ListItem.DBID,Window(Home).Property(district.setrating.9.11.id))">$INFO[Window(Home).Property(district.setrating.9.11)]</value>
 	</variable>
-	<!-- no picture of its own: nothing, or only one of Kodi's Default*.png, which the skin does not have -->
+	<!-- nothing, or one of Kodi's Default*.png, which the skin does not have -->
 	<expression name="DS_RowNoArt">[String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)] + String.IsEmpty(ListItem.Art(poster)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]</expression>
 	<expression name="DS_RowSymbol">ListItem.IsParentFolder | [$EXP[DS_RowNoArt] + [Window.IsActive(games) | Window.IsActive(favouritesbrowser) | Window.IsActive(programs) | Window.IsActive(addonbrowser) | Window.IsActive(music) | ListItem.IsFolder | Window.IsActive(pictures) | Window.IsActive(videos)]]</expression>
 	<variable name="DS_RowIcon">
@@ -348,8 +337,6 @@
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- View 50 (generic) -->
-	<!-- "Video add-ons", "Music add-ons" ... (main menu): laid out like the programs window -->
 	<expression name="DS_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
 	<include name="View_50_List">
 		<param name="id">50</param>
@@ -363,7 +350,6 @@
 					<left>662</left>
 					<top>262</top>
 					<width>1156</width>
-					<!-- 10 rows of 73: the last one ends as far from the card's edge as the rows do at the side -->
 					<height>730</height>
 					<onup>$PARAM[bar]</onup>
 					<ondown>noop</ondown>
@@ -414,7 +400,6 @@
 			<height>848</height>
 			<visible>Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 94.5 % (500 becomes 473): 23 px inside the card, as in the libraries -->
 			<control type="group">
 				<animation effect="zoom" start="94.545" end="94.545" center="433,425" time="0" condition="true">Conditional</animation>
 				<control type="image">
@@ -424,10 +409,9 @@
 					<height>500</height>
 					<aspectratio align="center" aligny="center">keep</aspectratio>
 					<fadetime>250</fadetime>
-					<!-- the mask lies on the picture itself, not on this frame: round corners in every shape -->
+					<!-- the mask lies on the picture itself: round corners in every shape -->
 					<texture background="true" diffuse="district/mask_cover.png" colordiffuse="$VAR[DS_ArtDim]">$VAR[DS_RowIconLarge]</texture>
 				</control>
-				<!-- no picture (a game without a cover, "back" ...): a glass tile with a symbol in its place -->
 				<control type="group">
 					<left>0</left>
 					<top>0</top>
@@ -480,7 +464,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- the detail panel's symbol where there is no picture (DS_GenericDetail) -->
 	<expression name="DS_RowNoArtLarge">ListItem.IsParentFolder | [$EXP[DS_RowNoArt] + String.IsEmpty(ListItem.Art(fanart))]</expression>
 	<variable name="DS_RowSymbol">
 		<value condition="ListItem.IsParentFolder">district/icons/back_xl.png</value>

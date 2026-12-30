@@ -1,11 +1,7 @@
-"""Build the custom-row slots and the own main-menu pills (1080i/Includes_CustomRowsGenerated.xml).
+"""Builds 1080i/Includes_CustomRowsGenerated.xml: the slots of the own widgets and menu items on Home, and their tiles in
+the settings. What they show is in skin strings (CustomRow.<n>.*, CustomMenu.<n>.*), so no change needs a skin reload.
 
-The file is built once, here in the repository, and shipped as it is: Home always holds MAX_ROWS row
-slots and MAX_PILLS menu pills. What a row or a menu item shows (path, title, art, hidden, order) lives
-in Skin.Strings (CustomRow.<n>.*, CustomMenu.<n>.*), and an unused slot or pill is simply not visible,
-so adding, removing, reordering or renaming never needs a skin reload.
-
-Run it after changing it (outside Kodi):
+Run it after every change here (outside Kodi):
   python3 scripts/district_rowsgen.py 1080i/Includes_CustomRowsGenerated.xml
 """
 import sys
@@ -13,18 +9,17 @@ import sys
 MAX_ROWS = 10
 MAX_PILLS = 10
 FILE = 'Includes_CustomRowsGenerated.xml'
-PILL_BASE = 60001     # control id of the pill of own menu item 1
-ROW_TILES = 9730      # skin settings: the tile of row n is ROW_TILES + n, of own menu item n CMENU_TILES + n (district_slots.py)
+PILL_BASE = 60001     # control id of own menu item 1
+ROW_TILES = 9730      # the tile of row n is ROW_TILES + n, of own menu item n CMENU_TILES + n (district_slots.py)
 CMENU_TILES = 9680
-CLOCK_TILES = 9790    # below them: beside the clock (SkinSettings.xml)
-MENU_LAST_LINE = 9782  # the first tile of the last line of the skin's own menu entries (SkinSettings.xml)
-HOME_AREA = 9696      # the icon of the area "Home" (SkinSettings.xml), its page Widgets is ROWS_PAGE
+CLOCK_TILES = 9790    # the tiles beside the clock, below them
+MENU_LAST_LINE = 9782  # the first tile of the last line of the skin's own menu entries
+HOME_AREA = 9696      # the icon of the area "Home"; ROWS_PAGE is its page Widgets
 ROWS_PAGE = 9555
 PAGE_WIDTH = 1592     # a page of the skin settings
 
-# focus ids: cell g is custom row g (9741..); 9902.. count the cells shown before cell g, 9930 counts them all.
-# District: one row per line, full width, under the one fixed row of Includes_Home.xml (C, 9140)
-LINE = 384    # one line: header + tiles 348 + gap 36
+# cell g is custom row g (9741 on); 9902 on count the cells shown before cell g, 9930 counts them all
+LINE = 384    # header + tiles 348 + gap 36
 
 
 def nid(g):
@@ -56,13 +51,13 @@ def counter_list(list_id, cells):
 
 def grid(rows):
     cells = rows
-    # above the first cell: the fixed row C, else the spotlight
+    # above the first cell: the fixed row, else the spotlight
     up_top = ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>',
               '\t\t<value>SetFocus(9110)</value>']
     noop = ['\t\t<value>noop</value>']
-    # down on the last row: back up to the first one, the fixed row C or the first custom row
+    # down on the last row: back to the first one
     first = ['\t\t<value condition="$EXP[Home_HasC]">SetFocus(9140)</value>']
-    out = ['\t<!-- rows under C: cells 1-%d = custom rows 1-%d, one per line -->' % (cells, rows)]
+    out = ['\t<!-- own widgets: one row per line, below the fixed row C -->']
     out += expression('Home_RowsFocus', ' | '.join('Control.HasFocus(%d)' % nid(g) for g in range(1, cells + 1)))
     for g in range(1, cells + 1):
         out += expression('Home_GOn%d' % g, '$EXP[CustomRow%dOn]' % g)
@@ -71,7 +66,7 @@ def grid(rows):
         out += counter_list(9900 + g, range(1, g))
     out += counter_list(9930, range(1, cells + 1))
     out.append('\t</include>')
-    # focus on line k (0-based) of these rows or below it
+    # focus on line k (from 0) or below it
     for k in range(1, cells):
         out += expression('Home_GLineFrom%d' % k, ' | '.join(
             '[Control.HasFocus(%d) + Integer.IsGreaterOrEqual(Container(%d).NumItems,%d)]' % (nid(g), 9900 + g, k)
@@ -82,7 +77,7 @@ def grid(rows):
             out.append('\t\t<animation effect="slide" start="0,0" end="0,%d" time="0" '
                        'condition="Integer.IsEqual(Container(%d).NumItems,%d)">Conditional</animation>'
                        % (LINE * j, 9900 + g, j))
-        # a row the focus has gone below fades out, almost in its place (Anim_HomeRowGone, Includes_Animations.xml)
+        # a row above the focus fades out (Anim_HomeRowGone)
         fades = ['[Integer.IsEqual(Container(%d).NumItems,%d) + $EXP[Home_GLineFrom%d]]' % (9900 + g, j, j + 1)
                  if g > 1 else '$EXP[Home_GLineFrom%d]' % (j + 1)
                  for j in range(g) if j + 1 < cells]
@@ -96,15 +91,15 @@ def grid(rows):
     for g in range(1, cells + 1):
         out += variable('Home_GUp%d' % g, focus_values(range(g - 1, 0, -1)) + up_top)
         out += variable('Home_GDown%d' % g, focus_values(range(g + 1, cells + 1)) + first + focus_values(range(1, g)) + noop)
-    # the row right under the spotlight shows landscape images: the fixed row, else the first own one (Home_HeroLand)
+    # the row right under the spotlight shows landscape images (Home_HeroLand)
     out += expression('Home_FirstLand', ' | '.join(
         ['[$EXP[Home_ShowC] + $EXP[Home_LandC]]']
         + ['[!$EXP[Home_ShowC] + $EXP[Home_GOn%d] + $EXP[Home_LandCustom%d]%s]'
            % (g, g, ' + Integer.IsEqual(Container(%d).NumItems,0)' % (9900 + g) if g > 1 else '') for g in range(1, cells + 1)]))
-    # which rows are there, for scripts/district_home.py (rescue): a focused row that finished empty is gone
+    # which rows are there, for district_home.py (rescue)
     for name, there in [('C', 'Home_HasC')] + [(str(g), 'Home_GOn%d' % g) for g in range(1, cells + 1)]:
         out += variable('DSPy_HomeRow%s' % name, ['\t\t<value condition="true + [$EXP[%s]]">1</value>' % there])
-    # true while such a row has the focus (district_home.py reads it through $VAR[DSPy_HomeRowsLost])
+    # a focused row that finished empty ($VAR[DSPy_HomeRowsLost])
     out += expression('Home_RowsLost', ' | '.join(
         '[Control.HasFocus(%d) + !$EXP[Home_GOn%d]]' % (nid(g), g) for g in range(1, cells + 1)))
     out.append('\t<include name="Home_CustomRows">')
@@ -117,9 +112,7 @@ def grid(rows):
                 '\t\t\t\t<param name="listvis" value="$EXP[CustomRow%dThere]"/>' % g,
                 '\t\t\t</include>', '\t\t</control>']
     out.append('\t</include>')
-    out.append('\t<!-- the rows scroll one line (384) per step down, so the focused row always sits where the first row\n'
-               '\t     sits (home_cards_y); the spotlight above stays and shows the focused item.\n'
-               '\t     Without the fixed row (Home_ShowC) the first line is there from the start -->')
+    out.append('\t<!-- the page moves up one line per step down; without the fixed row the first line is there from the start -->')
     out.append('\t<include name="Home_RowsPageAnim">')
     conds = ['$EXP[Home_RowsFocus] | !$EXP[Home_ShowC]'] + ['$EXP[Home_GLineFrom%d]' % k for k in range(1, cells)]
     for cond in conds:
@@ -129,12 +122,9 @@ def grid(rows):
 
 
 ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(CustomRow.{n}.Art),landscape)</expression>
-	<!-- text under its images: on unless switched off, as Home_TextC -->
 	<expression name="Home_TextCustom{n}">!String.IsEqual(Skin.String(CustomRow.{n}.Text),off)</expression>
-	<!-- a row is there while it has items or is still loading: it can take the focus at once and shows
-	     "Loading"; one that stays empty goes (district_home.py moves the focus on, rescue).
-	     CustomRow{n}There: a hidden or removed row goes at once. Kodi keeps a list's items when its path gets empty,
-	     until the skin is loaded again -->
+	<!-- On: has items or is still loading; one that stays empty goes (district_home.py, rescue).
+	     There: asked besides, as Kodi keeps the items of a list when its path gets empty -->
 	<expression name="CustomRow{n}Used">!String.IsEmpty(Skin.String(CustomRow.{n}.Path))</expression>
 	<expression name="CustomRow{n}There">$EXP[CustomRow{n}Used] + String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))</expression>
 	<expression name="CustomRow{n}On">$EXP[CustomRow{n}There] + [Integer.IsGreater(Container({id}).NumItems,0) | Container({id}).IsUpdating]</expression>
@@ -147,7 +137,6 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="$EXP[CustomRow{n}_IsProgram]">programs</value>
 		<value>videos</value>
 	</variable>
-	<!-- its sorting and number of titles, chosen in its options (scripts/district_slots.py, content_options); posters: at least 10 -->
 	<variable name="CustomRow_Sort{n}">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.SortBy))">$INFO[Skin.String(CustomRow.{n}.SortBy)]</value>
 		<value>none</value>
@@ -161,12 +150,10 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Limit))">$INFO[Skin.String(CustomRow.{n}.Limit)]</value>
 		<value>40</value>
 	</variable>
-	<!-- the "See all" card at the end, when there are more titles than that: on unless switched off -->
 	<variable name="CustomRow_Browse{n}">
 		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.More),off)">never</value>
 		<value>auto</value>
 	</variable>
-	<!-- the two lines under its images: the title and details, or only details (Caption = info) -->
 	<variable name="CustomRow_Caption{n}">
 		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.Caption),info) + $EXP[Home_LandCustom{n}]">$VAR[Home_TileInfo]</value>
 		<value condition="String.IsEqual(Skin.String(CustomRow.{n}.Caption),info)">$VAR[Home_PosterInfo]</value>
@@ -181,7 +168,6 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Label))">$INFO[Skin.String(CustomRow.{n}.Label)]</value>
 		<value>$LOCALIZE[31951]</value>
 	</variable>
-	<!-- settings: the tile of place {n} -->
 	<variable name="CustomRow_Place{n}">
 		<value condition="!$EXP[CustomRow{n}Used]">$LOCALIZE[31872] {n}</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))">$LOCALIZE[31872] {n}  ·  $LOCALIZE[31786]</value>
@@ -196,9 +182,8 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value condition="$EXP[CustomRow{n}Used]"></value>
 		<value>+</value>
 	</variable>
-	<!-- second page: no path (no query) before Home's spotlight is there, for a hidden row or an empty slot.
-	     Add-on rows reload once TMDb Helper reports a library update / finished playback; TMDb Helper rows
-	     without red / italic labels for titles not out yet -->
+	<!-- empty before the spotlight is there, for a hidden row and an empty slot. Add-on rows reload after a
+	     library update or playback -->
 	<variable name="CustomRow_Path{n}">
 		<value condition="String.IsEmpty(Window(Home).Property(district.home.rows))"></value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.{n}.Hidden))"></value>
@@ -211,7 +196,7 @@ ROW = '''	<expression name="Home_LandCustom{n}">String.IsEqual(Skin.String(Custo
 		<value></value>
 	</variable>'''
 
-# skin settings: a tile per place (Dlg_RTile, Includes_Settings.xml): the taken places and the first free one
+# a tile per place (Dlg_RTile): the taken places and the first free one
 TILE = '''		<include content="Dlg_RTile">
 			<param name="back" value="{back}"/>
 			<param name="id" value="{id}"/>
@@ -240,13 +225,13 @@ TILE = '''		<include content="Dlg_RTile">
 
 
 def tile_shown(used, n):
-    """place n has a tile: it is taken or the first free one"""
+    """Place n has a tile: it is taken or the first free one."""
     return 'true' if n == 1 else '$EXP[%s] | $EXP[%s]' % (used % (n - 1), used % n)
 
 
 def tiles(name, places, base, top, cols, back, area, up, down, used, **look):
-    """the include with the tiles of all places, cols in a line: place n is control base + n; up = the controls above the
-    first line, down = where Down leads from the last line; back = the name of the category, area = the icon of its area"""
+    """The tiles of all places, cols in a line: place n is control base + n. up = the controls above the first line, down
+    = where Down leads from the last one, back = the name of the category, area = its icon."""
     out = ['\t<include name="%s">' % name]
     width = (PAGE_WIDTH - 12 * (cols - 1)) // cols
     for n in range(1, places + 1):
@@ -263,8 +248,7 @@ def tiles(name, places, base, top, cols, back, area, up, down, used, **look):
 
 
 def cmenu_tiles(places, cols=6):
-    """the own menu items on the page of the menu bar (SkinSettings.xml): lines of six below the places of the skin's
-    entries, in the same list; the first line has the heading"""
+    """The own menu items on the page of the menu bar, in lines of six; the first line has the heading."""
     used = 'CustomMenu%dUsed'
     width = (PAGE_WIDTH - 12 * (cols - 1)) // cols
     out = ['\t<include name="CustomMenu_SettingsTiles">']
@@ -284,7 +268,7 @@ def cmenu_tiles(places, cols=6):
                 n=n, id=CMENU_TILES + n, back=9554, left=(width + 12) * col, top=4 if first > 1 else 40, w=width, text=72, textw=width - 86,
                 show=tile_shown(used, n), before=CMENU_TILES + n - 1 if col else 'noop', line=line,
                 onup=CMENU_TILES + n - cols if first > 1 else MENU_LAST_LINE + col,
-                # below the last whole line there may be fewer tiles
+                # the last line may have fewer tiles
                 ondown=CMENU_TILES + min(n + cols, places) if first + cols <= places else below,
                 below=below,
                 onleft=CMENU_TILES + n - 1 if col else 'SetFocus(%d)' % HOME_AREA,
@@ -297,7 +281,7 @@ def cmenu_tiles(places, cols=6):
 
 
 def icon_part(kind, n, plain):
-    """the picture of a taken place: the one of its source, else a symbol for what it opens"""
+    """The picture of a taken place: that of its source, else a symbol for what it opens."""
     path = 'Skin.String(%s.%d.Path)' % (kind, n)
     out = ['\t<variable name="%s_Icon%d">' % (kind, n),
            '\t\t<value condition="!String.IsEmpty(Skin.String(%s.%d.Icon))">$INFO[Skin.String(%s.%d.Icon)]</value>' % (kind, n, kind, n)]
@@ -317,7 +301,7 @@ def icon_part(kind, n, plain):
 
 
 def rows_part():
-    """per-row variables, settings tiles and their preview: always all MAX_ROWS rows"""
+    """Variables, settings tiles and preview of all rows."""
     rows = MAX_ROWS
     out = []
     for n in range(1, rows + 1):
@@ -369,19 +353,18 @@ PILL = '''			<control type="button" id="{id}">
 				<visible allowhiddenfocus="true">$EXP[CustomMenu{n}Used] + [[$EXP[DS_NavAll]] | String.Contains(Window(Home).Property(district.nav.page),.{id}.) | [$EXP[DS_NavStarting] + [String.Contains(Skin.String(district.nav.start),.{id}.) | Control.HasFocus({id})]]]</visible>
 			</control>'''
 
+
 def pills_part():
-    """the own main-menu items: pill n (1-based) is control PILL_BASE + n - 1, shown while item n is set
-    (items stay packed from 1, as the rows do)"""
+    """The own menu items: item n is control PILL_BASE + n - 1."""
     pills = MAX_PILLS
     out = []
     for n in range(1, pills + 1):
         out += expression('CustomMenu%dUsed' % n, '!String.IsEmpty(Skin.String(CustomMenu.%d.Path))' % n)
-        # the last item in use: the one whose next slot is empty
+        # the last item in use: the next slot is empty
         last = '$EXP[CustomMenu%dUsed]' % n + (' + !$EXP[CustomMenu%dUsed]' % (n + 1) if n < pills else '')
         out += expression('CustomMenu%dLast' % n, last)
     out += expression('CustomMenu_Has', '$EXP[CustomMenu1Used]')
-    out += ['\t<!-- the page of the own item chosen last is open: its path or a folder below it, or its add-on (district.custommenu: the item;',
-            '\t     .path, .addon: what it opens, set by its pill, so that this stays short: every name of the menu bar asks it; Home clears it) -->']
+    out.append('\t<!-- the page of the own item chosen last is open (district.custommenu, set by its button, cleared by Home) -->')
     out += expression('CustomMenu_On', '!String.IsEmpty(Window(Home).Property(district.custommenu)) + [Window.IsActive(videos) | Window.IsActive(music)] + '
                       '[String.StartsWith(Container.FolderPath,Window(Home).Property(district.custommenu.path)) | [!String.IsEmpty(Container.PluginName) + '
                       'String.IsEqual(Container.PluginName,Window(Home).Property(district.custommenu.addon))]]')
@@ -389,17 +372,15 @@ def pills_part():
         out += expression('CustomMenu%dActive' % n, 'String.IsEqual(Window(Home).Property(district.custommenu),%d) + $EXP[CustomMenu_On]' % (PILL_BASE + n - 1))
         out += variable('CustomMenu_Line%d' % n, ['\t\t<value condition="$EXP[CustomMenu%dActive]">$VAR[DS_NavLineOn]</value>' % n,
                                                   '\t\t<value>00ffffff</value>'])
-    out.append('\t<!-- own main-menu items: pill n is control %d + n - 1, inside the bar\'s grouplist -->' % (PILL_BASE - 1))
     out += ['\t<include name="DS_CustomMenuPills">', '\t\t<definition>']
     for n in range(1, pills + 1):
         out += PILL.format(id=PILL_BASE + n - 1, n=n).split('\n')
     out += ['\t\t</definition>', '\t</include>']
-    # left from the clock: the last item's pill
+    # left from the clock: the last item
     out.append('\t<variable name="CustomMenu_LastPill">')
     for n in range(1, pills + 1):
         out.append('\t\t<value condition="$EXP[CustomMenu%dLast]">SetFocus(%d)</value>' % (n, PILL_BASE + n - 1))
     out.append('\t</variable>')
-    # skin settings: the tiles and the preview
     for n in range(1, pills + 1):
         out += icon_part('CustomMenu', n, 'app')
         out += variable('CustomMenu_Value%d' % n, [

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Music library views. -->
 <includes>
 	<variable name="MusicView_Title">
 		<value condition="ListItem.IsParentFolder">$LOCALIZE[31245]</value>
@@ -36,7 +35,6 @@
 		<value condition="String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
-	<!-- grid item -->
 	<include name="MusicView_GridItem">
 		<param name="focused">false</param>
 		<definition>
@@ -142,12 +140,11 @@
 			</control>
 		</control>
 	</include>
-	<!-- list rows (songs and the rest) -->
 	<include name="MusicView_SongRow">
 		<param name="focused">false</param>
 		<param name="ink">$VAR[DS_Ink]</param>
 		<param name="ink2">$VAR[DS_Ink2]</param>
-		<!-- selectedcolor: the song that plays, which counts as selected in Kodi -->
+		<!-- selectedcolor: Kodi counts the playing song as selected -->
 		<definition>
 			<include content="DS_Nest" condition="$PARAM[focused]">
 				<control type="image">
@@ -256,7 +253,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- wide views -->
 	<expression name="MusicView_Wide">Control.IsVisible(507) | Control.IsVisible(508)</expression>
 	<expression name="MusicView_IsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
 	<include name="MusicView_WallItem">
@@ -450,7 +446,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- Spotlight (507) -->
 	<expression name="MusicView_SpotHasFanart">!ListItem.IsParentFolder + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart)) | !String.IsEmpty(ListItem.Art(albumartist.fanart))]</expression>
 	<variable name="MusicView_SpotFanart">
 		<value condition="$EXP[DS_FanartCycleOn] + String.IsEmpty(ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb))">$INFO[Window(Home).Property(district.fanart.tmdb)]</value>
@@ -482,11 +477,8 @@
 		<value condition="$EXP[MusicView_IsArtist]">$INFO[ListItem.Property(Artist_Description)]</value>
 		<value>$INFO[ListItem.Property(Album_Description)]</value>
 	</variable>
-	<!-- District: a flat card of its own under the text, two columns, as Regie to Land in the video library (VidView_PartsOn): genre,
-	     style, year, length ...; the card above then ends 140 px higher, its text has 4, 3 and 2 lines. Not while music plays (that
-	     card needs the room), and only when something of it is known -->
+	<!-- not while music plays: that card needs the room -->
 	<expression name="MusicView_PartsOn">!$EXP[Music_IsPlaying] + [[String.IsEqual(ListItem.DBType,album) + [!String.IsEmpty(ListItem.Genre) | !String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Duration) | !String.IsEmpty(ListItem.Property(Album_Style)) | !String.IsEmpty(ListItem.Property(Album_Label)) | !String.IsEmpty(ListItem.Property(Album_Mood))]] | [String.IsEqual(ListItem.DBType,song) + [!String.IsEmpty(ListItem.Genre) | !String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Duration) | !String.IsEmpty(ListItem.Album)]] | [$EXP[MusicView_IsArtist] + [!String.IsEmpty(ListItem.Genre) | !String.IsEmpty(ListItem.Property(Artist_Genre)) | !String.IsEmpty(ListItem.Property(Artist_Style)) | !String.IsEmpty(ListItem.Property(Artist_Formed)) | !String.IsEmpty(ListItem.Property(Artist_Born)) | !String.IsEmpty(ListItem.Property(Artist_YearsActive))]]]</expression>
-	<!-- the card's values; one that is not known is named as such -->
 	<variable name="MusicView_Fact_Genre">
 		<value condition="!String.IsEmpty(ListItem.Genre)">$INFO[ListItem.Genre]</value>
 		<value>$LOCALIZE[31525]</value>
@@ -523,9 +515,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,song) + $EXP[MusicView_PartsOn]">$INFO[ListItem.Artist]</value>
 		<value>$VAR[MusicView_Sub]</value>
 	</variable>
-	<!-- District: a short text leaves room in the card: under it a line each, as many as fit, as in the video library
-	     (VidView_FillLine): an album's style and mood, an artist's founding year or birthday, style and active years.
-	     Hidden textboxes 7755-7757 of 7 lines -->
+	<!-- under a short text a line for each fact, as many as fit. 7755-7757 measure that -->
 	<expression name="MusicView_HasFill_a">!$EXP[MusicView_PartsOn] + [[$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Formed))] | [$EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Born))] | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Style))]]</expression>
 	<variable name="MusicView_FillR_a">
 		<value condition="$EXP[MusicView_HasFill_a]">[CR]x</value>
@@ -556,7 +546,6 @@
 			<height>520</height>
 			<visible>Control.IsVisible(507) + Integer.IsGreater(Container.NumItems,0)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- as wide as the screen, the picture fades out to the left and to the bottom -->
 			<control type="image">
 				<left>-80</left>
 				<top>-168</top>
@@ -656,7 +645,7 @@
 				<textcolor>$VAR[DS_AccentText]</textcolor>
 				<label>$VAR[MusicView_SpotKicker]</label>
 			</control>
-			<!-- one line of the title font: more than one page = the title wraps -->
+			<!-- one line high: more than one page = the title wraps -->
 			<control type="textbox" id="7754">
 				<left>0</left>
 				<top>140</top>
@@ -704,7 +693,6 @@
 					<height>14</height>
 					<texture/>
 				</control>
-				<!-- 6 lines, 5 under a title of two lines -->
 				<control type="textbox">
 					<width>720</width>
 					<height>216</height>
@@ -893,9 +881,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- detail panel -->
 	<include name="MusicView_Detail">
-		<!-- the card from the cover to the description; while music plays it ends 40 px above the playing song's card -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>168</top>
@@ -929,7 +915,6 @@
 				<param name="page" value="true"/>
 			</include>
 		</control>
-		<!-- genre, style, year, length ... on their own card, 94.5 % like the rest (video library: "Regie to Land") -->
 		<control type="group">
 			<left>page_margin</left>
 			<top>916</top>
@@ -989,10 +974,8 @@
 			<height>848</height>
 			<visible>Integer.IsGreater(Container.NumItems,0) + !$EXP[MusicView_Wide]</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 94.5 % (500 becomes 473): 23 px inside the card, as in the video library -->
 			<control type="group">
 				<animation effect="zoom" start="94.545" end="94.545" center="433,425" time="0" condition="true">Conditional</animation>
-				<!-- the cover, centred in the card (500 wide), as the clearlogo in the video library -->
 				<control type="group">
 					<left>80</left>
 					<top>0</top>
@@ -1017,7 +1000,6 @@
 						<param name="fade" value="160"/>
 					</include>
 				</control>
-				<!-- the dot and the kind, centred under the cover as the lines below it -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>372</top>
@@ -1085,8 +1067,6 @@
 						<height>16</height>
 						<texture/>
 					</control>
-					<!-- 7, 6 and 5 lines under a title of one, two and three lines; while music plays the card ends higher: 4, 3 and 2 lines
-					     under a title of one, two and three lines. Centred as the lines above -->
 					<control type="textbox">
 						<width>500</width>
 						<height max="252">auto</height>
@@ -1155,12 +1135,12 @@
 					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31598]:"/><param name="value" value="$INFO[ListItem.Property(Album_Mood)]"/><param name="w_de" value="358"/><param name="w_en" value="412"/><param name="when" value="!$EXP[MusicView_PartsOn] + String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Mood)) + !Integer.IsGreater(Container(7756).NumPages,1)"/></include>
 					<include content="VidView_FillLine"><param name="caption" value="$LOCALIZE[31683]:"/><param name="value" value="$INFO[ListItem.Property(Artist_YearsActive)]"/><param name="w_de" value="422"/><param name="w_en" value="407"/><param name="when" value="!$EXP[MusicView_PartsOn] + $EXP[MusicView_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive)) + !Integer.IsGreater(Container(7757).NumPages,1)"/></include>
 				</control>
-				<!-- what still fits under the text (VidView_FillLine); 7758: the text is longer than its box, only then it scrolls -->
+				<!-- 7758: the text is longer than its box, only then it scrolls -->
 				<include content="VidView_FillMeasure"><param name="id" value="7758"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]"/></include>
 				<include content="VidView_FillMeasure"><param name="id" value="7755"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]$VAR[MusicView_FillR_a]"/></include>
 				<include content="VidView_FillMeasure"><param name="id" value="7756"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]$VAR[MusicView_FillR_a]$VAR[MusicView_FillR_b]"/></include>
 				<include content="VidView_FillMeasure"><param name="id" value="7757"/><param name="h" value="254"/><param name="label" value="$VAR[MusicView_FillUsed]$VAR[MusicView_FillR_a]$VAR[MusicView_FillR_b]$VAR[MusicView_FillR_c]"/></include>
-				<!-- one line of the title font: more than one page = the title wraps -->
+				<!-- one line high: more than one page = the title wraps -->
 				<control type="textbox" id="7753">
 					<left>0</left>
 					<top>410</top>
@@ -1219,7 +1199,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- header (tabs + pills) -->
 	<include name="MusicView_Tab">
 		<definition>
 			<control type="togglebutton" id="$PARAM[id]">

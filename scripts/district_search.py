@@ -1,37 +1,13 @@
-"""The search window's loop: the query, the searches it starts, the recent searches and the genre tiles.
+"""The loop of the search window (Custom_1150_Search.xml), task "search" of district_service.py: query, hits, recent
+searches and genre tiles.
 
-main() is the task "search" of District's one Python instance (district_service.py), asked for by
-Custom_1150_Search.xml (DS_PyRun), so opening the search starts no Python interpreter of its own.
-
-The query is Window(Home).Property(District.Search.Text). It is written here only, from two sources:
-
-    the letter keys on the page   each press adds one character to the property District.Search.Keys (KEYS below),
-                                  which is only ever added to while the window is open: no press gets lost between
-                                  two ticks. Small letters, digits and signs stand for themselves, capitals are
-                                  commands
-    the edit field 9001           a real keyboard while it has the focus, or Kodi's keyboard dialog. It takes over
-                                  the query when it gets the focus (JSON-RPC Input.SendText, which writes into the
-                                  focused edit field; xbmcgui's getControl() is not safe in Kodi 22, see RowStarts)
-
-The lists follow while one types (properties of Window(Home)):
-
-    District.Search.Encoded       the library, SETTLE seconds after the last change. Escaped as $ESCINFO does
-                                  (backslash and double quote get a backslash, the text sits inside the JSON of the
-                                  library's xsp rules) and encoded with quote_plus
-    District.Search.Encoded2      the same encoded once more, for the library row: its multipath holds the paths of
-                                  the films and of the shows encoded
-    District.Search.Movie / .Show / .Person
-                                  TMDb, ONLINE seconds after the last change and from ONLINE_MIN characters on: the
-                                  query of TMDb Helper's search path, without the titles the library row shows
-    District.Search.Busy          set from a change until all of that has been handed over
-    District.Search.Total         the number of hits of all rows
-
-    District.Search.Last          where the focus is on the right side (list, item, query): back from the show, film or
-                                  genre opened there it goes to the same one again. Cleared when the search is opened from
-                                  Home (Custom_1150_Search.xml)
-
-The window's <onunload> clears the keys. The query and what was handed to the lists stay for the next visit, so
-the hits are there at once, back from a show too.
+The query is Window(Home).Property(District.Search.Text), written here only. It comes from the letter keys (each press
+adds a character to District.Search.Keys, so none gets lost; capitals are commands, see KEYS) or from the edit field
+9001. Other properties:
+District.Search.Encoded / .Encoded2      the query for the library, encoded once / twice
+District.Search.Movie / .Show / .Person  the query for TMDb, without the titles the library has
+District.Search.Busy / .Total            hits are awaited / number of all hits
+District.Search.Last                     the hit in focus, for the way back
 """
 import sys
 import threading
@@ -43,7 +19,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
@@ -67,30 +43,29 @@ GENRE = 'district.search.genre.%d.%s'
 GENRE_COUNT = 'district.search.genres'
 LOCK = 'district.search.running'
 
-# the commands among the keys; A to H: a recent search
+# commands among the keys; A to H: a recent search
 SPACE, BACKSPACE, CLEAR, FORGET = 'S', 'X', 'Z', 'D'
 RECENTS = 'ABCDEFGH'
 
-# the rows (ids of Includes_Search.xml) and the filters that show one of them alone
+# the rows and the filters that show one of them alone
 ROWS = (9101, 9105, 9106, 9107, 9103, 9104)
 GRIDS = (9120, 9121)
 LEFT_SIDE = ('9001', '9300', '9311', '9312', '9313', '9320', '9321')
-# everything on the right side: those, and the genres and new films of the empty page
+# everything on the right side
 HITS = tuple(str(row) for row in ROWS + GRIDS + (9171, 9172))
 FILTER_ROWS = {'library': (9101,), 'movies': (9105,), 'shows': (9106,), 'people': (9107,), 'music': (9103, 9104)}
 
 FIELD = 'Control.GetLabel(9001).index(1)'
-# what a tick reads, in one info label call (each call takes Kodi's GUI lock): the search window still open (2: with a
-# dialog over it, the labels of its controls are then not to be relied on), the edit field's text, the control with the
-# focus, the keys pressed, the filter, and how many hits each row has
+# read in one call per tick. DSPy_SearchOpen is 2 with a dialog over the window: its labels are then not to be relied
+# on
 TICK_LABELS = ('$VAR[DSPy_SearchOpen]', FIELD, 'System.CurrentControlID',
                'Window(Home).Property(%s)' % KEYS, 'Window(Home).Property(%s)' % FILTER,
                ) + tuple('Container(%d).NumItems' % row for row in ROWS)
 POLL = 0.05
 REST_POLL = 0.2   # nothing typed or moved for REST_AFTER seconds
-REST_AFTER = 5.0  # by then all timers of Search, which count POLL per tick, have run out
+REST_AFTER = 5.0  # by then all timers of Search have run out
 SETTLE = 0.2
-RETURN_WAIT = 4.0  # how long the hits are awaited to go back to the last one
+RETURN_WAIT = 4.0  # the hits are awaited this long to go back to the last one
 ONLINE = 0.6
 ONLINE_MIN = 2
 SHOWN_MAX = 17   # characters the field has room for
@@ -107,7 +82,7 @@ def encode(text):
 
 
 def press(text, keys, recents):
-    """The query after the given keys, and whether the recent searches are to be forgotten."""
+    """The query after the given keys, and whether to forget the recent searches."""
     forget = False
     for key in keys:
         if key == SPACE:
@@ -127,14 +102,14 @@ def press(text, keys, recents):
 
 
 def own_ids(method, answer, text):
-    """The TMDb ids of the library's titles that match, for the part of the path that leaves them out."""
+    """The TMDb ids of the library's titles that match."""
     rules = [{'field': field, 'operator': 'contains', 'value': text} for field in ('title', 'originaltitle')]
     items = rpc(method, {'properties': ['uniqueid'], 'filter': {'or': rules}, 'limits': {'end': OWN_MAX}}).get(answer) or []
     return [item['uniqueid']['tmdb'] for item in items if str((item.get('uniqueid') or {}).get('tmdb', '')).isdigit()]
 
 
 def online_query(kind, text):
-    """The end of TMDb Helper's search path: the query, and the ids it is to leave out."""
+    """The end of TMDb Helper's search path: the query and the ids to leave out."""
     query = quote_plus(text)
     ids = {'movie': ('VideoLibrary.GetMovies', 'movies'), 'tvshow': ('VideoLibrary.GetTVShows', 'tvshows')}.get(kind)
     own = own_ids(*ids, text) if ids else []
@@ -144,7 +119,7 @@ def online_query(kind, text):
 
 
 class Recents:
-    """The recent searches, the newest first: a file, and the properties the page lists them from."""
+    """The recent searches, the newest first: a file and the properties of the page."""
 
     def __init__(self, home):
         self.home = home
@@ -180,8 +155,7 @@ class Recents:
 
 
 def genres(home):
-    """The tiles of the empty page: the genres with the most films, each with the fanart of one of them. Once per
-    session, from a random part of a large library."""
+    """The tiles of the empty page: the genres with the most films, each with the fanart of one. Once per session."""
     try:
         ids = {item['label']: item['genreid']
                for item in rpc('VideoLibrary.GetGenres', {'type': 'movie'}).get('genres') or []}
@@ -214,19 +188,19 @@ class Search:
         self.home = home
         self.text = home.getProperty(TEXT)
         self.recents = Recents(home)
-        self.keys = 0          # how many of the keys pressed have been taken
-        self.field = None      # the edit field's text when last looked at, None while it has no focus
+        self.keys = 0          # how many of the keys have been taken
+        self.field = None      # the edit field's text at the last look, None without the focus
         self.since = ONLINE    # seconds since the last change; an old query is searched at once
-        self.library = None    # the query the library / TMDb was last asked for
+        self.library = None
         self.online = None
-        self.chosen = ''       # the filter
+        self.chosen = ''
         self.quiet = 0.0       # seconds since everything was handed over
         self.total = None
         self.waited = 0.0
-        self.start = None      # where the focus was when the window opened: control, key
+        self.start = None      # where the focus was at the start: control, key
         self.last = home.getProperty(LAST)
         last = self.last.split(',', 2)
-        # (list, item) to go back to, None when there is none
+        # (list, item) to go back to, or None
         self.back = (last[0], int(last[1])) if len(last) == 3 and last[1].isdigit() and last[2] == self.text else None
         self.returning = self.back is not None  # the rows then stay where they are
         self.show()
@@ -244,13 +218,12 @@ class Search:
         self.since = self.quiet = 0.0
         if text:
             self.home.setProperty(BUSY, '1')
-        if self.chosen == 'music':  # the other rows do not load under it (Search_On* in Includes_Search.xml)
+        if self.chosen == 'music':  # the other rows do not load then (Search_On*)
             self.home.clearProperty(FILTER)
         self.show()
 
     def go_back(self, focus, keys):
-        """The focus to the hit it was on when the window was left, as soon as that is there again; unless one has
-        moved on the keys by then."""
+        """The focus goes back to the hit it was on, unless it has moved on the keys by then."""
         self.waited += POLL
         row, item = self.back
         key, there = info_labels('Container(9300).CurrentItem', 'Container(%s).NumItems' % row)
@@ -277,14 +250,13 @@ class Search:
 
     def tick(self, field, focus, keys, chosen, counts):
         self.chosen = chosen
-        # typed with a real keyboard, or in Kodi's keyboard dialog. Only with the focus: while the window closes the
-        # label is empty
+        # only with the focus: the label is empty while the window closes
         if focus != '9001':
             self.field = None
         elif self.field is not None and field != self.field:
             self.field = field
             self.change(field)
-        if len(keys) < self.keys:  # cleared with the window
+        if len(keys) < self.keys:
             self.keys = 0
         if len(keys) > self.keys:
             text, forget = press(self.text, keys[self.keys:], self.recents.items)
@@ -337,7 +309,7 @@ class Search:
 
     @staticmethod
     def rewind():
-        """The rows back to their first item: a list keeps its position when its content changes."""
+        """The rows go back to their first item: a list keeps its position when its content changes."""
         lists = ROWS + GRIDS
         for row, position in zip(lists, info_labels(*('Container(%d).CurrentItem' % row for row in lists))):
             if position.isdigit() and int(position) > 1:
@@ -349,7 +321,7 @@ class Search:
         if total != self.total:
             self.total = total
             self.home.setProperty(TOTAL, total)
-        # the row shown alone has nothing for the new query: back to all of them
+        # the row shown alone has no hits: back to all of them
         if chosen and self.quiet > 3 and not any(hits[row] for row in FILTER_ROWS.get(chosen, ())):
             self.home.clearProperty(FILTER)
 

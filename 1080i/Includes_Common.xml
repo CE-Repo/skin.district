@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Common building blocks: background, top bar, navigation, buttons, artwork. -->
 <includes>
-	<!-- a conditional block of controls: <include content="DS_Nest" condition="$PARAM[focused]"><control .../></include>.
-	     The condition is decided once, as the window loads, so a control that can only show in a list's focused
-	     layout (its <visible> held "$PARAM[focused] + ...") is not there at all in the item layout of every other
-	     item, instead of being looked at (visibility, colours) in every frame for every item shown -->
+	<!-- <include content="DS_Nest" condition="..."> around controls: decided once when the window loads, so a list layout does not carry controls it never shows -->
 	<include name="DS_Nest">
 		<definition>
 			<nested/>
 		</definition>
 	</include>
-	<!-- page -->
-	<!-- the page: a soft gradient in the background colour (Skin settings > Colours, scripts/district_ground.py), by default a dark blue; grey is drawn as the OSD's card -->
 	<include name="DS_GroundImage">
 		<control type="image">
 			<left>0</left>
@@ -41,7 +35,7 @@
 			<height>screen_h</height>
 			<texture colordiffuse="$VAR[DS_PageGrey]">district/page_gradient.png</texture>
 		</control>
-		<!-- the fine film grain of the OSD, with every colour; the first two digits say how strong -->
+		<!-- the first two digits are the strength of the grain -->
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
@@ -50,8 +44,7 @@
 			<texture colordiffuse="0bffffff">district/page_grain.png</texture>
 		</control>
 	</include>
-	<!-- the same a little lighter, for the playing song's page (district_filmcolour.py, page_colours: Window(Home).Property(
-	     district.page.<ground|glow|glow2>)); not there on a plain page (DSPy_Plain) -->
+	<!-- for the playing song's page (district_filmcolour.py) -->
 	<expression name="DS_HasFilmGround">!String.IsEmpty(Window(Home).Property(district.page.ground)) + !String.IsEmpty(Window(Home).Property(district.film.on))</expression>
 	<include name="DS_FilmGround">
 		<control type="group">
@@ -91,7 +84,6 @@
 		<include>DS_GroundImage</include>
 		<include>DS_RainOverlay</include>
 	</include>
-	<!-- Home's page behind the artwork: black, not in the background colour (as the video info) -->
 	<include name="Home_Background">
 		<control type="image">
 			<left>0</left>
@@ -103,7 +95,6 @@
 		<include>DS_RainOverlay</include>
 	</include>
 	<include name="DS_RainOverlay">
-		<!-- falling streaks: two screens of rain slide down in a loop -->
 		<control type="group">
 			<visible>$EXP[DS_RainOverlay]</visible>
 			<include>Anim_FadeVisible</include>
@@ -126,7 +117,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- one snowflake of the Christmas snow (Custom_1156_Snow.xml) -->
 	<include name="DS_SnowFlake">
 		<definition>
 			<control type="image">
@@ -156,8 +146,6 @@
 	<include name="DS_TopRule">
 		<description>no rule</description>
 	</include>
-	<!-- top right on every page with the bar: day, date and weather, then the clock; in the menu bar it has the line of the focus. Each of
-	     the three can be switched off (Skin settings > Menu bar). Two lines: the day above date and weather; what stands alone is centred -->
 	<expression name="DS_ClockDay">!Skin.HasSetting(district.clock.noday)</expression>
 	<expression name="DS_ClockDate">!Skin.HasSetting(district.clock.nodate)</expression>
 	<expression name="DS_ClockWeather">!Skin.HasSetting(district.clock.noweather) + $EXP[DS_HasWeather]</expression>
@@ -246,7 +234,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- top line of the info dialogs and the OSD: the weather -->
 	<include name="DS_WeatherLine">
 		<definition>
 			<control type="grouplist">
@@ -287,7 +274,6 @@
 			<label>$VAR[ClockLabel]</label>
 		</control>
 	</include>
-	<!-- subw: the longest sub; 900 only next to a short title (the row is 1100 wide) -->
 	<include name="DS_PageHeader">
 		<param name="title"/>
 		<param name="sub"/>
@@ -308,7 +294,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$PARAM[title]</label>
 				</control>
-				<!-- level with the larger serif title next to it -->
 				<control type="label">
 					<top>0</top>
 					<width max="$PARAM[subw]">auto</width>
@@ -333,14 +318,11 @@
 			<include>DS_Clock</include>
 		</definition>
 	</include>
-	<!-- nav pills -->
 	<expression name="DS_MenuLiveTV">Skin.HasSetting(ShowMenu.LiveTV) + System.HasPVRAddon</expression>
 	<expression name="DS_MenuPictures">Skin.HasSetting(ShowMenu.Pictures)</expression>
 	<expression name="DS_MenuFavourites">Skin.HasSetting(ShowMenu.Favourites)</expression>
 	<expression name="DS_MenuFiles">Skin.HasSetting(ShowMenu.Files)</expression>
-	<!-- weather: only with a working weather service. Weather.Plugin alone is not enough: it keeps naming an add-on
-	     that was uninstalled or never set up; without one Kodi never fetches, so Weather.IsFetched stays false
-	     (it stays true while a later refresh runs, the button does not blink) -->
+	<!-- Weather.Plugin alone is not enough: it still names an add-on that was uninstalled -->
 	<expression name="DS_WeatherService">$EXP[DS_HasWeatherAddon] + Weather.IsFetched</expression>
 	<expression name="DS_MenuWeather">Skin.HasSetting(ShowMenu.Weather) + $EXP[DS_WeatherService]</expression>
 	<expression name="DS_HasRadio">System.HasPVRAddon + PVR.HasRadioChannels</expression>
@@ -352,7 +334,6 @@
 	<expression name="DS_MenuMusicAddons">Skin.HasSetting(ShowMenu.MusicAddons)</expression>
 	<expression name="DS_MenuPictureAddons">Skin.HasSetting(ShowMenu.PictureAddons)</expression>
 	<expression name="DS_MenuGameAddons">Skin.HasSetting(ShowMenu.GameAddons)</expression>
-	<!-- the page of an own menu item lights up that alone (CustomMenu_On, Includes_CustomRowsGenerated.xml) -->
 	<expression name="DS_NavOn1">Window.IsActive(home)</expression>
 	<expression name="DS_NavOn2">Window.IsActive(videos) + $EXP[VidView_IsFilmsPage]</expression>
 	<expression name="DS_NavOn3">Window.IsActive(videos) + $EXP[VidView_IsShowsPage]</expression>
@@ -362,16 +343,13 @@
 	<expression name="DS_NavOn7">Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://musicvideos/)</expression>
 	<expression name="DS_NavOn8">Window.IsActive(games) + ![$EXP[DS_MenuGameAddons] + $EXP[DS_NavOn13]]</expression>
 	<expression name="DS_NavOn9">Window.IsActive(programs)</expression>
-	<!-- an add-on's list of films or shows lights up those instead -->
 	<expression name="DS_NavOn10">Window.IsActive(videos) + [String.StartsWith(Container.FolderPath,addons://sources/video) | [String.StartsWith(Container.FolderPath,plugin://) + ![$EXP[VidView_IsFilmsPage] | $EXP[VidView_IsShowsPage]]]]</expression>
 	<expression name="DS_NavOn11">Window.IsActive(music) + [String.StartsWith(Container.FolderPath,addons://sources/audio) | String.StartsWith(Container.FolderPath,plugin://)]</expression>
 	<expression name="DS_NavOn12">Window.IsActive(pictures) + [String.StartsWith(Container.FolderPath,addons://sources/image) | String.StartsWith(Container.FolderPath,plugin://)]</expression>
 	<expression name="DS_NavOn13">Window.IsActive(games) + [String.StartsWith(Container.FolderPath,addons://sources/game) | String.StartsWith(Container.FolderPath,plugin://)]</expression>
-	<!-- files: what no other name stands for -->
 	<expression name="DS_NavOn14">Window.IsActive(videos) + ![$EXP[DS_NavOn2] | $EXP[DS_NavOn3] | $EXP[DS_NavOn7] | $EXP[DS_NavOn10]]</expression>
-	<!-- one of the names stands for the page shown -->
 	<expression name="DS_NavKnown">$EXP[DS_NavOn1] | [$EXP[DS_NavOn2] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavOn3] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavOn4] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavOn7] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavOn10] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavOn11] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavOn14] + $EXP[DS_MenuFiles]] | $EXP[CustomMenu_On] | Window.IsActive(1150)</expression>
-	<!-- main menu order: district.nav.1 .. 17 (district_slots.py, NAV_DEFAULT); empty = never saved, the default order -->
+	<!-- the order: district.nav.1-17 (district_slots.py, NAV_DEFAULT); empty = default order -->
 	<expression name="DS_NavIs1_home">String.IsEqual(Skin.String(district.nav.1),home) | String.IsEmpty(Skin.String(district.nav.1))</expression>
 	<expression name="DS_NavIs1_films">String.IsEqual(Skin.String(district.nav.1),films)</expression>
 	<expression name="DS_NavIs1_shows">String.IsEqual(Skin.String(district.nav.1),shows)</expression>
@@ -1018,15 +996,10 @@
 	</variable>
 	<expression name="DS_NavShown17">$EXP[DS_NavIs17_home] | [$EXP[DS_NavIs17_films] + !Skin.HasSetting(HideMenu.Movies)] | [$EXP[DS_NavIs17_shows] + !Skin.HasSetting(HideMenu.TVShows)] | [$EXP[DS_NavIs17_livetv] + $EXP[DS_MenuLiveTV]] | [$EXP[DS_NavIs17_weather] + $EXP[DS_MenuWeather]] | [$EXP[DS_NavIs17_radio] + $EXP[DS_MenuRadio]] | [$EXP[DS_NavIs17_music] + Skin.HasSetting(ShowMenu.Music)] | [$EXP[DS_NavIs17_musicvideos] + $EXP[DS_MenuMusicVideos]] | [$EXP[DS_NavIs17_pictures] + $EXP[DS_MenuPictures]] | [$EXP[DS_NavIs17_games] + $EXP[DS_MenuGames]] | [$EXP[DS_NavIs17_programs] + $EXP[DS_MenuPrograms]] | [$EXP[DS_NavIs17_videoaddons] + $EXP[DS_MenuVideoAddons]] | [$EXP[DS_NavIs17_musicaddons] + $EXP[DS_MenuMusicAddons]] | [$EXP[DS_NavIs17_pictureaddons] + $EXP[DS_MenuPictureAddons]] | [$EXP[DS_NavIs17_gameaddons] + $EXP[DS_MenuGameAddons]] | [$EXP[DS_NavIs17_favourites] + $EXP[DS_MenuFavourites]] | [$EXP[DS_NavIs17_files] + $EXP[DS_MenuFiles]]</expression>
 	<expression name="DS_NavActive17">![$EXP[CustomMenu_On]] + [[$EXP[DS_NavIs17_home] + $EXP[DS_NavOn1]] | [$EXP[DS_NavIs17_films] + $EXP[DS_NavOn2]] | [$EXP[DS_NavIs17_shows] + $EXP[DS_NavOn3]] | [$EXP[DS_NavIs17_weather] + $EXP[DS_NavOn5]] | [$EXP[DS_NavIs17_radio] + $EXP[DS_NavOn6]] | [$EXP[DS_NavIs17_music] + $EXP[DS_NavOn4]] | [$EXP[DS_NavIs17_musicvideos] + $EXP[DS_NavOn7]] | [$EXP[DS_NavIs17_games] + $EXP[DS_NavOn8]] | [$EXP[DS_NavIs17_programs] + $EXP[DS_NavOn9]] | [$EXP[DS_NavIs17_videoaddons] + $EXP[DS_NavOn10]] | [$EXP[DS_NavIs17_musicaddons] + $EXP[DS_NavOn11]] | [$EXP[DS_NavIs17_pictureaddons] + $EXP[DS_NavOn12]] | [$EXP[DS_NavIs17_gameaddons] + $EXP[DS_NavOn13]] | [$EXP[DS_NavIs17_files] + $EXP[DS_NavOn14]]]</expression>
-	<!-- the menu bar: the names (their font and colours: DS_NavPillLook), a line as long as the name under the focused one and one under
-	     that of the page shown (DS_NavLineOn). Own menu items (Home and the library windows, pill 60001 on) come after the 17 slots. The search is hidden
-	     left of the first name until it has the focus. Five names at most, none cut off: the bar moves on by one
-	     with the focus (scripts/district_nav.py) -->
-	<!-- the focus is in the menu bar: 9000 on Home (in the libraries that is the bar with Filter, Sort by ...), 9400 elsewhere -->
+	<!-- five names at most: the bar moves on with the focus (scripts/district_nav.py) -->
+	<!-- 9000 on Home, 9400 elsewhere (in the libraries 9000 is the bar with the filters) -->
 	<expression name="DS_NavInBar">[Window.IsActive(home) + !Window.IsActive(movieinformation) + ControlGroup(9000).HasFocus] | ControlGroup(9400).HasFocus</expression>
-	<!-- one name is bright (lit), all others fainter, 35 %: the one with the focus while the focus is in the bar, else that of the page shown.
-	     All are bright on a page none of them stands for (DS_NavKnown), until the bar has the focus. After Kodi has
-	     started only once Home has loaded (district.nav.faded, scripts/district_nav.py); until then all are bright -->
+	<!-- only one name is bright: the focused one or that of the page shown -->
 	<include name="DS_NavFade">
 		<param name="lit">false</param>
 		<definition>
@@ -1037,20 +1010,17 @@
 		<value condition="Window.IsActive(1150)">$VAR[DS_NavLineOn]</value>
 		<value>00ffffff</value>
 	</variable>
-	<!-- not all names show: more than five, or too wide (scripts/district_nav.py) -->
 	<expression name="DS_NavPaged">!String.IsEmpty(Window(Home).Property(district.nav.pages))</expression>
-	<!-- Kodi has just started and district_nav.py does not run yet: the bar shows the first names as it left them last time (Skin.String
-	     district.nav.start; empty: all fit). A name behind them shows when it gets the focus -->
+	<!-- until district_nav.py runs: the first names as it left them last time -->
 	<expression name="DS_NavStarting">String.IsEmpty(Window(Home).Property(district.nav.ready)) + !String.IsEmpty(Skin.String(district.nav.start)) + String.IsEmpty(Window(Home).Property(district.nav.pages))</expression>
 	<expression name="DS_NavAll">String.IsEmpty(Window(Home).Property(district.nav.pages)) + [!String.IsEmpty(Window(Home).Property(district.nav.ready)) | String.IsEmpty(Skin.String(district.nav.start))]</expression>
-	<!-- has Home loaded, for district_nav.py: 1 when the spotlight and every row are there, 0 while one still loads, empty without Home -->
+	<!-- 1 = Home is loaded, 0 = still loading, empty = no Home -->
 	<variable name="DSPy_NavLoaded">
 		<value condition="!Window.IsVisible(Home)"/>
 		<value condition="!String.IsEmpty(Window(Home).Property(district.home.rows)) + ![Window.IsVisible(BusyDialog) | Window.IsVisible(BusyDialogNoCancel)] + [Integer.IsGreater(Container(9101).NumItems,0) | Integer.IsGreater(Container(9140).NumItems,0)] + !Container(9101).IsUpdating + !Container(9140).IsUpdating + !Container(9741).IsUpdating + !Container(9742).IsUpdating + !Container(9743).IsUpdating + !Container(9744).IsUpdating + !Container(9745).IsUpdating + !Container(9746).IsUpdating + !Container(9747).IsUpdating + !Container(9748).IsUpdating + !Container(9749).IsUpdating + !Container(9750).IsUpdating">1</value>
 		<value>0</value>
 	</variable>
-	<!-- the names on show with that of the page shown, for district_nav.py: the bar goes back to it once it has lost the focus (empty: it has it, or a
-	     dialog is open) -->
+	<!-- empty: the bar has the focus or a dialog is open -->
 	<variable name="DSPy_NavRest">
 		<value condition="!$EXP[DS_NavPaged] | System.HasActiveModalDialog | System.HasVisibleModalDialog | ControlGroup(9000).HasFocus | ControlGroup(9400).HasFocus"/>
 		<value condition="$EXP[DS_NavActive1]">$INFO[Window(Home).Property(district.nav.p1.right)]</value>
@@ -1081,7 +1051,7 @@
 		<value condition="$EXP[CustomMenu9Active]">$INFO[Window(Home).Property(district.nav.o9.right)]</value>
 		<value condition="$EXP[CustomMenu10Active]">$INFO[Window(Home).Property(district.nav.o10.right)]</value>
 	</variable>
-	<!-- what district_nav.py reads: which places are shown (their names: NAV_NAMES there) -->
+	<!-- which places are shown, read by district_nav.py -->
 	<variable name="DSPy_NavSearch">
 		<value condition="!Skin.HasSetting(HideMenu.Search)">$LOCALIZE[31302]</value>
 	</variable>
@@ -1221,9 +1191,7 @@
 	<variable name="DSPy_Nav17">
 		<value condition="true + [$EXP[DS_NavShown17]]">1</value>
 	</variable>
-	<!-- the bar moves on by a name: everything slides in from where it stood, by the width of the name that went or came. district.nav.move
-	     (scripts/district_nav.py) is r / l, then a / b in turn, so that every step starts the animation again, then that width as a sum of
-	     1, 2, 4 .. 256: these slides run at the same time and add up to it -->
+	<!-- district.nav.move (scripts/district_nav.py): r / l, then a / b in turn, so each step starts the animation again, then the width as a sum of 1, 2, 4 .. 256 -->
 	<include name="DS_NavMoves">
 		<animation effect="slide" start="1,0" end="0,0" time="450" tween="sine" easing="out" reversible="false" condition="String.StartsWith(Window(Home).Property(district.nav.move),ra) + String.Contains(Window(Home).Property(district.nav.move),.1.)">Conditional</animation>
 		<animation effect="slide" start="2,0" end="0,0" time="450" tween="sine" easing="out" reversible="false" condition="String.StartsWith(Window(Home).Property(district.nav.move),ra) + String.Contains(Window(Home).Property(district.nav.move),.2.)">Conditional</animation>
@@ -1262,7 +1230,6 @@
 		<animation effect="slide" start="-128,0" end="0,0" time="450" tween="sine" easing="out" reversible="false" condition="String.StartsWith(Window(Home).Property(district.nav.move),lb) + String.Contains(Window(Home).Property(district.nav.move),.128.)">Conditional</animation>
 		<animation effect="slide" start="-256,0" end="0,0" time="450" tween="sine" easing="out" reversible="false" condition="String.StartsWith(Window(Home).Property(district.nav.move),lb) + String.Contains(Window(Home).Property(district.nav.move),.256.)">Conditional</animation>
 	</include>
-	<!-- the name that goes: it slides along and fades out -->
 	<include name="DS_NavGone">
 		<animation effect="fade" start="100" end="0" time="450" tween="sine" easing="out" reversible="false" condition="String.StartsWith(Window(Home).Property(district.nav.move),$PARAM[way]a)">Conditional</animation>
 		<animation effect="fade" start="100" end="0" time="450" tween="sine" easing="out" reversible="false" condition="String.StartsWith(Window(Home).Property(district.nav.move),$PARAM[way]b)">Conditional</animation>
@@ -1276,7 +1243,6 @@
 		<definition>
 			<control type="group" id="$PARAM[gid]">
 				<defaultcontrol always="true">$PARAM[p]31</defaultcontrol>
-				<!-- the name that goes on the left, right before the first one -->
 				<control type="label">
 					<left>-464</left>
 					<top>topbar_item_top</top>
@@ -1303,9 +1269,7 @@
 					<onleft>$PARAM[p]6</onleft>
 					<onright>$PARAM[p]6</onright>
 					<ondown>$PARAM[ondown]</ondown>
-					<!-- search: fixed at the far left and hidden; left from the first pill focuses it (hidden focus
-					     allowed) and it shows while it has the focus, or while the search window is open.
-					     Skin.HasSetting(HideMenu.Search) turns it off; it no longer takes one of the nine slots -->
+					<!-- hidden until it has the focus -->
 					<control type="button" id="$PARAM[p]30">
 						<include>DS_NavPillLook</include>
 						<texturefocus colordiffuse="$VAR[DS_NavLine]">district/nav_line.png</texturefocus>
@@ -1937,7 +1901,6 @@
 						<param name="ondown" value="$PARAM[ondown]"/>
 						<param name="open" value="$PARAM[open]"/>
 					</include>
-					<!-- the name that goes on the right: no stop, only to be seen while the bar moves -->
 					<control type="button" id="$PARAM[p]29">
 						<include>DS_NavPillLook</include>
 						<texturefocus/>
@@ -1949,10 +1912,7 @@
 						<include content="DS_NavGone"><param name="way" value="l"/></include>
 					</control>
 				</control>
-				<!-- top right: date and weather, then the clock (DS_Clock), which opens the system menu (1151). The block only draws
-				     them and, while the clock has the focus, the accent line. The focus is the plain button $PARAM[p]6 on
-				     top: inside a grouplist Kodi overwrites an item's onleft / onright with its own chaining, so the ring
-				     (left to the last pill shown, right to the first) would never run there -->
+				<!-- the focus is the button $PARAM[p]6: inside a grouplist Kodi overwrites onleft / onright -->
 				<include>DS_Clock</include>
 				<control type="button" id="$PARAM[p]6">
 					<left>dl_nav_sys_x</left>
@@ -2003,8 +1963,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the line under the focused menu item -->
-	<!-- in the clearlogo's colour (DS_LogoAccentAuto), see-through: 50 % (80), more than the buttons with the focus, as it is so thin -->
 	<variable name="DS_NavLine">
 		<value condition="!String.IsEmpty(Skin.String(district.own.nav.alpha))">$INFO[Skin.String(district.own.nav.alpha)]$VAR[DS_Rgb_navLogo]</value>
 		<value condition="!String.IsEmpty(Skin.String(district.own.nav))">80$INFO[Skin.String(district.own.nav)]</value>
@@ -2014,12 +1972,10 @@
 		<value condition="$EXP[DS_FixPalette]">80$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>80b0b0b0</value>
 	</variable>
-	<!-- the line under the page shown: the same (DS_NavLine); none while the focus moves through the menu bar, so that only the focused item has a line -->
 	<variable name="DS_NavLineOn">
 		<value condition="$EXP[DS_NavInBar]">00ffffff</value>
 		<value>$VAR[DS_NavLine]</value>
 	</variable>
-	<!-- the line more than 80 % see-through: the clock is fainter until it has the focus (as the names, DS_NavFade), where there is a menu bar -->
 	<variable name="DS_ClockInk">
 		<value condition="$EXP[DS_OwnSet_text] + Integer.IsGreater(Skin.String(district.own.nav.clear),80) + [Control.IsVisible(9006) | Control.IsVisible(9406)] + ![Control.HasFocus(9006) | Control.HasFocus(9406)]">bf$VAR[DS_OwnRgb_text]</value>
 		<value condition="Integer.IsGreater(Skin.String(district.own.nav.clear),80) + [Control.IsVisible(9006) | Control.IsVisible(9406)] + ![Control.HasFocus(9006) | Control.HasFocus(9406)]">bfffffff</value>
@@ -2049,21 +2005,11 @@
 			</include>
 		</definition>
 	</include>
-	<!-- cards -->
-	<!-- sharp rounded corners at a 4K GUI. Kodi draws a texture's border at 1 texture px per skin px, so at 2160p every
-	     corner of a 9-slice texture is blown up 2x and soft. A control using this is laid out at twice its width and
-	     height (doubled numbers, 200 %, or a group as its box with the image at 200 % inside) with a *_2x.png texture and
-	     a doubled border; this zoom brings it back to size around its own top left (no centre given: Kodi then zooms
-	     around the control's left/top), so left/top stay as they are. One texture px per screen px at 4K, a clean 2:1
-	     shrink at 1080p. Keep it the control's last animation: the ones before it then work in normal skin px -->
+	<!-- sharp corners at 4K: the control is laid out at twice its size with a *_2x.png texture, this zoom brings it back. Keep it the last animation of the control -->
 	<include name="DS_Half">
 		<animation effect="zoom" start="100" end="50" time="0" condition="true">Conditional</animation>
 	</include>
-	<!-- cards, 4K-sharp (DS_Half). A window's (page = true) is glass without a shadow: DS_SurfaceCard (Includes_District.xml), a
-	     fixed opacity. Dialogs (no param) stay opaque in color.
-	     No fades in the card's colour over a list's bottom edge: on glass they show as a band -->
-	<!-- a dialog's card has the background of the OSD: darker in the middle (card_shade.png: black, with noise of one level of brightness in it,
-	     or its few dark tones would show as steps) and the film grain, at its own size and cut to the card. A page's card is glass, the page's grain shows -->
+	<!-- page = true: glass; dialogs are opaque -->
 	<include name="DS_Card">
 		<param name="color">$VAR[DS_Surface]</param>
 		<param name="page">false</param>
@@ -2074,7 +2020,6 @@
 				<right>-120</right>
 				<bottom>-150</bottom>
 				<texture border="120" colordiffuse="$VAR[DS_Shadow]">district/card_shadow.png</texture>
-				<!-- not under glass: it is solid in the middle and would darken the card -->
 				<visible>!$PARAM[page]</visible>
 			</control>
 			<include content="DS_CardFace" condition="!$PARAM[page]">
@@ -2114,7 +2059,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- focus frames -->
 	<include name="DS_FocusRing">
 		<param name="visible">true</param>
 		<param name="r">20</param>
@@ -2127,7 +2071,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the same ring at a box of its own (no extra group around it just to place it) -->
 	<include name="DS_FocusRingAt">
 		<param name="visible">true</param>
 		<param name="r">20</param>
@@ -2146,13 +2089,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- focus ring and hero outline: their opacity (60 %) is the alpha of their colour, DS_AccentRing (Includes_District.xml) -->
-	<!-- the focus ring looks like the hero's outline (Includes_Home.xml, Home_Hero): one faint accent line around the
-	     box, no glow and no gap in the card's colour (that one stayed opaque on see-through cards) -->
 	<include name="DS_FocusRingImages">
 		<param name="r">20</param>
 		<definition>
-			<!-- in the OSD on the same solid grey as its buttons and "Paused": exactly their colour -->
 			<control type="image">
 				<left>-9</left>
 				<top>-9</top>
@@ -2186,7 +2125,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- posters -->
 	<expression name="DS_HasTypeIcon">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,musicvideo)</expression>
 	<variable name="DS_TypeIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">district/icons/tv_l.png</value>
@@ -2198,10 +2136,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">district/icons/44/music.png</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)">district/icons/44/film.png</value>
 	</variable>
-	<!-- card pieces (DS_Artwork, the progress ring): their palette colours sit on the control (<colordiffuse>), not on the
-	     texture. Kodi refreshes a control's colour every frame, but a texture's own colordiffuse in a list item only on
-	     infoupdate; this way the unfocused cards follow the film colour at once (both look alike: without its own
-	     colour the texture is drawn in the control's) -->
+	<!-- colours sit on the control, not on the texture: in a list Kodi refreshes a texture's colour only on infoupdate -->
 	<include name="DS_Artwork">
 		<param name="art">$INFO[ListItem.Art(poster)]</param>
 		<definition>
@@ -2237,19 +2172,15 @@
 				<right>0</right>
 				<bottom>0</bottom>
 				<aspectratio scalediffuse="false">scale</aspectratio>
-				<!-- no fadetime: the focused layout is a control of its own, so the art would fade in again on every
-				     focus change and the placeholder behind it would show through -->
+				<!-- no fadetime: the art would fade in again on every focus change -->
 				<colordiffuse>$VAR[DS_ArtDim]</colordiffuse>
 				<texture background="true" diffuse="$PARAM[mask_round]">$PARAM[art]</texture>
 			</control>
 		</definition>
 	</include>
-	<!-- Progress ring (35 px, tucked into the top right corner of a poster or card): the dark disc and the ring's track, a dot in it while
-	     unwatched, the share watched as an arc in steps of 10 % (DS_RingFace: Kodi cannot fill a ring smoothly), or
-	     the whole ring with a check in it once watched (media/district/ring/). All in the colour of the focus ring
-	     (DS_CardAccent). Films, episodes, music videos: DS_WatchedMarkers; shows, seasons, sets: VidView_TVMarkers -->
+	<!-- the arc has steps of 10 %: Kodi cannot fill a ring smoothly -->
 	<include name="DS_RingBase">
-		<!-- twice: 96 % instead of 80, or a white picture turns the disc grey -->
+		<!-- twice, or a white picture turns the disc grey -->
 		<control type="image">
 			<left>0</left>
 			<top>0</top>
@@ -2275,9 +2206,7 @@
 			<texture>district/ring/track.png</texture>
 		</control>
 	</include>
-	<!-- one marker, whatever it shows: every tile of a list carries it and Kodi works through all its controls again and again, also through
-	     the hidden ones. A control for each arc and a group for each state were 45 of the 57 controls of a poster, and the lists stuttered.
-	     face: the picture of the arc or of the whole ring; nested: what stands inside -->
+	<!-- as few controls as possible: every tile carries it, more made the lists stutter -->
 	<include name="DS_Ring">
 		<param name="visible">true</param>
 		<definition>
@@ -2323,7 +2252,6 @@
 		<value condition="Integer.IsGreater(ListItem.PercentPlayed,0)">district/ring/arc_10.png</value>
 	</variable>
 	<include name="DS_WatchedMarkers">
-		<!-- not watched yet: a dot; started: the ring fills with the resume point; watched: the whole ring with a check -->
 		<include content="DS_Ring">
 			<param name="visible" value="$EXP[ListItemIsVideoFile] + [[$EXP[ShowProgressMarkers] + ListItem.IsResumable] | [$EXP[ShowUnwatchedMarkers] + !$EXP[ListItemWatched] + !ListItem.IsResumable] | [$EXP[ShowWatchedMarkers] + $EXP[ListItemWatched] + !ListItem.IsResumable]]"/>
 			<param name="face" value="$VAR[DS_RingFace]"/>
@@ -2339,12 +2267,10 @@
 			</control>
 		</include>
 	</include>
-	<!-- buttons -->
 	<include name="DS_Tex_ButtonPrimary">
 		<texturefocus border="22" colordiffuse="$VAR[DS_GlassFocus]">district/pill_56.png</texturefocus>
 		<texturenofocus border="22" colordiffuse="$VAR[DS_BtnGlass]">district/pill_56.png</texturenofocus>
 	</include>
-	<!-- room of h px in a vertical grouplist while the condition holds -->
 	<include name="DS_GapIf">
 		<definition>
 			<control type="image">
@@ -2355,7 +2281,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- action buttons -->
 	<include name="DS_SubNavButton">
 		<param name="visible">true</param>
 		<param name="onclick">noop</param>
@@ -2386,8 +2311,6 @@
 		<texturefocus/>
 		<texturenofocus/>
 	</include>
-	<!-- info pills in the user order: row 1 district.pill.1-4, row 2 district.pill2.1-3 after the fixed stars (district_slots.py pill:<n> / pill2:<n>); pass lbl_/vis_ only for the pills a row shows -->
-	<!-- year pill: date + year of the premiere by default (formatted by Kodi's region settings), or the plain year (district.pill.yearonly) -->
 	<variable name="DS_YearLI">
 		<value condition="!Skin.HasSetting(district.pill.yearonly) + !String.IsEmpty(ListItem(0).Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$INFO[ListItem.Year]</value>
@@ -2400,13 +2323,11 @@
 		<value condition="!Skin.HasSetting(district.pill.yearonly) + !String.IsEmpty(VideoPlayer.Premiered)">$INFO[VideoPlayer.Premiered]</value>
 		<value>$INFO[VideoPlayer.Year]</value>
 	</variable>
-	<!-- five stars in a glass badge (own Kodi rating first); w, h, border: the badge, left, top, stars_w, stars_h: the stars in it -->
 	<include name="DS_BadgeStars">
 		<param name="sk"></param>
 		<param name="visible">true</param>
 		<param name="w">142</param>
 		<param name="h">28</param>
-		<!-- bg: the chip's texture, 28 or 32 -->
 		<param name="bg">28</param>
 		<param name="border">8</param>
 		<param name="glass">$VAR[DS_BadgeFill]</param>
@@ -2441,7 +2362,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- info pills: one chip per slot; DS_L<order><slot>_<set> gives the label of the kind chosen for that slot -->
+	<!-- DS_L<row><slot>_<set>: the label of the kind chosen for that slot -->
 	<variable name="DS_LPillB1_VidMeta">
 		<value condition="$EXP[DS_PillB1_runtime]">$VAR[VidMeta_RuntimeLabel]</value>
 		<value condition="$EXP[DS_PillB1_age]">$VAR[VidInfo_Age]</value>
@@ -2477,10 +2398,7 @@
 		<value condition="$EXP[DS_PillB5_end]">$VAR[Home_EndChipLI]</value>
 		<value>$VAR[VidMeta_YearLabel]</value>
 	</variable>
-	<!-- District: the two info lines under the clearlogo (Home spotlight / focused card and the info page), no chips.
-	     glass badges.
-	     DS_BadgeLine: the technology; DS_FilmLine: stars, runtime, age rating, date, genre, end.
-	     Order and on / off as before (district.pill.*, district.pill2.*). Suffix H: the spotlight, HLI: ListItem -->
+	<!-- suffix H: the spotlight, HLI: ListItem -->
 	<variable name="DS_MarkCodecH">
 		<value condition="String.IsEqual(Container(9101).ListItem.AudioCodec,truehd) | String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos)">Dolby TrueHD</value>
 		<value>$VAR[Home_HeroAudioCodec]</value>
@@ -2502,7 +2420,6 @@
 	<variable name="DS_BadgeResBH">
 		<value>UHD</value>
 	</variable>
-	<!-- Dolby Vision, with its profile when known (DS_BadgeHdrBH): P7 FEL, P8.1 ... -->
 	<variable name="DS_BadgeHdrH">
 		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision)">DV</value>
 		<value>[UPPERCASE]$VAR[Home_HeroHDR][/UPPERCASE]</value>
@@ -2531,7 +2448,6 @@
 	<variable name="DS_BadgeResBHLI">
 		<value>UHD</value>
 	</variable>
-	<!-- Dolby Vision, with its profile when known (DS_BadgeHdrBHLI): P7 FEL, P8.1 ... -->
 	<variable name="DS_BadgeHdrHLI">
 		<value condition="String.IsEqual(ListItem(0).HdrType,dolbyvision)">DV</value>
 		<value>[UPPERCASE]$VAR[Home_HeroHDRLongLI][/UPPERCASE]</value>
@@ -2547,14 +2463,12 @@
 	<variable name="DS_BadgeSndBHLI">
 		<value>$VAR[Home_HeroAudioChannelsLI]</value>
 	</variable>
-	<!-- the library's narrow panel: the shorter sound names (Dolby Digital+); with the Atmos badge beside it only DD+ fits -->
 	<variable name="DS_BadgeSndSHLI">
 		<value condition="String.IsEqual(ListItem(0).AudioCodec,truehd) | String.IsEqual(ListItem(0).AudioCodec,truehd_atmos)">DOLBY TRUEHD</value>
 		<value condition="String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos) + $EXP[VidInfo_HasAtmos]">DD+</value>
 		<value condition="String.IsEqual(ListItem(0).AudioCodec,eac3) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)">DOLBY DIGITAL+</value>
 		<value>[UPPERCASE]$VAR[Home_HeroAudioCodecLI][/UPPERCASE]</value>
 	</variable>
-	<!-- the card on the left: beside the Dolby Vision or Atmos badge there is only room for the short Dolby names -->
 	<variable name="DS_BadgeSndCHLI">
 		<value condition="[String.IsEqual(ListItem(0).HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem(0).AudioCodec,truehd) | String.IsEqual(ListItem(0).AudioCodec,truehd_atmos)]">TRUEHD</value>
 		<value condition="[String.IsEqual(ListItem(0).HdrType,dolbyvision) | $EXP[VidInfo_IsAtmos]] + [String.IsEqual(ListItem(0).AudioCodec,eac3) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]">DD+</value>
@@ -2564,8 +2478,6 @@
 	<variable name="DS_BadgeSndCBHLI">
 		<value>$VAR[Home_HeroAudioChannelsLI]</value>
 	</variable>
-	<!-- a glass badge. size: none = 28 px (in a row: itemgap 10, pad 10): library, OSD, person pages;
-	     Big = 32 px (itemgap 11, pad 11): the two info lines of Home and the info page -->
 	<include name="DS_BadgeFace">
 		<height>28</height>
 		<font>district_caps_16</font>
@@ -2578,15 +2490,12 @@
 		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturefocus>
 		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturenofocus>
 	</include>
-	<!-- the library's card on the left is drawn at 94.5 %: this one is there 10 % smaller than Big elsewhere -->
 	<include name="DS_BadgeFaceLib">
 		<height>34</height>
 		<font>district_caps_21</font>
 		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturefocus>
 		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturenofocus>
 	</include>
-	<!-- the OSD: the same faint glass as its buttons (DSOSD_Button) -->
-	<!-- as large as on Home (DS_BadgeFaceBig) -->
 	<include name="DS_BadgeFaceOsd">
 		<height>36</height>
 		<font>district_caps_22</font>
@@ -2614,7 +2523,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- technology: the name with its detail (two), or the name alone -->
 	<include name="DS_Badge">
 		<param name="kind"></param>
 		<param name="sfx"></param>
@@ -2637,7 +2545,6 @@
 			</include>
 		</definition>
 	</include>
-	<!-- snd: Snd, or SndS / SndC for the short sound names; size: of the badges (DS_BadgeGlass) -->
 	<include name="DS_BadgeLine">
 		<param name="sfx"></param>
 		<param name="snd">Snd</param>
@@ -2915,7 +2822,6 @@
 		<param name="stars_iw">122</param>
 		<param name="stars_ih">22</param>
 		<param name="stars_top">3</param>
-		<!-- Big: 36 px high, larger text (DS_BadgeFaceBig) -->
 		<param name="size"></param>
 		<definition>
 			<include content="DS_BadgeStars">
@@ -2957,8 +2863,8 @@
 			</include>
 		</definition>
 	</include>
-	<!-- five stars, half steps, no number: the user's own Kodi rating (1-10) wins over the scraped rating; sk = source key (see DS_StarsTex) -->
-	<!-- lit half stars as one strip (media/district/stars/1-10.png = 0.5-5 stars); key per source: none ListItem, H home spotlight, HLI home card, VP player -->
+	<!-- the user's own Kodi rating comes first. sk: see DS_StarsTex -->
+	<!-- suffix: none = ListItem, H = spotlight, HLI = Home card, VP = player -->
 	<variable name="DS_StarsTex">
 		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,10)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,10) | [Integer.IsEqual(ListItem.Rating,9) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/10.png</value>
 		<value condition="[[Integer.IsGreater(ListItem.UserRating,0) + Integer.IsGreaterOrEqual(ListItem.UserRating,9)] | [!Integer.IsGreater(ListItem.UserRating,0) + [Integer.IsGreaterOrEqual(ListItem.Rating,9) | [Integer.IsEqual(ListItem.Rating,8) + [String.Contains(ListItem.Rating,.5) | String.Contains(ListItem.Rating,.6) | String.Contains(ListItem.Rating,.7) | String.Contains(ListItem.Rating,.8) | String.Contains(ListItem.Rating,.9)]]]]]">district/stars/9.png</value>
@@ -3007,22 +2913,16 @@
 		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,2)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,2) | [Integer.IsEqual(VideoPlayer.Rating,1) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">district/stars/2.png</value>
 		<value condition="[[Integer.IsGreater(VideoPlayer.UserRating,0) + Integer.IsGreaterOrEqual(VideoPlayer.UserRating,1)] | [!Integer.IsGreater(VideoPlayer.UserRating,0) + [Integer.IsGreaterOrEqual(VideoPlayer.Rating,1) | [Integer.IsEqual(VideoPlayer.Rating,0) + [String.Contains(VideoPlayer.Rating,.5) | String.Contains(VideoPlayer.Rating,.6) | String.Contains(VideoPlayer.Rating,.7) | String.Contains(VideoPlayer.Rating,.8) | String.Contains(VideoPlayer.Rating,.9)]]]]]">district/stars/1.png</value>
 	</variable>
-	<!-- long plots scroll by themselves / a long tagline runs through (Skin settings > Display > Text & markers > Scroll long texts: district.plot.noscroll, its condition stands in each autoscroll, as Kodi does not resolve $EXP there; district.tag.scroll). The texts under the focused poster or
-	     landscape tile run slower still, DS_TileScroll (Skin settings > Display > Text & markers > Scroll tile texts: district.tile.noscroll) -->
+	<!-- the condition stands in each autoscroll: Kodi does not resolve $EXP there -->
 	<include name="DS_TagScroll">
 		<scroll>true</scroll>
-		<!-- px per second (Defaults.xml: 40) -->
 		<scrollspeed>15</scrollspeed>
 	</include>
 	<include name="DS_TileScroll">
 		<scroll>true</scroll>
 		<scrollspeed>8</scrollspeed>
 	</include>
-	<!-- short plots filled up (Home's spotlight / focused card, info page): under the plot a line each for director, cast, writer,
-	     genre, studio, country, as many as fit (Plot_FillLines in a grouplist as high as the plot's room: a line that
-	     starts below its end is not drawn). Plot_Has_*: there is such a line, Plot_X_*: "x" for the counter label,
-	     Plot_Total_*: the plot with a line for each, for the invisible textboxes that measure how much room is taken.
-	     Sets: Hero, HeroLI (Home), Info. Kodi gives no cast for library lists, so on Home that line is mostly missing -->
+	<!-- lines below a short plot (Plot_FillLines): Plot_Has_* = there is such a line, Plot_X_* = "x" for the counter, Plot_Total_* = plot and lines, to measure the room. Suffix Hero / HeroLI: Home, Info: info page -->
 	<expression name="Plot_Svc_Hero">$EXP[DS_TMDbH] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))</expression>
 	<expression name="Plot_Has_dir_Hero">!String.IsEmpty(Container(9101).ListItem.Director) | [$EXP[Plot_Svc_Hero] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.director))]</expression>
 	<variable name="Plot_Line_dir_Hero">
@@ -3252,8 +3152,6 @@
 		<value condition="String.IsEqual(Control.GetLabel(7822),xx)">x[CR]x</value>
 		<value condition="String.IsEqual(Control.GetLabel(7822),x)">x</value>
 	</variable>
-	<!-- the plot itself, whether there is none, and whether the line above it (tagline, or an episode's or season's name) is missing. HeroLI is the
-	     library's spotlight view as well (Window.Is(videos)), with the texts it has found (VidView_Plot, VidView_Tagline) -->
 	<variable name="Plot_Text_Hero">
 		<value>$INFO[Container(9101).ListItem.Plot]</value>
 	</variable>
@@ -3293,7 +3191,7 @@
 	</include>
 	<include name="Plot_FillLines">
 		<definition>
-			<!-- no plot: the 6 a plot is higher than its lines, so the last line that does not fit stays out completely -->
+			<!-- 6 px: a plot is that much higher than its lines -->
 			<include content="DS_GapIf"><param name="h" value="6"/><param name="when" value="$EXP[Plot_None_$PARAM[set]]"/></include>
 			<include content="Plot_FillLine">
 				<param name="key" value="dir"/>
@@ -3321,7 +3219,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- the lines alone, below a plot drawn elsewhere (Home): an unseen copy of the plot keeps its place. height: of the room -->
+	<!-- an unseen copy of the plot keeps its place -->
 	<include name="Plot_FillBox">
 		<definition>
 			<control type="grouplist">

@@ -1,17 +1,10 @@
-"""Skin settings: OK on the name of a category puts its settings back to their defaults, after a question.
-
+"""Puts skin settings back to their defaults, after a question.
 RunScript(special://skin/scripts/district_reset.py,<category>)
-
-category: its key in SkinSettings.xml (Dlg_SkinTab, Dlg_SkinArea). The defaults are those of a new installation (Home.xml sets the
-ones that are not simply empty, once). The spoiler protection has changed a setting of Kodi's: it goes back with it.
-
 RunScript(special://skin/scripts/district_reset.py,area,<area>)
-
-OK on the icon of an area: all its categories at once. area: one of AREAS.
-
 RunScript(special://skin/scripts/district_reset.py,slider,<setting>)
 
-OK on a slider: the same for it alone. setting: one of SLIDERS; at its default there is nothing to ask.
+category: its key in SkinSettings.xml, area: one of AREAS, setting: one of SLIDERS. The defaults are those of a new
+installation (Home.xml sets those that are not empty).
 """
 import os
 import sys
@@ -30,17 +23,17 @@ from district_slots import (CARD_KEYS, CMENU_FIELDS, CMENU_SLOTS, KIND_SLOTS, NA
                             PLACE_FIXED, PLACE_FORMATS, PLACE_LAND, PLACE_ROWS, RATING_DEFAULT, RATING_SLOTS, SLOT_FIELDS,
                             SLOT_SCAN, SOURCES, STARS_KEPT, cmenu_load, rating_bool, rating_migrate, row_used)
 
-EVERYTHING = 'all'  # the category with the row that resets all of them
+EVERYTHING = 'all'  # the category that resets all of them
 NAMES = {
     'colours': (31115, 31404), 'osdcolours': (31115, 31146), 'mosdcolours': (31115, 31235), 'seekcolours': (31115, 31189),
     'background': (31992,), 'display': (31865,), 'weather': (31991,),
     'menu': (31330,), 'spotlight': (31117,), 'rows': (31173,), 'inforows': (31828,), 'hero': (31129,), 'ratings': (31886,),
     'osd': (31146,), 'mosd': (31235,), 'seek': (31189,), 'online': (31118,), EVERYTHING: (31059,),
 }
-# the pages with the colours of the OSDs: their key in district_ground.TARGETS and district_owncolour.OFFERED
+# the pages of the OSDs' colours: their key in district_ground.TARGETS and district_owncolour.OFFERED
 OWN = {'osdcolours': 'osd', 'mosdcolours': 'mosd', 'seekcolours': 'seek'}
 
-# the areas (Dlg_SkinIn_<area>, Includes_Settings.xml): their name and their categories
+# the areas: their name and their categories
 AREAS = {
     'colours': (31115, ('colours', 'osdcolours', 'mosdcolours', 'seekcolours')),
     'look': (31116, ('background', 'display', 'weather')),
@@ -51,7 +44,7 @@ AREAS = {
 
 
 def title(category):
-    """What the question and the note call it: the colours of an OSD apart from the OSD itself"""
+    """The heading of the question; the colours of an OSD apart from the OSD itself."""
     return ': '.join(loc(part) for part in NAMES[category])
 
 
@@ -64,18 +57,18 @@ for _group, _keys in district_owncolour.OFFERED.items():
 
 
 def places(kind):
-    """The saved order of a row of places"""
+    """The saved order of a row of places."""
     return ['%s.%d' % (PLACE_ROWS[kind][0], n) for n in range(1, SLOT_SCAN + 1)]
 
 
 def hides(kind):
-    """The switches that hide the entries of a row of places"""
+    """The switches that hide the entries of a row of places."""
     _prefix, hide, _tiles, choices = PLACE_ROWS[kind]
     return [hide % choice[0] for choice in choices if choice[0] not in PLACE_FIXED.get(kind, ())]
 
 
-# The settings of each category. Switches and strings apart: asking Kodi for a switch as a string (or the other way
-# round) makes one of that name, and Skin.Reset would then only find that one
+# Switches and strings apart: asking Kodi for a switch as a string creates one of that name, and Skin.Reset would then
+# only find that one
 SWITCHES = {
     'background': ['district.home.noambient', 'district.lib.noblur'],
     'display': ['district.title.text', 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll',
@@ -121,8 +114,8 @@ STRINGS = {
 }
 # switches that are on by default (Home.xml, district.defaults3)
 ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end'}
-# what Home.xml does once, noted here: after a reset of everything it would do it again at its next start, with what was chosen since then
-# (the OSDs would take over the new colours of the interface)
+# what Home.xml does once, noted here: after a reset of everything it would do it again at its next start, with what
+# was chosen since then
 ONCE = ['district.defaults%d' % n for n in (2, 3, 4, 5, 6, 8, 9)]
 
 
@@ -171,10 +164,10 @@ def reset_all():
         district_spoiler.protect(False, False)
     with batch():
         builtin('Skin.ResetSettings')
-        district_ground.reset()  # at once after it: without a colour the page is grey
+        district_ground.reset()  # at once: without a colour the page is grey
         for prefix in district_ground.TARGETS.values():
             district_ground.reset(prefix)
-        # Home.xml sets these at its next start; the skin settings are open now
+        # Home.xml sets these only at its next start
         for name in ON.values():
             builtin('Skin.SetBool(%s)' % name)
         for name in ONCE:
@@ -186,7 +179,6 @@ def reset_all():
 def reset_slider(setting):
     heading, others = SLIDERS[setting]
     names = [n for n in dict.fromkeys((*others, setting)) if skin_string(n)]
-    # the focus is on Cancel
     if names and xbmcgui.Dialog().yesno(heading(), loc(31175), nolabel=loc(222), yeslabel=loc(31756)):
         for n in names:
             builtin('Skin.Reset(%s)' % n)

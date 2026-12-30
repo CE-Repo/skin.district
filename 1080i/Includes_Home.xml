@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Home window pieces. -->
 <includes>
-	<!-- constants -->
 	<constant name="home_cards_y">676</constant>
-	<!-- custom rows grid: right below the cards row of the first screen (676 + 384, the step of Home_RowsPageAnim), one continuous page -->
+	<!-- right below the cards row: 676 + 384 -->
 	<constant name="home_rows_y">1060</constant>
 	<constant name="home_card_h">348</constant>
 	<constant name="home_pad">14</constant>
-	<!-- District: the Home page's left margin, the same as page_margin; home_width: its rows, which run on to the right -->
 	<constant name="home_width">1680</constant>
 	<constant name="home_margin">80</constant>
-	<!-- expressions -->
 	<expression name="Home_HasHero">Integer.IsGreater(Container(9101).NumItems,0)</expression>
 	<expression name="Home_HeroMany">Integer.IsGreater(Container(9101).NumItems,1)</expression>
 	<expression name="Home_TrailerOn">$EXP[Home_HasHero] + $EXP[ShowTrailerButton] + [!String.IsEmpty(Container(9101).ListItem.Trailer) | [!String.IsEmpty(Window(Home).Property(district.tr.url)) + String.IsEqual(Window(Home).Property(district.tr.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]]</expression>
-	<!-- the trailer comes from the TMDb cache (scripts/district_home.py): Home_TrailerFetch is only set for an
-	     item that is not cached yet and has stood still for a moment -->
+	<!-- the trailer comes from the TMDb cache; this is only set for an item that is not cached yet -->
 	<variable name="Home_TrailerFetch">
 		<value>$INFO[Window(Home).Property(district.tr.path)]</value>
 	</variable>
@@ -23,8 +18,7 @@
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Trailer)">PlayMedia($ESCINFO[Container(9101).ListItem.Trailer],playlist_type_hint=1)</value>
 		<value>PlayMedia($ESCINFO[Window(Home).Property(district.tr.url)],playlist_type_hint=1)</value>
 	</variable>
-	<!-- the fixed row can be hidden (Skin settings > Widgets); the own rows then move up into its place (Home_RowsPageAnim). Asked for
-	     besides its items: Kodi keeps those when the path gets empty -->
+	<!-- asked besides its items: Kodi keeps those when the path gets empty -->
 	<expression name="Home_ShowC">String.IsEmpty(Skin.String(CustomRow.CardC.Hidden))</expression>
 	<expression name="Home_HasC">[$EXP[Home_ShowC] + Integer.IsGreater(Container(9140).NumItems,0)]</expression>
 	<expression name="Home_LandC">!String.IsEqual(Skin.String(district.rowart.C),poster)</expression>
@@ -58,14 +52,11 @@
 		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
 	</variable>
 	<expression name="Home_MusicBar">Player.HasAudio + !Player.HasVideo</expression>
-	<!-- a folder without DBID ("See all" of a plugin) -->
+	<!-- a folder without DBID: "See all" of an add-on -->
 	<expression name="Home_IsMoreItem">ListItem.IsFolder + String.IsEmpty(ListItem.DBID)</expression>
-	<!-- Kodi's own item at the end of a row that has more titles than it shows (browse="auto"): opens the whole list -->
+	<!-- Kodi's own last item of a longer row -->
 	<expression name="Home_MoreCard">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>
-	<!-- variables -->
-	<!-- own sources for the spotlight and the fixed row (Skin settings > Widgets: Spotlight, Fixed widget): an
-	     add-on folder / widget, a playlist, a library node or a favourite, picked like a custom row and kept in
-	     Skin.String(CustomRow.Hero / CardC.*). Not set: the skin's own contextual choice -->
+	<!-- own sources, Skin.String(CustomRow.Hero / CardC.*); empty = the skin's choice -->
 	<expression name="Home_CustomHero">!String.IsEmpty(Skin.String(CustomRow.Hero.Path))</expression>
 	<expression name="Home_CustomC">!String.IsEmpty(Skin.String(CustomRow.CardC.Path))</expression>
 	<variable name="Home_SrcPathHero">
@@ -104,9 +95,7 @@
 		<value condition="$EXP[Home_CustomHero]">$VAR[Home_SrcTargetHero]</value>
 		<value>videos</value>
 	</variable>
-	<!-- how the spotlight, the fixed row and the own rows are sorted and how many titles they show: chosen in Skin settings >
-	     Widgets (scripts/district_slots.py, content_options). Not chosen: the library spotlight is a new random pick each time,
-	     an own source keeps its order -->
+	<!-- chosen in scripts/district_slots.py (content_options); not chosen: random from the library, an own source keeps its order -->
 	<variable name="Home_HeroSort">
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.Hero.SortBy))">$INFO[Skin.String(CustomRow.Hero.SortBy)]</value>
 		<value condition="$EXP[Home_CustomHero]">none</value>
@@ -124,13 +113,12 @@
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.CardC.SortOrder))">$INFO[Skin.String(CustomRow.CardC.SortOrder)]</value>
 		<value>descending</value>
 	</variable>
-	<!-- posters: at least 10, as many as fill the row -->
+	<!-- at least 10, to fill the row -->
 	<variable name="Home_CardLimitC">
 		<value condition="String.IsEqual(Skin.String(CustomRow.CardC.Limit),5) + !$EXP[Home_LandC]">10</value>
 		<value condition="!String.IsEmpty(Skin.String(CustomRow.CardC.Limit))">$INFO[Skin.String(CustomRow.CardC.Limit)]</value>
 		<value>20</value>
 	</variable>
-	<!-- the "See all" card at the end: on unless switched off in its options -->
 	<variable name="Home_CardBrowseC">
 		<value condition="String.IsEqual(Skin.String(CustomRow.CardC.More),off)">never</value>
 		<value>auto</value>
@@ -166,9 +154,8 @@
 		<value condition="$EXP[Home_CustomC]">$VAR[Home_LandArtCustom]</value>
 		<value>$VAR[Home_LandArt]</value>
 	</variable>
-	<!-- folders of an add-on (TMDb Helper's shows, ...) are real items there, not a "See all" tile -->
+	<!-- folders of an add-on are real items there, not a "See all" tile -->
 	<expression name="Home_CardIsMoreC">[$EXP[Home_MoreCard] | [!$EXP[Home_CustomC] + $EXP[Home_IsMoreItem]]]</expression>
-	<!-- settings: what the spotlight / a card shows -->
 	<variable name="Home_SrcValueHero">
 		<value condition="$EXP[Home_CustomHero] + !String.IsEmpty(Skin.String(CustomRow.Hero.Label))">$INFO[Skin.String(CustomRow.Hero.Label)]</value>
 		<value condition="$EXP[Home_CustomHero]">$INFO[Skin.String(CustomRow.Hero.Path)]</value>
@@ -179,8 +166,7 @@
 		<value condition="$EXP[Home_CustomC]">$INFO[Skin.String(CustomRow.CardC.Path)]</value>
 		<value>$LOCALIZE[31166]</value>
 	</variable>
-	<!-- an episode as on the info page: its still, unless spoiler protection hides it (as VidView_Spoiler), and "S1 · E3 | name" above
-	     the plot (with the show's name when the title in large letters is its own) -->
+	<!-- an episode shows its still, unless spoiler protection hides it -->
 	<expression name="Home_HeroStill">String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Art(thumb)) + [!Skin.HasSetting(district.spoiler.img) | Integer.IsGreater(Container(9101).ListItem.PlayCount,0)]</expression>
 	<variable name="Home_HeroName">
 		<value condition="String.IsEqual(Container(9101).ListItem.DBType,episode) + !String.IsEmpty(Container(9101).ListItem.Title)">$INFO[Container(9101).ListItem.Title]</value>
@@ -192,8 +178,7 @@
 		<value>$INFO[Container(9101).ListItem.Tagline]</value>
 	</variable>
 	<expression name="Home_HeroStillLI">String.IsEqual(ListItem(0).DBType,episode) + !String.IsEmpty(ListItem(0).Art(thumb)) + [!Skin.HasSetting(district.spoiler.img) | Integer.IsGreater(ListItem(0).PlayCount,0)]</expression>
-	<!-- in the library's spotlight view (Window.Is(videos)) with what the library knows besides: a season has its show's logo and its own
-	     name in the line above the plot, an add-on's item the texts of TMDb Helper's service -->
+	<!-- also used by the library's spotlight view -->
 	<variable name="Home_HeroNameLI">
 		<value condition="Window.Is(videos) + ListItem(0).IsParentFolder">$LOCALIZE[31245]</value>
 		<value condition="Window.Is(videos) + !String.IsEmpty(ListItem(0).Title)">$INFO[ListItem.Title]</value>
@@ -208,9 +193,9 @@
 		<value condition="String.IsEqual(ListItem(0).DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.TVShowTitle,  |  ,]</value>
 		<value>$INFO[ListItem.Tagline]</value>
 	</variable>
-	<!-- "Watched in greyscale" (Skin settings > Spotlight): TMDb Helper's desaturated fanart, only while it is this item's -->
+	<!-- only while the picture belongs to this item -->
 	<expression name="Home_HeroGrey">$EXP[DS_DesatOn] + Integer.IsGreater(Container(9101).ListItem.PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),Container(9101).ListItem.Art(fanart))</expression>
-	<!-- Cycle fanart: the online picture (district_host.py), else the one TMDb Helper shows -->
+	<!-- the online picture (district_host.py) first, else TMDb Helper's -->
 	<expression name="Home_HeroCycleNet">$EXP[DS_FanartCycleOn] + String.IsEmpty(Container(9101).ListItem.Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[[!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),Container(9101).ListItem.UniqueID(tmdb))] | [!String.IsEmpty(Container(9101).ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),Container(9101).ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(Container(9101).ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),Container(9101).ListItem.TvShowDBID)]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]</expression>
 	<expression name="Home_HeroCycleKodi">$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original)) + [[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.BlurImage.Original),Container(9101).ListItem.Art(fanart)) | [!String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))]] | String.IsEqual(Window(Home).Property(TMDbHelper.WidgetContainer),9101)]</expression>
 	<variable name="Home_HeroArt">
@@ -225,7 +210,7 @@
 	<variable name="Home_HeroRuntime">
 		<value>$VAR[DS_DurHero]</value>
 	</variable>
-	<!-- ratings: the spotlight's fallback when TMDb Helper's service has not answered (scripts/district_home.py) -->
+	<!-- fallback when TMDb Helper's service has not answered -->
 	<variable name="Home_HeroRatingsPath">
 		<value>$INFO[Window(Home).Property(district.rt.path)]</value>
 	</variable>
@@ -244,7 +229,6 @@
 		<value>$INFO[Container(9101).ListItem.Mpaa]</value>
 	</variable>
 	<variable name="Home_HeroHDR">
-		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...) -->
 		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + String.Contains(Container(9101).ListItem.HdrDetail,FEL)">DV P7 FEL</value>
 		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + String.Contains(Container(9101).ListItem.HdrDetail,MEL)">DV P7 MEL</value>
 		<value condition="String.IsEqual(Container(9101).ListItem.HdrType,dolbyvision) + !String.IsEmpty(Container(9101).ListItem.HdrDetail)">DV P$INFO[Container(9101).ListItem.HdrDetail]</value>
@@ -295,8 +279,7 @@
 		<value condition="String.IsEqual(Container(9101).ListItem.AudioChannels,10)">9.1</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.AudioChannels)">$INFO[Container(9101).ListItem.AudioChannels,, ch]</value>
 	</variable>
-	<!-- hero genre chip: only the first genre ("Horror / Thriller" -> "Horror"). Kodi cannot split the list,
-	     so the known TMDb names are matched at its start; anything else shows as it is -->
+	<!-- only the first genre: Kodi cannot split the list, so known names are matched at its start -->
 	<variable name="Home_HeroGenre">
 		<value condition="String.StartsWith(Container(9101).ListItem.Genre,Action &amp; Adventure / )">Action &amp; Adventure</value>
 		<value condition="String.StartsWith(Container(9101).ListItem.Genre,Sci-Fi &amp; Fantasy / )">Sci-Fi &amp; Fantasy</value>
@@ -340,8 +323,6 @@
 		<value condition="String.StartsWith(Container(9101).ListItem.Genre,War / )">War</value>
 		<value>$INFO[Container(9101).ListItem.Genre]</value>
 	</variable>
-	<!-- hero genre chip: only the first genre ("Horror / Thriller" -> "Horror"). Kodi cannot split the list,
-	     so the known TMDb names are matched at its start; anything else shows as it is -->
 	<variable name="Home_HeroGenreLI">
 		<value condition="String.StartsWith(ListItem(0).Genre,Action &amp; Adventure / )">Action &amp; Adventure</value>
 		<value condition="String.StartsWith(ListItem(0).Genre,Sci-Fi &amp; Fantasy / )">Sci-Fi &amp; Fantasy</value>
@@ -385,7 +366,6 @@
 		<value condition="String.StartsWith(ListItem(0).Genre,War / )">War</value>
 		<value>$INFO[ListItem.Genre]</value>
 	</variable>
-	<!-- show status for TV shows in the corner chip: next episode / runs on / ended (TMDb Helper's service while it holds this show) -->
 	<expression name="Home_HeroStatusSvcLI">String.IsEqual(ListItem(0).DBType,tvshow) + [[!String.IsEmpty(ListItem(0).UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem(0).UniqueID(tmdb))] | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem(0).Title)]</expression>
 	<expression name="Home_HeroHasStatusLI">[$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),0)] | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired),1)] | [$EXP[Home_HeroStatusSvcLI] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired.days_until_aired)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.next_aired))] | [String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,Ended) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Ended)]]] | [String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,Canceled) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Canceled)]]] | [String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,Returning Series) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Returning Series)]]] | [String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,Continuing) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Continuing)]]] | [String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]] | [String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]]</expression>
 	<variable name="Home_HeroStatusLI">
@@ -399,21 +379,17 @@
 		<value condition="String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,In Production) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),In Production)]]">$LOCALIZE[31060]</value>
 		<value condition="String.IsEqual(ListItem(0).DBType,tvshow) + [String.IsEqual(ListItem(0).Status,Planned) | [$EXP[Home_HeroStatusSvcLI] + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.status),Planned)]]">$LOCALIZE[31061]</value>
 	</variable>
-	<!-- hero: only one of the two info lines (technology or film) is shown: tagline and plot move up a row, the plot gets a line more -->
 	<expression name="Home_HeroOneRow">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(Container(9101).ListItem.VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(Container(9101).ListItem.HdrType) | !String.IsEmpty(Container(9101).ListItem.VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(Container(9101).ListItem.AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(Container(9101).ListItem.AudioCodec,truehd_atmos) | String.IsEqual(Container(9101).ListItem.AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(Container(9101).ListItem.UserRating,0) | [!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(Container(9101).ListItem.Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(Container(9101).ListItem.Mpaa) + !String.IsEqual(Container(9101).ListItem.Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(Container(9101).ListItem.Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(Container(9101).ListItem.Genre)] | [!Skin.HasSetting(district.hero.hide.end) + !Container(9101).ListItem.IsFolder + [Container(9101).ListItem.IsResumable | Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)]]]</expression>
 	<expression name="Home_HeroOneRowLI">![[!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem(0).VideoResolution)] | [!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem(0).HdrType) | !String.IsEmpty(ListItem(0).VideoResolution)]] | [!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem(0).AudioCodec)] | [!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(ListItem(0).AudioCodec,truehd_atmos) | String.IsEqual(ListItem(0).AudioCodec,eac3_ddp_atmos)]]] | ![[Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem(0).UserRating,0) | [!String.IsEmpty(ListItem(0).Rating) + !String.IsEqual(ListItem(0).Rating,0.0) + !String.IsEqual(ListItem(0).Rating,0)]]] | [!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(ListItem(0).Duration)] | [!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(ListItem(0).Mpaa) + !String.IsEqual(ListItem(0).Mpaa,Rated)] | [!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(ListItem(0).Year)] | [!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(ListItem(0).Genre)] | [!Skin.HasSetting(district.hero.hide.end) + !ListItem(0).IsFolder + [ListItem(0).IsResumable | Integer.IsGreater(ListItem(0).Duration(mins),0)]]]</expression>
-	<!-- District: the row under the hero shows landscape tiles (28 lower): the buttons 14 lower, in the middle between ratings and row title -->
 	<expression name="Home_HeroLand">[!$EXP[Home_RowsFocus] + $EXP[Home_FirstLand]] | [Control.HasFocus(9741) + $EXP[Home_LandCustom1]] | [Control.HasFocus(9742) + $EXP[Home_LandCustom2]] | [Control.HasFocus(9743) + $EXP[Home_LandCustom3]] | [Control.HasFocus(9744) + $EXP[Home_LandCustom4]] | [Control.HasFocus(9745) + $EXP[Home_LandCustom5]] | [Control.HasFocus(9746) + $EXP[Home_LandCustom6]] | [Control.HasFocus(9747) + $EXP[Home_LandCustom7]] | [Control.HasFocus(9748) + $EXP[Home_LandCustom8]] | [Control.HasFocus(9749) + $EXP[Home_LandCustom9]] | [Control.HasFocus(9750) + $EXP[Home_LandCustom10]]</expression>
-	<!-- the spotlight's buttons: always there, or (Skin settings > Spotlight, district.hero.nobuttons) only while the spotlight has the focus -->
 	<expression name="Home_BtnsShown">!Skin.HasSetting(district.hero.nobuttons) | $EXP[Home_HeroFocused]</expression>
-	<!-- Infos hands the focus to the hidden list 9101 while the info page is open (VidInfo_Instant): Infos stays lit then, not Play -->
+	<!-- Infos hands the focus to the hidden list 9101 while the info page is open -->
 	<expression name="Home_PlayLit">Control.HasFocus(9110) | [Control.HasFocus(9101) + !$EXP[VidInfo_Instant]]</expression>
 	<expression name="Home_InfoLit">Control.HasFocus(9111) | [Control.HasFocus(9101) + $EXP[VidInfo_Instant]]</expression>
 	<expression name="Home_HeroFocused">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101)</expression>
 	<variable name="Home_EmptyHero">
 		<value>$LOCALIZE[31541].</value>
 	</variable>
-	<!-- caption below the posters of the fixed row: title (default) or runtime / date (district.caption.C = info) -->
 	<expression name="Home_CaptionTitleC">!String.IsEqual(Skin.String(district.caption.C),info)</expression>
 	<variable name="Home_PosterCaptionC">
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
@@ -421,11 +397,10 @@
 		<value condition="$EXP[Home_CustomC]">$INFO[ListItem.Year]</value>
 		<value>$INFO[ListItem.DateAdded]</value>
 	</variable>
-	<!-- second line under the posters: the runtime, unless the caption above already is (district.caption.C = info) -->
 	<variable name="Home_PosterSubC">
 		<value condition="$EXP[Home_CaptionTitleC]">$VAR[DS_DurItem]</value>
 	</variable>
-	<!-- the same for its landscape images -->
+	<!-- for landscape images -->
 	<variable name="Home_LandCaptionC">
 		<value condition="$EXP[Home_CaptionTitleC]">$INFO[ListItem.Label]</value>
 		<value>$VAR[Home_TileInfo]</value>
@@ -433,7 +408,6 @@
 	<variable name="Home_LandSubC">
 		<value condition="$EXP[Home_CaptionTitleC]">$VAR[Home_TileSub]</value>
 	</variable>
-	<!-- details as the caption (an own row: CustomRow_Caption<n>, generated), the title where there are none -->
 	<variable name="Home_PosterInfo">
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
 		<value condition="!String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
@@ -446,7 +420,6 @@
 	<variable name="Home_NowPlayingLine">
 		<value>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</value>
 	</variable>
-	<!-- "Ends at" chip of the info lines (kind "end", district.pill2; the resume point when started) -->
 	<variable name="Home_EndChip">
 		<value condition="Container(9101).ListItem.IsResumable">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTimeResume]</value>
 		<value condition="Integer.IsGreater(Container(9101).ListItem.Duration(mins),0)">$LOCALIZE[31659] $INFO[Container(9101).ListItem.EndTime]</value>
@@ -455,7 +428,6 @@
 		<value condition="ListItem(0).IsResumable">$LOCALIZE[31659] $INFO[ListItem.EndTimeResume]</value>
 		<value condition="Integer.IsGreater(ListItem(0).Duration(mins),0)">$LOCALIZE[31659] $INFO[ListItem.EndTime]</value>
 	</variable>
-	<!-- second line under a 16:9 tile (Home_CardLand) -->
 	<variable name="Home_TileSub">
 		<value condition="ListItem.IsResumable">$INFO[ListItem.PercentPlayed,,%]  ·  $LOCALIZE[31540] $INFO[ListItem.EndTimeResume]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,]$INFO[ListItem.TVShowTitle,  |  ,]</value>
@@ -463,8 +435,6 @@
 		<value condition="!String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
-	<!-- top line -->
-	<!-- District: the menu bar fades out upwards while the spotlight buttons or a row below have focus (the clearlogo grows meanwhile) -->
 	<expression name="Home_SpotFocus">Control.HasFocus(9110) | Control.HasFocus(9111) | Control.HasFocus(9112) | Control.HasFocus(9101) | Control.HasFocus(9140) | $EXP[Home_RowsFocus] | $EXP[VidView_SpotDown]</expression>
 	<include name="Home_TopLine">
 		<control type="group">
@@ -472,7 +442,6 @@
 				<effect type="fade" start="100" end="0" time="320" tween="sine" easing="inout"/>
 				<effect type="slide" start="0,0" end="0,-40" time="320" tween="sine" easing="inout"/>
 			</animation>
-			<!-- a little darker behind the bar, whatever the fanart is -->
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
@@ -490,7 +459,6 @@
 		</control>
 	</include>
 	<include name="Home_NowPlaying">
-		<!-- in the background colour and its accent, as the messages at the edge (DS_ToastFrame), not in the film's -->
 		<control type="group">
 			<left>1180</left>
 			<top>124</top>
@@ -545,7 +513,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- hero -->
 	<include name="Home_DataLists">
 		<control type="list" id="9101">
 			<left>0</left>
@@ -576,13 +543,10 @@
 					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 			</focusedlayout>
-			<!-- random films from the whole library, whatever the time of day (a new pick each time Home loads),
-			     or the own source of Skin settings > Widgets > Spotlight, in its own order -->
 			<content target="$VAR[Home_HeroTarget]" limit="$VAR[Home_HeroLimit]" sortby="$VAR[Home_HeroSort]" sortorder="$VAR[Home_HeroOrder]" browse="never">$VAR[Home_HeroPath]</content>
 		</control>
 	</include>
-	<!-- hero: the rotating spotlight (9101) normally, the focused tile while a shelf below (9140, the own rows) has focus.
-	     District: no card; the fanart fills the screen behind it (BlurBg_Home), the text stands on the left -->
+	<!-- the spotlight, or the focused tile while a row below has the focus -->
 	<include name="Home_Hero">
 		<control type="group">
 			<left>home_margin</left>
@@ -592,11 +556,9 @@
 			<include content="Anim_RowStagger">
 				<param name="delay" value="40"/>
 			</include>
-			<!-- the clearlogo of the spotlight and of the focused card: one image, so it crossfades between them (its fadetime) as
-			     from one spotlight item to the next -->
+			<!-- one image for both, so it crossfades between them -->
 			<control type="group">
 				<visible>$EXP[Home_HasHero] | $EXP[Home_CardHero]</visible>
-				<!-- with the menu bar shown 92 lower (56 when the buttons are always there), level with the texts of the faces below -->
 				<animation effect="slide" start="0,0" end="0,92" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + Skin.HasSetting(district.hero.nobuttons)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,56" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus] + !Skin.HasSetting(district.hero.nobuttons)">Conditional</animation>
 				<include content="Home_HeroLogo">
@@ -630,8 +592,7 @@
 				<param name="nobtn" value="Skin.HasSetting(district.hero.nobuttons)"/>
 				<param name="onerow" value="[$EXP[Home_HeroOneRowLI] | $EXP[Home_SpotFocus]]"/>
 				<param name="spot" value="$EXP[Home_SpotFocus]"/>
-				<!-- only with a card focused: without one ListItem is empty, which counts as a single row, and line 1 would glide
-				     in from there when the focus comes from the spotlight -->
+				<!-- without a focused card ListItem is empty and would count as a single row -->
 				<param name="single" value="[$EXP[Home_CardHero] + $EXP[Home_HeroOneRowLI]]"/>
 				<param name="ratings" value="!Skin.HasSetting(district.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
 			</include>
@@ -664,17 +625,13 @@
 			</control>
 		</control>
 	</include>
-	<!-- the plot gets a line more or less (another box takes over): only that line fades, the text both boxes show stays as
-	     bright as it is (one fades in evenly, the other goes along a circle: together always about full), so both take the
-	     same time. One Visible and one Hidden, without conditions: Kodi resets only the first of a kind when the other
-	     starts, a second Hidden would stay applied and the plot invisible -->
+	<!-- one Visible and one Hidden only: Kodi resets just the first of a kind -->
 	<include name="Anim_HeroPlotLine">
 		<definition>
 			<animation effect="fade" start="0" end="100" time="180" tween="linear">Visible</animation>
 			<animation effect="fade" start="100" end="0" time="180" tween="circle" easing="in">Hidden</animation>
 		</definition>
 	</include>
-	<!-- the plot of the hero, h px high (40 px per line + 6) -->
 	<include name="Home_HeroPlotBox">
 		<definition>
 			<control type="textbox">
@@ -694,8 +651,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the plot without buttons in two pieces, the same text twice (as VidInfo_PlotMore on the info page): above the seam as many
-	     lines as beside the buttons, below it the two more, which fade in when the focus comes down into the rows. low: 440 + seam -->
+	<!-- the same text in two pieces: the lines below the seam fade in when the focus is in the rows. low: 440 + seam -->
 	<include name="Home_HeroPlotMore">
 		<definition>
 			<control type="grouplist">
@@ -727,7 +683,7 @@
 				<animation effect="slide" start="0,0" end="0,-42" time="0" condition="$EXP[Plot_NoTag_$PARAM[set]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-52" time="320" tween="sine" easing="inout" condition="$PARAM[spot]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-46" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $PARAM[single]">Conditional</animation>
-				<!-- on the piece, not on the text: the texts of both pieces are shown and hidden in the same moment, so they scroll in step -->
+				<!-- on the piece, not on the text, so both scroll in step -->
 				<animation effect="fade" start="0" end="100" time="260" delay="150" tween="sine" easing="inout" reversible="false" condition="[$PARAM[when]] + [$PARAM[on]]">Conditional</animation>
 				<include content="Home_HeroPlotMoreText">
 					<param name="top" value="-$PARAM[seam]"/>
@@ -771,7 +727,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- invisible: does the plot fit in h px (Container(id).NumPages) -->
+	<!-- invisible: tells whether the plot fits in h px -->
 	<include name="Home_HeroPlotMeasure">
 		<definition>
 			<control type="textbox" id="$PARAM[id]">
@@ -785,28 +741,21 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the ratings of the hero. Home_RatingsStay: they keep their place when the menu bar comes or goes (as high as the info page's),
-	     only the plot above moves. Else their place changes with it. Twice in each face: short (the plot fits in three lines,
-	     measured by tid7) and the other -->
+	<!-- twice in each face: for a short plot (tid7) and a longer one -->
 	<expression name="Home_RatingsStay">!$EXP[Home_NoBtnRoom]</expression>
-	<!-- the hero keeps no room for buttons: they show only with the focus, or (the library's spotlight view, VidView_502_Spotlight) there are none -->
 	<expression name="Home_NoBtnRoom">Skin.HasSetting(district.hero.nobuttons) | Window.Is(videos)</expression>
 	<include name="Home_HeroRatings">
 		<definition>
-			<!-- ratings: their own row right under the plot -->
 			<control type="grouplist">
 				<left>0</left>
 				<top>576</top>
-				<!-- the second one takes back the slide of the face (Home_HeroFace, -16 with the menu bar shown): same time, tween and condition -->
+				<!-- takes back the slide of the face -->
 				<animation effect="slide" start="0,0" end="0,-12" time="0" condition="$EXP[Home_RatingsStay]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $EXP[Home_RatingsStay]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[spot]">Conditional</animation>
-				<!-- with the buttons hidden their place changes in more steps, so they fade in at the new one -->
 				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsStay] + $PARAM[spot]">Conditional</animation>
 				<animation effect="fade" start="0" end="100" time="320" tween="sine" easing="inout" reversible="false" condition="!$EXP[Home_RatingsStay] + ![$PARAM[spot]]">Conditional</animation>
-				<!-- without buttons they glide between their place above the buttons and the one below the longer plot, as on the info page:
-				     down when the focus comes into the rows, up when it goes back to the spotlight. down / up: the way (px), one row of
-				     ratings for each length, so nothing glides from card to card -->
+				<!-- down / up: the way in px -->
 				<animation effect="slide" start="0,$PARAM[down]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[nobtn] + $PARAM[spot] + [$PARAM[on]]">Conditional</animation>
 				<animation effect="slide" start="0,$PARAM[up]" end="0,0" time="300" tween="sine" easing="inout" reversible="false" condition="$EXP[Home_NoBtnRoom] + $PARAM[back]">Conditional</animation>
 				<width>1260</width>
@@ -815,16 +764,10 @@
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[ratings]] + $PARAM[when]</visible>
-				<!-- right under the plot: one line (40 px) up for each line the plot does not need (measured by the
-				     invisible textboxes $PARAM[tid]3-4: one page = the plot fits in 2 / 1 lines), the gap as well
-				     without a plot -->
-				<!-- without buttons the plot may take four lines: a line lower, back up when it does not need it (short) -->
+				<!-- one line up for each line the plot does not need (measured by $PARAM[tid]3-4) -->
+				<!-- without buttons there is room for a line more -->
 				<animation effect="slide" start="0,0" end="0,40" time="0" condition="$PARAM[nobtn]">Conditional</animation>
-				<!-- a single row of chips: a row (46) higher, the plot a line (40) longer; the menu bar hidden: 52 higher, a line longer
-				     (these 6 and the 6 above) -->
 				<animation effect="slide" start="0,0" end="0,-6" time="0" condition="!$EXP[Home_RatingsStay] + $PARAM[onerow]">Conditional</animation>
-				<!-- District: without buttons and with a single row of chips (or the menu bar hidden) six lines: a line lower,
-				     one back up for each the plot does not need -->
 				<animation effect="slide" start="0,0" end="0,40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]8).NumPages,1)">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,-40" time="0" condition="$PARAM[nobtn] + $PARAM[onerow] + !Integer.IsGreater(Container($PARAM[tid]6).NumPages,1)">Conditional</animation>
@@ -879,28 +822,22 @@
 			</control>
 		</definition>
 	</include>
-	<!-- hero face. li: info source (Container(9101).ListItem or ListItem), v: variable suffix (none or LI).
-	     Title, two lines of badges (36 px each, 10 apart; the technology, then runtime · age · date · genre · stars),
-	     tagline, plot and the ratings right under it; the buttons are Home_HeroButtons -->
+	<!-- li: info source, v: suffix of the variables (none or LI) -->
 	<include name="Home_HeroFace">
 		<param name="v"/>
 		<param name="nobtn">false</param>
-		<!-- the focus came back from the rows (the spotlight's face only) -->
+		<!-- the focus came back from the rows -->
 		<param name="back">false</param>
 		<param name="onerow">false</param>
-		<!-- District: the menu bar is hidden (Home_SpotFocus): chips, tagline and plot a row higher, the plot a line longer (as onerow) -->
+		<!-- the menu bar is hidden -->
 		<param name="spot">false</param>
 		<param name="single">false</param>
 		<definition>
 			<control type="group">
-				<!-- both faces stay "visible" (their textboxes measure); the one that is off is faded out. At once, as the text
-				     when the spotlight goes on to its next item; the clearlogo of both is Home_HeroLogo -->
+				<!-- the face that is off is only faded out: its textboxes still measure -->
 				<animation effect="fade" start="100" end="0" time="0" condition="![$PARAM[on]]">Conditional</animation>
 				<control type="group">
 					<visible>$PARAM[has]</visible>
-					<!-- District: with the menu bar shown (not Home_SpotFocus) title / clearlogo down to the ratings 20 lower; not
-					     when the buttons are always there (district.hero.nobuttons off): room between ratings and buttons -->
-					<!-- not with a single row of chips: the plot is a line longer there and needs the room above the first row -->
 					<animation effect="slide" start="0,0" end="0,20" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + $EXP[Home_NoBtnRoom] + ![$PARAM[single]]">Conditional</animation>
 					<animation effect="slide" start="0,0" end="0,-16" time="320" tween="sine" easing="inout" condition="![$PARAM[spot]] + !$EXP[Home_NoBtnRoom]">Conditional</animation>
 					<include content="Home_HeroTitle">
@@ -909,8 +846,6 @@
 						<param name="logo" value="$PARAM[logo]"/>
 						<param name="logodown" value="$PARAM[spot] + $PARAM[single]"/>
 					</include>
-					<!-- badges, line 1: resolution, HDR, sound. 52 higher without the menu bar (spot); alone there: lower, next to the tagline,
-					     the clearlogo comes down with it -->
 					<control type="grouplist">
 						<left>0</left>
 						<top>292</top>
@@ -934,8 +869,6 @@
 							<param name="vis_atmos" value="!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual($PARAM[li].AudioCodec,truehd_atmos) | String.IsEqual($PARAM[li].AudioCodec,eac3_ddp_atmos)]"/>
 						</include>
 					</control>
-					<!-- badges, line 2: runtime, age rating, date, genre, ends at, stars (order and on / off from "Info line: Home & info":
-					     district.pill2.*, district.hero.hide.*, district.hero.show.stars); alone (not spot) in the place of line 1 -->
 					<control type="grouplist">
 						<left>0</left>
 						<top>338</top>
@@ -956,7 +889,6 @@
 							<param name="vis_stars" value="Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater($PARAM[li].UserRating,0) | [!String.IsEmpty($PARAM[li].Rating) + !String.IsEqual($PARAM[li].Rating,0.0) + !String.IsEqual($PARAM[li].Rating,0)]]"/>
 						</include>
 					</control>
-					<!-- tagline (slogan) above the plot, one line -->
 					<control type="label">
 						<left>0</left>
 						<top>398</top>
@@ -970,21 +902,15 @@
 						<label>$VAR[Home_HeroTag$PARAM[v]]</label>
 						<include condition="Skin.HasSetting(district.tag.scroll)">DS_TagScroll</include>
 					</control>
-					<!-- District: without a ratings row ($PARAM[ratings]) the plot takes its place: one line more; with the buttons
-					     (spotlight focused, a single row of chips) two, down to the buttons -->
-					<!-- plot: up to three lines of 40 px with the buttons, four without them; with a single row of chips (or the menu bar hidden) four and six
-					     (one line higher without a tagline, a row higher with a single row of chips) -->
 					<include content="Home_HeroPlotBox"><param name="h" value="126"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + [$PARAM[ratings]]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + ![$PARAM[onerow]] + ![$PARAM[ratings]]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + [$PARAM[ratings]]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="![$PARAM[nobtn]] + $PARAM[onerow] + ![$PARAM[ratings]]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="166"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + [$PARAM[ratings]]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotBox"><param name="h" value="206"/><param name="set" value="Hero$PARAM[v]"/><param name="when" value="$PARAM[nobtn] + ![$PARAM[onerow]] + ![$PARAM[ratings]]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<!-- the longest ones, with their fill lines: what is more than beside the buttons fades in (Home_HeroPlotMore) -->
 					<include content="Home_HeroPlotMore"><param name="h" value="246"/><param name="seam" value="160"/><param name="low" value="600"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + [$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
 					<include content="Home_HeroPlotMore"><param name="h" value="286"/><param name="seam" value="200"/><param name="low" value="640"/><param name="when" value="$PARAM[nobtn] + $PARAM[onerow] + ![$PARAM[ratings]]"/><param name="on" value="$PARAM[on]"/><param name="set" value="Hero$PARAM[v]"/><param name="spot" value="$PARAM[spot]"/><param name="single" value="$PARAM[single]"/></include>
-					<!-- invisible: does the plot fit in 6 / 5 / 4 / 3 lines (for the longer plots: without buttons, single row of chips) -->
-					<!-- short plots: director, writer ... below, as many lines as fit (Plot_FillBox, Includes_Common.xml) -->
+					<!-- invisible: does the plot fit in 6 / 5 / 4 / 3 lines -->
 					<include content="Plot_FillBox">
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="height" value="126"/>
@@ -1010,14 +936,12 @@
 						<param name="id" value="$PARAM[cid]"/>
 						<param name="set" value="Hero$PARAM[v]"/>
 					</include>
-					<!-- the textboxes from here on measure the plot with those lines (Plot_Total_*) -->
+					<!-- from here on: the plot with its extra lines -->
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]8"/><param name="h" value="206"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]6"/><param name="h" value="166"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]7"/><param name="h" value="126"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]3"/><param name="h" value="82"/><param name="v" value="$PARAM[v]"/></include>
 					<include content="Home_HeroPlotMeasure"><param name="id" value="$PARAM[tid]4"/><param name="h" value="42"/><param name="v" value="$PARAM[v]"/></include>
-					<!-- ratings right under the plot: one row for a plot of up to three lines, one for a longer one, one each when it is
-					     one / two lines longer than beside the buttons -->
 					<include content="Home_HeroRatings">
 						<param name="set" value="Hero$PARAM[v]"/>
 						<param name="short" value="true"/>
@@ -1086,10 +1010,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- hero title as text (no clearlogo): one or two lines in 64, else two lines in 45, else three lines in 37, scrolling when longer.
-	     Measured by invisible controls: textboxes tid1 (one line of 64), tid5 (two), tid2 (two of 45), tid0 (two of 37), a second page means it did
-	     not fit, and the list tid9. As wide as the plot (720); centred on the clearlogo's box, up with it
-	     while the menu bar is hidden (Home_SpotFocus) -->
+	<!-- size and lines are chosen by invisible textboxes: tid1 one line of 64, tid5 two, tid2 two of 45, tid0 two of 37 -->
 	<include name="Home_HeroTitle">
 		<param name="logo">false</param>
 		<param name="logodown">false</param>
@@ -1121,7 +1042,6 @@
 				<textcolor>00ffffff</textcolor>
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 			</control>
-			<!-- two lines of 37 -->
 			<control type="textbox" id="$PARAM[tid]0">
 				<left>0</left>
 				<top>0</top>
@@ -1131,7 +1051,7 @@
 				<textcolor>00ffffff</textcolor>
 				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
 			</control>
-			<!-- a single word that is too wide does not wrap: then the label is wider than this list (HasNext) -->
+			<!-- a single word that is too wide does not wrap: HasNext tells -->
 			<control type="grouplist" id="$PARAM[tid]9">
 				<left>0</left>
 				<top>0</top>
@@ -1150,7 +1070,6 @@
 				<visible>![$PARAM[logo]]</visible>
 				<animation effect="slide" start="0,0" end="0,-57" time="320" tween="sine" easing="inout" condition="$EXP[Home_SpotFocus]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,28" time="320" tween="sine" easing="inout" condition="$PARAM[logodown]">Conditional</animation>
-				<!-- with the menu bar shown: level with the middle of the clearlogo, between the bar and the chips -->
 				<animation effect="slide" start="0,0" end="0,13" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 				<control type="textbox">
 					<left>0</left>
@@ -1165,7 +1084,6 @@
 				<control type="textbox">
 					<left>0</left>
 					<top>119</top>
-					<!-- two large lines fill that room: only 6 lower -->
 					<animation effect="slide" start="0,0" end="0,-7" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 					<width>720</width>
 					<height>146</height>
@@ -1187,14 +1105,13 @@
 				<control type="textbox">
 					<left>0</left>
 					<top>134</top>
-					<!-- only two lines: half a line lower, so they stay in the middle -->
 					<animation effect="slide" start="0,0" end="0,19" time="0" condition="!Integer.IsGreater(Container($PARAM[tid]0).NumPages,1)">Conditional</animation>
 					<width>720</width>
 					<height>124</height>
 					<font>title_37</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
-					<!-- three lines at most: a longer title scrolls -->
+					<!-- a longer title scrolls -->
 					<autoscroll delay="3000" time="2500" repeat="6000">true</autoscroll>
 					<visible>[[!Integer.IsGreater(Container($PARAM[tid]1).NumPages,1) + Container($PARAM[tid]9).HasNext] | Integer.IsGreater(Container($PARAM[tid]5).NumPages,1)] + Integer.IsGreater(Container($PARAM[tid]2).NumPages,1)</visible>
 				</control>
@@ -1206,9 +1123,7 @@
 		<param name="logoimg"></param>
 		<param name="logodown">false</param>
 		<definition>
-			<!-- clearlogo: 680 x 150 in the menu bar's place while that is hidden (Home_SpotFocus); with the menu
-			     bar shown the same picture at 110 / 150 of its size (from the middle of its left edge), further down (the group
-			     around it, Home_Hero). One picture that glides and grows, no crossfade of two. Always 26 above the chips -->
+			<!-- one picture that glides and grows, no crossfade of two -->
 			<control type="image">
 				<left>0</left>
 				<top>66</top>
@@ -1217,20 +1132,17 @@
 				<aspectratio align="left" aligny="center">keep</aspectratio>
 				<fadetime>280</fadetime>
 				<texture background="true">$PARAM[logoimg]</texture>
-				<!-- a single row of chips: lower by that row, the same gap to the chips -->
 				<animation effect="slide" start="0,0" end="0,46" time="320" tween="sine" easing="inout" condition="$PARAM[logodown]">Conditional</animation>
 				<animation effect="zoom" start="100" end="73.33" center="0,141" time="320" tween="sine" easing="inout" condition="!$EXP[Home_SpotFocus]">Conditional</animation>
 				<visible>$PARAM[logo]</visible>
 			</control>
 		</definition>
 	</include>
-	<!-- the spotlight's buttons: Play, Trailer, Info (Includes_TitleButtons). While a row or the menu bar has the focus only Play is
-	     there; it works for the spotlight: up from the rows brings it back -->
+	<!-- up from the rows brings the focus back here -->
 	<include name="Home_HeroButtons">
 		<control type="group">
 			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="inout" condition="[$EXP[Home_HeroLand]] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
 			<control type="group">
-				<!-- not with the focus elsewhere when "Always show the buttons" is off (Home_BtnsShown) -->
 				<include content="Anim_TitleBtnFade">
 					<param name="on" value="$EXP[Home_BtnsShown]"/>
 					<param name="delay" value="120"/>
@@ -1239,7 +1151,6 @@
 				<top>605</top>
 				<width>1200</width>
 				<height>101</height>
-				<!-- the buttons without the focus -->
 				<control type="grouplist">
 					<left>-1</left>
 					<width>1200</width>
@@ -1251,7 +1162,6 @@
 					<include content="TitleBtn_Open"><param name="visible" value="$EXP[Home_TrailerOn]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="label" value="$LOCALIZE[31229]"/><param name="open" value="$EXP[Home_HeroFocused]"/><param name="in" value="$EXP[Home_HeroFocused]"/><param name="lit" value="Control.HasFocus(9112)"/></include>
 					<include content="TitleBtn_Open"><param name="visible" value="$EXP[Home_HasHero]"/><param name="icon" value="district/icons/36/info.png"/><param name="label" value="$LOCALIZE[31524]"/><param name="open" value="$EXP[Home_HeroFocused]"/><param name="in" value="$EXP[Home_HeroFocused]"/><param name="lit" value="$EXP[Home_InfoLit]"/></include>
 				</control>
-				<!-- the word of the first one alone, while the focus is in the rows -->
 				<control type="grouplist">
 					<width>1200</width>
 					<height>101</height>
@@ -1261,7 +1171,6 @@
 					<include content="Anim_TitleBtnMix"><param name="on" value="![$EXP[Home_HeroFocused]]"/></include>
 					<include content="TitleBtn_Word"><param name="label" value="$VAR[Home_PlayLabel]"/><param name="visible" value="true"/></include>
 				</control>
-				<!-- the word with the focus -->
 				<control type="grouplist">
 					<width>1200</width>
 					<height>101</height>
@@ -1281,9 +1190,7 @@
 				<orientation>horizontal</orientation>
 				<itemgap>42</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- left on Play shows the previous spotlight item, right on the last button the next one; the focus stays on the button, and
-				     the items go round endlessly. One of the conditions is always true: when none of a grouplist's onleft / onright
-				     is while the window loads (the spotlight not filled yet), Kodi wires its first and last item to each other instead -->
+				<!-- one condition must always be true: else Kodi wires the first and last item to each other while the window loads -->
 				<onleft condition="$EXP[Home_HeroMany]">Control.Move(9101,-1)</onleft>
 				<onleft condition="![$EXP[Home_HeroMany]]">noop</onleft>
 				<onright condition="$EXP[Home_HeroMany]">Control.Move(9101,1)</onright>
@@ -1312,7 +1219,7 @@
 				<control type="button" id="9111">
 					<include>TitleBtn_Hit</include>
 					<label>$VAR[TitleBtn_L9111]</label>
-					<!-- the info page fades in with its pictures already there (VidInfo_Instant) -->
+					<!-- the info page fades in with its pictures already there -->
 					<onclick>SetProperty(district.info.instant,1,home)</onclick>
 					<onclick>SetFocus(9101)</onclick>
 					<onclick>Action(Info)</onclick>
@@ -1326,7 +1233,6 @@
 			</control>
 		</control>
 	</include>
-	<!-- darker at the top only for the menu bar: goes and comes with it (Home_TopLine) -->
 	<include name="Home_MenuShade">
 		<control type="image">
 			<left>0</left>
@@ -1338,7 +1244,6 @@
 		</control>
 	</include>
 	<variable name="Home_PlayLabel">
-		<!-- also while a row has the focus: the buttons stand still and are the spotlight's -->
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder">$LOCALIZE[31170]</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsResumable">$LOCALIZE[31668]</value>
 		<value condition="$EXP[Home_HasHero]">$LOCALIZE[208]</value>
@@ -1349,7 +1254,7 @@
 		<value>district/icons/36/folder.png</value>
 	</variable>
 	<variable name="Home_PlayAction">
-		<!-- a show or folder of an own spotlight source opens instead -->
+		<!-- a show or folder of an own source opens -->
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder + String.IsEqual(Container(9101).ListItem.DBType,tvshow) + !String.IsEmpty(Container(9101).ListItem.DBID)">ActivateWindow(Videos,videodb://tvshows/titles/$INFO[Container(9101).ListItem.DBID]/,return)</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder + $EXP[Home_HeroIsMusic]">ActivateWindow(Music,$ESCINFO[Container(9101).ListItem.FolderPath],return)</value>
 		<value condition="$EXP[Home_HasHero] + Container(9101).ListItem.IsFolder + $EXP[Home_HeroIsProgram]">ActivateWindow(Programs,$ESCINFO[Container(9101).ListItem.FolderPath],return)</value>
@@ -1366,10 +1271,7 @@
 		<value condition="$EXP[Home_CardHero]">$VAR[Home_HeroArtLI]</value>
 		<value>$VAR[Home_HeroArt]</value>
 	</variable>
-	<!-- card hero: the same pieces for the focused card item (plain ListItem = focused container: 9140 or an own row).
-	     Unless district.hero.stay (Skin settings > Spotlight, "Follow the selection" off; on by default): then the hero keeps the spotlight -->
-	<!-- ListItem(0) here and in all names ending in LI is the same item as ListItem. Kodi keeps one value per wording of a condition, and the
-	     cards of the rows ask theirs ten times a second (infoupdate): with the same wording the hero got a card's answer and its logo blinked -->
+	<!-- ListItem(0) here and in all names ending in LI: Kodi keeps one value per wording, and the cards of the rows ask theirs with ListItem -->
 	<expression name="Home_CardHero">[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem(0).Label) + !String.IsEqual(ListItem(0).Property(node.type),target_folder) + [$EXP[Home_RowsFocus] | ![[[String.IsEqual(ListItem(0).Property(node.type),target_folder)] | [![!String.IsEmpty(Skin.String(CustomRow.CardC.Path))] + [ListItem(0).IsFolder + String.IsEmpty(ListItem(0).DBID)]]]]] + !Skin.HasSetting(district.hero.stay)</expression>
 	<expression name="Home_HeroGreyLI">$EXP[DS_DesatOn] + Integer.IsGreater(ListItem(0).PlayCount,0) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage)) + String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.DesaturateImage.Original),ListItem(0).Art(fanart))</expression>
 	<expression name="Home_HeroCycleNetLI">$EXP[DS_FanartCycleOn] + String.IsEmpty(ListItem(0).Art(fanart1)) + !String.IsEmpty(Window(Home).Property(district.fanart.tmdb)) + [[[!String.IsEmpty(ListItem(0).UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem(0).UniqueID(tmdb))] | [!String.IsEmpty(ListItem(0).Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.id),ListItem(0).Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem(0).TvShowDBID) + String.IsEqual(Window(Home).Property(district.fanart.tmdb.show),ListItem(0).TvShowDBID)]] | !Skin.HasSetting(district.hero.stay)]</expression>
@@ -1383,8 +1285,7 @@
 		<value condition="!String.IsEmpty(ListItem(0).Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(poster)]</value>
 	</variable>
-	<!-- the same picture for the scripts (DSPy_BlurArt): variables of their own, see "Conditions of the Python loops" in
-	     Includes_District.xml. To be changed together with the three above -->
+	<!-- for the scripts only, see "Conditions for the Python loops" in Includes_District.xml. Keep in step with the three above -->
 	<variable name="DSPy_HeroArt">
 		<value condition="true + [$EXP[Home_CardHero]]">$VAR[DSPy_HeroArtLI]</value>
 		<value>$VAR[DSPy_HeroArtSpot]</value>
@@ -1422,7 +1323,6 @@
 		<value>$INFO[ListItem.Mpaa]</value>
 	</variable>
 	<variable name="Home_HeroHDRLongLI">
-		<!-- hero (card face); Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...) -->
 		<value condition="String.IsEqual(ListItem(0).HdrType,dolbyvision) + String.Contains(ListItem(0).HdrDetail,FEL)">DV P7 FEL</value>
 		<value condition="String.IsEqual(ListItem(0).HdrType,dolbyvision) + String.Contains(ListItem(0).HdrDetail,MEL)">DV P7 MEL</value>
 		<value condition="String.IsEqual(ListItem(0).HdrType,dolbyvision) + !String.IsEmpty(ListItem(0).HdrDetail)">DV P$INFO[ListItem.HdrDetail]</value>
@@ -1482,7 +1382,6 @@
 	<variable name="Home_HeroYearLI">
 		<value>$VAR[DS_YearLI]</value>
 	</variable>
-	<!-- cards -->
 	<include name="Home_CardHeader">
 		<param name="titlew">1600</param>
 		<definition>
@@ -1492,32 +1391,24 @@
 				<width>$PARAM[titlew]</width>
 				<height>32</height>
 				<aligny>center</aligny>
-				<!-- as the row titles of the info page (VidInfo_Rows) -->
 				<font>serif_28</font>
 				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$PARAM[title]</label>
 			</control>
 		</definition>
 	</include>
-	<!-- text under the images of the fixed row: on unless switched off in its options (Skin settings > Widgets). The own rows:
-	     Home_TextCustom<n> (generated) -->
 	<expression name="Home_TextC">!String.IsEqual(Skin.String(CustomRow.CardC.Text),off)</expression>
 	<include name="Home_CardPoster">
 		<param name="focused">false</param>
-		<!-- the library's spotlight view: the rings of shows, seasons and collections; the word on the card that is no title -->
+		<!-- for shows, seasons and collections -->
 		<param name="tv">false</param>
 		<param name="moretext">$LOCALIZE[31228]</param>
-		<!-- District: the Home cards grow less (Anim_FocusZoomCard); text: the title under the poster (Home_TextC, Home_TextCustom<n>),
-		     left aligned -->
 		<param name="text">true</param>
 		<param name="art">$VAR[Home_PosterArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
-		<!-- with a title (text) as many and as large as on the info page (VidInfo_TitleCards): 168 x 252 every 194 px, nine in
-		     a row; without one 192 x 288 every 218 px, eight in a row, into the room of the text. Two layouts in each list, as a size
-		     takes no condition -->
+		<!-- two layouts in each list, as a size takes no condition -->
 		<param name="w">168</param>
 		<param name="h">252</param>
-		<!-- the line under the title -->
 		<param name="sub">$VAR[DS_DurItem]</param>
 		<definition>
 			<control type="group">
@@ -1561,7 +1452,6 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- District: the text moves down with the focused card (it grows: Anim_FocusZoomCard) -->
 			<control type="group">
 				<visible>[$PARAM[text]] + ![$PARAM[ismore]]</visible>
 				<animation effect="slide" start="0,0" end="0,5" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
@@ -1614,21 +1504,17 @@
 			</control>
 		</definition>
 	</include>
-	<!-- 16:9 tile (District): 400 x 225 every 426 px, title and second line
-	     under it, left aligned -->
 	<include name="Home_CardLand">
 		<param name="focused">false</param>
-		<!-- the library's spotlight view: the rings of shows, seasons and collections; the word on the card that is no title -->
+		<!-- for shows, seasons and collections -->
 		<param name="tv">false</param>
 		<param name="moretext">$LOCALIZE[31228]</param>
-		<!-- District: the Home cards grow less (Anim_FocusZoomCard), the text moves down 5 -->
 		<param name="art">$VAR[Home_LandArt]</param>
 		<param name="ismore">$EXP[Home_IsMoreItem]</param>
-		<!-- the two lines under it -->
 		<param name="text">true</param>
 		<param name="caption">$INFO[ListItem.Label]</param>
 		<param name="sub">$VAR[Home_TileSub]</param>
-		<!-- without them 480 x 270 every 506 px, into the room of the text -->
+		<!-- without text the images are larger -->
 		<param name="w">400</param>
 		<param name="h">225</param>
 		<param name="mask">district/mask_land_368x207.png</param>
@@ -1674,7 +1560,6 @@
 					<param name="visible" value="Control.HasFocus($PARAM[id])"/>
 				</include>
 			</control>
-			<!-- District: the text moves down with the focused card (it grows: Anim_FocusZoomCard) -->
 			<control type="group">
 				<visible>[$PARAM[text]] + ![$PARAM[ismore]]</visible>
 				<animation effect="slide" start="0,0" end="0,5" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[id])">Conditional</animation>
@@ -1727,7 +1612,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- placeholders while a row loads: a card and the caption under it (both at half size) -->
 	<include name="Home_SkeletonCard">
 		<definition>
 			<control type="image">
@@ -1752,7 +1636,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- loading placeholder of a poster card: the shapes of the items to come, pulsing until the list has loaded -->
 	<include name="Home_SkeletonRow">
 		<definition>
 			<control type="group">
@@ -1885,8 +1768,7 @@
 				<top>0</top>
 				<width>home_width</width>
 				<height>home_card_h</height>
-				<!-- District: landscape tiles are lower than posters: header and tiles 28 lower, as on the info page (VidInfo_FirstLand);
-				     only when the row on top there is a landscape one too (VidInfo_LandAt1), so nothing jumps from one page to the other -->
+				<!-- landscape tiles are lower than posters -->
 				<animation effect="slide" start="0,0" end="0,28" time="0" condition="$PARAM[land] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
 				<include content="Home_CardHeader">
 					<param name="title" value="$PARAM[title]"/>
@@ -1908,7 +1790,6 @@
 					<param name="text" value="$PARAM[text]"/>
 				</include>
 				<control type="list" id="$PARAM[id]">
-					<!-- full width, to the screen's right edge (the next tile peeks in) -->
 					<left>14</left>
 					<top>64</top>
 					<width>1854</width>
@@ -1916,12 +1797,11 @@
 					<orientation>horizontal</orientation>
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
-					<!-- endless: right on the last card goes to the first, left on the first to the last (own id = Kodi wraps around) -->
+					<!-- own id: Kodi goes on at the other end -->
 					<onleft>$PARAM[id]</onleft>
 					<onright>$PARAM[id]</onright>
 					<onback>9000</onback>
-					<!-- TMDb Helper (ratings) and district_host.py (Cycle fanart) look at the focused card only while the hero follows the cards
-					     (unless district.hero.stay); otherwise at the spotlight, so the colour stays the hero's -->
+					<!-- only while the hero follows the cards, else the colour would change without it -->
 					<onfocus condition="!Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<onfocus condition="Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>6</preloaditems>
@@ -2132,8 +2012,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- District: the spotlight and this one row are given; every other row is a widget of your own
-	     (Skin settings > Widgets, Includes_CustomRowsGenerated.xml) -->
 	<include name="Home_Cards">
 		<control type="group">
 			<include>Home_FirstCellC</include>
@@ -2169,8 +2047,7 @@
 			<param name="gone" value="$EXP[Home_RowsFocus]"/>
 		</include>
 	</include>
-	<!-- one custom row (card + list); the slots, the grid and its navigation are generated:
-	     Includes_CustomRowsGenerated.xml, scripts/district_rowsgen.py -->
+	<!-- slots, grid and navigation are generated by scripts/district_rowsgen.py -->
 	<include name="Home_CustomRow">
 		<param name="listvis">true</param>
 		<definition>
@@ -2179,8 +2056,7 @@
 				<top>0</top>
 				<width>home_width</width>
 				<height>home_card_h</height>
-				<!-- District: landscape tiles are lower than posters: header and tiles 28 lower, as on the info page (VidInfo_FirstLand);
-				     only when the row on top there is a landscape one too (VidInfo_LandAt1), so nothing jumps from one page to the other -->
+				<!-- landscape tiles are lower than posters -->
 				<animation effect="slide" start="0,0" end="0,28" time="0" condition="$EXP[Home_LandCustom$PARAM[n]] + [$EXP[VidInfo_LandAt1]]">Conditional</animation>
 				<control type="group">
 					<visible>$PARAM[deco]</visible>
@@ -2188,7 +2064,6 @@
 						<param name="title" value="$VAR[CustomRow_Title$PARAM[n]]"/>
 					</include>
 				</control>
-				<!-- District: loading placeholder in the row's format (poster / landscape), like the fixed row -->
 				<include content="Home_SkeletonRow">
 					<param name="visible" value="$PARAM[listvis] + !Integer.IsGreater(Container($PARAM[id]).NumItems,0) + Container($PARAM[id]).IsUpdating"/>
 					<param name="land" value="$EXP[Home_LandCustom$PARAM[n]]"/>
@@ -2202,11 +2077,11 @@
 					<orientation>horizontal</orientation>
 					<onup>$VAR[Home_GUp$PARAM[g]]</onup>
 					<ondown>$VAR[Home_GDown$PARAM[g]]</ondown>
-					<!-- endless: right on the last card goes to the first, left on the first to the last (own id = Kodi wraps around) -->
+					<!-- own id: Kodi goes on at the other end -->
 					<onleft>$PARAM[id]</onleft>
 					<onright>$PARAM[id]</onright>
 					<onback>9000</onback>
-					<!-- as the cards above: TMDb Helper (the colour) follows the row only while the hero follows the cards -->
+					<!-- only while the hero follows the cards -->
 					<onfocus condition="!Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
 					<onfocus condition="Skin.HasSetting(district.hero.stay)">SetProperty(TMDbHelper.WidgetContainer,9101,home)</onfocus>
 					<preloaditems>6</preloaditems>

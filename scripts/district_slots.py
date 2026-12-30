@@ -1,23 +1,22 @@
-"""Order of the main menu, the ratings row, the info line and the custom rows / menu items.
-
+"""Places of the main menu, ratings, info line, info page, Video OSD, own widgets and own menu items.
 RunScript(special://skin/scripts/district_slots.py,<arg>)
-  menu:<n>                    choose the entry for place n of the main menu
-  menu:pack                   main menu: the chosen entries in the first places
-  menu:migrate                complete a saved order from before a button was added (Home's onload)
-  rating:<n>                  choose the rating for place n (1 to RATING_MAX) of the ratings row
-  rating:migrate              chosen ratings in the first places (no more than RATING_MAX), awards last
-  remove:CustomRow:<n>        clear custom row n, the rows after it move up one slot
-  reset:<Hero|CardC>          the Home spotlight / the fixed row shows the skin's own choice again
-  row:<n>                     place n of the own widgets: choose what a new one shows, or the options of the one there
-  source:<Hero|CardC>         what the Home spotlight / the fixed row shows
-  cmenu:<n>                   place n of the own menu items: choose what a new one opens, or the options of the one there
-  pill:<n> / pill2:<n>        choose what place n of the info line's row 1 / row 2 shows (Home, library, info page, video OSD)
-  pill:pack                   info line: the chosen entries of both rows in the first places
-  pill:stars                  info line: the stars on or off; they take the last place of row 2
-  info:<n> / pinfo:<n>        choose the widget in place n of the info page of a film or show / of a person
-  info:pack                   info page: the chosen widgets of both in the first places
-  osd:<n>                     choose the row in place n below the buttons of the Video OSD
-  probe                       check which plugin custom rows have their add-on installed
+
+menu:<n>  rating:<n>  pill:<n>  pill2:<n>  info:<n>  pinfo:<n>  osd:<n>
+    choose what place n shows (pill: info line row 1 / 2, pinfo: info page of a person)
+row:<n>  cmenu:<n>
+    own widget / menu item n: choose what it shows, or its options
+menu:pack  pill:pack  info:pack
+    the chosen entries in the first places
+menu:migrate  rating:migrate
+    update an order saved by an earlier version
+pill:stars
+    stars on or off; they take the last place of row 2
+source:<Hero|CardC>  reset:<Hero|CardC>
+    what the spotlight / the fixed row shows, or back to the skin's choice
+remove:CustomRow:<n>
+    clear own widget n
+probe
+    check whether the add-ons of the own widgets are installed
 """
 import os
 import re
@@ -26,7 +25,7 @@ import sys
 import xbmc
 import xbmcgui
 
-# the skin's scripts folder, for the browser module (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
@@ -46,8 +45,8 @@ NAV_BOOL = {
     'pictureaddons': ('ShowMenu.PictureAddons', False), 'gameaddons': ('ShowMenu.GameAddons', False),
 }
 NAV_FIXED = ('home',)  # always in the menu, only its place can change
-NAV_TILES = 9770  # settings: the tile of place n is NAV_TILES + n
-# the entries to choose from: key, name, what it opens, picture (as Dlg_NIcon<n>, Includes_Settings.xml)
+NAV_TILES = 9770  # the tile of place n is NAV_TILES + n
+# key, name, what it opens, picture (as Dlg_NIcon<n>)
 NAV_CHOICES = [
     ('home', 31408, 31791, 'home_l'), ('films', 31331, 31792, 'film_l'), ('shows', 31332, 31793, 'tv_l'),
     ('livetv', 31201, 31794, 'antenna_l'), ('weather', 8, 31795, 'sun_l'), ('radio', 19021, 31796, 'radio_l'),
@@ -58,20 +57,19 @@ NAV_CHOICES = [
 ]
 SLOT_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon', 'Art', 'Hidden', 'SortBy', 'SortOrder', 'Limit',
                'Text', 'Caption', 'More']
-KIND_SLOTS = {'CustomRow': 10}  # scripts/district_rowsgen.py, MAX_ROWS
-ROW_TILES = 9730  # settings: the tile of row n is ROW_TILES + n (scripts/district_rowsgen.py)
-SOURCES = ('Hero', 'CardC')  # own sources of the Home spotlight and the fixed row (Skin.String(CustomRow.<name>.*))
-# format and caption of the fixed row (Includes_Home.xml: Home_LandC, Home_CaptionTitleC): landscape images and the title
-# unless set otherwise
+KIND_SLOTS = {'CustomRow': 10}  # MAX_ROWS in district_rowsgen.py
+ROW_TILES = 9730  # the tile of row n is ROW_TILES + n
+SOURCES = ('Hero', 'CardC')  # the spotlight and the fixed row (Skin.String(CustomRow.<name>.*))
+# format and caption of the fixed row (Home_LandC, Home_CaptionTitleC)
 CARD_KEYS = {'CardC': 'C'}
 RATING_DEFAULT = ['imdb', 'tmdb', 'rottentomatoes', 'popcorn', 'trakt', 'metacriticuser', 'rogerebert', 'myanimelist',
                   'metacritic', 'letterboxd', 'oscar', 'globe', 'bafta', 'emmy']
 RATING_OFF = ('letterboxd', 'metacriticuser', 'rogerebert', 'globe', 'bafta', 'emmy')
 RATING_AWARDS = ('oscar', 'globe', 'bafta', 'emmy')  # always the last of the row, in this order
-RATING_MAX = 6  # places of the row; awards come on top here, the row then drops the last others
-RATING_SLOTS = 15  # slots a saved order may use (15 while the own Kodi rating was a source of its own)
-RATING_TILES = 9600  # settings: the tile of place n is RATING_TILES + n
-# the ratings to choose from, best known first: key, name, picture, who rates (string)
+RATING_MAX = 6  # places of the row; with awards the last others go
+RATING_SLOTS = 15  # slots a saved order may use
+RATING_TILES = 9600  # the tile of place n is RATING_TILES + n
+# best known first: key, name, picture, who rates
 RATING_CHOICES = [
     ('imdb', 'IMDb', 'color/imdb', 31891), ('tmdb', 'TMDb / Kodi', 'color/tmdb', 31891),
     ('rottentomatoes', 'Rotten Tomatoes', 'color/rtfresh', 31892), ('popcorn', 'Popcornmeter', 'color/popcorn', 31891),
@@ -79,10 +77,8 @@ RATING_CHOICES = [
     ('trakt', 'Trakt', 'color/trakt', 31891), ('letterboxd', 'Letterboxd', 'color/letterboxd', 31891),
     ('rogerebert', 'Roger Ebert', 'rogerebert_m', 31892), ('myanimelist', 'MyAnimeList', 'color/mal', 31893),
 ]
-# rows of places in the settings: order prefix, hide setting, tile of place n = tiles + n, default order: key, name, what it
-# shows, picture. The two rows of the info line, the widgets on the info page of a film or show and of a person
-# (Includes_VideoInfo.xml, VidInfo_TitlePlace / VidInfo_PersonPlace), the rows of the Video OSD (Includes_OSD_District.xml,
-# DSOSD_CastRow)
+# rows of places: order prefix, hide setting, tile of place n = tiles + n, default order: key, name, what it shows,
+# picture
 PLACE_ROWS = {
     'pill': ('district.pill', 'district.hero.hide.%s', 9630, [
         ('res', 31131, 31924, 'resolution_l'), ('hdr', 31132, 31925, 'sun_l'), ('audio', 31133, 31926, 'audio_l'),
@@ -108,13 +104,13 @@ PLACE_ROWS = {
     ]),
 }
 PLACE_FIXED = {'info': ('cast',)}  # always on its page, only its place can change
-PLACE_LAND = 'district.info.land.%s'  # the row shows landscape images instead of posters
+PLACE_LAND = 'district.info.land.%s'  # landscape images instead of posters
 PLACE_FORMATS = ('set', 'recs', 'similar', 'pmovies', 'ptv', 'pcrew')  # the rows that have both
 
 
 def set_string(name, value):
     if value:
-        # quoted so commas, brackets and quotes inside a stored command survive Kodi's parameter split
+        # quoted, so commas, brackets and quotes survive Kodi's parameter split
         builtin('Skin.SetString(%s,"%s")' % (name, value.replace('\\', '\\\\').replace('"', '\\"')))
     else:
         builtin('Skin.Reset(%s)' % name)
@@ -125,11 +121,10 @@ def nav_stored():
 
 
 def nav_order():
-    """The saved main menu order. One saved before a button was added keeps its order: search's old slot
-    goes, every missing button goes in right after the one it follows in NAV_DEFAULT."""
+    """The saved order of the main menu. A button that came later goes in right after the one it follows in NAV_DEFAULT."""
     order = [k for k in nav_stored() if k]
     if 'search' in order:
-        order.remove('search')  # search sits fixed at the far left of the bar
+        order.remove('search')  # the search has a fixed place
     if not order or len(set(order)) != len(order) or not set(order) <= set(NAV_DEFAULT):
         return list(NAV_DEFAULT)
     for i, key in enumerate(NAV_DEFAULT):
@@ -140,15 +135,15 @@ def nav_order():
 
 
 def nav_migrate():
-    """Home's onload, while the saved order lacks a button (or still holds search): store it complete"""
+    """Stores the order when the saved one is incomplete (Home's onload)."""
     stored = nav_stored()
     if stored[0] and stored != nav_order():
         save_nav(nav_order())
 
 
 def save_nav(order):
-    # place 1 last: while it is empty the default order counts (DS_NavIs<n>_<key>). Set first, all other places would be
-    # empty for a moment, the settings' tile in focus would go and the focus with it to another category
+    # place 1 last: while it is empty the default order counts. Set first, the other places would be empty for a
+    # moment and the focused tile would go
     for i, key in reversed(list(enumerate(order, 1))):
         if skin_string('district.nav.%d' % i) != key:
             builtin('Skin.SetString(district.nav.%d,%s)' % (i, key))
@@ -169,7 +164,7 @@ def nav_toggle(key):
 
 
 def nav_choose(chosen):
-    """Put these entries in the first places of the menu and switch the others off"""
+    """Puts these entries in the first places of the menu and switches the others off."""
     save_nav(chosen + [key for key in nav_order() if key not in chosen])
     for key in NAV_BOOL:
         if nav_shown(key) != (key in chosen):
@@ -177,7 +172,7 @@ def nav_choose(chosen):
 
 
 def nav_chosen():
-    """The entries switched on, in their order: place 1, 2, ..."""
+    """The entries switched on, in their order."""
     return [key for key in nav_order() if nav_shown(key)]
 
 
@@ -202,7 +197,7 @@ def write_slot(kind, num, values):
 
 
 def remove(kind, num):
-    """clear slot num; the used slots after it move up, so the rows stay packed"""
+    """Clears slot num; the used slots after it move up."""
     slots = KIND_SLOTS.get(kind, 0)
     if not 1 <= num <= slots:
         return
@@ -216,7 +211,7 @@ def remove(kind, num):
 
 
 def reset_source(name):
-    """the Home spotlight / a card goes back to the skin's own contextual choice; whether and how it shows stays"""
+    """Back to the skin's own choice; whether and how it shows stays."""
     if name not in SOURCES:
         return
     for f in SLOT_FIELDS:
@@ -234,7 +229,6 @@ def probe():
         home.setProperty('district.customrow.%d.probed' % n, addon)
 
 
-# what a custom row (CustomRow.<n>.*) or the Home spotlight / the fixed row (CustomRow.<Hero|CardC>.*) shows
 SOURCE_HEADINGS = {'Hero': 31163, 'CardC': 31164}
 
 
@@ -248,7 +242,7 @@ def row_store(name, values):
 
 
 def row_pick(name):
-    """choose a folder for row / source name with the browser"""
+    """Choose a folder for row / source name."""
     chosen = browse(row_heading(name), folders_only=True)
     if chosen:
         row_store(name, dict(chosen, addon=addon_of(chosen['path'])))
@@ -256,7 +250,7 @@ def row_pick(name):
 
 
 def row_favourite(name):
-    """use a favourite that opens a folder for row / source name"""
+    """Use a favourite that opens a folder for row / source name."""
     favs = favourites()
     if not favs:
         return False
@@ -278,8 +272,7 @@ def row_favourite(name):
     return True
 
 
-# how a widget is sorted: Kodi's name for it (<content sortby>), its name, the usual order, what descending / ascending mean.
-# Not set: the default of the widget (sort_default)
+# Kodi's name for it (<content sortby>), its name, the usual order, what descending / ascending mean
 SORTS = [
     ('dateadded', 570, 'descending', 31037, 31045), ('title', 556, 'ascending', 'Z \u2013 A', 'A \u2013 Z'),
     ('year', 562, 'descending', 31037, 31045), ('rating', 563, 'descending', 31069, 31070),
@@ -287,9 +280,9 @@ SORTS = [
     ('random', 590, '', '', ''),
 ]
 LIMITS = (5, 10, 15, 20, 25, 30, 40, 50, 100)
-LIMIT_POSTER = 10  # at least so many posters: they fill a row (landscape images: 5). A stored 5 counts as 10 there (Home_CardLimitC, CustomRow_Limit<n>)
-LIMIT_DEFAULT = {'Hero': 10, 'CardC': 20}  # Includes_Home.xml, Home_HeroLimit, Home_CardLimitC
-LIMIT_ROW = 40  # an own widget (scripts/district_rowsgen.py, CustomRow_Limit<n>)
+LIMIT_POSTER = 10  # at least so many posters, to fill a row. A stored 5 counts as 10 there
+LIMIT_DEFAULT = {'Hero': 10, 'CardC': 20}  # Home_HeroLimit, Home_CardLimitC
+LIMIT_ROW = 40  # an own widget (CustomRow_Limit<n>)
 
 
 def text_of(value):
@@ -297,14 +290,14 @@ def text_of(value):
 
 
 def sort_default(name):
-    """what the widget does while nothing is chosen: an own source keeps its order (Home_HeroSort, Home_CardSortC)"""
+    """What the widget does while nothing is chosen: an own source keeps its order."""
     if name not in SOURCES or skin_string('CustomRow.%s.Path' % name):
         return loc(31074)
     return loc(590 if name == 'Hero' else 570)
 
 
 def sort_current(name):
-    """the chosen entry of SORTS, None = the default"""
+    """The chosen entry of SORTS, None = the default."""
     key = skin_string('CustomRow.%s.SortBy' % name)
     return next((sort for sort in SORTS if sort[0] == key), None)
 
@@ -331,7 +324,7 @@ def on_off(value):
 
 
 def look_options(name):
-    """format and text of a row (Includes_Home.xml, Home_TextC; district_rowsgen.py, Home_TextCustom<n>)"""
+    """Format and text of a row."""
     text = skin_string('CustomRow.%s.Text' % name) != 'off'
     options = [format_option(format_key(name)), ('text', 31088, loc(31035) % on_off(text), 'caption_l')]
     if text:
@@ -347,7 +340,7 @@ def hide_option(name):
 
 
 def limit_choices(name):
-    """the numbers to choose from: a row of posters starts with LIMIT_POSTER, the spotlight has no row"""
+    """The numbers to choose from: posters start with LIMIT_POSTER, the spotlight has no row."""
     if name == 'Hero' or format_land(format_key(name)):
         return LIMITS
     return tuple(count for count in LIMITS if count >= LIMIT_POSTER)
@@ -359,7 +352,7 @@ def limit_current(name):
 
 
 def content_options(name):
-    """the options for what a widget shows of its source: sorting, its order, how many titles"""
+    """Sorting, its order, and how many titles."""
     sort = sort_current(name)
     options = [('sort', 31018, loc(31035) % (loc(sort[1]) if sort else sort_default(name)), 'sort_l')]
     if sort and sort[2]:
@@ -372,7 +365,7 @@ def content_options(name):
 
 
 def content_run(name, action):
-    """True when action was one of content_options or the text of look_options: the options open again, the next one may follow"""
+    """True when action was one of content_options or the text: the options open again."""
     prefix = 'CustomRow.%s.' % name
     if action == 'sort':
         sort = sort_current(name)
@@ -404,8 +397,8 @@ def content_run(name, action):
 
 
 def option_choose(heading, options, last=''):
-    """Settings: the options of one place (action, name, second line, picture; names and lines are strings or their
-    numbers; last: the action the focus starts on). Returns the chosen action, '' = none."""
+    """The options of one place: (action, name, second line, picture), last: the action the focus starts on. Returns the
+    chosen action, '' = none."""
     rows = []
     for _action, name, text, picture in options:
         li = xbmcgui.ListItem(name if isinstance(name, str) else loc(name), text if isinstance(text, str) else loc(text))
@@ -418,7 +411,7 @@ def option_choose(heading, options, last=''):
 
 
 def source_choices():
-    """the options every place starts with: browse, a favourite"""
+    """The options every place starts with: browse, a favourite."""
     options = [('pick', 31806, 31945, 'folder_l')]
     if favourites():
         options.append(('fav', 31946, 31807, 'star_l'))
@@ -426,8 +419,7 @@ def source_choices():
 
 
 def swap_choose(place, items, text=31894):
-    """Settings: the place that swaps with this one or that it moves to (items: name and picture of the taken places; text:
-    their second line), 0 = none"""
+    """The place to swap with or to move to, 0 = none. text: the second line of the taken places."""
     others = [n for n in range(1, len(items) + 1) if n != place]
     rows = []
     for n in others:
@@ -440,7 +432,7 @@ def swap_choose(place, items, text=31894):
 
 
 def row_run(name, action):
-    """True when a pick or favourite stored a new source"""
+    """True when a new source was stored."""
     if action == 'pick':
         return row_pick(name)
     elif action == 'fav':
@@ -463,14 +455,13 @@ def row_run(name, action):
 
 
 def format_land(key):
-    """landscape images or posters: the fixed row is landscape unless stored 'poster' (Home_LandC), an own widget only
-    when stored 'landscape' (Home_LandCustom<n>; new ones start with it)"""
+    """True for landscape images: the fixed row unless stored 'poster', an own widget only when stored 'landscape'."""
     value = skin_string(key)
     return value != 'poster' if key.startswith('district.rowart.') else value == 'landscape'
 
 
 def format_text(land):
-    """what switches between posters and landscape images: name, second line, picture"""
+    """What switches between posters and landscape images: name, second line, picture."""
     return (31139, 31808, 'poster_l') if land else (31138, 31809, 'landscape_l')
 
 
@@ -479,7 +470,7 @@ def format_option(key):
 
 
 def row_used():
-    """the number of used custom rows: they are packed from slot 1"""
+    """The number of used custom rows: they are packed from slot 1."""
     for n in range(1, KIND_SLOTS['CustomRow'] + 1):
         if not skin_string('CustomRow.%d.Path' % n):
             return n - 1
@@ -487,7 +478,7 @@ def row_used():
 
 
 def row_place(num):
-    """place num of the own widgets (Skin settings > Widgets)"""
+    """Place num of the own widgets."""
     used = row_used()
     if 1 <= num <= used:
         row_options(num, used)
@@ -496,7 +487,7 @@ def row_place(num):
 
 
 def row_options(num, used, last=''):
-    """options of used custom row num"""
+    """The options of own widget num."""
     label = skin_string('CustomRow.%d.Label' % num) or loc(31951)
     options = source_choices() + [('rename', 31947, label, 'edit_l')]
     options.append(hide_option(num))
@@ -536,8 +527,7 @@ def row_options(num, used, last=''):
 
 
 def source_options(name, last=''):
-    """what the Home spotlight / the fixed row shows: an own source, its name, format and caption (fixed row), or
-    the skin's choice"""
+    """What the spotlight / the fixed row shows: an own source, its name, format and caption, or the skin's choice."""
     if name not in SOURCES:
         return
     options = source_choices()
@@ -558,18 +548,18 @@ def source_options(name, last=''):
 
 
 def row_add(num):
-    """a free place: what the new row shows"""
+    """A free place: what the new widget shows."""
     action = option_choose('%s %d' % (loc(31872), num), source_choices())
-    # District: a new widget shows landscape images by default (Poster in its options)
+    # a new widget starts with landscape images
     if action and row_run(str(num), action):
         set_string('CustomRow.%d.Art' % num, 'landscape')
         builtin('SetFocus(%d)' % (ROW_TILES + num))
 
 
-# own main menu items: up to CMENU_SLOTS, packed from 1, in Skin.String(CustomMenu.<n>.Path / Label / ...).
-# Home holds a pill for every slot (Includes_CustomRowsGenerated.xml), so nothing here needs a skin reload.
-CMENU_SLOTS = 10  # scripts/district_rowsgen.py, MAX_PILLS
-CMENU_TILES = 9680  # settings: the tile of item n is CMENU_TILES + n (scripts/district_rowsgen.py)
+# own menu items, packed from 1, in Skin.String(CustomMenu.<n>.Path / Label / ...). Home has a pill for every slot, so
+# nothing here needs a skin reload
+CMENU_SLOTS = 10  # MAX_PILLS in district_rowsgen.py
+CMENU_TILES = 9680  # the tile of item n is CMENU_TILES + n
 CMENU_FIELDS = ['Path', 'Label', 'Target', 'Icon', 'Addon']
 
 
@@ -614,7 +604,7 @@ def cmenu_item(path, label, target='', icon='', addon=''):
 
 
 def cmenu_pick(num):
-    """choose what own menu item num (1-based, 'new' for a new one) opens"""
+    """Choose what own menu item num opens ('new' for a new one)."""
     chosen = browse(loc(31987), folders_only=False)
     if not chosen:
         return
@@ -653,7 +643,7 @@ def favourite_item(fav):
 
 
 def cmenu_favourite(index):
-    """index: 0-based position of the item to replace, None for a new one"""
+    """index: position of the item to replace (from 0), None for a new one."""
     favs = favourites()
     if not favs:
         return
@@ -680,7 +670,7 @@ def cmenu_favourite(index):
 
 
 def cmenu_place(num):
-    """place num of the own menu items (Skin settings > Menu bar)"""
+    """Place num of the own menu items."""
     items = cmenu_load()
     if 1 <= num <= len(items):
         cmenu_edit(num, items)
@@ -693,7 +683,7 @@ def cmenu_place(num):
 
 
 def cmenu_edit(num, items):
-    """options of own menu item num (1-based)"""
+    """The options of own menu item num."""
     index = num - 1
     item = items[index]
     label = item['label'] or loc(31987)
@@ -722,7 +712,7 @@ def cmenu_edit(num, items):
 
 
 def rating_order():
-    # the own Kodi rating is no source of its own any more (TMDb / Kodi covers it): drop it from saved orders
+    # the Kodi rating is no source of its own any more: drop it from saved orders
     order = [skin_string('district.rating.%d' % i) for i in range(1, RATING_SLOTS + 1)]
     order = [key for key in order if key and key != 'kodi']
     if sorted(order) != sorted(RATING_DEFAULT):
@@ -750,13 +740,13 @@ def rating_shown(key):
 
 
 def rating_chosen():
-    """The ratings switched on, in their order, without the awards: place 1, 2, ..."""
+    """The ratings switched on, in their order, without the awards."""
     return [key for key in rating_order() if key not in RATING_AWARDS and rating_shown(key)]
 
 
 def rating_choose(chosen):
-    """Put these ratings in the first places and switch the others off. One that was just dropped goes to the end: a title
-    without one of the chosen ratings shows the next one it has (Includes_VideoInfo.xml, VidInfo_RatingFlags)."""
+    """Puts these ratings in the first places and switches the others off. One that was just dropped goes to the end, as
+    it may fill in for a missing one."""
     before = rating_chosen()
     rest = [key for key in rating_order() if key not in RATING_AWARDS and key not in chosen]
     rest = [key for key in rest if key not in before] + [key for key in rest if key in before]
@@ -780,10 +770,9 @@ def rating_migrate():
 
 
 def place_choose(place, chosen, choices, fixed=(), option=None):
-    """Settings: the list for one place of a row (choices: key, name, second line, picture; names and lines are strings or
-    their numbers; fixed: the keys that never leave the row; option: name, second line and picture of a setting of the
-    entry that has the place). Changes chosen and returns the place that has the choice now, 0 = nothing changed,
-    -1 = the option."""
+    """The list for one place of a row. choices: key, name, second line, picture; fixed: keys that never leave the row;
+    option: name, second line and picture of a setting of the entry there. Changes chosen and returns the new place of
+    the choice, 0 = nothing changed, -1 = the option."""
     current = chosen[place - 1] if place <= len(chosen) else ''
     keys, rows = [], []
     for key, name, text, picture in choices:
@@ -813,7 +802,7 @@ def place_choose(place, chosen, choices, fixed=(), option=None):
         return -1
     if not key:
         chosen.remove(current)
-    elif key in chosen:  # swap the two places
+    elif key in chosen:
         other = chosen.index(key)
         chosen[place - 1], chosen[other] = key, current
     elif current in fixed:  # it stays, one place further on
@@ -850,7 +839,7 @@ def places_order(kind):
             order.append(k)
     if not order:
         return default
-    # keys added after the order was saved go right after their neighbour in the default order
+    # keys added later go right after their neighbour in the default order
     for i, k in enumerate(default):
         if k not in order:
             prev = [d for d in default[:i] if d in order]
@@ -863,12 +852,12 @@ def places_shown(kind, key):
 
 
 def places_chosen(kind):
-    """The entries of the row that show, in their order: place 1, 2, ..."""
+    """The entries of the row that show, in their order."""
     return [key for key in places_order(kind) if places_shown(kind, key)]
 
 
 def places_save(kind, chosen):
-    """Put these entries in the first places of the row and hide the others"""
+    """Puts these entries in the first places of the row and hides the others."""
     prefix, hide = PLACE_ROWS[kind][:2]
     order = chosen + [key for key in places_order(kind) if key not in chosen]
     for i in range(1, SLOT_SCAN + 1):
@@ -880,8 +869,8 @@ def places_save(kind, chosen):
             builtin(('Skin.Reset(%s)' if key in chosen else 'Skin.SetBool(%s)') % (hide % key))
 
 
-# row 2 of the info line has a place less than entries: the last one is for the genre or the end time. With the stars in front
-# of the row it is off; what it showed is kept in STARS_KEPT until the stars go
+# the last place of row 2 is for the genre or the end time. With the stars on it is off; what it showed is kept in
+# STARS_KEPT
 PLACE_MAX = {'pill2': 4}
 PLACE_ONLY = {('pill2', 4): ('genre', 'end')}
 STARS = 'district.hero.show.stars'

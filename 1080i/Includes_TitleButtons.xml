@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The buttons of Home's spotlight and of the info pages: symbols without a face.
-
-     The row itself (TitleBtn_Open, TitleBtn_OpenLit): with the focus on one of its buttons all of them show their words, the one
-     with the focus in full, with an accent coloured symbol and line. While the focus is in the rows below there is only the first
-     one, dimmed (TitleBtn_Word).
-
-     The row behind "More" on the info pages has up to twelve buttons, too many for all their words: there only the one with the
-     focus shows it. Kodi cannot glide the width of a button. So nothing there changes its width: the symbols up to the focus have
-     fixed places (TitleBtn_Icon), and each button has a layer of its own (Anim_TitleBtnLayer) with its word and the symbols right
-     of it, which fades in and out as a whole.
-
-     The focusable buttons lie on top with nothing drawn (TitleBtn_Hit); their labels (TitleBtn_L…) only make them as wide as what is
-     seen there, for mouse and touch.
-
-     A symbol: 36 px, 42 px apart. Everything starts 4 px left of the page margin, the empty edge of the symbols. -->
+<!-- Buttons of the spotlight and the info pages. Kodi cannot glide the width of a button, so the symbols have fixed places (TitleBtn_Icon) and each button has a layer of its own that fades (Anim_TitleBtnLayer). The focusable buttons lie on top and draw nothing (TitleBtn_Hit); their labels (TitleBtn_L...) only give them their width -->
 <includes>
 	<variable name="DS_TitleBtnInk">
 		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconWhite]</value>
 		<value condition="$EXP[DS_OwnSet_icon]">b3$VAR[DS_OwnRgb_icon]</value>
 		<value>b3ffffff</value>
 	</variable>
-	<!-- the first button while it stands alone, without the focus: as bright as the row of ratings above it -->
 	<variable name="DS_TitleBtnFirst">
 		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconWhite]</value>
 		<value condition="$EXP[DS_OwnSet_icon]">e3$VAR[DS_OwnRgb_icon]</value>
@@ -33,7 +18,7 @@
 	<variable name="DS_TitleBtnAccent">
 		<value>ff$VAR[DS_Rgb_btnLogo]</value>
 	</variable>
-	<!-- the layer of one button: out first, then the next one in -->
+	<!-- one layer goes out before the next one comes in -->
 	<include name="Anim_TitleBtnLayer">
 		<animation effect="fade" start="0" end="100" time="220" delay="120" tween="sine" easing="out">Visible</animation>
 		<animation effect="fade" start="100" end="0" time="150" tween="sine" easing="inout">Hidden</animation>
@@ -46,25 +31,20 @@
 			<animation effect="fade" start="0" end="100" time="220" delay="$PARAM[delay]" tween="sine" easing="out" condition="$PARAM[on]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- for two texts in the same place, one of which gives way to the other -->
+	<!-- for two texts in the same place -->
 	<include name="Anim_TitleBtnMix">
 		<definition>
 			<animation effect="fade" start="100" end="0" time="150" tween="sine" easing="inout" reversible="false" condition="![$PARAM[on]]">Conditional</animation>
 			<animation effect="fade" start="0" end="100" time="220" tween="sine" easing="out" reversible="false" condition="$PARAM[on]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- all but the first button come out from under it -->
 	<include name="Anim_TitleBtnIn">
 		<definition>
 			<animation effect="slide" start="0,0" end="-28,0" time="150" tween="sine" easing="inout" reversible="false" condition="![$PARAM[in]]">Conditional</animation>
 			<animation effect="slide" start="-28,0" end="0,0" time="280" tween="cubic" easing="out" reversible="false" condition="$PARAM[in]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- a button of the row: symbol and word, both without the focus, and the gap to the next one; for a grouplist without itemgap,
-	     1 px further left.
-	     The symbol lies in the room that the label of the word leaves for it: 1 + word + 41 is as wide as the focusable button and
-	     its itemgap. open: the focus is on one of the buttons; in: the same, but always true for the first button; first: its symbol
-	     without the row; lit: the focus is on this one -->
+	<!-- open: the focus is on one of the buttons; in: the same, but always true for the first; first: its symbol without the row; lit: the focus is on this one. Width: 1 + word + 41, as the focusable button with its itemgap -->
 	<include name="TitleBtn_Open">
 		<param name="first">false</param>
 		<definition>
@@ -112,7 +92,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the same button with the focus, over it: the word and the line below symbol and word; for a grouplist with the itemgap -->
 	<include name="TitleBtn_OpenLit">
 		<definition>
 			<control type="button">
@@ -138,7 +117,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a symbol in its fixed place. on: the focus is on it or further right; lit: on it; first: the first button with its word open -->
+	<!-- on: the focus is on it or further right; lit: on it; first: the first button with its word open -->
 	<include name="TitleBtn_Icon">
 		<param name="first">false</param>
 		<param name="left">0</param>
@@ -181,7 +160,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the room of a symbol that TitleBtn_Icon draws -->
+	<!-- keeps the room of a symbol that TitleBtn_Icon draws -->
 	<include name="TitleBtn_Gap">
 		<definition>
 			<control type="image">
@@ -192,7 +171,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a symbol right of the open word: pushed aside when the word unfolds, back when it folds -->
 	<include name="TitleBtn_Next">
 		<definition>
 			<control type="image">
@@ -207,7 +185,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the word without the focus (first button), right of the symbol, whose room is part of the label -->
 	<include name="TitleBtn_Word">
 		<param name="visible">true</param>
 		<definition>
@@ -227,7 +204,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the word with the focus, and the line below symbol and word -->
 	<include name="TitleBtn_WordLit">
 		<param name="visible">true</param>
 		<definition>
@@ -249,7 +225,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- what the focusable buttons have in common -->
 	<include name="TitleBtn_Hit">
 		<width>auto</width>
 		<height>101</height>
@@ -262,8 +237,6 @@
 		<texturefocus/>
 		<texturenofocus/>
 	</include>
-	<!-- the labels of the focusable buttons: those of the row always as wide as symbol and word, those behind "More" only with the
-	     focus, else as the symbol -->
 	<variable name="TitleBtn_L9110">
 		<value>&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$VAR[Home_PlayLabel][/UPPERCASE]</value>
 	</variable>

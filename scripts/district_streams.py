@@ -1,29 +1,9 @@
-"""Subtitle and audio streams of the playing video for the OSD's two lists (Includes_OSD_District.xml).
+"""Subtitle and audio streams of the playing video for the two lists of the Video OSD. Tasks of district_service.py:
+watch() while the OSD is open, pick('audio:<i>' or 'sub:<i>') for a chosen stream.
 
-Tasks of District's one Python instance (district_service.py), so opening the OSD or choosing a stream
-starts no Python interpreter of its own:
-
-    watch()           task "streams"     -- VideoOSD.xml <onload> (DS_PyRun)
-    pick('audio:<i>') task "streampick"  -- play audio stream i (DS_PyRunClick)
-    pick('sub:<i>')   task "streampick"  -- show subtitle i
-
-watch runs while the video OSD is open: a second after it opened (the cast's moment,
-district.osd.cast) and whenever the streams may have changed it stores them in Window(Home) properties
-
-  district.osd.<audio|sub>.<n>.index / title / detail / flag / iscurrent   n = 1..MAX
-  district.osd.<audio|sub>.count
-
-title and detail are the two texts of a row, the language and what tells the stream from the others ("Deutsch"
-and "DTS-HD MA 5.1" or "Forced"): only as much detail as fits beside the title (audio_texts, sub_texts).
-flag is the name of a picture in media/district/flags, empty when the language is unknown or has none (flag).
-
-It keeps both lists on the running stream while the user is neither in them nor on their button after that
-(show_playing).
-
-It also keeps the OSD's rows Besetzung and Regie & Crew on their first item until the user moves in them
-(RowStarts in district_common.py).
-
-The lists hold MAX fixed items each that show those properties and hide when index is empty.
+Each stream has Window(Home).Property(district.osd.<audio|sub>.<n>.index / title / detail / flag / iscurrent): title
+is the language, detail what tells it from the others ("DTS-HD MA 5.1", "Forced"), flag a picture in
+media/district/flags. An item without an index hides.
 """
 import re
 import sys
@@ -32,35 +12,34 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_common import RowStarts, info_labels, rpc  # noqa: E402
 
-MAX = {'audio': 20, 'sub': 30}  # fixed items per list (Includes_OSD_District.xml, DSOSD_AudioSlots / DSOSD_SubSlots)
+MAX = {'audio': 20, 'sub': 30}  # fixed items per list (DSOSD_AudioSlots / DSOSD_SubSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
 FIELDS = ('index', 'title', 'detail', 'flag', 'iscurrent')
 LOCK = 'district.osd.streams.running'
-FILE = 'district.osd.streams.file'  # the video the stored streams belong to
+FILE = 'district.osd.streams.file'
 POLL = 0.5
-# what changes when the streams or the current one change (as the plugin paths' reload did)
+# changes when the streams or the current one change
 SIGNATURE = ('$INFO[Player.Filenameandpath]$INFO[Window(home).Property(district.streams)]'
              '$INFO[VideoPlayer.AudioLanguage]$INFO[VideoPlayer.AudioCodec]$INFO[VideoPlayer.AudioChannels]'
              '$INFO[VideoPlayer.SubtitlesLanguage]$INFO[VideoPlayer.SubtitlesEnabled,on,]')
-# what a tick reads, in one info label call (each call takes Kodi's GUI lock): the OSD still open
-# ($VAR[DSPy_OsdOpen], Includes_District.xml), the cast's moment, the signature
+# read in one call per tick: the OSD is open, the cast may load, the signature
 TICK_LABELS = ('$VAR[DSPy_OsdOpen]', 'Window(Home).Property(district.osd.cast)', SIGNATURE, 'System.CurrentControlId')
-LISTS = {'audio': 7202, 'sub': 7201}  # the two lists; the first item of the subtitles is "off"
+LISTS = {'audio': 7202, 'sub': 7201}  # the first item of the subtitles is "off"
 BUTTONS = {'audio': 70049, 'sub': 70046}  # the buttons below them
 LIST_LABELS = ('$VAR[DSPy_SubsOn]', 'Container(7202).CurrentItem', 'Container(7202).NumItems',
                'Container(7201).CurrentItem', 'Container(7201).NumItems')
-_playing = {}  # kind: the place (from 1) of the running stream among those stored, None = none
-_shown = {}  # kind: the place its list was on last without the user's doing
-ROWS = (7100, 7110)  # Besetzung, Regie & Crew
-_rows = {}  # 'file': the video the rows belong to, 'starts': its RowStarts, kept while the OSD opens and closes
+_playing = {}  # kind: the place (from 1) of the running stream, None = none
+_shown = {}  # kind: the place its list was last put on by the script
+ROWS = (7100, 7110)
+_rows = {}  # 'file': the video the rows belong to, 'starts': its RowStarts
 
-# ISO 639-1: English, German. Kodi itself has the language names in English only
+# ISO 639-1: English, German. Kodi has the names in English only
 LANGUAGES = {
     'af': ('Afrikaans', 'Afrikaans'), 'ar': ('Arabic', 'Arabisch'), 'be': ('Belarusian', 'Belarussisch'),
     'bg': ('Bulgarian', 'Bulgarisch'), 'bn': ('Bengali', 'Bengalisch'), 'bs': ('Bosnian', 'Bosnisch'),
@@ -106,9 +85,9 @@ LANGUAGES = {
     'uz': ('Uzbek', 'Usbekisch'), 'wo': ('Wolof', 'Wolof'), 'xh': ('Xhosa', 'Xhosa'), 'yo': ('Yoruba', 'Yoruba'),
     'zu': ('Zulu', 'Zulu'),
 }
-# codes Kodi has no two-letter one for
+# codes without a two-letter one in Kodi
 CODES = {'pob': 'pt-BR', 'cmn': 'zh', 'yue': 'zh', 'scc': 'sr', 'scr': 'hr', 'fil': 'tl'}
-# media/district/flags: the flag of a language, and those of all countries, which a region in the code (pt-BR) asks for instead
+# media/district/flags: the flag of a language, and those a region in the code (pt-BR) asks for
 FLAGS = {
     'af': 'za', 'ar': 'ae', 'be': 'by', 'bg': 'bg', 'bn': 'bd', 'bs': 'ba', 'ca': 'catalan', 'cs': 'cz', 'da': 'dk',
     'de': 'de', 'el': 'gr', 'en': 'gb', 'es': 'es', 'et': 'ee', 'eu': 'basque', 'fa': 'ir', 'fi': 'fi', 'fr': 'fr',
@@ -138,8 +117,7 @@ REGIONS = dict.fromkeys((
 # Latin American Spanish, Chinese by its script
 REGIONS.update({'419': 'mx', 'hans': 'cn', 'hant': 'tw'})
 UNKNOWN = ('', 'und', 'unk', 'mis', 'zxx')
-# what may stand behind the language in a stream's name ("German Forced", "Deutsch DTS-HD MA 5.1") while it still only says
-# which language this is (named_code)
+# what may stand behind the language in a stream's name while it still only says the language (named_code)
 QUALIFIERS = frozenset((
     'forced erzwungen full voll complete komplett sdh cc hi default standard sub subs subtitle subtitles untertitel '
     'pgs sup srt subrip vobsub ass ssa audio ton dubbed dts hd hra ma x es ac aac lc he eac dd ddp dolby digital plus '
@@ -156,19 +134,19 @@ KINDS = (
     (re.compile(r'originalsynchro', re.I), ('Original dub', 'Originalsynchro')),
     (re.compile(r'\bori?ginal\b', re.I), ('Original', 'Original')),
 )
-# what a subtitle stream may be besides a language, as it is written on discs, and the field of Kodi that says so too
+# the same for subtitles, as written on discs, and the field of Kodi that says so too
 SUB_KINDS = (
     (re.compile(r'(?<!\w)(?:forced|erzwungen)(?!\w)', re.I), 'isforced', 'Forced'),
     (re.compile(r'(?<!\w)(?:sdh|cc|hearing impaired)(?!\w)', re.I), 'isimpaired', 'SDH'),
 )
-# languages by their own names, as the subtitles of streaming services carry them; the others are in LANGUAGES
+# languages by their own names, as streaming services write them; the others are in LANGUAGES
 NATIVE = re.compile(r'(?<!\w)(?:%s)(?!\w)' % '|'.join((
     'bahasa indonesia', 'bahasa melayu', 'català', 'čeština', 'dansk', 'eesti', 'español', 'euskara', 'français', 'galego',
     'hrvatski', 'indonesia', 'íslenska', 'italiano', 'latviešu', 'lietuvių', 'magyar', 'melayu', 'nederlands',
     'norsk bokmål', 'norsk nynorsk', 'norsk', 'polski', 'português', 'română', 'shqip', 'slovenčina', 'slovenščina',
     'srpski', 'suomi', 'svenska', 'tiếng việt', 'türkçe', 'ελληνικά', 'български', 'македонски', 'монгол',
     'русский', 'српски', 'українська', 'עברית', 'العربية', 'فارسی', 'हिन्दी', 'ไทย', '日本語', '한국어', '中文')), re.I)
-# Kodi's codec names -> as the skin writes them; the second name is for a row with little room
+# Kodi's codec names -> as the skin writes them, and a short form
 CODECS = {
     'aac': ('AAC',), 'aac_latm': ('AAC',), 'aac_lc': ('AAC-LC',), 'he_aac': ('HE-AAC',), 'he_aac_v2': ('HE-AAC v2',),
     'aac_ssr': ('AAC-SSR',), 'aac_ltp': ('AAC-LTP',), 'ac3': ('Dolby Digital', 'DD'), 'dolbydigital': ('Dolby Digital', 'DD'),
@@ -187,7 +165,7 @@ CODECS = {
     'text': ('Text',), 'ttml': ('TTML',), 'vplayer': ('VPlayer',), 'webvtt': ('WebVTT',), 'xsub': ('XSUB',),
 }
 CHANNELS = {1: '1.0', 2: '2.0', 4: '4.0', 5: '5.0', 6: '5.1', 7: '6.1', 8: '7.1', 10: '9.1'}
-# a row of the lists (Includes_OSD_District.xml, DSOSD_StreamRow): px for both texts, their font sizes
+# px for both texts of a row, and their font sizes
 ROOM = 352
 ROOM_FULL = 420  # for a detail in its short form
 TITLE_PX, DETAIL_PX = 27, 22
@@ -202,12 +180,12 @@ def player_id():
 
 
 def width(text, px):
-    """About how wide a text is in the skin's font (Inter), a little on the wide side."""
+    """About how wide a text is in the skin's font, a little on the wide side."""
     return px * sum(.33 if c in "iljI1.,:'\u00b7()/ ftr-" else .82 if c in 'mwMWOQGCDNHU@+&' else .61 for c in text)
 
 
 def base_code(code):
-    """The language of a stream's code without its region, in two letters where there are any."""
+    """The language of a code without its region, in two letters where possible."""
     base = CODES.get(code.lower(), code).replace('_', '-').partition('-')[0]
     return xbmc.convertLanguage(base, xbmc.ISO_639_1) or base.lower()
 
@@ -222,9 +200,8 @@ def named_code(stream):
 
 
 def correct_codes(streams):
-    """Put right the wrong language codes of a file's streams (audio and subtitles together): "German Forced" with amh.
-    As often it is the name that is wrong ("English TrueHD" with ger). So the name only counts if no other stream has
-    the language of the code and one has that of the name, or if the code says nothing."""
+    """Corrects wrong language codes, e.g. "German Forced" with amh. As the name can be wrong too, it only counts if no
+    other stream has the language of the code and one has that of the name, or if the code says nothing."""
     codes = [base_code(stream.get('language') or '') for stream in streams]
     for stream, code in zip(streams, codes):
         named = named_code(stream)
@@ -233,7 +210,7 @@ def correct_codes(streams):
 
 
 def language(code):
-    """The name of a stream's language code, ger / deu / de / pt-BR, in the skin's language, '' = unknown."""
+    """The name of a language code (ger, de, pt-BR) in the skin's language, '' = unknown."""
     code = CODES.get(code.lower(), code)
     base, _, region = code.replace('_', '-').partition('-')
     if base.lower() in UNKNOWN:
@@ -241,7 +218,7 @@ def language(code):
     iso = xbmc.convertLanguage(base, xbmc.ISO_639_1) or base.lower()
     names = LANGUAGES.get(iso) or (xbmc.convertLanguage(base, xbmc.ENGLISH_NAME) or base.upper(),) * 2
     name = names[xbmc.getLanguage(xbmc.ISO_639_1) == 'de']
-    if name.lower() == base.lower():  # no name for it, Kodi gives the code back (qde, qaa: private use)
+    if name.lower() == base.lower():  # no name for it: Kodi gives the code back (qde, qaa: private use)
         name = name.upper()
     if len(region) == 2:
         name = '%s (%s)' % (name, region.upper())
@@ -249,7 +226,7 @@ def language(code):
 
 
 def flag(code):
-    """The flag of a stream's language code: that of its region if it names one, else of the language, '' = none."""
+    """The flag of a language code: that of its region, else of the language, '' = none."""
     base, *parts = CODES.get(code.lower(), code).lower().replace('_', '-').split('-')
     if base in UNKNOWN:
         return ''
@@ -269,8 +246,8 @@ def shortened(text, px, room):
 
 
 def own_words(name, everything=False):
-    """What an audio stream's name says besides language, format and source: "Isolated Score". everything: also what stands
-    in brackets, who mixed it and short forms like CA, to tell two streams apart."""
+    """What an audio stream's name says besides language, format and source: "Isolated Score". everything: also what
+    stands in brackets and short forms like CA."""
     if not everything:
         name = re.sub(r'\(.*?\)|\[.*?\]|mixed by.*', ' ', name, flags=re.S | re.I)
     skip = FORMATS.union(word.lower() for names in LANGUAGES.values() for word in names)
@@ -280,8 +257,8 @@ def own_words(name, everything=False):
 
 
 def audio_texts(stream, everything=False):
-    """(title, detail) of an audio stream's row: its language, and its format behind what else it is, "Kommentar \u00b7 DD 2.0".
-    What its name says about language and format is left out. everything: see own_words."""
+    """(title, detail) of an audio stream: its language, and what else it is with its format, "Kommentar · DD 2.0".
+    everything: see own_words."""
     name = (stream.get('name') or '').strip()
     title = language(stream.get('language') or '')
     channels = stream.get('channels') or 0
@@ -304,8 +281,8 @@ def audio_texts(stream, everything=False):
 
 
 def sub_words(name, everything=False):
-    """What a subtitle stream's name says besides its language and kind: "Brasil". everything: also its format and short
-    forms like CA, to tell two streams apart."""
+    """What a subtitle stream's name says besides language and kind: "Brasil". everything: also its format and short
+    forms like CA."""
     for pattern in (NATIVE,) + tuple(kind[0] for kind in SUB_KINDS):
         name = pattern.sub(' ', name)
     skip = {word.lower() for names in LANGUAGES.values() for word in names}
@@ -316,8 +293,8 @@ def sub_words(name, everything=False):
 
 
 def sub_texts(streams):
-    """(title, detail) of the rows of all subtitle streams: the language, and what else a stream is ("Forced", "SDH",
-    "Kommentar", "Brasil"). Those that would look the same show what their names differ in, as "Forced \u00b7 PGS"."""
+    """(title, detail) of all subtitle streams: the language, and what else it is ("Forced", "SDH"). Those that would
+    look the same show what their names differ in."""
     german = xbmc.getLanguage(xbmc.ISO_639_1) == 'de'
     rows = []
     for stream in streams:
@@ -383,9 +360,8 @@ def load(home):
 
 
 def show_playing(focused, subs_on, *places):
-    """Put the lists on the running stream (or "off"), so that it is in view when a list opens; not the list the user
-    is in, nor one just left for its button: it would jump while the user goes round, and they may be back in it before
-    the move is done. places: the values of LIST_LABELS after the first. Control.Move does not take the focus."""
+    """Puts the lists on the running stream (or "off"), but not the list the user is in or has just left for its button:
+    it would jump while they move through it. places: the values of LIST_LABELS after the first."""
     for kind, position, count in (('audio',) + places[:2], ('sub',) + places[2:]):
         place = _playing.get(kind)
         if kind == 'sub':  # "off" stands in front
@@ -411,7 +387,7 @@ def watch():
         monitor = xbmc.Monitor()
         seen = None
         _shown.clear()
-        # another video than last time: no streams of the old one during the first second
+        # another video: no streams of the old one during the first second
         playing = xbmc.getInfoLabel('Player.Filenameandpath')
         if home.getProperty(FILE) != playing:
             home.setProperty(FILE, playing)
@@ -449,7 +425,7 @@ def choose(kind, index):
 
 
 def pick(value):
-    """A stream chosen in a list: value is audio:<i> or sub:<i>."""
+    """A stream chosen in a list: audio:<i> or sub:<i>."""
     kind, _, index = value.partition(':')
     if kind in MAX and index.isdigit():
         choose(kind, int(index))

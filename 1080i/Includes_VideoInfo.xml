@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Video info dialog pieces, ratings and TMDb Helper rows. -->
 <includes>
-	<!-- the info page counts from 120 and moves its texts and rows back to 80, the margin of every page (page_margin) -->
+	<!-- the info page counts from 120 and moves its content back to 80 (page_margin) -->
 	<constant name="vi_margin">120</constant>
 	<constant name="vi_width">1680</constant>
 	<variable name="VidInfo_CollectionAction">
 		<value condition="Window.IsActive(Videos)">Container.Update(videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId])</value>
 		<value>ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId],return)</value>
 	</variable>
-	<!-- variables -->
 	<variable name="VidInfo_Title">
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
@@ -20,16 +18,14 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
-	<!-- one picture per opening: DialogVideoInfo.xml keeps VidInfo_FanartPick in district.infofanart when it opens -->
+	<!-- one picture per opening: DialogVideoInfo.xml keeps it in district.infofanart -->
 	<variable name="VidInfo_Fanart">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.infofanart))">$INFO[Window(Home).Property(district.infofanart)]</value>
 		<value>$VAR[VidInfo_FanartPick]</value>
 	</variable>
-	<!-- an episode: its still, unless spoiler protection hides it (VidView_Spoiler). Else, with Cycle fanart, the random picture
-	     drawn for this item (district_host.py, NextInfoFanart) or the one Home shows of it; both only when they are this
-	     item's. Then its own fanart -->
+	<!-- an episode: its still, unless spoiler protection hides it. With Cycle fanart the picture drawn for this item (district_host.py, NextInfoFanart) -->
 	<expression name="VidInfo_Still">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !$EXP[VidView_Spoiler]</expression>
-	<!-- Cycle fanart: the picture kept for the next opening (else the one Home or the library shows, VidView_CycleOnline) -->
+	<!-- Cycle fanart: the picture kept for the next opening -->
 	<expression name="VidInfo_CycleNext">$EXP[DS_FanartCycleOn] + !String.IsEmpty(Window(Home).Property(district.infofanart.next)) + [[!String.IsEmpty(ListItem.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.infofanart.next.id),ListItem.UniqueID(tmdb))] | [!String.IsEmpty(ListItem.Property(tvshow.tmdb_id)) + String.IsEqual(Window(Home).Property(district.infofanart.next.id),ListItem.Property(tvshow.tmdb_id))] | [!String.IsEmpty(ListItem.TvShowDBID) + String.IsEqual(Window(Home).Property(district.infofanart.next.show),ListItem.TvShowDBID)] | [String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(ListItem.Label) + String.IsEqual(Window(Home).Property(district.infofanart.next.label),ListItem.Label)]]</expression>
 	<variable name="VidInfo_FanartPick">
 		<value condition="$EXP[VidInfo_Still]">$INFO[ListItem.Art(thumb)]</value>
@@ -39,8 +35,7 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value>$INFO[ListItem.Art(landscape)]</value>
 	</variable>
-	<!-- the pictures of the info page for the scripts (DSPy_BlurArt): variables of their own, see "Conditions of the Python loops"
-	     in Includes_District.xml. To be changed together with those of the page -->
+	<!-- for the scripts only, see "Conditions for the Python loops" in Includes_District.xml. Keep in step with those of the page -->
 	<variable name="DSPy_InfoFanart">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.infofanart))">$INFO[Window(Home).Property(district.infofanart)]</value>
 		<value>$VAR[DSPy_InfoFanartPick]</value>
@@ -61,9 +56,7 @@
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
 	<expression name="VidInfo_NoArt">!$EXP[VidInfo_IsPerson] + String.IsEmpty(Window(Home).Property(district.infofanart)) + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(ListItem.Art(landscape)) + ![String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + !$EXP[VidView_Spoiler]]</expression>
-	<!-- the info page opened with the Infos button of Home's spotlight: the page fades in as a whole (Anim_PageOpen), its
-	     pictures do not fade once more.
-	     A fadetime also fades the first picture in and takes no condition, so those pictures are there twice -->
+	<!-- opened from the spotlight: the page fades in as a whole. A fadetime takes no condition, so those pictures are there twice -->
 	<expression name="VidInfo_Instant">!String.IsEmpty(Window(Home).Property(district.info.instant))</expression>
 	<variable name="VidInfo_CastHeader">
 		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[31660]</value>
@@ -77,11 +70,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
-	<!-- TMDb Helper rows -->
-	<!-- what the info dialog shows, kept in district.info.kind, .type ... while it is open (DialogVideoInfo.xml), live before.
-	     Kodi keeps the result of a condition for the whole frame, also the one it got for an item of a list: while a cast or
-	     film card was drawn, String.IsEqual(ListItem.DBType,movie) could turn false for the dialog too. The rows' paths then
-	     changed for a frame (tmdb_type=tv, query empty) and every row loaded twice with each key press -->
+	<!-- kept while the dialog is open (DialogVideoInfo.xml): Kodi keeps one result per condition and frame, also the one of a card in a list. Read live, the rows changed their paths and loaded twice with each key press -->
 	<expression name="VidInfo_IsPerson">String.IsEqual(Window(Home).Property(district.info.type),person) | [String.IsEmpty(Window(Home).Property(district.info.kind)) + String.IsEmpty(Window(Home).Property(district.info.type)) + [String.IsEqual(ListItem.Property(tmdb_type),person)]]</expression>
 	<variable name="VidInfo_TitlePlaceholderIcon">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">district/icons/tv_l.png</value>
@@ -89,7 +78,7 @@
 	</variable>
 	<expression name="VidInfo_HasTmdb">String.IsEqual(Window(Home).Property(district.info.kind),movie) | String.IsEqual(Window(Home).Property(district.info.kind),tvshow) | String.IsEqual(Window(Home).Property(district.info.kind),season) | String.IsEqual(Window(Home).Property(district.info.kind),episode) | [String.IsEmpty(Window(Home).Property(district.info.kind)) + String.IsEmpty(Window(Home).Property(district.info.type)) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]]</expression>
 	<variable name="VidInfo_TmdbIdent">
-		<!-- from the kept values; the live ones below only until they are set -->
+		<!-- the kept values first; the live ones only until they are set -->
 		<value condition="String.IsEqual(Window(Home).Property(district.info.kind),set) + !String.IsEmpty(Container(50).ListItemAbsolute(0).UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[Container(50).ListItemAbsolute(0).UniqueID(tmdb)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.info.kind),set)">tmdb_type=collection&amp;query=$ESCINFO[Window(Home).Property(district.info.title)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.info.kind),movie) + !String.IsEmpty(Window(Home).Property(district.origin.tmdb_id))">tmdb_type=movie&amp;tmdb_id=$INFO[Window(Home).Property(district.origin.tmdb_id)]</value>
@@ -107,7 +96,7 @@
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">tmdb_type=tv&amp;query=$ESCINFO[ListItem.Title]&amp;year=$INFO[ListItem.Year]</value>
 		<value>tmdb_type=tv&amp;query=$ESCINFO[ListItem.TVShowTitle]</value>
 	</variable>
-	<!-- the same item for TMDb Helper's script (comma separated; $ESCINFO quotes titles): players, sync, artwork -->
+	<!-- for TMDb Helper's script (comma separated; $ESCINFO quotes titles) -->
 	<variable name="VidInfo_ScriptIdent">
 		<value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.UniqueID(tmdb))">tmdb_type=movie,tmdb_id=$INFO[ListItem.UniqueID(tmdb)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie) + String.StartsWith(ListItem.IMDBNumber,tt)">tmdb_type=movie,imdb_id=$INFO[ListItem.IMDBNumber]</value>
@@ -119,8 +108,7 @@
 		<value condition="!String.IsEmpty(ListItem.Property(tvshow.tmdb_id))">tmdb_type=tv,tmdb_id=$INFO[ListItem.Property(tvshow.tmdb_id)],season=$INFO[ListItem.Season],episode=$INFO[ListItem.Episode]</value>
 		<value>tmdb_type=tv,query=$ESCINFO[ListItem.TVShowTitle],season=$INFO[ListItem.Season],episode=$INFO[ListItem.Episode]</value>
 	</variable>
-	<!-- "Play with…": TMDb Helper's player choice. With a TMDb id its window manager closes the info dialog (and its own
-	     window stack) first, then runs the player; otherwise the dialog closes and the player looks the title up -->
+	<!-- with a TMDb id TMDb Helper closes the info dialog before it runs the player; else the dialog closes and the player looks the title up -->
 	<variable name="VidInfo_PlayWith">
 		<value condition="$EXP[DS_TMDbH] + [String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.UniqueID(tmdb))]">RunScript(plugin.video.themoviedb.helper,close_dialog=true,executebuiltin=&quot;RunScript(plugin.video.themoviedb.helper,play=movie,ignore_default=true,tmdb_id=$INFO[ListItem.UniqueID(tmdb)])&quot;)</value>
 		<value condition="$EXP[DS_TMDbH] + [String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Property(tvshow.tmdb_id))]">RunScript(plugin.video.themoviedb.helper,close_dialog=true,executebuiltin=&quot;RunScript(plugin.video.themoviedb.helper,play=tv,ignore_default=true,tmdb_id=$INFO[ListItem.Property(tvshow.tmdb_id)],season=$INFO[ListItem.Season],episode=$INFO[ListItem.Episode])&quot;)</value>
@@ -138,16 +126,14 @@
 		<value condition="$EXP[DS_TMDbH] + [$EXP[VidInfo_On_tcast]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=cast&amp;nextpage=false&amp;limit=60&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
 	<expression name="VidInfo_On_crew">$EXP[DS_TMDbH] + !Skin.HasSetting(district.info.hide.crew) + [$EXP[VidInfo_HasTmdb]]</expression>
-	<!-- crew (11 TMDb Helper calls, one per department) and images: like the lower rows, 2 s after the dialog
-	     opened or as soon as the rows have focus (VidInfo_Late). They sit below the screen, and fired at once
-	     they took the CPU from the opening dialog (14 Python runs at the moment it fades in) -->
+	<!-- crew and images wait for VidInfo_Late: started at once, their 14 Python runs slowed down the opening dialog -->
 	<expression name="VidInfo_Load_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Step_crew]</expression>
 	<!-- crew in places 6 to 8: its later parts wait one step more -->
 	<expression name="VidInfo_CrewLow">$EXP[DS_Info6_crew] | $EXP[DS_Info7_crew] | $EXP[DS_Info8_crew]</expression>
 	<expression name="VidInfo_CrewPart2">[$EXP[VidInfo_Step2] + !$EXP[VidInfo_CrewLow]] | $EXP[VidInfo_Step4]</expression>
 	<expression name="VidInfo_CrewPart3">[$EXP[VidInfo_Step3] + !$EXP[VidInfo_CrewLow]] | $EXP[VidInfo_Step4]</expression>
 	<expression name="VidInfo_CrewPart4">[$EXP[VidInfo_Step4] + !$EXP[VidInfo_CrewLow]] | $EXP[VidInfo_Settled]</expression>
-	<!-- details card: credits from TMDb when the item has none (not in the library) -->
+	<!-- credits from TMDb when the item is not in the library -->
 	<variable name="VidInfo_Path_fact_dir">
 		<value condition="$EXP[DS_TMDbH] + [String.IsEmpty(ListItem.Director) + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson] + !String.IsEqual(ListItem.DBType,set)]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=8&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Directing&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
@@ -187,23 +173,11 @@
 	<variable name="VidInfo_Path_crew_crw">
 		<value condition="$EXP[DS_TMDbH] + [$EXP[VidInfo_Load_crew] + $EXP[VidInfo_CrewPart4]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=crew&amp;nextpage=false&amp;limit=20&amp;filter_key=department&amp;filter_operator=eq&amp;filter_value=Crew&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
-	<!-- the lower rows start their TMDb Helper call 2 s after the dialog opened (or at once when a row gets focus): every
-	     row is a Python start of its own, and all of them at once made opening the dialog slow on small boxes (CoreELEC) -->
+	<!-- the lower rows load 2 s after opening, or as soon as a row has the focus: every row is a Python start of its own -->
 	<expression name="VidInfo_Late">!String.IsEmpty(Window(Home).Property(district.info.late)) | [ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(district.info.open))]</expression>
-	<!-- Kodi only reads the path of a list it processes, and it skips every control of a hidden group. The late rows hide
-	     while their list is empty and not loading, so a path that only appears after the dialog opened would never be
-	     read (before, the rows only loaded thanks to the late flag left over from the last opening, at once, and not
-	     at all on the first opening). VidInfo_Wake shows them from the start of VidInfo_Late until the
-	     district.info.settled alarm (6 s after opening): their lists fire, loading or items then keep them visible,
-	     an empty one hides again. While waking they show the loading shapes. Before VidInfo_Late they stay hidden:
-	     Kodi keeps the items of the last opening until the new path has loaded -->
+	<!-- Kodi reads a path only while its list is visible: the late rows show until district.info.settled (6 s), then the empty ones hide -->
 	<expression name="VidInfo_Wake">$EXP[VidInfo_Late] + String.IsEmpty(Window(Home).Property(district.info.settled))</expression>
-	<!-- in steps, four calls at a time, top to bottom (DialogVideoInfo.xml sets step2-4 3, 4 and 5 s after opening): 16 at once
-	     were started when the rows got focus. Place 1 at once; VidInfo_Late: places 2 and 3; 2: places 4 and 5; 3: places 6 to 8
-	     (VidInfo_Flags); crew comes in four parts (3, 2, 2 and 4 calls), one per step, in places 6 to 8 in three (3, 4, 4).
-	     The cast always loads at once, it only shows with its step, so the rows above it do not push it down.
-	     A property stays set until the dialog closes, so no path goes back.
-	     Before its step a row is hidden (it still holds the last film's items); Wake2 / Wake3: as VidInfo_Wake, 2 s each -->
+	<!-- four calls at a time, from top to bottom (step2-4: 3, 4 and 5 s after opening). A step stays set until the dialog closes. Before its step a row is hidden: it still holds the last film's items -->
 	<expression name="VidInfo_Step2">!String.IsEmpty(Window(Home).Property(district.info.step2))</expression>
 	<expression name="VidInfo_Step3">!String.IsEmpty(Window(Home).Property(district.info.step3))</expression>
 	<expression name="VidInfo_Step4">!String.IsEmpty(Window(Home).Property(district.info.step4))</expression>
@@ -225,7 +199,7 @@
 	<expression name="VidInfo_Wake_videos">Control.IsVisible(69985)</expression>
 	<expression name="VidInfo_Wake_images">Control.IsVisible(69986)</expression>
 	<expression name="VidInfo_On_set">$EXP[DS_TMDbH] + !Skin.HasSetting(district.info.hide.set) + [String.IsEqual(Window(Home).Property(district.info.kind),movie) | String.IsEqual(Window(Home).Property(district.info.kind),set) | [String.IsEmpty(Window(Home).Property(district.info.kind)) + String.IsEmpty(Window(Home).Property(district.info.type)) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set)]]]</expression>
-	<!-- the page of a film series: this row is its content, wherever it is placed -->
+	<!-- a film series: this row is its content -->
 	<expression name="VidInfo_IsSet">String.IsEqual(Window(Home).Property(district.info.kind),set) | [String.IsEmpty(Window(Home).Property(district.info.kind)) + String.IsEmpty(Window(Home).Property(district.info.type)) + [String.IsEqual(ListItem.DBType,set)]]</expression>
 	<variable name="VidInfo_Path_set">
 		<value condition="$EXP[DS_TMDbH] + [$EXP[VidInfo_On_set] + [$EXP[VidInfo_Step_set] | [$EXP[VidInfo_IsSet] + $EXP[VidInfo_Late]]]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=collection&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
@@ -246,13 +220,11 @@
 	<variable name="VidInfo_Path_images">
 		<value condition="$EXP[DS_TMDbH] + [$EXP[VidInfo_On_images] + $EXP[VidInfo_Step_images]]">plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=fanart&amp;nextpage=false&amp;$VAR[VidInfo_TmdbIdent]</value>
 	</variable>
-	<!-- only with the step of its place, else Down would jump past the rows still to come -->
+	<!-- only with the step of its place, else Down would jump past rows still to come -->
 	<expression name="VidInfo_On_reviews">$EXP[DS_TMDbH] + !Skin.HasSetting(district.info.hide.reviews) + [$EXP[VidInfo_HasTmdb]] + $EXP[VidInfo_Step_reviews]</expression>
-	<!-- person pages: page 1 of each row loads at once, the next page only once it is asked for
-	     (scripts/district_studio.py while you scroll near the end, or Right at the last item) -->
+	<!-- person pages: the next page of a row loads only when it is asked for (district_studio.py, or Right at the last item) -->
 	<expression name="VidInfo_LazyThis">String.IsEqual(Window(Home).Property(district.lazy.id),ListItem.UniqueID(tmdb))</expression>
-	<!-- person rows: at the last item there may be another page (the onright conditions of 9480 / 9485 / 9490); without one
-	     the row wraps around to its first item -->
+	<!-- there may be another page; without one the row goes round to its first item -->
 	<expression name="VidInfo_LazyMore_pmovies">Integer.IsGreater(Container(9480).NumItems,19) + [!$EXP[VidInfo_LazyThis] | String.IsEmpty(Window(Home).Property(district.lazy.pmovies)) | Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),1) | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),2) + Integer.IsGreater(Container(9480).NumItems,39)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),3) + Integer.IsGreater(Container(9480).NumItems,59)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),4) + Integer.IsGreater(Container(9480).NumItems,79)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),5) + Integer.IsGreater(Container(9480).NumItems,99)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),6) + Integer.IsGreater(Container(9480).NumItems,119)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),7) + Integer.IsGreater(Container(9480).NumItems,139)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),8) + Integer.IsGreater(Container(9480).NumItems,159)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),9) + Integer.IsGreater(Container(9480).NumItems,179)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),10) + Integer.IsGreater(Container(9480).NumItems,199)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),11) + Integer.IsGreater(Container(9480).NumItems,219)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),12) + Integer.IsGreater(Container(9480).NumItems,239)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),13) + Integer.IsGreater(Container(9480).NumItems,259)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),14) + Integer.IsGreater(Container(9480).NumItems,279)]]</expression>
 	<expression name="VidInfo_LazyMore_ptv">Integer.IsGreater(Container(9485).NumItems,19) + [!$EXP[VidInfo_LazyThis] | String.IsEmpty(Window(Home).Property(district.lazy.ptv)) | Integer.IsEqual(Window(Home).Property(district.lazy.ptv),1) | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),2) + Integer.IsGreater(Container(9485).NumItems,39)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),3) + Integer.IsGreater(Container(9485).NumItems,59)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),4) + Integer.IsGreater(Container(9485).NumItems,79)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),5) + Integer.IsGreater(Container(9485).NumItems,99)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),6) + Integer.IsGreater(Container(9485).NumItems,119)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),7) + Integer.IsGreater(Container(9485).NumItems,139)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),8) + Integer.IsGreater(Container(9485).NumItems,159)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),9) + Integer.IsGreater(Container(9485).NumItems,179)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),10) + Integer.IsGreater(Container(9485).NumItems,199)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),11) + Integer.IsGreater(Container(9485).NumItems,219)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),12) + Integer.IsGreater(Container(9485).NumItems,239)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),13) + Integer.IsGreater(Container(9485).NumItems,259)] | [Integer.IsEqual(Window(Home).Property(district.lazy.ptv),14) + Integer.IsGreater(Container(9485).NumItems,279)]]</expression>
 	<expression name="VidInfo_LazyMore_pcrew">Integer.IsGreater(Container(9490).NumItems,19) + [!$EXP[VidInfo_LazyThis] | String.IsEmpty(Window(Home).Property(district.lazy.pcrew)) | Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),1) | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),2) + Integer.IsGreater(Container(9490).NumItems,39)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),3) + Integer.IsGreater(Container(9490).NumItems,59)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),4) + Integer.IsGreater(Container(9490).NumItems,79)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),5) + Integer.IsGreater(Container(9490).NumItems,99)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),6) + Integer.IsGreater(Container(9490).NumItems,119)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),7) + Integer.IsGreater(Container(9490).NumItems,139)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),8) + Integer.IsGreater(Container(9490).NumItems,159)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),9) + Integer.IsGreater(Container(9490).NumItems,179)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),10) + Integer.IsGreater(Container(9490).NumItems,199)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),11) + Integer.IsGreater(Container(9490).NumItems,219)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),12) + Integer.IsGreater(Container(9490).NumItems,239)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),13) + Integer.IsGreater(Container(9490).NumItems,259)] | [Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),14) + Integer.IsGreater(Container(9490).NumItems,279)]]</expression>
@@ -439,7 +411,7 @@
 	</variable>
 	<expression name="VidInfo_Row_cast">Integer.IsGreater(Container(50).NumItems,0) + !$EXP[VidInfo_Show_tcast] + !$EXP[VidInfo_SetFromTmdb]</expression>
 	<expression name="VidInfo_Show_tcast">$EXP[VidInfo_On_tcast] + [Integer.IsGreater(Container(9405).NumItems,0) | Container(9405).IsUpdating]</expression>
-	<!-- the cast: TMDb's (tcast), else Kodi's own (cast; the films, on the page of a series) -->
+	<!-- the cast of TMDb (tcast), else Kodi's own (cast) -->
 	<expression name="VidInfo_Show_cast">$EXP[VidInfo_Step_cast] + [$EXP[VidInfo_Show_tcast] | $EXP[VidInfo_Row_cast]]</expression>
 	<expression name="VidInfo_Show_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Step_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating | $EXP[VidInfo_Wake_crew]]</expression>
 	<expression name="VidInfo_Show_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating | Integer.IsGreater(Container(9456).NumItems,0)]</expression>
@@ -457,9 +429,8 @@
 	<expression name="VidInfo_Show_pmovies">$EXP[VidInfo_On_pmovies] + [Integer.IsGreater(Container(9480).NumItems,0) | Container(9480).IsUpdating]</expression>
 	<expression name="VidInfo_Show_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
-	<!-- navigation targets: a row that has items or is still loading (an updating list can take focus; it pulses meanwhile) -->
-	<!-- down on the last row: back up to the first button (VidInfo_DownToButtons), but only once all rows had the time to load (6 s, the reviews
-	     included), so a row still to come is not jumped over -->
+	<!-- a row can take the focus while it is still loading -->
+	<!-- down on the last row goes back to the first button, but only once all rows had the time to load (6 s) -->
 	<expression name="VidInfo_RowsDone">!String.IsEmpty(Window(Home).Property(district.info.settled)) + String.IsEmpty(Window(Home).Property(district.reviews.loading))</expression>
 	<expression name="VidInfo_Nav_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Step_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
 	<expression name="VidInfo_Nav_set">$EXP[VidInfo_On_set] + [Integer.IsGreater(Container(9420).NumItems,0) | Container(9420).IsUpdating]</expression>
@@ -481,10 +452,7 @@
 	<variable name="VidInfo_Origin">
 		<value>call_auto=1170,origin_dbid=$INFO[Window(Home).Property(district.origin.dbid)],origin_tmdb_type=$INFO[Window(Home).Property(district.origin.type)],origin_tmdb_id=$INFO[Window(Home).Property(district.origin.tmdb_id)],origin_season=$INFO[Window(Home).Property(district.origin.season)],origin_episode=$INFO[Window(Home).Property(district.origin.episode)]</value>
 	</variable>
-	<!-- person page (TMDb Helper person item) -->
-	<!-- person hero: "60 Jahre  ·  Schauspiel" (either part alone when the other is missing) -->
-	<!-- day of birth and of death as the region writes them (district_studio.py, region_date). The badges wait for that a moment; without
-	     it they show TMDb's own form after 2 s -->
+	<!-- as the region writes them (district_studio.py, region_date); after 2 s TMDb's own form -->
 	<variable name="VidInfo_PersonBorn">
 		<value condition="String.IsEqual(Window(Home).Property(district.person.born.src),ListItem.Property(birthday))">$INFO[Window(Home).Property(district.person.born)]</value>
 		<value>$INFO[ListItem.Property(birthday)]</value>
@@ -495,11 +463,10 @@
 		<value>$INFO[ListItem.Property(deathday)]</value>
 	</variable>
 	<expression name="VidInfo_PersonHasDied">!String.IsEmpty(ListItem.Property(deathday)) + [String.IsEqual(Window(Home).Property(district.person.died.src),ListItem.Property(deathday)) | !String.IsEmpty(Window(Home).Property(district.info.late))]</expression>
-	<!-- the age after the day of birth; who has died has it after the day of death -->
 	<variable name="VidInfo_PersonAgeNow">
 		<value condition="String.IsEmpty(ListItem.Property(deathday))">$INFO[ListItem.Property(age), (, $LOCALIZE[31845])]</value>
 	</variable>
-	<!-- birthplace, and below it where who has died did (district_studio.py, death_place): "..." until the answer is there, at most 2 s -->
+	<!-- "..." until the answer is there, at most 2 s (district_studio.py, death_place) -->
 	<expression name="VidInfo_PersonHasDeathLine">!String.IsEmpty(ListItem.Property(deathday)) + [[String.IsEqual(Window(Home).Property(district.person.place.id),ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(district.person.place))] | [!String.IsEqual(Window(Home).Property(district.person.place.id),ListItem.UniqueID(tmdb)) + String.IsEmpty(Window(Home).Property(district.info.late))]]</expression>
 	<expression name="VidInfo_PersonHasPlaces">!String.IsEmpty(ListItem.Property(born)) | [$EXP[VidInfo_PersonHasDeathLine]]</expression>
 	<variable name="VidInfo_PersonDeathLine">
@@ -520,34 +487,21 @@
 		<value condition="String.IsEqual(ListItem.Property(department),Production)">$LOCALIZE[31843]</value>
 		<value>$INFO[ListItem.Property(department)]</value>
 	</variable>
-	<!-- online ratings + awards -->
-	<!-- IsVisible, not IsActive: during the close animation the OSD is no longer active, the ratings would drop out
-	     and the Kodi star rating (DSOSD_SegStar) flash up for the length of the fade -->
-	<!-- not in an info page over the OSD (Infos, a person's film): it shows the ratings of its own title -->
+	<!-- IsVisible, not IsActive: else the ratings would drop out while the OSD closes -->
+	<!-- not in an info page over the OSD: it shows its own title's -->
 	<expression name="VidInfo_ROSD">[Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)] + !$EXP[VidInfo_IsInfoPage]</expression>
-	<!-- true only in the info page itself (its mark 69900, DialogVideoInfo.xml), not in the window underneath. Not
-	     Window.IsActive(movieinformation): that is over as soon as the page starts to fade out, its ratings then looked for
-	     those of Home / the library and were gone at once, while the rest of the page faded -->
+	<!-- the info page itself (its mark 69900), also while it fades out: Window.IsActive(movieinformation) is over as soon as the fade starts -->
 	<expression name="VidInfo_IsInfoPage">Control.IsVisible(69900)</expression>
 	<expression name="VidInfo_RHero">Window.IsActive(home) + !$EXP[VidInfo_IsInfoPage] + !$EXP[VidInfo_ROSD] + !$EXP[Home_CardHero]</expression>
-	<!-- Home hero showing a focused film / show / season / episode card (9140, the own rows): its ratings come from district_home.py's cache
-	     like the spotlight's, so the previous ones stay while the new ones load (no Kodi rating in between) -->
+	<!-- ratings of a focused card come from district_home.py's cache: the previous ones stay until the new ones are there -->
 	<expression name="VidInfo_RCard">Window.IsActive(home) + !$EXP[VidInfo_IsInfoPage] + !$EXP[VidInfo_ROSD] + $EXP[Home_CardHero] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
-	<!-- the focused film, show, season or episode in the video library: its ratings come from district_studio.py (src "lib", item = its path, else label), the previous title's stay until they are there -->
-	<!-- a collection (set): the ratings of its first film -->
+	<!-- in the library from district_studio.py (src "lib", item = its path, else label) -->
+	<!-- a collection: the ratings of its first film -->
 	<expression name="VidInfo_RLib">Window.IsActive(videos) + !$EXP[VidInfo_IsInfoPage] + !$EXP[VidInfo_ROSD] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,set) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
-	<!-- a card on Home or an item in the library: ratings per focused item ($EXP[VidInfo_RCardIs]) -->
 	<expression name="VidInfo_RItem">[$EXP[VidInfo_RCard] | $EXP[VidInfo_RLib]]</expression>
-	<!-- the cached ratings are this card's: district_home.py writes the card's path (else its label) to
-	     district.rt.item (episodes and seasons often have no TMDb id of their own) -->
+	<!-- the cached ratings are this card's (district.rt.item: its path, else its label) -->
 	<expression name="VidInfo_RCardIs">[!String.IsEmpty(ListItem.FileNameAndPath) + String.IsEqual(Window(Home).Property(district.rt.item),ListItem.FileNameAndPath)] | [String.IsEmpty(ListItem.FileNameAndPath) + String.IsEqual(Window(Home).Property(district.rt.item),ListItem.Label)]</expression>
-	<!-- Rating flags. The rating expressions below build on each other (the source of the ratings, then each
-	     rating, then the 15 places of the row); inlined as $EXP they grew to 0.6-1.2 MB of text per condition,
-	     which Kodi has to parse when it loads a window (about 2 s for the video library on one fast core) and
-	     evaluate on every frame. Each of these is now worked out once per window by a hidden control at the top
-	     of it (before everything that reads it, and in this order: a flag only reads flags above it), and the
-	     expression of the same name reads Control.IsVisible(id). Every window that shows ratings includes it:
-	     Home, DialogVideoInfo, MyVideoNav, VideoOSD, DialogFullScreenInfo. ids 69901 on, 69701 on -->
+	<!-- worked out once per frame by hidden controls: inlined as $EXP these conditions grew to 1 MB and made windows open slowly. Every window that shows ratings includes this at its top. A flag only reads flags above it. ids 69701 and 69901 on -->
 	<include name="VidInfo_RatingFlags">
 		<control type="group">
 			<width>0</width>
@@ -577,13 +531,7 @@
 			<control type="image" id="69923"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_tmdb_Def]</visible></control>
 			<control type="image" id="69924"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_top250_Def]</visible></control>
 			<control type="image" id="69925"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_trakt_Def]</visible></control>
-			<!-- the row shows 6 ratings at most: the awards (as far as they are switched on) always, at its end
-			     (scripts/district_slots.py keeps them in the last places, 11-14), the others before them as far as there is
-			     room. A title without one of the chosen ratings (MyAnimeList: anime only) gets the next one it does have in its
-			     place, though switched off - unless fewer than 6 are chosen (district.rating.nofill, set by the script).
-			     Kodi cannot count in a condition, so these do: 1-4 awards or more; place n (1-14) holds a chosen rating that is
-			     no award; place n holds an award; the ratings switched off but there; place n (1-10) holds one of those; then
-			     for each place: 1-6 or more chosen up to it; the same going on with the switched off ones. ids 69701 on -->
+			<!-- six ratings at most, awards last (11-14). A missing rating is replaced by the next one there is, unless fewer than six are chosen (district.rating.nofill). Kodi cannot count, so these flags do: number of awards; place n is a rating; place n is an award; ratings switched off but there; then how many are chosen up to each place -->
 			<control type="image" id="69701"><width>0</width><height>0</height><texture/><visible>$EXP[VidInfo_Has_oscar] | $EXP[VidInfo_Has_globe] | $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_Has_emmy]</visible></control>
 			<control type="image" id="69702"><width>0</width><height>0</height><texture/><visible>[$EXP[VidInfo_Has_oscar] + $EXP[VidInfo_Has_globe]] | [$EXP[VidInfo_Has_oscar] + $EXP[VidInfo_Has_bafta]] | [$EXP[VidInfo_Has_oscar] + $EXP[VidInfo_Has_emmy]] | [$EXP[VidInfo_Has_globe] + $EXP[VidInfo_Has_bafta]] | [$EXP[VidInfo_Has_globe] + $EXP[VidInfo_Has_emmy]] | [$EXP[VidInfo_Has_bafta] + $EXP[VidInfo_Has_emmy]]</visible></control>
 			<control type="image" id="69703"><width>0</width><height>0</height><texture/><visible>[$EXP[VidInfo_Has_oscar] + $EXP[VidInfo_Has_globe] + $EXP[VidInfo_Has_bafta]] | [$EXP[VidInfo_Has_oscar] + $EXP[VidInfo_Has_globe] + $EXP[VidInfo_Has_emmy]] | [$EXP[VidInfo_Has_oscar] + $EXP[VidInfo_Has_bafta] + $EXP[VidInfo_Has_emmy]] | [$EXP[VidInfo_Has_globe] + $EXP[VidInfo_Has_bafta] + $EXP[VidInfo_Has_emmy]]</visible></control>
@@ -753,23 +701,17 @@
 	</include>
 	<expression name="VidInfo_RatingsOn_Def">!Skin.HasSetting(district.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(district.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow) | String.IsEqual(Container(9101).ListItem.DBType,episode)]] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(district.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[DSOSD_IsPVR]] | [$EXP[VidInfo_RCard] + !Skin.HasSetting(district.home.hideratings)] | $EXP[VidInfo_RLib] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb]]]</expression>
 	<expression name="VidInfo_RatingsOn">Control.IsVisible(69901)</expression>
-	<!-- ratings of the spotlight item / the playing video, from the TMDb cache (scripts/district_home.py) -->
 	<expression name="VidInfo_RHeroList_Def">$EXP[VidInfo_RatingsOn] + !String.IsEmpty(Window(Home).Property(district.rt.tmdb_id)) + [[$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(district.rt.src),hero)] | [$EXP[VidInfo_RCard] + String.IsEqual(Window(Home).Property(district.rt.src),hero)] | [$EXP[VidInfo_RLib] + String.IsEqual(Window(Home).Property(district.rt.src),lib)] | [$EXP[VidInfo_ROSD] + String.IsEqual(Window(Home).Property(district.rt.src),player)]]</expression>
 	<expression name="VidInfo_RHeroList">Control.IsVisible(69902)</expression>
-	<!-- Video OSD, title not in the TMDb cache yet: read the hidden list 9102 directly (a script cannot read a
-	     dialog's list); scripts/district_home.py,player stores it in the cache when it can -->
+	<!-- not in the cache yet: read the hidden list 9102; district_home.py (player) stores it -->
 	<expression name="VidInfo_ROSDList_Def">$EXP[VidInfo_RatingsOn] + $EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + Integer.IsGreater(Container(9102).NumItems,0)</expression>
 	<expression name="VidInfo_ROSDList">Control.IsVisible(69903)</expression>
 	<expression name="VidInfo_RHeroFresh">$EXP[VidInfo_RHeroList] + [[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem]] | [$EXP[VidInfo_RHero] + String.IsEqual(Window(Home).Property(district.rt.tmdb_id),Container(9101).ListItem.UniqueID(tmdb))] | [$EXP[VidInfo_RItem] + $EXP[VidInfo_RCardIs]]]</expression>
 	<expression name="VidInfo_RHeroAw">$EXP[VidInfo_RatingsOn] + [[$EXP[VidInfo_RHero] + [String.IsEqual(Window(Home).Property(district.heroaw.tmdb_id),Container(9101).ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(district.heroaw.tmdb_id),Window(Home).Property(district.rt.tmdb_id))]]] | [$EXP[VidInfo_RItem] + [String.IsEqual(Window(Home).Property(district.heroaw.tmdb_id),ListItem.UniqueID(tmdb)) | [$EXP[VidInfo_RHeroList] + String.IsEqual(Window(Home).Property(district.heroaw.tmdb_id),Window(Home).Property(district.rt.tmdb_id))]]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.UniqueID(tmdb)) + String.IsEqual(Window(Home).Property(district.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]]</expression>
-	<!-- TMDb Helper's ratings of the focused item. Not for the Home spotlight: TMDb Helper names the new
-	     title before its ratings are there, so the row dropped the previous ratings and showed only the
-	     Kodi rating for a moment. The spotlight reads district_home.py's cache only (VidInfo_RHeroList),
-	     which writes a title's ratings all at once; the previous ones stay until then. -->
+	<!-- not for the spotlight: TMDb Helper names the new title before its ratings are there -->
 	<expression name="VidInfo_RatingsFresh_Def">$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + [String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_id),ListItem.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.title),ListItem.Title)]</expression>
 	<expression name="VidInfo_RatingsFresh">Control.IsVisible(69904)</expression>
-	<!-- ... or, while the new item is still loading, still the previous item's: its ratings stay until the new
-	     ones are there (no empty row while switching titles) -->
+	<!-- the previous item's ratings stay until the new ones are there -->
 	<expression name="VidInfo_RatingsCurrent_Def">$EXP[VidInfo_RatingsFresh] | [$EXP[VidInfo_RatingsOn] + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_id)) + $EXP[VidInfo_Online] + !String.IsEqual(Window(Home).Property(district.tmdb.timeout),ListItem.UniqueID(tmdb))]</expression>
 	<expression name="VidInfo_RatingsCurrent">Control.IsVisible(69905)</expression>
 	<expression name="VidInfo_Has_imdb_Def">!Skin.HasSetting(district.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.imdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]]</expression>
@@ -812,22 +754,15 @@
 		<value condition="!Skin.HasSetting(district.rating.hide.top250) + !$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + Integer.IsGreater(ListItem.Top250,0)">  #$INFO[ListItem.Top250]</value>
 	</variable>
 	<expression name="VidInfo_HeroHasRating">!String.IsEmpty(Container(9101).ListItem.Rating) + !String.IsEqual(Container(9101).ListItem.Rating,0.0) + !String.IsEqual(Container(9101).ListItem.Rating,0)</expression>
-	<!-- the Kodi (library) rating is there for this context -->
-	<!-- not a collection's in the library: Kodi has the average of its films, not the first one's -->
+	<!-- not a collection's: Kodi has the average of its films -->
 	<expression name="VidInfo_KodiHasValue">[[!$EXP[VidInfo_RHero] + !$EXP[VidInfo_ROSD] + ![$EXP[VidInfo_RLib] + String.IsEqual(ListItem.DBType,set)] + $EXP[VidView_HasRating]] | [$EXP[VidInfo_RHero] + $EXP[VidInfo_HeroHasRating]] | [$EXP[VidInfo_ROSD] + !String.IsEmpty(VideoPlayer.Rating) + !String.IsEqual(VideoPlayer.Rating,0.0) + !String.IsEqual(VideoPlayer.Rating,0)]]</expression>
-	<!-- Kodi knows it is connected to the internet -->
 	<expression name="VidInfo_Online">System.InternetState</expression>
-	<!-- TMDb has not answered yet for this item: the Kodi fallback waits instead of popping up for a moment.
-	     Never while offline, and not after a timeout / error: then the Kodi rating shows (also with the Kodi
-	     source switched off). Timeouts: scripts/district_home.py (spotlight, player) and district_studio.py
-	     (info page, library) set Window(Home).Property(district.tmdb.timeout) / clear the player token. -->
+	<!-- TMDb has not answered yet: the Kodi rating waits. Not while offline or after a timeout (district.tmdb.timeout, set by district_home.py and district_studio.py) -->
 	<expression name="VidInfo_TmdbPending">$EXP[DS_TMDbH] + [[$EXP[VidInfo_RHero] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_RItem] + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_Online] + [[$EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + !Integer.IsGreater(Container(9102).NumItems,0) + !String.IsEmpty(Window(Home).Property(district.player.token))] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RatingsFresh] + !String.IsEqual(Window(Home).Property(district.tmdb.timeout),ListItem.UniqueID(tmdb))]]]]</expression>
-	<!-- in the TMDb slot: the Kodi rating only when TMDb has no rating of its own (and the Kodi source is not shown by itself) -->
-	<!-- District: online ratings switched off (district.info.hide.ratings): on Home (spotlight, focused card), the info page, the library views and the video OSD the row
-	     stays with the Kodi rating alone, in the TMDb slot with the Kodi logo; no waiting for TMDb (its service is off) -->
+	<!-- in TMDb's place: the Kodi rating only when TMDb has none -->
+	<!-- online ratings switched off: the Kodi rating alone, no waiting for TMDb -->
 	<expression name="VidInfo_Has_kodi_Def">[!Skin.HasSetting(district.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.tmdb_rating))] + ![$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + !Skin.HasSetting(district.rating.show.kodi) + !$EXP[VidInfo_TmdbPending] + $EXP[VidInfo_KodiHasValue]] | [Skin.HasSetting(district.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(district.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow) | String.IsEqual(Container(9101).ListItem.DBType,episode)]] | [$EXP[VidInfo_RCard] + !Skin.HasSetting(district.home.hideratings)] | $EXP[VidInfo_RLib] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(district.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[DSOSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson]]] + $EXP[VidInfo_KodiHasValue]]</expression>
 	<expression name="VidInfo_Has_kodi">Control.IsVisible(69913)</expression>
-	<!-- the Kodi rating as a source of its own (off by default) -->
 	<variable name="VidInfo_KodiRating">
 		<value condition="$EXP[VidInfo_RHero]">$INFO[Container(9101).ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_ROSD]">$INFO[VideoPlayer.Rating]</value>
@@ -837,7 +772,6 @@
 		<value condition="$EXP[DS_RateColour]">district/ratings/color/</value>
 		<value>district/ratings/mono/</value>
 	</variable>
-	<!-- rating marks and values: DS_RateInk everywhere, without a colour of its own as the info chips -->
 	<variable name="VidInfo_RatingTint">
 		<value condition="$EXP[DS_RateColour]">FFFFFFFF</value>
 		<value>$VAR[DS_RateInk]</value>
@@ -909,11 +843,11 @@
 	</variable>
 	<expression name="VidInfo_AwardShields">$EXP[VidInfo_Has_oscar] | $EXP[VidInfo_Has_globe] | $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_Has_emmy]</expression>
 	<expression name="VidInfo_RatingsLine1">$EXP[VidInfo_Has_kodi] | $EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250] | $EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_Has_popcorn]</expression>
-	<!-- Video OSD: always the playing video's, also while one of its cast has the focus; the page of a person opened from there has none -->
+	<!-- the Video OSD always shows the playing video's; a person's page has none -->
 	<expression name="VidInfo_RatingsRow">[!$EXP[VidInfo_IsPerson] | [Window.IsVisible(videoosd) + !$EXP[VidInfo_IsInfoPage]]] + [$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
 	<expression name="VidInfo_HasMedia">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_HasAtmos]</expression>
-	<!-- the chips of the info page: shown under exactly the conditions of Home's spotlight (Includes_Home.xml, Home_HeroFace) -->
+	<!-- keep in step with Home's spotlight (Home_HeroFace) -->
 	<expression name="VidInfo_Chip_res">!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
 	<expression name="VidInfo_Chip_hdr">!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
 	<expression name="VidInfo_Chip_audio">!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
@@ -926,7 +860,6 @@
 	<expression name="VidInfo_Chip_stars">Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]</expression>
 	<expression name="VidInfo_HasChips1">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_Chip_atmos]</expression>
 	<expression name="VidInfo_HasChips2">$EXP[VidInfo_Chip_runtime] | $EXP[VidInfo_Chip_age] | $EXP[VidInfo_Chip_year] | $EXP[VidInfo_Chip_genre] | $EXP[VidInfo_Chip_end] | $EXP[VidInfo_Chip_stars]</expression>
-	<!-- media + meta pills -->
 	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(district.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="VidMeta_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
@@ -934,9 +867,7 @@
 	<expression name="VidMeta_PMovies">$EXP[VidMeta_IsPerson] + Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0)</expression>
 	<expression name="VidMeta_PShows">$EXP[VidMeta_IsPerson] + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)</expression>
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
-	<!-- episodes: the air date takes the year slot (same place and look as the movie date) -->
-	<!-- the library's narrow card has room for the year only, not the date; the runtime in minutes beside a long genre, the
-	     end time or genre and stars; and the longest genres short -->
+	<!-- the library's narrow card: shorter texts -->
 	<expression name="VidMeta_Tight">$EXP[VidView_DetailOn] + !$EXP[VidMeta_EpBelow] + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction) | String.StartsWith(ListItem.Genre,Dokumentarfilm) | String.StartsWith(ListItem.Genre,Documentary) | String.StartsWith(ListItem.Genre,Action &amp; Adventure) | String.StartsWith(ListItem.Genre,Sci-Fi &amp; Fantasy) | String.StartsWith(ListItem.Genre,War &amp; Politics)]</expression>
 	<variable name="VidMeta_GenreLabel">
 		<value condition="$EXP[VidMeta_Tight] + String.StartsWith(ListItem.Genre,Action &amp; Adventure)">Action</value>
@@ -954,7 +885,6 @@
 		<value>$VAR[DS_YearLI]</value>
 	</variable>
 	<expression name="VidMeta_Premiered">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)</expression>
-	<!-- the library's card at the bottom left shows an episode's length and air date already (VidView_CardVal1, 3) -->
 	<expression name="VidMeta_EpBelow">String.IsEqual(ListItem.DBType,episode) + $EXP[VidView_DetailOn] + $EXP[VidView_FactsOn]</expression>
 	<expression name="VidMeta_Year">!Skin.HasSetting(district.hero.hide.year) + !$EXP[VidMeta_IsPerson] + ![$EXP[VidMeta_EpBelow] + $EXP[VidMeta_Premiered]] + [[!String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)] | $EXP[VidMeta_Premiered]]</expression>
 	<expression name="VidMeta_Age">!Skin.HasSetting(district.hero.hide.age) + $EXP[VidMeta_Default] + !String.IsEmpty(ListItem.MPAA) + !String.IsEqual(ListItem.MPAA,Rated)</expression>
@@ -962,17 +892,15 @@
 	<expression name="VidMeta_Genre">!Skin.HasSetting(district.hero.hide.genre) + !$EXP[VidMeta_IsPerson] + !String.IsEmpty(ListItem.Genre)</expression>
 	<expression name="VidMeta_End">!Skin.HasSetting(district.hero.hide.end) + !$EXP[VidMeta_IsPerson] + !String.IsEqual(ListItem.DBType,tvshow) + !String.IsEqual(ListItem.DBType,season) + [[!ListItem.IsFolder + ListItem.IsResumable] | Integer.IsGreater(ListItem.Duration(mins),0)]</expression>
 	<expression name="VidMeta_Episodes">String.IsEqual(ListItem.DBType,tvshow) + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>
-	<!-- not in the library's Rows, where it is in the show's row (VidView_EpKicker) -->
+	<!-- not in Rows, where it is in the show's row -->
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio) + !Control.IsVisible(509)</expression>
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidMeta_Stars">Skin.HasSetting(district.hero.show.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
 	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched] | $EXP[VidMeta_EpBelow]</expression>
-	<!-- a show or season in the narrow panel: its watched and unwatched episodes (without these counts how many it has) and the
-	     studio in a row of their own (it has no technology row) -->
+	<!-- a show or season: its watched and unwatched episodes, or how many it has -->
 	<expression name="VidMeta_Counts">[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.Property(WatchedEpisodes)) + !String.IsEmpty(ListItem.Property(UnWatchedEpisodes))</expression>
 	<expression name="VidMeta_ShowRow2">[$EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Counts]] + [$EXP[VidMeta_Stars] | $EXP[VidMeta_Year] | $EXP[VidMeta_Genre]] + !$EXP[VidInfo_HasMedia]</expression>
-	<!-- loading placeholder of a poster row: ten cards (the last one runs over the edge) with two text bars, as one static list (one layout
-	     of three images instead of 30 separate controls). Disabled: it never takes the focus -->
+	<!-- one static list instead of 30 controls; disabled, so it never takes the focus -->
 	<include name="VidInfo_SkeletonPosters">
 		<param name="w">168</param>
 		<param name="h">252</param>
@@ -1068,8 +996,6 @@
 		<param name="stars_ih">26</param>
 		<param name="stars_top">5</param>
 		<definition>
-			<!-- the library's info lines: the badges of Home and the info page in the same order and with the same switches
-			     (district.pill.*, district.pill2.*, district.hero.hide.*), technology on top; only the sound names are short -->
 			<control type="grouplist">
 				<include condition="$PARAM[ghost]">Anim_Ghost</include>
 				<width>$PARAM[width]</width>
@@ -1143,7 +1069,6 @@
 					<param name="vis_genre" value="$EXP[VidMeta_Genre]"/>
 					<param name="vis_end" value="$EXP[VidMeta_End]"/>
 				</include>
-				<!-- an episode in the library's narrow panel: watched or not -->
 				<include content="DS_BadgeGlass">
 					<param name="size" value="$PARAM[size]"/>
 					<param name="label" value="[UPPERCASE]$LOCALIZE[31301][/UPPERCASE]"/>
@@ -1217,7 +1142,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- buttons -->
 	<expression name="VidInfo_ShowResume">Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowPlay">!Control.IsEnabled(9) + !$EXP[VidView_IsFolderType] + !$EXP[VidInfo_IsPerson]</expression>
 	<expression name="VidInfo_ShowTrailer">$EXP[ShowTrailerButton] + !String.IsEmpty(ListItem.Trailer)</expression>
@@ -1357,7 +1281,6 @@
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
 				<include content="VidInfo_ButtonNav">
-					<!-- the first of the row: on to the last one, "More" -->
 					<param name="left1" value="9010"/>
 					<param name="left1_if" value="true"/>
 					<param name="right1" value="$PARAM[right1]"/>
@@ -1427,17 +1350,11 @@
 			</control>
 		</definition>
 	</include>
-	<!-- page sections -->
-	<!-- opened over the Video OSD and about the very film or episode that plays: no buttons (play, trailer, more). The plot takes their
-	     place (VidInfo_InRows). Another film, opened from a person there, keeps them -->
+	<!-- over the Video OSD and about the playing title: no buttons -->
 	<expression name="VidInfo_IsPlaying">Window.IsVisible(videoosd) + !$EXP[VidInfo_IsPerson] + !String.IsEmpty(VideoPlayer.Title) + String.IsEqual(ListItem.Title,VideoPlayer.Title)</expression>
-	<!-- the buttons: always there (but for the row behind "More", 9100, in their place), or with "Always show the buttons" off
-	     (district.hero.nobuttons) only while they have the focus -->
 	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | [!Skin.HasSetting(district.hero.nobuttons) + !ControlGroup(9100).HasFocus()]</expression>
-	<!-- all the buttons with their words: the focus is on one of them (also while the row behind "More" takes their place, so that they
-	     stand there at once when it goes), else only the first one -->
 	<expression name="VidInfo_ButtonsOpen">ControlGroup(9000).HasFocus() | ControlGroup(9100).HasFocus()</expression>
-	<!-- the first button (resume, play or browse, never two of them) with the focus -->
+	<!-- the first button: resume, play or browse, never two of them -->
 	<expression name="VidInfo_FirstLit">Control.HasFocus(9) | Control.HasFocus(8) | Control.HasFocus(9012)</expression>
 	<variable name="VidInfo_FirstWord">
 		<value condition="$EXP[VidView_IsFolderType]">$LOCALIZE[31670]</value>
@@ -1448,7 +1365,7 @@
 		<value condition="$EXP[VidView_IsFolderType]">district/icons/36/folder.png</value>
 		<value>district/icons/36/play.png</value>
 	</variable>
-	<!-- up from the rows and on from the last one: always to the first button; 9000 alone would go to the one used last -->
+	<!-- always to the first button: 9000 alone would go to the one used last -->
 	<include name="VidInfo_UpToButtons">
 		<definition>
 			<onup condition="[$PARAM[when]] + Control.IsVisible(9)">9</onup>
@@ -1465,11 +1382,8 @@
 			<ondown condition="[$PARAM[when]] + !Control.IsVisible(9) + !Control.IsVisible(8) + !Control.IsVisible(9012)">9000</ondown>
 		</definition>
 	</include>
-	<!-- four lines of plot beside the buttons, else five -->
 	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</expression>
-	<!-- the longer plot in two pieces, the same text twice: above the seam what stands there already, below it the lines that are
-	     new and fade in. Each piece is a grouplist, which cuts off at its box; both texts scroll in step. seam: between two lines
-	     (40.3 to 41 px each), rest: h less seam -->
+	<!-- the same text in two pieces: the lines below the seam fade in. seam: between two lines, rest: h less seam -->
 	<include name="VidInfo_PlotMore">
 		<definition>
 			<control type="grouplist">
@@ -1494,8 +1408,7 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- when the ratings have made room (300 ms, half of the way after 150). On the piece, not on the text: the texts of both
-				     pieces are shown and hidden in the same moment, so they scroll in step -->
+				<!-- on the piece, not on the text, so both scroll in step -->
 				<animation effect="fade" start="0" end="100" time="260" delay="150" tween="sine" easing="inout" condition="$PARAM[when]">Conditional</animation>
 				<include content="VidInfo_PlotMoreText">
 					<param name="top" value="-$PARAM[seam]"/>
@@ -1505,8 +1418,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the condition is the text's own, not that of a group around it: Kodi only takes a scrolled text back to its first line when
-	     it is hidden itself. The same animation in both pieces: the texts have to start and stop in the same moment -->
+	<!-- the condition is the text's own: only then Kodi takes a scrolled text back to its first line -->
 	<include name="VidInfo_PlotMoreText">
 		<definition>
 			<control type="grouplist">
@@ -1540,8 +1452,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a badge with an icon at its start, in a list with usecontrolcoords and a gap of 11: the icon is an item of its own before the
-	     badge, which stands 34 (11 + 12 and the gap) back over it; the label starts with hard spaces as room for it -->
+	<!-- the icon is an item of its own before the badge; hard spaces in the label make room for it -->
 	<include name="VidInfo_PersonIconBadge">
 		<definition>
 			<control type="image">
@@ -1567,8 +1478,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the biography of a person page: h px high, long px while the button is gone. Then in two pieces as VidInfo_PlotMore: the lines
-	     that were there stay, those below (from seam on, rest px) fade in -->
+	<!-- h px high, long px while the button is gone; in two pieces as VidInfo_PlotMore -->
 	<include name="VidInfo_PersonBio">
 		<definition>
 			<control type="textbox">
@@ -1641,7 +1551,6 @@
 			<width>vi_width</width>
 			<height>520</height>
 			<control type="group">
-				<!-- ends where the faces of the title pages' buttons end (694) -->
 				<left>-40</left>
 				<top>88</top>
 				<width>404</width>
@@ -1707,7 +1616,7 @@
 					<textcolor>00ffffff</textcolor>
 					<label>$VAR[Plot_Total_Info]</label>
 				</control>
-				<!-- these measure the title: one / two lines of 64, two of 45, two of 37 (as Home_HeroTitle) -->
+				<!-- these measure the title: one / two lines of 64, two of 45, two of 37 -->
 				<control type="textbox" id="7791">
 					<left>0</left>
 					<top>0</top>
@@ -1744,7 +1653,7 @@
 					<textcolor>00ffffff</textcolor>
 					<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
 				</control>
-				<!-- a single word that is too wide does not wrap: then the label is wider than this list (HasNext) -->
+				<!-- a single word that is too wide does not wrap: HasNext tells -->
 				<control type="grouplist" id="7788">
 					<left>0</left>
 					<top>0</top>
@@ -1763,8 +1672,6 @@
 					<param name="label" value="$VAR[VidInfo_Title]"/>
 					<param name="logo" value="!$EXP[VidInfo_IsPerson]"/>
 				</include>
-				<!-- two lines of badges, size and gaps of the info lines of the title pages: day of birth (star) and, for who has died, day of death
-				     (cross), the last of them with the age; below films, series (and the department TMDb knows the person for, when it is not acting) -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>128</top>
@@ -1822,9 +1729,7 @@
 						<param name="visible" value="$EXP[VidMeta_PCrew]"/>
 					</include>
 				</control>
-				<!-- biography down to the button: starts higher without places and without the first line of badges, lower with each more line the
-				     places take; one line less under a name of two lines. While the button is gone (VidInfo_PersonLong) down to the end of
-				     the portrait. A line is 35.75 px; the boxes end right below their last one, or the next would show its accents -->
+				<!-- a line is 35.75 px; the boxes end right below their last one, else the next would show its accents -->
 				<include content="VidInfo_PersonBio">
 					<param name="top" value="126"/>
 					<param name="h" value="359"/>
@@ -1905,7 +1810,7 @@
 					<param name="rest" value="73"/>
 					<param name="when" value="!$EXP[VidInfo_PersonNameShort] + [$EXP[VidInfo_PersonHasPlaces]] + $EXP[VidInfo_PersonLineThree]"/>
 				</include>
-				<!-- these measure the places: more than one line, more than two (VidInfo_PersonLineTwo, VidInfo_PersonLineThree) -->
+				<!-- these measure the places: more than one line, more than two -->
 				<control type="textbox" id="7799">
 					<left>0</left>
 					<top>0</top>
@@ -1926,7 +1831,6 @@
 					<label>$VAR[VidInfo_PersonPlaces]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
-				<!-- where born and where died: up to three lines -->
 				<control type="textbox">
 					<left>0</left>
 					<top>226</top>
@@ -1938,7 +1842,7 @@
 					<label>$VAR[VidInfo_PersonPlaces]</label>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
 				</control>
-				<!-- as wide as the info lines: a grouplist cuts off what is wider -->
+				<!-- a grouplist cuts off what is wider -->
 				<control type="grouplist">
 					<left>0</left>
 					<top>-16</top>
@@ -1948,8 +1852,7 @@
 					<align>top</align>
 					<itemgap>0</itemgap>
 					<visible>!$EXP[VidInfo_IsPerson]</visible>
-					<!-- clearlogo where Home's is (680 x 150, 66 from the top edge of the screen; Home_HeroTitle), also 46 lower with
-					     only one info line (42 without any). A title without a logo: the fonts and places of Home's with the focus on the spotlight -->
+					<!-- at the same places as on Home (Home_HeroTitle) -->
 					<control type="image">
 						<width>640</width>
 						<height>30</height>
@@ -1987,7 +1890,6 @@
 						<width>720</width>
 						<height>180</height>
 						<visible>!$EXP[DS_LogoPage]</visible>
-						<!-- with one info line only 28 lower than with two, as on Home (the room above is 46, without any 42) -->
 						<animation effect="slide" start="0,0" end="0,-18" time="0" condition="[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,-14" time="0" condition="![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]">Conditional</animation>
 						<control type="textbox">
@@ -2023,21 +1925,20 @@
 						<control type="textbox">
 							<left>0</left>
 							<top>41</top>
-							<!-- only two lines: half a line lower, so they stay in the middle -->
 							<animation effect="slide" start="0,0" end="0,19" time="0" condition="!Integer.IsGreater(Container(7794).NumPages,1)">Conditional</animation>
 							<width>720</width>
 							<height>124</height>
 							<font>title_37</font>
 							<textcolor>$VAR[DS_Ink]</textcolor>
 							<label>[UPPERCASE]$VAR[VidInfo_Title][/UPPERCASE]</label>
-							<!-- three lines at most: a longer title scrolls -->
+							<!-- a longer title scrolls -->
 							<autoscroll delay="3000" time="2500" repeat="6000">true</autoscroll>
 							<visible>!$EXP[DS_LogoPage] + [[!Integer.IsGreater(Container(7791).NumPages,1) + Container(7788).HasNext] | Integer.IsGreater(Container(7795).NumPages,1)] + Integer.IsGreater(Container(7792).NumPages,1)</visible>
 						</control>
 					</control>
 					<include content="DS_GapIf"><param name="h" value="20"/><param name="when" value="true"/></include>
 					<include content="DS_GapIf"><param name="h" value="4"/><param name="when" value="$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]"/></include>
-					<!-- the two info lines of Home's spotlight (Home_HeroFace), same order, switches, conditions and measures (110 in all, with the 4 above) -->
+					<!-- keep in step with Home's spotlight (Home_HeroFace) -->
 					<control type="grouplist">
 						<width>1680</width>
 						<height>36</height>
@@ -2076,7 +1977,6 @@
 					</control>
 					<include content="DS_GapIf"><param name="h" value="24"/><param name="when" value="$EXP[VidInfo_HasChips1]"/></include>
 					<include content="DS_GapIf"><param name="h" value="24"/><param name="when" value="![$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]"/></include>
-					<!-- slogan and plot: font and colour of Home's spotlight (Home_HeroFace); 40 px a line + 6 -->
 					<control type="label">
 						<width>720</width>
 						<height>34</height>
@@ -2088,7 +1988,6 @@
 						<visible>$EXP[VidInfo_HasTag]</visible>
 					</control>
 					<include content="DS_GapIf"><param name="h" value="8"/><param name="when" value="$EXP[VidInfo_HasTag]"/></include>
-					<!-- four lines, as Home with the focus on the spotlight; five without info lines -->
 					<control type="group">
 						<width>720</width>
 						<height>288</height>
@@ -2130,8 +2029,6 @@
 								<param name="set" value="Info"/>
 							</include>
 						</control>
-						<!-- while the buttons are gone (focus in the rows): two lines more, without ratings and without a slogan one more each. The
-						     lines that were there stay, those below fade in -->
 						<include content="VidInfo_PlotMore">
 							<param name="h" value="246"/>
 							<param name="seam" value="160"/>
@@ -2183,9 +2080,7 @@
 					</control>
 				</control>
 			</control>
-			<!-- ratings bottom left, under the poster (like the home hero) -->
 			<control type="grouplist">
-				<!-- as high as Home's with the spotlight focused. While the buttons are gone (focus in the rows) a line (40) lower when the plot takes its fifth line, two with its sixth (without a slogan: sixth, seventh) -->
 				<animation effect="slide" start="0,0" end="0,40" time="300" tween="sine" easing="inout" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="0,40" time="300" tween="sine" easing="inout" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]">Conditional</animation>
 				<left>-40</left>
@@ -2239,9 +2134,8 @@
 					<param name="n" value="14"/>
 				</include>
 			</control>
-			<!-- person pages: OK opens the biography (full text viewer). The only button, so it always shows its word (Includes_TitleButtons) -->
+			<!-- opens the whole biography -->
 			<control type="group">
-				<!-- as high as the buttons of the title pages (9000) -->
 				<left>408</left>
 				<top>605</top>
 				<width>600</width>
@@ -2289,14 +2183,13 @@
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(61)</onclick>
-					<!-- its own, not only that of the group: Control.IsVisible(9002) asks the button alone (VidInfo_Up_…, district_studio.py) -->
+					<!-- its own, not only that of the group: Control.IsVisible(9002) asks the button alone -->
 					<visible>$EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.Plot)</visible>
 				</control>
 			</control>
 			<include>VidInfo_Buttons</include>
 		</control>
 	</include>
-	<!-- what is seen of the buttons (Includes_TitleButtons); the row behind "More" (9100) takes their place -->
 	<include name="VidInfo_Buttons">
 		<control type="group">
 			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="out" condition="$EXP[VidInfo_FirstLand]">Conditional</animation>
@@ -2308,7 +2201,6 @@
 			<top>605</top>
 			<width>1284</width>
 			<height>101</height>
-			<!-- the buttons without the focus -->
 			<control type="grouplist">
 				<left>-1</left>
 				<width>1284</width>
@@ -2321,7 +2213,6 @@
 				<include content="TitleBtn_Open"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="label" value="$LOCALIZE[31229]"/><param name="open" value="$EXP[VidInfo_ButtonsOpen]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
 				<include content="TitleBtn_Open"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="label" value="$LOCALIZE[31206]"/><param name="open" value="$EXP[VidInfo_ButtonsOpen]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(9010)"/></include>
 			</control>
-			<!-- the word of the first one alone, while the focus is in the rows -->
 			<control type="grouplist">
 				<width>1284</width>
 				<height>101</height>
@@ -2331,7 +2222,6 @@
 				<include content="Anim_TitleBtnMix"><param name="on" value="![$EXP[VidInfo_ButtonsOpen]]"/></include>
 				<include content="TitleBtn_Word"><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
 			</control>
-			<!-- the word with the focus -->
 			<control type="grouplist">
 				<width>1284</width>
 				<height>101</height>
@@ -2345,7 +2235,6 @@
 			</control>
 		</control>
 		<control type="grouplist" id="9000">
-			<!-- over a landscape row (28 lower) 14 lower, in the middle between ratings and row title; the row behind "More" (9100) as well -->
 			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="out" condition="$EXP[VidInfo_FirstLand]">Conditional</animation>
 			<!-- vi_margin - 44 + 4 (the empty edge of the symbols) = 80 -->
 			<left>-44</left>
@@ -2360,7 +2249,7 @@
 			<include>VidInfo_DownRows</include>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
-			<!-- holds the focus while there are no buttons, so that Down and Up work as with them -->
+			<!-- holds the focus while there are no buttons -->
 			<control type="button" id="9099">
 				<width>1</width>
 				<height>1</height>
@@ -2449,7 +2338,6 @@
 				<param name="left3_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidInfo_ShowPlay]"/>
 				<param name="left4" value="9012"/>
 				<param name="left4_if" value="![$EXP[VidInfo_AnyTrailer]] + $EXP[VidView_IsFolderType]"/>
-				<!-- the last one: on to the first -->
 				<param name="right1" value="9"/>
 				<param name="right1_if" value="$EXP[VidInfo_ShowResume]"/>
 				<param name="right2" value="8"/>
@@ -2605,9 +2493,7 @@
 			<label>$INFO[Container(9458).ListItemAbsolute(8).Label]</label>
 		</control>
 	</include>
-	<!-- TMDb credits (items outside the library): the department lists, filtered by job (Label2);
-	     writers without the source credits (characters, comic book, novel), every name once: compared
-	     with the hidden labels of VidInfo_CrNames, as Kodi takes the focused item of a list as the second value -->
+	<!-- filtered by job (Label2), every name once. Compared with hidden labels (VidInfo_CrNames): as a second value Kodi takes the focused item of a list -->
 	<expression name="VidInfo_CrDir_any">[!String.IsEmpty(Container(9457).ListItemAbsolute(0).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(1).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(1).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(2).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(2).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(3).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(3).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(4).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(4).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(5).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(5).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(6).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(6).Label2,Director)]] | [!String.IsEmpty(Container(9457).ListItemAbsolute(7).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(7).Label2,Director)]]</expression>
 	<expression name="VidInfo_CrDir_0">!String.IsEmpty(Container(9457).ListItemAbsolute(0).Label) + [String.StartsWith(Container(9457).ListItemAbsolute(0).Label2,Director)]</expression>
 	<variable name="VidInfo_CrDir_v0">
@@ -2705,13 +2591,13 @@
 		<value condition="!String.IsEmpty(ListItem.Director)">$INFO[ListItem.Director]</value>
 		<value>$VAR[VidInfo_CrDir_v0]$VAR[VidInfo_CrDir_v1]$VAR[VidInfo_CrDir_v2]$VAR[VidInfo_CrDir_v3]$VAR[VidInfo_CrDir_v4]$VAR[VidInfo_CrDir_v5]$VAR[VidInfo_CrDir_v6]$VAR[VidInfo_CrDir_v7]</value>
 	</variable>
-	<!-- director / writer: one person only (first of the library label, see district_studio.py; first TMDb match) -->
+	<!-- only the first person -->
 	<variable name="VidInfo_FactWriter">
 		<value condition="!String.IsEmpty(ListItem.Writer) + String.IsEqual(Window(Home).Property(district.writer.src),ListItem.Writer) + !String.IsEmpty(Window(Home).Property(district.writer.first))">$INFO[Window(Home).Property(district.writer.first)]</value>
 		<value condition="!String.IsEmpty(ListItem.Writer)">$INFO[ListItem.Writer]</value>
 		<value>$VAR[VidInfo_CrWri_v0]$VAR[VidInfo_CrWri_v1]$VAR[VidInfo_CrWri_v2]$VAR[VidInfo_CrWri_v3]$VAR[VidInfo_CrWri_v4]$VAR[VidInfo_CrWri_v5]$VAR[VidInfo_CrWri_v6]$VAR[VidInfo_CrWri_v7]$VAR[VidInfo_CrWri_v8]$VAR[VidInfo_CrWri_v9]</value>
 	</variable>
-	<!-- the row behind "More": which entries there are, and (MoreFrom…) the focus is on this one or further right -->
+	<!-- which entries there are; MoreFrom...: the focus is on this one or further right -->
 	<expression name="VidInfo_More443">!String.IsEmpty(ListItem.SetID)</expression>
 	<expression name="VidInfo_More9017">$EXP[DS_TMDbH] + [[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !$EXP[VidInfo_IsPerson]]</expression>
 	<expression name="VidInfo_More9018">$EXP[DS_TMDbH] + [String.IsEqual(ListItem.DBType,tvshow) + !Integer.IsGreater(ListItem.DBID,0) + !String.IsEmpty(ListItem.UniqueID(tmdb))]</expression>
@@ -3073,10 +2959,9 @@
 				<param name="onclick" value="Dialog.Close(all,true)"/>
 				<param name="onclick2" value="$VAR[VidInfo_CollectionAction]"/>
 				<param name="visible" value="$EXP[VidInfo_More443]"/>
-				<!-- endless: the first and the last one lead to each other; Kodi goes on past those that are not there -->
+				<!-- Kodi goes on past those that are not there -->
 				<onleft>9021</onleft>
 			</include>
-			<!-- TMDb Helper: choose a player (also for titles outside the library), the seasons of a show outside the library -->
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9017"/>
 				<param name="onclick" value="$VAR[VidInfo_PlayWith]"/>
@@ -3118,7 +3003,6 @@
 				<param name="id" value="6"/>
 				<param name="visible" value="$EXP[VidInfo_More6]"/>
 			</include>
-			<!-- TMDb Helper actions: Trakt / list sync, artwork, refresh the cached details -->
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9019"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,sync_trakt,$VAR[VidInfo_ScriptIdent])"/>
@@ -3137,12 +3021,7 @@
 			</include>
 		</control>
 	</include>
-	<!-- The rows: places 1 to 8 of a film or show, 9 to 11 of a person. Which row stands in a place is chosen in the
-	     skin settings (Skin.String(district.info.order.<n>) / (district.info.porder.<n>), $EXP[DS_Info<n>_<row>] / $EXP[DS_InfoP<n>_<row>]);
-	     Kodi reads the window again when that changes, so it is fixed while the page is open. Ids by place <n>:
-	       6993<n> the group around its list (Up / Down go there), 6994<n> it can take the focus, 6995<n> the focus is there or further down
-	     and by row <k> (crew 1, set 2, recs 3, similar 4, videos 5, images 6, reviews 7, pmovies 8, ptv 9, pcrew 10, cast 11):
-	       6996<k> it stands above the focused row, 6997<k> its load step has come, 6998<k> the time its empty list shows to load -->
+	<!-- places 1 to 8 of a film or show, 9 to 11 of a person; what stands in them: $EXP[DS_Info<n>_<row>] / $EXP[DS_InfoP<n>_<row>]. Ids by place: 6993<n> the group around its list, 6994<n> it can take the focus, 6995<n> the focus is there or further down. By row (crew 1, set 2, recs 3, similar 4, videos 5, images 6, reviews 7, pmovies 8, ptv 9, pcrew 10, cast 11): 6996<k> above the focused row, 6997<k> its load step has come, 6998<k> its empty list shows to load -->
 	<expression name="VidInfo_Place1">Control.IsVisible(69941)</expression>
 	<expression name="VidInfo_Place2">Control.IsVisible(69942)</expression>
 	<expression name="VidInfo_Place3">Control.IsVisible(69943)</expression>
@@ -3154,8 +3033,7 @@
 	<expression name="VidInfo_Place9">Control.IsVisible(69949)</expression>
 	<expression name="VidInfo_Place10">Control.IsVisible(699410)</expression>
 	<expression name="VidInfo_Place11">Control.IsVisible(699411)</expression>
-	<!-- the topmost row there is shows landscape images (trailers, images, or a row of titles set to them): lower than posters, so it stands
-	     28 lower, as low as such a row further down (VidInfo_RowSink). Until a place is known: the first one chosen -->
+	<!-- the topmost row has landscape images, which are lower than posters -->
 	<expression name="VidInfo_LandAt1">[$EXP[DS_Info1_videos] + !Skin.HasSetting(district.info.hide.videos)] | [$EXP[DS_Info1_images] + !Skin.HasSetting(district.info.hide.images)] | [$EXP[DS_Info1_set] + !Skin.HasSetting(district.info.hide.set) + Skin.HasSetting(district.info.land.set)] | [$EXP[DS_Info1_recs] + !Skin.HasSetting(district.info.hide.recs) + Skin.HasSetting(district.info.land.recs)] | [$EXP[DS_Info1_similar] + !Skin.HasSetting(district.info.hide.similar) + Skin.HasSetting(district.info.land.similar)]</expression>
 	<expression name="VidInfo_LandAt2">[$EXP[DS_Info2_videos] + !Skin.HasSetting(district.info.hide.videos)] | [$EXP[DS_Info2_images] + !Skin.HasSetting(district.info.hide.images)] | [$EXP[DS_Info2_set] + !Skin.HasSetting(district.info.hide.set) + Skin.HasSetting(district.info.land.set)] | [$EXP[DS_Info2_recs] + !Skin.HasSetting(district.info.hide.recs) + Skin.HasSetting(district.info.land.recs)] | [$EXP[DS_Info2_similar] + !Skin.HasSetting(district.info.hide.similar) + Skin.HasSetting(district.info.land.similar)]</expression>
 	<expression name="VidInfo_LandAt3">[$EXP[DS_Info3_videos] + !Skin.HasSetting(district.info.hide.videos)] | [$EXP[DS_Info3_images] + !Skin.HasSetting(district.info.hide.images)] | [$EXP[DS_Info3_set] + !Skin.HasSetting(district.info.hide.set) + Skin.HasSetting(district.info.land.set)] | [$EXP[DS_Info3_recs] + !Skin.HasSetting(district.info.hide.recs) + Skin.HasSetting(district.info.land.recs)] | [$EXP[DS_Info3_similar] + !Skin.HasSetting(district.info.hide.similar) + Skin.HasSetting(district.info.land.similar)]</expression>
@@ -3168,8 +3046,7 @@
 	<expression name="VidInfo_LandAt10">[$EXP[DS_InfoP2_pmovies] + !Skin.HasSetting(district.info.hide.pmovies) + Skin.HasSetting(district.info.land.pmovies)] | [$EXP[DS_InfoP2_ptv] + !Skin.HasSetting(district.info.hide.ptv) + Skin.HasSetting(district.info.land.ptv)] | [$EXP[DS_InfoP2_pcrew] + !Skin.HasSetting(district.info.hide.pcrew) + Skin.HasSetting(district.info.land.pcrew)]</expression>
 	<expression name="VidInfo_LandAt11">[$EXP[DS_InfoP3_pmovies] + !Skin.HasSetting(district.info.hide.pmovies) + Skin.HasSetting(district.info.land.pmovies)] | [$EXP[DS_InfoP3_ptv] + !Skin.HasSetting(district.info.hide.ptv) + Skin.HasSetting(district.info.land.ptv)] | [$EXP[DS_InfoP3_pcrew] + !Skin.HasSetting(district.info.hide.pcrew) + Skin.HasSetting(district.info.land.pcrew)]</expression>
 	<expression name="VidInfo_FirstLand">[$EXP[VidInfo_Place1] + [$EXP[VidInfo_LandAt1]]] | [!$EXP[VidInfo_Place1] + $EXP[VidInfo_Place2] + [$EXP[VidInfo_LandAt2]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place3] + [$EXP[VidInfo_LandAt3]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place4] + [$EXP[VidInfo_LandAt4]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + $EXP[VidInfo_Place5] + [$EXP[VidInfo_LandAt5]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + $EXP[VidInfo_Place6] + [$EXP[VidInfo_LandAt6]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + $EXP[VidInfo_Place7] + [$EXP[VidInfo_LandAt7]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + $EXP[VidInfo_Place8] + [$EXP[VidInfo_LandAt8]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9] + [$EXP[VidInfo_LandAt9]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10] + [$EXP[VidInfo_LandAt10]]] | [!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11] + [$EXP[VidInfo_LandAt11]]] | [!$EXP[VidInfo_IsPerson] + !$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + [$EXP[VidInfo_LandAt1]]]</expression>
-	<!-- the row in place <n> stands below the focused one (from the buttons: below the first): it is not shown, or its title would look in
-	     at the bottom of the screen under a low row (landscape images, trailers, images, reviews) -->
+	<!-- the row in place n is below the focused one: hidden, else its title would look in at the bottom -->
 	<expression name="VidInfo_Below1">false</expression>
 	<expression name="VidInfo_Below2">!Control.IsVisible(69952) + [$EXP[VidInfo_Place1]]</expression>
 	<expression name="VidInfo_Below3">!Control.IsVisible(69953) + [$EXP[VidInfo_Place1] | $EXP[VidInfo_Place2]]</expression>
@@ -3192,7 +3069,6 @@
 	<expression name="VidInfo_Above_pmovies">Control.IsVisible(69968)</expression>
 	<expression name="VidInfo_Above_ptv">Control.IsVisible(69969)</expression>
 	<expression name="VidInfo_Above_pcrew">Control.IsVisible(699610)</expression>
-	<!-- Down from the buttons and cards above the rows -->
 	<include name="VidInfo_DownRows">
 		<definition>
 			<ondown condition="$EXP[VidInfo_Place1]">69931</ondown>
@@ -3208,7 +3084,6 @@
 			<ondown condition="!$EXP[VidInfo_Place1] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
 		</definition>
 	</include>
-	<!-- Down from place n -->
 	<include name="VidInfo_Down_1">
 		<definition>
 			<ondown condition="$EXP[VidInfo_Place2]">69932</ondown>
@@ -3352,7 +3227,6 @@
 			<ondown condition="!$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
-	<!-- Up from place n -->
 	<include name="VidInfo_Up_1">
 		<definition>
 			<onup condition="Control.IsVisible(9002)">9002</onup>
@@ -3496,7 +3370,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- place n shows its row (what = Row) or sets its flags (what = Flags) -->
+	<!-- what = Row shows the row, what = Flags sets its flags -->
 	<include name="VidInfo_TitlePlace">
 		<definition>
 			<include content="VidInfo_Place$PARAM[what]_cast" condition="$EXP[DS_Info$PARAM[n]_cast]">
@@ -3749,7 +3623,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- worked out once per frame at the top of the page, as VidInfo_RatingFlags; from the last place up: a place reads the one below it -->
+	<!-- worked out once per frame, from the last place up: a place reads the one below it -->
 	<include name="VidInfo_Flags">
 		<control type="group">
 			<width>0</width>
@@ -3830,7 +3704,7 @@
 			</include>
 		</control>
 	</include>
-	<!-- on the group of a row: gone while it stands below the focused one, there again while the page slides (VidInfo_RowSlide) -->
+	<!-- gone while it is below the focused row -->
 	<include name="VidInfo_RowBelow">
 		<definition>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" condition="$EXP[VidInfo_Below$PARAM[n]]">Conditional</animation>
@@ -3855,9 +3729,7 @@
 			</include>
 		</definition>
 	</include>
-	<!-- a row lower than one of posters stands y lower while it has the focus, so it ends about as near to the bottom of the screen: the text under
-	     landscape cards 8 above where that of posters is, cards without text (images, reviews) 58 above the edge. Not the topmost row: the
-	     buttons are right above it -->
+	<!-- a row lower than one of posters moves down by y while it has the focus. Not the topmost row -->
 	<include name="VidInfo_RowSink">
 		<definition>
 			<animation type="Conditional" condition="[$PARAM[focus]] + [$EXP[VidInfo_BelowFirst]]" reversible="true">
@@ -3866,7 +3738,7 @@
 		</definition>
 	</include>
 	<include name="VidInfo_RowsScroll">
-		<!-- one slide per row above the focused one, as high as that row; the order of the rows does not matter here -->
+		<!-- one slide per row above the focused one, as high as that row -->
 		<include content="VidInfo_RowSlide">
 			<param name="row" value="cast"/>
 			<param name="y" value="431"/>
@@ -3905,7 +3777,6 @@
 		<include content="VidInfo_TitleRowSlide">
 			<param name="row" value="pcrew"/>
 		</include>
-		<!-- the rows lower than one of posters (VidInfo_RowSink) -->
 		<include content="VidInfo_RowSink">
 			<param name="focus" value="Control.HasFocus(9450)"/>
 			<param name="y" value="20"/>
@@ -3945,7 +3816,7 @@
 	</include>
 	<include name="VidInfo_Rows">
 		<control type="grouplist" id="9400">
-			<!-- a landscape row on top: lower; not once the focus is further down, there VidInfo_RowSink does it (same time and tween) -->
+			<!-- only while it is the topmost row; else VidInfo_RowSink does it -->
 			<animation effect="slide" start="0,0" end="0,28" time="320" tween="sine" easing="out" condition="[$EXP[VidInfo_FirstLand]] + ![$EXP[VidInfo_BelowFirst]]">Conditional</animation>
 			<description>full screen wide, so the card shadows are not clipped at the sides; each row sits 50 px down
 			     in its slot (top offset, usecontrolcoords), so a row scrolled to the top edge keeps a gap to the screen edge</description>
@@ -3957,10 +3828,7 @@
 			<itemgap>-40</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
 			<scrolltime tween="sine" easing="out">280</scrolltime>
-			<!-- row itemlayouts carry no infoupdate: their items do not change on their own, and a refresh of every
-			     item of every row each 100 ms made the page stutter while it slides (only 9470 keeps it: window properties) -->
-			<!-- title and cards where they are on Home (676 + 34, 676 + 78) (Home_CardHeader): the title's middle 30 above the cards, 2 more than there -->
-			<!-- the rows in the order chosen in the skin settings -->
+			<!-- no infoupdate: refreshing every item made the page stutter while it slides (only 9470 needs it) -->
 			<include content="VidInfo_TitlePlace">
 				<param name="what" value="Row"/>
 				<param name="n" value="1"/>
@@ -4010,9 +3878,7 @@
 			</include>
 		</control>
 	</include>
-	<!-- a row of films or shows: posters, or landscape images (district.info.land.<row>, Skin settings > Info page): 400 x 225 (as on Home)
-	     every 426 as the trailers. The conditions are of the includes: Kodi builds the page anew when one has changed.
-	     The page slides by the height of the row + 10 (VidInfo_TitleRowSlide) -->
+	<!-- posters or landscape images (district.info.land.<row>). The conditions are of the includes, so Kodi builds the page anew when one changes -->
 	<include name="VidInfo_RowHeight">
 		<definition>
 			<height>$PARAM[h]</height>
@@ -4140,8 +4006,7 @@
 	</include>
 	<include name="VidInfo_PlaceRow_cast">
 		<definition>
-			<!-- the group around both lists: a hidden group leaves its children as they were, so whether one of them shows is
-			     only certain together with 9407 (district_studio.py, row_visible) -->
+			<!-- whether one of the lists shows is only certain together with this group: a hidden group leaves its children as they were -->
 			<control type="group" id="9407">
 				<left>vi_margin</left>
 				<top>50</top>
@@ -4168,7 +4033,6 @@
 							<textcolor>$VAR[DS_Ink]</textcolor>
 							<label>$LOCALIZE[31372]</label>
 						</control>
-						<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 						<control type="group">
 							<left>-58</left>
 							<top>58</top>
@@ -4200,7 +4064,7 @@
 							<onfocus condition="String.IsEmpty(Window(Home).Property(district.info.late))">SetProperty(district.info.late,1,home)</onfocus>
 							<include>VidInfo_Up_$PARAM[n]</include>
 							<include>VidInfo_Down_$PARAM[n]</include>
-							<!-- endless, as the rows on Home (own id = Kodi wraps around); all rows of films and shows -->
+							<!-- own id: Kodi goes on at the other end; the same in all rows -->
 							<onleft>9405</onleft>
 							<onright>9405</onright>
 							<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -4283,7 +4147,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31820]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4369,7 +4232,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$VAR[VidInfo_SetRowHeader]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4433,7 +4295,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31822]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4497,7 +4358,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31823]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4559,7 +4419,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31824]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4651,7 +4510,6 @@
 				</control>
 				<control type="group" id="6993$PARAM[n]">
 					<control type="list" id="9450">
-						<!-- 400 x 225 tiles every 426 px (26 gap) -->
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
@@ -4702,7 +4560,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31825]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4759,7 +4616,6 @@
 				</control>
 				<control type="group" id="6993$PARAM[n]">
 					<control type="list" id="9460">
-						<!-- 400 x 225 tiles every 426 px (26 gap) -->
 						<left>-58</left>
 						<top>58</top>
 						<width>1858</width>
@@ -4810,7 +4666,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31826]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4904,7 +4759,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31849]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -4931,7 +4785,7 @@
 						<include>VidInfo_Up_$PARAM[n]</include>
 						<include>VidInfo_Down_$PARAM[n]</include>
 						<onleft>9480</onleft>
-						<!-- at the last item: ask for the next page (descending order: one step per press) -->
+						<!-- at the last item: ask for the next page, one step per press -->
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.pmovies,home)</onright>
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.ptv,home)</onright>
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.pcrew,home)</onright>
@@ -4950,7 +4804,7 @@
 						<onright condition="Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),3) + Integer.IsGreater(Container(9480).NumItems,59)">SetProperty(district.lazy.pmovies,4,home)</onright>
 						<onright condition="Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),2) + Integer.IsGreater(Container(9480).NumItems,39)">SetProperty(district.lazy.pmovies,3,home)</onright>
 						<onright condition="[String.IsEmpty(Window(Home).Property(district.lazy.pmovies)) | Integer.IsEqual(Window(Home).Property(district.lazy.pmovies),1)] + Integer.IsGreater(Container(9480).NumItems,19)">SetProperty(district.lazy.pmovies,2,home)</onright>
-						<!-- all pages loaded: on to the first item (own id = Kodi wraps around); not while a page is loading -->
+						<!-- all pages loaded: on to the first item, but not while a page is loading -->
 						<onright condition="Container(9480).IsUpdating">noop</onright>
 						<onright condition="!Container(9480).IsUpdating + !$EXP[VidInfo_LazyMore_pmovies]">9480</onright>
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -5003,7 +4857,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31850]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -5030,7 +4883,7 @@
 						<include>VidInfo_Up_$PARAM[n]</include>
 						<include>VidInfo_Down_$PARAM[n]</include>
 						<onleft>9485</onleft>
-						<!-- at the last item: ask for the next page (descending order: one step per press) -->
+						<!-- at the last item: ask for the next page, one step per press -->
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.pmovies,home)</onright>
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.ptv,home)</onright>
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.pcrew,home)</onright>
@@ -5049,7 +4902,7 @@
 						<onright condition="Integer.IsEqual(Window(Home).Property(district.lazy.ptv),3) + Integer.IsGreater(Container(9485).NumItems,59)">SetProperty(district.lazy.ptv,4,home)</onright>
 						<onright condition="Integer.IsEqual(Window(Home).Property(district.lazy.ptv),2) + Integer.IsGreater(Container(9485).NumItems,39)">SetProperty(district.lazy.ptv,3,home)</onright>
 						<onright condition="[String.IsEmpty(Window(Home).Property(district.lazy.ptv)) | Integer.IsEqual(Window(Home).Property(district.lazy.ptv),1)] + Integer.IsGreater(Container(9485).NumItems,19)">SetProperty(district.lazy.ptv,2,home)</onright>
-						<!-- all pages loaded: on to the first item (own id = Kodi wraps around); not while a page is loading -->
+						<!-- all pages loaded: on to the first item, but not while a page is loading -->
 						<onright condition="Container(9485).IsUpdating">noop</onright>
 						<onright condition="!Container(9485).IsUpdating + !$EXP[VidInfo_LazyMore_ptv]">9485</onright>
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -5102,7 +4955,6 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$LOCALIZE[31851]</label>
 				</control>
-				<!-- loading: the shapes of the cards to come, pulsing (as on Home); the list can already take focus -->
 				<control type="group">
 					<left>-58</left>
 					<top>58</top>
@@ -5129,7 +4981,7 @@
 						<include>VidInfo_Up_$PARAM[n]</include>
 						<include>VidInfo_Down_$PARAM[n]</include>
 						<onleft>9490</onleft>
-						<!-- at the last item: ask for the next page (descending order: one step per press) -->
+						<!-- at the last item: ask for the next page, one step per press -->
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.pmovies,home)</onright>
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.ptv,home)</onright>
 						<onright condition="!$EXP[VidInfo_LazyThis]">ClearProperty(district.lazy.pcrew,home)</onright>
@@ -5148,7 +5000,7 @@
 						<onright condition="Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),3) + Integer.IsGreater(Container(9490).NumItems,59)">SetProperty(district.lazy.pcrew,4,home)</onright>
 						<onright condition="Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),2) + Integer.IsGreater(Container(9490).NumItems,39)">SetProperty(district.lazy.pcrew,3,home)</onright>
 						<onright condition="[String.IsEmpty(Window(Home).Property(district.lazy.pcrew)) | Integer.IsEqual(Window(Home).Property(district.lazy.pcrew),1)] + Integer.IsGreater(Container(9490).NumItems,19)">SetProperty(district.lazy.pcrew,2,home)</onright>
-						<!-- all pages loaded: on to the first item (own id = Kodi wraps around); not while a page is loading -->
+						<!-- all pages loaded: on to the first item, but not while a page is loading -->
 						<onright condition="Container(9490).IsUpdating">noop</onright>
 						<onright condition="!Container(9490).IsUpdating + !$EXP[VidInfo_LazyMore_pcrew]">9490</onright>
 						<onclick>Skin.SetBool(TMDbHelper.DirectCallAuto)</onclick>
@@ -5178,11 +5030,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- rating slots -->
-	<!-- the info page. A variable inside a variable works out its window conditions (VidInfo_RHeroList, VidInfo_RItem ...) for the
-	     window underneath, not for the page: a second title opened from an info page showed the ratings of the one on Home,
-	     and the place in the Top 250 was missing. So VidInfo_RLabel<n>, read by the label itself, asks for the page, and what it
-	     takes there (VidInfo_RPage<n>, VidInfo_RPg_*) only looks at TMDb Helper's properties and at the title of the page -->
+	<!-- a variable inside a variable asks the window underneath, not the page: so the label reads VidInfo_RLabel<n> itself, and what it takes there only looks at the page's title and TMDb Helper's properties -->
 	<variable name="VidInfo_RPg_top250">
 		<value condition="!Skin.HasSetting(district.rating.hide.top250) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">  #$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
 		<value condition="!Skin.HasSetting(district.rating.hide.top250)">$INFO[ListItem.Top250,  #]</value>
@@ -5214,7 +5062,7 @@
 		<value condition="Integer.IsLess(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),60)">popcorn_spilt.png</value>
 		<value>popcorn.png</value>
 	</variable>
-	<!-- value of one rating source on Home, in the library and in the OSD; VidInfo_RValue<n> picks the source of slot n -->
+	<!-- VidInfo_RValue<n> picks the source of place n -->
 	<variable name="VidInfo_RVal_imdb">
 		<value condition="$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.imdb_rating))">$INFO[Window(Home).Property(district.rt.imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
@@ -5296,7 +5144,7 @@
 	<expression name="VidInfo_RIs1_globe">String.IsEqual(Skin.String(district.rating.1),globe)</expression>
 	<expression name="VidInfo_RIs1_bafta">String.IsEqual(Skin.String(district.rating.1),bafta)</expression>
 	<expression name="VidInfo_RIs1_emmy">String.IsEqual(Skin.String(district.rating.1),emmy)</expression>
-	<!-- VidInfo_RShowFive<n>: the same for a row of 5 (the card in the library): the counters one lower -->
+	<!-- VidInfo_RShowFive<n>: the same for five places -->
 	<expression name="VidInfo_RShow1">[Control.IsVisible(69705)] | Control.IsVisible(69719) | [Control.IsVisible(69743) + !Control.IsVisible(69811)]</expression>
 	<expression name="VidInfo_RShowFive1">[Control.IsVisible(69705)] | Control.IsVisible(69719) | [Control.IsVisible(69743) + !Control.IsVisible(69810)]</expression>
 	<expression name="VidInfo_RAny1">$EXP[VidInfo_RIs1_imdb] + [$EXP[VidInfo_Has_imdb] | $EXP[VidInfo_Has_top250]] | $EXP[VidInfo_RIs1_tmdb] + [$EXP[VidInfo_Has_tmdb] | $EXP[VidInfo_Has_kodi]] | $EXP[VidInfo_RIs1_metacritic] + $EXP[VidInfo_Has_metacritic] | $EXP[VidInfo_RIs1_rottentomatoes] + $EXP[VidInfo_Has_rottentomatoes] | $EXP[VidInfo_RIs1_popcorn] + $EXP[VidInfo_Has_popcorn] | $EXP[VidInfo_RIs1_trakt] + $EXP[VidInfo_Has_trakt] | $EXP[VidInfo_RIs1_letterboxd] + $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_RIs1_metacriticuser] + $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_RIs1_rogerebert] + $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_RIs1_myanimelist] + $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_RIs1_oscar] + $EXP[VidInfo_Has_oscar] | $EXP[VidInfo_RIs1_globe] + $EXP[VidInfo_Has_globe] | $EXP[VidInfo_RIs1_bafta] + $EXP[VidInfo_Has_bafta] | $EXP[VidInfo_RIs1_emmy] + $EXP[VidInfo_Has_emmy]</expression>
@@ -6605,7 +6453,7 @@
 		<value>$VAR[DS_RateInk]</value>
 	</variable>
 	<include name="VidInfo_RatingSlot">
-		<!-- show: VidInfo_RShow, or VidInfo_RShowFive for 5 at most -->
+		<!-- show: VidInfo_RShow, or VidInfo_RShowFive for five at most -->
 		<param name="show">VidInfo_RShow</param>
 		<param name="gap">24</param>
 		<param name="icon">28</param>
@@ -6652,7 +6500,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the same as much larger as the 36 px badges are than the 28 px ones (DS_BadgeFaceBig): Home and the info page -->
 	<include name="VidInfo_RatingSlotBig">
 		<definition>
 			<include content="VidInfo_RatingSlot">
@@ -6672,8 +6519,6 @@
 		<param name="line2">$VAR[VidInfo_CastLine2]</param>
 		<param name="art">$VAR[VidInfo_CastArt]</param>
 		<param name="placeholder">!String.IsEqual(ListItem.DBType,movie) + String.IsEmpty(ListItem.Art(thumb))</param>
-		<!-- the card and where its two lines sit: 6 below the card, as on Home (Home_CardPoster). The player's rows
-		     (Includes_OSD_District.xml) keep 13 -->
 		<param name="w">146</param>
 		<param name="h">219</param>
 		<param name="mask">district/mask_poster_146x219.png</param>
@@ -6705,8 +6550,7 @@
 					<param name="art" value="$PARAM[art]"/>
 					<param name="mask" value="$PARAM[mask]"/>
 				</include>
-				<!-- a person without a photo: only a faint outline on the see-through tile, so a row of them stays in the
-				     background (the film icon above is left out, it lay under the person icon) -->
+				<!-- without a photo only a faint outline -->
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
@@ -6721,7 +6565,6 @@
 					<param name="visible" value="Control.HasFocus($PARAM[listid])"/>
 				</include>
 			</control>
-			<!-- moves down with the focused card (it grows), as on Home -->
 			<control type="group">
 				<animation effect="slide" start="0,0" end="0,$PARAM[textdown]" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[listid])">Conditional</animation>
 				<control type="label">
@@ -6773,7 +6616,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a person in the rows of the info page: nine in a row, 168 x 252 every 194 -->
 	<include name="VidInfo_PersonItem">
 		<param name="focused">false</param>
 		<param name="listid">50</param>
@@ -6825,7 +6667,6 @@
 					<param name="visible" value="Control.HasFocus($PARAM[listid])"/>
 				</include>
 			</control>
-			<!-- moves down with the focused card (it grows), as on Home -->
 			<control type="group">
 				<animation effect="slide" start="0,0" end="0,5" time="260" tween="sine" easing="inout" condition="$PARAM[focused] + Control.HasFocus($PARAM[listid])">Conditional</animation>
 				<control type="textbox">
@@ -6864,7 +6705,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- reviews row: up to 20 reviews fetched by scripts/district_studio.py (all languages, Kodi's first) -->
 	<include name="VidInfo_ReviewItems">
 		<content>
 			<item>
@@ -7043,7 +6883,6 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<!-- see-through, as the tile of a person without a photo (VidInfo_CastItem) -->
 					<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
 				</control>
 				<control type="label">
@@ -7087,14 +6926,13 @@
 					<left>24</left>
 					<top>82</top>
 					<width>408</width>
-					<!-- whole lines only: small_20 (Figtree) is 27 px a line, so 4 lines -->
+					<!-- whole lines only: 27 px each -->
 					<height>108</height>
 					<font>small_20</font>
 					<textcolor>$VAR[DS_Body]</textcolor>
 					<label>$INFO[ListItem.Property(text)]</label>
 					<visible>!String.IsEmpty(ListItem.Property(rating)) | !String.IsEmpty(ListItem.Property(date))</visible>
 				</control>
-				<!-- no rating / date line: the text moves up under the name (5 lines) -->
 				<control type="textbox">
 					<left>24</left>
 					<top>58</top>
@@ -7112,8 +6950,7 @@
 		</definition>
 	</include>
 	<include name="VidInfo_FullPlot">
-		<!-- full plot viewer: the card takes one of three heights (6 / 11 / 16 lines of district_plot_page), the smallest the plot fits in
-		     whole (measured by the invisible boxes 7861-7863); always centred -->
+		<!-- one of three heights, the smallest the plot fits in (measured by 7861-7863) -->
 		<control type="textbox" id="7861">
 			<left>0</left>
 			<top>0</top>
@@ -7178,7 +7015,6 @@
 				<visible>Integer.IsGreater(Container(7862).NumPages,1)</visible>
 				<include>DS_Card</include>
 			</control>
-			<!-- title, text and scrollbar: one set, moved to the card shown -->
 			<control type="group">
 				<left>300</left>
 				<top>150</top>
@@ -7215,7 +7051,7 @@
 					<height>1152</height>
 					<orientation>vertical</orientation>
 					<showonepage>true</showonepage>
-					<!-- only drawn when there is more than one page; stays focusable (the viewer's focus) -->
+					<!-- only drawn with more than one page, but always focusable -->
 					<visible allowhiddenfocus="true">Integer.IsGreater(Container(7863).NumPages,1)</visible>
 					<onleft>9002</onleft>
 					<onright>9002</onright>
@@ -7273,8 +7109,7 @@
 		</control>
 	</include>
 	<include name="VidInfo_ReviewViewer">
-		<!-- review viewer: the card takes one of three heights (6 / 11 / 16 lines of body_24), the smallest the text fits in
-		     whole (measured by the invisible boxes 7851-7853); one line less of header without rating and date; always centred -->
+		<!-- one of three heights, the smallest the text fits in (measured by 7851-7853) -->
 		<control type="textbox" id="7851">
 			<left>0</left>
 			<top>0</top>
@@ -7417,7 +7252,6 @@
 					<label>$INFO[Container(9470).CurrentItem]/$INFO[Container(9470).NumItems]  ·  $LOCALIZE[31831]</label>
 				</control>
 			</control>
-			<!-- header, text and scrollbar: one set, moved to the card shown -->
 			<control type="group">
 				<left>300</left>
 				<top>110</top>
@@ -7446,7 +7280,7 @@
 					<textcolor>$VAR[DS_Ink]</textcolor>
 					<label>$INFO[Container(9470).ListItem.Label]</label>
 				</control>
-				<!-- the fonts have no star glyph: the same star icon as the review card -->
+				<!-- the fonts have no star -->
 				<control type="image">
 					<left>60</left>
 					<top>150</top>
@@ -7487,7 +7321,7 @@
 						<pagecontrol>62</pagecontrol>
 						<label>$INFO[Container(9470).ListItem.Property(text)]</label>
 					</control>
-					<!-- only drawn when there is more than one page; stays focusable (the viewer's focus) -->
+					<!-- only drawn with more than one page, but always focusable -->
 					<control type="scrollbar" id="62">
 						<texturesliderbackground border="8" colordiffuse="$VAR[DS_Line]">district/track_8_2x.png</texturesliderbackground>
 						<texturesliderbar border="8" colordiffuse="$VAR[DS_ScrollOff]">district/track_8_2x.png</texturesliderbar>
@@ -7508,17 +7342,14 @@
 			</control>
 		</control>
 	</include>
-	<!-- one random picture per opening, of what the person is best known for (district_host.py, PersonFanart); nothing until it is drawn, so
-	     it never changes. Without the host: a fixed one -->
+	<!-- one picture per opening (district_host.py, PersonFanart); nothing until it is there, so it never changes -->
 	<variable name="VidInfo_PersonFanart">
 		<value condition="!String.IsEmpty(Window(Home).Property(district.personfanart))">$INFO[Window(Home).Property(district.personfanart)]</value>
 		<value condition="$EXP[DS_PyHostDown] + !String.IsEmpty(Container(9480).ListItemAbsolute(1).Art(fanart))">$INFO[Container(9480).ListItemAbsolute(1).Art(fanart)]</value>
 		<value condition="$EXP[DS_PyHostDown]">$INFO[Container(9480).ListItemAbsolute(2).Art(fanart)]</value>
 	</variable>
-	<!-- what a person page shows: the fanart of the title in focus in its rows (films, shows, behind the camera), else the
-	     picture of this opening. In the lower rows a title without fanart keeps that of the row above it, else of the first row:
-	     the first picture would flash up while the blurred art fades in -->
-	<!-- from which of the rows: the one in focus, else the one right above it with a fanart, else the one above that -->
+	<!-- the fanart of the focused title; one without fanart keeps that of the row above -->
+	<!-- which row it comes from: the one in focus, else the one above it with a fanart -->
 	<expression name="VidInfo_PersonArt9480">!String.IsEmpty(Container(9480).ListItem.Art(fanart)) + [Control.HasFocus(9480) | [Control.HasFocus(9485) + String.IsEmpty(Container(9485).ListItem.Art(fanart)) + [[$EXP[DS_InfoP2_ptv] + $EXP[DS_InfoP1_pmovies]] | [$EXP[DS_InfoP3_ptv] + $EXP[DS_InfoP2_pmovies]] | [$EXP[DS_InfoP3_ptv] + $EXP[DS_InfoP1_pmovies] + String.IsEmpty(Container(9490).ListItem.Art(fanart))]]] | [Control.HasFocus(9490) + String.IsEmpty(Container(9490).ListItem.Art(fanart)) + [[$EXP[DS_InfoP2_pcrew] + $EXP[DS_InfoP1_pmovies]] | [$EXP[DS_InfoP3_pcrew] + $EXP[DS_InfoP2_pmovies]] | [$EXP[DS_InfoP3_pcrew] + $EXP[DS_InfoP1_pmovies] + String.IsEmpty(Container(9485).ListItem.Art(fanart))]]]]</expression>
 	<expression name="VidInfo_PersonArt9485">!String.IsEmpty(Container(9485).ListItem.Art(fanart)) + [Control.HasFocus(9485) | [Control.HasFocus(9480) + String.IsEmpty(Container(9480).ListItem.Art(fanart)) + [[$EXP[DS_InfoP2_pmovies] + $EXP[DS_InfoP1_ptv]] | [$EXP[DS_InfoP3_pmovies] + $EXP[DS_InfoP2_ptv]] | [$EXP[DS_InfoP3_pmovies] + $EXP[DS_InfoP1_ptv] + String.IsEmpty(Container(9490).ListItem.Art(fanart))]]] | [Control.HasFocus(9490) + String.IsEmpty(Container(9490).ListItem.Art(fanart)) + [[$EXP[DS_InfoP2_pcrew] + $EXP[DS_InfoP1_ptv]] | [$EXP[DS_InfoP3_pcrew] + $EXP[DS_InfoP2_ptv]] | [$EXP[DS_InfoP3_pcrew] + $EXP[DS_InfoP1_ptv] + String.IsEmpty(Container(9480).ListItem.Art(fanart))]]]]</expression>
 	<expression name="VidInfo_PersonArt9490">!String.IsEmpty(Container(9490).ListItem.Art(fanart)) + [Control.HasFocus(9490) | [Control.HasFocus(9480) + String.IsEmpty(Container(9480).ListItem.Art(fanart)) + [[$EXP[DS_InfoP2_pmovies] + $EXP[DS_InfoP1_pcrew]] | [$EXP[DS_InfoP3_pmovies] + $EXP[DS_InfoP2_pcrew]] | [$EXP[DS_InfoP3_pmovies] + $EXP[DS_InfoP1_pcrew] + String.IsEmpty(Container(9485).ListItem.Art(fanart))]]] | [Control.HasFocus(9485) + String.IsEmpty(Container(9485).ListItem.Art(fanart)) + [[$EXP[DS_InfoP2_ptv] + $EXP[DS_InfoP1_pcrew]] | [$EXP[DS_InfoP3_ptv] + $EXP[DS_InfoP2_pcrew]] | [$EXP[DS_InfoP3_ptv] + $EXP[DS_InfoP1_pcrew] + String.IsEmpty(Container(9480).ListItem.Art(fanart))]]]]</expression>
@@ -7528,7 +7359,7 @@
 		<value condition="$EXP[VidInfo_PersonArt9490]">$INFO[Container(9490).ListItem.Art(fanart)]</value>
 		<value>$VAR[VidInfo_PersonFanart]</value>
 	</variable>
-	<!-- the same for the scripts (see DSPy_InfoFanart); while they run there is always the picture of this opening -->
+	<!-- for the scripts only, see DSPy_InfoFanart -->
 	<variable name="DSPy_PersonArt">
 		<value condition="true + [$EXP[VidInfo_PersonArt9480]]">$INFO[Container(9480).ListItem.Art(fanart)]</value>
 		<value condition="true + [$EXP[VidInfo_PersonArt9485]]">$INFO[Container(9485).ListItem.Art(fanart)]</value>
@@ -7595,14 +7426,12 @@
 		<value>$INFO[ListItem.Mpaa]</value>
 	</variable>
 	<expression name="VidInfo_NoVotes">[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0.0)]</expression>
-	<!-- the focus in the rows and the buttons gone: room for a longer plot -->
 	<expression name="VidInfo_InRows">[$EXP[VidInfo_IsPlaying]] | [Skin.HasSetting(district.hero.nobuttons) + !$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]]</expression>
-	<!-- focus below the topmost row there is: the page's art gives way to its blur -->
 	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
-	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
+	<!-- the name fits on one line (7701 measures it) -->
 	<expression name="VidInfo_PersonLineTwo">Integer.IsGreater(Container(7799).NumPages,1)</expression>
 	<expression name="VidInfo_PersonLineThree">Integer.IsGreater(Container(7789).NumPages,1)</expression>
-	<!-- the focus in the rows, with "Always show the buttons" off (Skin settings > Spotlight): no button, a longer biography -->
+	<!-- no button while the focus is in the rows: a longer biography -->
 	<expression name="VidInfo_PersonLong">Skin.HasSetting(district.hero.nobuttons) + ControlGroup(9400).HasFocus()</expression>
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>

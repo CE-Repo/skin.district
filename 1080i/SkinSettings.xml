@@ -3,7 +3,7 @@
 	<defaultcontrol always="true">9550</defaultcontrol>
 	<backgroundcolor>ff0e0e0e</backgroundcolor>
 	<onload>SetProperty(district.skincat,colours,home)</onload>
-	<!-- ratings: the chosen ones (6 at most) in the first places, awards last (once; again after a reset of the skin settings) -->
+	<!-- the chosen ratings in the first places, awards last (once, and again after a reset) -->
 	<onload condition="!Skin.HasSetting(district.rating.places)">RunScript(special://skin/scripts/district_slots.py,rating:migrate)</onload>
 	<!-- menu bar: no empty place before a taken one -->
 	<onload condition="$EXP[Dlg_NGap]">RunScript(special://skin/scripts/district_slots.py,menu:pack)</onload>
@@ -11,27 +11,24 @@
 	<onload condition="$EXP[Dlg_PGap] | [Skin.HasSetting(district.hero.show.stars) + $EXP[Dlg_PBSet4]]">RunScript(special://skin/scripts/district_slots.py,pill:pack)</onload>
 	<!-- info page: no empty place before a taken one -->
 	<onload condition="$EXP[Dlg_IGap]">RunScript(special://skin/scripts/district_slots.py,info:pack)</onload>
-	<!-- nothing here for TMDb Helper's focus monitor to look up -->
+	<!-- nothing to look up here for TMDb Helper -->
 	<onload>SetProperty(TMDbHelper.ServicePause,True)</onload>
-	<!-- TMDb Helper's image functions follow the settings, as in Home.xml: this window may close to a library page -->
+	<!-- as in Home.xml: this window may close to a library page -->
 	<onunload condition="$EXP[DS_TMDbH] + [$EXP[DS_LogoOn] | $EXP[DS_PlayerLogoOn]] + !Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.SetBool(TMDbHelper.EnableCrop)</onunload>
 	<onunload condition="!$EXP[DS_LogoOn] + !$EXP[DS_PlayerLogoOn] + Skin.HasSetting(TMDbHelper.EnableCrop)">Skin.Reset(TMDbHelper.EnableCrop)</onunload>
 	<onunload condition="$EXP[DS_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)||PicturePath,home)</onunload>
 	<onunload condition="$EXP[DS_TMDbH] + !$EXP[DS_FanartCycleOn]">SetProperty(TMDbHelper.Blur.SourceImage,Art(fanart)|Art(tvshow.fanart)|Property(fanart)||PicturePath,home)</onunload>
 	<onunload condition="$EXP[DS_TMDbH] + !Skin.HasSetting(TMDbHelper.EnableBlur)">Skin.SetBool(TMDbHelper.EnableBlur)</onunload>
-	<!-- online ratings only while the skin shows them -->
 	<onunload condition="$EXP[DS_TMDbH] + [Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(TMDbHelper.DisableRatings)]">Skin.SetBool(TMDbHelper.DisableRatings)</onunload>
 	<onunload condition="!Skin.HasSetting(district.info.hide.ratings) + Skin.HasSetting(TMDbHelper.DisableRatings)">Skin.Reset(TMDbHelper.DisableRatings)</onunload>
 	<controls>
 		<include>DS_Background</include>
-		<!-- the backdrop stays put while windows change; only the content fades (no black gap) -->
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
-			<!-- the name of the area, as in the other settings -->
 			<include content="DS_TopBar">
 				<param name="title" value="$VAR[Dlg_SkinTitle]"/>
 			</include>
-			<!-- the areas in a card of their own: as high as the card and the description below it together; the icon with the focus shows its first category, OK puts the whole area back to its defaults (district_reset.py) -->
+			<!-- the areas; OK puts the whole area back to its defaults (district_reset.py) -->
 			<control type="group" id="9535">
 				<left>page_margin</left>
 				<top>144</top>
@@ -40,7 +37,6 @@
 				<include content="DS_Card">
 					<param name="page" value="true"/>
 				</include>
-				<!-- the skin's logo, only to look at: always in the accent colour -->
 				<control type="image">
 					<left>20</left>
 					<top>20</top>
@@ -106,7 +102,6 @@
 					<param name="ondown" value="9542"/>
 					<param name="onclick" value="RunScript(special://skin/scripts/district_reset.py,area,player)"/>
 				</include>
-				<!-- an area of only one category -->
 				<include content="Dlg_SkinArea">
 					<param name="id" value="9542"/>
 					<param name="top" value="656"/>
@@ -140,7 +135,6 @@
 					<param name="ondown" value="9694"/>
 				</include>
 			</control>
-			<!-- the names of the categories in a card of their own, the page in the one below it; an area of only one category has no names: one card -->
 			<control type="group">
 				<left>184</left>
 				<top>144</top>
@@ -171,7 +165,6 @@
 					<param name="page" value="true"/>
 				</include>
 			</control>
-			<!-- the names of the categories of an area -->
 			<include content="Dlg_SkinTabs">
 				<param name="id" value="9701"/>
 				<param name="when" value="$EXP[Dlg_SkinIn_colours]"/>
@@ -362,8 +355,7 @@
 					<param name="onright" value="9548"/>
 				</include>
 			</include>
-			<!-- Colours -->
-			<!-- colours of one's own (scripts/district_owncolour.py), Automatic by default; their transparency is in the colour picker (DialogColorPicker.xml) -->
+			<!-- Colours: district_owncolour.py; the transparency is in the colour picker (DialogColorPicker.xml) -->
 			<include content="Dlg_SkinPage">
 				<param name="key" value="colours"/>
 				<param name="list" value="96701"/>
@@ -438,7 +430,6 @@
 					<param name="name" value="$VAR[DS_OwnName_own_nav]"/>
 				</include>
 			</include>
-			<!-- the Video OSD has a background and colours of its own -->
 			<include content="Dlg_SkinPage">
 				<param name="key" value="osdcolours"/>
 				<param name="list" value="96709"/>
@@ -596,7 +587,6 @@
 					<param name="name" value="$VAR[DS_OwnName_osdown_rate]"/>
 				</include>
 			</include>
-			<!-- as those of the Video OSD (district.mosd.clear) -->
 			<include content="Dlg_SkinPage">
 				<param name="key" value="mosdcolours"/>
 				<param name="list" value="96710"/>
@@ -719,7 +709,6 @@
 					<param name="name" value="$VAR[DS_OwnName_mosdown_text]"/>
 				</include>
 			</include>
-			<!-- as those of the Video OSD (district.seek.clear) -->
 			<include content="Dlg_SkinPage">
 				<param name="key" value="seekcolours"/>
 				<param name="list" value="96711"/>
@@ -982,7 +971,6 @@
 					<include content="Dlg_SkinRowValue"><param name="label" value="$VAR[Dlg_Pick_9546]"/></include>
 				</include>
 			</include>
-			<!-- rain (district.rain, with any weather add-on) and snow at Christmas time (Custom_1156_Snow.xml, scripts/district_snow.py) -->
 			<include content="Dlg_SkinPage">
 				<param name="key" value="weather"/>
 				<param name="list" value="96705"/>
@@ -1067,7 +1055,6 @@
 				<top>264</top>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),menu)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- preview: the menu bar of Home with what it shows right now, then the own menu items -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31870]"/>
@@ -1209,9 +1196,7 @@
 					<param name="top" value="38"/>
 					<param name="h" value="64"/>
 				</include>
-				<!-- the search (fixed at the far left of the bar) and the places of the skin's entries, below them the own menu items:
-				     the taken places and the first free one each; last what stands beside the clock. Lines without a tile are not there, the rest moves up; the list
-				     scrolls when it gets too long. It is wider than its tiles, for the frame around the one with the focus -->
+				<!-- only the taken places and the first free one; the list scrolls when it gets too long -->
 				<control type="grouplist" id="9655">
 					<left>-6</left>
 					<top>110</top>
@@ -1657,7 +1642,6 @@
 						</include>
 					</control>
 					<include>CustomMenu_SettingsTiles</include>
-					<!-- beside the clock (DS_Clock) -->
 					<control type="group">
 						<left>6</left>
 						<width>1592</width>
@@ -1809,7 +1793,6 @@
 				<top>264</top>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),rows)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- preview: Home from top to bottom, without the hidden widgets -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31870]"/>
@@ -1864,7 +1847,6 @@
 					<param name="top" value="38"/>
 					<param name="h" value="108"/>
 				</include>
-				<!-- the spotlight and the fixed widget: the choice of the skin or a source of their own -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="162"/>
 					<param name="label" value="$LOCALIZE[31827]"/>
@@ -1907,7 +1889,7 @@
 					<param name="onright" value="noop"/>
 					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,source:CardC)"/>
 				</include>
-				<!-- ten places: the taken ones and the first free one (Includes_CustomRowsGenerated.xml, scripts/district_rowsgen.py) -->
+				<!-- the taken places and the first free one (scripts/district_rowsgen.py) -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="288"/>
 					<param name="label" value="$LOCALIZE[31832]"/>
@@ -1920,7 +1902,6 @@
 				<top>264</top>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),inforows)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- preview: the widgets of a film or show from top to bottom; with the focus on the tiles of a person, those of a person -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31870]"/>
@@ -2134,7 +2115,6 @@
 					<param name="top" value="38"/>
 					<param name="h" value="108"/>
 				</include>
-				<!-- films and shows: the places from top to bottom -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="162"/>
 					<param name="label" value="$LOCALIZE[31834]"/>
@@ -2299,7 +2279,6 @@
 					<param name="onright" value="noop"/>
 					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,info:8)"/>
 				</include>
-				<!-- a person: the places from top to bottom -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="372"/>
 					<param name="label" value="$LOCALIZE[31835]"/>
@@ -2370,7 +2349,6 @@
 				<top>264</top>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),hero)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- preview: both rows with example values, in the size of the library so that all of it fits; a single row sits in the middle -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="0"/>
 					<param name="label" value="$LOCALIZE[31870]"/>
@@ -2435,7 +2413,6 @@
 						<param name="vis_stars" value="Skin.HasSetting(district.hero.show.stars)"/>
 					</include>
 				</control>
-				<!-- row 1: four places -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="162"/>
 					<param name="label" value="$LOCALIZE[31152]"/>
@@ -2520,7 +2497,7 @@
 					<param name="onright" value="noop"/>
 					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill:4)"/>
 				</include>
-				<!-- row 2: the stars, then four places (the last: genre or end time, off while the stars are on) -->
+				<!-- the last place gives way to the stars -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="288"/>
 					<param name="label" value="$LOCALIZE[31153]"/>
@@ -2626,7 +2603,6 @@
 					<param name="onright" value="noop"/>
 					<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,pill2:4)"/>
 				</include>
-				<!-- how they are written -->
 				<include content="Dlg_RHeading">
 					<param name="top" value="414"/>
 					<param name="label" value="$LOCALIZE[31875]"/>
@@ -2667,7 +2643,6 @@
 				<top>264</top>
 				<visible>String.IsEqual(Window(Home).Property(district.skincat),ratings)</visible>
 				<include>Anim_FadeVisible</include>
-				<!-- on / off; everything below only while it is on -->
 				<control type="group">
 					<left>0</left>
 					<top>2</top>
@@ -2705,7 +2680,6 @@
 				</control>
 				<control type="group">
 					<visible>!Skin.HasSetting(district.info.hide.ratings)</visible>
-					<!-- preview: the row as it will look, with example values (or a note that TMDb Helper is missing) -->
 					<include content="Dlg_RHeading">
 						<param name="top" value="86"/>
 						<param name="label" value="$LOCALIZE[31870]"/>
@@ -2804,7 +2778,6 @@
 							<param name="tint" value="$VAR[DS_RateInk]"/>
 						</include>
 					</control>
-					<!-- the six places -->
 					<include content="Dlg_RHeading">
 						<param name="top" value="196"/>
 						<param name="label" value="$LOCALIZE[31871]"/>
@@ -2929,7 +2902,6 @@
 						<param name="onright" value="noop"/>
 						<param name="onclick" value="RunScript(special://skin/scripts/district_slots.py,rating:6)"/>
 					</include>
-					<!-- awards -->
 					<include content="Dlg_RHeading">
 						<param name="top" value="398"/>
 						<param name="label" value="$LOCALIZE[31874]"/>
@@ -3014,7 +2986,6 @@
 						<param name="onright" value="noop"/>
 						<param name="onclick" value="Skin.ToggleSetting(district.rating.show.emmy)"/>
 					</include>
-					<!-- how and where -->
 					<include content="Dlg_RHeading">
 						<param name="top" value="516"/>
 						<param name="label" value="$LOCALIZE[31875]"/>
@@ -3102,7 +3073,6 @@
 				</control>
 			</control>
 			<!-- Player -->
-			<!-- the rows below the buttons from top to bottom (without TMDb Helper only the chapters), then how it behaves and what it shows -->
 			<include content="Dlg_SkinPage">
 				<param name="key" value="osd"/>
 				<param name="list" value="96700"/>
@@ -3324,7 +3294,7 @@
 					<param name="turn_on" value="Skin.SetBool(district.osd.end)"/>
 					<param name="turn_off" value="Skin.Reset(district.osd.end)"/>
 				</include>
-				<include content="Dlg_SkinHeading"><param name="label" value="$LOCALIZE[31409]"/></include>
+				<include content="Dlg_SkinHeading"><param name="label" value="$LOCALIZE[31819]"/></include>
 				<include content="Dlg_SkinRow">
 					<param name="id" value="9592"/>
 					<param name="label" value="$LOCALIZE[31428]"/>
@@ -3617,11 +3587,10 @@
 				</include>
 			</include>
 			<!-- Search & online -->
-			<!-- a row whose add-on is missing or off is greyed out: Kodi skips it when moving up or down -->
+			<!-- a row whose add-on is missing or off is greyed out: Kodi skips it -->
 			<include content="Dlg_SkinPage">
 				<param name="key" value="online"/>
 				<param name="list" value="96704"/>
-				<!-- no names of categories above it -->
 				<param name="top" value="160"/>
 				<include content="Dlg_SkinSwitch">
 					<param name="id" value="9532"/>
@@ -3662,7 +3631,6 @@
 					<param name="turn_off" value="Skin.SetBool(district.tmdbh.off)"/>
 				</include>
 			</include>
-			<!-- what the control with the focus is for -->
 			<control type="group">
 				<left>184</left>
 				<top>920</top>

@@ -1,18 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Search window pieces (Custom_1150_Search): the letter keys and the recent searches on the left, the hits on the right, on
-     three glass cards on the plain ground.
-     The query is Window(Home).Property(District.Search.Text), kept by scripts/district_search.py: a key only adds its character
-     to District.Search.Keys, the edit field 9001 takes a real keyboard and Kodi's keyboard dialog. The same script hands the
-     query to the lists while one types, the library at once (District.Search.Encoded), TMDb a moment later
-     (District.Search.Movie / .Show / .Person). Ids:
-       9001 the edit field, 9300 the keys (9311 space, 9312 delete, 9313 clear), 9320 the recent searches (9321 forgets them),
-       9160 the filters (9161 to 9166), 9150 the rows (9101 library, 9105 films, 9106 shows and 9107 people of TMDb, 9103 albums,
-       9104 artists), 9120 / 9121 one of them alone as a grid (library / TMDb), 9171 the genres and 9172 the new films while
-       there is no query -->
+<!-- Search window (Custom_1150_Search), run by scripts/district_search.py. A key only adds its character to District.Search.Keys; the query is District.Search.Text. Ids: 9001 edit field, 9300 keys, 9311 space, 9312 delete, 9313 clear, 9320 recent searches, 9160 filters, 9150 rows (9101 library, 9105 films, 9106 shows, 9107 people, 9103 albums, 9104 artists), 9120 / 9121 one row as a grid (library / TMDb), 9171 genres, 9172 new films -->
 <includes>
-	<!-- constants: the cards of the keys and of the hits, 24 apart, their contents 38 in from the edges; search_hits_x: the
-	     left edge of the lists (their items start 18 further in, room for the focus), as wide as six posters, so none is
-	     cut off. A row is search_row_h high, two fit exactly -->
+	<!-- as wide as six posters; a row is search_row_h high, two fit -->
 	<constant name="search_keys_card_x">80</constant>
 	<constant name="search_keys_card_w">560</constant>
 	<constant name="search_keys_x">118</constant>
@@ -22,11 +11,9 @@
 	<constant name="search_hits_y">268</constant>
 	<constant name="search_hits_h">748</constant>
 	<constant name="search_row_h">374</constant>
-	<!-- expressions -->
 	<expression name="Search_HasQuery">!String.IsEmpty(Window(Home).Property(District.Search.Text))</expression>
 	<expression name="Search_HasEncoded">$EXP[Search_HasQuery] + !String.IsEmpty(Window(Home).Property(District.Search.Encoded))</expression>
-	<!-- Row: it has hits, Show: it is on the page as a row (all of them, or the two of the music filter), On: it takes part (under
-	     the music filter only its two), Grid: alone -->
+	<!-- Row: has hits, Show: on the page as a row, On: takes part, Grid: alone -->
 	<expression name="Search_Row9101">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9101).NumItems,0)</expression>
 	<expression name="Search_Row9105">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9105).NumItems,0)</expression>
 	<expression name="Search_Row9106">$EXP[Search_HasQuery] + Integer.IsGreater(Container(9106).NumItems,0)</expression>
@@ -53,7 +40,6 @@
 	<expression name="Search_HasGenres">Integer.IsGreater(Window(Home).Property(district.search.genres),0)</expression>
 	<expression name="Search_HasRecents">Integer.IsGreater(Window(Home).Property(district.search.recents),0)</expression>
 	<expression name="Search_AtKeys">Control.HasFocus(9300) | Control.HasFocus(9311) | Control.HasFocus(9312) | Control.HasFocus(9313)</expression>
-	<!-- the first row, and where Right on the keys leads: the rows, the grid, or the start page -->
 	<variable name="Search_FirstRow">
 		<value condition="$EXP[Search_Show9101]">9101</value>
 		<value condition="$EXP[Search_Show9105]">9105</value>
@@ -71,7 +57,7 @@
 		<value condition="Integer.IsGreater(Container(9172).NumItems,0)">9172</value>
 		<value>9300</value>
 	</variable>
-	<!-- the filters: the numbers (a list stops at 60), and their colours (chosen: lighter glass; the focus as on every button: DS_GlassFocus) -->
+	<!-- a list stops at 60 -->
 	<variable name="Search_N9101">
 		<value condition="Integer.IsGreater(Container(9101).NumItems,59)">60+</value>
 		<value>$INFO[Container(9101).NumItems]</value>
@@ -156,7 +142,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(District.Search.Filter),music)">$VAR[DS_IconInkFull]</value>
 		<value>$VAR[DS_IconInkSoft]</value>
 	</variable>
-	<!-- the last keys of the letters: German umlauts, elsewhere signs -->
+	<!-- German umlauts, elsewhere signs -->
 	<variable name="Search_Key1">
 		<value condition="String.StartsWith(System.Language,German)">ä</value>
 		<value>é</value>
@@ -173,8 +159,7 @@
 		<value condition="String.StartsWith(System.Language,German)">ß</value>
 		<value>!</value>
 	</variable>
-	<!-- paths. The library row holds films and shows (multipath) -->
-	<!-- both as one folder, each path encoded once more (the query as well: Encoded2) -->
+	<!-- both as one folder: each path is encoded once more -->
 	<variable name="Search_PathLibrary">
 		<value condition="$EXP[Search_HasEncoded]">multipath://videodb%3A%2F%2Fmovies%2Ftitles%2F%3Fxsp%3D%257B%2522order%2522%253A%257B%2522direction%2522%253A%2522ascending%2522%252C%2522ignorefolders%2522%253A0%252C%2522method%2522%253A%2522sorttitle%2522%257D%252C%2522rules%2522%253A%257B%2522or%2522%253A%255B%257B%2522field%2522%253A%2522title%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%252C%257B%2522field%2522%253A%2522originaltitle%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%255D%257D%252C%2522type%2522%253A%2522movies%2522%257D/videodb%3A%2F%2Ftvshows%2Ftitles%2F%3Fxsp%3D%257B%2522order%2522%253A%257B%2522direction%2522%253A%2522ascending%2522%252C%2522ignorefolders%2522%253A0%252C%2522method%2522%253A%2522sorttitle%2522%257D%252C%2522rules%2522%253A%257B%2522or%2522%253A%255B%257B%2522field%2522%253A%2522title%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%252C%257B%2522field%2522%253A%2522originaltitle%2522%252C%2522operator%2522%253A%2522contains%2522%252C%2522value%2522%253A%255B%2522$INFO[Window(Home).Property(District.Search.Encoded2)]%2522%255D%257D%255D%257D%252C%2522type%2522%253A%2522tvshows%2522%257D/</value>
 	</variable>
@@ -217,8 +202,6 @@
 			<onclick condition="$EXP[DS_TMDbH]">RunScript(plugin.video.themoviedb.helper,add_tmdb=$INFO[Container($PARAM[id]).ListItem.UniqueID(tmdb)],tmdb_type=$PARAM[type],call_auto=1170)</onclick>
 		</definition>
 	</include>
-	<!-- pieces -->
-	<!-- a glass card -->
 	<include name="Search_Card">
 		<definition>
 			<control type="group">
@@ -232,7 +215,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a key: its character, or a command (capitals, district_search.KEYS); it is only added, the script reads on from where it was -->
 	<include name="Search_Press">
 		<definition>
 			<onclick>SetProperty(District.Search.Keys,$INFO[Window(Home).Property(District.Search.Keys)]$PARAM[key],home)</onclick>
@@ -258,7 +240,7 @@
 				<top>0</top>
 				<width>74</width>
 				<height>52</height>
-				<!-- not at the texture: in a list Kodi would keep the colour of the last film there until the item changes -->
+				<!-- not at the texture: in a list it would keep the last film's colour -->
 				<colordiffuse>$PARAM[tex]</colordiffuse>
 				<texture border="20">district/card16.png</texture>
 				<visible>$PARAM[visible]</visible>
@@ -277,7 +259,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the wide keys below the letters -->
 	<include name="Search_WideKey">
 		<definition>
 			<control type="button" id="$PARAM[id]">
@@ -323,7 +304,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a poster of the hits as on the info page (VidInfo_CastItem), 18 in from the list's left and top -->
 	<include name="Search_Cards">
 		<param name="w">160</param>
 		<param name="h">240</param>
@@ -364,16 +344,13 @@
 			</focusedlayout>
 		</definition>
 	</include>
-	<!-- TMDb takes a second or two: until the new hits are there, the old ones stay, but faint -->
+	<!-- the old hits stay, but faint, until the new ones are there -->
 	<include name="Search_Stale">
 		<definition>
 			<animation effect="fade" start="100" end="30" time="200" tween="sine" easing="inout" condition="!String.IsEmpty(Window(Home).Property(District.Search.Busy)) | Container($PARAM[id]).IsUpdating">Conditional</animation>
 		</definition>
 	</include>
-	<!-- a row: its title, of no height of its own, and the list below it (Kodi fills a list only while it may take
-	     the focus, hidden or not). Up / Down are the grouplist's: it leads from child to child in their order, past the empty
-	     lists (no items, no focus) and the titles, which need an id for that. Left on the first poster: over the first row, so
-	     the rows stand at the top again when one types on, to the keys -->
+	<!-- the titles need an id: the grouplist leads up and down from child to child. Left on the first poster goes over the first row, so the rows stand at the top again -->
 	<include name="Search_Row">
 		<param name="target">videos</param>
 		<param name="tmdb">false</param>
@@ -396,7 +373,7 @@
 				<height>345</height>
 				<visible allowhiddenfocus="true">$EXP[Search_Show$PARAM[id]]</visible>
 				<orientation>horizontal</orientation>
-				<!-- a disabled list neither loads nor takes the focus, which the rows do hidden -->
+				<!-- disabled, not hidden: a hidden list still loads and takes the focus -->
 				<enable>$EXP[Search_On$PARAM[id]]</enable>
 				<onleft>SetFocus($VAR[Search_FirstRow])</onleft>
 				<onleft>9300</onleft>
@@ -432,7 +409,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- one row alone: a grid, two lines of it on the page -->
 	<include name="Search_Grid">
 		<definition>
 			<control type="panel" id="$PARAM[id]">
@@ -454,7 +430,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- layout: the left side -->
 	<include name="Search_Keyboard">
 		<include content="Search_Card">
 			<param name="left" value="search_keys_card_x"/>
@@ -487,7 +462,6 @@
 					<param name="cond" value="$EXP[Search_Loading]"/>
 				</include>
 			</control>
-			<!-- the query while the edit field has no focus (then the field shows it, with its own cursor) -->
 			<control type="grouplist">
 				<left>70</left>
 				<top>0</top>
@@ -649,7 +623,6 @@
 			<param name="onleft" value="9312"/>
 			<param name="onright" value="SetFocus($VAR[Search_Target])"/>
 		</include>
-		<!-- the recent searches: three on the page, the rest scrolls -->
 		<include content="Search_Card">
 			<param name="left" value="search_keys_card_x"/>
 			<param name="top" value="814"/>
@@ -837,9 +810,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- layout: the hits -->
 	<include name="Search_Results">
-		<!-- the card of the whole right side, also under the start page -->
 		<include content="Search_Card">
 			<param name="left" value="664"/>
 			<param name="top" value="168"/>
@@ -904,7 +875,7 @@
 				<param name="visible" value="$EXP[Search_Row9103] | $EXP[Search_Row9104]"/>
 			</include>
 		</control>
-		<!-- the rows; the list stays there under a filter too, so the numbers of the filters go on -->
+		<!-- stays loaded under a filter too, so the numbers go on -->
 		<control type="grouplist" id="9150">
 			<left>search_hits_x</left>
 			<top>search_hits_y</top>
@@ -1034,7 +1005,6 @@
 			<param name="delay" value="400"/>
 		</include>
 	</include>
-	<!-- a text where there is nothing to show -->
 	<include name="Search_Message">
 		<param name="ink">$VAR[DS_Ink2]</param>
 		<param name="delay">0</param>
@@ -1053,7 +1023,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- layout: nothing typed yet -->
 	<include name="Search_GenreTile">
 		<param name="focused">false</param>
 		<definition>

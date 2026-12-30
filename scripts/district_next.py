@@ -1,14 +1,8 @@
-"""The next episode of a show or season: the first unwatched one (a started one counts as unwatched).
+"""The next episode of a show or season: the first unwatched one.
+RunScript(special://skin/scripts/district_next.py,<play|playpause>): the Play keys in the video library play it; on
+anything else they do what they always do.
 
-path_for   the library path that lists just this episode
-Card       the card "Weiter mit" in the video library (district_studio.videos), whose hidden list 9660 loads that path
-keymap     sees to the keymap that sends the Play keys here (userdata/keymaps/district_playnext.xml), each time the
-           skin's loop starts (district_host.main)
-
-On its own, RunScript(special://skin/scripts/district_next.py,<command>):
-    play        Play key in the video library: on a show or season plays its next episode (from the resume point,
-                if there is one); on anything else, and while something plays, the key does what it always does
-    playpause   the same for keys that Kodi maps to PlayPause
+Card fills the card "Continue with" (hidden list 9660), keymap() writes the keymap for the Play keys.
 """
 import json
 import os
@@ -20,17 +14,16 @@ from urllib.parse import quote
 import xbmc
 import xbmcvfs
 
-# the skin's scripts folder, for the helper module (Kodi does not always add it to sys.path)
+# Kodi does not always add this folder to sys.path
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_common import rpc  # noqa: E402
 
 KEYMAP = 'special://profile/keymaps/district_playnext.xml'
-# special://home, not special://skin: the keys work on with another skin too
+# not special://skin: the keys work on with another skin too
 SCRIPT = 'RunScript(special://home/addons/skin.district/scripts/district_next.py,%s)'
-# the keymap from when the skin was called Eclipse. Kodi reads the keymaps by name and the last one wins, so it takes the
-# keys from ours, and without that skin its script is gone: Play did nothing
+# from an earlier name of the skin. Kodi's last keymap by name wins, so it would take the keys from ours
 OLD_KEYMAP = 'special://profile/keymaps/eclipse_playnext.xml'
 OLD_SCRIPT = 'special://home/addons/skin.eclipse/scripts/eclipse_next.py'
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season')
@@ -40,10 +33,9 @@ SET_SLOTS = 12  # set_ratings: collections per last digit of their id (as in $VA
 
 
 def set_ratings(home, folder=''):
-    """Kodi's rating of each collection's first film (as district_home.first_film: the oldest) for the lists' rows
-    ($VAR[DS_RowValue], Includes_Views.xml): district.setrating.<last digit of the collection's id>.<slot>, .id = its id.
-    Read when the skin's loop starts and in every film folder. Kodi draws a row that has not got the focus only once,
-    so a list that is open (folder) loads again when a value has changed."""
+    """Kodi's rating of each collection's first film for the lists ($VAR[DS_RowValue]): district.setrating.<last digit of
+    the id>.<slot>. Kodi draws a row without the focus only once, so an open list (folder) loads again when a value
+    has changed."""
     films = rpc('VideoLibrary.GetMovies', {
         'properties': ['setid', 'rating'], 'sort': {'method': 'year', 'order': 'ascending'}}).get('movies') or []
     first = {}
@@ -73,8 +65,8 @@ def set_ratings(home, folder=''):
 
 
 def path_for(dbtype, dbid, folder, season):
-    """'' for anything but a show or season of Kodi's own library. The specials only count when they are
-    the focused season themselves."""
+    """The library path that lists the next episode, '' for anything but a show or season of Kodi's library. Specials
+    only count when they are the focused season."""
     if not folder.startswith('videodb://'):
         return ''
     rules = [{'field': 'playcount', 'operator': 'is', 'value': ['0']}]
@@ -96,7 +88,7 @@ def path_for(dbtype, dbid, folder, season):
 
 
 def episode_id(path):
-    """The library id of the episode at path_for's path, None without one."""
+    """The library id of the episode at path_for's path, else None."""
     if not path:
         return None
     files = rpc('Files.GetDirectory', {'directory': path, 'media': 'video'}).get('files') or []
@@ -104,16 +96,13 @@ def episode_id(path):
 
 
 class Card:
-    """Window(Home).Property(district.next.*) of the focused show or season with unwatched episodes: .path is what the hidden
-    list 9660 loads (the episode itself, so its title, length and end time come from Kodi), .none is set when there is
-    none, .for says which item both belong to (written last).
+    """Window(Home).Property(district.next.*) of the focused show or season: .path for the hidden list 9660, .none when
+    there is no episode, .for = the item both belong to (written last).
 
-    Kodi hands library changes on to a list only while it holds something. One that has run empty (the last episode is
-    watched) stays empty for as long as its path is the same, even when the window opens again: with new episodes the
-    card, and the one of Regie to Land, which waits for it, showed their placeholders for good. So check() also looks
-    whether the list holds the episode, and gives its path another ending (AGAIN) when it has to load once more."""
+    Kodi does not load a list that has run empty again while its path stays the same. So check() looks whether it
+    holds the episode and gives the path another ending (AGAIN) when it has to load once more."""
     LIST = 9660
-    # read by the loop with its tick, no call of their own: the item and the episode the list holds
+    # read by the loop with its tick
     LABELS = LABELS + ('ListItem.Property(UnWatchedEpisodes)', 'Container(%d).ListItem.DBID' % LIST)
     AGAIN = '&again='
     LOADS = 2.0     # seconds the list has for loading
@@ -121,14 +110,13 @@ class Card:
 
     def __init__(self, home):
         self.home = home
-        self.item = None        # the one the card was made for
+        self.item = None
         self.episode = None     # the episode the list should hold
-        self.since = 0.0        # when it was told to
+        self.since = 0.0
         self.tries = 0
 
     def due(self, values):
-        """values: of LABELS. Another item has the focus, its number of unwatched episodes has changed, or the list is
-        without the episode."""
+        """True when another item has the focus, its unwatched episodes have changed, or the list is without the episode."""
         *item, held = values
         if item != self.item:
             return True
@@ -143,7 +131,7 @@ class Card:
         return xbmc.getCondVisibility('Container(%d).IsUpdating' % self.LIST)
 
     def check(self, values):
-        """Called while the focus rests, with the values of LABELS. True when there was something to do."""
+        """Called while the focus rests. True when there was something to do."""
         if not self.due(values):
             return False
         *item, held = values
@@ -183,8 +171,7 @@ def play(action):
 
 
 def keymap():
-    """Writes the keymap when it is missing or not as it should be, and removes the one Eclipse left behind (not while
-    that skin is still there: its keymap works then)."""
+    """Writes the keymap when needed and removes the one of the skin's earlier name, unless that skin is still there."""
     play_key, pause_key = SCRIPT % 'play', SCRIPT % 'playpause'
     text = ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<!-- written by the District skin (the Play key starts the next episode) -->\n'

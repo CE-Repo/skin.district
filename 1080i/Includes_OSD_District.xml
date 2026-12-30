@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Video OSD and fullscreen info pieces. -->
 <includes>
 	<expression name="DSOSD_SegAtmos">String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos) | String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="DSOSD_SegFilm">!VideoPlayer.Content(episodes) + !VideoPlayer.Content(musicvideos)</expression>
 	<expression name="DSOSD_SegEpNum">VideoPlayer.Content(episodes) + [!String.IsEmpty(VideoPlayer.Season) | !String.IsEmpty(VideoPlayer.Episode)]</expression>
 	<expression name="DSOSD_SegStar">$EXP[DSOSD_HasRating] + !$EXP[VidInfo_RatingsRow]</expression>
-	<!-- the small details of the video OSD, on and off with the info line of Home, the info page and the library (Skin settings >
-	     Info line: district.hero.hide.*, district.hero.show.stars) -->
 	<expression name="DSOSD_On_res">!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(VideoPlayer.VideoResolution)</expression>
 	<expression name="DSOSD_On_hdr">!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]</expression>
 	<expression name="DSOSD_On_audio">!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)</expression>
@@ -33,10 +30,7 @@
 		<value condition="String.IsEqual(Player.Chapter,09)">9</value>
 		<value>$INFO[Player.Chapter]</value>
 	</variable>
-	<!-- Skin settings > Video OSD (district.osd.chapter), off by default -->
 	<expression name="DSOSD_On_chapter">Skin.HasSetting(district.osd.chapter) + $EXP[OSD_HasChapters] + !$EXP[OSD_LiveEvent]</expression>
-	<!-- the badges' texts: the same as on Home and in the library (DS_BadgeRes..., DS_MarkCodec..., Home_HeroGenre,
-	     Home_HeroAge); which ones show, and in which order: the settings of the info line -->
 	<variable name="DSOSD_Res">
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,8K)">8K UHD</value>
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,2160)">4K UHD</value>
@@ -44,12 +38,10 @@
 		<value condition="String.IsEqual(VideoPlayer.VideoResolution,720)">HD</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">SD</value>
 	</variable>
-	<!-- Dolby Vision profile 7 with its enhancement layer: during playback Kodi says only "7", the layer comes from the library
-	     (scripts/district_host.py, PlayerLayer) -->
+	<!-- during playback Kodi only says "7"; the layer comes from the library (district_host.py, PlayerLayer) -->
 	<expression name="DSOSD_DvFEL">String.Contains(VideoPlayer.HdrDetail,FEL) | [String.StartsWith(VideoPlayer.HdrDetail,7) + String.IsEqual(Window(Home).Property(district.player.dv),7FEL)]</expression>
 	<expression name="DSOSD_DvMEL">String.Contains(VideoPlayer.HdrDetail,MEL) | [String.StartsWith(VideoPlayer.HdrDetail,7) + String.IsEqual(Window(Home).Property(district.player.dv),7MEL)]</expression>
 	<variable name="DSOSD_HDR">
-		<!-- Dolby Vision as a profile chip (Kodi 22 HdrDetail: 7FEL, 7MEL, 8.1, 5 ...) -->
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [$EXP[DSOSD_DvFEL]]">DV P7 FEL</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [$EXP[DSOSD_DvMEL]]">DV P7 MEL</value>
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)">DV P$INFO[VideoPlayer.HdrDetail]</value>
@@ -145,11 +137,8 @@
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,wmav2)">WMA</value>
 		<value>$INFO[VideoPlayer.AudioCodec]</value>
 	</variable>
-	<!-- OSD pills: picture and sound in the order of the info line's first row (district.pill.*), then the stars, the names of an
-	     episode or music video and the rest in the order of its second row (district.pill2.*; no runtime: the progress row shows
-	     the time). tech / meta: false leaves out the first / the second part -->
-	<!-- when it ends: a flag and the time. The flag takes a place of its own in the row, the badge then goes back over it
-	     (32 + 10 px gap); four fixed spaces (28 px) keep the text clear of the flag -->
+	<!-- tech / meta: false leaves out the picture and sound badges / the rest -->
+	<!-- four fixed spaces keep the text clear of the flag -->
 	<include name="DSOSD_PillEnd">
 		<param name="face"></param>
 		<definition>
@@ -179,10 +168,9 @@
 		<param name="tech">true</param>
 		<param name="meta">true</param>
 		<param name="genre">true</param>
-		<!-- names: title of an episode, artist and album. end: when it ends. genre_on: when there is a genre to show -->
 		<param name="names">true</param>
 		<param name="end">true</param>
-		<!-- cut: when the last of them is left out (each asks whether another one follows) -->
+		<!-- cut: without the last badge -->
 		<param name="cut">false</param>
 		<param name="genre_on">$EXP[DSOSD_On_genre]</param>
 		<!-- face: DS_BadgeFace<face>, glass: the same for the stars -->
@@ -343,7 +331,6 @@
 			</include>
 		</definition>
 	</include>
-	<!-- text and visibility follow the kind the info line has in that place (DS_Pill<n>_*, DS_PillB<n>_*: Includes_Settings.xml) -->
 	<variable name="DSOSD_PL1">
 		<value condition="$EXP[DS_Pill1_res]">[UPPERCASE]$VAR[DSOSD_Res][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill1_hdr]">[UPPERCASE]$VAR[DSOSD_HDR][/UPPERCASE]</value>
@@ -405,7 +392,7 @@
 	</variable>
 	<expression name="DSOSD_NoPoster">String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster)) + String.IsEmpty(Player.Art(thumb))</expression>
 	<expression name="DSOSD_ChannelLogo">VideoPlayer.Content(livetv) + String.IsEmpty(Player.Art(tvshow.poster)) + String.IsEmpty(Player.Art(poster))</expression>
-	<!-- not in the moment after a jump: the player always fills its buffer anew there -->
+	<!-- not right after a jump: the player fills its buffer anew then -->
 	<expression name="DSOSD_Buffering">Player.Caching + !$EXP[OSD_SeekActive]</expression>
 	<variable name="DSOSD_State">
 		<value condition="$EXP[DSOSD_Buffering]">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
@@ -415,7 +402,7 @@
 		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
 		<value condition="Player.Paused">$LOCALIZE[31536]</value>
 	</variable>
-	<!-- the symbol of DSOSD_State, in its order -->
+	<!-- in the order of DSOSD_State -->
 	<variable name="DSOSD_StateIcon">
 		<value condition="$EXP[DSOSD_Buffering] | !String.IsEmpty(Player.SeekNumeric)">district/icons/32/clock.png</value>
 		<value condition="$EXP[OSD_HasSkipStep] + String.StartsWith(Player.SeekStepSize,-)">district/icons/32/rewind.png</value>
@@ -433,16 +420,10 @@
 		<value condition="Player.HasAudio + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31017]  ·  $INFO[Playlist.Position(music)] $LOCALIZE[31542] $INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31017]  ·  $VAR[OSD_Type]</value>
 	</variable>
-	<!-- The Video OSD (VideoOSD.xml): everything lies on a card (DSOSD_Card), behind it only a faint gradient (DSOSD_Veil) that darkens the picture from the bottom.
-	     The content is as wide as every other window (page_margin, page_width) -->
-	<!-- one of the two stream lists is open: only the list of the button in focus, and only if the video has streams for it -->
 	<expression name="DSOSD_AudioOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70049) | Control.HasFocus(7202)] + Integer.IsGreater(Container(7202).NumItems,0)</expression>
 	<expression name="DSOSD_SubsOpen">!$EXP[OSD_SidePanel] + [Control.HasFocus(70046) | Control.HasFocus(7201)] + Integer.IsGreater(Container(7201).NumItems,1)</expression>
-	<!-- a list of three rows and more reaches up to weather and clock, which leave then; a lower one: DSOSD_StreamsLow -->
 	<expression name="DSOSD_StreamsTall">[$EXP[DSOSD_AudioOpen] + Integer.IsGreater(Container(7202).NumItems,2)] | [$EXP[DSOSD_SubsOpen] + Integer.IsGreater(Container(7201).NumItems,2)]</expression>
 	<expression name="DSOSD_StreamsOpen">$EXP[DSOSD_AudioOpen] | $EXP[DSOSD_SubsOpen]</expression>
-	<!-- behind cast and crew in the Video OSD: the dark ground of the OSD colour, which lets
-	     the picture through at the top and is solid further down -->
 	<variable name="DSOSD_FloorColour">
 		<value condition="[$EXP[DS_OsdAuto]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.ground))">$INFO[Window(Home).Property(district.osdfilm.ground)]</value>
 		<value condition="[$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekbg.ground))">$INFO[Skin.String(district.seekbg.ground)]</value>
@@ -450,14 +431,11 @@
 		<value condition="[$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdbg.ground))">$INFO[Skin.String(district.osdbg.ground)]</value>
 		<value>ff0e0e0e</value>
 	</variable>
-	<!-- the edge of the cards: grey, 2 % -->
 	<variable name="DSOSD_CardLine">
 		<value>05b0b0b0</value>
 	</variable>
-	<!-- behind the cards: a soft gradient from the bottom, even over the whole width, 80 % at most. top: where it begins, 384 px above the card;
-	     it may end below the screen. Not over the music page on its lighter ground (NP_CoverPage) -->
-	<!-- the transparency of the Video OSD, the music OSD and the seek bar (Skin settings, 0-100 %, empty = 0): param kind of DSOSD_Veil and
-	     DSOSD_Card. Several layers lie over each other there, so the fades are not in even steps: at 50 % half of the picture shows through -->
+	<!-- top: where the gradient begins; it may end below the screen -->
+	<!-- the layers lie over each other, so the steps are uneven: at 50 % half of the picture shows through -->
 	<include name="DSOSD_Clear">
 		<definition>
 			<animation effect="fade" start="85.9" end="85.9" time="0" condition="String.IsEqual(Skin.String($PARAM[name]),1)">Conditional</animation>
@@ -571,14 +549,10 @@
 	<include name="DSOSD_ClearSeek">
 		<include content="DSOSD_Clear"><param name="name" value="district.seek.clear"/></include>
 	</include>
-	<!-- the other windows: always as they are -->
 	<include name="DSOSD_ClearNone">
 		<animation effect="fade" start="100" end="100" time="0" condition="false">Conditional</animation>
 	</include>
-	<!-- the background of the three (Skin settings, Skin.String(district.<osd|mosd|seek>.ground); card = DSOSD_Card): empty = the gradient, no card (DSOSD_Card), but
-	     a stronger gradient over the whole width (DSOSD_Veil) in the card's colour; its transparency in even steps, as it is one layer.
-	     full = the same without the gradient: all solid, from 16 px below where the card would begin, 40 px above the poster (DSOSD_Full*; DSOSD_Grad* is true for both).
-	     soft = full with a short gradient, 22 px (15 of them to be seen), at its upper edge, solid at the same height (DSOSD_Soft*; DSOSD_Full* is true as well) -->
+	<!-- Skin.String(district.<osd|mosd|seek>.ground): card, empty = gradient, full = solid, soft = solid with a soft upper edge. DSOSD_Grad* is also true for full and soft, DSOSD_Full* also for soft -->
 	<expression name="DSOSD_GradVideo">!String.IsEqual(Skin.String(district.osd.ground),card)</expression>
 	<expression name="DSOSD_FullVideo">[String.IsEqual(Skin.String(district.osd.ground),full) | String.IsEqual(Skin.String(district.osd.ground),soft)]</expression>
 	<expression name="DSOSD_SoftVideo">String.IsEqual(Skin.String(district.osd.ground),soft)</expression>
@@ -707,9 +681,7 @@
 	<include name="DSOSD_GradClearNone">
 		<include>DSOSD_ClearNone</include>
 	</include>
-	<!-- the plot in the seek bar starts at the top whenever the bar comes up: a textbox goes back only with a changed text, so its label ends in an
-	     empty [COLOR] with the time of the last opening. The bar's window also stays open, hidden, behind the OSD and the info windows
-	     (OSD_SeekBarHidden), so these set it when they close -->
+	<!-- a textbox goes back to its top only with a changed text: the label ends in an empty [COLOR] with the time of opening -->
 	<include name="DSOSD_SeekPlotOnload">
 		<onload>SetProperty(district.seekplotkey,$INFO[System.Time(mm)]$INFO[System.Time(ss)],home)</onload>
 	</include>
@@ -720,7 +692,6 @@
 		<param name="kind">None</param>
 		<param name="top">140</param>
 		<param name="from">253</param>
-		<!-- the gradient begins 200 px above "from" and is higher by as much, so it is solid at the same place -->
 		<param name="grad_top">-200</param>
 		<param name="grad_h">1060</param>
 		<param name="colour">DSOSD_FloorColour</param>
@@ -737,9 +708,6 @@
 					<texture colordiffuse="$VAR[$PARAM[colour]]">district/osd_floor_full.png</texture>
 				</control>
 			</control>
-			<!-- instead of the card: a steeper gradient, faint at its beginning, all solid in the lower part. from: 271 px above the
-			     window's card (its top on the screen); it begins there or higher (grad_top). Below the
-			     gradient it goes on in the solid colour, for windows where it moves up -->
 			<control type="group">
 				<top>$PARAM[from]</top>
 				<visible>!$EXP[NP_CoverPage] + $EXP[DSOSD_Grad$PARAM[kind]]</visible>
@@ -786,12 +754,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the card of the Video OSD and its windows: around everything from the poster to the last line (56 px above and beside it). The panel colour with 94 %, so that the text is readable on any picture, and a fine
-	     line that fades towards the bottom.
-	     Docked to the bottom of the screen, 16 px from its sides:
-	     each ends 84 px below the screen, so its lower edge and round corners are never seen, not even while it slides -->
-	<!-- on it a gradient (osd_gradient.png, without a colour of its own) in the chosen OSD colour (scripts/district_ground.py, OSD), by default in grey, 15 % in the four corners, 11 % in the middle.
-	     Always as large as the highest card (mask_osd_card_1888x860: its upper corners), it ends below the screen as they do -->
+	<!-- goes 84 px below the screen: its lower edge is never seen -->
 	<variable name="DSOSD_BlurColour">
 		<value condition="[$EXP[DS_OsdAuto]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.osdglow))">$INFO[Window(Home).Property(district.osdfilm.osdglow)]</value>
 		<value condition="[$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekbg.osdglow))">$INFO[Skin.String(district.seekbg.osdglow)]</value>
@@ -799,8 +762,6 @@
 		<value condition="[$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdbg.osdglow))">$INFO[Skin.String(district.osdbg.osdglow)]</value>
 		<value>44b0b0b0</value>
 	</variable>
-	<!-- the accent colour of the OSD (seek bar, "Paused", focused button, focus ring): as DS_GlassFocus, but a little brighter,
-	     35 % (59) instead of 26 % -->
 	<variable name="DSOSD_Glass">
 		<value condition="$EXP[DS_OwnClear_btn]">$VAR[DS_OwnAlpha_btn]$VAR[DS_Rgb_btnAuto]</value>
 		<value condition="$EXP[DS_OwnSet_btn]">59$VAR[DS_OwnRgb_btn]</value>
@@ -824,7 +785,6 @@
 		<value condition="$EXP[DS_FixPalette]">59$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
 		<value>59b0b0b0</value>
 	</variable>
-	<!-- the colour of the card as one sees it, solid: below the glass where something else would shine through -->
 	<variable name="DSOSD_Solid">
 		<value condition="[$EXP[DS_OsdAuto]] + !String.IsEmpty(Window(Home).Property(district.osdfilm.osdsolid))">$INFO[Window(Home).Property(district.osdfilm.osdsolid)]</value>
 		<value condition="[$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekbg.osdsolid))">$INFO[Skin.String(district.seekbg.osdsolid)]</value>
@@ -839,17 +799,14 @@
 		<value condition="[$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdbg.osdcard))">$INFO[Skin.String(district.osdbg.osdcard)]</value>
 		<value>f0282828</value>
 	</variable>
-	<!-- a panel's card on it (DSOSD_PanelCard): black, 10 % -->
 	<variable name="DSOSD_PanelCardColour">
 		<value>1a000000</value>
 	</variable>
-	<!-- and its edge: grey, 15 % -->
 	<variable name="DSOSD_PanelCardLine">
 		<value>26b0b0b0</value>
 	</variable>
 	<include name="DSOSD_CardBlur">
 		<definition>
-			<!-- the panel colour darker, 85 % -->
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
@@ -865,7 +822,7 @@
 				<aspectratio>stretch</aspectratio>
 				<texture diffuse="district/mask_osd_card_1888x860.png" colordiffuse="$VAR[DSOSD_BlurColour]">district/osd_gradient.png</texture>
 			</control>
-			<!-- a fine film grain; the first two digits say how strong -->
+			<!-- the first two digits are the strength of the grain -->
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
@@ -908,28 +865,23 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the first badge of a row: "Paused", "Skip +30s", fast forward ... It fades in and out while the badges behind it glide aside. A list
-	     cannot do that itself (they would jump), so it always keeps a place for the widest (320 + gap 10), and the whole list stands as
-	     much further left as the badge of the moment is narrower (Anim_LeadRoom): 152, 228 or 320, in steps of 76 and 92, and
-	     without any 162 more. The badge itself stays where it is (Anim_LeadStill). The lists are 330 wider for that -->
+	<!-- a list cannot make room by itself: it keeps a place for the widest badge (330) and slides back by what the current one is narrower (Anim_LeadRoom) -->
 	<expression name="DSOSD_StateNow">$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</expression>
 	<expression name="DSOSD_LeadPlain">$EXP[DSOSD_StateNow] + String.IsEmpty(Player.SeekNumeric) + !$EXP[DSOSD_Buffering]</expression>
-	<!-- a jump, "+00:30" | fast forward | all others -->
 	<expression name="DSOSD_LeadSkip">$EXP[DSOSD_LeadPlain] + $EXP[OSD_HasSkipStep]</expression>
 	<expression name="DSOSD_LeadF">$EXP[DSOSD_LeadPlain] + !$EXP[OSD_HasSkipStep] + Player.Forwarding</expression>
 	<expression name="DSOSD_LeadW">$EXP[DSOSD_StateNow] + !$EXP[DSOSD_LeadSkip] + !$EXP[DSOSD_LeadF]</expression>
 	<include name="DSOSD_LeadFace">
-		<!-- out, delay: "Paused" as below; the others overlap with it, so the badge is never quite gone between the two -->
+		<!-- the others overlap with "Paused", so the badge is never quite gone -->
 		<param name="out">200</param>
 		<param name="delay">100</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
 				<height>36</height>
-				<!-- gone before the others are in its place, back once they have made room -->
+				<!-- gone before the others are in its place -->
 				<animation effect="fade" start="100" end="0" time="$PARAM[out]" tween="sine" easing="out" condition="![$PARAM[when]]">Conditional</animation>
 				<animation effect="fade" start="0" end="100" time="200" delay="$PARAM[delay]" tween="sine" easing="inout" reversible="false" condition="$PARAM[when]">Conditional</animation>
-				<!-- on the same solid grey as the focused button and the seek bar: all three have exactly one colour -->
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>36</height>
@@ -953,7 +905,6 @@
 		</definition>
 	</include>
 	<include name="DSOSD_LeadSlot">
-		<!-- as "a" of Anim_LeadRoom -->
 		<param name="a">162</param>
 		<definition>
 			<control type="group">
@@ -997,7 +948,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- only its width, for a list that measures. state: with "Skip +30s" ..., else just "Paused" -->
 	<include name="DSOSD_LeadSize">
 		<param name="state">false</param>
 		<definition>
@@ -1018,7 +968,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- of the list. In the middle half of each step, at the right end none -->
 	<include name="Anim_LeadRoom">
 		<param name="a">162</param>
 		<param name="b">76</param>
@@ -1037,20 +986,17 @@
 			<animation effect="slide" start="0,0" end="92,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- the seek bar's "Paused" -->
 	<include name="Anim_PausedSoft">
 		<animation effect="fade" start="100" end="0" time="500" tween="sine" easing="inout" condition="!$EXP[DSOSD_PausedOnly]">Conditional</animation>
-		<!-- another state takes its place: at once, else both would stand on each other -->
+		<!-- at once, else both would stand on each other -->
 		<animation effect="fade" start="100" end="0" time="0" condition="$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]">Conditional</animation>
 	</include>
-	<!-- "Skip +30s" ... (DSOSD_LeadSlot) may be too much for the row. Then its last badge is gone as long: the chapter, else the last of
-	     DSOSD_Pills; with a chapter that one too if it is still too much. Lists that only measure, with that badge: 7312 and 7318 the
-	     whole row, 7313 and 7319 without the chapter (below the title | below the bar) -->
+	<!-- a row that is too long loses its last badge, then the chapter. The lists 7312, 7313, 7318 and 7319 only measure that -->
 	<expression name="DSOSD_LineCut">$EXP[DSOSD_StateNow] + Container(7312).HasNext</expression>
 	<expression name="DSOSD_LineCut2">$EXP[DSOSD_StateNow] + Container(7313).HasNext</expression>
 	<expression name="DSOSD_RowCut">$EXP[DSOSD_StateNow] + Container(7318).HasNext</expression>
 	<expression name="DSOSD_RowCut2">$EXP[DSOSD_StateNow] + Container(7319).HasNext</expression>
-	<!-- one line of badges below the title, on the faint glass of the buttons (DSOSD_Button). id: to ask whether it is wider than its place -->
+	<!-- id: to ask whether it is wider than its place -->
 	<include name="DSOSD_BadgeLine">
 		<param name="id"></param>
 		<param name="width">1536</param>
@@ -1059,7 +1005,7 @@
 		<param name="genre">true</param>
 		<param name="meta">true</param>
 		<param name="hide">false</param>
-		<!-- of a list that only measures: with "Skip +30s" ...; chapter: with the chapter -->
+		<!-- state: with "Skip +30s"; chapter: with the chapter -->
 		<param name="state">false</param>
 		<param name="chapter">true</param>
 		<definition>
@@ -1097,12 +1043,10 @@
 			</control>
 		</definition>
 	</include>
-	<!-- badges and clock below a title in text, which is lower than a logo: they move up, with one line by a whole line
-	     of plot (DSOSD_Plot shows four then); three lines are as high as a logo -->
+	<!-- below a text title, which is lower than a logo, everything moves up -->
 	<include name="DSOSD_BadgeLift">
 		<param name="logo">$EXP[DS_LogoOSD]</param>
 		<param name="notitle">$EXP[DSOSD_NoTitle]</param>
-		<!-- without any title -->
 		<param name="up">-100</param>
 		<definition>
 			<animation effect="slide" end="0,$PARAM[up]" time="0" condition="$PARAM[notitle]">Conditional</animation>
@@ -1110,38 +1054,30 @@
 			<animation effect="slide" end="0,-8" time="0" condition="![$PARAM[logo]] + ![$PARAM[notitle]] + Integer.IsGreater(Container(7774).NumPages,1) + !Integer.IsGreater(Container(7773).NumPages,1)">Conditional</animation>
 		</definition>
 	</include>
-	<!-- the seek bar (DialogSeekBar.xml) has settings of its own: Skin settings > Seek bar, district.seek.*. It shows the plot too (off:
-	     district.seek.noplot) -->
 	<expression name="DSOSD_SeekPlot">!Skin.HasSetting(district.seek.noplot) + Player.HasVideo + !String.IsEmpty(VideoPlayer.Plot)</expression>
-	<!-- logo and plot side by side -->
 	<expression name="DSOSD_SeekLogoPlot">$EXP[DSOSD_SeekPlot] + $EXP[DS_LogoSeek] + !$EXP[OSD_LiveChannel]</expression>
-	<!-- its higher card: for a logo or the plot -->
 	<expression name="DSOSD_SeekTall">$EXP[DSOSD_SeekPlot] | [$EXP[DS_LogoSeek] + !$EXP[OSD_LiveChannel]]</expression>
 	<variable name="DSOSD_SeekSlogan">
 		<value condition="!Skin.HasSetting(district.seek.noslogan) + !String.IsEmpty(VideoPlayer.TagLine) + !String.IsEmpty(VideoPlayer.Plot)">[B]$INFO[VideoPlayer.TagLine][/B][CR]</value>
 	</variable>
-	<!-- Skin settings > Video OSD: the tagline as the first line of the plot, bold as everywhere (off: district.osd.noslogan) -->
 	<variable name="DSOSD_Slogan">
 		<value condition="!Skin.HasSetting(district.osd.noslogan) + !String.IsEmpty(VideoPlayer.TagLine) + !String.IsEmpty(VideoPlayer.Plot)">[B]$INFO[VideoPlayer.TagLine][/B][CR]</value>
 	</variable>
-	<!-- the plot below the title. A title of one line leaves room for one more line of it (35 px, as DSOSD_BadgeLift) -->
 	<include name="DSOSD_Plot">
 		<param name="left">304</param>
 		<param name="top">662</param>
 		<param name="width">1536</param>
-		<!-- without the poster, from the edge on. off: false where the picture is none of a film -->
+		<!-- off: false where the picture is none of a film -->
 		<param name="left_off">80</param>
 		<param name="width_off">1760</param>
 		<param name="off">$EXP[DSOSD_PosterOff]</param>
 		<param name="height">108</param>
 		<param name="height_more">143</param>
-		<!-- without any title: three lines more -->
 		<param name="height_none">213</param>
 		<param name="color">$VAR[DS_Ink]</param>
 		<param name="label">$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]</param>
 		<param name="logo">$EXP[DS_LogoOSD]</param>
 		<param name="delay">6000</param>
-		<!-- Skin settings > Video OSD -->
 		<param name="scroll">!Skin.HasSetting(district.osd.noscroll)</param>
 		<definition>
 			<control type="group">
@@ -1178,7 +1114,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the plot of the Video OSD: with the badges below the bar it has their line as well, 35 px -->
 	<include name="DSOSD_FilmPlot">
 		<param name="width">1536</param>
 		<param name="width_off">1760</param>
@@ -1208,7 +1143,6 @@
 			</include>
 		</definition>
 	</include>
-	<!-- "no plot" goes with it -->
 	<include name="Anim_FilmPlotUp">
 		<animation effect="slide" end="0,-35" time="0" condition="!Skin.HasSetting(district.osd.badgesup)">Conditional</animation>
 	</include>
@@ -1240,7 +1174,6 @@
 				</control>
 				<control type="textbox">
 					<left>$PARAM[left]</left>
-					<!-- in the middle between badges and ratings; 5 px up for the air above the capitals -->
 					<top>-105</top>
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height_none]</height>
@@ -1254,11 +1187,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the title without a logo: one large line; too long for that (Container(7772)) one a little smaller; too long for that too
-	     (Container(7774)) two smaller ones; too long for these as well (Container(7773)) three small ones, which scroll if even
-	     they are not enough -->
-	<!-- the tops take off the air above the capitals: logo and text both start
-	     level with the top of the poster -->
+	<!-- size by length, measured by 7772, 7774 and 7773: one large line, one smaller, two, or three that scroll -->
 	<include name="DSOSD_Headline">
 		<param name="label">$VAR[OSD_Title]</param>
 		<param name="logo">$EXP[DS_LogoOSD]</param>
@@ -1350,7 +1279,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Skin settings > Video OSD: no poster (district.osd.noposter); what stands beside it moves to the edge -->
 	<expression name="DSOSD_PosterOff">Skin.HasSetting(district.osd.noposter)</expression>
 	<include name="Anim_PosterAway">
 		<param name="by">-224</param>
@@ -1359,7 +1287,6 @@
 			<animation effect="slide" end="$PARAM[by],0" time="0" condition="$PARAM[off]">Conditional</animation>
 		</definition>
 	</include>
-	<!-- poster | logo or title with weather and time, (plot: VideoOSD.xml), ratings -->
 	<include name="DSOSD_TitleBlock">
 		<param name="top">518</param>
 		<param name="poster_w">196</param>
@@ -1368,12 +1295,10 @@
 		<param name="ph_x">62</param>
 		<param name="ph_y">111</param>
 		<param name="text_x">224</param>
-		<!-- without the poster title, badges and ratings go to the edge: -text_x -->
 		<param name="shift">-224</param>
 		<param name="ratings_top">259</param>
 		<param name="withnext_w">780</param>
-		<!-- full: the block of the Video OSD, whose badges stand below the bar (DSOSD_FilmRow) or, on request, below the title
-		     (Skin settings > Video OSD, district.osd.badgesup); else those of the include "badges" -->
+		<!-- full: the badges are those of the Video OSD, else those of the include "badges" -->
 		<param name="full">true</param>
 		<param name="badges">DSOSD_BadgesStats</param>
 		<param name="clock">true</param>
@@ -1403,7 +1328,6 @@
 						<texture background="true" diffuse="$PARAM[poster_mask]" colordiffuse="$VAR[DS_ArtDim]">$VAR[DSOSD_Poster]</texture>
 						<visible>!$EXP[DSOSD_ChannelLogo]</visible>
 					</control>
-					<!-- live TV: the channel's logo, whole -->
 					<control type="group">
 						<left>0</left>
 						<top>0</top>
@@ -1437,8 +1361,7 @@
 					</include>
 				</control>
 				<include content="DS_Nest" condition="$PARAM[full] + Skin.HasSetting(district.osd.badgesup)">
-					<!-- picture and sound on the left, the rest at the right edge; too many of them: without the genre; still too many: all in
-					     one line from the left. The first four lists only measure that. Beside an open stream list only the technical ones -->
+					<!-- the first four lists only measure whether the genre fits -->
 					<control type="group">
 						<left>$PARAM[text_x]</left>
 						<top>96</top>
@@ -1508,7 +1431,6 @@
 								<param name="genre" value="false"/>
 							</include>
 						</control>
-						<!-- Skin settings > Video OSD: always all in one line (district.osd.badgesjoin) -->
 						<control type="group">
 							<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 							<visible>Skin.HasSetting(district.osd.badgesjoin) + !Container(7311).HasNext + ![$EXP[DSOSD_StreamsOpen]]</visible>
@@ -1539,7 +1461,6 @@
 						<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 						<visible>!$EXP[OSD_HasNext]</visible>
 						<include>Anim_FadeVisible</include>
-						<!-- as large as on Home (VidInfo_RatingSlotBig) -->
 						<include content="VidView_RatingsBar">
 							<param name="gap" value="27"/>
 							<param name="h" value="36"/>
@@ -1556,7 +1477,6 @@
 						<include content="Anim_PosterAway"><param name="by" value="$PARAM[shift]"/></include>
 						<visible>$EXP[OSD_HasNext]</visible>
 						<include>Anim_FadeVisible</include>
-						<!-- as large as on Home (VidInfo_RatingSlotBig) -->
 						<include content="VidView_RatingsBar">
 							<param name="gap" value="27"/>
 							<param name="h" value="36"/>
@@ -1571,8 +1491,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the next episode, right-aligned beside the ratings (DSOSD_TitleBlock, withnext_w); without any title weather and time after it, last when it ends -->
-	<!-- Skin settings > Video OSD, off by default -->
 	<expression name="DSOSD_FilmEnd">Skin.HasSetting(district.osd.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
 	<include name="DSOSD_NextUp">
 		<definition>
@@ -1600,7 +1518,6 @@
 					<label>$LOCALIZE[31126]  ·  $VAR[OSD_NextLabel]</label>
 					<visible>$EXP[OSD_HasNext] + !$EXP[DSOSD_NoTitle]</visible>
 				</control>
-				<!-- shorter with weather and time after it, up to the ratings -->
 				<control type="label">
 					<width max="300">auto</width>
 					<height>40</height>
@@ -1619,7 +1536,6 @@
 					<param name="stack" value="false"/>
 					<param name="when" value="$EXP[DSOSD_NoTitle]"/>
 				</include>
-				<!-- when it ends, always at the right end, as large as the clock (DSOSD_ClockParts) -->
 				<control type="image">
 					<top>8</top>
 					<width>2</width>
@@ -1646,8 +1562,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the seek bar of the Video OSD: 10 px, on the glass of the badges (DS_BadgeFaceOsd), what has played on that of "Paused" (DS_GlassFocus), chapters as gaps, a larger knob while it is in focus (87). Everything is
-	     drawn twice as large and halved (DS_Half); a slider's bar texture is as tall as the control and the knob -->
+	<!-- drawn at twice the size and halved (DS_Half); a slider's bar texture is as tall as its knob -->
 	<include name="DSOSD_BarKnob">
 		<param name="size">26</param>
 		<param name="left">-13</param>
@@ -1703,7 +1618,6 @@
 				<visible>!$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
-			<!-- without the track below it: what has played is exactly the ground of "Paused" -->
 			<control type="progress">
 				<left>0</left>
 				<top>0</top>
@@ -1726,7 +1640,6 @@
 				<visible>!$EXP[OSD_LiveEvent]</visible>
 				<include>DS_Half</include>
 			</control>
-			<!-- without the track below it: what has played is exactly the ground of "Paused" -->
 			<control type="progress">
 				<left>0</left>
 				<top>0</top>
@@ -1779,8 +1692,6 @@
 			</include>
 		</control>
 	</include>
-	<!-- below the bar: position, "Paused" / "Skip +30" ..., chapter (DSOSD_TimeRow) | when it ends, total length. The badge's dark ground
-	     is a line of its own under it, with the same texts unseen for the same places -->
 	<include name="DSOSD_TimeLine">
 		<param name="ink">$VAR[DS_Ink]</param>
 		<param name="chip">$VAR[DSOSD_GlassBadge]</param>
@@ -1798,7 +1709,7 @@
 				<itemgap>18</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible]</visible>
-				<!-- a width for "07:06" and one for "1:07:06", so the figures do not push what follows to and fro -->
+				<!-- a width for "07:06" and one for "1:07:06", so nothing moves -->
 				<control type="label">
 					<width min="76" max="180">auto</width>
 					<height>40</height>
@@ -1838,7 +1749,6 @@
 					<visible>$PARAM[state]</visible>
 				</control>
 				<include content="DS_Nest" condition="$PARAM[chapter]">
-					<!-- up to the end time at the right; beside the badge shorter -->
 					<control type="label">
 						<width max="1240">auto</width>
 						<height>40</height>
@@ -1861,17 +1771,15 @@
 	</include>
 	<expression name="DSOSD_HasState">$EXP[OSD_HasSkipStep] | Player.Paused | $EXP[DSOSD_Buffering] | Player.Forwarding | Player.Rewinding</expression>
 	<expression name="DSOSD_PausedOnly">Player.Paused + String.IsEmpty(Player.SeekNumeric) + !$EXP[OSD_HasSkipStep] + !$EXP[DSOSD_Buffering]</expression>
-	<!-- at the right end: the total length, or what is left of it (Skin settings > Player > Video OSD, district.osd.time; for music > Music OSD, district.mosd.time) -->
 	<variable name="DSOSD_TotalTime">
 		<value condition="[[!Player.HasAudio + String.IsEqual(Skin.String(district.osd.time),left)] | [Player.HasAudio + String.IsEqual(Skin.String(district.mosd.time),left)]] + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
 		<value>$INFO[Player.Duration]</value>
 	</variable>
-	<!-- in the seek bar (Skin settings > Seek bar, district.seek.time) -->
 	<variable name="DSOSD_SeekTotalTime">
 		<value condition="String.IsEqual(Skin.String(district.seek.time),left) + !String.IsEmpty(Player.TimeRemaining)">$INFO[Player.TimeRemaining,−,]</value>
 		<value>$INFO[Player.Duration]</value>
 	</variable>
-	<!-- unseen: Container(id).HasNext says whether the badges need more than width -->
+	<!-- unseen: Container(id).HasNext tells whether the badges fit -->
 	<include name="DSOSD_BadgeMeasure">
 		<param name="names">true</param>
 		<param name="genre">true</param>
@@ -1909,8 +1817,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the row itself. Its first badge has its place as in every row (DSOSD_LeadSlot); a, b, d: how far the list moves for it, so what
-	     shows begins at the left end, is in the middle or ends at the right -->
+	<!-- a, b, d: how far the list moves for the first badge -->
 	<include name="DSOSD_BadgeRowList">
 		<param name="names">!Container(7316).HasNext</param>
 		<definition>
@@ -1953,16 +1860,14 @@
 			</control>
 		</definition>
 	</include>
-	<!-- all badges in one row below the bar between the two times, the chapter last: seek bar (DSOSD_SeekRow) and Video OSD (DSOSD_FilmRow).
-	     Too many of them: without the names (title of an episode, artist, album) and, unless genre_keep, the genre; still too many:
-	     without the chapter. The lists 7316 and 7317 only measure that. -->
+	<!-- too long: without the names and the genre, then without the chapter. The lists 7316 and 7317 only measure that -->
 	<include name="DSOSD_BadgeRow">
 		<param name="end">false</param>
 		<param name="genre_on">$EXP[DSOSD_On_genre]</param>
 		<param name="genre_keep">true</param>
 		<param name="chapter">false</param>
 		<param name="visible">true</param>
-		<!-- setting: Skin.String with the side, left or right; empty: the middle -->
+		<!-- Skin.String with the side; empty = the middle -->
 		<definition>
 			<include content="DSOSD_BadgeMeasure">
 				<param name="id" value="7316"/>
@@ -2041,21 +1946,16 @@
 			</include>
 		</definition>
 	</include>
-	<!-- the seek bar's line below the bar: position at the left, total length at the right, the badges between them.
-	     When it ends stands above as well, as text (DSOSD_SeekEndText) -->
 	<expression name="DSOSD_SeekGenre">!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(VideoPlayer.Genre)</expression>
 	<include name="DSOSD_SeekRow">
 		<definition>
 			<include content="DSOSD_BadgeRow">
-				<!-- the badge follows the choice of the badges and makes way for the text below the clock (DSOSD_SeekEnd) -->
 				<param name="end" value="!Skin.HasSetting(district.seek.end)"/>
 				<param name="setting" value="district.seek.badgealign"/>
 				<param name="genre_on" value="$EXP[DSOSD_SeekGenre]"/>
 				<param name="chapter" value="!Skin.HasSetting(district.seek.nochapter) + $EXP[OSD_HasChapters]"/>
-				<!-- Skin settings > Seek bar -->
 				<param name="visible" value="!Skin.HasSetting(district.seek.nobadges)"/>
 			</include>
-			<!-- the position; "Skip +30s", fast forward ... stands beside it only without the row of badges, else there (DSOSD_LeadSlot) -->
 			<control type="group">
 				<top>8</top>
 				<include content="DSOSD_TimeLine">
@@ -2097,14 +1997,11 @@
 	</include>
 	<include name="DSOSD_TimeRow">
 		<param name="total">$VAR[DSOSD_TotalTime]</param>
-		<!-- chapter: for music; a film has it as the last badge (DSOSD_On_chapter) -->
 		<param name="chapter">false</param>
-		<!-- end: when it ends, before the total length. A film has it beside the ratings (DSOSD_NextUp) -->
 		<param name="end">false</param>
 		<definition>
 			<include content="DSOSD_TimeLine">
 				<param name="chapter" value="$PARAM[chapter]"/>
-				<!-- a jump, fast forward ...: among the badges (DSOSD_LeadSlot) -->
 				<param name="state" value="false"/>
 			</include>
 			<control type="grouplist">
@@ -2116,7 +2013,6 @@
 				<align>right</align>
 				<itemgap>16</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<!-- when it ends: a flag and the time -->
 				<control type="image">
 					<top>9</top>
 					<width>22</width>
@@ -2157,8 +2053,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the same line of a film in the Video OSD and the windows that look like it: the times as in DSOSD_TimeRow, 8 px
-	     lower for the air between bar and badges -->
 	<include name="DSOSD_FilmRow">
 		<include condition="Skin.HasSetting(district.osd.badgesup)">DSOSD_TimeRow</include>
 		<include condition="!Skin.HasSetting(district.osd.badgesup)">DSOSD_FilmRowBadges</include>
@@ -2169,14 +2063,12 @@
 			<include>DSOSD_TimeRow</include>
 		</control>
 		<include content="DSOSD_BadgeRow">
-			<!-- the badge follows the choice of the badges (DSOSD_On_end) and makes way for the text beside the ratings (DSOSD_FilmEnd) -->
 			<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
 			<param name="genre_keep" value="false"/>
 			<param name="chapter" value="$EXP[DSOSD_On_chapter]"/>
 			<param name="setting" value="district.osd.badgealign"/>
 		</include>
 	</include>
-	<!-- pieces -->
 	<include name="DSOSD_Scrims">
 		<param name="top">true</param>
 		<param name="bottomalpha">100</param>
@@ -2205,12 +2097,11 @@
 		<value condition="!String.IsEmpty(Container(11).ListItem.Title)">$INFO[Container(11).ListItem.Title]</value>
 		<value>$INFO[Container(11).ListItem.Label]</value>
 	</variable>
-	<!-- ratings + media flags row (Video OSD, fullscreen info) -->
-	<!-- set by scripts/district_home.py (player) only when the playing title is not in the TMDb cache yet -->
+	<!-- set by district_home.py (player) only when the title is not in the TMDb cache -->
 	<variable name="DSOSD_RatingsPath">
 		<value>$INFO[Window(Home).Property(district.rt.osdpath)]</value>
 	</variable>
-	<!-- hidden data list: keep it "visible", Kodi does not load hidden containers -->
+	<!-- keep it visible: Kodi does not load hidden containers -->
 	<include name="DSOSD_RatingsList">
 		<control type="list" id="9102">
 			<left>-20</left>
@@ -2222,14 +2113,10 @@
 			<content target="videos" limit="1">$VAR[DSOSD_RatingsPath]</content>
 		</control>
 	</include>
-	<!-- ratings and awards of the playing video are already written (scripts/district_home.py, player): no
-	     Python start on every OSD opening. Only while the ratings are still the player's: Home or the
-	     library (during playback) write theirs into the same properties. Awards share their properties with the Home spotlight, so a
-	     film's awards must still be its own -->
+	<!-- already written by district_home.py. Home and the library use the same properties, so check that they are the player's -->
 	<expression name="DSOSD_PlayerDone">String.IsEqual(Window(Home).Property(district.player.done),Player.FilenameAndPath) + String.IsEqual(Window(Home).Property(district.rt.src),player) + [!VideoPlayer.Content(movies) | String.IsEmpty(VideoPlayer.UniqueID(tmdb)) | String.IsEqual(Window(Home).Property(district.heroaw.tmdb_id),VideoPlayer.UniqueID(tmdb))]</expression>
 	<include name="DSOSD_AwardsOnload">
 		<onload condition="!Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.osd.hideratings) + !$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[DSOSD_PlayerDone]">SetProperty(district.player.token,pending,home)</onload>
-		<!-- the OSD ratings loop (district_home.player_main), a task of district_service.py -->
 		<include content="DS_PyRun">
 			<param name="task" value="player"/>
 			<param name="condition" value="[!Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.osd.hideratings) + !$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[DSOSD_PlayerDone]]"/>
@@ -2298,9 +2185,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- stream lists (Video OSD) -->
-	<!-- subtitle / audio lists: fixed items filled by scripts/district_streams.py (Window(Home) properties
-	     district.osd.<audio|sub>.<n>.*), a second after the OSD opened like the cast; an unused item hides -->
+	<!-- filled by scripts/district_streams.py; an unused item hides -->
 	<include name="DSOSD_StreamSlot">
 		<definition>
 			<item>
@@ -2309,7 +2194,6 @@
 				<property name="index">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index)]</property>
 				<property name="flag">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].flag)]</property>
 				<property name="iscurrent">$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].iscurrent)]</property>
-				<!-- without a flag -->
 				<property name="icon">globe</property>
 				<include content="DS_PyRunClick"><param name="task" value="streampick"/><param name="value" value="$PARAM[t]:$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index)]"/></include>
 				<onclick>AlarmClock(districtstreams,&quot;SetProperty(district.streams,$INFO[Window(Home).Property(district.osd.$PARAM[t].$PARAM[n].index)]$INFO[System.Time(hh:mm:ss)],home)&quot;,00:01,silent)</onclick>
@@ -2371,17 +2255,14 @@
 		<include content="DSOSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="19"/></include>
 		<include content="DSOSD_StreamSlot"><param name="t" value="audio"/><param name="n" value="20"/></include>
 	</include>
-	<!-- the item "off" is the one without an index -->
+	<!-- the item "off" has no index -->
 	<expression name="DSOSD_SubCurrent">[String.IsEqual(ListItem.Property(iscurrent),true) + VideoPlayer.SubtitlesEnabled] | [String.IsEmpty(ListItem.Property(index)) + !VideoPlayer.SubtitlesEnabled]</expression>
 	<expression name="DSOSD_AudioCurrent">String.IsEqual(ListItem.Property(iscurrent),true)</expression>
-	<!-- a row of the lists: the flag of its language (or the symbol of its property icon), its title, what tells it from the others,
-	     a check mark at the end for the running stream -->
 	<include name="DSOSD_StreamRow">
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="detail">$INFO[ListItem.Label2]</param>
 		<param name="focused">false</param>
 		<definition>
-			<!-- the faint glass of the buttons and badges -->
 			<control type="image">
 				<left>0</left>
 				<top>3</top>
@@ -2432,7 +2313,6 @@
 					<textcolor>$VAR[DS_GlassText]</textcolor>
 					<selectedcolor>$VAR[DS_GlassText]</selectedcolor>
 					<label>$PARAM[title]</label>
-					<!-- as slow as the tagline on Home -->
 					<include>DS_TagScroll</include>
 					<visible>Control.HasFocus($PARAM[list])</visible>
 				</control>
@@ -2481,14 +2361,11 @@
 				<textcolor>$VAR[DS_Ink2]</textcolor>
 				<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
 				<label>$PARAM[detail]</label>
-				<!-- beside the check mark -->
 				<animation effect="slide" end="-34,0" time="0" condition="$EXP[$PARAM[current]]">Conditional</animation>
 			</control>
 		</definition>
 	</include>
-	<!-- the subtitle and the audio list, right above the buttons. Only the one of the button in focus shows; the other is faded
-	     out, not hidden: Kodi loads a list only while it is visible. Three rows of 72 px, the last ends at 784; with fewer
-	     streams everything moves down a row each -->
+	<!-- faded out, not hidden: Kodi loads a list only while it is visible -->
 	<include name="DSOSD_StreamHead">
 		<param name="label"></param>
 		<definition>
@@ -2503,9 +2380,7 @@
 		</definition>
 	</include>
 	<include name="DSOSD_StreamLists">
-		<!-- the card behind a list, as that of the settings (DSOSD_PanelFrame): as wide as that one and 28 px around the list, down to 808: the largest has 36 px to the bar, to the right and to the top edge of the OSD's card;
-		     one for each number of rows, a picture with a border cannot grow. Subtitles have the item "off" first. While the focus is not in a
-		     list, scripts/district_streams.py keeps it on the running stream -->
+		<!-- one card per number of rows: a picture with a border cannot grow -->
 		<control type="group">
 			<animation type="Conditional" condition="![$EXP[DSOSD_SubsOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
@@ -2549,9 +2424,7 @@
 				<onleft>70049</onleft>
 				<onright>70048</onright>
 				<onback>70046</onback>
-				<!-- infoupdate on the unfocused rows only for their colours (palette images): the Video OSD stays in memory, so
-				     these static slots keep their layout. During playback the palette changes only at its start and with the time
-				     of day, so once a second is enough; the same in the list below -->
+				<!-- needed for the colours only: the OSD stays in memory -->
 				<itemlayout width="576" height="72" infoupdate="1000">
 					<include content="DSOSD_StreamRow">
 						<param name="list" value="7201"/>
@@ -2647,8 +2520,7 @@
 			</control>
 		</control>
 	</include>
-	<!-- a button of the Video OSD: its icon on a circle of glass; in focus on a circle in the accent colour (glass over the card colour, as the
-	     state chip), with its name below. active: its list is in focus -->
+	<!-- active: its list has the focus -->
 	<include name="DSOSD_Button">
 		<param name="visible">true</param>
 		<param name="enable">true</param>
@@ -2656,7 +2528,7 @@
 		<param name="ink">$VAR[DS_IconInkFull]</param>
 		<param name="icon_size">33</param>
 		<param name="onclick_if">true</param>
-		<!-- onclick0: an action before onclick, on the same condition -->
+		<!-- onclick0: before onclick, on the same condition -->
 		<param name="onclick0">noop</param>
 		<!-- onclick2 and 3: two actions instead of onclick -->
 		<param name="onclick2">noop</param>
@@ -2808,8 +2680,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- statistics button: TinyPPI when it is installed and enabled (its service opens the overlay), else Kodi's player process info -->
-	<!-- a button with words on the gradient: only the one in focus gets a face, as DSOSD_Button. As wide as its text -->
+	<!-- TinyPPI if installed, else Kodi's player info -->
 	<include name="DSOSD_TextButton">
 		<param name="pad">28</param>
 		<param name="height">75</param>
@@ -2849,8 +2720,7 @@
 		<value condition="System.AddonIsEnabled(script.tinyppi)">RunAddon(script.tinyppi)</value>
 		<value>Action(PlayerProcessInfo)</value>
 	</variable>
-	<!-- info button: the info page of the playing film or episode, over the OSD as a person's (TMDb Helper opens it; the library's
-	     own entry where there is one). Without TMDb Helper, on live TV and anything else: Kodi's info of what is playing -->
+	<!-- without TMDb Helper and on live TV: Kodi's info -->
 	<expression name="DSOSD_HasInfoPage">$EXP[DS_TMDbH] + $EXP[DSOSD_HasPeople]</expression>
 	<variable name="DSOSD_InfoAction">
 		<value condition="!$EXP[DSOSD_HasInfoPage]">ActivateWindow(fullscreeninfo)</value>
@@ -2860,10 +2730,7 @@
 		<value condition="Integer.IsGreater(VideoPlayer.DBID,0)">RunScript(plugin.video.themoviedb.helper,add_dbid=$INFO[VideoPlayer.DBID],tmdb_type=episode,call_auto=1171)</value>
 		<value>RunScript(plugin.video.themoviedb.helper,add_query=$ESCINFO[VideoPlayer.TvShowTitle],tmdb_type=tv,season=$INFO[VideoPlayer.Season],episode=$INFO[VideoPlayer.Episode],call_auto=1171)</value>
 	</variable>
-	<!-- Preload of Besetzung and Regie & Crew (VideoFullScreen.xml): a few seconds after the film started, two
-	     invisible lists make the same TMDb Helper calls as the OSD's cast and crew rows, so TMDb Helper has the
-	     data in its cache and the first portraits are in Kodi's texture cache before the OSD is opened.
-	     Kodi loads a list only while it is visible: the lists are visible, 1 px items with a transparent diffuse -->
+	<!-- loads cast and crew a few seconds after the film started, so the OSD has them at once. The lists must be visible, hence 1 px items with a transparent diffuse -->
 	<include name="DSOSD_PreloadLayouts">
 		<itemlayout width="1" height="1">
 			<control type="image">
@@ -2880,9 +2747,7 @@
 			</control>
 		</focusedlayout>
 	</include>
-	<!-- the preload lists of the full screen video: empty until district.osd.preload and only for a film or an
-	     episode. A list loads its content as soon as its window opens, hidden or not, so the condition has to be
-	     in the path (Live TV would else ask TMDb Helper eleven times with an empty title) -->
+	<!-- the condition is in the path: a list loads its content even while hidden -->
 	<variable name="DSOSD_Preload_cast">
 		<value condition="$EXP[DS_TMDbH] + !String.IsEmpty(Window(Home).Property(district.osd.preload)) + $EXP[DSOSD_HasPeople] + !Skin.HasSetting(district.osd.hide.cast)">$VAR[DSOSD_CastPathRaw]</value>
 	</variable>
@@ -2958,32 +2823,21 @@
 			</control>
 		</control>
 	</include>
-	<!-- cast row (Video OSD) -->
-	<!-- Regie & Crew row (Video OSD), as the crew row of the info dialog (VidInfo_Path_crew_*) -->
 	<variable name="DSOSD_TmdbIdent">
 		<value condition="VideoPlayer.Content(movies) + !String.IsEmpty(VideoPlayer.UniqueID(tmdb))">tmdb_type=movie&amp;tmdb_id=$INFO[VideoPlayer.UniqueID(tmdb)]</value>
 		<value condition="VideoPlayer.Content(movies) + String.StartsWith(VideoPlayer.IMDBNumber,tt)">tmdb_type=movie&amp;imdb_id=$INFO[VideoPlayer.IMDBNumber]</value>
 		<value condition="VideoPlayer.Content(movies)">tmdb_type=movie&amp;query=$ESCINFO[VideoPlayer.Title]&amp;year=$INFO[VideoPlayer.Year]</value>
 		<value>tmdb_type=tv&amp;query=$ESCINFO[VideoPlayer.TvShowTitle]</value>
 	</variable>
-	<!-- the crew lists (11 TMDb Helper calls) load with the cast, a second after the OSD opened; TMDb Helper
-	     already has them in its cache from the preload in the full screen video (DSOSD_Preload) -->
+	<!-- a second after the OSD opened; already cached by DSOSD_Preload -->
 	<expression name="DSOSD_HasPeople">!$EXP[DSOSD_IsPVR] + [VideoPlayer.Content(movies) | [VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.TvShowTitle)]]</expression>
-	<!-- the chapter window opens only once Besetzung and Regie & Crew have loaded (or after 8 seconds,
-	     district.osd.castlate, VideoOSD.xml): its thumbnails are extracted from the video and would hold up the
-	     TMDb lists. district.osd.listsdone: Timers.xml -->
+	<!-- the chapters wait for cast and crew: their thumbnails come from the video and would hold them up -->
 	<expression name="DSOSD_CastCrewReady">!String.IsEmpty(Window(Home).Property(district.osd.cast)) + [!$EXP[DS_TMDbH] | !$EXP[DSOSD_HasPeople] | !String.IsEmpty(Window(Home).Property(district.osd.listsdone))]</expression>
 	<expression name="DSOSD_ChaptersReady">[Skin.HasSetting(district.osd.hide.cast) + Skin.HasSetting(district.osd.hide.crew)] | $EXP[DSOSD_CastCrewReady] | !String.IsEmpty(Window(Home).Property(district.osd.castlate))</expression>
-	<!-- the rows below the buttons: Besetzung (7100), Regie & Crew (7110) and Kapitel (7120), in the order of the settings
-	     (DS_Osd<n>_<row>, Includes_Settings.xml), each can be switched off there (district.osd.hide.<row>).
-	     The chapters are a window of their own: Kodi fills their list only there (VideoOSDBookmarks.xml). It lies over the
-	     OSD without a card. In the OSD the hidden button 7120 has the focus meanwhile; getting it asks for the window
-	     (district.osd.chapterwait), Custom_1157_ChapterWait.xml opens it as soon as the lists are done. The window hands
-	     Up, Down and Back on to that button while district.osd.chaprow is set.
-	     Over: until the window is gone; Open: until it closes, so that the rows crossfade -->
+	<!-- 7100 = cast, 7110 = crew, 7120 = chapters. The chapters are a window of their own, as Kodi fills their list only there; the hidden button 7120 keeps the focus in the OSD meanwhile -->
 	<expression name="DSOSD_ChaptersOver">Window.IsVisible(videobookmarks) + Window.IsVisible(videoosd)</expression>
 	<expression name="DSOSD_ChaptersOpen">Window.IsActive(videobookmarks) + Window.IsVisible(videoosd)</expression>
-	<!-- a chapter was chosen: the OSD goes at the same time as the chapter window, not after it -->
+	<!-- the OSD goes together with the chapter window -->
 	<expression name="DSOSD_ChapterChosen">!String.IsEmpty(Window(Home).Property(district.osd.chaprow)) + !Window.IsActive(videobookmarks) + [Player.Seeking | Player.HasPerformedSeek(2)]</expression>
 	<include name="DSOSD_ChapterChosenAway">
 		<animation type="Conditional" condition="$EXP[DSOSD_ChapterChosen]" reversible="true">
@@ -2993,14 +2847,11 @@
 	<expression name="DSOSD_Open_cast">Control.HasFocus(7100) + ![$EXP[DSOSD_ChaptersOpen]]</expression>
 	<expression name="DSOSD_Open_crew">Control.HasFocus(7110) + ![$EXP[DSOSD_ChaptersOpen]]</expression>
 	<expression name="DSOSD_Open_chapters">Control.HasFocus(7120) | [$EXP[DSOSD_ChaptersOpen]]</expression>
-	<!-- one of the rows is open and the card has grown -->
 	<expression name="DSOSD_RowOpen">Control.HasFocus(7100) | Control.HasFocus(7110) | [$EXP[DSOSD_Open_chapters]]</expression>
-	<!-- the row is there. Below the chapter window Kodi cannot see the lists of the OSD: what they held is kept in
-	     district.osd.hascast / hascrew then (Custom_1157_ChapterWait.xml) -->
+	<!-- below the chapter window Kodi cannot see the lists of the OSD: their state is kept in district.osd.hascast / hascrew -->
 	<expression name="DSOSD_Row_cast">!Skin.HasSetting(district.osd.hide.cast) + !$EXP[DSOSD_IsPVR] + [Integer.IsGreater(Container(7100).NumItems,0) | [Window.IsVisible(videobookmarks) + !String.IsEmpty(Window(Home).Property(district.osd.hascast))]]</expression>
 	<expression name="DSOSD_Row_crew">!Skin.HasSetting(district.osd.hide.crew) + !$EXP[DSOSD_IsPVR] + [Integer.IsGreater(Container(7110).NumItems,0) | [Window.IsVisible(videobookmarks) + !String.IsEmpty(Window(Home).Property(district.osd.hascrew))]]</expression>
 	<expression name="DSOSD_Row_chapters">!Skin.HasSetting(district.osd.hide.chapters) + $EXP[OSD_HasChapters]</expression>
-	<!-- place n: its row is there; its row is open; its heading -->
 	<expression name="DSOSD_Place1">[$EXP[DS_Osd1_cast] + $EXP[DSOSD_Row_cast]] | [$EXP[DS_Osd1_crew] + $EXP[DSOSD_Row_crew]] | [$EXP[DS_Osd1_chapters] + $EXP[DSOSD_Row_chapters]]</expression>
 	<expression name="DSOSD_PlaceOpen1">[$EXP[DS_Osd1_cast] + [$EXP[DSOSD_Open_cast]]] | [$EXP[DS_Osd1_crew] + [$EXP[DSOSD_Open_crew]]] | [$EXP[DS_Osd1_chapters] + [$EXP[DSOSD_Open_chapters]]]</expression>
 	<variable name="DSOSD_PlaceName1">
@@ -3022,8 +2873,7 @@
 		<value condition="$EXP[DS_Osd3_crew]">$LOCALIZE[31820]</value>
 		<value>$LOCALIZE[31614]</value>
 	</variable>
-	<!-- the way through the rows, past those that are not there: which one stands before another, the first one, the next one below
-	     (Down_<from>_<to>) and above (Up_<from>_<to>) -->
+	<!-- the way past rows that are not there: Before_<a>_<b>, First_<row>, Down_ and Up_<from>_<to> -->
 	<expression name="DSOSD_Before_cast_crew">$EXP[DS_Osd1_cast] | $EXP[DS_Osd3_crew]</expression>
 	<expression name="DSOSD_Before_cast_chapters">$EXP[DS_Osd1_cast] | $EXP[DS_Osd3_chapters]</expression>
 	<expression name="DSOSD_Before_crew_cast">$EXP[DS_Osd1_crew] | $EXP[DS_Osd3_cast]</expression>
@@ -3045,14 +2895,13 @@
 	<expression name="DSOSD_Up_chapters_cast">$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_cast_chapters] + ![$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_cast_crew] + $EXP[DSOSD_Before_crew_chapters]]</expression>
 	<expression name="DSOSD_Down_chapters_crew">$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_chapters_crew] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_chapters_cast] + $EXP[DSOSD_Before_cast_crew]]</expression>
 	<expression name="DSOSD_Up_chapters_crew">$EXP[DSOSD_Row_crew] + $EXP[DSOSD_Before_crew_chapters] + ![$EXP[DSOSD_Row_cast] + $EXP[DSOSD_Before_crew_cast] + $EXP[DSOSD_Before_cast_chapters]]</expression>
-	<!-- from the buttons. To the chapters only when nothing that stands before them is still loading -->
+	<!-- to the chapters only when nothing before them is still loading -->
 	<include name="DSOSD_DownToRows">
 		<ondown condition="$EXP[DSOSD_First_cast]">7100</ondown>
 		<ondown condition="$EXP[DSOSD_First_crew]">7110</ondown>
 		<ondown condition="Window.IsVisible(videoosd) + $EXP[DSOSD_First_chapters] + [$EXP[DS_Osd1_chapters] | [$EXP[DSOSD_ChaptersReady]]]">7120</ondown>
 	</include>
-	<!-- the chapters and the bookmark buttons beside them (VideoOSDBookmarks.xml). Down: to the row below, only while "down" is
-	     true (there is another button below otherwise); up: to the row above; back: to the buttons of the OSD -->
+	<!-- down: false while there is another button below -->
 	<include name="DSOSD_ChapterButtonNav">
 		<param name="down">true</param>
 		<definition>
@@ -3067,11 +2916,8 @@
 		<onup condition="Window.IsVisible(videoosd)">Dialog.Close(videobookmarks)</onup>
 		<onup condition="!Window.IsVisible(videoosd)">noop</onup>
 	</include>
-	<!-- the bookmark buttons are out: one of them has the focus -->
 	<expression name="DSOSD_BookmarkButtons">Control.HasFocus(2) | Control.HasFocus(3) | Control.HasFocus(4)</expression>
-	<!-- one of them: round with its icon like the buttons of the OSD, on a circle of glass. Left: the last chapter, right: the
-	     first. After a click the list has the focus, at the place where the film is -->
-	<!-- icon_top: top + 21. The button stands at the top of the definition: Kodi fills in <nested/> only there, not deeper -->
+	<!-- at the top of the definition: Kodi fills in <nested/> only there -->
 	<include name="DSOSD_BookmarkButton">
 		<definition>
 			<control type="button" id="$PARAM[id]">
@@ -3081,7 +2927,7 @@
 				<label/>
 				<texturefocus colordiffuse="$VAR[DSOSD_Glass]">district/circle_64.png</texturefocus>
 				<texturenofocus colordiffuse="$VAR[DS_OsdGlass]">district/circle_64.png</texturenofocus>
-				<!-- never to an empty list: a SetFocus that fails goes on to the OSD below and takes its focus -->
+				<!-- never to an empty list: the OSD below would take the focus -->
 				<onleft condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,$INFO[Container(11).NumItems],absolute)</onleft>
 				<onright condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11,0,absolute)</onright>
 				<onclick condition="Integer.IsGreater(Container(11).NumItems,0)">SetFocus(11)</onclick>
@@ -3106,7 +2952,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a chapter's picture before it is there: glass with a film icon (421 x 237) -->
 	<include name="DSOSD_ChapterTile">
 		<control type="image">
 			<left>0</left>
@@ -3123,7 +2968,6 @@
 			<texture colordiffuse="$VAR[DS_IconInkFaint]">district/icons/film_l.png</texture>
 		</control>
 	</include>
-	<!-- the place of a chapter in the OSD while the chapter window is on its way -->
 	<include name="DSOSD_ChapterWaitTile">
 		<definition>
 			<control type="group">
@@ -3139,7 +2983,6 @@
 					<height>239</height>
 					<texture colordiffuse="2effffff">district/edge_land_423x239.png</texture>
 				</control>
-				<!-- its name and time -->
 				<control type="image">
 					<left>0</left>
 					<top>257</top>
@@ -3194,7 +3037,7 @@
 	<expression name="DSOSD_IsLive">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio</expression>
 	<expression name="DSOSD_ShowPrevNext">$EXP[OSD_HasPrevNext] | !$EXP[DSOSD_IsLive]</expression>
 	<expression name="DSOSD_IsPVR">VideoPlayer.Content(livetv) | PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingRecording | PVR.IsPlayingEpgTag | String.StartsWith(Player.FilenameAndPath,pvr://)</expression>
-	<!-- the cast loads a second after the OSD opened (district.osd.cast, VideoOSD.xml), not during its animation -->
+	<!-- a second after the OSD opened, not during its animation -->
 	<variable name="DSOSD_CastPath">
 		<value condition="String.IsEmpty(Window(Home).Property(district.osd.cast)) | Skin.HasSetting(district.osd.hide.cast)"></value>
 		<value>$VAR[DSOSD_CastPathRaw]</value>
@@ -3209,7 +3052,6 @@
 		<value condition="String.IsEqual(ListItem.Property(department),Directing)">$LOCALIZE[31371]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
-	<!-- a faint line between the ratings and the rows, in the middle between the poster and the headings -->
 	<include name="DSOSD_RowsLine">
 		<param name="left">0</param>
 		<definition>
@@ -3222,7 +3064,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- a heading of the rows: the open one is bright, the others are equally faint -->
 	<include name="DSOSD_PlaceHeading">
 		<definition>
 			<control type="label">
@@ -3236,11 +3077,9 @@
 			</control>
 		</definition>
 	</include>
-	<!-- the rows share one place: down changes from one to the next, all headings stay -->
 	<include name="DSOSD_CastRow">
 		<control type="group">
 			<left>page_margin</left>
-			<!-- the last line of text ends about 35 px above the screen's edge -->
 			<top>693</top>
 			<width>page_width</width>
 			<height>372</height>
@@ -3249,7 +3088,6 @@
 			<include>Anim_VolumeAway</include>
 			<animation type="Conditional" condition="![$EXP[DSOSD_RowOpen]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="250" tween="sine" easing="in"/>
-				<!-- rises together with the card (VideoOSD.xml) -->
 				<effect type="slide" start="0,0" end="0,220" time="350" tween="sine" easing="inout"/>
 			</animation>
 			<include content="DSOSD_RowsLine">
@@ -3278,7 +3116,6 @@
 					<param name="there" value="$EXP[DSOSD_Place3]"/>
 				</include>
 			</control>
-			<!-- ten people, the last one ends with the page (9 x 179 + 146) -->
 			<control type="list" id="7100">
 				<left>-18</left>
 				<top>48</top>
@@ -3385,7 +3222,6 @@
 				<content target="videos">$VAR[DSOSD_Path_crew_lgt]</content>
 				<content target="videos">$VAR[DSOSD_Path_crew_crw]</content>
 			</control>
-			<!-- the chapters' places until their window lies over them, not when it closes again (district.osd.chapterwait) (VideoOSDBookmarks.xml has the pictures at the same spot) -->
 			<control type="group">
 				<left>0</left>
 				<top>55</top>
@@ -3483,8 +3319,7 @@
 					<param name="onright" value="70047"/>
 				</include>
 			</control>
-			<!-- 80 px wider than the content, with an empty item at the end: a grouplist cuts off what leaves it, and the name
-			     below the last button is wider than the button -->
+			<!-- 80 px wider, with an empty item at the end: a grouplist cuts off the name below the last button -->
 			<control type="grouplist">
 				<left>720</left>
 				<top>0</top>
@@ -3493,8 +3328,7 @@
 				<orientation>horizontal</orientation>
 				<align>right</align>
 				<itemgap>18</itemgap>
-				<!-- on request the film pauses when its info page covers it, as with a person of the cast (Skin settings > Video OSD, district.osd.pauseinfo);
-				     it goes on when the pages are closed (district.osd.resume, Custom_1171_InfoBaseOSD.xml) -->
+				<!-- on request the film pauses while the info page is open (Custom_1171_InfoBaseOSD.xml resumes it) -->
 				<include content="DSOSD_Button">
 					<param name="id" value="70047"/>
 					<param name="icon" value="district/icons/22/info.png"/>

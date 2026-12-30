@@ -1,12 +1,8 @@
-"""What TMDb Helper's service told about a title, kept over a restart of Kodi (imported, never run).
+"""What TMDb Helper's service told about a title, kept in addon_data/skin.district/helpercache.json (imported, never
+run).
 
-special://profile/addon_data/skin.district/helpercache.json, {key: [saved, value]}, two kinds of key:
-
-    fanart:<movie|tv>:<tmdb id>   the title's online fanart, a list of addresses (district_host.OnlineFanart)
-    names:<title>                 director, writer and country Kodi does not know, {name: text} (district_facts.Facts)
-
-The service looks every focused title up all the same: this is only there at once. One object (cache) for all threads of District's
-Python instance; the host loop saves it (tick), at most every SAVE_EVERY seconds, and when it ends.
+fanart:<movie|tv>:<tmdb id> = a list of addresses, names:<title> = {name: text}. One object (cache) for all threads;
+the host loop saves it.
 """
 import threading
 import time
@@ -23,10 +19,10 @@ VERSION = 1
 DAY = 24 * 3600
 FANART = 'fanart:'
 NAMES = 'names:'
-KINDS = {FANART: (30 * DAY, list), NAMES: (90 * DAY, dict)}  # how long an entry counts, and what its value is
-MAX = 1500           # titles of each kind (the oldest are dropped)
+KINDS = {FANART: (30 * DAY, list), NAMES: (90 * DAY, dict)}  # how long an entry counts, and the type of its value
+MAX = 1500           # entries of each kind, the oldest are dropped
 SAVE_EVERY = 60.0
-RENEW = DAY          # an unchanged value gets a new date only after this long: no writing for every title seen again
+RENEW = DAY          # an unchanged value gets a new date only after this long
 
 
 def valid(key, entry, now):
@@ -50,10 +46,9 @@ def trimmed(items, now):
 
 
 class HelperCache:
-
     def __init__(self):
-        self.lock = threading.Lock()    # items
-        self.saving = threading.Lock()  # the file
+        self.lock = threading.Lock()
+        self.saving = threading.Lock()
         self.items = None               # read with the first use
         self.dirty = False
         self.due = 0.0
@@ -81,7 +76,7 @@ class HelperCache:
                 self.dirty, self.due = True, now + SAVE_EVERY
 
     def tick(self, now):
-        """In the host loop: saves in a thread of its own once it is time."""
+        """Saves in a thread of its own once it is time."""
         if self.dirty and now >= self.due:
             self.due = now + SAVE_EVERY
             threading.Thread(target=self.save).start()

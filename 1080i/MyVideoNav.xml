@@ -4,18 +4,14 @@
 	<menucontrol>9000</menucontrol>
 	<backgroundcolor>ff0e0e0e</backgroundcolor>
 	<views>500,501,502,503,505,50,509,510</views>
-	<!-- one loop for the library (scripts/district_studio.py): the ratings of the focused film, show, season or
-	     episode (TMDb cache, else TMDb Helper's service; the previous title's stay until the new ones are there), the TMDb timeout
-	     watcher for other items and the view remembered per add-on -->
-	<!-- district_studio.py pauses TMDb Helper while the library rests: never start paused -->
+	<!-- never start paused: district_studio.py pauses TMDb Helper while the library rests -->
 	<onload>ClearProperty(TMDbHelper.ServicePause,10025)</onload>
-	<!-- the colour loop and the library loop (district_service.py: one Python instance for the session) -->
 	<include content="DS_PyRun"><param name="task" value="videos"/></include>
-	<!-- empty folder: Kodi can't focus an empty view -->
+	<!-- Kodi can't focus an empty view -->
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating + !$EXP[DS_AddonsPage]">SetFocus(9000)</onload>
 	<onload condition="Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating + $EXP[DS_AddonsPage]">SetFocus(9700)</onload>
 	<controls>
-		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<!-- must come first: everything below reads these flags -->
 		<include>VidInfo_RatingFlags</include>
 		<include>VidView_Window</include>
 	</controls>

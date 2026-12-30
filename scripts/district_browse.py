@@ -1,22 +1,15 @@
-"""Choose what a custom row, the Home spotlight / a card or an own main-menu item shows (imported by
-district_slots.py, never run).
+"""Choose what a widget, the spotlight or a menu item shows (imported by district_slots.py).
 
-browse(heading, folders_only)
-    Kodi's select dialog, one level at a time: the groups below (add-ons, playlists, library, sources),
-    then the folders of the chosen one (JSON-RPC Files.GetDirectory; add-ons from Addons.GetAddons).
-    Above the entries of a folder sits "Use this folder"; Back goes up one level, Back on the groups ends.
-    folders_only (rows): only folders and playlists can be chosen. The films, songs ... of a folder are shown all the
-    same (the first PREVIEW of them), so that one sees what the row will hold; choosing one takes the folder.
-    Otherwise (menu items) a file plays (PlayMedia) and a script add-on runs (RunAddon).
-    Returns {'path', 'label', 'target', 'icon'} or None. target is the window of a folder (videos, music,
-    programs, pictures) and empty for a command.
+browse(heading, folders_only) goes through the sources one level at a time and returns {'path', 'label', 'target',
+'icon'} or None. target is the window that opens the folder, empty for a command. With folders_only only folders and
+playlists can be chosen; files are just listed, to show what is in them.
 """
 import xbmc
 import xbmcgui
 
 from district_common import loc, rpc
 
-# group: (string id, path, window, add-on content type or None)
+# (string id, path, window, add-on content type or None)
 GROUPS = [
     (31095, 'addons://video/', 'videos', 'xbmc.addon.video'),
     (31096, 'addons://audio/', 'music', 'xbmc.addon.audio'),
@@ -34,8 +27,8 @@ GROUPS = [
 MEDIA = {'videos': 'video', 'music': 'music', 'pictures': 'pictures', 'programs': 'files'}
 PLAYLISTS = ('.xsp', '.m3u', '.m3u8', '.pls', '.strm')
 PROPERTIES = ['title', 'thumbnail', 'art', 'year', 'artist', 'showtitle', 'season', 'episode']
-PREVIEW = 50  # a library has thousands: a list of them all would take long to open
-# without a picture of its own; Kodi's own ones (DefaultFolder.png) are not in the skin
+PREVIEW = 50  # a library has thousands: listing them all would take long
+# Kodi's own ones (DefaultFolder.png) are not in the skin
 PICTURE = 'district/icons/%s.png'
 PICTURES = {'videos': 'film_l', 'music': 'music_l', 'pictures': 'picture_l', 'programs': 'app_l'}
 
@@ -45,14 +38,14 @@ def busy(on):
 
 
 def entry(label, path, icon='', kind='folder', target='', command='', picture='', text=''):
-    """kind: folder (opens), pick (chosen as it is), use (the folder shown). icon: stored with the choice; picture: shown in
-    the list, else the icon; text: the second line"""
+    """kind: folder (opens), pick (chosen as it is), use (the folder shown). icon: stored with the choice; picture: shown
+    in the list."""
     return {'label': label, 'path': path, 'icon': icon, 'kind': kind, 'target': target, 'command': command,
             'picture': picture or icon or PICTURE % 'folder_l', 'text': text}
 
 
 def item_picture(item):
-    """The picture of an item: its poster, thumb or icon (add-ons, as TMDb Helper in its menus, often set the icon alone)."""
+    """Its poster, thumb or icon: add-ons often set the icon alone."""
     art = item.get('art') or {}
     for picture in (art.get('poster'), item.get('thumbnail'), art.get('thumb'), art.get('icon')):
         if picture and not picture.replace('image://', '').startswith('Default'):
@@ -61,7 +54,7 @@ def item_picture(item):
 
 
 def second_line(item):
-    """What tells the items of a folder apart: an episode's show and number, a song's artist, a film's year."""
+    """What tells the items of a folder apart: show and number, artist, or year."""
     if item.get('type') == 'episode' and item.get('showtitle'):
         return '%s  ·  S%d · E%d' % (item['showtitle'], item.get('season', 0), item.get('episode', 0))
     artist = item.get('artist')
@@ -83,7 +76,7 @@ def addons(content, target, folders_only):
 
 
 def directory(path, target, folders_only, preview):
-    """The entries of a folder and how many it has. preview: with folders_only its files are shown as well."""
+    """The entries of a folder and how many it has. preview: list its files too."""
     busy(True)
     try:
         result = rpc('Files.GetDirectory', {'directory': path, 'media': MEDIA.get(target, 'files'),
@@ -131,7 +124,7 @@ def result(e):
 def browse(heading, folders_only=True):
     groups = [entry(loc(num), path, '', 'folder', target, content or '', PICTURE % PICTURES[target])
               for num, path, target, content in GROUPS]
-    stack = []  # the folders opened, each an entry
+    stack = []
     while True:
         if not stack:
             choice = show(heading, groups)
@@ -140,7 +133,7 @@ def browse(heading, folders_only=True):
             stack.append(groups[choice])
             continue
         here = stack[-1]
-        if len(stack) == 1 and here['command']:  # an add-on group: the add-ons themselves
+        if len(stack) == 1 and here['command']:
             entries = addons(here['command'], here['target'], folders_only)
         else:
             entries, count = directory(here['path'], here['target'], folders_only, len(stack) > 1)

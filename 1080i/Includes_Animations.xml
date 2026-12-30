@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Animations.
-     Soft by design: sine easing everywhere (no sharp start or stop), durations (ms): 240-260 focus,
-     300 closing fades, 380 opening fades, 420-500 OSD and full-screen moves and background crossfades.
-
-     Tuned for 24 Hz (the display during playback): one frame lasts ~42 ms instead of ~17 ms, so a
-     short animation is only 3-4 frames and a moving edge judders. Windows, dialogs, panels and focus
-     therefore fade instead of sliding and zooming, longer and sine in-out, also without a video, so
-     the skin feels the same everywhere.
-
-     ONE Hidden and ONE Focus animation per control: when a control shows again, Kodi resets only the
-     FIRST Hidden animation it has (the first Focus one on unfocus), whatever its condition. A second one
-     that did run would stay applied, and the control would stay invisible (or zoomed) for good. -->
+<!-- Long, soft fades instead of moves: at 24 Hz a short animation has only 3-4 frames. Use ONE Hidden and ONE Focus animation per control: Kodi resets only the first one, a second would stay applied. -->
 <includes>
 	<include name="Anim_WindowOpenClose">
 		<animation type="WindowOpen">
@@ -20,8 +9,7 @@
 			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- fade in of a page: slow and soft when opened from Home with Infos or a widget (soft), else as everywhere. The delay: the
-	     first frame of a page is a slow one (its containers load) and would swallow the start of the fade -->
+	<!-- the delay: the first frame of a page is slow and would swallow the start of the fade -->
 	<include name="Anim_PageOpen">
 		<param name="soft">false</param>
 		<definition>
@@ -38,7 +26,6 @@
 			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- plain fade in / out of a dialog (no zoom): small dialogs, OSD pop-ups, bars -->
 	<include name="Anim_DialogFade">
 		<animation type="WindowOpen">
 			<effect type="fade" start="0" end="100" time="380" tween="sine" easing="inout"/>
@@ -65,12 +52,8 @@
 			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- OSD open / close (only shown during playback, so already tuned for 24 Hz): a long soft fade with
-	     a short, slow glide, sine easing; reduced motion / performance mode: fade only -->
-	<!-- Up Next's popups at the bottom right step aside for the seek bar -->
 	<include name="Anim_AboveSeekBar">
 		<animation effect="slide" start="0,0" end="0,-112" time="240" tween="sine" easing="inout" condition="$EXP[OSD_SeekBarShown] | Window.IsVisible(playerprocessinfo) | Window.IsVisible(volumebar)">Conditional</animation>
-		<!-- logo or plot make it higher -->
 		<animation effect="slide" start="0,0" end="0,-96" time="240" tween="sine" easing="inout" condition="$EXP[OSD_SeekBarShown] + $EXP[DSOSD_SeekTall]">Conditional</animation>
 	</include>
 	<include name="Anim_OSDSlideUp">
@@ -97,7 +80,6 @@
 			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- Video OSD: what makes room for a stream list while one is open (DSOSD_StreamsOpen) -->
 	<include name="Anim_OSDStreamsAway">
 		<animation type="Conditional" condition="$EXP[DSOSD_StreamsOpen]" reversible="true">
 			<effect type="fade" start="100" end="0" time="220" tween="sine" easing="inout"/>
@@ -111,25 +93,17 @@
 			<effect type="fade" start="100" end="0" time="300" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- library detail and spotlight text: dims while the list moves, back up when it rests, so the text
-	     that changes with the focused item does not just jump -->
 	<include name="Anim_ScrollDim">
 		<animation type="Conditional" condition="[Container.OnNext | Container.OnPrevious | Container.Scrolling]" reversible="true">
 			<effect type="fade" start="100" end="45" time="160" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- invisible but still taking its room in a grouplist (layout twins that measure where things land) -->
+	<!-- invisible, but keeps its room in a grouplist -->
 	<include name="Anim_Ghost">
 		<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 	</include>
-	<!-- home hero: rotating spotlight <-> focused card item; the old face leaves first, the new one follows.
-	     Conditional fades instead of <visible> + Visible / Hidden: those could end with the shown face stuck
-	     at alpha 0 (an empty hero) when the condition flickered, e.g. while a row reloads after playback.
-	     A conditional fade follows its condition on every frame and cannot get stuck; on window open
-	     Kodi applies it at once (no fade). Not reversible: each direction has its own timing. -->
-	<!-- a row on Home the focus has gone below (gone): fades out almost in its place, only 24 up, instead of going up into the
-	     spotlight with the page (Home_RowsPageAnim, -384: the same time and tween, so 360 of it are taken back); on the way
-	     up it fades in once the lower row has made room -->
+	<!-- conditional fades, not Visible / Hidden: those could get stuck at alpha 0 when the condition flickers -->
+	<!-- fades out almost in its place: takes back 360 of the page's -384 -->
 	<include name="Anim_HomeRowGone">
 		<param name="gone">false</param>
 		<definition>
@@ -154,8 +128,6 @@
 			</animation>
 		</definition>
 	</include>
-	<!-- accent fill of a standalone button, and the focused / unfocused faces of icons and labels:
-	     fades in over the raised face instead of switching -->
 	<include name="Anim_FocusFill">
 		<animation type="Visible">
 			<effect type="fade" start="0" end="100" time="240" tween="sine" easing="inout"/>
@@ -164,7 +136,6 @@
 			<effect type="fade" start="100" end="0" time="240" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- District: the Home cards grow less (closer neighbours) -->
 	<include name="Anim_FocusZoomCard">
 		<animation type="Focus" reversible="true">
 			<effect type="zoom" start="100" end="103" center="auto" time="260" tween="sine" easing="inout"/>
@@ -184,8 +155,7 @@
 			<effect type="fade" start="100" end="0" time="340" tween="sine" easing="inout"/>
 		</animation>
 	</include>
-	<!-- loading placeholders: a slow breathing pulse. cond = the placeholder's own visible condition: a conditional
-	     animation without a condition is always on, so a hidden placeholder kept pulsing and redrawing the screen -->
+	<!-- cond is needed: without it a hidden placeholder keeps redrawing the screen -->
 	<include name="Anim_SkeletonPulse">
 		<param name="cond">false</param>
 		<definition>

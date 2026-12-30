@@ -7,32 +7,27 @@
 	<onunload>ClearProperty(district.osdhold,home)</onunload>
 	<!-- left over when no info page came up -->
 	<onload>ClearProperty(district.osd.resume,home)</onload>
-	<!-- cast, crew and the subtitle / audio lists do not load while the OSD opens: they follow a second later
-	     (Includes_OSD_District.xml, DSOSD_CastPath / DSOSD_On_crew; scripts/district_streams.py waits for
-	     district.osd.cast too). Cast and crew then come from TMDb Helper's cache, filled by the preload in the
-	     full screen video (DSOSD_Preload) -->
+	<!-- cast, crew and the stream lists load a second after the OSD opened, not during its animation -->
 	<onload>ClearProperty(district.osd.cast,home)</onload>
 	<onload>CancelAlarm(district_osdcast,true)</onload>
 	<onload>AlarmClock(district_osdcast,SetProperty(district.osd.cast,1,home),00:01,silent)</onload>
-	<!-- the chapter window waits for cast and crew, at most 8 seconds (DSOSD_ChaptersReady) -->
+	<!-- the chapters wait for cast and crew, at most 8 seconds -->
 	<onload>ClearProperty(district.osd.castlate,home)</onload>
 	<onload>ClearProperty(district.osd.chapterwait,home)</onload>
 	<onload>ClearProperty(district.osd.chaprow,home)</onload>
 	<onload>CancelAlarm(district_osdcastlate,true)</onload>
 	<onload>AlarmClock(district_osdcastlate,SetProperty(district.osd.castlate,1,home),00:08,silent)</onload>
-	<!-- the subtitle / audio lists (district_streams.watch), a task of district_service.py -->
 	<include content="DS_PyRun"><param name="task" value="streams"/></include>
 	<onunload>CancelAlarm(district_osdcast,true)</onunload>
 	<onunload>CancelAlarm(district_osdcastlate,true)</onunload>
 	<onunload>ClearProperty(district.osd.chapterwait,home)</onunload>
 	<onunload>ClearProperty(district.osd.chaprow,home)</onunload>
-	<!-- the plot starts at the top on every open: the window keeps its scroll position, so an invisible
-	     [B][/B] is toggled onto the label, and a changed text resets a textbox -->
+	<!-- the window keeps its scroll position, and only a changed text takes a textbox back to its top: so an invisible [B][/B] is toggled onto the label -->
 	<onload condition="String.IsEmpty(Window(Home).Property(district.osdplotkey))">SetProperty(district.osdplotkey,[B][/B],home)</onload>
 	<onload condition="!String.IsEmpty(Window(Home).Property(district.osdplotkey))">ClearProperty(district.osdplotkey,home)</onload>
 	<include>Anim_OSDSlideUp</include>
 	<controls>
-		<!-- first: the rating flags (VidInfo_RatingFlags) are read by everything below -->
+		<!-- must come first: everything below reads these flags -->
 		<include>VidInfo_RatingFlags</include>
 		<include>DSOSD_RatingsList</include>
 		<control type="group">
@@ -43,15 +38,13 @@
 				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
 					<effect type="slide" start="0,0" end="0,-90" time="350" tween="sine" easing="inout"/>
 				</animation>
-				<!-- the gradient instead of the card (DSOSD_GradVideo) grows as far as the card would, 220 px; also for the panels at the right,
-				     which reach up higher. The subtitle / audio lists fit without it -->
+				<!-- as far as the card would; also for the panels at the right, which reach higher -->
 				<animation type="Conditional" condition="[$EXP[DSOSD_GradVideo] + [$EXP[DSOSD_RowOpen]]]" reversible="true">
 					<effect type="slide" start="0,0" end="0,-130" time="350" tween="sine" easing="inout"/>
 				</animation>
 				<animation type="Conditional" condition="[$EXP[DSOSD_GradVideo] + ![$EXP[DSOSD_RowOpen]] + [$EXP[OSD_SidePanel]]]" reversible="true">
 					<effect type="slide" start="0,0" end="0,-220" time="350" tween="sine" easing="inout"/>
 				</animation>
-				<!-- without the gradient: up to above the heading of the subtitle search, which is the highest of them -->
 				<animation type="Conditional" condition="$EXP[DSOSD_FullVideo] + Window.IsVisible(subtitlesearch)" reversible="true">
 					<effect type="slide" start="0,0" end="0,-90" time="350" tween="sine" easing="inout"/>
 				</animation>
@@ -61,7 +54,7 @@
 					<param name="from" value="253"/>
 				</include>
 			</control>
-			<!-- cast, crew and chapters: the card grows 220 px upwards. It is 220 px higher than elsewhere, so it still reaches below the screen then -->
+			<!-- 220 px higher than elsewhere, so it still reaches below the screen when it moves up -->
 			<control type="group">
 				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
 					<effect type="slide" start="0,0" end="0,-220" time="350" tween="sine" easing="inout"/>
@@ -72,8 +65,6 @@
 				</include>
 			</control>
 		</control>
-		<!-- cast, crew and chapters: poster and text move up with the card, the row takes the place of bar, times and buttons.
-		     top: the circle of a button ends 23 px above the screen's edge -->
 		<control type="group">
 			<include>DSOSD_ChapterChosenAway</include>
 			<top>62</top>
@@ -88,7 +79,6 @@
 					<param name="label" value="$VAR[DSOSD_Slogan]$INFO[VideoPlayer.Plot]$INFO[Window(Home).Property(district.osdplotkey)]"/>
 					<include>Anim_OSDStreamsAway</include>
 				</include>
-				<!-- beside an open stream list: weaker and only as wide as the room there -->
 				<include content="DSOSD_FilmPlot">
 					<param name="width" value="870"/>
 					<param name="width_off" value="1094"/>
@@ -118,7 +108,6 @@
 				<animation type="Conditional" condition="[$EXP[DSOSD_RowOpen]]" reversible="true">
 					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="out"/>
 				</animation>
-				<!-- bar and times 16 px higher than in the other windows; a side panel over the OSD has them there too (DSOSD_PanelFrame) -->
 				<control type="group">
 					<top>-16</top>
 					<include>DSOSD_Bar</include>
@@ -136,7 +125,6 @@
 				<include>DSOSD_StreamLists</include>
 			</control>
 		</control>
-		<!-- the buttons stay below a side panel (Includes_OSD_Windows.xml, DSOSD_PanelFrame) -->
 		<control type="group">
 			<include>DSOSD_ChapterChosenAway</include>
 			<top>62</top>
