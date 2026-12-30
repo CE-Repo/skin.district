@@ -5216,7 +5216,42 @@
 		</definition>
 	</include>
 	<!-- rating slots -->
-	<!-- value of one rating source; VidInfo_RValue<n> picks the source of slot n -->
+	<!-- the info page. A variable inside a variable works out its window conditions (VidInfo_RHeroList, VidInfo_RItem ...) for the
+	     window underneath, not for the page: a second title opened from an info page showed the ratings of the one on Home,
+	     and the place in the Top 250 was missing. So VidInfo_RLabel<n>, read by the label itself, asks for the page, and what it
+	     takes there (VidInfo_RPage<n>, VidInfo_RPg_*) only looks at TMDb Helper's properties and at the title of the page -->
+	<variable name="VidInfo_RPg_top250">
+		<value condition="!Skin.HasSetting(district.rating.hide.top250) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">  #$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="!Skin.HasSetting(district.rating.hide.top250)">$INFO[ListItem.Top250,  #]</value>
+	</variable>
+	<variable name="VidInfo_RPg_oscar">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_RPg_globe">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_RPg_bafta">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.bafta_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_RPg_emmy">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_MarkPg_rottentomatoes">
+		<value condition="String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_image),certified)">certified.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_image),fresh)">rtfresh.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_image),rotten)">rtrotten.png</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),59)">rtfresh.png</value>
+		<value>rtrotten.png</value>
+	</variable>
+	<variable name="VidInfo_MarkPg_popcorn">
+		<value condition="Integer.IsLess(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),60)">popcorn_spilt.png</value>
+		<value>popcorn.png</value>
+	</variable>
+	<!-- value of one rating source on Home, in the library and in the OSD; VidInfo_RValue<n> picks the source of slot n -->
 	<variable name="VidInfo_RVal_imdb">
 		<value condition="$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.imdb_rating))">$INFO[Window(Home).Property(district.rt.imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
@@ -5309,7 +5344,9 @@
 		<value condition="$EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs1_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs1_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs1_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs1_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs1_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs1_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5321,6 +5358,29 @@
 		<value condition="$EXP[VidInfo_RIs1_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs1_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs1_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel1">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage1]</value>
+		<value>$VAR[VidInfo_RValue1]</value>
+	</variable>
+	<variable name="VidInfo_RPage1">
+		<value condition="$EXP[VidInfo_RIs1_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs1_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs1_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs1_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs1_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs1_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs1_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs1_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs1_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue1">
 		<value condition="$EXP[VidInfo_RIs1_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5372,7 +5432,9 @@
 		<value condition="$EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs2_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs2_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs2_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs2_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs2_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs2_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5384,6 +5446,29 @@
 		<value condition="$EXP[VidInfo_RIs2_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs2_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs2_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel2">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage2]</value>
+		<value>$VAR[VidInfo_RValue2]</value>
+	</variable>
+	<variable name="VidInfo_RPage2">
+		<value condition="$EXP[VidInfo_RIs2_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs2_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs2_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs2_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs2_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs2_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs2_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs2_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs2_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue2">
 		<value condition="$EXP[VidInfo_RIs2_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5435,7 +5520,9 @@
 		<value condition="$EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs3_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs3_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs3_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs3_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs3_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs3_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5447,6 +5534,29 @@
 		<value condition="$EXP[VidInfo_RIs3_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs3_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs3_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel3">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage3]</value>
+		<value>$VAR[VidInfo_RValue3]</value>
+	</variable>
+	<variable name="VidInfo_RPage3">
+		<value condition="$EXP[VidInfo_RIs3_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs3_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs3_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs3_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs3_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs3_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs3_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs3_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs3_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue3">
 		<value condition="$EXP[VidInfo_RIs3_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5498,7 +5608,9 @@
 		<value condition="$EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs4_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs4_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs4_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs4_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs4_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs4_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5510,6 +5622,29 @@
 		<value condition="$EXP[VidInfo_RIs4_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs4_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs4_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel4">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage4]</value>
+		<value>$VAR[VidInfo_RValue4]</value>
+	</variable>
+	<variable name="VidInfo_RPage4">
+		<value condition="$EXP[VidInfo_RIs4_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs4_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs4_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs4_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs4_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs4_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs4_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs4_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs4_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue4">
 		<value condition="$EXP[VidInfo_RIs4_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5561,7 +5696,9 @@
 		<value condition="$EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs5_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs5_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs5_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs5_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs5_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs5_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5573,6 +5710,29 @@
 		<value condition="$EXP[VidInfo_RIs5_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs5_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs5_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel5">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage5]</value>
+		<value>$VAR[VidInfo_RValue5]</value>
+	</variable>
+	<variable name="VidInfo_RPage5">
+		<value condition="$EXP[VidInfo_RIs5_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs5_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs5_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs5_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs5_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs5_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs5_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs5_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs5_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue5">
 		<value condition="$EXP[VidInfo_RIs5_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5624,7 +5784,9 @@
 		<value condition="$EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs6_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs6_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs6_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs6_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs6_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs6_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5636,6 +5798,29 @@
 		<value condition="$EXP[VidInfo_RIs6_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs6_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs6_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel6">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage6]</value>
+		<value>$VAR[VidInfo_RValue6]</value>
+	</variable>
+	<variable name="VidInfo_RPage6">
+		<value condition="$EXP[VidInfo_RIs6_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs6_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs6_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs6_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs6_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs6_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs6_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs6_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs6_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue6">
 		<value condition="$EXP[VidInfo_RIs6_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5687,7 +5872,9 @@
 		<value condition="$EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs7_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs7_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs7_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs7_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs7_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs7_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5699,6 +5886,29 @@
 		<value condition="$EXP[VidInfo_RIs7_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs7_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs7_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel7">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage7]</value>
+		<value>$VAR[VidInfo_RValue7]</value>
+	</variable>
+	<variable name="VidInfo_RPage7">
+		<value condition="$EXP[VidInfo_RIs7_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs7_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs7_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs7_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs7_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs7_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs7_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs7_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs7_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue7">
 		<value condition="$EXP[VidInfo_RIs7_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5750,7 +5960,9 @@
 		<value condition="$EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs8_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs8_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs8_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs8_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs8_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs8_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5762,6 +5974,29 @@
 		<value condition="$EXP[VidInfo_RIs8_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs8_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs8_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel8">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage8]</value>
+		<value>$VAR[VidInfo_RValue8]</value>
+	</variable>
+	<variable name="VidInfo_RPage8">
+		<value condition="$EXP[VidInfo_RIs8_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs8_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs8_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs8_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs8_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs8_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs8_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs8_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs8_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue8">
 		<value condition="$EXP[VidInfo_RIs8_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5813,7 +6048,9 @@
 		<value condition="$EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs9_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs9_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs9_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs9_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs9_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs9_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5825,6 +6062,29 @@
 		<value condition="$EXP[VidInfo_RIs9_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs9_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs9_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel9">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage9]</value>
+		<value>$VAR[VidInfo_RValue9]</value>
+	</variable>
+	<variable name="VidInfo_RPage9">
+		<value condition="$EXP[VidInfo_RIs9_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs9_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs9_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs9_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs9_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs9_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs9_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs9_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs9_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue9">
 		<value condition="$EXP[VidInfo_RIs9_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5876,7 +6136,9 @@
 		<value condition="$EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs10_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs10_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs10_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs10_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs10_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs10_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5888,6 +6150,29 @@
 		<value condition="$EXP[VidInfo_RIs10_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs10_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs10_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel10">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage10]</value>
+		<value>$VAR[VidInfo_RValue10]</value>
+	</variable>
+	<variable name="VidInfo_RPage10">
+		<value condition="$EXP[VidInfo_RIs10_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs10_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs10_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs10_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs10_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs10_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs10_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs10_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs10_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue10">
 		<value condition="$EXP[VidInfo_RIs10_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5939,7 +6224,9 @@
 		<value condition="$EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs11_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs11_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs11_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs11_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs11_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs11_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5951,6 +6238,29 @@
 		<value condition="$EXP[VidInfo_RIs11_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs11_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs11_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel11">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage11]</value>
+		<value>$VAR[VidInfo_RValue11]</value>
+	</variable>
+	<variable name="VidInfo_RPage11">
+		<value condition="$EXP[VidInfo_RIs11_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs11_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs11_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs11_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs11_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs11_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs11_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs11_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs11_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue11">
 		<value condition="$EXP[VidInfo_RIs11_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -6002,7 +6312,9 @@
 		<value condition="$EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs12_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs12_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs12_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs12_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs12_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs12_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -6014,6 +6326,29 @@
 		<value condition="$EXP[VidInfo_RIs12_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs12_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs12_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel12">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage12]</value>
+		<value>$VAR[VidInfo_RValue12]</value>
+	</variable>
+	<variable name="VidInfo_RPage12">
+		<value condition="$EXP[VidInfo_RIs12_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs12_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs12_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs12_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs12_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs12_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs12_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs12_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs12_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue12">
 		<value condition="$EXP[VidInfo_RIs12_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -6065,7 +6400,9 @@
 		<value condition="$EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs13_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs13_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs13_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs13_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs13_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs13_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -6077,6 +6414,29 @@
 		<value condition="$EXP[VidInfo_RIs13_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs13_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs13_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel13">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage13]</value>
+		<value>$VAR[VidInfo_RValue13]</value>
+	</variable>
+	<variable name="VidInfo_RPage13">
+		<value condition="$EXP[VidInfo_RIs13_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs13_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs13_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs13_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs13_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs13_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs13_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs13_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs13_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue13">
 		<value condition="$EXP[VidInfo_RIs13_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -6128,7 +6488,9 @@
 		<value condition="$EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs14_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs14_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs14_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs14_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs14_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs14_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -6140,6 +6502,29 @@
 		<value condition="$EXP[VidInfo_RIs14_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs14_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs14_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel14">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage14]</value>
+		<value>$VAR[VidInfo_RValue14]</value>
+	</variable>
+	<variable name="VidInfo_RPage14">
+		<value condition="$EXP[VidInfo_RIs14_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs14_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs14_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs14_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs14_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs14_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs14_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs14_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs14_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue14">
 		<value condition="$EXP[VidInfo_RIs14_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -6190,7 +6575,9 @@
 		<value condition="$EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs15_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs15_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs15_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs15_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs15_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs15_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -6202,6 +6589,29 @@
 		<value condition="$EXP[VidInfo_RIs15_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs15_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs15_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel15">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage15]</value>
+		<value>$VAR[VidInfo_RValue15]</value>
+	</variable>
+	<variable name="VidInfo_RPage15">
+		<value condition="$EXP[VidInfo_RIs15_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs15_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs15_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs15_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs15_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue15">
 		<value condition="$EXP[VidInfo_RIs15_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -6267,7 +6677,7 @@
 				<font>$PARAM[font]</font>
 				<textcolor>$VAR[VidInfo_RInk]</textcolor>
 				<aligny>center</aligny>
-				<label>$VAR[VidInfo_RValue$PARAM[n]]</label>
+				<label>$VAR[VidInfo_RLabel$PARAM[n]]</label>
 				<visible>$EXP[$PARAM[show]$PARAM[n]]</visible>
 				<animation effect="fade" start="100" end="50" time="0" condition="$EXP[VidInfo_RDim$PARAM[n]]">Conditional</animation>
 			</control>
