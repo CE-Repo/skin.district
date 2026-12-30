@@ -71,7 +71,7 @@ BLUR_LABEL = '$VAR[DSPy_BlurArt]'
 BLUR_NONE = 'none'  # its value on a page that shows no picture
 BLUR_SOURCE_LABEL = '$VAR[DSPy_BlurSource]'  # what TMDb Helper blurs
 BLUR_SOURCE = 'TMDbHelper.Blur.SourceImage'
-# Skin settings > Spotlight > Blur
+# Skin settings > Display > Background > Blur
 BLUR_LEVEL_LABEL = 'Skin.String(district.blurbg.blur)'
 # a person page waits for its picture (PersonFanart)
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
