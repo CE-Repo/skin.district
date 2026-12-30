@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The buttons of Home's spotlight and of the info pages: symbols without a face. Only one shows its word: the one with the focus
+     (accent coloured symbol and line), or the first one, dimmed, while the focus is in the rows below; the others are gone then.
+
+     Kodi cannot glide the width of a button. So nothing here changes its width: the symbols up to the focus have fixed places
+     (TitleBtn_Icon), and each button has a layer of its own (Anim_TitleBtnLayer) with its word and the symbols right of it, which
+     fades in and out as a whole. The focusable buttons lie on top with nothing drawn (TitleBtn_Hit); their labels (TitleBtn_L…)
+     only make them as wide as what is seen there, for mouse and touch.
+
+     A symbol: 36 px, 42 px apart. Everything starts 4 px left of the page margin, the empty edge of the symbols. -->
+<includes>
+	<variable name="DS_TitleBtnInk">
+		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconWhite]</value>
+		<value condition="$EXP[DS_OwnSet_icon]">b3$VAR[DS_OwnRgb_icon]</value>
+		<value>b3ffffff</value>
+	</variable>
+	<!-- the first button while it stands alone, without the focus: as bright as the row of ratings above it -->
+	<variable name="DS_TitleBtnFirst">
+		<value condition="$EXP[DS_OwnClear_icon]">$VAR[DS_OwnAlpha_icon]$VAR[DS_Rgb_iconWhite]</value>
+		<value condition="$EXP[DS_OwnSet_icon]">e3$VAR[DS_OwnRgb_icon]</value>
+		<value>$VAR[VidInfo_RInk]</value>
+	</variable>
+	<variable name="DS_TitleBtnText">
+		<value condition="$EXP[DS_OwnSet_btntext]">ff$VAR[DS_OwnRgb_btntext]</value>
+		<value>ffffffff</value>
+	</variable>
+	<variable name="DS_TitleBtnAccent">
+		<value>ff$VAR[DS_Rgb_btnLogo]</value>
+	</variable>
+	<!-- the layer of one button: out first, then the next one in -->
+	<include name="Anim_TitleBtnLayer">
+		<animation effect="fade" start="0" end="100" time="220" delay="120" tween="sine" easing="out">Visible</animation>
+		<animation effect="fade" start="100" end="0" time="150" tween="sine" easing="inout">Hidden</animation>
+	</include>
+	<!-- the same by its opacity. For the two layers of the first button, the dimmed word and the one with the focus: Kodi does not go
+	     on with the animations inside a hidden group, so there the one word would unfold over the other -->
+	<include name="Anim_TitleBtnFade">
+		<param name="delay">80</param>
+		<definition>
+			<animation effect="fade" start="100" end="0" time="150" tween="sine" easing="inout" condition="![$PARAM[on]]">Conditional</animation>
+			<animation effect="fade" start="0" end="100" time="220" delay="$PARAM[delay]" tween="sine" easing="out" condition="$PARAM[on]">Conditional</animation>
+		</definition>
+	</include>
+	<!-- a symbol in its fixed place. on: the focus is on it or further right; lit: on it; first: the first button with its word open -->
+	<include name="TitleBtn_Icon">
+		<param name="first">false</param>
+		<definition>
+			<control type="group">
+				<width>36</width>
+				<height>101</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>32</top>
+					<width>36</width>
+					<height>36</height>
+					<texture colordiffuse="$VAR[DS_TitleBtnInk]">$PARAM[icon]</texture>
+					<include content="Anim_TitleBtnFade">
+						<param name="on" value="$PARAM[on]"/>
+					</include>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>32</top>
+					<width>36</width>
+					<height>36</height>
+					<texture colordiffuse="$VAR[DS_TitleBtnFirst]">$PARAM[icon]</texture>
+					<include content="Anim_TitleBtnFade">
+						<param name="on" value="$PARAM[first]"/>
+					</include>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>32</top>
+					<width>36</width>
+					<height>36</height>
+					<texture colordiffuse="$VAR[DS_TitleBtnAccent]">$PARAM[icon]</texture>
+					<include content="Anim_TitleBtnFade">
+						<param name="on" value="$PARAM[lit]"/>
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- the room of a symbol that TitleBtn_Icon draws -->
+	<include name="TitleBtn_Gap">
+		<definition>
+			<control type="image">
+				<width>36</width>
+				<height>101</height>
+				<texture/>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- a symbol right of the open word: pushed aside when the word unfolds, back when it folds -->
+	<include name="TitleBtn_Next">
+		<definition>
+			<control type="image">
+				<left>0</left>
+				<top>32</top>
+				<width>36</width>
+				<height>36</height>
+				<texture colordiffuse="$VAR[DS_TitleBtnInk]">$PARAM[icon]</texture>
+				<animation effect="slide" start="0,0" end="-28,0" time="150" tween="sine" easing="inout" reversible="false" condition="![$PARAM[open]]">Conditional</animation>
+				<animation effect="slide" start="-28,0" end="0,0" time="280" delay="80" tween="cubic" easing="out" reversible="false" condition="$PARAM[open]">Conditional</animation>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- the word without the focus (first button), right of the symbol, whose room is part of the label -->
+	<include name="TitleBtn_Word">
+		<param name="visible">true</param>
+		<definition>
+			<control type="button">
+				<width>auto</width>
+				<height>101</height>
+				<font>district_button</font>
+				<textoffsetx>4</textoffsetx>
+				<aligny>center</aligny>
+				<label>&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+				<enable>false</enable>
+				<textcolor>$VAR[DS_TitleBtnFirst]</textcolor>
+				<disabledcolor>$VAR[DS_TitleBtnFirst]</disabledcolor>
+				<texturefocus/>
+				<texturenofocus/>
+				<animation effect="zoom" start="100,100" end="90,100" center="0,50" time="150" tween="sine" easing="inout" reversible="false" condition="![$PARAM[open]]">Conditional</animation>
+				<animation effect="zoom" start="90,100" end="100,100" center="0,50" time="280" delay="80" tween="cubic" easing="out" reversible="false" condition="$PARAM[open]">Conditional</animation>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- the word with the focus, and the line below symbol and word -->
+	<include name="TitleBtn_WordLit">
+		<param name="visible">true</param>
+		<definition>
+			<control type="button">
+				<width>auto</width>
+				<height>101</height>
+				<font>district_button</font>
+				<textoffsetx>4</textoffsetx>
+				<aligny>center</aligny>
+				<label>&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+				<enable>false</enable>
+				<textcolor>$VAR[DS_TitleBtnText]</textcolor>
+				<disabledcolor>$VAR[DS_TitleBtnText]</disabledcolor>
+				<texturefocus border="6,0,6,0" colordiffuse="$VAR[DS_TitleBtnAccent]">district/btn_line.png</texturefocus>
+				<texturenofocus border="6,0,6,0" colordiffuse="$VAR[DS_TitleBtnAccent]">district/btn_line.png</texturenofocus>
+				<animation effect="zoom" start="100,100" end="90,100" center="0,50" time="150" tween="sine" easing="inout" reversible="false" condition="![$PARAM[open]]">Conditional</animation>
+				<animation effect="zoom" start="90,100" end="100,100" center="0,50" time="280" delay="80" tween="cubic" easing="out" reversible="false" condition="$PARAM[open]">Conditional</animation>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- what the focusable buttons have in common -->
+	<include name="TitleBtn_Hit">
+		<width>auto</width>
+		<height>101</height>
+		<font>district_button</font>
+		<textoffsetx>4</textoffsetx>
+		<aligny>center</aligny>
+		<textcolor>00000000</textcolor>
+		<focusedcolor>00000000</focusedcolor>
+		<disabledcolor>00000000</disabledcolor>
+		<texturefocus/>
+		<texturenofocus/>
+	</include>
+	<!-- the labels of the focusable buttons: open as wide as symbol and word, else as the symbol -->
+	<variable name="TitleBtn_L9110">
+		<value condition="$EXP[Home_PlayLit] | !$EXP[Home_HeroFocused]">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$VAR[Home_PlayLabel][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9112">
+		<value condition="Control.HasFocus(9112)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31229][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9111">
+		<value condition="$EXP[Home_InfoLit]">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31524][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9">
+		<value condition="$EXP[VidInfo_FirstOpen]">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31668][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L8">
+		<value condition="$EXP[VidInfo_FirstOpen]">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[208][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9012">
+		<value condition="$EXP[VidInfo_FirstOpen]">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31670][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9013">
+		<value condition="Control.HasFocus(9013)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31413][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L11">
+		<value condition="Control.HasFocus(11)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31229][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9016">
+		<value condition="Control.HasFocus(9016)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31229][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9010">
+		<value condition="Control.HasFocus(9010)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31206][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L443">
+		<value condition="Control.HasFocus(443)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31656][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9017">
+		<value condition="Control.HasFocus(9017)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31062][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9018">
+		<value condition="Control.HasFocus(9018)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31063][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9015">
+		<value condition="Control.HasFocus(9015)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31672][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L7">
+		<value condition="Control.HasFocus(7)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31673]$INFO[ListItem.UserRating,: ,][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L14">
+		<value condition="Control.HasFocus(14)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31674][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L15">
+		<value condition="Control.HasFocus(15)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31675][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L10">
+		<value condition="Control.HasFocus(10)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31676][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L12">
+		<value condition="Control.HasFocus(12)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31677][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L6">
+		<value condition="Control.HasFocus(6)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31593][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9019">
+		<value condition="Control.HasFocus(9019)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31064][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9020">
+		<value condition="Control.HasFocus(9020)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31065][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+	<variable name="TitleBtn_L9021">
+		<value condition="Control.HasFocus(9021)">&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31066][/UPPERCASE]</value>
+		<value>&#160;&#160;&#160;</value>
+	</variable>
+</includes>

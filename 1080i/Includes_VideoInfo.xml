@@ -458,7 +458,7 @@
 	<expression name="VidInfo_Show_ptv">$EXP[VidInfo_On_ptv] + [Integer.IsGreater(Container(9485).NumItems,0) | Container(9485).IsUpdating]</expression>
 	<expression name="VidInfo_Show_pcrew">$EXP[VidInfo_On_pcrew] + [Integer.IsGreater(Container(9490).NumItems,0) | Container(9490).IsUpdating]</expression>
 	<!-- navigation targets: a row that has items or is still loading (an updating list can take focus; it pulses meanwhile) -->
-	<!-- down on the last row: back up to the buttons (9000), but only once all rows had the time to load (6 s, the reviews
+	<!-- down on the last row: back up to the first button (VidInfo_DownToButtons), but only once all rows had the time to load (6 s, the reviews
 	     included), so a row still to come is not jumped over -->
 	<expression name="VidInfo_RowsDone">!String.IsEmpty(Window(Home).Property(district.info.settled)) + String.IsEmpty(Window(Home).Property(district.reviews.loading))</expression>
 	<expression name="VidInfo_Nav_crew">$EXP[VidInfo_On_crew] + $EXP[VidInfo_Step_crew] + [Integer.IsGreater(Container(9410).NumItems,0) | Container(9410).IsUpdating]</expression>
@@ -1351,20 +1351,9 @@
 		<param name="right2">noop</param>
 		<param name="right2_if">false</param>
 		<definition>
-			<!-- as wide as its word, the measures of Home's buttons (Home_HeroButtons), so they stand in the same place -->
 			<control type="button" id="$PARAM[id]">
-				<width>auto</width>
-				<height>101</height>
-				<font>district_button</font>
-				<textoffsetx>60</textoffsetx>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textcolor>$VAR[DS_IconInk]</textcolor>
-				<disabledcolor>$VAR[DS_IconInk]</disabledcolor>
-				<focusedcolor>$VAR[DS_LogoGlassText]</focusedcolor>
-				<texturefocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturefocus>
-				<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+				<include>TitleBtn_Hit</include>
+				<label>$VAR[TitleBtn_L$PARAM[id]]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
 				<include content="VidInfo_ButtonNav">
@@ -1398,20 +1387,9 @@
 		<param name="right3">noop</param>
 		<param name="right3_if">false</param>
 		<definition>
-			<!-- as wide as its word, the measures of Home's buttons (Home_HeroButtons), so they stand in the same place -->
 			<control type="button" id="$PARAM[id]">
-				<width>auto</width>
-				<height>101</height>
-				<font>district_button</font>
-				<textoffsetx>60</textoffsetx>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textcolor>$VAR[DS_IconInk]</textcolor>
-				<disabledcolor>$VAR[DS_IconInk]</disabledcolor>
-				<focusedcolor>$VAR[DS_LogoGlassText]</focusedcolor>
-				<texturefocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturefocus>
-				<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+				<include>TitleBtn_Hit</include>
+				<label>$VAR[TitleBtn_L$PARAM[id]]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
 				<include content="VidInfo_ButtonNav">
@@ -1440,17 +1418,8 @@
 		<param name="visible">true</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<focusedcolor>$VAR[DS_LogoGlassText]</focusedcolor>
-				<textcolor>$VAR[DS_IconInk]</textcolor>
-				<aligny>center</aligny>
-				<align>center</align>
-				<width>auto</width>
-				<height>101</height>
-				<font>district_button</font>
-				<textoffsetx>52</textoffsetx>
-				<texturefocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturefocus>
-				<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-				<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+				<include>TitleBtn_Hit</include>
+				<label>$VAR[TitleBtn_L$PARAM[id]]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>$PARAM[onclick2]</onclick>
 				<nested/>
@@ -1463,8 +1432,37 @@
 	     place (VidInfo_InRows). Another film, opened from a person there, keeps them -->
 	<expression name="VidInfo_IsPlaying">Window.IsVisible(videoosd) + !$EXP[VidInfo_IsPerson] + !String.IsEmpty(VideoPlayer.Title) + String.IsEqual(ListItem.Title,VideoPlayer.Title)</expression>
 	<!-- the buttons: always there (but for the row behind "More", 9100, in their place), or with "Always show the buttons" off
-	     (district.hero.hidebuttons) only while they have the focus -->
-	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | [!Skin.HasSetting(district.hero.hidebuttons) + !ControlGroup(9100).HasFocus()]</expression>
+	     (district.hero.nobuttons) only while they have the focus -->
+	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | [!Skin.HasSetting(district.hero.nobuttons) + !ControlGroup(9100).HasFocus()]</expression>
+	<!-- the first button (resume, play or browse, never two of them): with the focus, and open: also while the focus is in the rows -->
+	<expression name="VidInfo_FirstLit">Control.HasFocus(9) | Control.HasFocus(8) | Control.HasFocus(9012)</expression>
+	<expression name="VidInfo_FirstOpen">$EXP[VidInfo_FirstLit] | [!ControlGroup(9000).HasFocus() + !ControlGroup(9100).HasFocus()]</expression>
+	<variable name="VidInfo_FirstWord">
+		<value condition="$EXP[VidView_IsFolderType]">$LOCALIZE[31670]</value>
+		<value condition="$EXP[VidInfo_ShowResume]">$LOCALIZE[31668]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<variable name="VidInfo_FirstIcon">
+		<value condition="$EXP[VidView_IsFolderType]">district/icons/36/folder.png</value>
+		<value>district/icons/36/play.png</value>
+	</variable>
+	<!-- up from the rows and on from the last one: always to the first button; 9000 alone would go to the one used last -->
+	<include name="VidInfo_UpToButtons">
+		<definition>
+			<onup condition="[$PARAM[when]] + Control.IsVisible(9)">9</onup>
+			<onup condition="[$PARAM[when]] + Control.IsVisible(8)">8</onup>
+			<onup condition="[$PARAM[when]] + Control.IsVisible(9012)">9012</onup>
+			<onup condition="[$PARAM[when]] + !Control.IsVisible(9) + !Control.IsVisible(8) + !Control.IsVisible(9012)">9000</onup>
+		</definition>
+	</include>
+	<include name="VidInfo_DownToButtons">
+		<definition>
+			<ondown condition="[$PARAM[when]] + Control.IsVisible(9)">9</ondown>
+			<ondown condition="[$PARAM[when]] + Control.IsVisible(8)">8</ondown>
+			<ondown condition="[$PARAM[when]] + Control.IsVisible(9012)">9012</ondown>
+			<ondown condition="[$PARAM[when]] + !Control.IsVisible(9) + !Control.IsVisible(8) + !Control.IsVisible(9012)">9000</ondown>
+		</definition>
+	</include>
 	<!-- four lines of plot beside the buttons, else five -->
 	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</expression>
 	<!-- the longer plot in two pieces, the same text twice: above the seam what stands there already, below it the lines that are
@@ -2242,61 +2240,159 @@
 					<param name="n" value="14"/>
 				</include>
 			</control>
-			<!-- person pages: OK opens the biography (full text viewer). The face of the title pages' buttons (VidInfo_IconButton), as
-			     wide as its word. Not centred but 60 from both edges, which looks the same: a rounding error of Kodi can leave the
-			     last letter out when it centres a text, which then stands too far right and is cut off -->
+			<!-- person pages: OK opens the biography (full text viewer). The only button, so it always shows its word (Includes_TitleButtons) -->
 			<control type="group">
 				<!-- as high as the buttons of the title pages (9000) -->
-				<left>398</left>
+				<left>408</left>
 				<top>605</top>
 				<width>600</width>
 				<height>101</height>
-				<!-- fade, not hide: a hidden button could not take the focus back -->
-				<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="$EXP[VidInfo_PersonLong]">Conditional</animation>
-				<animation effect="fade" start="0" end="100" time="170" delay="150" tween="sine" easing="inout" reversible="false" condition="![$EXP[VidInfo_PersonLong]]">Conditional</animation>
+				<include content="Anim_TitleBtnFade">
+					<param name="on" value="![$EXP[VidInfo_PersonLong]]"/>
+					<param name="delay" value="120"/>
+				</include>
 				<visible>$EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.Plot)</visible>
+				<control type="grouplist">
+					<width>600</width>
+					<height>101</height>
+					<orientation>horizontal</orientation>
+					<itemgap>42</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="TitleBtn_Icon"><param name="visible" value="true"/><param name="icon" value="district/icons/36/caption.png"/><param name="on" value="true"/><param name="first" value="true"/><param name="lit" value="Control.HasFocus(9002)"/></include>
+				</control>
+				<control type="grouplist">
+					<width>600</width>
+					<height>101</height>
+					<orientation>horizontal</orientation>
+					<itemgap>42</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include>Anim_TitleBtnLayer</include>
+					<visible>true</visible>
+					<include content="TitleBtn_Word"><param name="label" value="$LOCALIZE[31848]"/><param name="open" value="true"/></include>
+				</control>
+				<control type="grouplist">
+					<width>600</width>
+					<height>101</height>
+					<orientation>horizontal</orientation>
+					<itemgap>42</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include>Anim_TitleBtnLayer</include>
+					<visible>Control.HasFocus(9002)</visible>
+					<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31848]"/><param name="visible" value="true"/><param name="open" value="true"/></include>
+				</control>
 				<control type="button" id="9002">
 					<left>0</left>
 					<top>0</top>
-					<width>auto</width>
-					<height>101</height>
-					<font>district_button</font>
-					<textoffsetx>60</textoffsetx>
-					<align>left</align>
-					<aligny>center</aligny>
-					<textcolor>$VAR[DS_IconInk]</textcolor>
-					<disabledcolor>$VAR[DS_IconInk]</disabledcolor>
-					<focusedcolor>$VAR[DS_LogoGlassText]</focusedcolor>
-					<texturefocus border="28" colordiffuse="$VAR[DS_LogoGlassFocus]">district/btn_fill.png</texturefocus>
-					<texturenofocus border="28" colordiffuse="$VAR[DS_BtnGlass]">district/btn_fill.png</texturenofocus>
-					<label>[UPPERCASE]$LOCALIZE[31848][/UPPERCASE]</label>
-					<onup>9000</onup>
+					<include>TitleBtn_Hit</include>
+					<label>&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31848][/UPPERCASE]</label>
+					<onup>noop</onup>
 					<include>VidInfo_DownRows</include>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
 					<onclick>SetFocus(61)</onclick>
+					<!-- its own, not only that of the group: Control.IsVisible(9002) asks the button alone (VidInfo_Up_…, district_studio.py) -->
+					<visible>$EXP[VidInfo_IsPerson] + !String.IsEmpty(ListItem.Plot)</visible>
 				</control>
 			</control>
 			<include>VidInfo_Buttons</include>
 		</control>
 	</include>
+	<!-- what is seen of the buttons (Includes_TitleButtons); the row behind "More" (9100) takes their place -->
 	<include name="VidInfo_Buttons">
+		<control type="group">
+			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="out" condition="$EXP[VidInfo_FirstLand]">Conditional</animation>
+			<include content="Anim_TitleBtnFade">
+				<param name="on" value="$EXP[VidInfo_ButtonsShown]"/>
+				<param name="delay" value="120"/>
+			</include>
+			<left>-44</left>
+			<top>605</top>
+			<width>1284</width>
+			<height>101</height>
+			<control type="grouplist">
+				<width>1284</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="icon" value="$VAR[VidInfo_FirstIcon]"/><param name="on" value="true"/><param name="first" value="$EXP[VidInfo_FirstOpen]"/><param name="lit" value="$EXP[VidInfo_FirstLit]"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="icon" value="district/icons/36/again.png"/><param name="on" value="[Control.HasFocus(9013)] | [Control.HasFocus(11) | Control.HasFocus(9016)] | [Control.HasFocus(9010)]"/><param name="lit" value="Control.HasFocus(9013)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="on" value="[Control.HasFocus(11) | Control.HasFocus(9016)] | [Control.HasFocus(9010)]"/><param name="lit" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="on" value="[Control.HasFocus(9010)]"/><param name="lit" value="Control.HasFocus(9010)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1284</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="Anim_TitleBtnFade"><param name="on" value="$EXP[VidInfo_FirstOpen]"/><param name="delay" value="120"/></include>
+				<include content="TitleBtn_Word"><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="open" value="$EXP[VidInfo_FirstOpen]"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1284</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="Anim_TitleBtnFade"><param name="on" value="$EXP[VidInfo_FirstLit]"/><param name="delay" value="120"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="open" value="$EXP[VidInfo_FirstOpen]"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="icon" value="district/icons/36/again.png"/><param name="open" value="$EXP[VidInfo_FirstLit]"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="open" value="$EXP[VidInfo_FirstLit]"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="open" value="$EXP[VidInfo_FirstLit]"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1284</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9013)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31413]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="open" value="Control.HasFocus(9013)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="open" value="Control.HasFocus(9013)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="open" value="Control.HasFocus(9013)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1284</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(11) | Control.HasFocus(9016)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31229]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="open" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="open" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1284</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9010)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31206]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="open" value="Control.HasFocus(9010)"/></include>
+			</control>
+		</control>
 		<control type="grouplist" id="9000">
 			<!-- over a landscape row (28 lower) 14 lower, in the middle between ratings and row title; the row behind "More" (9100) as well -->
 			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="out" condition="$EXP[VidInfo_FirstLand]">Conditional</animation>
-			<!-- fade (not hide) while they are not shown (VidInfo_ButtonsShown): the focus further down or in the row behind "More" (9100), which takes their place: a hidden group could not take the focus back -->
-			<animation effect="fade" start="100" end="0" time="250" tween="sine" easing="out" condition="!$EXP[VidInfo_ButtonsShown]">Conditional</animation>
-			<!-- back from the rows: when the ratings gliding up are out of their place -->
-			<animation effect="fade" start="0" end="100" time="170" delay="150" tween="sine" easing="inout" reversible="false" condition="!$EXP[VidInfo_InRows]">Conditional</animation>
-			<!-- vi_margin - 54 + 14 (the edge of the face) = 80 -->
-			<left>-54</left>
+			<!-- vi_margin - 44 + 4 (the empty edge of the symbols) = 80 -->
+			<left>-44</left>
 			<top>605</top>
-			<width>1294</width>
+			<width>1284</width>
 			<height>101</height>
 			<orientation>horizontal</orientation>
 			<align>left</align>
 			<usecontrolcoords>true</usecontrolcoords>
-			<itemgap>-12</itemgap>
+			<itemgap>42</itemgap>
 			<onup>noop</onup>
 			<include>VidInfo_DownRows</include>
 			<onleft>noop</onleft>
@@ -2317,14 +2413,12 @@
 			</control>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9"/>
-				<param name="label" value="$LOCALIZE[31668]"/>
 				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/>
 				<param name="right1" value="9013"/>
 				<param name="right1_if" value="true"/>
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="8"/>
-				<param name="label" value="$LOCALIZE[208]"/>
 				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowPlay]]"/>
 				<param name="right1" value="11"/>
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
@@ -2341,11 +2435,9 @@
 				<param name="right1_if" value="$EXP[VidInfo_AnyTrailer]"/>
 				<param name="right2" value="9010"/>
 				<param name="right2_if" value="![$EXP[VidInfo_AnyTrailer]]"/>
-				<param name="label" value="$LOCALIZE[31413]"/>
 			</include>
 			<include content="VidInfo_PlayBlock">
 				<param name="id" value="9012"/>
-				<param name="label" value="$LOCALIZE[31670]"/>
 				<param name="onclick" value="SendClick(8)"/>
 				<param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidView_IsFolderType]]"/>
 				<param name="right1" value="11"/>
@@ -2368,7 +2460,6 @@
 				<param name="right1_if" value="!$EXP[VidInfo_ShowTmdbTrailer]"/>
 				<param name="right2" value="9016"/>
 				<param name="right2_if" value="$EXP[VidInfo_ShowTmdbTrailer]"/>
-				<param name="label" value="$LOCALIZE[31229]"/>
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9016"/>
@@ -2382,7 +2473,6 @@
 				<param name="left3_if" value="$EXP[VidView_IsFolderType]"/>
 				<param name="right1" value="9010"/>
 				<param name="right1_if" value="true"/>
-				<param name="label" value="$LOCALIZE[31229]"/>
 			</include>
 			<include content="VidInfo_IconButton">
 				<param name="id" value="9010"/>
@@ -2403,7 +2493,6 @@
 				<param name="right2_if" value="$EXP[VidInfo_ShowPlay]"/>
 				<param name="right3" value="9012"/>
 				<param name="right3_if" value="$EXP[VidView_IsFolderType]"/>
-				<param name="label" value="$LOCALIZE[31206]"/>
 			</include>
 		</control>
 	</include>
@@ -2659,114 +2748,430 @@
 		<value condition="!String.IsEmpty(ListItem.Writer)">$INFO[ListItem.Writer]</value>
 		<value>$VAR[VidInfo_CrWri_v0]$VAR[VidInfo_CrWri_v1]$VAR[VidInfo_CrWri_v2]$VAR[VidInfo_CrWri_v3]$VAR[VidInfo_CrWri_v4]$VAR[VidInfo_CrWri_v5]$VAR[VidInfo_CrWri_v6]$VAR[VidInfo_CrWri_v7]$VAR[VidInfo_CrWri_v8]$VAR[VidInfo_CrWri_v9]</value>
 	</variable>
+	<!-- the row behind "More": which entries there are, and (MoreFrom…) the focus is on this one or further right -->
+	<expression name="VidInfo_More443">!String.IsEmpty(ListItem.SetID)</expression>
+	<expression name="VidInfo_More9017">$EXP[DS_TMDbH] + [[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !$EXP[VidInfo_IsPerson]]</expression>
+	<expression name="VidInfo_More9018">$EXP[DS_TMDbH] + [String.IsEqual(ListItem.DBType,tvshow) + !Integer.IsGreater(ListItem.DBID,0) + !String.IsEmpty(ListItem.UniqueID(tmdb))]</expression>
+	<expression name="VidInfo_More9015">$EXP[DS_TMDbH] + [!String.IsEmpty(ListItem.Director)]</expression>
+	<expression name="VidInfo_More7">Control.IsEnabled(7)</expression>
+	<expression name="VidInfo_More14">String.IsEqual(ListItem.DBType,movie)</expression>
+	<expression name="VidInfo_More15">String.IsEqual(ListItem.DBType,movie)</expression>
+	<expression name="VidInfo_More10">Control.IsEnabled(10)</expression>
+	<expression name="VidInfo_More12">Control.IsEnabled(12)</expression>
+	<expression name="VidInfo_More6">Control.IsEnabled(6)</expression>
+	<expression name="VidInfo_More9019">$EXP[DS_TMDbH] + [$EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson]]</expression>
+	<expression name="VidInfo_More9020">$EXP[DS_TMDbH] + [$EXP[VidInfo_TmdbMovieOrShow]]</expression>
+	<expression name="VidInfo_More9021">$EXP[DS_TMDbH] + [$EXP[VidInfo_TmdbMovieOrShow]]</expression>
+	<expression name="VidInfo_MoreFrom9021">Control.HasFocus(9021)</expression>
+	<expression name="VidInfo_MoreFrom9020">Control.HasFocus(9020) | $EXP[VidInfo_MoreFrom9021]</expression>
+	<expression name="VidInfo_MoreFrom9019">Control.HasFocus(9019) | $EXP[VidInfo_MoreFrom9020]</expression>
+	<expression name="VidInfo_MoreFrom6">Control.HasFocus(6) | $EXP[VidInfo_MoreFrom9019]</expression>
+	<expression name="VidInfo_MoreFrom12">Control.HasFocus(12) | $EXP[VidInfo_MoreFrom6]</expression>
+	<expression name="VidInfo_MoreFrom10">Control.HasFocus(10) | $EXP[VidInfo_MoreFrom12]</expression>
+	<expression name="VidInfo_MoreFrom15">Control.HasFocus(15) | $EXP[VidInfo_MoreFrom10]</expression>
+	<expression name="VidInfo_MoreFrom14">Control.HasFocus(14) | $EXP[VidInfo_MoreFrom15]</expression>
+	<expression name="VidInfo_MoreFrom7">Control.HasFocus(7) | $EXP[VidInfo_MoreFrom14]</expression>
+	<expression name="VidInfo_MoreFrom9015">Control.HasFocus(9015) | $EXP[VidInfo_MoreFrom7]</expression>
+	<expression name="VidInfo_MoreFrom9018">Control.HasFocus(9018) | $EXP[VidInfo_MoreFrom9015]</expression>
+	<expression name="VidInfo_MoreFrom9017">Control.HasFocus(9017) | $EXP[VidInfo_MoreFrom9018]</expression>
 	<include name="VidInfo_MoreRow">
+		<control type="group">
+			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="out" condition="$EXP[VidInfo_FirstLand]">Conditional</animation>
+			<include>Anim_TitleBtnLayer</include>
+			<left>76</left>
+			<top>605</top>
+			<width>1840</width>
+			<height>101</height>
+			<visible>ControlGroup(9100).HasFocus()</visible>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More443]"/><param name="icon" value="district/icons/36/stack.png"/><param name="on" value="true"/><param name="lit" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More9017]"/><param name="icon" value="district/icons/36/playlist.png"/><param name="on" value="$EXP[VidInfo_MoreFrom9017]"/><param name="lit" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More9018]"/><param name="icon" value="district/icons/36/tv.png"/><param name="on" value="$EXP[VidInfo_MoreFrom9018]"/><param name="lit" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More9015]"/><param name="icon" value="district/icons/36/camera.png"/><param name="on" value="$EXP[VidInfo_MoreFrom9015]"/><param name="lit" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More7]"/><param name="icon" value="district/icons/36/star.png"/><param name="on" value="$EXP[VidInfo_MoreFrom7]"/><param name="lit" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More14]"/><param name="icon" value="district/icons/36/similar.png"/><param name="on" value="$EXP[VidInfo_MoreFrom14]"/><param name="lit" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More15]"/><param name="icon" value="district/icons/36/film.png"/><param name="on" value="$EXP[VidInfo_MoreFrom15]"/><param name="lit" value="Control.HasFocus(15)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="on" value="$EXP[VidInfo_MoreFrom10]"/><param name="lit" value="Control.HasFocus(10)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="on" value="$EXP[VidInfo_MoreFrom12]"/><param name="lit" value="Control.HasFocus(12)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="on" value="$EXP[VidInfo_MoreFrom6]"/><param name="lit" value="Control.HasFocus(6)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="on" value="$EXP[VidInfo_MoreFrom9019]"/><param name="lit" value="Control.HasFocus(9019)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="on" value="$EXP[VidInfo_MoreFrom9020]"/><param name="lit" value="Control.HasFocus(9020)"/></include>
+				<include content="TitleBtn_Icon"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="on" value="$EXP[VidInfo_MoreFrom9021]"/><param name="lit" value="Control.HasFocus(9021)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(443)</visible>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31656]"/><param name="visible" value="$EXP[VidInfo_More443]"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9017]"/><param name="icon" value="district/icons/36/playlist.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9018]"/><param name="icon" value="district/icons/36/tv.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9015]"/><param name="icon" value="district/icons/36/camera.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More7]"/><param name="icon" value="district/icons/36/star.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More14]"/><param name="icon" value="district/icons/36/similar.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More15]"/><param name="icon" value="district/icons/36/film.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(443)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9017)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31062]"/><param name="visible" value="$EXP[VidInfo_More9017]"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9018]"/><param name="icon" value="district/icons/36/tv.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9015]"/><param name="icon" value="district/icons/36/camera.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More7]"/><param name="icon" value="district/icons/36/star.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More14]"/><param name="icon" value="district/icons/36/similar.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More15]"/><param name="icon" value="district/icons/36/film.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(9017)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9018)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31063]"/><param name="visible" value="$EXP[VidInfo_More9018]"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9015]"/><param name="icon" value="district/icons/36/camera.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More7]"/><param name="icon" value="district/icons/36/star.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More14]"/><param name="icon" value="district/icons/36/similar.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More15]"/><param name="icon" value="district/icons/36/film.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(9018)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9015)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31672]"/><param name="visible" value="$EXP[VidInfo_More9015]"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More7]"/><param name="icon" value="district/icons/36/star.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More14]"/><param name="icon" value="district/icons/36/similar.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More15]"/><param name="icon" value="district/icons/36/film.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(9015)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(7)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31673]$INFO[ListItem.UserRating,: ,]"/><param name="visible" value="$EXP[VidInfo_More7]"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More14]"/><param name="icon" value="district/icons/36/similar.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More15]"/><param name="icon" value="district/icons/36/film.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(7)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(14)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31674]"/><param name="visible" value="$EXP[VidInfo_More14]"/><param name="open" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More15]"/><param name="icon" value="district/icons/36/film.png"/><param name="open" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="open" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(14)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(14)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(15)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More14]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31675]"/><param name="visible" value="$EXP[VidInfo_More15]"/><param name="open" value="Control.HasFocus(15)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More10]"/><param name="icon" value="district/icons/36/picture.png"/><param name="open" value="Control.HasFocus(15)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(15)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(15)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(15)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(15)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(15)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(10)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More14]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More15]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31676]"/><param name="visible" value="$EXP[VidInfo_More10]"/><param name="open" value="Control.HasFocus(10)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More12]"/><param name="icon" value="district/icons/36/landscape.png"/><param name="open" value="Control.HasFocus(10)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(10)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(10)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(10)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(10)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(12)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More14]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More15]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More10]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31677]"/><param name="visible" value="$EXP[VidInfo_More12]"/><param name="open" value="Control.HasFocus(12)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More6]"/><param name="icon" value="district/icons/36/refresh.png"/><param name="open" value="Control.HasFocus(12)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(12)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(12)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(12)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(6)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More14]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More15]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More10]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More12]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31593]"/><param name="visible" value="$EXP[VidInfo_More6]"/><param name="open" value="Control.HasFocus(6)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="icon" value="district/icons/36/tag.png"/><param name="open" value="Control.HasFocus(6)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(6)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(6)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9019)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More14]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More15]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More10]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More12]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More6]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31064]"/><param name="visible" value="$EXP[VidInfo_More9019]"/><param name="open" value="Control.HasFocus(9019)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="icon" value="district/icons/36/edit.png"/><param name="open" value="Control.HasFocus(9019)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(9019)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9020)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More14]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More15]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More10]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More12]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More6]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9019]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31065]"/><param name="visible" value="$EXP[VidInfo_More9020]"/><param name="open" value="Control.HasFocus(9020)"/></include>
+				<include content="TitleBtn_Next"><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="icon" value="district/icons/36/sparkle.png"/><param name="open" value="Control.HasFocus(9020)"/></include>
+			</control>
+			<control type="grouplist">
+				<width>1840</width>
+				<height>101</height>
+				<orientation>horizontal</orientation>
+				<itemgap>42</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>Anim_TitleBtnLayer</include>
+				<visible>Control.HasFocus(9021)</visible>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More443]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9017]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9018]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9015]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More7]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More14]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More15]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More10]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More12]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More6]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9019]"/></include>
+				<include content="TitleBtn_Gap"><param name="visible" value="$EXP[VidInfo_More9020]"/></include>
+				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31066]"/><param name="visible" value="$EXP[VidInfo_More9021]"/><param name="open" value="Control.HasFocus(9021)"/></include>
+			</control>
+		</control>
 		<control type="grouplist" id="9100">
 			<animation effect="slide" start="0,0" end="0,14" time="320" tween="sine" easing="out" condition="$EXP[VidInfo_FirstLand]">Conditional</animation>
-			<!-- as wide as the screen, so a long row runs over its edge instead of being cut off before it; the empty images
-			     at both ends are the page margin (66 px after the item gap) -->
-			<left>0</left>
+			<left>76</left>
 			<top>605</top>
-			<width>screen_w</width>
+			<width>1840</width>
 			<height>101</height>
 			<orientation>horizontal</orientation>
 			<align>left</align>
-			<itemgap>-14</itemgap>
+			<itemgap>42</itemgap>
 			<onup>9010</onup>
 			<ondown>9010</ondown>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
 			<onback>9010</onback>
 			<visible allowhiddenfocus="true">ControlGroup(9100).HasFocus()</visible>
-			<control type="image">
-				<width>80</width>
-				<height>101</height>
-				<texture/>
-			</control>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="443"/>
-				<param name="label" value="$LOCALIZE[31656]"/>
 				<param name="onclick" value="Dialog.Close(all,true)"/>
 				<param name="onclick2" value="$VAR[VidInfo_CollectionAction]"/>
-				<param name="visible" value="!String.IsEmpty(ListItem.SetID)"/>
+				<param name="visible" value="$EXP[VidInfo_More443]"/>
 				<!-- endless: the first and the last one lead to each other; Kodi goes on past those that are not there -->
 				<onleft>9021</onleft>
 			</include>
 			<!-- TMDb Helper: choose a player (also for titles outside the library), the seasons of a show outside the library -->
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9017"/>
-				<param name="label" value="$LOCALIZE[31062]"/>
 				<param name="onclick" value="$VAR[VidInfo_PlayWith]"/>
 				<param name="onclick2" value="$VAR[VidInfo_PlayWithClose]"/>
-				<param name="visible" value="$EXP[DS_TMDbH] + [[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode)] + !$EXP[VidInfo_IsPerson]]"/>
+				<param name="visible" value="$EXP[VidInfo_More9017]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9018"/>
-				<param name="label" value="$LOCALIZE[31063]"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,close_dialog=true,call_path=&quot;plugin://plugin.video.themoviedb.helper/?labelformatting=false&amp;info=seasons&amp;tmdb_type=tv&amp;tmdb_id=$INFO[ListItem.UniqueID(tmdb)]&quot;)"/>
-				<param name="visible" value="$EXP[DS_TMDbH] + [String.IsEqual(ListItem.DBType,tvshow) + !Integer.IsGreater(ListItem.DBID,0) + !String.IsEmpty(ListItem.UniqueID(tmdb))]"/>
+				<param name="visible" value="$EXP[VidInfo_More9018]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9015"/>
-				<param name="label" value="$LOCALIZE[31672]"/>
 				<param name="onclick" value="Skin.SetBool(TMDbHelper.DirectCallAuto)"/>
 				<param name="onclick2" value="RunScript(plugin.video.themoviedb.helper,add_query=$ESCINFO[ListItem.Director],tmdb_type=person,$VAR[VidInfo_Origin])"/>
-				<param name="visible" value="$EXP[DS_TMDbH] + [!String.IsEmpty(ListItem.Director)]"/>
+				<param name="visible" value="$EXP[VidInfo_More9015]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="7"/>
-				<param name="label" value="$LOCALIZE[31673]$INFO[ListItem.UserRating,: ,]"/>
-				<param name="visible" value="Control.IsEnabled(7)"/>
+				<param name="visible" value="$EXP[VidInfo_More7]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="14"/>
-				<param name="label" value="$LOCALIZE[31674]"/>
-				<param name="visible" value="String.IsEqual(ListItem.DBType,movie)"/>
+				<param name="visible" value="$EXP[VidInfo_More14]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="15"/>
-				<param name="label" value="$LOCALIZE[31675]"/>
-				<param name="visible" value="String.IsEqual(ListItem.DBType,movie)"/>
+				<param name="visible" value="$EXP[VidInfo_More15]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="10"/>
-				<param name="label" value="$LOCALIZE[31676]"/>
-				<param name="visible" value="Control.IsEnabled(10)"/>
+				<param name="visible" value="$EXP[VidInfo_More10]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="12"/>
-				<param name="label" value="$LOCALIZE[31677]"/>
-				<param name="visible" value="Control.IsEnabled(12)"/>
+				<param name="visible" value="$EXP[VidInfo_More12]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="6"/>
-				<param name="label" value="$LOCALIZE[31593]"/>
-				<param name="visible" value="Control.IsEnabled(6)"/>
+				<param name="visible" value="$EXP[VidInfo_More6]"/>
 			</include>
 			<!-- TMDb Helper actions: Trakt / list sync, artwork, refresh the cached details -->
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9019"/>
-				<param name="label" value="$LOCALIZE[31064]"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,sync_trakt,$VAR[VidInfo_ScriptIdent])"/>
-				<param name="visible" value="$EXP[DS_TMDbH] + [$EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson]]"/>
+				<param name="visible" value="$EXP[VidInfo_More9019]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9020"/>
-				<param name="label" value="$LOCALIZE[31065]"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,modify_artwork,$VAR[VidInfo_ScriptIdent])"/>
-				<param name="visible" value="$EXP[DS_TMDbH] + [$EXP[VidInfo_TmdbMovieOrShow]]"/>
+				<param name="visible" value="$EXP[VidInfo_More9020]"/>
 			</include>
 			<include content="VidInfo_MoreButton">
 				<param name="id" value="9021"/>
-				<param name="label" value="$LOCALIZE[31066]"/>
 				<param name="onclick" value="RunScript(plugin.video.themoviedb.helper,refresh_details,$VAR[VidInfo_ScriptIdent])"/>
-				<param name="visible" value="$EXP[DS_TMDbH] + [$EXP[VidInfo_TmdbMovieOrShow]]"/>
+				<param name="visible" value="$EXP[VidInfo_More9021]"/>
 				<onright>443</onright>
 			</include>
-			<control type="image">
-				<width>80</width>
-				<height>101</height>
-				<texture/>
-			</control>
 		</control>
 	</include>
 	<!-- The rows: places 1 to 8 of a film or show, 9 to 11 of a person. Which row stands in a place is chosen in the
@@ -2853,7 +3258,9 @@
 			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2868,7 +3275,9 @@
 			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2882,7 +3291,9 @@
 			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2895,7 +3306,9 @@
 			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2907,7 +3320,9 @@
 			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2918,7 +3333,9 @@
 			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2928,7 +3345,9 @@
 			<ondown condition="!$EXP[VidInfo_Place8] + $EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2937,7 +3356,9 @@
 			<ondown condition="$EXP[VidInfo_Place9]">69939</ondown>
 			<ondown condition="!$EXP[VidInfo_Place9] + $EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2945,20 +3366,26 @@
 		<definition>
 			<ondown condition="$EXP[VidInfo_Place10]">699310</ondown>
 			<ondown condition="!$EXP[VidInfo_Place10] + $EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_10">
 		<definition>
 			<ondown condition="$EXP[VidInfo_Place11]">699311</ondown>
-			<ondown condition="!$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place11] + $EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_Place11] + !$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
 	<include name="VidInfo_Down_11">
 		<definition>
-			<ondown condition="$EXP[VidInfo_RowsDone]">9000</ondown>
+			<include content="VidInfo_DownToButtons">
+				<param name="when" value="$EXP[VidInfo_RowsDone]"/>
+			</include>
 			<ondown condition="!$EXP[VidInfo_RowsDone]">noop</ondown>
 		</definition>
 	</include>
@@ -2966,14 +3393,18 @@
 	<include name="VidInfo_Up_1">
 		<definition>
 			<onup condition="Control.IsVisible(9002)">9002</onup>
-			<onup condition="!Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_2">
 		<definition>
 			<onup condition="$EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_3">
@@ -2981,7 +3412,9 @@
 			<onup condition="$EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_4">
@@ -2990,7 +3423,9 @@
 			<onup condition="!$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_5">
@@ -3000,7 +3435,9 @@
 			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_6">
@@ -3011,7 +3448,9 @@
 			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_7">
@@ -3023,7 +3462,9 @@
 			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_8">
@@ -3036,7 +3477,9 @@
 			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_9">
@@ -3050,7 +3493,9 @@
 			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_10">
@@ -3065,7 +3510,9 @@
 			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<include name="VidInfo_Up_11">
@@ -3081,7 +3528,9 @@
 			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + $EXP[VidInfo_Place2]">69932</onup>
 			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + $EXP[VidInfo_Place1]">69931</onup>
 			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + Control.IsVisible(9002)">9002</onup>
-			<onup condition="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)">9000</onup>
+			<include content="VidInfo_UpToButtons">
+				<param name="when" value="!$EXP[VidInfo_Place10] + !$EXP[VidInfo_Place9] + !$EXP[VidInfo_Place8] + !$EXP[VidInfo_Place7] + !$EXP[VidInfo_Place6] + !$EXP[VidInfo_Place5] + !$EXP[VidInfo_Place4] + !$EXP[VidInfo_Place3] + !$EXP[VidInfo_Place2] + !$EXP[VidInfo_Place1] + !Control.IsVisible(9002)"/>
+			</include>
 		</definition>
 	</include>
 	<!-- place n shows its row (what = Row) or sets its flags (what = Flags) -->
@@ -4767,7 +5216,42 @@
 		</definition>
 	</include>
 	<!-- rating slots -->
-	<!-- value of one rating source; VidInfo_RValue<n> picks the source of slot n -->
+	<!-- the info page. A variable inside a variable works out its window conditions (VidInfo_RHeroList, VidInfo_RItem ...) for the
+	     window underneath, not for the page: a second title opened from an info page showed the ratings of the one on Home,
+	     and the place in the Top 250 was missing. So VidInfo_RLabel<n>, read by the label itself, asks for the page, and what it
+	     takes there (VidInfo_RPage<n>, VidInfo_RPg_*) only looks at TMDb Helper's properties and at the title of the page -->
+	<variable name="VidInfo_RPg_top250">
+		<value condition="!Skin.HasSetting(district.rating.hide.top250) + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">  #$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="!Skin.HasSetting(district.rating.hide.top250)">$INFO[ListItem.Top250,  #]</value>
+	</variable>
+	<variable name="VidInfo_RPg_oscar">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.academy_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.academy_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_RPg_globe">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.goldenglobe_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_RPg_bafta">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.bafta_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.bafta_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_RPg_emmy">
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won),0)">$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_won)]</value>
+		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.emmy_awards_nominated)]</value>
+	</variable>
+	<variable name="VidInfo_MarkPg_rottentomatoes">
+		<value condition="String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_image),certified)">certified.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_image),fresh)">rtfresh.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_image),rotten)">rtrotten.png</value>
+		<value condition="Integer.IsGreater(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),59)">rtfresh.png</value>
+		<value>rtrotten.png</value>
+	</variable>
+	<variable name="VidInfo_MarkPg_popcorn">
+		<value condition="Integer.IsLess(Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),60)">popcorn_spilt.png</value>
+		<value>popcorn.png</value>
+	</variable>
+	<!-- value of one rating source on Home, in the library and in the OSD; VidInfo_RValue<n> picks the source of slot n -->
 	<variable name="VidInfo_RVal_imdb">
 		<value condition="$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.imdb_rating))">$INFO[Window(Home).Property(district.rt.imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
@@ -4860,7 +5344,9 @@
 		<value condition="$EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs1_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs1_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs1_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs1_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs1_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs1_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -4872,6 +5358,29 @@
 		<value condition="$EXP[VidInfo_RIs1_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs1_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs1_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel1">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage1]</value>
+		<value>$VAR[VidInfo_RValue1]</value>
+	</variable>
+	<variable name="VidInfo_RPage1">
+		<value condition="$EXP[VidInfo_RIs1_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs1_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs1_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs1_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs1_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs1_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs1_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs1_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs1_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs1_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue1">
 		<value condition="$EXP[VidInfo_RIs1_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -4923,7 +5432,9 @@
 		<value condition="$EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs2_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs2_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs2_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs2_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs2_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs2_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -4935,6 +5446,29 @@
 		<value condition="$EXP[VidInfo_RIs2_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs2_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs2_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel2">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage2]</value>
+		<value>$VAR[VidInfo_RValue2]</value>
+	</variable>
+	<variable name="VidInfo_RPage2">
+		<value condition="$EXP[VidInfo_RIs2_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs2_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs2_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs2_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs2_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs2_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs2_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs2_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs2_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs2_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue2">
 		<value condition="$EXP[VidInfo_RIs2_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -4986,7 +5520,9 @@
 		<value condition="$EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs3_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs3_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs3_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs3_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs3_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs3_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -4998,6 +5534,29 @@
 		<value condition="$EXP[VidInfo_RIs3_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs3_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs3_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel3">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage3]</value>
+		<value>$VAR[VidInfo_RValue3]</value>
+	</variable>
+	<variable name="VidInfo_RPage3">
+		<value condition="$EXP[VidInfo_RIs3_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs3_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs3_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs3_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs3_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs3_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs3_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs3_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs3_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs3_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue3">
 		<value condition="$EXP[VidInfo_RIs3_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5049,7 +5608,9 @@
 		<value condition="$EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs4_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs4_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs4_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs4_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs4_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs4_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5061,6 +5622,29 @@
 		<value condition="$EXP[VidInfo_RIs4_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs4_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs4_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel4">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage4]</value>
+		<value>$VAR[VidInfo_RValue4]</value>
+	</variable>
+	<variable name="VidInfo_RPage4">
+		<value condition="$EXP[VidInfo_RIs4_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs4_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs4_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs4_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs4_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs4_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs4_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs4_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs4_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs4_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue4">
 		<value condition="$EXP[VidInfo_RIs4_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5112,7 +5696,9 @@
 		<value condition="$EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs5_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs5_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs5_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs5_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs5_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs5_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5124,6 +5710,29 @@
 		<value condition="$EXP[VidInfo_RIs5_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs5_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs5_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel5">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage5]</value>
+		<value>$VAR[VidInfo_RValue5]</value>
+	</variable>
+	<variable name="VidInfo_RPage5">
+		<value condition="$EXP[VidInfo_RIs5_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs5_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs5_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs5_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs5_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs5_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs5_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs5_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs5_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs5_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue5">
 		<value condition="$EXP[VidInfo_RIs5_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5175,7 +5784,9 @@
 		<value condition="$EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs6_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs6_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs6_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs6_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs6_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs6_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5187,6 +5798,29 @@
 		<value condition="$EXP[VidInfo_RIs6_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs6_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs6_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel6">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage6]</value>
+		<value>$VAR[VidInfo_RValue6]</value>
+	</variable>
+	<variable name="VidInfo_RPage6">
+		<value condition="$EXP[VidInfo_RIs6_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs6_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs6_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs6_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs6_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs6_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs6_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs6_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs6_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs6_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue6">
 		<value condition="$EXP[VidInfo_RIs6_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5238,7 +5872,9 @@
 		<value condition="$EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs7_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs7_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs7_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs7_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs7_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs7_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5250,6 +5886,29 @@
 		<value condition="$EXP[VidInfo_RIs7_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs7_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs7_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel7">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage7]</value>
+		<value>$VAR[VidInfo_RValue7]</value>
+	</variable>
+	<variable name="VidInfo_RPage7">
+		<value condition="$EXP[VidInfo_RIs7_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs7_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs7_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs7_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs7_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs7_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs7_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs7_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs7_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs7_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue7">
 		<value condition="$EXP[VidInfo_RIs7_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5301,7 +5960,9 @@
 		<value condition="$EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs8_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs8_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs8_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs8_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs8_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs8_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5313,6 +5974,29 @@
 		<value condition="$EXP[VidInfo_RIs8_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs8_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs8_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel8">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage8]</value>
+		<value>$VAR[VidInfo_RValue8]</value>
+	</variable>
+	<variable name="VidInfo_RPage8">
+		<value condition="$EXP[VidInfo_RIs8_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs8_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs8_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs8_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs8_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs8_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs8_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs8_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs8_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs8_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue8">
 		<value condition="$EXP[VidInfo_RIs8_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5364,7 +6048,9 @@
 		<value condition="$EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs9_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs9_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs9_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs9_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs9_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs9_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5376,6 +6062,29 @@
 		<value condition="$EXP[VidInfo_RIs9_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs9_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs9_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel9">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage9]</value>
+		<value>$VAR[VidInfo_RValue9]</value>
+	</variable>
+	<variable name="VidInfo_RPage9">
+		<value condition="$EXP[VidInfo_RIs9_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs9_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs9_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs9_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs9_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs9_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs9_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs9_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs9_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs9_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue9">
 		<value condition="$EXP[VidInfo_RIs9_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5427,7 +6136,9 @@
 		<value condition="$EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs10_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs10_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs10_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs10_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs10_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs10_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5439,6 +6150,29 @@
 		<value condition="$EXP[VidInfo_RIs10_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs10_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs10_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel10">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage10]</value>
+		<value>$VAR[VidInfo_RValue10]</value>
+	</variable>
+	<variable name="VidInfo_RPage10">
+		<value condition="$EXP[VidInfo_RIs10_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs10_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs10_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs10_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs10_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs10_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs10_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs10_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs10_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs10_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue10">
 		<value condition="$EXP[VidInfo_RIs10_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5490,7 +6224,9 @@
 		<value condition="$EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs11_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs11_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs11_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs11_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs11_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs11_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5502,6 +6238,29 @@
 		<value condition="$EXP[VidInfo_RIs11_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs11_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs11_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel11">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage11]</value>
+		<value>$VAR[VidInfo_RValue11]</value>
+	</variable>
+	<variable name="VidInfo_RPage11">
+		<value condition="$EXP[VidInfo_RIs11_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs11_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs11_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs11_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs11_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs11_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs11_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs11_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs11_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs11_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue11">
 		<value condition="$EXP[VidInfo_RIs11_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5553,7 +6312,9 @@
 		<value condition="$EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs12_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs12_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs12_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs12_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs12_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs12_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5565,6 +6326,29 @@
 		<value condition="$EXP[VidInfo_RIs12_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs12_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs12_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel12">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage12]</value>
+		<value>$VAR[VidInfo_RValue12]</value>
+	</variable>
+	<variable name="VidInfo_RPage12">
+		<value condition="$EXP[VidInfo_RIs12_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs12_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs12_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs12_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs12_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs12_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs12_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs12_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs12_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs12_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue12">
 		<value condition="$EXP[VidInfo_RIs12_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5616,7 +6400,9 @@
 		<value condition="$EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs13_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs13_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs13_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs13_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs13_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs13_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5628,6 +6414,29 @@
 		<value condition="$EXP[VidInfo_RIs13_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs13_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs13_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel13">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage13]</value>
+		<value>$VAR[VidInfo_RValue13]</value>
+	</variable>
+	<variable name="VidInfo_RPage13">
+		<value condition="$EXP[VidInfo_RIs13_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs13_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs13_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs13_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs13_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs13_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs13_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs13_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs13_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs13_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue13">
 		<value condition="$EXP[VidInfo_RIs13_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5679,7 +6488,9 @@
 		<value condition="$EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs14_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs14_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs14_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs14_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs14_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs14_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5691,6 +6502,29 @@
 		<value condition="$EXP[VidInfo_RIs14_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs14_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs14_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel14">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage14]</value>
+		<value>$VAR[VidInfo_RValue14]</value>
+	</variable>
+	<variable name="VidInfo_RPage14">
+		<value condition="$EXP[VidInfo_RIs14_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs14_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs14_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs14_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs14_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs14_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs14_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs14_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs14_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs14_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue14">
 		<value condition="$EXP[VidInfo_RIs14_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5741,7 +6575,9 @@
 		<value condition="$EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_Has_kodi]">$VAR[VidInfo_RatingDir]kodi.png</value>
 		<value condition="$EXP[VidInfo_RIs15_tmdb]">$VAR[VidInfo_RatingDir]tmdb.png</value>
 		<value condition="$EXP[VidInfo_RIs15_metacritic]">$VAR[VidInfo_RatingDir]metacritic.png</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_rottentomatoes]</value>
 		<value condition="$EXP[VidInfo_RIs15_rottentomatoes]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_rottentomatoes]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_MarkPg_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs15_popcorn]">$VAR[VidInfo_RatingDir]$VAR[VidInfo_Mark_popcorn]</value>
 		<value condition="$EXP[VidInfo_RIs15_trakt]">$VAR[VidInfo_RatingDir]trakt.png</value>
 		<value condition="$EXP[VidInfo_RIs15_letterboxd]">$VAR[VidInfo_RatingDir]letterboxd.png</value>
@@ -5753,6 +6589,29 @@
 		<value condition="$EXP[VidInfo_RIs15_globe]">district/ratings/award_globe_m.png</value>
 		<value condition="$EXP[VidInfo_RIs15_bafta]">district/ratings/award_bafta_m.png</value>
 		<value condition="$EXP[VidInfo_RIs15_emmy]">district/ratings/award_emmy_m.png</value>
+	</variable>
+	<variable name="VidInfo_RLabel15">
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage15]</value>
+		<value>$VAR[VidInfo_RValue15]</value>
+	</variable>
+	<variable name="VidInfo_RPage15">
+		<value condition="$EXP[VidInfo_RIs15_imdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_RPg_top250]</value>
+		<value condition="$EXP[VidInfo_RIs15_tmdb]">$INFO[Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacritic]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacritic_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_rottentomatoes]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_rating),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_popcorn]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rottentomatoes_usermeter),,%]</value>
+		<value condition="$EXP[VidInfo_RIs15_trakt]">$INFO[Window(Home).Property(TMDbHelper.ListItem.trakt_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_letterboxd]">$INFO[Window(Home).Property(TMDbHelper.ListItem.letterboxd_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_metacriticuser]">$INFO[Window(Home).Property(TMDbHelper.ListItem.metacriticuser_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_rogerebert]">$INFO[Window(Home).Property(TMDbHelper.ListItem.rogerebert_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_myanimelist]">$INFO[Window(Home).Property(TMDbHelper.ListItem.myanimelist_rating)]</value>
+		<value condition="$EXP[VidInfo_RIs15_kodi]">$INFO[ListItem.Rating]</value>
+		<value condition="$EXP[VidInfo_RIs15_oscar]">$VAR[VidInfo_RPg_oscar]</value>
+		<value condition="$EXP[VidInfo_RIs15_globe]">$VAR[VidInfo_RPg_globe]</value>
+		<value condition="$EXP[VidInfo_RIs15_bafta]">$VAR[VidInfo_RPg_bafta]</value>
+		<value condition="$EXP[VidInfo_RIs15_emmy]">$VAR[VidInfo_RPg_emmy]</value>
 	</variable>
 	<variable name="VidInfo_RValue15">
 		<value condition="$EXP[VidInfo_RIs15_imdb]">$VAR[VidInfo_RVal_imdb]</value>
@@ -5818,7 +6677,7 @@
 				<font>$PARAM[font]</font>
 				<textcolor>$VAR[VidInfo_RInk]</textcolor>
 				<aligny>center</aligny>
-				<label>$VAR[VidInfo_RValue$PARAM[n]]</label>
+				<label>$VAR[VidInfo_RLabel$PARAM[n]]</label>
 				<visible>$EXP[$PARAM[show]$PARAM[n]]</visible>
 				<animation effect="fade" start="100" end="50" time="0" condition="$EXP[VidInfo_RDim$PARAM[n]]">Conditional</animation>
 			</control>
@@ -6774,14 +7633,14 @@
 	</variable>
 	<expression name="VidInfo_NoVotes">[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0.0)]</expression>
 	<!-- the focus in the rows and the buttons gone: room for a longer plot -->
-	<expression name="VidInfo_InRows">[$EXP[VidInfo_IsPlaying]] | [Skin.HasSetting(district.hero.hidebuttons) + !$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]]</expression>
+	<expression name="VidInfo_InRows">[$EXP[VidInfo_IsPlaying]] | [Skin.HasSetting(district.hero.nobuttons) + !$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]]</expression>
 	<!-- focus below the topmost row there is: the page's art gives way to its blur -->
 	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
 	<!-- person pages: the name fits on one line, so the lines below it move up (7701: the measure in T_VidInfo_Title) -->
 	<expression name="VidInfo_PersonLineTwo">Integer.IsGreater(Container(7799).NumPages,1)</expression>
 	<expression name="VidInfo_PersonLineThree">Integer.IsGreater(Container(7789).NumPages,1)</expression>
 	<!-- the focus in the rows, with "Always show the buttons" off (Skin settings > Spotlight): no button, a longer biography -->
-	<expression name="VidInfo_PersonLong">Skin.HasSetting(district.hero.hidebuttons) + ControlGroup(9400).HasFocus()</expression>
+	<expression name="VidInfo_PersonLong">Skin.HasSetting(district.hero.nobuttons) + ControlGroup(9400).HasFocus()</expression>
 	<expression name="VidInfo_PersonNameShort">!Integer.IsGreater(Container(7701).NumPages,1)</expression>
 	<expression name="VidInfo_PlotLong">Integer.IsGreater(Container(7793).NumPages,1)</expression>
 	<expression name="VidInfo_HasTag">$EXP[DS_LogoInfoEp] | !String.IsEmpty(ListItem.Tagline) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.TVShowTitle)]</expression>

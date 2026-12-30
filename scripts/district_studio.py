@@ -217,9 +217,10 @@ def rescue_focus(focused):
             if row_visible(other_group):
                 xbmc.executebuiltin('SetFocus(%d)' % other)
                 return
-        # a person's "Read biography" button, else the buttons
-        biography = xbmc.getCondVisibility('Control.IsVisible(9002)')
-        xbmc.executebuiltin('SetFocus(%d)' % (9002 if biography else 9000))
+        # a person's "Read biography" button, else the first button there is (resume, play, browse), else the group
+        button = next((button for button in (9002, 9, 8, 9012)
+                       if xbmc.getCondVisibility('Control.IsVisible(%d)' % button)), 9000)
+        xbmc.executebuiltin('SetFocus(%d)' % button)
         return
 
 

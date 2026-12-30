@@ -57,7 +57,7 @@ SWITCHES = {
     'display': ['district.title.text', 'district.lib.noblur',
                 'district.spoiler', 'district.spoiler.img', 'district.plot.noscroll', 'district.tag.scroll',
                 'district.tile.noscroll'],
-    'spotlight': ['district.hero.stay', 'district.hero.hidebuttons', 'district.trailer', 'district.home.noambient',
+    'spotlight': ['district.hero.stay', 'district.hero.nobuttons', 'district.trailer', 'district.home.noambient',
                   'district.hero.desat'],
     'osd': hides('osd') + ['district.osd.text', 'district.osd.notitle', 'district.osd.noposter', 'district.osd.noslogan',
                            'district.osd.noscroll', 'district.osd.chapter', 'district.osd.pauseinfo',
@@ -95,8 +95,8 @@ STRINGS = {
     'ratings': ['district.rating.%d' % n for n in range(1, RATING_SLOTS + 1)],
     'hero': places('pill') + places('pill2') + [STARS_KEPT],
 }
-# switches that are on by default (Home.xml, district.defaults3 and 7)
-ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end', 'spotlight': 'district.hero.hidebuttons'}
+# switches that are on by default (Home.xml, district.defaults3)
+ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end'}
 
 
 def switched(name):
