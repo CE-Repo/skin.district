@@ -7,10 +7,6 @@
 	     shows Kodi's own cast and rating, the logo stays uncropped. Keep scripts/district_home.py TMDBH in step -->
 	<expression name="DS_TMDbHInstalled">System.AddonIsEnabled(plugin.video.themoviedb.helper)</expression>
 	<expression name="DS_TMDbH">System.AddonIsEnabled(plugin.video.themoviedb.helper) + !Skin.HasSetting(district.tmdbh.off)</expression>
-	<variable name="DS_TMDbHHint">
-		<value condition="!$EXP[DS_TMDbHInstalled]">$LOCALIZE[31111]</value>
-		<value>$LOCALIZE[31110]</value>
-	</variable>
 	<!-- "Cycle fanart" (Skin settings > Display > Background, district.fanart.cycle): TMDb Helper's
 	     extra fanart cycle. Its blur function gets the source Art(tvshow.fanart{x})|Art(fanart{x})|Property(fanart)
 	     ||PicturePath (TMDbHelper.Blur.SourceImage, set in Home.xml): TMDb Helper's service
@@ -1046,7 +1042,7 @@
 		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),98)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),98)] | [![$EXP[DS_OsdNow]] + String.IsEqual(Skin.String(district.own.btnoff.clear),98)]">17</value>
 		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),97)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),97)] | [![$EXP[DS_OsdNow]] + String.IsEqual(Skin.String(district.own.btnoff.clear),97)]">1a</value>
 		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),96)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),96)] | [![$EXP[DS_OsdNow]] + String.IsEqual(Skin.String(district.own.btnoff.clear),96)]">1c</value>
-		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),95)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),95)] | [![$EXP[DS_OsdNow]] + String.IsEqual(Skin.String(district.own.btnoff.clear),95)]">1f</value>
+		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),95)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),95)] | [![$EXP[DS_OsdNow]] + [String.IsEmpty(Skin.String(district.own.btnoff.clear)) | String.IsEqual(Skin.String(district.own.btnoff.clear),95)]]">1f</value>
 		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),94)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),94)] | [![$EXP[DS_OsdNow]] + String.IsEqual(Skin.String(district.own.btnoff.clear),94)]">21</value>
 		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),93)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),93)] | [![$EXP[DS_OsdNow]] + String.IsEqual(Skin.String(district.own.btnoff.clear),93)]">24</value>
 		<value condition="[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.mosdown.btnoff.clear),92)] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + String.IsEqual(Skin.String(district.osdown.btnoff.clear),92)] | [![$EXP[DS_OsdNow]] + String.IsEqual(Skin.String(district.own.btnoff.clear),92)]">26</value>
@@ -1072,11 +1068,11 @@
 		<value>2b</value>
 	</variable>
 	<variable name="DS_Clear_own_btn">
-		<value condition="String.IsEmpty(Skin.String(district.own.btn.clear))">75 %</value>
+		<value condition="String.IsEmpty(Skin.String(district.own.btn.clear))">85 %</value>
 		<value>$INFO[Skin.String(district.own.btn.clear)] %</value>
 	</variable>
 	<variable name="DS_Clear_own_btnoff">
-		<value condition="String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)">90 %</value>
+		<value condition="String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)">95 %</value>
 		<value>$INFO[Skin.String(district.own.btnoff.clear)] %</value>
 	</variable>
 	<variable name="DS_Clear_own_ring">
@@ -1104,12 +1100,16 @@
 	<variable name="DS_OwnAlpha_btn">
 		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.mosdown.btn.alpha)]</value>
 		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.btn.alpha)]</value>
-		<value>$INFO[Skin.String(district.own.btn.alpha)]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.own.btn.alpha))">$INFO[Skin.String(district.own.btn.alpha)]</value>
+		<!-- the default of the interface: 85 % -->
+		<value>26</value>
 	</variable>
 	<variable name="DS_OwnAlpha_btnoff">
 		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.mosdown.btnoff.alpha)]</value>
 		<value condition="[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]]">$INFO[Skin.String(district.osdown.btnoff.alpha)]</value>
-		<value>$INFO[Skin.String(district.own.btnoff.alpha)]</value>
+		<value condition="!String.IsEmpty(Skin.String(district.own.btnoff.alpha))">$INFO[Skin.String(district.own.btnoff.alpha)]</value>
+		<!-- the default of the interface: 95 % -->
+		<value>0d</value>
 	</variable>
 	<variable name="DS_OwnAlpha_icon">
 		<value condition="[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]]">$INFO[Skin.String(district.seekown.icon.alpha)]</value>
@@ -1126,8 +1126,8 @@
 		<value>$INFO[Skin.String(district.own.ring.alpha)]</value>
 	</variable>
 	<expression name="DS_OwnClear_badge">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekown.badge.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.badge.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdown.badge.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.badge.alpha))]</expression>
-	<expression name="DS_OwnClear_btn">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btn.alpha))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btn.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.btn.alpha))]</expression>
-	<expression name="DS_OwnClear_btnoff">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btnoff.alpha))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btnoff.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.btnoff.alpha))]</expression>
+	<expression name="DS_OwnClear_btn">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btn.alpha))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btn.alpha))] | ![$EXP[DS_OsdNow]]</expression>
+	<expression name="DS_OwnClear_btnoff">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.btnoff.alpha))] | [[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.btnoff.alpha))] | ![$EXP[DS_OsdNow]]</expression>
 	<expression name="DS_OwnClear_icon">[[$EXP[DS_OsdNow]] + [$EXP[DS_OsdSeek]] + !String.IsEmpty(Skin.String(district.seekown.icon.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.mosdown.icon.alpha))] | [[$EXP[DS_OsdNow]] + [$EXP[DS_OsdVideo]] + !String.IsEmpty(Skin.String(district.osdown.icon.alpha))] | [![$EXP[DS_OsdNow]] + !String.IsEmpty(Skin.String(district.own.icon.alpha))]</expression>
 	<expression name="DS_OwnClear_mark">[[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.mark.alpha))] | [[![$EXP[DS_OsdNow]] | [$EXP[DS_OsdMusic]]] + !String.IsEmpty(Skin.String(district.own.mark.alpha))]</expression>
 	<expression name="DS_OwnClear_ring">[[$EXP[DS_OsdNow]] + ![$EXP[DS_OsdMusic]] + !String.IsEmpty(Skin.String(district.osdown.ring.alpha))] | [[![$EXP[DS_OsdNow]] | [$EXP[DS_OsdMusic]]] + !String.IsEmpty(Skin.String(district.own.ring.alpha))]</expression>
