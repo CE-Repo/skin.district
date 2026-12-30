@@ -4,9 +4,9 @@ home_main     Home: a task of district_service.py (Home.xml, DS_PyRun task "home
 player_main   Video OSD / fullscreen info: task "player" (Includes_OSD_District.xml)
 
 Spotlight rotation
-    Advances the Home spotlight (list 9101) every Skin.String(district.herorotate) seconds. Paused
-    while the spotlight buttons have focus, and while a card below (9140) has focus only when the
-    hero follows the cards (!Skin.HasSetting(district.hero.stay)).
+    Advances the Home spotlight (list 9101) every Skin.String(district.herorotate) seconds, also
+    while its buttons have focus. Paused while a card below (9140) has focus, only when the hero
+    follows the cards (!Skin.HasSetting(district.hero.stay)).
 
 Award counts
     Window(Home).Property(district.heroaw.*), read from TMDb Helper's awards database.
@@ -104,11 +104,12 @@ RATINGS_ON = TMDBH + ' + !Skin.HasSetting(district.info.hide.ratings) + !Skin.Ha
 OSD_RATINGS_ON = TMDBH + ' + !Skin.HasSetting(district.info.hide.ratings) + !Skin.HasSetting(district.osd.hideratings)'
 TRAILER_ON = TMDBH + ' + Skin.HasSetting(district.trailer)'
 # The conditions each tick looks at are skin variables (Includes_District.xml), read with the tick's labels:
-#   DSPy_HomeReady     the spotlight may turn (Home in front, no menu or dialog, the focus not on the hero's
-#                      buttons or on a card the hero shows)
+#   DSPy_HomeReady     the spotlight may turn (Home in front, no menu or dialog, the focus not on a card the
+#                      hero shows)
 #   DSPy_HomeFront     Home in front: Container(id) is read from the window in front, Home's hidden lists
 #                      only while Home is
 #   DSPy_HomeCard      a card is focused whose item the hero shows (only while the hero follows the cards)
+TRAILER_LOST = 'Control.HasFocus(9112) + String.IsEmpty(Container(%d).ListItem(1).Trailer)' % HERO
 ONLINE = 'System.InternetState'
 OSD_VISIBLE = 'Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)'
 
@@ -597,6 +598,9 @@ def home_main():
             last_pos = pos
             waited = 0.0
         elif waited >= secs:
+            # the Trailer button goes with an item without a trailer: the focus on it moves to Play first
+            if xbmc.getCondVisibility(TRAILER_LOST):
+                xbmc.executebuiltin('SetFocus(9110)')
             xbmc.executebuiltin('Control.Move(%d,1)' % HERO)
             waited = 0.0
         else:
