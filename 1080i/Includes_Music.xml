@@ -2,8 +2,6 @@
 <includes>
 	<constant name="music_panel_x">1280</constant>
 	<constant name="music_panel_art">560</constant>
-	<constant name="music_np_top">984</constant>
-	<constant name="music_np_h">96</constant>
 	<expression name="Music_IsPlaying">Player.HasAudio</expression>
 	<expression name="Music_TabArtists">String.StartsWith(Container.FolderPath,musicdb://artists/)</expression>
 	<expression name="Music_TabGenres">String.StartsWith(Container.FolderPath,musicdb://genres/)</expression>
@@ -57,6 +55,15 @@
 		<value condition="Window.IsActive(videoplaylist)">$LOCALIZE[31575]</value>
 		<value>$LOCALIZE[31576]</value>
 	</variable>
+	<variable name="Music_QueueLabel">
+		<value condition="!ListItem.IsParentFolder + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$VAR[ListItemLabel]</value>
+	</variable>
+	<variable name="Music_QueueMeta">
+		<value condition="!String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]$INFO[ListItem.Album,  ·  ,]$INFO[ListItem.Year,  ·  ,]</value>
+		<value condition="!String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Year,  ·  ,]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
 	<variable name="Music_QueueShuffleLabel">
 		<value condition="Playlist.IsRandom">$LOCALIZE[31577]</value>
 		<value>$LOCALIZE[31578]</value>
@@ -64,21 +71,12 @@
 	<include name="Music_Cover">
 		<param name="art">$INFO[ListItem.Art(thumb)]</param>
 		<param name="title">$INFO[ListItem.Label]</param>
-		<param name="parent_icon">40</param>
-		<param name="parent_tex">district/icons/40/back.png</param>
-		<param name="parent_caption">false</param>
 		<definition>
-			<include content="Music_ParentTile">
-				<param name="icon" value="$PARAM[parent_icon]"/>
-				<param name="icon_tex" value="$PARAM[parent_tex]"/>
-				<param name="caption_visible" value="$PARAM[parent_caption]"/>
-			</include>
 			<control type="group">
 				<left>0</left>
 				<top>0</top>
 				<right>0</right>
 				<bottom>0</bottom>
-				<visible>!ListItem.IsParentFolder</visible>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -108,134 +106,66 @@
 			</control>
 		</definition>
 	</include>
-	<include name="Music_ParentTile">
-		<param name="icon">40</param>
-		<param name="icon_tex">district/icons/40/back.png</param>
-		<param name="caption_visible">false</param>
-		<definition>
+	<include name="Music_NowPlayingCard">
+		<control type="group">
+			<left>music_panel_x</left>
+			<top>916</top>
+			<width>music_panel_art</width>
+			<height>100</height>
+			<visible>$EXP[Music_IsPlaying]</visible>
+			<include>Anim_FadeVisible</include>
+			<include content="DS_Card">
+				<param name="page" value="true"/>
+			</include>
 			<control type="group">
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<visible>ListItem.IsParentFolder</visible>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>200%</width>
-					<height>200%</height>
-					<texture border="40" colordiffuse="$VAR[DS_BtnGlass]">district/card_cover_2x.png</texture>
-					<include>DS_Half</include>
-				</control>
-				<control type="image">
-					<centerleft>50%</centerleft>
-					<centertop>50%</centertop>
-					<width>$PARAM[icon]</width>
-					<height>$PARAM[icon]</height>
-					<texture colordiffuse="$VAR[DS_BtnInk]">$PARAM[icon_tex]</texture>
-				</control>
-				<include content="DS_Nest" condition="$PARAM[caption_visible]">
-					<control type="label">
-						<left>0</left>
-						<right>0</right>
-						<bottom>24</bottom>
-						<height>22</height>
-						<align>center</align>
-						<font>cap_20</font>
-						<textcolor>$VAR[DS_BtnInk]</textcolor>
-						<label>$LOCALIZE[31232]</label>
-					</control>
+				<left>20</left>
+				<top>20</top>
+				<width>60</width>
+				<height>60</height>
+				<include content="Music_Cover">
+					<param name="art" value="$INFO[Player.Art(thumb)]"/>
+					<param name="title" value=""/>
+					<param name="mask_round" value="masks/square_round8_60.png"/>
 				</include>
 			</control>
-		</definition>
-	</include>
-	<include name="Music_NowPlayingBar">
-		<definition>
-			<control type="group">
-				<left>0</left>
-				<top>music_np_top</top>
-				<width>screen_w</width>
-				<height>music_np_h</height>
-				<visible>$EXP[Music_IsPlaying]</visible>
-				<include>Anim_FadeVisible</include>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>screen_w</width>
-					<height>music_np_h</height>
-					<texture colordiffuse="$VAR[DS_Ground]">common/white.png</texture>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>screen_w</width>
-					<height>rule_h</height>
-					<texture colordiffuse="$VAR[DS_Line2]">common/hairline.png</texture>
-				</control>
-				<control type="group">
-					<left>page_margin</left>
-					<top>18</top>
-					<width>60</width>
-					<height>60</height>
-					<include content="Music_Cover">
-						<param name="art" value="$INFO[Player.Art(thumb)]"/>
-						<param name="title" value=""/>
-						<param name="mask_round" value="masks/square_round8_60.png"/>
-					</include>
-				</control>
-				<control type="label">
-					<left>160</left>
-					<top>20</top>
-					<width>412</width>
-					<height>20</height>
-					<font>cap_20</font>
-					<textcolor>$VAR[DS_Accent]</textcolor>
-					<label>$VAR[Music_NPKicker]</label>
-				</control>
-				<control type="grouplist">
-					<left>160</left>
-					<top>42</top>
-					<width>412</width>
-					<height>32</height>
-					<orientation>horizontal</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<control type="label">
-						<width max="300">auto</width>
-						<height>32</height>
-						<font>ui_22_bold</font>
-						<textcolor>$VAR[DS_Ink]</textcolor>
-						<label>$INFO[MusicPlayer.Title]</label>
-					</control>
-					<control type="label">
-						<width max="400">auto</width>
-						<height>32</height>
-						<font>ui_22</font>
-						<textcolor>$VAR[DS_Ink2]</textcolor>
-						<label>$INFO[MusicPlayer.Artist,  ·  ,]</label>
-					</control>
-				</control>
-				<control type="progress">
-					<left>592</left>
-					<top>47</top>
-					<width>1070</width>
-					<height>2</height>
-					<texturebg colordiffuse="$VAR[DS_Line2]">common/white.png</texturebg>
-					<midtexture colordiffuse="$VAR[DS_BarKnob]">common/white.png</midtexture>
-					<info>Player.Progress</info>
-				</control>
-				<control type="label">
-					<left>1690</left>
-					<top>33</top>
-					<width>150</width>
-					<height>30</height>
-					<align>right</align>
-					<font>num_20</font>
-					<textcolor>$VAR[DS_Ink2]</textcolor>
-					<label>$INFO[Player.Time]$INFO[Player.Duration, / ,]</label>
-				</control>
+			<control type="label">
+				<left>100</left>
+				<top>14</top>
+				<width>440</width>
+				<height>28</height>
+				<font>small_20_semibold</font>
+				<label>$INFO[MusicPlayer.Title]$INFO[MusicPlayer.Artist,  ·  ,]</label>
 			</control>
-		</definition>
+			<control type="label">
+				<left>100</left>
+				<top>44</top>
+				<width>270</width>
+				<height>24</height>
+				<font>cap_20</font>
+				<textcolor>$VAR[DS_Accent]</textcolor>
+				<label>$VAR[Music_NPKicker]</label>
+			</control>
+			<control type="label">
+				<left>380</left>
+				<top>44</top>
+				<width>160</width>
+				<height>24</height>
+				<align>right</align>
+				<font>num_20</font>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$INFO[Player.Time]$INFO[Player.Duration, / ,]</label>
+			</control>
+			<control type="progress">
+				<left>100</left>
+				<top>78</top>
+				<width>880</width>
+				<height>16</height>
+				<texturebg border="8,0,8,0" colordiffuse="12ffffff">district/track_8_2x.png</texturebg>
+				<midtexture border="8,0,8,0" colordiffuse="$VAR[DS_GlassBar]">district/track_8_2x.png</midtexture>
+				<info>Player.Progress</info>
+				<include>DS_Half</include>
+			</control>
+		</control>
 	</include>
 	<expression name="Music_InfoHasDescription">[$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Property(Album_Description))] | [$EXP[Music_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Description))] | [$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Comment)]</expression>
 	<include name="Music_RowLayout">
@@ -339,18 +269,18 @@
 		<param name="width">1080</param>
 		<param name="number">$INFO[ListItem.TrackNumber]</param>
 		<definition>
-			<itemlayout width="$PARAM[width]" height="66" infoupdate="100">
+			<itemlayout width="$PARAM[width]" height="65" infoupdate="100">
 				<include content="Music_SongRow">
 					<param name="width" value="$PARAM[width]"/>
 					<param name="number" value="$PARAM[number]"/>
 				</include>
 			</itemlayout>
-			<focusedlayout width="$PARAM[width]" height="66" infoupdate="100">
+			<focusedlayout width="$PARAM[width]" height="65" infoupdate="100">
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
 					<width>$PARAM[width]</width>
-					<height>66</height>
+					<height>65</height>
 					<texture border="20" colordiffuse="$VAR[DS_GlassFocus]">district/card16.png</texture>
 					<visible>Control.HasFocus(50)</visible>
 				</control>
@@ -381,17 +311,25 @@
 				<left>list_text_x</left>
 				<top>0</top>
 				<width>52</width>
-				<height>66</height>
+				<height>65</height>
 				<font>num_20</font>
 				<textcolor>$PARAM[ink]</textcolor>
 				<label>[UPPERCASE]$PARAM[number][/UPPERCASE]</label>
-				<visible>!ListItem.IsPlaying</visible>
+				<visible>!ListItem.IsPlaying + !ListItem.IsParentFolder</visible>
+			</control>
+			<control type="image">
+				<left>list_text_x</left>
+				<top>22</top>
+				<width>20</width>
+				<height>20</height>
+				<texture colordiffuse="$PARAM[ink]">district/icons/20/back.png</texture>
+				<visible>ListItem.IsParentFolder</visible>
 			</control>
 			<control type="label">
 				<left>list_text_x</left>
 				<top>0</top>
 				<width>52</width>
-				<height>66</height>
+				<height>65</height>
 				<font>num_20</font>
 				<textcolor>$PARAM[arrow]</textcolor>
 				<selectedcolor>$PARAM[arrow]</selectedcolor>
@@ -402,31 +340,18 @@
 				<left>92</left>
 				<top>0</top>
 				<width>480</width>
-				<height>66</height>
+				<height>65</height>
 				<font>$PARAM[title_font]</font>
 				<textcolor>$PARAM[title_color]</textcolor>
 				<selectedcolor>$PARAM[on]</selectedcolor>
 				<scroll>$PARAM[scroll]</scroll>
-				<label>$VAR[ListItemLabel]</label>
-				<visible>String.IsEmpty(ListItem.Title)</visible>
-			</control>
-			<control type="label">
-				<left>92</left>
-				<top>0</top>
-				<width>480</width>
-				<height>66</height>
-				<font>$PARAM[title_font]</font>
-				<textcolor>$PARAM[title_color]</textcolor>
-				<selectedcolor>$PARAM[on]</selectedcolor>
-				<scroll>$PARAM[scroll]</scroll>
-				<label>$INFO[ListItem.Title]</label>
-				<visible>!String.IsEmpty(ListItem.Title)</visible>
+				<label>$VAR[Music_QueueLabel]</label>
 			</control>
 			<control type="label">
 				<left>596</left>
 				<top>0</top>
 				<right>150</right>
-				<height>66</height>
+				<height>65</height>
 				<font>ui_22_reg</font>
 				<textcolor>$PARAM[ink]</textcolor>
 				<selectedcolor>$PARAM[on]</selectedcolor>
@@ -436,7 +361,7 @@
 				<right>list_text_x</right>
 				<top>0</top>
 				<width>110</width>
-				<height>66</height>
+				<height>65</height>
 				<align>right</align>
 				<font>num_20</font>
 				<textcolor>$PARAM[ink]</textcolor>
@@ -456,16 +381,14 @@
 		<definition>
 			<control type="group">
 				<left>music_panel_x</left>
-				<top>$PARAM[top]</top>
+				<top>196</top>
 				<width>music_panel_art</width>
+				<visible>Integer.IsGreater(Container.NumItems,0)</visible>
 				<control type="group">
 					<width>music_panel_art</width>
 					<height>music_panel_art</height>
 					<include content="Music_Cover">
 						<param name="mask_round" value="music/square_round8_560.png"/>
-						<param name="parent_icon" value="96"/>
-						<param name="parent_tex" value="district/icons/back_l.png"/>
-						<param name="parent_caption" value="true"/>
 					</include>
 				</control>
 				<control type="label">
@@ -475,7 +398,7 @@
 					<height>36</height>
 					<font>ui_22_bold</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$VAR[ListItemLabel]</label>
+					<label>$VAR[Music_QueueLabel]</label>
 				</control>
 				<control type="label">
 					<left>0</left>
@@ -484,7 +407,7 @@
 					<height>28</height>
 					<font>cap_20</font>
 					<textcolor>$VAR[DS_Ink3]</textcolor>
-					<label>$INFO[ListItem.Artist]$INFO[ListItem.Album,  ·  ,]$INFO[ListItem.Year,  ·  ,]</label>
+					<label>$VAR[Music_QueueMeta]</label>
 				</control>
 				<control type="label">
 					<left>0</left>
