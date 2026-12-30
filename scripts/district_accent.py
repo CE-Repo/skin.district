@@ -14,7 +14,7 @@ import re
 from district_common import builtin, skin_string
 
 DEFAULT = 'b0b0b0'   # a light grey, that of the OSD's gradient (DSOSD_BlurColour)
-MINT = '2fe0c0'      # the mint of the District logo (icon.png), the accent of the petrol background
+MINT = '2fe0c0'      # a mint, the accent of the petrol background
 COLOUR = 'district.fix.colour'
 PREFIX = 'district.fix.d.'
 TOKENS = ('accent', 'accenttext', 'btntext', 'onaccent', 'halo')

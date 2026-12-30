@@ -2,7 +2,7 @@
 
 RunScript(special://skin/scripts/district_ground.py,<pick|reset|refresh>[,<osd|mosd|seek>])
 
-Default: PETROL, stored like every colour (Home.xml: refresh). The grey of the OSD (GREY) stores no colour, only the
+Default: DISTRICT, stored like every colour (Home.xml: refresh). The grey of the OSD (GREY) stores no colour, only the
 version, which tells it from "nothing chosen yet": colors/defaults.xml holds what derive() and accent_of() give for it.
 The colour is the glow of a soft gradient (DS_GroundImage in Includes_Common.xml): a dark ground of it (GROUND), over that
 the glow and a second one of a neighbouring hue (HUE_STEP), each through a mask (media/district/ground_glow*.png).
@@ -29,11 +29,12 @@ from district_common import PICK_DEFAULT, batch, builtin, loc, pick_colour, skin
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
-PALETTE_VERSION = '11'
-DISTRICT = '100e0c'
+PALETTE_VERSION = '12'
+WARM = '100e0c'       # a warm black
 GREY = '1f1f1f'       # the grey of the OSD's card; its page is drawn as that card (DS_GroundImage). Its accent is a light grey
-PETROL = '071d1f'     # the default: nearly black, a dark petrol that goes with the logo's mint
-TONE = '091b34'       # the picker's blue: the other colours are as light and colourful as this one
+PETROL = '071d1f'     # nearly black, a dark petrol
+DISTRICT = '091b34'   # the default: a dark blue that goes with the logo's
+TONE = DISTRICT       # the other colours of the picker are as light and colourful as this one
 BLACK = '000000'
 NEED = 12.0         # contrast of white text on the ground (District's own ground: about 19)
 HEX_TILE_EMPTY = '00000000'
@@ -138,7 +139,7 @@ def derive(colour):
 
 def accent_of(colour):
     """The accent of a background colour: its hue, light and soft; the less colourful the background is
-    (against TONE), the closer it is to a light grey. That of GREY is a light grey, that of PETROL the logo's mint."""
+    (against TONE), the closer it is to a light grey. That of GREY is a light grey, that of PETROL a mint."""
     if colour == GREY:
         return district_accent.DEFAULT
     if colour == PETROL:
@@ -163,7 +164,7 @@ def clear(prefix):
 
 def reset(prefix=BG_PREFIX):
     if prefix == BG_PREFIX:
-        apply(PETROL, loc(31289), prefix)
+        apply(DISTRICT, loc(31637), prefix)
     else:
         apply(BLACK, loc(31635), prefix)
 
@@ -257,10 +258,10 @@ def tones():
 
 
 def palette_tiles():
-    """(name, rrggbb) in picker order: the default first, then black / District / grey, then the hues, then EXTRA."""
-    tiles = [(loc(31289), PETROL), (loc(31635), BLACK), (loc(31637), DISTRICT), (loc(31334), GREY)]
-    tiles += [(name, TONE if name == loc(31292) else dark_enough(rgb)) for name, rgb in tones()
-              if name not in (loc(31289), loc(31334))]
+    """(name, rrggbb) in picker order: the default first, then black / warm black / grey, then the hues (the blue is the default), then EXTRA."""
+    tiles = [(loc(31637), DISTRICT), (loc(31635), BLACK), (loc(31657), WARM), (loc(31334), GREY)]
+    tiles += [(name, PETROL if name == loc(31289) else dark_enough(rgb)) for name, rgb in tones()
+              if name not in (loc(31292), loc(31334))]
     tiles += [(loc(name), dark_enough(rgb)) for name, rgb in EXTRA]
     out, seen = [], set()
     for name, rgb in tiles:
@@ -302,8 +303,8 @@ def pick(prefix=BG_PREFIX):
         return
     colour = current(prefix)
     tiles = palette_tiles()
-    if prefix != BG_PREFIX:  # room for Automatic (48 tiles): without District, nearly the black beside it
-        tiles = [(loc(31635), BLACK), (loc(31334), GREY)] + [tile for tile in tiles if tile[1] not in (BLACK, GREY, DISTRICT)]
+    if prefix != BG_PREFIX:  # room for Automatic (48 tiles): without the warm black, nearly the black beside it
+        tiles = [(loc(31635), BLACK), (loc(31334), GREY)] + [tile for tile in tiles if tile[1] not in (BLACK, GREY, WARM)]
     known = {rgb: name for name, rgb in reversed(tiles)}
     tiles[0] = ('%s %s' % (tiles[0][0], loc(31185)), tiles[0][1])  # the default
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
@@ -362,10 +363,12 @@ def refresh():
                 apply(clean(colour), name, prefix)
             else:
                 reset(prefix)
+    renamed = {DISTRICT: 31637, WARM: 31657}  # until version 12 "Blue" and "District"
     for prefix in TITLES:
         colour = clean(skin_string(prefix + 'colour'))
         if colour and skin_string(prefix + 'version') != PALETTE_VERSION:
-            apply(colour, skin_string(prefix + 'name'), prefix)
+            name = skin_string(prefix + 'name')
+            apply(colour, loc(renamed[colour]) if name and colour in renamed else name, prefix)
 
 
 def main(args):
