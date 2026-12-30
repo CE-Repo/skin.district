@@ -181,6 +181,8 @@ def language(code):
     iso = xbmc.convertLanguage(base, xbmc.ISO_639_1) or base.lower()
     names = LANGUAGES.get(iso) or (xbmc.convertLanguage(base, xbmc.ENGLISH_NAME) or base.upper(),) * 2
     name = names[xbmc.getLanguage(xbmc.ISO_639_1) == 'de']
+    if name.lower() == base.lower():  # no name for it, Kodi gives the code back (qde, qaa: private use)
+        name = name.upper()
     if len(region) == 2:
         name = '%s (%s)' % (name, region.upper())
     return name, iso.upper(), tuple(word.lower() for word in names)
