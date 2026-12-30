@@ -27,7 +27,7 @@ log = logger('district_nav')
 # as in Constants.xml: dl_nav_w, dl_nav_gap, dl_nav_search_w; the font is nav_28
 WIDTH = 1220
 GAP = 44
-SEARCH = 40        # the magnifier and its line
+SEARCH = 44        # the magnifier and its line
 FONT, SIZE = 'Inter-SemiBold.ttf', 28
 SPARE = 12         # Kodi may draw text a little wider
 VISIBLE = 5        # names on show at most, without the search
