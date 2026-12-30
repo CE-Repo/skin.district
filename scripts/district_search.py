@@ -12,7 +12,6 @@ District.Search.Last                     the hit in focus, for the way back
 import sys
 import threading
 import time
-import traceback
 from urllib.parse import quote, quote_plus
 
 import xbmc
@@ -23,7 +22,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, TMDBH, info_labels, logger, put, read_items, rpc, write_items  # noqa: E402
+from district_common import HOME, TMDBH, Labels, info_labels, logger, put, read_items, rpc, write_items  # noqa: E402
 
 log = logger('district_search')
 
@@ -58,9 +57,9 @@ FILTER_ROWS = {'library': (9101,), 'movies': (9105,), 'shows': (9106,), 'people'
 FIELD = 'Control.GetLabel(9001).index(1)'
 # read in one call per tick. DSPy_SearchOpen is 2 with a dialog over the window: its labels are then not to be relied
 # on
-TICK_LABELS = ('$VAR[DSPy_SearchOpen]', FIELD, 'System.CurrentControlID',
+TICK_LABELS = Labels('DSPy_TickSearch', ('$VAR[DSPy_SearchOpen]', FIELD, 'System.CurrentControlID',
                'Window(Home).Property(%s)' % KEYS, 'Window(Home).Property(%s)' % FILTER,
-               ) + tuple('Container(%d).NumItems' % row for row in ROWS)
+               ) + tuple('Container(%d).NumItems' % row for row in ROWS))
 POLL = 0.05
 REST_POLL = 0.2   # nothing typed or moved for REST_AFTER seconds
 REST_AFTER = 5.0  # by then all timers of Search have run out
@@ -175,6 +174,7 @@ def genres(home):
                 used.add(pictures[0]['movieid'])
         home.setProperty(GENRE_COUNT, str(count))
     except Exception:  # the page works without them
+        import traceback  # here, as loading it takes long
         log('genres failed:\n%s' % traceback.format_exc(), xbmc.LOGERROR)
 
 
@@ -329,7 +329,7 @@ def main():
         search = Search(home)
         last, moved = None, time.time()
         while not monitor.abortRequested():
-            values = info_labels(*TICK_LABELS)
+            values = TICK_LABELS.read()
             if values != last:
                 last, moved = values, time.time()
             is_open, field, focus, keys, chosen, *counts = values

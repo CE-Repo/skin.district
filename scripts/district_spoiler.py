@@ -10,7 +10,6 @@ import os
 import re
 import sys
 import threading
-from concurrent.futures import ThreadPoolExecutor
 
 import xbmc
 import xbmcvfs
@@ -83,6 +82,7 @@ class Stills:
             return
         self.home.clearProperty(READY)  # Kodi does not try a missing picture again until its path changes
         os.makedirs(self.dir, exist_ok=True)
+        from concurrent.futures import ThreadPoolExecutor  # here, as loading it takes long
         with ThreadPoolExecutor(4) as pool:
             for start in range(0, len(todo), FIRST):
                 if folder != self.done:  # another folder was opened: it looks after the property now

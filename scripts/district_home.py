@@ -8,12 +8,10 @@ looks the focused item up anyway; a plugin call would cost a Python start per ti
 (hidden list 9102) when the service has not answered within FETCH_TIMEOUT seconds.
 """
 import os
-import sqlite3
 import sys
 import time
 from collections import namedtuple
 from contextlib import closing
-from pathlib import Path
 from urllib.parse import quote
 
 import xbmc
@@ -24,7 +22,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import (HOME, TMDBH, flag, info_labels, logger, put, read_items, rpc,  # noqa: E402
+from district_common import (HOME, TMDBH, Labels, flag, info_labels, logger, put, read_items, rpc,  # noqa: E402
                              window_labels, write_items)
 
 HERO = 9101
@@ -36,6 +34,7 @@ TICK = 0.2            # while something moves
 IDLE_AFTER = 3.0      # nothing changed this long: look only every IDLE_TICK seconds
 IDLE_TICK = 0.5       # a new title is noticed within this time
 SLOW_EVERY = 5.0      # the settings are read this often
+SAVE_EVERY = 60.0     # new ratings are saved this often while the user moves, at once when Home rests or closes
 SETTLE = 0.6          # an item must stand this long before anything is fetched for it
 TOKEN_EVERY = 1.0     # whether a newer run has taken over
 AWAY_MAX = 3.0        # Home gone this long: the loop is over
@@ -191,6 +190,7 @@ SVC_DONE = ('String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating))'
 SVC_IDENT = window_labels(*(SVC + name for name in ('monitor.tmdb_id', 'monitor.tmdb_type', 'monitor.season',
                                                     'monitor.episode', 'title', 'tvshowtitle')))
 SVC_RATINGS = window_labels(*(SVC + name for name in RATINGS))
+SVC_ITEM = Labels('DSPy_TickService', SVC_IDENT)
 
 
 def service_key(tmdb_id, tmdb_type, season, episode):
@@ -206,7 +206,7 @@ def service_key(tmdb_id, tmdb_type, season, episode):
 
 def service_matches(key):
     """True when the service's item is the one behind key."""
-    tmdb_id, tmdb_type, season, episode, title, show = info_labels(*SVC_IDENT)
+    tmdb_id, tmdb_type, season, episode, title, show = SVC_ITEM.read()
     if not key.startswith('q:'):
         return service_key(tmdb_id, tmdb_type, season, episode) == key
     rest = key[2:].split(':', 1)[1]
@@ -303,6 +303,8 @@ def get_awards(path, tmdb_type, tmdb_id):
     counts = {}
     if not path or not tmdb_type or not tmdb_id:
         return counts
+    import sqlite3  # here, as loading them takes long
+    from pathlib import Path
     try:
         uri = Path(path).as_uri() + '?mode=ro'
         with closing(sqlite3.connect(uri, uri=True)) as connection:
@@ -351,6 +353,7 @@ CARD_ITEMS = {}  # cache key -> (plugin path or None, what the skin compares the
 LISTITEM = ('ListItem.FileNameAndPath', 'ListItem.Label', 'ListItem.DBType', 'ListItem.UniqueID(tmdb)',
             'ListItem.Title', 'ListItem.Year', 'ListItem.Property(tvshow.tmdb_id)', 'ListItem.TVShowTitle',
             'ListItem.Season', 'ListItem.Episode', 'ListItem.DBID')
+FOCUSED = Labels('DSPy_TickFocused', LISTITEM)
 SET_FILMS = {}  # collection's library id -> (when read, TMDb id, title, year) of its first film
 SET_FILMS_TTL = 600
 # what one tick of the Home loop reads
@@ -361,6 +364,7 @@ TICK_LABELS = (('Container(%d).CurrentItem' % HERO,)
                   'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
                + ('$VAR[DSPy_HomeFront]', '$VAR[DSPy_HomeReady]', '$VAR[DSPy_HomeCard]', '$VAR[DSPy_HomeRowsLost]'))
+TICK_READ = Labels('DSPy_TickHome', TICK_LABELS)
 Look = namedtuple('Look', 'pos tmdb_id hero_type show_id show season episode path label uid hero_trailer ratings_src '
                           'service_id front ready card rows_lost')
 
@@ -384,7 +388,7 @@ def first_film(dbid):
 def listitem_item():
     """(key, type, id) of the focused item, a collection by its first film. The plugin path and the item's identity
     (path, else label) go to CARD_ITEMS[key]. Also used by district_studio.py."""
-    file_path, label, dbtype, uid, title, year, show_id, show, season, episode, dbid = info_labels(*LISTITEM)
+    file_path, label, dbtype, uid, title, year, show_id, show, season, episode, dbid = FOCUSED.read()
     ident = file_path or label
     if dbtype == 'set':
         dbtype, (uid, title, year) = 'movie', first_film(dbid)
@@ -518,7 +522,7 @@ class HomeLoop:
         dt, self.tick_at = now - self.tick_at, now
         if self.resting and self.keep_resting(dt):
             return IDLE_TICK
-        look = Look(*info_labels(*TICK_LABELS))
+        look = Look(*TICK_READ.read())
         front = look.front == '1'
         # Home in front implies that it is active: ask only while something covers it
         if front or xbmc.getCondVisibility('Window.IsActive(home)'):
@@ -548,7 +552,7 @@ class HomeLoop:
             self.read_fetch()
             self.update_trailer(settled, look.hero_trailer)
             self.watch_card(look)
-        if self.cache.dirty and now - self.saved_at > 10:
+        if self.cache.dirty and now - self.saved_at > SAVE_EVERY:
             self.save()
         if self.busy(front, settled):
             self.activity = now

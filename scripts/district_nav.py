@@ -20,7 +20,7 @@ import os
 import xbmc
 import xbmcvfs
 
-from district_common import info_labels, loc, logger, put, skin_string
+from district_common import Labels, loc, logger, put, skin_string
 
 log = logger('district_nav')
 
@@ -48,9 +48,9 @@ START = PREFIX + 'start'
 PAUSE = 2.0        # seconds from the last list that loaded to the fade
 LOAD_MAX = 30.0    # a list that never ends does not hold it up for longer
 AWAY_MAX = 10.0    # Kodi started in another window
-LABELS = ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range(1, PLACES + 1)) \
+LABELS = Labels('DSPy_TickNav', ('$VAR[DSPy_NavSearch]',) + tuple('$VAR[DSPy_Nav%d]' % n for n in range(1, PLACES + 1)) \
     + tuple('Skin.String(district.nav.%d)' % n for n in range(1, PLACES + 1)) \
-    + tuple('Skin.String(CustomMenu.%d.%s)' % (n, name) for n in range(1, OWN + 1) for name in ('Path', 'Label'))
+    + tuple('Skin.String(CustomMenu.%d.%s)' % (n, name) for n in range(1, OWN + 1) for name in ('Path', 'Label')))
 
 
 def shown_at_once(widths, first, limit=WIDTH - SPARE):
@@ -117,7 +117,7 @@ class NavPages:
             put(self.home, name, value)
 
     def update(self):
-        values = info_labels(*LABELS)
+        values = LABELS.read()
         search, on, keys, own = values[0], values[1:PLACES + 1], values[PLACES + 1:2 * PLACES + 1], values[2 * PLACES + 1:]
         if not keys[0]:  # never saved
             keys = list(NAV_NAMES)

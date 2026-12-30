@@ -16,7 +16,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, RowStarts, info_labels, rpc  # noqa: E402
+from district_common import HOME, Labels, RowStarts, info_labels, rpc  # noqa: E402
 
 MAX = {'audio': 20, 'sub': 30}  # fixed items per list (DSOSD_AudioSlots / DSOSD_SubSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
@@ -34,6 +34,7 @@ LISTS = {'audio': 7202, 'sub': 7201}  # the first item of the subtitles is "off"
 BUTTONS = {'audio': 70049, 'sub': 70046}  # the buttons below them
 LIST_LABELS = ('$VAR[DSPy_SubsOn]', 'Container(7202).CurrentItem', 'Container(7202).NumItems',
                'Container(7201).CurrentItem', 'Container(7201).NumItems')
+TICK = Labels('DSPy_TickStreams', TICK_LABELS + LIST_LABELS)
 _playing = {}  # kind: the place (from 1) of the running stream, None = none
 _shown = {}  # kind: the place its list was last put on by the script
 ROWS = (7100, 7110)
@@ -397,12 +398,11 @@ def watch():
             _rows.update(file=playing, starts=RowStarts(ROWS))
         rows = _rows['starts']
         while not monitor.abortRequested():
-            osd_open, cast, signature, focused, *places = info_labels(*TICK_LABELS + LIST_LABELS + rows.labels)
+            osd_open, cast, signature, focused, *lists = TICK.read()
             if osd_open != '1':
                 break
-            lists, places = places[:len(LIST_LABELS)], places[len(LIST_LABELS):]
-            if places:
-                rows.tick(places, focused)
+            if rows.labels:
+                rows.tick(info_labels(*rows.labels), focused)
             if cast and signature != seen:
                 seen = signature
                 load(home)

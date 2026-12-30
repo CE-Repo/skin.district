@@ -13,12 +13,13 @@ import colorsys
 import math
 import threading
 import time
+from itertools import compress
 
 import xbmc
 import xbmcvfs
 
 from district_accent import button_text, contrast, hls
-from district_common import (first_label, info_labels, logger, open_image, put, read_items, skin_string, window_labels,
+from district_common import (Labels, first_label, logger, open_image, put, read_items, skin_string, window_labels,
                              write_items)
 
 log = logger('district_filmcolour')
@@ -88,16 +89,16 @@ FADE = 0.3
 FRAME = 0.075
 
 # read every few seconds in one call
-SETTINGS_LABELS = ('Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
+SETTINGS_LABELS = Labels('DSPy_TickColours', ('Skin.String(district.fix.colour)', 'Skin.String(district.bg.colour)',
                    'Skin.String(district.bg.ground)', 'Skin.String(district.bg.surface)', 'Skin.String(district.bg.raised)',
-                   *('Skin.String(%s%s)' % (prefix, key) for prefix in OSDS for key in OSD_KEYS))
+                   *('Skin.String(%s%s)' % (prefix, key) for prefix in OSDS for key in OSD_KEYS)))
 # read by the host loop with every tick
 TICK_LABELS = window_labels(RECHECK)
 
 CACHE_FILE = 'special://profile/addon_data/skin.district/filmcolour.json'
 CACHE_VERSION = 7  # raise when a picture gives another colour than before
 CACHE_MAX = 8000
-CACHE_SAVE_AFTER = 5.0
+CACHE_SAVE_AFTER = 30.0   # seconds after the last new colour
 BROKEN_AFTER = 5
 
 QUANT_COLOURS = 12
@@ -108,6 +109,7 @@ HUE_GROUP = math.radians(32)
 CHROMA_BIAS = 0.03
 # only what is not see-through counts, and this much of it must be coloured
 LOGO_SIZE = 160
+SOLID = bytes(int(alpha > 160) for alpha in range(256))  # by alpha: 1 = counts
 LOGO_COLOURED = 0.12
 LOGO_GREY = 0.05         # below this chroma a colour counts as grey
 # a logo with only a tint, but all over: raised to chroma LOGO_LIFT
@@ -354,11 +356,13 @@ def logo_clusters(img):
     img = img.convert('RGBA')
     if max(img.size) > LOGO_SIZE:
         img.thumbnail((LOGO_SIZE, LOGO_SIZE), getattr(Image, 'BOX', 4))
-    raw = img.tobytes()
-    solid = [raw[i:i + 3] for i in range(0, len(raw), 4) if raw[i + 3] > 160]
+    counts = img.getchannel('A').tobytes().translate(SOLID)
+    each = bytearray(3 * len(counts))  # for r, g and b
+    each[0::3] = each[1::3] = each[2::3] = counts
+    solid = bytes(compress(img.convert('RGB').tobytes(), each))
     if not solid:
         return []
-    quant = Image.frombytes('RGB', (len(solid), 1), b''.join(solid)).quantize(colors=QUANT_COLOURS, method=2)
+    quant = Image.frombytes('RGB', (len(solid) // 3, 1), solid).quantize(colors=QUANT_COLOURS, method=2)
     pal = quant.getpalette()
     clusters = []
     for count, index in quant.getcolors(256) or ():
@@ -662,7 +666,7 @@ class FilmColour:
         self.show(instant=True)  # the last film's colour at once after a restart
 
     def read_settings(self):
-        colour, bg, ground, surface, raised, *osd = info_labels(*SETTINGS_LABELS)
+        colour, bg, ground, surface, raised, *osd = SETTINGS_LABELS.read()
         self.osd = []
         for start in range(0, len(osd), len(OSD_KEYS)):
             accent, *own = (clean(c) for c in osd[start + 1:start + len(OSD_KEYS)])

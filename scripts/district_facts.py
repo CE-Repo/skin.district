@@ -12,12 +12,13 @@ from urllib.parse import quote
 
 import xbmc
 
-from district_common import TMDBH, flag, folder_show, info_labels, rpc
+from district_common import TMDBH, Labels, flag, folder_show, info_labels, rpc
 from district_helpercache import NAMES as SAVED, cache as helper_cache
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
           'ListItem.Country')
 LIST = ('Container.FolderPath', 'Container.NumItems', 'Container.TotalUnWatched')
+CHECK = Labels('DSPy_TickFacts', LABELS + LIST)
 NAMED = ('ListItem.Director', 'ListItem.Writer', 'ListItem.Cast(comma)')
 ONE = ('director1', 'cast1', 'writer1', 'country1')
 SINGLE = {'movie': ('VideoLibrary.GetMovieDetails', 'movieid', 'moviedetails'),
@@ -41,6 +42,7 @@ TITLE = ('ListItem.UniqueID(tmdb)', 'ListItem.TVShowTitle', 'ListItem.Title', 'L
          'ListItem.Episode')
 KEEP_LABELS = (LABELS[:5] + TITLE + ('$VAR[VidView_SvcOn]', 'Window(Home).Property(TMDbHelper.IsUpdating)')
                + tuple(SERVICE.values()))
+KEEP_READ = Labels('DSPy_TickNames', KEEP_LABELS)
 
 
 def saved_key(dbtype, tmdb_id, show, title, year, season, episode):
@@ -209,7 +211,7 @@ class Facts:
         self.home.setProperty('district.list.for', folder)
 
     def check(self):
-        *item, country, folder, items, left = info_labels(*(LABELS + LIST))
+        *item, country, folder, items, left = CHECK.read()
         if (folder, items, left) != self.list:
             self.count(folder, items, left)
         item, now = tuple(item), time.time()
@@ -290,7 +292,7 @@ class Facts:
         """Keeps the service's names. It writes them one by one, so only when two looks in a row find the same."""
         if not self.key:
             return
-        values = info_labels(*KEEP_LABELS)
+        values = KEEP_READ.read()
         at = 5 + len(TITLE)
         if tuple(values[:5]) != self.item or saved_key(self.item[0], *values[5:at]) != self.key:
             return

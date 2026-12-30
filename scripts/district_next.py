@@ -36,7 +36,7 @@ def set_ratings(home, folder=''):
     the id>.<slot>. Kodi draws a row without the focus only once, so an open list (folder) loads again when a value
     has changed."""
     films = rpc('VideoLibrary.GetMovies', {
-        'properties': ['setid', 'rating'], 'sort': {'method': 'year', 'order': 'ascending'}}).get('movies') or []
+        'properties': ['setid', 'rating'], 'filter': {'field': 'set', 'operator': 'isnot', 'value': ''}, 'sort': {'method': 'year', 'order': 'ascending'}}).get('movies') or []
     first = {}
     for film in films:
         if film.get('setid'):

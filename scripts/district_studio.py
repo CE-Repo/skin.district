@@ -16,7 +16,6 @@ import sys
 import threading
 import time
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
 import xbmc
 import xbmcgui
@@ -28,7 +27,7 @@ import district_home as mh  # noqa: E402  (TMDb cache, ratings / awards properti
 import district_next  # noqa: E402  (a show's next episode)
 import district_facts  # noqa: E402  (names and facts of the focused item)
 import district_spoiler  # noqa: E402  (blurred stills of unwatched episodes)
-from district_common import (HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, put,  # noqa: E402
+from district_common import (HOME, TMDBH, Labels, RowStarts, flag, info_labels, logger, open_image, put,  # noqa: E402
                              window_labels)
 
 LIBRARY = 10025
@@ -55,11 +54,15 @@ WATCH_LABELS = ('Window(Home).Property(TMDbHelper.ListItem.tmdb_id)', 'Window(Ho
 # video library: what each tick reads
 LIB_TICK = ('$VAR[DSPy_LibFront]', 'ListItem.FileNameAndPath', 'ListItem.FolderPath', 'ListItem.Label',
             'Window(Home).Property(%s)' % RT_SRC) + WATCH_LABELS + district_next.Card.LABELS
+LIB_READ = Labels('DSPy_TickLibrary', LIB_TICK)
+REST_READ = Labels('DSPy_TickLibraryRest', ('$VAR[DSPy_LibRest]',) + district_next.Card.LABELS)
 # info dialog: what each tick reads
 INFO_TICK = ('$VAR[DSPy_InfoTop]', 'System.CurrentControlId', '$VAR[DSPy_InfoRowGone]') + WATCH_LABELS
+INFO_READ = Labels('DSPy_TickInfo', INFO_TICK)
 # info dialog: read when the focus rests
 ITEM_LABELS = ('ListItem.Property(tmdb_type)', 'ListItem.UniqueID(tmdb)', 'ListItem.Studio', 'ListItem.Writer',
                'ListItem.Director', 'ListItem.Property(birthday)', 'ListItem.Property(deathday)')
+ITEM_READ = Labels('DSPy_TickInfoItem', ITEM_LABELS)
 # Window.IsTopMost only knows dialogs, so DSPy_LibFront is Window.IsActive(videos) without a modal dialog. LIB_ITEM:
 # as $EXP[VidInfo_RLib]
 LIB_ITEM = ('[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)'
@@ -74,6 +77,9 @@ TITLE_ROWS = {'cast': CAST_ROWS, 'crew': ((9410, 9411),), 'set': ((9420, 9421),)
               'similar': ((9440, 9441),), 'videos': ((9450, 9451),), 'images': ((9460, 9461),), 'reviews': ((9470, 9471),)}
 PERSON_ROWS = {'pmovies': ((9480, 9481),), 'ptv': ((9485, 9486),), 'pcrew': ((9490, 9491),)}
 TITLE_ORDER, PERSON_ORDER = 'district.info.order', 'district.info.porder'
+# read with every tick while the rows load, of all of them
+ROWS_READ = Labels('DSPy_TickInfoRows', RowStarts(
+    list_id for rows in (TITLE_ROWS, PERSON_ROWS) for row in rows.values() for list_id, _group in row).labels)
 ROWS_SECS = 20.0   # the rows are kept on their first item this long after opening: they load in steps
 # which title the dialog shows. Not its IMDb number or the show's name: TMDb Helper leaves them out on the way back
 # from a person
@@ -249,6 +255,7 @@ DEATH_CACHE_ITEMS = 100
 
 def death_place(person):
     """Palo Alto, California, USA; '' when Wikidata does not know it."""
+    from urllib.request import Request, urlopen  # here, as loading it takes long
     request = Request(WIKIDATA + urlencode({'query': DEATH_PLACE % person, 'format': 'json'}),
                       headers={'User-Agent': 'Kodi skin script/1.0'})
     with urlopen(request, timeout=WIKIDATA_TIMEOUT) as response:
@@ -364,6 +371,7 @@ def reviews_api_key():
 
 
 def reviews_get(key, path, **params):
+    from urllib.request import urlopen  # here, as loading it takes long
     params['api_key'] = key
     try:
         with urlopen(API + path + '?' + urlencode(params), timeout=REVIEWS_TIMEOUT) as response:
@@ -552,7 +560,7 @@ def main():
                 if home.getProperty(TOKEN) != token:
                     break
             dt, tick_at = now - tick_at, now
-            topmost, focused, row_gone, helper_id, timeout_id, *places = info_labels(*INFO_TICK + rows.labels)
+            topmost, focused, row_gone, helper_id, timeout_id = INFO_READ.read()
             topmost = topmost == '1'
             # on top implies active: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(movieinformation)'):
@@ -563,8 +571,9 @@ def main():
                     break
             # ListItem.* is read from the topmost window
             if topmost:
-                if places:
-                    rows.tick(places, focused)
+                if rows.labels:
+                    places = dict(zip(ROWS_READ.labels, ROWS_READ.read()))
+                    rows.tick([places[label] for label in rows.labels], focused)
                 focused = _int(focused)
                 moving = focused_last is not None and focused != focused_last  # first tick: read at once
                 focused_last = focused
@@ -573,7 +582,7 @@ def main():
                 elif item is None or now - full_at >= (FULL_EVERY if now - activity < IDLE_AFTER else FULL_IDLE):
                     # not while the focus moves
                     full_at = now
-                    tmdb_type, uid, *labels = info_labels(*ITEM_LABELS)
+                    tmdb_type, uid, *labels = ITEM_READ.read()
                     labels = tuple(labels)
                     ratings_on = xbmc.getCondVisibility(RATINGS_ON)
                     if (tmdb_type, uid) + labels != item:
@@ -686,7 +695,7 @@ class LibRatings:
                 self._write({})  # the service has not answered: the Kodi rating, not cached
                 if self.fetch.busy:
                     self.fetch.stop()
-        if self.cache.dirty and now - self.last_save > 10:
+        if self.cache.dirty and now - self.last_save > mh.SAVE_EVERY:
             self.cache.save()
             self.last_save = now
         return self.done != key
@@ -768,7 +777,7 @@ def videos():
             dt, tick_at = now - tick_at, now
             if resting:
                 # new episodes, or another item in focus without a key press: no rest
-                rest, *card = info_labels('$VAR[DSPy_LibRest]', *district_next.Card.LABELS)
+                rest, *card = REST_READ.read()
                 if rest == '1' and not upnext.due(card):
                     if facts.wait(monitor, mh.IDLE_TICK, district_facts.REST_LOOK):
                         break
@@ -776,7 +785,7 @@ def videos():
                 resting = False
                 library.clearProperty(mh.PAUSE)
                 activity = now
-            topmost, file_path, folder, label, rt_src, helper_id, timeout_id, *card = info_labels(*LIB_TICK)
+            topmost, file_path, folder, label, rt_src, helper_id, timeout_id, *card = LIB_READ.read()
             topmost = topmost == '1'
             # in front implies active: the second condition only when the first is false
             if topmost or xbmc.getCondVisibility('Window.IsActive(videos)'):

@@ -123,6 +123,43 @@ def info_labels(*labels):
     return values
 
 
+class Labels:
+    """The info labels a loop reads with every tick, as one skin variable (Includes_PythonLabels.xml, made by
+    district_labelsgen.py): Kodi takes its text apart only once, that of info_labels() with every call.
+
+    The variable starts with the key of its labels. With another one (not made again after a change, or another skin
+    is loaded) they are read by info_labels()."""
+    SEP = '\ue01f'  # SEP is not allowed in XML; no text contains this one either
+    made = []
+
+    def __init__(self, name, labels):
+        self.name = name
+        self.labels = tuple(labels)
+        self.key = ''  # made with the first use
+        self.stale = False
+        self.made.append(self)
+
+    def make_key(self):
+        import zlib  # here, as most scripts only import a module with Labels
+        self.key = '%08x' % zlib.crc32(SEP.join(self.labels).encode('utf-8'))
+        return self.key
+
+    def text(self):
+        """The value of the variable."""
+        return self.SEP.join((self.make_key(),) + tuple(label if label.startswith('$') else '$INFO[%s]' % label
+                                                 for label in self.labels))
+
+    def read(self):
+        """The values of the labels, in their order."""
+        key, *values = info_label('$VAR[%s]' % self.name).split(self.SEP)
+        if key == (self.key or self.make_key()) and len(values) == len(self.labels):
+            return values
+        if key and key != self.key and not self.stale:
+            self.stale = True
+            xbmc.log('%s is out of date: run district_labelsgen.py' % self.name, xbmc.LOGWARNING)
+        return info_labels(*self.labels)
+
+
 def flag(name):
     """True while a DSPy_* condition holds."""
     return info_label('$VAR[%s]' % name) == '1'

@@ -8,7 +8,6 @@ run of a task replaces the older one, and an error in one task does not touch th
 import importlib
 import sys
 import threading
-import traceback
 
 import xbmc
 import xbmcvfs
@@ -62,6 +61,7 @@ class Tasks:
             try:
                 getattr(importlib.import_module(module), func)(*args)
             except Exception:  # one task's error must not end the others
+                import traceback  # here, as loading it takes long
                 log('task %s failed:\n%s' % (name, traceback.format_exc()), xbmc.LOGERROR)
         log('task %s' % name)
         threading.Thread(target=run, name='district_' + name).start()

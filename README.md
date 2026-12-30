@@ -42,6 +42,8 @@ After uninstalling, delete `userdata/keymaps/district_playnext.xml`: the keymap 
 
 - `1080i/Includes_CustomRowsGenerated.xml` is generated; change the script and run
   `python3 scripts/district_rowsgen.py 1080i/Includes_CustomRowsGenerated.xml`.
+- `1080i/Includes_PythonLabels.xml` is generated as well: after changing the labels of a `Labels(...)` in the scripts, run
+  `python3 scripts/district_labelsgen.py 1080i/Includes_PythonLabels.xml`.
 - After changing the Python code that runs in the background, raise `REV` in `scripts/district_host.py` and the same number in `DS_PyHostDown` (`1080i/Includes_District.xml`).
 - The surface, raised and accent colours of `colors/defaults.xml` are repeated in `1080i/Includes_District.xml`; change both.
 - Textures named `*_2x.png` are shown at half size (`DS_Half`) to stay sharp at 4K. Inside lists, use the normal ones: Kodi would cut them off.

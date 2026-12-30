@@ -19,7 +19,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, info_labels, logger, open_image, put, rpc, window_labels  # noqa: E402
+from district_common import HOME, Labels, info_labels, logger, open_image, put, rpc, window_labels  # noqa: E402
 from district_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 import district_filmcolour  # noqa: E402
 import district_helpercache  # noqa: E402
@@ -32,7 +32,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the code of the instance (all that district_service.py imports), and the number in
 # $EXP[DS_PyHostDown] with it
-REV = '181'
+REV = '182'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose item counts on Home
@@ -69,11 +69,14 @@ HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET)
                   BLUR_SOURCE_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL, district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
+TICK_READ = Labels('DSPy_TickHost', HOME_LABELS + RUN_LABELS + district_filmcolour.LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
+FANART_READ = Labels('DSPy_TickFanart', FANART_LABELS)
 # the focused item, read after them
 ITEM_LABELS = ('Art(fanart)', 'Art(tvshow.fanart)', 'UniqueID(tmdb)', 'DBType', 'TvShowDBID', 'Art(fanart1)',
                'Art(tvshow.fanart1)', 'Label')
+ITEM_READ = Labels('DSPy_TickItem', ('ListItem.' + name for name in ITEM_LABELS))
 
 
 class OnlineFanart:
@@ -827,12 +830,13 @@ def run(home, token, tasks=None):
     last_key, moved = None, time.time()
     while not monitor.abortRequested():
         now = time.time()
-        item = 'Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info else 'ListItem.'
+        values, item = TICK_READ.read(), None
         if cycle_on:
-            extra = FANART_LABELS + tuple(item + name for name in ITEM_LABELS)
-        else:
-            extra = ()
-        values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + district_filmcolour.LABELS))
+            fanart = FANART_READ.read()
+            if last_widget.isdigit() and not last_info:
+                item = info_labels(*('Container(%s).ListItem.%s' % (last_widget, name) for name in ITEM_LABELS))
+            else:
+                item = ITEM_READ.read()
         run_token, info_open, widget, idle, film_page, logo, blur_level, blur_art, blur_source, person_wait, nav_rest, \
             nav_loaded, recheck = values[:len(HOME_LABELS)]
         nav.rest(nav_rest)
@@ -869,13 +873,11 @@ def run(home, token, tasks=None):
                 if not cycle_on:
                     online.clear()
                     next_info.clear()
-        film_values = values[TICK_BASE + len(extra):]
+        film_values = values[TICK_BASE:]
         film_busy = film.update(film_values, now)
         watching = idle == '1' and film_values[1] == 'player' and not film_busy
-        if cycle_on and extra:
-            fanart = values[TICK_BASE:TICK_BASE + len(FANART_LABELS)]
-            own, own_show, item_id, dbtype, show_dbid, extra_own, extra_show, title = \
-                values[TICK_BASE + len(FANART_LABELS):TICK_BASE + len(extra)]
+        if cycle_on and item:
+            own, own_show, item_id, dbtype, show_dbid, extra_own, extra_show, title = item
             key = (item_id, dbtype, show_dbid, extra_own, extra_show, title)
             # Home's item reads as nothing under a dialog or while its list loads again: it keeps its pictures
             gone = on_home and not info_open and not (item_id or dbtype or title)
@@ -907,6 +909,7 @@ def run(home, token, tasks=None):
             break
     quitting = home.getProperty(TOKEN) == token  # no newer run took over
     film.close(quitting)
+    light_logo.cache.save()
     district_helpercache.cache.save()
     if quitting:
         online.clear()
