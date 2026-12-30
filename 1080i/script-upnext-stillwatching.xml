@@ -4,11 +4,16 @@
 	<defaultcontrol always="true">3012</defaultcontrol>
 	<onload>Dialog.Close(fullscreeninfo,true)</onload>
 	<onload>Dialog.Close(videoosd,true)</onload>
+	<!-- sleep after this title: closed unseen, the title plays to its end. After a second, as the add-on sets the window up first; Close would stop the video with stopAfterClose, Back never does -->
+	<onload condition="String.IsEmpty(Window(Home).Property(district.sleepafter))">ClearProperty(district.upnextskip,home)</onload>
+	<onload condition="!String.IsEmpty(Window(Home).Property(district.sleepafter))">SetProperty(district.upnextskip,1,home)</onload>
+	<onload condition="!String.IsEmpty(Window(Home).Property(district.sleepafter)) + !Addon.SettingBool(service.upnext,stopAfterClose)">AlarmClock(districtupnext,SendClick(3013),00:01,silent)</onload>
+	<onload condition="!String.IsEmpty(Window(Home).Property(district.sleepafter)) + Addon.SettingBool(service.upnext,stopAfterClose)">AlarmClock(districtupnext,Action(Back),00:01,silent)</onload>
 	<controls>
 		<include content="UpNext_Card">
 			<param name="kicker" value="$LOCALIZE[31914]"/>
 			<param name="main_label" value="$LOCALIZE[31916]"/>
-			<param name="close_label" value="$LOCALIZE[31917]"/>
+			<param name="close_label" value="$VAR[UpNext_StillClose]"/>
 		</include>
 	</controls>
 </window>

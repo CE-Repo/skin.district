@@ -34,6 +34,16 @@
 		<value condition="!String.IsEmpty(Window.Property(landscape))">$INFO[Window.Property(landscape)]</value>
 		<value>$INFO[Window.Property(fanart)]</value>
 	</variable>
+	<!-- movieset (Up Next 1.6.0): the next film of a set, which only plays when chosen -->
+	<variable name="UpNext_Kicker">
+		<value condition="!String.IsEmpty(Window.Property(movieset))">$LOCALIZE[31058]</value>
+		<value>$LOCALIZE[31913]</value>
+	</variable>
+	<!-- the button only stops the video when the add-on is set to -->
+	<variable name="UpNext_StillClose">
+		<value condition="Addon.SettingBool(service.upnext,stopAfterClose)">$LOCALIZE[31917]</value>
+		<value>$LOCALIZE[31918]</value>
+	</variable>
 	<include name="UpNext_Ring">
 		<control type="group">
 			<right>28</right>
@@ -134,8 +144,10 @@
 		<param name="main_label"/>
 		<param name="close_label"/>
 		<definition>
-			<!-- the seek bar has a gradient of its own -->
+			<!-- district.upnextskip: set by the window, which then closes itself (sleep after this title) -->
 			<control type="group">
+				<visible>String.IsEmpty(Window(Home).Property(district.upnextskip))</visible>
+				<!-- the seek bar has a gradient of its own -->
 				<animation effect="fade" start="100" end="0" time="240" condition="$EXP[OSD_SeekBarShown]">Conditional</animation>
 				<include content="DSOSD_Scrims">
 					<param name="top" value="false"/>
@@ -147,6 +159,7 @@
 				<bottom>page_margin</bottom>
 				<width>900</width>
 				<height>300</height>
+				<visible>String.IsEmpty(Window(Home).Property(district.upnextskip))</visible>
 				<include>Anim_DialogFade</include>
 				<!-- stands back while the playback controls are open over it -->
 				<animation effect="fade" start="100" end="0" time="200" condition="Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)">Conditional</animation>
@@ -182,12 +195,14 @@
 					<width>304</width>
 					<height>4</height>
 					<texture colordiffuse="$VAR[DS_Line2]">common/white.png</texture>
+					<visible>String.IsEmpty(Window.Property(movieset))</visible>
 				</control>
 				<control type="progress" id="3014">
 					<left>32</left>
 					<top>219</top>
 					<width>304</width>
 					<height>4</height>
+					<visible>String.IsEmpty(Window.Property(movieset))</visible>
 					<reveal>true</reveal>
 					<texturebg colordiffuse="00ffffff">common/white.png</texturebg>
 					<lefttexture/>
@@ -196,6 +211,7 @@
 					<midtexture colordiffuse="$VAR[DS_Bar]">common/white.png</midtexture>
 				</control>
 				<control type="group">
+					<visible>String.IsEmpty(Window.Property(movieset))</visible>
 					<include>UpNext_Ring</include>
 				</control>
 				<control type="group">
