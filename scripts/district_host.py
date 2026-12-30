@@ -32,7 +32,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the code of the instance (all that district_service.py imports), and the number in
 # $EXP[DS_PyHostDown] with it
-REV = '182'
+REV = '183'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose item counts on Home

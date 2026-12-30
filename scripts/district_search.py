@@ -246,7 +246,9 @@ class Search:
         self.chosen = chosen
         # only with the focus: the label is empty while the window closes
         if focus != '9001':
-            self.field = None
+            # not for a control of the keyboard as it closes: its text is still to come
+            if focus in HITS or focus in LEFT_SIDE:
+                self.field = None
         elif self.field is not None and field != self.field:
             self.field = field
             self.change(field)
