@@ -6461,6 +6461,10 @@
 		<param name="placeholder">!String.IsEqual(ListItem.DBType,movie) + String.IsEmpty(ListItem.Art(thumb))</param>
 		<!-- false for a row that has no people -->
 		<param name="people">true</param>
+		<!-- the icon under a missing picture -->
+		<param name="title_icon">$VAR[VidInfo_TitlePlaceholderIcon]</param>
+		<!-- true: the picture is a channel logo, in the middle of the tile -->
+		<param name="logo">false</param>
 		<param name="w">146</param>
 		<param name="h">219</param>
 		<param name="mask">district/mask_poster_146x219.png</param>
@@ -6485,12 +6489,22 @@
 					<centertop>50%</centertop>
 					<width>72</width>
 					<height>72</height>
-					<texture colordiffuse="$VAR[DS_Ink3]">$VAR[VidInfo_TitlePlaceholderIcon]</texture>
+					<texture colordiffuse="$VAR[DS_Ink3]">$PARAM[title_icon]</texture>
 					<visible>!ListItem.IsParentFolder + !String.IsEqual(ListItem.Property(tmdb_type),person) + ![$PARAM[placeholder]]</visible>
 				</control>
-				<include content="VidView_ArtImage">
+				<include content="VidView_ArtImage" condition="!$PARAM[logo]">
 					<param name="art" value="$PARAM[art]"/>
 					<param name="mask" value="$PARAM[mask]"/>
+				</include>
+				<include content="DS_Nest" condition="$PARAM[logo]">
+					<control type="image">
+						<left>60</left>
+						<top>40</top>
+						<right>60</right>
+						<bottom>40</bottom>
+						<aspectratio>keep</aspectratio>
+						<texture background="true">$PARAM[art]</texture>
+					</control>
 				</include>
 				<!-- without a photo only a faint outline -->
 				<include content="DS_Nest" condition="$PARAM[people]">

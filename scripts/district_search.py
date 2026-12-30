@@ -8,7 +8,9 @@ District.Search.Encoded / .Encoded2      the query for the library, encoded once
 District.Search.Movie / .Show / .Person  the query for TMDb, without the titles the library has
 District.Search.Busy / .Total            hits are awaited / number of all hits
 District.Search.Last                     the hit in focus, for the way back
+District.Search.Play                     the TV channel to play, set by a live TV hit
 """
+import calendar
 import sys
 import threading
 import time
@@ -22,7 +24,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, TMDBH, Labels, info_labels, logger, put, read_items, rpc, write_items  # noqa: E402
+from district_common import HOME, TMDBH, Labels, info_labels, loc, logger, put, read_items, rpc, write_items  # noqa: E402
 
 log = logger('district_search')
 
@@ -36,6 +38,8 @@ BUSY = 'District.Search.Busy'
 TOTAL = 'District.Search.Total'
 FILTER = 'District.Search.Filter'
 LAST = 'District.Search.Last'
+PLAY = 'District.Search.Play'
+LIVE = 'district.search.live.%d.%s'
 RECENT = 'district.search.recent.%d'
 RECENT_COUNT = 'district.search.recents'
 GENRE = 'district.search.genre.%d.%s'
@@ -47,18 +51,20 @@ SPACE, BACKSPACE, CLEAR, FORGET = 'S', 'X', 'Z', 'D'
 RECENTS = 'ABCDEFGH'
 
 # the rows and the filters that show one of them alone
-ROWS = (9101, 9105, 9106, 9107, 9103, 9104)
-GRIDS = (9120, 9121)
+ROWS = (9101, 9105, 9106, 9107, 9108, 9109, 9103, 9104, 9124)
+GRIDS = (9120, 9121, 9122, 9123)
 LEFT_SIDE = ('9001', '9300', '9311', '9312', '9313', '9320', '9321')
 # everything on the right side
 HITS = tuple(str(row) for row in ROWS + GRIDS + (9171, 9172))
-FILTER_ROWS = {'library': (9101,), 'movies': (9105,), 'shows': (9106,), 'people': (9107,), 'music': (9103, 9104)}
+FILTER_ROWS = {'library': (9101,), 'movies': (9105,), 'shows': (9106,), 'people': (9107,), 'episodes': (9108,),
+               'live': (9109,), 'music': (9103, 9104, 9124)}
 
 FIELD = 'Control.GetLabel(9001).index(1)'
 # read in one call per tick. DSPy_SearchOpen is 2 with a dialog over the window: its labels are then not to be relied
 # on
 TICK_LABELS = Labels('DSPy_TickSearch', ('$VAR[DSPy_SearchOpen]', FIELD, 'System.CurrentControlID',
                'Window(Home).Property(%s)' % KEYS, 'Window(Home).Property(%s)' % FILTER,
+               'Window(Home).Property(%s)' % PLAY,
                ) + tuple('Container(%d).NumItems' % row for row in ROWS))
 POLL = 0.05
 REST_POLL = 0.2   # nothing typed or moved for REST_AFTER seconds
@@ -71,6 +77,8 @@ SHOWN_MAX = 17   # characters the field has room for
 OWN_MAX = 60     # library titles left out of TMDb's rows
 GENRES_MAX = 12
 GENRE_SAMPLE = 800
+LIVE_MAX = 24    # items of Search_LiveHits in Includes_Search.xml
+LIVE_AGE = 60.0  # seconds until a new query reads again what the channels show
 
 FILE = xbmcvfs.translatePath('special://profile/addon_data/skin.district/searches.json')
 FILE_VERSION = 1
@@ -178,6 +186,77 @@ def genres(home):
         log('genres failed:\n%s' % traceback.format_exc(), xbmc.LOGERROR)
 
 
+def clock(stamp):
+    """The local time of day of one of Kodi's UTC times (2026-12-30 19:15:00), '' without one."""
+    try:
+        date, _, day_time = stamp.partition(' ')
+        parts = [int(part) for part in date.split('-') + day_time.split(':')]
+        local = time.localtime(calendar.timegm(tuple(parts)))
+        return time.strftime(xbmc.getRegion('time').replace(':%S', ''), local)
+    except (ValueError, TypeError, OverflowError, OSError):
+        return ''
+
+
+def live_line(name, word, stamp):
+    """The second line of a live TV hit: the name and "until 20:15" / "from 20:15"."""
+    at = clock(stamp or '')
+    return '%s  \u00b7  %s' % (name, loc(word) % at) if at else name
+
+
+def live_hits(channels, text):
+    """The channels whose name matches, then those that show a match now or next: (id, title, line, logo)."""
+    names, now, later = [], [], []
+    text = text.casefold()
+    for channel in channels:
+        name, logo = channel['label'], channel.get('thumbnail') or channel.get('icon') or ''
+        # what a locked channel shows stays hidden
+        current, following = [{} if channel.get('locked') else channel.get(key) or {}
+                              for key in ('broadcastnow', 'broadcastnext')]
+        title, title_next = current.get('title') or '', following.get('title') or ''
+        if text in name.casefold():
+            line = live_line(title, 31433, current.get('endtime')) if title else ''
+            names.append((channel['channelid'], name, line, logo))
+        elif text in title.casefold():
+            now.append((channel['channelid'], title, live_line(name, 31433, current.get('endtime')), logo))
+        elif text in title_next.casefold():
+            later.append((channel['channelid'], title_next, live_line(name, 31434, following.get('starttime')), logo))
+    return (names + now + later)[:LIVE_MAX]
+
+
+class Live:
+    """The live TV row: Kodi has no path that finds channels and what they show now and next, so the hits are looked up
+    here and handed over as properties (Search_LiveHits)."""
+
+    def __init__(self, home):
+        self.home = home
+        self.data = 0.0, []    # when the channels were read, the channels
+        self.thread = None
+        self.text = ''
+        self.done = None       # the text and the time of the data shown
+
+    def read(self):
+        channels = rpc('PVR.GetChannels', {'channelgroupid': 'alltv', 'properties': [
+            'thumbnail', 'icon', 'locked', 'broadcastnow', 'broadcastnext']}).get('channels') or []
+        self.data = time.time(), channels
+
+    def show(self, text):
+        """To be called with every tick: the channels are read in a thread."""
+        if text and text != self.text and time.time() - self.data[0] > LIVE_AGE and not (
+                self.thread and self.thread.is_alive()):
+            self.thread = threading.Thread(target=self.read, name='district_live')
+            self.thread.start()
+        self.text = text
+        stamp, channels = self.data
+        if self.done == (text, stamp) or (text and not stamp):  # until then the hits of the last time stay
+            return
+        self.done = text, stamp
+        hits = live_hits(channels, text) if text else []
+        for i in range(LIVE_MAX):
+            values = hits[i] if i < len(hits) else ('', '', '', '')
+            for part, value in zip(('title', 'line', 'logo', 'id'), values[1:] + values[:1]):
+                put(self.home, LIVE % (i + 1, part), str(value))
+
+
 class Search:
     """The query and what follows from it."""
 
@@ -185,6 +264,7 @@ class Search:
         self.home = home
         self.text = home.getProperty(TEXT)
         self.recents = Recents(home)
+        self.live = Live(home)
         self.keys = 0          # how many of the keys have been taken
         self.field = None      # the edit field's text at the last look, None without the focus
         self.since = ONLINE    # seconds since the last change; an old query is searched at once
@@ -242,8 +322,16 @@ class Search:
             self.last = last
             put(self.home, LAST, last)
 
-    def tick(self, field, focus, keys, chosen, counts):
+    def play(self, channel):
+        """Plays the TV channel of the hit that was chosen."""
+        self.home.clearProperty(PLAY)
+        if channel.isdigit():
+            rpc('Player.Open', {'item': {'channelid': int(channel)}})
+
+    def tick(self, field, focus, keys, chosen, play, counts):
         self.chosen = chosen
+        if play:
+            self.play(play)
         # only with the focus: the label is empty while the window closes
         if focus != '9001':
             # not for a control of the keyboard as it closes: its text is still to come
@@ -280,6 +368,7 @@ class Search:
                 self.library = self.online = ''
                 for prop in (ENCODED, ENCODED2, BUSY, FILTER) + tuple(ONLINE_PROPS.values()):
                     self.home.clearProperty(prop)
+            self.live.show('')
             return
         self.since += POLL
         if self.since >= SETTLE and self.library != self.text:
@@ -290,6 +379,8 @@ class Search:
             encoded = encode(text)
             self.home.setProperty(ENCODED2, quote(encoded, safe=''))
             self.home.setProperty(ENCODED, encoded)
+        if self.library == self.text:
+            self.live.show(text)
         if self.since >= ONLINE and self.online != self.text:
             self.online = self.text
             there = len(text) >= ONLINE_MIN and xbmc.getCondVisibility(TMDBH)
@@ -324,6 +415,7 @@ def main():
     if home.getProperty(LOCK):
         return
     home.setProperty(LOCK, '1')
+    home.clearProperty(PLAY)
     try:
         monitor = xbmc.Monitor()
         if home.getProperty(GENRE_COUNT) in ('', '0'):
@@ -334,11 +426,11 @@ def main():
             values = TICK_LABELS.read()
             if values != last:
                 last, moved = values, time.time()
-            is_open, field, focus, keys, chosen, *counts = values
+            is_open, field, focus, keys, chosen, play, *counts = values
             if not is_open:
                 break
             if is_open == '1':
-                search.tick(field, focus, keys, chosen, counts)
+                search.tick(field, focus, keys, chosen, play, counts)
             else:
                 search.search(HITS[0])
             if monitor.waitForAbort(POLL if time.time() - moved < REST_AFTER else REST_POLL):
