@@ -6455,6 +6455,7 @@
 	<include name="VidInfo_CastItem">
 		<param name="focused">false</param>
 		<param name="listid">50</param>
+		<param name="line1">$INFO[ListItem.Label]</param>
 		<param name="line2">$VAR[VidInfo_CastLine2]</param>
 		<param name="ink2">$VAR[DS_Ink2]</param>
 		<param name="art">$VAR[VidInfo_CastArt]</param>
@@ -6497,13 +6498,14 @@
 					<param name="mask" value="$PARAM[mask]"/>
 				</include>
 				<include content="DS_Nest" condition="$PARAM[logo]">
+					<!-- a channel without a logo can still have an address, one that leads nowhere -->
 					<control type="image">
 						<left>60</left>
 						<top>40</top>
 						<right>60</right>
 						<bottom>40</bottom>
 						<aspectratio>keep</aspectratio>
-						<texture background="true">$PARAM[art]</texture>
+						<texture background="true" fallback="district/icons/antenna_missing.png">$PARAM[art]</texture>
 					</control>
 				</include>
 				<!-- without a photo only a faint outline -->
@@ -6532,7 +6534,7 @@
 					<height>28</height>
 					<font>small_20_semibold</font>
 					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$INFO[ListItem.Label]</label>
+					<label>$PARAM[line1]</label>
 					<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[listid])</visible>
 				</control>
 				<include content="DS_Nest" condition="$PARAM[focused]">
@@ -6543,7 +6545,7 @@
 						<height>28</height>
 						<font>small_20_semibold</font>
 						<textcolor>$VAR[DS_Ink]</textcolor>
-						<label>$INFO[ListItem.Label]</label>
+						<label>$PARAM[line1]</label>
 						<include condition="!Skin.HasSetting(district.tile.noscroll)">DS_TileScroll</include>
 						<visible>Control.HasFocus($PARAM[listid])</visible>
 					</control>
