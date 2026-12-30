@@ -6,7 +6,6 @@ Card fills the card "Continue with" (hidden list 9660), keymap() writes the keym
 """
 import json
 import os
-import re
 import sys
 import time
 from urllib.parse import quote
@@ -18,7 +17,7 @@ import xbmcvfs
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import rpc  # noqa: E402
+from district_common import folder_show, rpc  # noqa: E402
 
 KEYMAP = 'special://profile/keymaps/district_playnext.xml'
 # not special://skin: the keys work on with another skin too
@@ -74,8 +73,7 @@ def path_for(dbtype, dbid, folder, season):
     if dbtype == 'tvshow':
         show = dbid
     elif dbtype == 'season':
-        found = re.search(r'[?&]tvshowid=(\d+)', folder) or re.match(r'videodb://tvshows/titles/(\d+)/', folder)
-        show = found.group(1) if found else ''
+        show = folder_show(folder)
     if not show.isdigit():
         return ''
     if dbtype == 'season' and season.isdigit():

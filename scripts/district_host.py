@@ -19,7 +19,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, info_labels, logger, open_image, rpc, window_labels  # noqa: E402
+from district_common import HOME, info_labels, logger, open_image, put, rpc, window_labels  # noqa: E402
 from district_service import RUN_LABELS, SENDER as RUN_SENDER  # noqa: E402  (the task requests)
 import district_filmcolour  # noqa: E402
 import district_helpercache  # noqa: E402
@@ -32,7 +32,7 @@ TOKEN = 'district.host.token'
 VERSION = 'district.host.version'
 # raise with every change to the code of the instance (all that district_service.py imports), and the number in
 # $EXP[DS_PyHostDown] with it
-REV = '180'
+REV = '181'
 REV_PROP = 'district.host.rev'
 SKIN_VERSION = 'System.AddonVersion(skin.district)'
 # the container whose item counts on Home
@@ -64,13 +64,16 @@ BLUR_SOURCE_LABEL = '$VAR[DSPy_BlurSource]'
 BLUR_SOURCE = 'TMDbHelper.Blur.SourceImage'
 BLUR_LEVEL_LABEL = 'Skin.String(district.blurbg.blur)'
 PERSON_WAIT_LABEL = '$VAR[DSPy_PersonArtWait]'
-HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET) + ('$VAR[DSPy_Idle15]', FILM_PAGE_LABEL, SHOWN_LOGO_LABEL,
-                                                          BLUR_LEVEL_LABEL, BLUR_LABEL, BLUR_SOURCE_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL,
-                                                          district_nav.LOADED_LABEL)
+HOME_LABELS = (window_labels(TOKEN, INFO_OPEN, WIDGET)
+               + ('$VAR[DSPy_Idle15]', FILM_PAGE_LABEL, SHOWN_LOGO_LABEL, BLUR_LEVEL_LABEL, BLUR_LABEL,
+                  BLUR_SOURCE_LABEL, PERSON_WAIT_LABEL, district_nav.REST_LABEL, district_nav.LOADED_LABEL)
                + district_filmcolour.TICK_LABELS)
 TICK_BASE = len(HOME_LABELS) + len(RUN_LABELS)
 FANART_LABELS = window_labels('TMDbHelper.ListItem.tmdb_id', *('TMDbHelper.ListItem.%sfanart%s' % (kind, i or '')
                                                                for kind in ('', 'tvshow.') for i in range(11)))
+# the focused item, read after them
+ITEM_LABELS = ('Art(fanart)', 'Art(tvshow.fanart)', 'UniqueID(tmdb)', 'DBType', 'TvShowDBID', 'Art(fanart1)',
+               'Art(tvshow.fanart1)', 'Label')
 
 
 class OnlineFanart:
@@ -194,10 +197,7 @@ class OnlineFanart:
         self.shown, self.shown_key = picture, key
         self.home.setProperty(CYCLE_PICTURE, picture)
         self.home.setProperty(CYCLE_ID, key)
-        if show:
-            self.home.setProperty(CYCLE_SHOW, show)
-        else:
-            self.home.clearProperty(CYCLE_SHOW)
+        put(self.home, CYCLE_SHOW, show)
 
     @property
     def key(self):
@@ -429,7 +429,8 @@ class BackgroundBlur(MadePicture):
         self.radius = self.RADIUS['']
 
     def name(self, source):
-        return '%s-%d-%d.jpg%s' % (hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest(), self.radius, self.SIZE, self.TILED)
+        name = hashlib.md5(source.encode('utf-8', 'surrogatepass')).hexdigest()
+        return '%s-%d-%d.jpg%s' % (name, self.radius, self.SIZE, self.TILED)
 
     def level(self, value):
         """Another level was chosen: the picture on show is made again."""
@@ -589,7 +590,7 @@ class NextInfoFanart:
                 self.loaded = ''
             self.ident = (key, show, label)
             for prop, value in ((self.PROP, self.picture), (self.ID, key), (self.SHOW, show), (self.LABEL, label)):
-                self.home.setProperty(prop, value) if value else self.home.clearProperty(prop)
+                put(self.home, prop, value)
         if rested >= self.LOAD_AFTER and self.loaded != self.picture and not self.busy:
             self.loaded = self.picture
             self.busy = True
@@ -802,7 +803,7 @@ class SunBar:
             value = str(max(1, (now - rise) * 100 // (down - rise)))
         if value != self.shown:
             self.shown = value
-            self.home.setProperty(self.PROP, value) if value else self.home.clearProperty(self.PROP)
+            put(self.home, self.PROP, value)
 
 
 def run(home, token, tasks=None):
@@ -828,9 +829,7 @@ def run(home, token, tasks=None):
         now = time.time()
         item = 'Container(%s).ListItem.' % last_widget if last_widget.isdigit() and not last_info else 'ListItem.'
         if cycle_on:
-            extra = FANART_LABELS + (item + 'Art(fanart)', item + 'Art(tvshow.fanart)',
-                                     item + 'UniqueID(tmdb)', item + 'DBType', item + 'TvShowDBID',
-                                     item + 'Art(fanart1)', item + 'Art(tvshow.fanart1)', item + 'Label')
+            extra = FANART_LABELS + tuple(item + name for name in ITEM_LABELS)
         else:
             extra = ()
         values = info_labels(*(HOME_LABELS + RUN_LABELS + extra + district_filmcolour.LABELS))
@@ -874,17 +873,19 @@ def run(home, token, tasks=None):
         film_busy = film.update(film_values, now)
         watching = idle == '1' and film_values[1] == 'player' and not film_busy
         if cycle_on and extra:
-            fanart = values[TICK_BASE:TICK_BASE + len(extra)]
-            key = fanart[-6:]
+            fanart = values[TICK_BASE:TICK_BASE + len(FANART_LABELS)]
+            own, own_show, item_id, dbtype, show_dbid, extra_own, extra_show, title = \
+                values[TICK_BASE + len(FANART_LABELS):TICK_BASE + len(extra)]
+            key = (item_id, dbtype, show_dbid, extra_own, extra_show, title)
             # Home's item reads as nothing under a dialog or while its list loads again: it keeps its pictures
-            gone = on_home and not info_open and not (fanart[-6] or fanart[-5] or fanart[-1])
+            gone = on_home and not info_open and not (item_id or dbtype or title)
             if not gone:
                 if key != last_key:
                     last_key, moved = key, now
                 if settled:
-                    online.update(fanart[:-8], fanart[-6], fanart[-5], fanart[-4], bool(fanart[-3] or fanart[-2]), now, on_home,
-                                  not (fanart[-8] or fanart[-7]))
-                next_info.update(online, fanart[-1], info_open, now - moved, bool(film_page))
+                    online.update(fanart, item_id, dbtype, show_dbid, bool(extra_own or extra_show), now, on_home,
+                                  not (own or own_show))
+                next_info.update(online, title, info_open, now - moved, bool(film_page))
             wait = TICK if now - moved < IDLE_AFTER else (REST_TICK if idle == '1' else IDLE_TICK)
         else:
             wait = REST_TICK

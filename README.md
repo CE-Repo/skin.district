@@ -9,7 +9,7 @@ A skin for Kodi 22 "Piers" and later in English and German, built on [Moonrise](
 ## Features
 
 - **Home:** spotlight, recently added films, up to 10 widgets of your own and a menu bar you arrange yourself
-- **Colours:** a background colour of your choice, the accent from the title's clearlogo on Home, in the video info and, if you like, in the Video OSD, matching the background everywhere else, separate background colours for Video OSD, music OSD and seek bar, a colour of your own for buttons, focus frame, indicators and menu bar, in Video OSD, music OSD and seek bar also for badges, bars, icons and text, most of them with a transparency of their own
+- **Colours:** a background colour of your choice, the accent from the title's clearlogo on Home, in the video info and, if you like, in the Video OSD, matching the background everywhere else, separate background colours for Video OSD, music OSD and seek bar, a colour of your own for buttons, focus frame, indicators and menu bar, in Video OSD, music OSD and seek bar for buttons, focus frame and progress bar, most of them with a transparency of their own
 - **Library:** several views for films, shows and music, progress rings, season bar, next episode, optional spoiler protection
 - **Info page:** cast and crew, film series, recommendations, trailers, images, reviews and pages for people; the rows of films and shows as posters or landscape images
 - **Ratings:** IMDb, TMDb, Metacritic, Rotten Tomatoes and more, plus awards

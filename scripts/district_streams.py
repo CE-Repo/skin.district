@@ -16,7 +16,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import RowStarts, info_labels, rpc  # noqa: E402
+from district_common import HOME, RowStarts, info_labels, rpc  # noqa: E402
 
 MAX = {'audio': 20, 'sub': 30}  # fixed items per list (DSOSD_AudioSlots / DSOSD_SubSlots)
 KEYS = {'audio': ('audiostreams', 'currentaudiostream'), 'sub': ('subtitles', 'currentsubtitle')}
@@ -379,7 +379,7 @@ def show_playing(focused, subs_on, *places):
 
 
 def watch():
-    home = xbmcgui.Window(10000)
+    home = xbmcgui.Window(HOME)
     if home.getProperty(LOCK):
         return
     home.setProperty(LOCK, '1')
@@ -421,7 +421,7 @@ def choose(kind, index):
         rpc('Player.SetAudioStream', {'playerid': pid, 'stream': index})
     else:
         rpc('Player.SetSubtitle', {'playerid': pid, 'subtitle': index, 'enable': True})
-    load(xbmcgui.Window(10000))
+    load(xbmcgui.Window(HOME))
 
 
 def pick(value):

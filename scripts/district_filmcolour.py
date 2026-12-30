@@ -17,7 +17,9 @@ import time
 import xbmc
 import xbmcvfs
 
-from district_common import first_label, info_labels, logger, open_image, read_items, skin_string, window_labels, write_items
+from district_accent import button_text, contrast, hls
+from district_common import (first_label, info_labels, logger, open_image, put, read_items, skin_string, window_labels,
+                             write_items)
 
 log = logger('district_filmcolour')
 
@@ -201,20 +203,6 @@ def _smoothstep(edge0, edge1, x):
     return t * t * (3.0 - 2.0 * t)
 
 
-def _luminance(rgb):
-    r, g, b = _linear_rgb(rgb)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def contrast(a, b):
-    la, lb = _luminance(a), _luminance(b)
-    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
-
-
-def _hls(rgb):
-    return colorsys.rgb_to_hls(*[int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)])
-
-
 def _hex(h, l, s):
     return ''.join('%02x' % int(round(max(0.0, min(1.0, c)) * 255)) for c in colorsys.hls_to_rgb(h % 1.0, l, s))
 
@@ -228,7 +216,7 @@ def warp(hue):
 
 
 def film_hue(rgb):
-    h, l, s = _hls(rgb)
+    h, l, s = hls(rgb)
     return lch(lab(_hex(warp(h), l, s)))[2]
 
 
@@ -256,11 +244,6 @@ def cusp(h):
         hue = math.radians(key)
         _CUSP[key] = max((max_chroma(L / 100.0, hue), L / 100.0) for L in range(30, 99))[1]
     return _CUSP[key]
-
-
-def button_text(rgb, white=0.45):
-    """The text on a focused button: the accent mixed with white."""
-    return 'ff' + ''.join('%02x' % int(round(v + (255 - v) * white)) for v in bytes.fromhex(rgb))
 
 
 def palette(film, fallback=DEFAULT, backs=BACKS, level=INTENSITY):
@@ -600,7 +583,8 @@ class Tint:
         if self.cache.broken or now - self.bad.get(picture, -TINT_RETRY) < TINT_RETRY:
             self.rgb, self.white = None, False
             return False
-        if rested >= DECODE_SETTLE and not self.reading and not coming:  # also after TINT_WAIT: another one may have taken that long
+        # also after TINT_WAIT: another one may have taken that long
+        if rested >= DECODE_SETTLE and not self.reading and not coming:
             self.reading = picture
             threading.Thread(target=self.read, args=(picture,)).start()
         if rested >= TINT_WAIT:
@@ -720,10 +704,7 @@ class FilmColour:
         self.panels.show(colours)
         if colours:
             self.page.go(page_colours(colours), instant or not self.ground_on)
-        if self.last and not self.plain:
-            self.home.setProperty(PANELS_ON, '1')
-        else:
-            self.home.clearProperty(PANELS_ON)
+        put(self.home, PANELS_ON, '1' if self.last and not self.plain else '')
 
     def show_osd(self):
         panels = osd_colours(self.osd_film, self.osd[0][2]) if self.osd_film and any(osd[3] for osd in self.osd) else {}

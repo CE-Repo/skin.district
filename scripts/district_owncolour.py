@@ -19,14 +19,13 @@ from district_common import PICK_DEFAULT, builtin, loc, pick_colour, skin_string
 from district_filmcolour import ACCENT_L, cusp, from_lch, lab, lab_hex, lch, max_chroma  # noqa: E402
 from district_ground import AUTO_TILE, FAMILIES, HEX_TILE_EMPTY, MUTED  # noqa: E402
 
-KEYS = {'btn': 31639, 'btntext': 31852, 'btnoff': 31640, 'icon': 31876, 'badge': 31819, 'ring': 31641, 'mark': 31642,
-        'bar': 31643, 'nav': 31700, 'accent': 31701, 'text': 31028, 'rate': 31886}
-CLEAR = ('btn', 'btnoff', 'icon', 'badge', 'ring', 'mark', 'nav')  # those with a transparency
+KEYS = {'btn': 31639, 'btnoff': 31640, 'ring': 31641, 'mark': 31642, 'bar': 31643, 'nav': 31700}
+CLEAR = ('btn', 'btnoff', 'ring', 'mark', 'nav')  # those with a transparency
 PREFIXES = {'own': 'district.own.', 'osd': 'district.osdown.', 'mosd': 'district.mosdown.', 'seek': 'district.seekown.'}
 GROUPS = {'osd': 31146, 'mosd': 31235, 'seek': 31189}
-# the colours each of them offers. own: also those the page no longer shows, as a colour chosen before still applies
-OFFERED = {'own': tuple(KEYS), 'osd': tuple(key for key in KEYS if key not in ('mark', 'nav')),
-           'mosd': ('btn', 'btntext', 'btnoff', 'icon', 'badge', 'bar', 'accent', 'text'), 'seek': ('icon', 'badge', 'bar', 'text')}
+# the colours each of them offers
+OFFERED = {'own': ('btn', 'btnoff', 'ring', 'mark', 'nav'), 'osd': ('btn', 'btnoff', 'ring', 'bar'),
+           'mosd': ('btn', 'btnoff', 'bar'), 'seek': ('bar',)}
 SPLIT = 'district.defaults8'
 PARTS = ('', '.name', '.text', '.on')
 STRONG = 0.85        # share of the most chroma sRGB has for the hue
@@ -57,7 +56,8 @@ def title(group, key):
 def split():
     for group in GROUPS:
         for key in OFFERED[group]:
-            pairs = [(names(PREFIXES['own'] + key), names(PREFIXES[group] + key)), (clearness('own', key), clearness(group, key))]
+            pairs = [(names(PREFIXES['own'] + key), names(PREFIXES[group] + key)),
+                     (clearness('own', key), clearness(group, key))]
             for old, new in pairs:
                 if any(skin_string(name) for name in new):  # it has its own already
                     continue

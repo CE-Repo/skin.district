@@ -23,7 +23,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import HOME, TMDBH, info_labels, logger, read_items, rpc, write_items  # noqa: E402
+from district_common import HOME, TMDBH, info_labels, logger, put, read_items, rpc, write_items  # noqa: E402
 
 log = logger('district_search')
 
@@ -129,10 +129,7 @@ class Recents:
 
     def show(self):
         for i in range(len(RECENTS)):
-            if i < len(self.items):
-                self.home.setProperty(RECENT % (i + 1), self.items[i])
-            else:
-                self.home.clearProperty(RECENT % (i + 1))
+            put(self.home, RECENT % (i + 1), self.items[i] if i < len(self.items) else '')
         self.home.setProperty(RECENT_COUNT, str(len(self.items)))
 
     def add(self, text):
@@ -243,10 +240,7 @@ class Search:
             return
         if last != self.last:
             self.last = last
-            if last:
-                self.home.setProperty(LAST, last)
-            else:
-                self.home.clearProperty(LAST)
+            put(self.home, LAST, last)
 
     def tick(self, field, focus, keys, chosen, counts):
         self.chosen = chosen
@@ -298,10 +292,7 @@ class Search:
             self.online = self.text
             there = len(text) >= ONLINE_MIN and xbmc.getCondVisibility(TMDBH)
             for kind, prop in ONLINE_PROPS.items():
-                if there:
-                    self.home.setProperty(prop, online_query(kind, text))
-                else:
-                    self.home.clearProperty(prop)
+                put(self.home, prop, online_query(kind, text) if there else '')
         if self.library == self.online == self.text:
             self.quiet += POLL
             if 0.3 <= self.quiet < 0.3 + POLL:  # by now the lists say themselves that they load

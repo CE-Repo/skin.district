@@ -10,7 +10,7 @@
 	<expression name="Music_TabSongs">String.StartsWith(Container.FolderPath,musicdb://songs/)</expression>
 	<expression name="Music_TabAlbums">String.StartsWith(Container.FolderPath,musicdb://albums/) | String.StartsWith(Container.FolderPath,musicdb://recentlyaddedalbums/) | String.StartsWith(Container.FolderPath,musicdb://compilations/) | [Container.Content(albums) + !String.StartsWith(Container.FolderPath,musicdb://artists/) + !String.StartsWith(Container.FolderPath,musicdb://genres/)]</expression>
 	<expression name="Music_InfoIsAlbum">String.IsEqual(ListItem.DBType,album)</expression>
-	<expression name="Music_InfoIsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
+	<expression name="Music_IsArtist">String.IsEqual(ListItem.DBType,artist)</expression>
 	<expression name="Music_InfoIsSong">String.IsEqual(ListItem.DBType,song)</expression>
 	<variable name="Music_NPKicker">
 		<value condition="Player.Paused">$LOCALIZE[31536]$INFO[Playlist.Position(music),  ·  ,]$INFO[Playlist.Length(music), / ,]</value>
@@ -24,33 +24,33 @@
 		<value condition="Playlist.IsRepeat">$LOCALIZE[31570]</value>
 	</variable>
 	<variable name="Music_InfoKicker">
-		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31377]</value>
+		<value condition="$EXP[Music_IsArtist]">$LOCALIZE[31377]</value>
 		<value condition="$EXP[Music_InfoIsSong]">$LOCALIZE[31571]$INFO[ListItem.TrackNumber,  ·  $LOCALIZE[31572] ,]</value>
 		<value condition="!String.IsEmpty(ListItem.Property(Album_ReleaseType)) + !String.IsEqual(ListItem.Property(Album_ReleaseType),album)">$LOCALIZE[31381]$INFO[ListItem.Property(Album_ReleaseType),  ·  ,]</value>
 		<value>$LOCALIZE[31381]</value>
 	</variable>
 	<variable name="Music_InfoTitle">
-		<value condition="$EXP[Music_InfoIsArtist] + !String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
+		<value condition="$EXP[Music_IsArtist] + !String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
 		<value condition="$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value condition="$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Album)">$INFO[ListItem.Album]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="Music_InfoSubline">
-		<value condition="$EXP[Music_InfoIsArtist]">$INFO[ListItem.Property(Artist_Type)]$INFO[ListItem.Property(Artist_Style),  ·  ,]</value>
+		<value condition="$EXP[Music_IsArtist]">$INFO[ListItem.Property(Artist_Type)]$INFO[ListItem.Property(Artist_Style),  ·  ,]</value>
 		<value condition="$EXP[Music_InfoIsSong]">$INFO[ListItem.Artist]$INFO[ListItem.Album,  ·  ,]</value>
 		<value>$INFO[ListItem.Artist]</value>
 	</variable>
 	<variable name="Music_InfoDescription">
-		<value condition="$EXP[Music_InfoIsArtist]">$INFO[ListItem.Property(Artist_Description)]</value>
+		<value condition="$EXP[Music_IsArtist]">$INFO[ListItem.Property(Artist_Description)]</value>
 		<value condition="$EXP[Music_InfoIsSong]">$INFO[ListItem.Comment]</value>
 		<value>$INFO[ListItem.Property(Album_Description)]</value>
 	</variable>
 	<variable name="Music_InfoListCaption">
-		<value condition="$EXP[Music_InfoIsArtist]">$LOCALIZE[31573]$INFO[Container(50).NumItems,  ·  ,]</value>
+		<value condition="$EXP[Music_IsArtist]">$LOCALIZE[31573]$INFO[Container(50).NumItems,  ·  ,]</value>
 		<value>$LOCALIZE[31574]$INFO[Container(50).NumItems,  ·  ,]</value>
 	</variable>
 	<variable name="Music_InfoShuffleAction">
-		<value condition="$EXP[Music_InfoIsArtist]">PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)</value>
+		<value condition="$EXP[Music_IsArtist]">PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)</value>
 		<value>PlayMedia(musicdb://albums/$INFO[ListItem.DBID]/,isdir)</value>
 	</variable>
 	<variable name="Music_QueueTitle">
@@ -132,19 +132,20 @@
 					<centertop>50%</centertop>
 					<width>$PARAM[icon]</width>
 					<height>$PARAM[icon]</height>
-					<texture colordiffuse="$VAR[DS_IconInk]">$PARAM[icon_tex]</texture>
+					<texture colordiffuse="$VAR[DS_BtnInk]">$PARAM[icon_tex]</texture>
 				</control>
-				<control type="label">
-					<left>0</left>
-					<right>0</right>
-					<bottom>24</bottom>
-					<height>22</height>
-					<align>center</align>
-					<font>cap_20</font>
-					<textcolor>$VAR[DS_BtnInk]</textcolor>
-					<label>$LOCALIZE[31232]</label>
-					<visible>$PARAM[caption_visible]</visible>
-				</control>
+				<include content="DS_Nest" condition="$PARAM[caption_visible]">
+					<control type="label">
+						<left>0</left>
+						<right>0</right>
+						<bottom>24</bottom>
+						<height>22</height>
+						<align>center</align>
+						<font>cap_20</font>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
+						<label>$LOCALIZE[31232]</label>
+					</control>
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -236,7 +237,7 @@
 			</control>
 		</definition>
 	</include>
-	<expression name="Music_InfoHasDescription">[$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Property(Album_Description))] | [$EXP[Music_InfoIsArtist] + !String.IsEmpty(ListItem.Property(Artist_Description))] | [$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Comment)]</expression>
+	<expression name="Music_InfoHasDescription">[$EXP[Music_InfoIsAlbum] + !String.IsEmpty(ListItem.Property(Album_Description))] | [$EXP[Music_IsArtist] + !String.IsEmpty(ListItem.Property(Artist_Description))] | [$EXP[Music_InfoIsSong] + !String.IsEmpty(ListItem.Comment)]</expression>
 	<include name="Music_RowLayout">
 		<param name="width">1080</param>
 		<param name="list_id">50</param>

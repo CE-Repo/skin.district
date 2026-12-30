@@ -28,7 +28,8 @@ import district_home as mh  # noqa: E402  (TMDb cache, ratings / awards properti
 import district_next  # noqa: E402  (a show's next episode)
 import district_facts  # noqa: E402  (names and facts of the focused item)
 import district_spoiler  # noqa: E402  (blurred stills of unwatched episodes)
-from district_common import HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, window_labels  # noqa: E402
+from district_common import (HOME, TMDBH, RowStarts, flag, info_labels, logger, open_image, put,  # noqa: E402
+                             window_labels)
 
 LIBRARY = 10025
 TOKEN = 'district.studio.token'
@@ -579,12 +580,8 @@ def main():
                         item, activity = (tmdb_type, uid) + labels, now
                         changed.set()
                         for key, value in zip(('studio', 'writer', 'director'), labels):
-                            if value:
-                                home.setProperty('district.%s.first' % key, first_studio(value))
-                                home.setProperty('district.%s.src' % key, value)
-                            else:
-                                home.clearProperty('district.%s.first' % key)
-                                home.clearProperty('district.%s.src' % key)
+                            put(home, 'district.%s.first' % key, first_studio(value))
+                            put(home, 'district.%s.src' % key, value)
                         for key, value in zip(('born', 'died'), labels[3:]):  # person pages (VidInfo_PersonBorn)
                             home.setProperty('district.person.%s' % key, region_date(value))
                             home.setProperty('district.person.%s.src' % key, value)

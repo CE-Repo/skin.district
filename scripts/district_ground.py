@@ -6,7 +6,6 @@ Skin.String(district.bg.<token>); the accent is the same hue, light and soft (ac
 background of the Video OSD, Music OSD or seek bar. A colour too light for white text is darkened. GREY stores no
 colour: colors/defaults.xml has its values.
 """
-import colorsys
 import sys
 
 import xbmcgui
@@ -16,7 +15,7 @@ SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
-from district_accent import clean, hls_hex, luminance  # noqa: E402
+from district_accent import clean, hls, hls_hex, luminance  # noqa: E402
 from district_common import PICK_DEFAULT, batch, builtin, loc, pick_colour, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
@@ -96,7 +95,7 @@ def white_contrast(rgb):
 
 def dark_enough(rgb):
     """rgb darkened until white text reads on it."""
-    h, l, s = colorsys.rgb_to_hls(*(int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)))
+    h, l, s = hls(rgb)
     best = rgb
     while white_contrast(best) < NEED and l > 0.0:
         l = max(0.0, l - 0.01)
@@ -113,7 +112,7 @@ def scale(rgb, share):
 
 
 def turn(rgb, step):
-    h, l, s = colorsys.rgb_to_hls(*(int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)))
+    h, l, s = hls(rgb)
     return hls_hex((h + step) % 1.0, l, s)
 
 

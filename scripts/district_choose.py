@@ -14,7 +14,7 @@ import xbmcgui
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import builtin, loc, skin_string  # noqa: E402
+from district_common import HOME, builtin, loc, skin_string  # noqa: E402
 
 S_OFF, S_BOTH, S_TEXT, S_LOGO, S_NOTHING, S_SECONDS = 31072, 31080, 31028, 31029, 31181, 31093
 
@@ -26,7 +26,8 @@ def seconds(name, default, *values):
 
 def title(prefix):
     text, none = prefix + '.text', prefix + '.notitle'
-    return [(S_TEXT, {text: True, none: False}), (S_LOGO, {text: False, none: False}), (S_NOTHING, {text: False, none: True})]
+    return [(S_TEXT, {text: True, none: False}), (S_LOGO, {text: False, none: False}),
+            (S_NOTHING, {text: False, none: True})]
 
 
 def corner(name):
@@ -97,7 +98,8 @@ ROWS = {
     '9580': (31159, corner('district.mosd.corner')),
     '9581': (31174, end_time('district.mosd.time')),
     # tiles
-    '9610': ((31876, 31878), [(31882, {'district.osd.ratings.color': True}), (31881, {'district.osd.ratings.color': False})]),
+    '9610': ((31876, 31878), [(31882, {'district.osd.ratings.color': True}),
+                              (31881, {'district.osd.ratings.color': False})]),
     '9621': ((31876, 31877), [(31882, {'district.ratings.color': True}), (31881, {'district.ratings.color': False})]),
     '9652': (31134, [(31418, {'district.runtime.minutes': False}), (31419, {'district.runtime.minutes': True})]),
     '9653': (31136, [(31157, {'district.pill.yearonly': False}), (31156, {'district.pill.yearonly': True})]),
@@ -162,7 +164,7 @@ class Choice(xbmcgui.WindowXMLDialog):
 
 def with_preview(row, heading, labels, now):
     """The number of the option chosen, -1 for none."""
-    home = xbmcgui.Window(10000)
+    home = xbmcgui.Window(HOME)
     home.setProperty('district.pick.set', PREVIEW[row])
     home.setProperty('district.pick.kind', row)
     dialog = Choice('script-district-choose.xml', os.path.dirname(SCRIPTS_DIR), 'default', '1080i')
@@ -174,7 +176,7 @@ def with_preview(row, heading, labels, now):
 def forget_preview(row):
     """Not before the dialog has faded out, else its colours would change."""
     xbmc.sleep(400)
-    home = xbmcgui.Window(10000)
+    home = xbmcgui.Window(HOME)
     if home.getProperty('district.pick.kind') == row:
         home.clearProperty('district.pick.set')
         home.clearProperty('district.pick.kind')

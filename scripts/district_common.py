@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import threading
 from urllib.parse import quote
 
@@ -64,7 +65,7 @@ PICK_DEFAULT = 'default'  # the button for the defaults
 def pick_colour(prefix, *args, **kwargs):
     """Kodi's colour picker. prefix: the skin settings of the colour, for its transparency and preview
     (DialogColorPicker.xml). Returns '' when cancelled, PICK_DEFAULT for the defaults."""
-    home = xbmcgui.Window(10000)
+    home = xbmcgui.Window(HOME)
     name = prefix[len('district.'):].rstrip('.')
     home.setProperty('district.pick', name)
     for part, value in zip(('set', 'kind'), name.partition('.')[::2]):
@@ -127,6 +128,14 @@ def flag(name):
     return info_label('$VAR[%s]' % name) == '1'
 
 
+def put(home, name, value):
+    """Sets a property of the window, or clears it when there is no value."""
+    if value:
+        home.setProperty(name, value)
+    else:
+        home.clearProperty(name)
+
+
 def window_labels(*names):
     """Info labels of Window(Home) properties, for info_labels()."""
     return tuple('Window(Home).Property(%s)' % name for name in names)
@@ -173,6 +182,12 @@ class RowStarts:
                 else:  # without taking the focus
                     xbmc.executebuiltin('Control.Move(%d,%d)' % (row, 1 - int(position)))
             self.rows[row] = (count, label)
+
+
+def folder_show(folder):
+    """The library id of the show whose seasons or episodes the folder lists, '' for another folder."""
+    found = re.search(r'[?&]tvshowid=(\d+)', folder) or re.match(r'videodb://tvshows/titles/(\d+)/', folder)
+    return found.group(1) if found else ''
 
 
 def open_image(path):

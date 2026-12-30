@@ -586,14 +586,12 @@
 	</include>
 	<include name="Dlg_SkinRow">
 		<param name="enable">true</param>
-		<param name="visible">true</param>
 		<definition>
 			<control type="group">
 				<left>24</left>
 				<top>2</top>
 				<width>1612</width>
 				<height>84</height>
-				<visible>$PARAM[visible]</visible>
 				<include content="Dlg_SkinRowChrome">
 					<param name="id" value="$PARAM[id]"/>
 					<param name="label" value="$PARAM[label]"/>
@@ -633,7 +631,7 @@
 					<top>0</top>
 					<width>40</width>
 					<height>40</height>
-					<texture colordiffuse="$VAR[DS_IconInkDim]">district/checkbox_line.png</texture>
+					<texture colordiffuse="$VAR[DS_Ink3]">district/checkbox_line.png</texture>
 					<visible>[$PARAM[enable]] + ![$PARAM[on]] + !Control.HasFocus($PARAM[row])</visible>
 				</control>
 				<control type="image">
@@ -641,7 +639,7 @@
 					<top>0</top>
 					<width>40</width>
 					<height>40</height>
-					<texture colordiffuse="$VAR[DS_IconInkFull]">district/checkbox_line.png</texture>
+					<texture colordiffuse="$VAR[DS_Ink]">district/checkbox_line.png</texture>
 					<visible>[$PARAM[enable]] + ![$PARAM[on]] + Control.HasFocus($PARAM[row])</visible>
 				</control>
 				<control type="image">
@@ -685,13 +683,11 @@
 		</definition>
 	</include>
 	<include name="Dlg_SkinColour">
-		<param name="visible">true</param>
 		<param name="first">noop</param>
 		<definition>
 			<include content="Dlg_SkinRow">
 				<param name="id" value="$PARAM[id]"/>
 				<param name="label" value="$PARAM[label]"/>
-				<param name="visible" value="$PARAM[visible]"/>
 				<control type="button" id="$PARAM[id]">
 					<include>Dlg_SkinRowButton</include>
 					<onup>$PARAM[onup]</onup>
@@ -723,7 +719,7 @@
 	<!-- empty = the default. w, x: where the knob stands then; hi, lo: the steps beside it (_a: their alpha), at_0: there is none below -->
 	<!-- 100 % is 01, never 00: Kodi takes 00000000 for "no colour" and draws white -->
 	<include name="Dlg_PickClear">
-		<!-- set: own = interface, osdown, mosdown, seekown -->
+		<!-- set: own = interface, osdown, mosdown -->
 		<param name="set">own</param>
 		<param name="at_0">false</param>
 		<!-- alt: while this holds the default is another one (alt_hi ...) -->
@@ -949,77 +945,70 @@
 	</include>
 	<!-- the same with 90-100 % in steps of 1; default 90 % (mid: 95 %) -->
 	<include name="Dlg_PickClear90">
-		<param name="set">own</param>
-		<!-- up, up_a: the step to the right of the default -->
-		<param name="mid">false</param>
-		<param name="up">91</param>
-		<param name="up_a">17</param>
-		<definition>
-			<include content="Dlg_PickRow">
-				<param name="value" value="$VAR[DS_Clear_$PARAM[set]_$PARAM[key]]"/>
-				<control type="button" id="9100">
-					<include>Dlg_PickRowButton</include>
-					<onclick>RunScript(special://skin/scripts/district_reset.py,slider,district.$PARAM[set].$PARAM[key].clear)</onclick>
-					<onright condition="Control.HasFocus(9100) + [String.IsEmpty(Skin.String(district.$PARAM[set].$PARAM[key].clear)) | Integer.IsLess(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)]">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,$PARAM[up])</onright>
-					<onright condition="Control.HasFocus(9100) + [String.IsEmpty(Skin.String(district.$PARAM[set].$PARAM[key].clear)) | Integer.IsLess(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)]">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,$PARAM[up_a])</onright>
-					<onleft condition="Control.HasFocus(9100) + [$PARAM[mid]] + [String.IsEmpty(Skin.String(district.$PARAM[set].$PARAM[key].clear)) | Integer.IsLess(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)]">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,94)</onleft>
-					<onleft condition="Control.HasFocus(9100) + [$PARAM[mid]] + [String.IsEmpty(Skin.String(district.$PARAM[set].$PARAM[key].clear)) | Integer.IsLess(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)]">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,0f)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,91)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,17)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),91)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,90)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),91)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,1a)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),91)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,92)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),91)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,14)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),92)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,91)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),92)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,17)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),92)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,93)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),92)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,12)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),93)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,92)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),93)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,14)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),93)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,94)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),93)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,0f)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),94)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,93)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),94)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,12)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),94)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,95)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),94)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,0d)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),95)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,94)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),95)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,0f)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),95)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,96)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),95)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,0a)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),96)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,95)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),96)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,0d)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),96)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,97)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),96)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,08)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),97)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,96)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),97)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,0a)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),97)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,98)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),97)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,05)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),98)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,97)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),98)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,08)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),98)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,99)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),98)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,03)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),99)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,98)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),99)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,05)</onleft>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),99)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,100)</onright>
-					<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),99)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,01)</onright>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),100)">Skin.SetString(district.$PARAM[set].$PARAM[key].clear,99)</onleft>
-					<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),100)">Skin.SetString(district.$PARAM[set].$PARAM[key].alpha,03)</onleft>
-					<onleft condition="[[String.IsEmpty(Skin.String(district.$PARAM[set].$PARAM[key].clear)) | Integer.IsLess(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)] + ![$PARAM[mid]]] | String.IsEqual(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)">SetFocus(6)</onleft>
-				</control>
-				<include>Dlg_SliderTrack</include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="90"/><param name="to" value="91"/><param name="default" value="[String.IsEmpty(Skin.String(district.$PARAM[set].$PARAM[key].clear)) | Integer.IsLess(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)] + ![$PARAM[mid]]"/><param name="w" value="12"/><param name="x" value="1276"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="91"/><param name="to" value="92"/><param name="w" value="31"/><param name="x" value="1295"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="92"/><param name="to" value="93"/><param name="w" value="50"/><param name="x" value="1314"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="93"/><param name="to" value="94"/><param name="w" value="70"/><param name="x" value="1334"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="94"/><param name="to" value="95"/><param name="w" value="89"/><param name="x" value="1353"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="95"/><param name="to" value="96"/><param name="default" value="[String.IsEmpty(Skin.String(district.$PARAM[set].$PARAM[key].clear)) | Integer.IsLess(Skin.String(district.$PARAM[set].$PARAM[key].clear),90)] + [$PARAM[mid]]"/><param name="w" value="108"/><param name="x" value="1372"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="96"/><param name="to" value="97"/><param name="w" value="127"/><param name="x" value="1391"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="97"/><param name="to" value="98"/><param name="w" value="146"/><param name="x" value="1410"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="98"/><param name="to" value="99"/><param name="w" value="166"/><param name="x" value="1430"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="99"/><param name="to" value="100"/><param name="w" value="185"/><param name="x" value="1449"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-				<include content="Dlg_SliderStop"><param name="name" value="district.$PARAM[set].$PARAM[key].clear"/><param name="from" value="100"/><param name="to" value="101"/><param name="w" value="204"/><param name="x" value="1468"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
-			</include>
-		</definition>
+		<include content="Dlg_PickRow">
+			<param name="value" value="$VAR[DS_Clear_own_btnoff]"/>
+			<control type="button" id="9100">
+				<include>Dlg_PickRowButton</include>
+				<onclick>RunScript(special://skin/scripts/district_reset.py,slider,district.own.btnoff.clear)</onclick>
+				<onright condition="Control.HasFocus(9100) + [String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)]">Skin.SetString(district.own.btnoff.clear,96)</onright>
+				<onright condition="Control.HasFocus(9100) + [String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)]">Skin.SetString(district.own.btnoff.alpha,0a)</onright>
+				<onleft condition="Control.HasFocus(9100) + [String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)]">Skin.SetString(district.own.btnoff.clear,94)</onleft>
+				<onleft condition="Control.HasFocus(9100) + [String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)]">Skin.SetString(district.own.btnoff.alpha,0f)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),90)">Skin.SetString(district.own.btnoff.clear,91)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),90)">Skin.SetString(district.own.btnoff.alpha,17)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),91)">Skin.SetString(district.own.btnoff.clear,90)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),91)">Skin.SetString(district.own.btnoff.alpha,1a)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),91)">Skin.SetString(district.own.btnoff.clear,92)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),91)">Skin.SetString(district.own.btnoff.alpha,14)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),92)">Skin.SetString(district.own.btnoff.clear,91)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),92)">Skin.SetString(district.own.btnoff.alpha,17)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),92)">Skin.SetString(district.own.btnoff.clear,93)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),92)">Skin.SetString(district.own.btnoff.alpha,12)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),93)">Skin.SetString(district.own.btnoff.clear,92)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),93)">Skin.SetString(district.own.btnoff.alpha,14)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),93)">Skin.SetString(district.own.btnoff.clear,94)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),93)">Skin.SetString(district.own.btnoff.alpha,0f)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),94)">Skin.SetString(district.own.btnoff.clear,93)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),94)">Skin.SetString(district.own.btnoff.alpha,12)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),94)">Skin.SetString(district.own.btnoff.clear,95)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),94)">Skin.SetString(district.own.btnoff.alpha,0d)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),95)">Skin.SetString(district.own.btnoff.clear,94)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),95)">Skin.SetString(district.own.btnoff.alpha,0f)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),95)">Skin.SetString(district.own.btnoff.clear,96)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),95)">Skin.SetString(district.own.btnoff.alpha,0a)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),96)">Skin.SetString(district.own.btnoff.clear,95)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),96)">Skin.SetString(district.own.btnoff.alpha,0d)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),96)">Skin.SetString(district.own.btnoff.clear,97)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),96)">Skin.SetString(district.own.btnoff.alpha,08)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),97)">Skin.SetString(district.own.btnoff.clear,96)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),97)">Skin.SetString(district.own.btnoff.alpha,0a)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),97)">Skin.SetString(district.own.btnoff.clear,98)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),97)">Skin.SetString(district.own.btnoff.alpha,05)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),98)">Skin.SetString(district.own.btnoff.clear,97)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),98)">Skin.SetString(district.own.btnoff.alpha,08)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),98)">Skin.SetString(district.own.btnoff.clear,99)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),98)">Skin.SetString(district.own.btnoff.alpha,03)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),99)">Skin.SetString(district.own.btnoff.clear,98)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),99)">Skin.SetString(district.own.btnoff.alpha,05)</onleft>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),99)">Skin.SetString(district.own.btnoff.clear,100)</onright>
+				<onright condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),99)">Skin.SetString(district.own.btnoff.alpha,01)</onright>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),100)">Skin.SetString(district.own.btnoff.clear,99)</onleft>
+				<onleft condition="Control.HasFocus(9100) + String.IsEqual(Skin.String(district.own.btnoff.clear),100)">Skin.SetString(district.own.btnoff.alpha,03)</onleft>
+				<onleft condition="String.IsEqual(Skin.String(district.own.btnoff.clear),90)">SetFocus(6)</onleft>
+			</control>
+			<include>Dlg_SliderTrack</include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="90"/><param name="to" value="91"/><param name="w" value="12"/><param name="x" value="1276"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="91"/><param name="to" value="92"/><param name="w" value="31"/><param name="x" value="1295"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="92"/><param name="to" value="93"/><param name="w" value="50"/><param name="x" value="1314"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="93"/><param name="to" value="94"/><param name="w" value="70"/><param name="x" value="1334"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="94"/><param name="to" value="95"/><param name="w" value="89"/><param name="x" value="1353"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="95"/><param name="to" value="96"/><param name="default" value="[String.IsEmpty(Skin.String(district.own.btnoff.clear)) | Integer.IsLess(Skin.String(district.own.btnoff.clear),90)]"/><param name="w" value="108"/><param name="x" value="1372"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="96"/><param name="to" value="97"/><param name="w" value="127"/><param name="x" value="1391"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="97"/><param name="to" value="98"/><param name="w" value="146"/><param name="x" value="1410"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="98"/><param name="to" value="99"/><param name="w" value="166"/><param name="x" value="1430"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="99"/><param name="to" value="100"/><param name="w" value="185"/><param name="x" value="1449"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+			<include content="Dlg_SliderStop"><param name="name" value="district.own.btnoff.clear"/><param name="from" value="100"/><param name="to" value="101"/><param name="w" value="204"/><param name="x" value="1468"/><param name="color" value="$VAR[DS_ClearFill]"/></include>
+		</include>
 	</include>
 	<include name="Dlg_SkinRowValue">
 		<param name="enable">true</param>
@@ -1470,12 +1459,7 @@
 			<param name="w" value="146"/>
 			<param name="x" value="1410"/>
 		</include>
-		<include content="Dlg_PickClear90" condition="String.IsEqual(Window(Home).Property(district.pick),own.btnoff)">
-			<param name="key" value="btnoff"/>
-			<param name="mid" value="true"/>
-			<param name="up" value="96"/>
-			<param name="up_a" value="0a"/>
-		</include>
+		<include condition="String.IsEqual(Window(Home).Property(district.pick),own.btnoff)">Dlg_PickClear90</include>
 		<include content="Dlg_PickClear" condition="String.IsEqual(Window(Home).Property(district.pick),own.ring)">
 			<param name="key" value="ring"/>
 			<param name="hi" value="45"/>
@@ -1523,19 +1507,6 @@
 			<param name="x" value="1449"/>
 			<param name="alt" value="!String.IsEmpty(Skin.String(district.osdown.btnoff))"/>
 		</include>
-		<include content="Dlg_PickClear" condition="String.IsEqual(Window(Home).Property(district.pick),osdown.icon)">
-			<param name="key" value="icon"/>
-			<param name="set" value="osdown"/>
-			<param name="hi" value="5"/>
-			<param name="hi_a" value="f2"/>
-			<param name="at_0" value="true"/>
-			<param name="w" value="12"/>
-			<param name="x" value="1276"/>
-		</include>
-		<include content="Dlg_PickClear90" condition="String.IsEqual(Window(Home).Property(district.pick),osdown.badge)">
-			<param name="key" value="badge"/>
-			<param name="set" value="osdown"/>
-		</include>
 		<include content="Dlg_PickClear" condition="String.IsEqual(Window(Home).Property(district.pick),osdown.ring)">
 			<param name="key" value="ring"/>
 			<param name="set" value="osdown"/>
@@ -1566,32 +1537,6 @@
 			<param name="w" value="185"/>
 			<param name="x" value="1449"/>
 			<param name="alt" value="!String.IsEmpty(Skin.String(district.mosdown.btnoff))"/>
-		</include>
-		<include content="Dlg_PickClear" condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.icon)">
-			<param name="key" value="icon"/>
-			<param name="set" value="mosdown"/>
-			<param name="hi" value="5"/>
-			<param name="hi_a" value="f2"/>
-			<param name="at_0" value="true"/>
-			<param name="w" value="12"/>
-			<param name="x" value="1276"/>
-		</include>
-		<include content="Dlg_PickClear90" condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.badge)">
-			<param name="key" value="badge"/>
-			<param name="set" value="mosdown"/>
-		</include>
-		<include content="Dlg_PickClear" condition="String.IsEqual(Window(Home).Property(district.pick),seekown.icon)">
-			<param name="key" value="icon"/>
-			<param name="set" value="seekown"/>
-			<param name="hi" value="5"/>
-			<param name="hi_a" value="f2"/>
-			<param name="at_0" value="true"/>
-			<param name="w" value="12"/>
-			<param name="x" value="1276"/>
-		</include>
-		<include content="Dlg_PickClear90" condition="String.IsEqual(Window(Home).Property(district.pick),seekown.badge)">
-			<param name="key" value="badge"/>
-			<param name="set" value="seekown"/>
 		</include>
 		<include content="Dlg_PickOnes" condition="String.IsEqual(Window(Home).Property(district.pick),osdbg)">
 			<param name="name" value="district.osd.clear"/>
@@ -1758,43 +1703,6 @@
 			</control>
 		</definition>
 	</include>
-	<include name="Dlg_PvIcon">
-		<definition>
-			<control type="image">
-				<left>$PARAM[left]</left>
-				<top>46</top>
-				<width>52</width>
-				<height>52</height>
-				<visible>!String.IsEqual(Window(Home).Property(district.pick.set),seekown)</visible>
-				<texture colordiffuse="$VAR[Dlg_PvOff]">district/circle_64.png</texture>
-			</control>
-			<control type="image">
-				<left>$PARAM[ileft]</left>
-				<top>58</top>
-				<width>28</width>
-				<height>28</height>
-				<texture colordiffuse="$VAR[Dlg_PvColour]">$PARAM[icon]</texture>
-			</control>
-		</definition>
-	</include>
-	<include name="Dlg_PvBadge">
-		<definition>
-			<control type="button">
-				<width max="140">auto</width>
-				<height>36</height>
-				<font>district_caps_22</font>
-				<texturefocus border="9" colordiffuse="$VAR[Dlg_PvColour]">district/badge_32.png</texturefocus>
-				<texturenofocus border="9" colordiffuse="$VAR[Dlg_PvColour]">district/badge_32.png</texturenofocus>
-				<textcolor>$VAR[Dlg_PvInk]</textcolor>
-				<disabledcolor>$VAR[Dlg_PvInk]</disabledcolor>
-				<textoffsetx>11</textoffsetx>
-				<aligny>center</aligny>
-				<label>$PARAM[label]</label>
-				<enable>false</enable>
-				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
-	</include>
 	<include name="Dlg_PvNavItem">
 		<definition>
 			<control type="button">
@@ -1908,7 +1816,7 @@
 				<height>32</height>
 				<aligny>center</aligny>
 				<font>ui_22_semibold</font>
-				<textcolor>$VAR[Dlg_PvInk]</textcolor>
+				<textcolor>d_ink</textcolor>
 				<label>$LOCALIZE[31378]</label>
 			</control>
 			<include content="Dlg_PvBarRow">
@@ -1949,72 +1857,12 @@
 				<param name="ink" value="$VAR[Dlg_PvBtnInk]"/>
 			</include>
 		</include>
-		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),btntext)">
-			<param name="top" value="272"/>
-			<param name="inner" value="320"/>
-			<include>Dlg_PvGround</include>
-			<include content="Dlg_PvButton">
-				<param name="fill" value="$VAR[Dlg_PvBtn]"/>
-				<param name="ink" value="$VAR[Dlg_PvBtnInk]"/>
-			</include>
-		</include>
 		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),btnoff)">
 			<include>Dlg_PvGround</include>
 			<include content="Dlg_PvButton">
 				<param name="fill" value="$VAR[Dlg_PvColour]"/>
 				<param name="ink" value="$VAR[Dlg_PvOffInk]"/>
 			</include>
-		</include>
-		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),icon)">
-			<include>Dlg_PvGround</include>
-			<include content="Dlg_PvIcon">
-				<param name="left" value="36"/>
-				<param name="ileft" value="48"/>
-				<param name="icon" value="district/icons/26/play.png"/>
-			</include>
-			<include content="Dlg_PvIcon">
-				<param name="left" value="102"/>
-				<param name="ileft" value="114"/>
-				<param name="icon" value="district/icons/36/star.png"/>
-			</include>
-			<include content="Dlg_PvIcon">
-				<param name="left" value="168"/>
-				<param name="ileft" value="180"/>
-				<param name="icon" value="district/icons/28/settings.png"/>
-			</include>
-		</include>
-		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),badge)">
-			<include>Dlg_PvGround</include>
-			<control type="grouplist">
-				<left>8</left>
-				<top>54</top>
-				<width>240</width>
-				<height>36</height>
-				<orientation>horizontal</orientation>
-				<align>center</align>
-				<itemgap>11</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include content="Dlg_PvBadge">
-					<param name="label" value="4K"/>
-					<param name="visible" value="String.IsEqual(Window(Home).Property(district.pick.set),osdown)"/>
-				</include>
-				<include content="Dlg_PvBadge">
-					<param name="label" value="HDR"/>
-					<param name="visible" value="String.IsEqual(Window(Home).Property(district.pick.set),osdown)"/>
-				</include>
-				<include content="Dlg_PvBadge">
-					<param name="label" value="7.1"/>
-					<param name="visible" value="String.IsEqual(Window(Home).Property(district.pick.set),osdown)"/>
-				</include>
-				<include content="Dlg_PvBadge">
-					<param name="label" value="$INFO[System.Time]"/>
-					<param name="visible" value="!String.IsEqual(Window(Home).Property(district.pick.set),osdown)"/>
-				</include>
-				<include content="Dlg_PvBadge">
-					<param name="label" value="$LOCALIZE[31536]"/>
-					<param name="visible" value="!String.IsEqual(Window(Home).Property(district.pick.set),osdown)"/>
-				</include>
-			</control>
 		</include>
 		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),ring)">
 			<include>Dlg_PvGround</include>
@@ -2086,7 +1934,7 @@
 				<height>32</height>
 				<aligny>center</aligny>
 				<font>num_20</font>
-				<textcolor>$VAR[Dlg_PvInk]</textcolor>
+				<textcolor>d_ink</textcolor>
 				<label>58:20</label>
 			</control>
 			<control type="label">
@@ -2097,137 +1945,13 @@
 				<align>right</align>
 				<aligny>center</aligny>
 				<font>num_20</font>
-				<textcolor>$VAR[Dlg_PvInk]</textcolor>
+				<textcolor>d_ink</textcolor>
 				<label>1:32:40</label>
 			</control>
 			<include content="Dlg_PvBarRow">
 				<param name="top" value="78"/>
 				<param name="knob" value="72"/>
 			</include>
-		</include>
-		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),accent)">
-			<param name="top" value="272"/>
-			<param name="inner" value="320"/>
-			<include>Dlg_PvGround</include>
-			<control type="label">
-				<left>56</left>
-				<top>30</top>
-				<width>180</width>
-				<height>36</height>
-				<aligny>center</aligny>
-				<font>ui_24_semibold</font>
-				<textcolor>$VAR[Dlg_PvInk]</textcolor>
-				<label>$LOCALIZE[31378]</label>
-			</control>
-			<control type="image">
-				<left>20</left>
-				<top>82</top>
-				<width>26</width>
-				<height>26</height>
-				<texture colordiffuse="$VAR[Dlg_PvSolid]">district/icons/26/check.png</texture>
-			</control>
-			<control type="label">
-				<left>56</left>
-				<top>77</top>
-				<width>180</width>
-				<height>36</height>
-				<aligny>center</aligny>
-				<font>ui_24_semibold</font>
-				<textcolor>$VAR[Dlg_PvSolid]</textcolor>
-				<label>$LOCALIZE[31701]</label>
-			</control>
-		</include>
-		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),text)">
-			<param name="top" value="272"/>
-			<param name="inner" value="320"/>
-			<include>Dlg_PvGround</include>
-			<control type="label">
-				<left>20</left>
-				<top>14</top>
-				<width>216</width>
-				<height>34</height>
-				<aligny>center</aligny>
-				<font>ui_26_semibold</font>
-				<textcolor>$VAR[Dlg_PvSolid]</textcolor>
-				<label>$LOCALIZE[31378]</label>
-			</control>
-			<control type="label">
-				<left>20</left>
-				<top>50</top>
-				<width>216</width>
-				<height>80</height>
-				<wrapmultiline>true</wrapmultiline>
-				<aligny>top</aligny>
-				<font>small_20</font>
-				<textcolor>$VAR[Dlg_PvBody]</textcolor>
-				<label>$LOCALIZE[31775]</label>
-			</control>
-		</include>
-		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.kind),rate)">
-			<param name="top" value="272"/>
-			<param name="inner" value="320"/>
-			<include>Dlg_PvGround</include>
-			<control type="grouplist">
-				<left>8</left>
-				<top>0</top>
-				<width>240</width>
-				<height>72</height>
-				<orientation>horizontal</orientation>
-				<align>center</align>
-				<itemgap>8</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<control type="image">
-					<top>36</top>
-					<width>46</width>
-					<height>28</height>
-					<aspectratio>keep</aspectratio>
-					<texture colordiffuse="$VAR[Dlg_PvSolid]">district/ratings/mono/imdb.png</texture>
-				</control>
-				<control type="label">
-					<top>32</top>
-					<width>auto</width>
-					<height>36</height>
-					<aligny>center</aligny>
-					<font>ui_22_semibold</font>
-					<textcolor>$VAR[Dlg_PvSolid]</textcolor>
-					<label>7.8</label>
-				</control>
-				<control type="image">
-					<width>8</width>
-					<height>28</height>
-					<texture/>
-				</control>
-				<control type="image">
-					<top>36</top>
-					<width>28</width>
-					<height>28</height>
-					<aspectratio>keep</aspectratio>
-					<texture colordiffuse="$VAR[Dlg_PvSolid]">district/ratings/mono/rtfresh.png</texture>
-				</control>
-				<control type="label">
-					<top>32</top>
-					<width>auto</width>
-					<height>36</height>
-					<aligny>center</aligny>
-					<font>ui_22_semibold</font>
-					<textcolor>$VAR[Dlg_PvSolid]</textcolor>
-					<label>91%</label>
-				</control>
-			</control>
-			<control type="image">
-				<left>67</left>
-				<top>86</top>
-				<width>122</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[Dlg_PvFaint]">district/stars/10.png</texture>
-			</control>
-			<control type="image">
-				<left>67</left>
-				<top>86</top>
-				<width>122</width>
-				<height>22</height>
-				<texture colordiffuse="$VAR[Dlg_PvSolid]">district/stars/8.png</texture>
-			</control>
 		</include>
 		<include content="Dlg_PvBox" condition="String.IsEqual(Window(Home).Property(district.pick.set),bg)">
 			<param name="top" value="272"/>
@@ -3554,8 +3278,7 @@
 	<!-- the colour of the focused tile; for Automatic the one the skin takes then -->
 	<variable name="Dlg_PvRgb">
 		<value condition="!String.IsEmpty(Container(6).ListItem.Property(rgb))">$INFO[Container(6).ListItem.Property(rgb)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.rate) + !String.IsEmpty(Skin.String(district.osdown.text))">$INFO[Skin.String(district.osdown.text)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),btnoff) | String.IsEqual(Window(Home).Property(district.pick.kind),icon) | String.IsEqual(Window(Home).Property(district.pick.kind),badge) | String.IsEqual(Window(Home).Property(district.pick.kind),text) | String.IsEqual(Window(Home).Property(district.pick.kind),rate)">ffffff</value>
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),btnoff)">ffffff</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),own) + String.IsEqual(Window(Home).Property(district.pick.kind),btn)">$VAR[DS_RgbAuto]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),own)">$VAR[DS_RgbLogo]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Window(Home).Property(district.osdacc.accent.rgb))">$INFO[Window(Home).Property(district.osdacc.accent.rgb)]</value>
@@ -3571,20 +3294,13 @@
 		<value condition="String.IsEqual(Window(Home).Property(district.pick),own.nav) + !String.IsEmpty(Skin.String(district.own.nav.alpha))">$INFO[Skin.String(district.own.nav.alpha)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.btn) + !String.IsEmpty(Skin.String(district.osdown.btn.alpha))">$INFO[Skin.String(district.osdown.btn.alpha)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.btnoff) + !String.IsEmpty(Skin.String(district.osdown.btnoff.alpha))">$INFO[Skin.String(district.osdown.btnoff.alpha)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.icon) + !String.IsEmpty(Skin.String(district.osdown.icon.alpha))">$INFO[Skin.String(district.osdown.icon.alpha)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.badge) + !String.IsEmpty(Skin.String(district.osdown.badge.alpha))">$INFO[Skin.String(district.osdown.badge.alpha)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.ring) + !String.IsEmpty(Skin.String(district.osdown.ring.alpha))">$INFO[Skin.String(district.osdown.ring.alpha)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.btn) + !String.IsEmpty(Skin.String(district.mosdown.btn.alpha))">$INFO[Skin.String(district.mosdown.btn.alpha)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.btnoff) + !String.IsEmpty(Skin.String(district.mosdown.btnoff.alpha))">$INFO[Skin.String(district.mosdown.btnoff.alpha)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.icon) + !String.IsEmpty(Skin.String(district.mosdown.icon.alpha))">$INFO[Skin.String(district.mosdown.icon.alpha)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.badge) + !String.IsEmpty(Skin.String(district.mosdown.badge.alpha))">$INFO[Skin.String(district.mosdown.badge.alpha)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),seekown.icon) + !String.IsEmpty(Skin.String(district.seekown.icon.alpha))">$INFO[Skin.String(district.seekown.icon.alpha)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),seekown.badge) + !String.IsEmpty(Skin.String(district.seekown.badge.alpha))">$INFO[Skin.String(district.seekown.badge.alpha)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),own) + String.IsEqual(Window(Home).Property(district.pick.kind),btn)">26</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),btn)">59</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick),own.btnoff)">0d</value>
-		<value condition="[String.IsEqual(Window(Home).Property(district.pick.kind),btnoff) | String.IsEqual(Window(Home).Property(district.pick.kind),badge)] + String.IsEmpty(Container(6).ListItem.Property(rgb))">1a</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),badge)">2b</value>
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),btnoff) + String.IsEmpty(Container(6).ListItem.Property(rgb))">1a</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),btnoff)">59</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),ring) + [String.IsEqual(Window(Home).Property(district.pick.set),own) | !String.IsEmpty(Container(6).ListItem.Property(rgb))]">98</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),ring)">59</value>
@@ -3593,15 +3309,6 @@
 	</variable>
 	<variable name="Dlg_PvColour">
 		<value>$VAR[Dlg_PvAlpha]$VAR[Dlg_PvRgb]</value>
-	</variable>
-	<variable name="Dlg_PvSolid">
-		<value>ff$VAR[Dlg_PvRgb]</value>
-	</variable>
-	<variable name="Dlg_PvBody">
-		<value>e3$VAR[Dlg_PvRgb]</value>
-	</variable>
-	<variable name="Dlg_PvFaint">
-		<value>59$VAR[Dlg_PvRgb]</value>
 	</variable>
 	<variable name="Dlg_PvBase">
 		<value condition="[String.IsEqual(Window(Home).Property(district.pick.set),osdbg) | String.IsEqual(Window(Home).Property(district.pick.set),seekbg)] + String.IsEqual(Container(6).ListItem.Label2,01000000) + !String.IsEmpty(Window(Home).Property(district.osdfilm.osdsolid))">$INFO[Window(Home).Property(district.osdfilm.osdsolid)]</value>
@@ -3613,55 +3320,16 @@
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),seekown) + !String.IsEmpty(Skin.String(district.seekbg.osdsolid))">$INFO[Skin.String(district.seekbg.osdsolid)]</value>
 		<value>ff202020</value>
 	</variable>
-	<variable name="Dlg_PvInk">
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) | String.IsEqual(Window(Home).Property(district.pick.set),osdbg)">$VAR[DS_Own_osdown_text]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) | String.IsEqual(Window(Home).Property(district.pick.set),mosdbg)">$VAR[DS_Own_mosdown_text]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),seekown) | String.IsEqual(Window(Home).Property(district.pick.set),seekbg)">$VAR[DS_Own_seekown_text]</value>
-		<value>$VAR[DS_Ink]</value>
-	</variable>
 	<variable name="Dlg_PvBtnInk">
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),btntext) + !String.IsEmpty(Container(6).ListItem.Property(rgb))">ff$INFO[Container(6).ListItem.Property(rgb)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),own.btn) + !String.IsEmpty(Skin.String(district.own.btntext))">ff$INFO[Skin.String(district.own.btntext)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.btn) + !String.IsEmpty(Skin.String(district.osdown.btntext))">ff$INFO[Skin.String(district.osdown.btntext)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.btn) + !String.IsEmpty(Skin.String(district.mosdown.btntext))">ff$INFO[Skin.String(district.mosdown.btntext)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),btn) + !String.IsEmpty(Container(6).ListItem.Property(text))">$INFO[Container(6).ListItem.Property(text)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),own.btntext) + !String.IsEmpty(Skin.String(district.own.btn))">$INFO[Skin.String(district.own.btn.text)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),osdown.btntext) + !String.IsEmpty(Skin.String(district.osdown.btn))">$INFO[Skin.String(district.osdown.btn.text)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick),mosdown.btntext) + !String.IsEmpty(Skin.String(district.mosdown.btn))">$INFO[Skin.String(district.mosdown.btn.text)]</value>
+		<value condition="!String.IsEmpty(Container(6).ListItem.Property(text))">$INFO[Container(6).ListItem.Property(text)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),own)">$VAR[DS_GlassTextAuto]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Window(Home).Property(district.osdacc.btntext))">$INFO[Window(Home).Property(district.osdacc.btntext)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Window(Home).Property(district.mosdacc.btntext))">$INFO[Window(Home).Property(district.mosdacc.btntext)]</value>
 		<value>ffd4d4d4</value>
 	</variable>
-	<variable name="Dlg_PvBtnRgb">
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Skin.String(district.osdown.btn))">$INFO[Skin.String(district.osdown.btn)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Skin.String(district.mosdown.btn))">$INFO[Skin.String(district.mosdown.btn)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Window(Home).Property(district.osdacc.accent.rgb))">$INFO[Window(Home).Property(district.osdacc.accent.rgb)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Window(Home).Property(district.mosdacc.accent.rgb))">$INFO[Window(Home).Property(district.mosdacc.accent.rgb)]</value>
-		<value>b0b0b0</value>
-	</variable>
-	<variable name="Dlg_PvBtn">
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),own)">$VAR[DS_GlassFocus]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Skin.String(district.osdown.btn.alpha))">$INFO[Skin.String(district.osdown.btn.alpha)]$VAR[Dlg_PvBtnRgb]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Skin.String(district.mosdown.btn.alpha))">$INFO[Skin.String(district.mosdown.btn.alpha)]$VAR[Dlg_PvBtnRgb]</value>
-		<value>59$VAR[Dlg_PvBtnRgb]</value>
-	</variable>
-	<variable name="Dlg_PvOffRgb">
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Skin.String(district.osdown.btnoff))">$INFO[Skin.String(district.osdown.btnoff)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Skin.String(district.mosdown.btnoff))">$INFO[Skin.String(district.mosdown.btnoff)]</value>
-		<value>ffffff</value>
-	</variable>
-	<variable name="Dlg_PvOff">
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Skin.String(district.osdown.btnoff.alpha))">$INFO[Skin.String(district.osdown.btnoff.alpha)]$VAR[Dlg_PvOffRgb]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Skin.String(district.mosdown.btnoff.alpha))">$INFO[Skin.String(district.mosdown.btnoff.alpha)]$VAR[Dlg_PvOffRgb]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Skin.String(district.osdown.btnoff))">59$VAR[Dlg_PvOffRgb]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Skin.String(district.mosdown.btnoff))">59$VAR[Dlg_PvOffRgb]</value>
-		<value>1affffff</value>
-	</variable>
 	<variable name="Dlg_PvOffInk">
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown)">$VAR[DS_Own_osdown_icon]</value>
-		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown)">$VAR[DS_Own_mosdown_icon]</value>
-		<value>$VAR[DS_IconInk]</value>
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),own)">$VAR[DS_BtnInk]</value>
+		<value>d_ink</value>
 	</variable>
 	<variable name="Dlg_PvBar">
 		<value condition="String.IsEqual(Window(Home).Property(district.pick.kind),bar)">59$VAR[Dlg_PvRgb]</value>
@@ -4271,7 +3939,7 @@
 				<width>20</width>
 				<height>$PARAM[h]</height>
 				<aspectratio>keep</aspectratio>
-				<texture colordiffuse="$VAR[DS_IconInkDim]">district/icons/20/back.png</texture>
+				<texture colordiffuse="$VAR[DS_Ink3]">district/icons/20/back.png</texture>
 				<visible>Container($PARAM[id]).HasPrevious</visible>
 			</control>
 			<control type="image">
@@ -4280,7 +3948,7 @@
 				<width>20</width>
 				<height>$PARAM[h]</height>
 				<aspectratio>keep</aspectratio>
-				<texture colordiffuse="$VAR[DS_IconInkDim]">district/icons/20/chevron_right.png</texture>
+				<texture colordiffuse="$VAR[DS_Ink3]">district/icons/20/chevron_right.png</texture>
 				<visible>Container($PARAM[id]).HasNext</visible>
 			</control>
 		</definition>
@@ -4296,7 +3964,7 @@
 		<param name="icon"></param>
 		<param name="iconoff"></param>
 		<param name="plus"></param>
-		<param name="tint">$VAR[DS_IconInkFull]</param>
+		<param name="tint">$VAR[DS_Ink]</param>
 		<param name="iconx">12</param>
 		<param name="iconw">50</param>
 		<param name="text">18</param>
@@ -4487,18 +4155,10 @@
 		<value condition="Control.HasFocus(9598)">[B]$LOCALIZE[31615]:[/B] $LOCALIZE[31609]. $LOCALIZE[31707]</value>
 		<value condition="Control.HasFocus(9866) | Control.HasFocus(9878)">[B]$LOCALIZE[31639]:[/B] $LOCALIZE[31732]. $LOCALIZE[31781] $LOCALIZE[31707]</value>
 		<value condition="Control.HasFocus(9868) | Control.HasFocus(9880)">[B]$LOCALIZE[31640]:[/B] $LOCALIZE[31733]. $LOCALIZE[31781] $LOCALIZE[31707]</value>
-		<value condition="Control.HasFocus(9870) | Control.HasFocus(9886)">[B]$LOCALIZE[31819]:[/B] $LOCALIZE[31836]. $LOCALIZE[31781] $LOCALIZE[31707]</value>
 		<value condition="Control.HasFocus(9872)">[B]$LOCALIZE[31641]:[/B] $LOCALIZE[31753]. $LOCALIZE[31781] $LOCALIZE[31707]</value>
 		<value condition="Control.HasFocus(9876) | Control.HasFocus(9884) | Control.HasFocus(9888)">[B]$LOCALIZE[31643]:[/B] $LOCALIZE[31077]. $LOCALIZE[31781]</value>
-		<value condition="Control.HasFocus(9877) | Control.HasFocus(9885)">[B]$LOCALIZE[31701]:[/B] $LOCALIZE[31774]. $LOCALIZE[31781]</value>
-		<value condition="Control.HasFocus(9882)">[B]$LOCALIZE[31819]:[/B] $LOCALIZE[31322]. $LOCALIZE[31781] $LOCALIZE[31707]</value>
-		<value condition="Control.HasFocus(9692) | Control.HasFocus(9693)">[B]$LOCALIZE[31852]:[/B] $LOCALIZE[31858]. $LOCALIZE[31859]</value>
 		<value condition="Control.HasFocus(9509)">[B]$LOCALIZE[31027]:[/B] $LOCALIZE[31031]</value>
 		<value condition="Control.HasFocus(9505)">[B]$LOCALIZE[31639]:[/B] $LOCALIZE[31732]. $LOCALIZE[31860] $LOCALIZE[31611] $LOCALIZE[31707]</value>
-		<value condition="Control.HasFocus(9609) | Control.HasFocus(9616)">[B]$LOCALIZE[31876]:[/B] $LOCALIZE[31702]. $LOCALIZE[31781] $LOCALIZE[31707]</value>
-		<value condition="Control.HasFocus(9628)">[B]$LOCALIZE[31876]:[/B] $LOCALIZE[31847]. $LOCALIZE[31781] $LOCALIZE[31707]</value>
-		<value condition="Control.HasFocus(9620) | Control.HasFocus(9626) | Control.HasFocus(9627)">[B]$LOCALIZE[31028]:[/B] $LOCALIZE[31775]. $LOCALIZE[31838]</value>
-		<value condition="Control.HasFocus(9625)">[B]$LOCALIZE[31886]:[/B] $LOCALIZE[31780]. $LOCALIZE[31844]</value>
 		<value condition="Control.HasFocus(9506)">[B]$LOCALIZE[31640]:[/B] $LOCALIZE[31733]. $LOCALIZE[31861] $LOCALIZE[31611] $LOCALIZE[31707]</value>
 		<value condition="Control.HasFocus(9507)">[B]$LOCALIZE[31641]:[/B] $LOCALIZE[31753]. $LOCALIZE[31611] $LOCALIZE[31707]</value>
 		<value condition="Control.HasFocus(9508)">[B]$LOCALIZE[31642]:[/B] $LOCALIZE[31755]. $LOCALIZE[31611] $LOCALIZE[31707]</value>

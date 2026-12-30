@@ -30,7 +30,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_browse import browse  # noqa: E402
-from district_common import builtin, loc, rpc, skin_string  # noqa: E402
+from district_common import HOME, builtin, loc, rpc, skin_string  # noqa: E402
 from district_nav import NAV_NAMES  # noqa: E402
 
 NAV_DEFAULT = list(NAV_NAMES)
@@ -221,7 +221,7 @@ def reset_source(name):
 
 
 def probe():
-    home = xbmcgui.Window(10000)
+    home = xbmcgui.Window(HOME)
     for n in range(1, KIND_SLOTS['CustomRow'] + 1):
         addon = skin_string('CustomRow.%d.Addon' % n)
         ok = bool(addon) and xbmc.getCondVisibility('System.HasAddon(%s) + System.AddonIsEnabled(%s)' % (addon, addon))
@@ -249,20 +249,26 @@ def row_pick(name):
     return bool(chosen)
 
 
-def row_favourite(name):
-    """Use a favourite that opens a folder for row / source name."""
+def favourite_choose():
+    """One of Kodi's favourites, None when there are none or the choice was cancelled."""
     favs = favourites()
     if not favs:
-        return False
+        return None
     rows = []
     for fav in favs:
         li = xbmcgui.ListItem(fav.get('title', ''))
         li.setArt({'icon': fav.get('thumbnail', ''), 'thumb': fav.get('thumbnail', '')})
         rows.append(li)
     choice = xbmcgui.Dialog().select(loc(1036), rows, useDetails=True)
-    if choice < 0:
+    return favs[choice] if choice >= 0 else None
+
+
+def row_favourite(name):
+    """Use a favourite that opens a folder for row / source name."""
+    fav = favourite_choose()
+    if not fav:
         return False
-    item = favourite_item(favs[choice])
+    item = favourite_item(fav)
     if not item or not item['target'] or not re.match(r'[a-z]+://', item['path']):
         xbmcgui.Dialog().notification(row_heading(name), loc(31949))
         return False
@@ -644,18 +650,10 @@ def favourite_item(fav):
 
 def cmenu_favourite(index):
     """index: position of the item to replace (from 0), None for a new one."""
-    favs = favourites()
-    if not favs:
+    fav = favourite_choose()
+    if not fav:
         return
-    rows = []
-    for fav in favs:
-        li = xbmcgui.ListItem(fav.get('title', ''))
-        li.setArt({'icon': fav.get('thumbnail', ''), 'thumb': fav.get('thumbnail', '')})
-        rows.append(li)
-    choice = xbmcgui.Dialog().select(loc(1036), rows, useDetails=True)
-    if choice < 0:
-        return
-    item = favourite_item(favs[choice])
+    item = favourite_item(fav)
     if not item:
         return
     if item['addon'] and not xbmc.getCondVisibility('System.HasAddon(%s)' % item['addon']):
@@ -922,8 +920,9 @@ def places(kind, place):
         setting = PLACE_LAND % chosen[place - 1]
         name, text, picture = format_text(xbmc.getCondVisibility('Skin.HasSetting(%s)' % setting))
         option = name, text, 'district/icons/%s.png' % picture
-    place = place_choose(place, chosen, [(key, name, text, 'district/icons/%s.png' % picture)
-                                         for key, name, text, picture in choices if not only or key in only], PLACE_FIXED.get(kind, ()), option)
+    offered = [(key, name, text, 'district/icons/%s.png' % picture)
+               for key, name, text, picture in choices if not only or key in only]
+    place = place_choose(place, chosen, offered, PLACE_FIXED.get(kind, ()), option)
     if place < 0:
         builtin('Skin.ToggleSetting(%s)' % setting)
     elif place:

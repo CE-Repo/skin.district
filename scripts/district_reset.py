@@ -53,7 +53,8 @@ SLIDERS = {'district.%s.clear' % OWN[page]: ((lambda page=page: title(page)), ()
 for _group, _keys in district_owncolour.OFFERED.items():
     for _key in _keys:
         for _name in district_owncolour.clearness(_group, _key)[-1:]:
-            SLIDERS[_name] = ((lambda group=_group, key=_key: district_owncolour.title(group, key)), district_owncolour.clearness(_group, _key))
+            SLIDERS[_name] = ((lambda group=_group, key=_key: district_owncolour.title(group, key)),
+                              district_owncolour.clearness(_group, _key))
 SLIDERS['district.card.clear'] = ((lambda: loc(31027)), ())
 
 
@@ -95,7 +96,8 @@ SWITCHES = {
 }
 STRINGS = {
     'colours': district_owncolour.settings('own') + ['district.card.clear'],
-    **{page: district_owncolour.settings(key) + ['district.%s.ground' % key, 'district.%s.clear' % key] for page, key in OWN.items()},
+    **{page: district_owncolour.settings(key) + ['district.%s.ground' % key, 'district.%s.clear' % key]
+       for page, key in OWN.items()},
     'background': ['district.blurbg.size', 'district.blurbg.spot', 'district.blurbg.info', 'district.blurbg.blur'],
     'display': ['district.watchedmarkers', 'district.view.spotart'],
     'spotlight': ['district.herorotate'],

@@ -11,6 +11,7 @@ import os
 import sqlite3
 import sys
 import time
+from collections import namedtuple
 from contextlib import closing
 from pathlib import Path
 from urllib.parse import quote
@@ -23,7 +24,7 @@ import xbmcvfs
 SCRIPTS_DIR = xbmcvfs.translatePath('special://skin/scripts/')
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from district_common import (HOME, TMDBH, flag, info_labels, logger, read_items, rpc,  # noqa: E402
+from district_common import (HOME, TMDBH, flag, info_labels, logger, put, read_items, rpc,  # noqa: E402
                              window_labels, write_items)
 
 HERO = 9101
@@ -37,6 +38,7 @@ IDLE_TICK = 0.5       # a new title is noticed within this time
 SLOW_EVERY = 5.0      # the settings are read this often
 SETTLE = 0.6          # an item must stand this long before anything is fetched for it
 TOKEN_EVERY = 1.0     # whether a newer run has taken over
+AWAY_MAX = 3.0        # Home gone this long: the loop is over
 # rest: no key for 15 seconds and nothing loads ($VAR[DSPy_HomeRest]). Then one label per tick, and TMDb Helper's
 # service pauses (TMDbHelper.ServicePause)
 REST_LEAD = 1.0       # the rest ends this long before the spotlight turns, so TMDb Helper sees the new item
@@ -79,6 +81,7 @@ TRAILER_ON = TMDBH + ' + Skin.HasSetting(district.trailer)'
 # DSPy_HomeReady: the spotlight may turn, DSPy_HomeFront: Home is in front (its lists can be read only then),
 # DSPy_HomeCard: a card is focused whose item the hero shows
 TRAILER_LOST = 'Control.HasFocus(9112) + String.IsEmpty(Container(%d).ListItem(1).Trailer)' % HERO
+TRAILER_FOUND = 'Container(9157).ListItemAbsolute(0).FileNameAndPath'
 ONLINE = 'System.InternetState'
 OSD_VISIBLE = 'Window.IsVisible(videoosd) | Window.IsVisible(fullscreeninfo)'
 
@@ -170,11 +173,7 @@ class Cache:
 def write_ratings(home, ratings, tmdb_id, src, item=''):
     """item: what the skin compares a focused card with (see listitem_item)."""
     for name in RATINGS:
-        value = (ratings or {}).get(name)
-        if value:
-            home.setProperty(RT + name, value)
-        else:
-            home.clearProperty(RT + name)
+        put(home, RT + name, (ratings or {}).get(name))
     if ratings is None:
         home.clearProperty(RT + 'tmdb_id')
         home.clearProperty(RT + 'src')
@@ -320,14 +319,8 @@ def get_awards(path, tmdb_type, tmdb_id):
 
 def write_awards(home, tmdb_id, counts):
     for key in AWARD_KEYS:
-        if counts.get(key):
-            home.setProperty(AW + key, str(counts[key]))
-        else:
-            home.clearProperty(AW + key)
-    if tmdb_id:
-        home.setProperty(AW + 'tmdb_id', tmdb_id)
-    else:
-        home.clearProperty(AW + 'tmdb_id')
+        put(home, AW + key, str(counts.get(key) or ''))
+    put(home, AW + 'tmdb_id', tmdb_id)
 
 
 # --- Home ---
@@ -368,6 +361,8 @@ TICK_LABELS = (('Container(%d).CurrentItem' % HERO,)
                   'ListItem.UniqueID(tmdb)', 'Container(%d).ListItem.Trailer' % HERO)
                + window_labels(RT + 'src', SVC + 'tmdb_id')
                + ('$VAR[DSPy_HomeFront]', '$VAR[DSPy_HomeReady]', '$VAR[DSPy_HomeCard]', '$VAR[DSPy_HomeRowsLost]'))
+Look = namedtuple('Look', 'pos tmdb_id hero_type show_id show season episode path label uid hero_trailer ratings_src '
+                          'service_id front ready card rows_lost')
 
 
 def first_film(dbid):
@@ -455,287 +450,337 @@ def hero_path(key, tmdb_type, tmdb_id):
     return '%s?info=details&tmdb_type=tv&%s&season=%s&episode=%s&ratings=true' % (PLUGIN, whose, season, episode)
 
 
-def home_main():
-    home = xbmcgui.Window(HOME)
-    token = '%.6f' % time.time()
-    home.setProperty(TOKEN, token)
-    monitor = xbmc.Monitor()
-    cache = Cache()
-    db = awards_db()
-    fetch = Fetch(home, RT + 'path', 9102)  # when the service does not answer
-    service = ServiceRatings(home)
-    trailer = Fetch(home, TR + 'path', 9157)
+class HomeLoop:
+    """Runs while Home is open: turns the spotlight and gets the ratings, awards and trailer of the item the hero shows.
 
-    away = 0.0
-    waited = 0.0
-    last_pos = None
-    item = None        # (key, type, id) of the item the hero shows
-    is_card = False
-    item_ident = ''    # the card's identity: the same film can be on two cards
-    card_path, ident = None, ''
-    since = 0.0
-    done_ratings = done_trailer = done_awards = None
-    fetch_tried = None
-    last_save = time.time()
+    Each read takes Kodi's GUI lock: a tick reads only the probe while something moves, and the item once the probe has
+    stood still for a tick."""
 
-    tmdb_wait = [None, 0.0]  # the service for the focused card: (tmdb id, since)
-    tmdb_settled = None      # the id it answered for or that timed out
-    # each read takes Kodi's GUI lock: a tick reads only the probe while something moves, and the item once the probe
-    # has stood still for a tick
-    probe = read_probe = None
-    token_at = 0.0
-    now = time.time()
-    tick_at = now          # timers count the real time between ticks
-    activity = now
-    slow_due = 0.0
-    secs = 10
-    ratings_on = trailer_on = True
-    last_uid = None
-    rows_at = None if home.getProperty(ROWS) else now + ROWS_MAX
-    write_ratings(home, None, None, 'hero')
-    home.clearProperty(TR + 'url')
-    home.clearProperty(TR + 'tmdb_id')
-    resting = False
+    def __init__(self):
+        self.home = xbmcgui.Window(HOME)
+        self.token = '%.6f' % time.time()
+        self.home.setProperty(TOKEN, self.token)
+        self.monitor = xbmc.Monitor()
+        self.cache = Cache()
+        self.db = awards_db()
+        self.fetch = Fetch(self.home, RT + 'path', 9102)  # when the service does not answer
+        self.service = ServiceRatings(self.home)
+        self.trailer = Fetch(self.home, TR + 'path', 9157)
 
-    while not monitor.abortRequested():
-        now = time.time()
-        if now - token_at >= TOKEN_EVERY:
-            token_at = now
-            if home.getProperty(TOKEN) != token:
+        # the item the hero shows
+        self.item = None       # (key, type, id)
+        self.is_card = False
+        self.item_ident = ''   # the card's identity: the same film can be on two cards
+        self.ident = ''        # what its ratings are written with
+        self.since = 0.0
+        self.probe = self.read_probe = None
+        # the keys whose ratings, trailer and awards are done
+        self.done_ratings = self.done_trailer = self.done_awards = None
+        self.fetch_tried = None
+        # the id of the focused card: as last read, asked of the service since, answered or timed out
+        self.uid = self.uid_asked = self.uid_settled = None
+        self.uid_since = 0.0
+
+        # the spotlight
+        self.pos = None
+        self.waited = 0.0
+        self.secs = 10
+        self.ratings_on = self.trailer_on = True
+
+        # timers count the real time between ticks
+        self.now = self.tick_at = self.activity = self.saved_at = time.time()
+        self.token_at = self.slow_due = self.away = 0.0
+        self.resting = False
+        self.rows_at = None if self.home.getProperty(ROWS) else self.now + ROWS_MAX
+        write_ratings(self.home, None, None, 'hero')
+        self.clear_trailer()
+
+    def run(self):
+        while not self.monitor.abortRequested():
+            wait = self.tick()
+            if wait is None or self.monitor.waitForAbort(wait):
                 break
-        dt, tick_at = now - tick_at, now
+        if self.resting:
+            self.home.clearProperty(PAUSE)
+        self.cache.save()
+        for job in (self.fetch, self.trailer):
+            job.stop()
+        if self.home.getProperty(TOKEN) == self.token:
+            self.home.clearProperty(TOKEN)
 
-        # --- rest: one condition per tick until a key is pressed or the spotlight is about to turn
-        if resting:
-            due = secs > 0 and secs - (waited + dt) < REST_LEAD
-            if not due and flag('DSPy_HomeRest'):
-                if secs > 0:
-                    waited += dt
-                if monitor.waitForAbort(IDLE_TICK):
-                    break
-                continue
-            resting = False
-            home.clearProperty(PAUSE)
-            activity = now
-        (pos, hero_id, hero_type, hero_show_id, hero_show, hero_season, hero_episode, li_path, li_label, li_uid,
-         hero_trailer, rt_src, svc_id, front, ready, card_on, rows_lost) = info_labels(*TICK_LABELS)
-        front, ready, card_on, rows_lost = front == '1', ready == '1', card_on == '1', rows_lost == '1'
+    def tick(self):
+        """The seconds until the next tick, None when the loop is over."""
+        now = self.now = time.time()
+        if now - self.token_at >= TOKEN_EVERY:
+            self.token_at = now
+            if self.home.getProperty(TOKEN) != self.token:
+                return None
+        dt, self.tick_at = now - self.tick_at, now
+        if self.resting and self.keep_resting(dt):
+            return IDLE_TICK
+        look = Look(*info_labels(*TICK_LABELS))
+        front = look.front == '1'
         # Home in front implies that it is active: ask only while something covers it
         if front or xbmc.getCondVisibility('Window.IsActive(home)'):
-            away = 0.0
+            self.away = 0.0
         else:
-            away += dt
-            if away > 3:
-                break
             # Home is not shown: touch nothing, above all not the ratings the library writes meanwhile
-            if monitor.waitForAbort(TICK):
-                break
-            continue
+            self.away += dt
+            return None if self.away > AWAY_MAX else TICK
+        if now >= self.slow_due:
+            self.slow_due = now + SLOW_EVERY
+            self.secs = rotate_interval()
+            self.ratings_on = xbmc.getCondVisibility(RATINGS_ON)
+            self.trailer_on = xbmc.getCondVisibility(TRAILER_ON)
+        self.turn_spotlight(look, dt)
+        current = self.read_item(look, front)
+        if current is None:
+            return TICK
+        self.take_item(current, look.ratings_src == 'lib')
+        if not front:
+            for job in (self.fetch, self.trailer):
+                job.pause(dt)
+        self.load_rows(front, look.rows_lost == '1')
+        self.update_awards()
+        settled = self.item[0] and now - self.since >= SETTLE
+        if front:
+            self.ask_service()
+            self.read_fetch()
+            self.update_trailer(settled, look.hero_trailer)
+            self.watch_card(look)
+        if self.cache.dirty and now - self.saved_at > 10:
+            self.save()
+        if self.busy(front, settled):
+            self.activity = now
+        elif now - self.activity >= IDLE_AFTER and flag('DSPy_HomeRest'):
+            self.resting = True
+            if not xbmc.getCondVisibility(FANART_CYCLE):
+                self.home.setProperty(PAUSE, 'True')
+            if self.cache.dirty:
+                self.save()
+        return TICK if now - self.activity < IDLE_AFTER else IDLE_TICK
 
-        if now >= slow_due:
-            slow_due = now + SLOW_EVERY
-            secs = rotate_interval()
-            ratings_on = xbmc.getCondVisibility(RATINGS_ON)
-            trailer_on = xbmc.getCondVisibility(TRAILER_ON)
+    def keep_resting(self, dt):
+        """One condition per tick until a key is pressed or the spotlight is about to turn."""
+        due = self.secs > 0 and self.secs - (self.waited + dt) < REST_LEAD
+        if not due and flag('DSPy_HomeRest'):
+            if self.secs > 0:
+                self.waited += dt
+            return True
+        self.resting = False
+        self.home.clearProperty(PAUSE)
+        self.activity = self.now
+        return False
 
-        if pos != last_pos:
-            activity = now
-        if secs <= 0 or pos != last_pos or not ready:
-            last_pos = pos
-            waited = 0.0
-        elif waited >= secs:
+    def busy(self, front, settled):
+        """Something moves or waits: short ticks."""
+        key = self.item[0]
+        return (self.fetch.busy or self.trailer.busy
+                or (key and self.ratings_on and self.done_ratings != key and front)
+                or (key and not settled) or self.rows_at is not None
+                or (self.secs > 0 and self.secs - self.waited < IDLE_TICK))
+
+    def save(self):
+        self.cache.save()
+        self.saved_at = self.now
+
+    def turn_spotlight(self, look, dt):
+        moved = look.pos != self.pos
+        if moved:
+            self.activity = self.now
+        if self.secs <= 0 or moved or look.ready != '1':
+            self.pos = look.pos
+            self.waited = 0.0
+        elif self.waited >= self.secs:
             # the Trailer button is about to go: its focus moves to Play first
             if xbmc.getCondVisibility(TRAILER_LOST):
                 xbmc.executebuiltin('SetFocus(9110)')
             xbmc.executebuiltin('Control.Move(%d,1)' % HERO)
-            waited = 0.0
+            self.waited = 0.0
         else:
-            waited += dt
+            self.waited += dt
 
-        # --- the item the hero shows. Only while Home is in front: with a dialog over it Kodi reads these labels from
-        # the dialog
-        if front:
-            if card_on:
-                now_probe = ('card', li_path or li_label)
-            elif not hero_type and item is not None:
-                # nothing at all, not even a DBType: the labels came from a dialog over Home, so the item stays
-                now_probe = probe
-            else:
-                now_probe = ('hero', hero_key(hero_id, hero_type, hero_show_id, hero_show, hero_season,
-                                              hero_episode))
-            if now_probe != probe:
-                # still moving: nothing more this tick
-                probe = now_probe
-                activity = now
-                if monitor.waitForAbort(TICK):
-                    break
-                continue
-        elif item is None:
-            # nothing read yet: wait until Home is in front
-            if monitor.waitForAbort(TICK):
-                break
-            continue
-        if front and (probe != read_probe or item is None):
-            read_probe = probe
-            card = listitem_item() if card_on else None
-            current = card or (hero_item() if card_on else probe[1])
-            if not current[0] and item is not None and not flag('DSPy_HomeFront'):
-                # a dialog opened between the probe and this read: keep the item and read it again later
-                current, read_probe = item, None
-            else:
-                is_card = card is not None
-        else:
-            current = item
-        now_ident = (CARD_ITEMS.get(current[0], (None, ''))[1] if is_card else '') if current is not item else item_ident
-        # the library wrote the ratings meanwhile: write them again
-        lib_wrote = rt_src == 'lib'
-        if lib_wrote:
-            write_ratings(home, None, None, 'hero')  # once: an uncached title then waits as usual
-        if current != item or now_ident != item_ident or lib_wrote:
-            item, item_ident = current, now_ident
-            since = now
-            activity = now
-            done_ratings = done_trailer = done_awards = None
-            key, tmdb_type, tmdb_id = item
-            # cached: shown at once. Else the previous ratings stay until the new ones are there
-            card_path, ident = CARD_ITEMS.get(key, (None, '')) if is_card else (None, '')
-            cached = cache.ratings(key) if key else None
-            if is_card and not card_path:
-                write_ratings(home, {}, None, 'hero', ident)  # nothing to ask TMDb: the Kodi rating
-                done_ratings = key
-            elif cached is not None:
-                write_ratings(home, cached, tmdb_id, 'hero', ident)
-                done_ratings = key
-            elif not key:
-                write_ratings(home, None, None, 'hero')
-            url = cache.trailer(key) if key and not is_card else None
-            if url is not None:
-                home.setProperty(TR + 'url', url)
-                home.setProperty(TR + 'tmdb_id', tmdb_id)
-                done_trailer = key
-            elif not is_card:
-                home.clearProperty(TR + 'url')
-                home.clearProperty(TR + 'tmdb_id')
-        key, tmdb_type, tmdb_id = item
-        settled = key and now - since >= SETTLE
-
+    def read_item(self, look, front):
+        """(key, type, id) of the item the hero shows, None while it changes or before the first one. Only while Home is
+        in front: with a dialog over it Kodi reads these labels from the dialog."""
         if not front:
-            for job in (fetch, trailer):
-                job.pause(dt)
+            return self.item
+        card_on = look.card == '1'
+        if card_on:
+            probe = ('card', look.path or look.label)
+        elif not look.hero_type and self.item is not None:
+            # nothing at all, not even a DBType: the labels came from a dialog over Home, so the item stays
+            return self.item
         else:
-            if rows_at is not None:
-                if xbmc.getCondVisibility(ROWS_NOW):
-                    rows_at = now
-                elif rows_at - now > ROWS_AFTER and xbmc.getCondVisibility(HERO_LOADED):
-                    rows_at = now + ROWS_AFTER
-        if rows_at is not None and now >= rows_at:
-            home.setProperty(ROWS, '1')
-            rows_at = None
-        elif rows_at is None and rows_lost:
-            xbmc.executebuiltin('SetFocus(%d)' % rescue(*info_labels(*ROW_LABELS)))
+            probe = ('hero', hero_key(*look[1:1 + len(HERO_IDENT)]))
+        if probe != self.probe:
+            self.probe = probe
+            self.activity = self.now
+            return None
+        if self.probe == self.read_probe and self.item is not None:
+            return self.item
+        self.read_probe = self.probe
+        card = listitem_item() if card_on else None
+        current = card or (hero_item() if card_on else self.probe[1])
+        if not current[0] and self.item is not None and not flag('DSPy_HomeFront'):
+            # a dialog opened between the probe and this read: keep the item and read it again later
+            self.read_probe = None
+            return self.item
+        self.is_card = card is not None
+        return current
 
-        # together with the ratings, so both change at the same time
-        if key and done_awards != key and (done_ratings == key or not ratings_on):
-            done_awards = key
-            if ratings_on and tmdb_type in ('movie', 'tv') and tmdb_id:
-                write_awards(home, tmdb_id, get_awards(db, tmdb_type, tmdb_id))
-            elif ratings_on:
-                write_awards(home, None, {})
-        elif not key and done_awards is not None:
-            done_awards = None
-            write_awards(home, None, {})
+    def card(self, key):
+        """(plugin path, identity) of the focused card, (None, '') for the spotlight."""
+        return CARD_ITEMS.get(key, (None, '')) if self.is_card else (None, '')
 
-        # from TMDb Helper's service; the spotlight makes a plugin call when that has not answered in time
-        if key and done_ratings != key and ratings_on and front and not fetch.busy:
-            got = service.poll(key)
-            if got is not None:
-                if got:  # an empty answer may only mean that the service was not done: do not cache it
-                    cache.set_ratings(key, got)
-                write_ratings(home, got, tmdb_id, 'hero', ident)
-                done_ratings = key
-            elif now - since >= FETCH_TIMEOUT and fetch_tried != key:
-                fetch_tried = key
-                if is_card:
-                    write_ratings(home, {}, tmdb_id, 'hero', ident)
-                    done_ratings = key
-                else:
-                    fetch.start(key, hero_path(key, tmdb_type, tmdb_id))
-        if fetch.busy and front:
-            state = fetch.poll()
-            if state:
-                result = read_list(9102) if state == 'done' else {}
-                # an error is shown as "nothing" but not cached
-                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
-                    cache.set_ratings(fetch.key, result)
-                if fetch.key == key:
-                    write_ratings(home, result, tmdb_id, 'hero', ident)
-                    done_ratings = key
-                fetch.stop()
-            elif fetch.key != key and now - fetch.began > 1.0:
-                fetch.stop()
+    def take_item(self, current, lib_wrote):
+        """A new item: what is cached of it shows at once. Else the previous ratings stay until its own are there.
+        lib_wrote: the library wrote its ratings meanwhile, so these are written again."""
+        item_ident = self.item_ident if current is self.item else self.card(current[0])[1]
+        if lib_wrote:
+            write_ratings(self.home, None, None, 'hero')  # once: an uncached title then waits as usual
+        elif current == self.item and item_ident == self.item_ident:
+            return
+        self.item, self.item_ident = current, item_ident
+        self.since = self.activity = self.now
+        self.done_ratings = self.done_trailer = self.done_awards = None
+        key, _tmdb_type, tmdb_id = self.item
+        card_path, self.ident = self.card(key)
+        cached = self.cache.ratings(key) if key else None
+        if self.is_card and not card_path:
+            self.show_ratings({}, None)  # nothing to ask TMDb: the Kodi rating
+        elif cached is not None:
+            self.show_ratings(cached, tmdb_id)
+        elif not key:
+            write_ratings(self.home, None, None, 'hero')
+        if self.is_card:
+            return
+        url = self.cache.trailer(key) if key else None
+        if url is not None:
+            self.show_trailer(url)
+        else:
+            self.clear_trailer()
 
-        # only when the item has no trailer of its own
-        if (settled and front and not is_card and done_trailer != key and not trailer.busy and trailer_on
+    def show_ratings(self, ratings, tmdb_id):
+        write_ratings(self.home, ratings, tmdb_id, 'hero', self.ident)
+        self.done_ratings = self.item[0]
+
+    def show_trailer(self, url):
+        self.home.setProperty(TR + 'url', url)
+        self.home.setProperty(TR + 'tmdb_id', self.item[2])
+        self.done_trailer = self.item[0]
+
+    def clear_trailer(self):
+        self.home.clearProperty(TR + 'url')
+        self.home.clearProperty(TR + 'tmdb_id')
+
+    def load_rows(self, front, lost):
+        """The second page once it may load; then the focus leaves a row that is gone."""
+        if self.rows_at is None:
+            if lost:
+                xbmc.executebuiltin('SetFocus(%d)' % rescue(*info_labels(*ROW_LABELS)))
+            return
+        if front:
+            if xbmc.getCondVisibility(ROWS_NOW):
+                self.rows_at = self.now
+            elif self.rows_at - self.now > ROWS_AFTER and xbmc.getCondVisibility(HERO_LOADED):
+                self.rows_at = self.now + ROWS_AFTER
+        if self.now >= self.rows_at:
+            self.home.setProperty(ROWS, '1')
+            self.rows_at = None
+
+    def update_awards(self):
+        """Together with the ratings, so both change at the same time."""
+        key, tmdb_type, tmdb_id = self.item
+        if not key or self.done_awards == key or (self.ratings_on and self.done_ratings != key):
+            return
+        self.done_awards = key
+        if self.ratings_on and tmdb_type in ('movie', 'tv') and tmdb_id:
+            write_awards(self.home, tmdb_id, get_awards(self.db, tmdb_type, tmdb_id))
+        elif self.ratings_on:
+            write_awards(self.home, None, {})
+
+    def ask_service(self):
+        """The ratings from TMDb Helper's service; the spotlight makes a plugin call when that has not answered in
+        time."""
+        key, tmdb_type, tmdb_id = self.item
+        if not key or self.done_ratings == key or not self.ratings_on or self.fetch.busy:
+            return
+        got = self.service.poll(key)
+        if got is not None:
+            if got:  # an empty answer may only mean that the service was not done: do not cache it
+                self.cache.set_ratings(key, got)
+            self.show_ratings(got, tmdb_id)
+        elif self.now - self.since >= FETCH_TIMEOUT and self.fetch_tried != key:
+            self.fetch_tried = key
+            if self.is_card:
+                self.show_ratings({}, tmdb_id)
+            else:
+                self.fetch.start(key, hero_path(key, tmdb_type, tmdb_id))
+
+    def answer(self, job):
+        """How the plugin call ended, None while it runs or when it was for an item that is gone. An error is shown as
+        "nothing" but not cached."""
+        state = job.poll()
+        if not state and job.key != self.item[0] and self.now - job.began > 1.0:
+            job.stop()
+        return state
+
+    def read_fetch(self):
+        if not self.fetch.busy:
+            return
+        state = self.answer(self.fetch)
+        if state:
+            result = read_list(9102) if state == 'done' else {}
+            if certain(state):
+                self.cache.set_ratings(self.fetch.key, result)
+            if self.fetch.key == self.item[0]:
+                self.show_ratings(result, self.item[2])
+            self.fetch.stop()
+
+    def update_trailer(self, settled, hero_trailer):
+        """Only when the item has no trailer of its own."""
+        key, tmdb_type, tmdb_id = self.item
+        if (settled and not self.is_card and self.done_trailer != key and not self.trailer.busy and self.trailer_on
                 and tmdb_type in ('movie', 'tv') and not hero_trailer):
-            trailer.start(key, videos_path(tmdb_type, tmdb_id))
-        if trailer.busy and front:
-            state = trailer.poll()
-            if state:
-                url = ''
-                if state == 'done':
-                    url = xbmc.getInfoLabel('Container(9157).ListItemAbsolute(0).FileNameAndPath')
-                if state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE)):
-                    cache.set_trailer(trailer.key, url)
-                if trailer.key == key:
-                    home.setProperty(TR + 'url', url)
-                    home.setProperty(TR + 'tmdb_id', tmdb_id)
-                    done_trailer = key
-                trailer.stop()
-            elif trailer.key != key and now - trailer.began > 1.0:
-                trailer.stop()
+            self.trailer.start(key, videos_path(tmdb_type, tmdb_id))
+        if not self.trailer.busy:
+            return
+        state = self.answer(self.trailer)
+        if state:
+            url = xbmc.getInfoLabel(TRAILER_FOUND) if state == 'done' else ''
+            if certain(state):
+                self.cache.set_trailer(self.trailer.key, url)
+            if self.trailer.key == key:
+                self.show_trailer(url)
+            self.trailer.stop()
 
-        # focused card: the service has not answered, so the Kodi rating
-        if front and ratings_on:
-            uid = li_uid
-            if uid != last_uid:
-                last_uid, activity = uid, now
-            if not uid or uid == tmdb_settled:
-                tmdb_wait[0] = None
-            elif svc_id == uid:
-                tmdb_wait[0], tmdb_settled = None, uid
-            elif uid != tmdb_wait[0]:
-                tmdb_wait[:] = [uid, now]
-            elif now - tmdb_wait[1] >= FETCH_TIMEOUT:
-                if home.getProperty('district.tmdb.timeout') != uid:
-                    home.setProperty('district.tmdb.timeout', uid)
-                tmdb_wait[0], tmdb_settled = None, uid
+    def watch_card(self, look):
+        """The focused card shows the Kodi rating when the service does not answer for it."""
+        if not self.ratings_on:
+            return
+        uid = look.uid
+        if uid != self.uid:
+            self.uid, self.activity = uid, self.now
+        if not uid or uid == self.uid_settled:
+            self.uid_asked = None
+        elif look.service_id == uid:
+            self.uid_asked, self.uid_settled = None, uid
+        elif uid != self.uid_asked:
+            self.uid_asked, self.uid_since = uid, self.now
+        elif self.now - self.uid_since >= FETCH_TIMEOUT:
+            if self.home.getProperty('district.tmdb.timeout') != uid:
+                self.home.setProperty('district.tmdb.timeout', uid)
+            self.uid_asked, self.uid_settled = None, uid
 
-        if cache.dirty and now - last_save > 10:
-            cache.save()
-            last_save = now
-        # short ticks while something moves or waits
-        busy = (fetch.busy or trailer.busy or (key and ratings_on and done_ratings != key and front)
-                or (key and not settled) or rows_at is not None
-                or (secs > 0 and secs - waited < IDLE_TICK))
-        if busy:
-            activity = now
-        elif now - activity >= IDLE_AFTER and flag('DSPy_HomeRest'):
-            resting = True
-            if not xbmc.getCondVisibility(FANART_CYCLE):
-                home.setProperty(PAUSE, 'True')
-            if cache.dirty:
-                cache.save()
-                last_save = now
-        if monitor.waitForAbort(TICK if now - activity < IDLE_AFTER else IDLE_TICK):
-            break
 
-    if resting:
-        home.clearProperty(PAUSE)
-    cache.save()
-    for job in (fetch, trailer):
-        job.stop()
-    if home.getProperty(TOKEN) == token:
-        home.clearProperty(TOKEN)
+def certain(state):
+    """Whether the end of a plugin call (Fetch.poll) says what there is; an empty list may also be an error."""
+    return state == 'done' or (state == 'empty' and xbmc.getCondVisibility(ONLINE))
+
+
+def home_main():
+    HomeLoop().run()
 
 
 # --- Video OSD ---

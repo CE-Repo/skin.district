@@ -33,6 +33,10 @@ def contrast(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
+def hls(rgb):
+    return colorsys.rgb_to_hls(*(int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)))
+
+
 def hls_hex(h, l, s):
     return '%02x%02x%02x' % tuple(int(round(c * 255)) for c in colorsys.hls_to_rgb(h, l, s))
 
@@ -47,7 +51,7 @@ def backs():
 
 def readable(rgb, grounds=BACKS):
     """rgb lightened until it reads on every background."""
-    h, l, s = colorsys.rgb_to_hls(*(int(rgb[i:i + 2], 16) / 255.0 for i in (0, 2, 4)))
+    h, l, s = hls(rgb)
     best = rgb
     while not all(contrast(best, bg) >= NEED for bg in grounds) and l < 1.0:
         l = min(1.0, l + 0.01)

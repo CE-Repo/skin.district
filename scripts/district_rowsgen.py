@@ -296,7 +296,7 @@ def icon_part(kind, n, plain):
     out += ['\t\t<value>district/icons/%s_l.png</value>' % plain, '\t</variable>',
             '\t<variable name="%s_Tint%d">' % (kind, n),
             '\t\t<value condition="!String.IsEmpty(Skin.String(%s.%d.Icon))">FFFFFFFF</value>' % (kind, n),
-            '\t\t<value>$VAR[DS_IconInkBody]</value>', '\t</variable>']
+            '\t\t<value>$VAR[DS_Body]</value>', '\t</variable>']
     return out
 
 

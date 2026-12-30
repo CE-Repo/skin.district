@@ -20,7 +20,7 @@ import os
 import xbmc
 import xbmcvfs
 
-from district_common import info_labels, loc, logger, skin_string
+from district_common import info_labels, loc, logger, put, skin_string
 
 log = logger('district_nav')
 
@@ -114,7 +114,7 @@ class NavPages:
     def set(self, name, value):
         name = PREFIX + name
         if self.home.getProperty(name) != value:
-            self.home.setProperty(name, value) if value else self.home.clearProperty(name)
+            put(self.home, name, value)
 
     def update(self):
         values = info_labels(*LABELS)

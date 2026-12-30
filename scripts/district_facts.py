@@ -6,14 +6,13 @@ library does not know comes from TMDb Helper's service and is kept in district_h
 """
 import json
 import random
-import re
 import time
 from collections import Counter
 from urllib.parse import quote
 
 import xbmc
 
-from district_common import TMDBH, flag, info_labels, rpc
+from district_common import TMDBH, flag, folder_show, info_labels, rpc
 from district_helpercache import NAMES as SAVED, cache as helper_cache
 
 LABELS = ('ListItem.DBType', 'ListItem.DBID', 'ListItem.FolderPath', 'ListItem.Season', 'ListItem.Label',
@@ -40,7 +39,8 @@ SERVICE = {'director': 'Window(Home).Property(TMDbHelper.ListItem.director)',
 # not the library id: a new library gives it to another title
 TITLE = ('ListItem.UniqueID(tmdb)', 'ListItem.TVShowTitle', 'ListItem.Title', 'ListItem.Year', 'ListItem.Season',
          'ListItem.Episode')
-KEEP_LABELS = LABELS[:5] + TITLE + ('$VAR[VidView_SvcOn]', 'Window(Home).Property(TMDbHelper.IsUpdating)') + tuple(SERVICE.values())
+KEEP_LABELS = (LABELS[:5] + TITLE + ('$VAR[VidView_SvcOn]', 'Window(Home).Property(TMDbHelper.IsUpdating)')
+               + tuple(SERVICE.values()))
 
 
 def saved_key(dbtype, tmdb_id, show, title, year, season, episode):
@@ -126,8 +126,7 @@ def read(dbtype, dbid, folder, season):
         if dbtype == 'tvshow' and valid:
             show = dbid
         elif dbtype == 'season':  # "all seasons" too, which has no id
-            found = re.search(r'[?&]tvshowid=(\d+)', folder) or re.match(r'videodb://tvshows/titles/(\d+)/', folder)
-            show = found.group(1) if found else ''
+            show = folder_show(folder)
             if season.isdigit():
                 params['season'] = int(season)
         if not show:
@@ -154,8 +153,7 @@ def show_of(item):
     """The library id of the show an item belongs to, else ''."""
     if item[0] == 'tvshow':
         return item[1]
-    found = re.search(r'[?&]tvshowid=(\d+)', item[2]) or re.match(r'videodb://tvshows/titles/(\d+)/', item[2])
-    return found.group(1) if found and item[0] in ('season', 'episode') else ''
+    return folder_show(item[2]) if item[0] in ('season', 'episode') else ''
 
 
 class Facts:
