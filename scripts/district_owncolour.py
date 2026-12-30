@@ -118,12 +118,22 @@ def ask(base, heading):
         xbmcgui.Dialog().ok(heading, loc(31190))
 
 
+def tile(name, value, colour=''):
+    """An item of the picker and what its preview needs (Includes_Settings.xml, Dlg_PickPreview); without a colour: Automatic."""
+    item = xbmcgui.ListItem(name, value, offscreen=True)
+    if colour:
+        item.setProperties({'rgb': colour, 'text': button_text(colour)})
+    return item
+
+
 def pick(key, group='own'):
     base, heading = PREFIXES[group] + key, title(group, key)
     chosen = skin_string(base + '.clear') if key == 'btn' else ''
     if chosen.isdigit() and int(chosen) < 50:  # from before its slider began at 50 % (Dlg_PickClear50)
         builtin('Skin.SetString(%s.clear,50)' % base)
         builtin('Skin.SetString(%s.alpha,80)' % base)
+    if key in CLEAR and skin_string(base + '.alpha') == '00':  # from before 100 % was 01 (Dlg_PickClear): black was drawn white with it
+        builtin('Skin.SetString(%s.alpha,01)' % base)
     if not hasattr(xbmcgui.Dialog, 'colorpicker'):
         ask(base, heading)
         return
@@ -131,9 +141,8 @@ def pick(key, group='own'):
     choices = tiles()
     known = {rgb: name for name, rgb in choices}
     hex_tile = 'ff' + colour if colour and colour not in known else HEX_TILE_EMPTY
-    items = [xbmcgui.ListItem('%s %s' % (loc(31972), loc(31185)), AUTO_TILE, offscreen=True),
-             xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
-    items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in choices]
+    items = [tile('%s %s' % (loc(31972), loc(31185)), AUTO_TILE), tile(loc(31184), hex_tile, colour)]
+    items += [tile(name, 'ff' + rgb, rgb) for name, rgb in choices]
     chosen = pick_colour(base, heading, 'ff' + colour if colour else AUTO_TILE, colorlist=items).lower()
     if not chosen:
         return

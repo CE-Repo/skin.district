@@ -89,17 +89,21 @@ PICK_DEFAULT = 'default'  # pick_colour: the button for the defaults
 
 def pick_colour(prefix, *args, **kwargs):
     """Kodi's colour picker. prefix: the skin settings of the colour (district.<...>); the dialog shows the slider for its transparency
-    by it, if it has one (DialogColorPicker.xml, Dlg_PickSliders). Empty: cancelled; PICK_DEFAULT: colour and transparency back to
-    their defaults."""
+    by it, if it has one, and a preview (DialogColorPicker.xml, Dlg_PickSliders, Dlg_PickPreview). Empty: cancelled; PICK_DEFAULT:
+    colour and transparency back to their defaults."""
     home = xbmcgui.Window(10000)
-    home.setProperty('district.pick', prefix[len('district.'):].rstrip('.'))
+    name = prefix[len('district.'):].rstrip('.')
+    home.setProperty('district.pick', name)
+    for part, value in zip(('set', 'kind'), name.partition('.')[::2]):  # own.btn: own and btn, a background: only its name
+        home.setProperty('district.pick.' + part, value)
     home.clearProperty('district.pick.default')
     try:
         chosen = xbmcgui.Dialog().colorpicker(*args, **kwargs)
         return PICK_DEFAULT if home.getProperty('district.pick.default') else chosen
     finally:
         home.clearProperty('district.pick.default')
-        home.clearProperty('district.pick')
+        for part in ('', '.set', '.kind'):
+            home.clearProperty('district.pick' + part)
 
 
 def skin_string(name):

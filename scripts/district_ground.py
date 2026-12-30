@@ -283,6 +283,18 @@ def ask(prefix=BG_PREFIX):
         xbmcgui.Dialog().ok(loc(TITLES[prefix]), loc(31190))
 
 
+def tile(name, value, colour, prefix):
+    """An item of the picker and what its preview needs (Includes_Settings.xml, Dlg_PickPreview)."""
+    item = xbmcgui.ListItem(name, value, offscreen=True)
+    if prefix == BG_PREFIX:
+        tokens = derive(colour)
+        shown = {token: tokens[token] for token in ('ground', 'glow', 'glow2')}
+    else:
+        shown = {'solid': osd_tokens(colour)['osdsolid']}
+    item.setProperties(dict(shown, accent=accent_of(colour)))
+    return item
+
+
 def pick(prefix=BG_PREFIX):
     """Kodi's colour picker with the tiles; the first tile types a HEX colour."""
     if not hasattr(xbmcgui.Dialog, 'colorpicker'):
@@ -295,11 +307,11 @@ def pick(prefix=BG_PREFIX):
     known = {rgb: name for name, rgb in reversed(tiles)}
     tiles[0] = ('%s %s' % (tiles[0][0], loc(31185)), tiles[0][1])  # the default
     hex_tile = ('ff' + colour) if colour not in known else HEX_TILE_EMPTY
-    items = [xbmcgui.ListItem(loc(31184), hex_tile, offscreen=True)]
-    items += [xbmcgui.ListItem(name, 'ff' + rgb, offscreen=True) for name, rgb in tiles]
+    items = [tile(loc(31184), hex_tile, colour, prefix)]
+    items += [tile(name, 'ff' + rgb, rgb, prefix) for name, rgb in tiles]
     selected = ('ff' + colour) if colour in known else hex_tile
     if prefix in AUTOMATIC:  # after the default
-        items.insert(2, xbmcgui.ListItem(loc(31972), AUTO_TILE, offscreen=True))
+        items.insert(2, tile(loc(31972), AUTO_TILE, BLACK, prefix))
         if skin_string(prefix + 'colour') == AUTO:
             selected = AUTO_TILE
     chosen = pick_colour(prefix, loc(TITLES[prefix]), selected, colorlist=items)
