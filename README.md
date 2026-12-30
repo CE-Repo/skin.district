@@ -46,6 +46,7 @@ After uninstalling, delete `userdata/keymaps/district_playnext.xml`: the keymap 
   `python3 scripts/district_labelsgen.py 1080i/Includes_PythonLabels.xml`.
 - After changing the Python code that runs in the background, raise `REV` in `scripts/district_host.py` and the same number in `DS_PyHostDown` (`1080i/Includes_District.xml`).
 - The surface, raised and accent colours of `colors/defaults.xml` are repeated in `1080i/Includes_District.xml`; change both.
+- The pictures are packed in `media/Textures.xbt` (format version 2, read by Kodi 21 and 22); the paths under `media/` named here are paths in that file. The single pictures are in the history: `git checkout 1646c34 -- media`. To change one, unpack the file or get them from there, then pack all of them again with the TexturePacker of Kodi 21, without `-dupecheck` (it mixes up pictures of different sizes) and with palette PNGs converted to RGBA first (it swaps red and blue in some of them).
 - Textures named `*_2x.png` are shown at half size (`DS_Half`) to stay sharp at 4K. Inside lists, use the normal ones: Kodi would cut them off.
 
 ## License
