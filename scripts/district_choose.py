@@ -77,14 +77,14 @@ ROWS = {
     # Video OSD
     '9530': (31764, seconds('district.osdhide', '5', 'off', '3', '5', '10')),
     '9573': (31992, ground('district.osd.ground')),
-    '9501': (31030, title('district.osd')),
+    '9501': (31378, title('district.osd')),
     '9566': (31159, corner('district.osd.corner')),
     '9567': (31174, end_time('district.osd.time')),
     '9592': (31428, [(31431, {'district.osd.badgesup': True}), (31432, {'district.osd.badgesup': False})]),
     '9593': (31516, side('district.osd.badgealign')),
     '9594': (31601, [(31612, {'district.osd.badgesjoin': False}), (31613, {'district.osd.badgesjoin': True})]),
     # seek bar
-    '9570': (31030, title('district.seek')),
+    '9570': (31378, title('district.seek')),
     '9599': (31992, ground('district.seek.ground')),
     '9574': (31159, corner('district.seek.corner')),
     '9575': (31174, end_time('district.seek.time')),
@@ -92,7 +92,7 @@ ROWS = {
     # Music OSD
     '9577': (31764, seconds('district.mosd.hide', '5', 'off', '3', '5', '10')),
     '9560': (31992, ground('district.mosd.ground')),
-    '9578': (31030, [(S_TEXT, {'district.mosd.title': ''}), (S_LOGO, {'district.mosd.title': 'logo'}),
+    '9578': (31378, [(S_TEXT, {'district.mosd.title': ''}), (S_LOGO, {'district.mosd.title': 'logo'}),
                      (S_NOTHING, {'district.mosd.title': 'none'})]),
     '9580': (31159, corner('district.mosd.corner')),
     '9581': (31174, end_time('district.mosd.time')),
