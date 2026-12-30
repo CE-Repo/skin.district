@@ -25,7 +25,7 @@ CLEAR = ('btn', 'btnoff', 'icon', 'badge', 'ring', 'mark', 'nav')  # those with 
 PREFIXES = {'own': 'district.own.', 'osd': 'district.osdown.', 'mosd': 'district.mosdown.', 'seek': 'district.seekown.'}
 GROUPS = {'osd': 31146, 'mosd': 31235, 'seek': 31189}
 # the colours each of them offers. own: also those the page no longer shows, as a colour chosen before still applies
-OFFERED = {'own': tuple(KEYS), 'osd': tuple(key for key in KEYS if key != 'nav'),
+OFFERED = {'own': tuple(KEYS), 'osd': tuple(key for key in KEYS if key not in ('mark', 'nav')),
            'mosd': ('btn', 'btntext', 'btnoff', 'icon', 'badge', 'bar', 'accent', 'text'), 'seek': ('icon', 'badge', 'bar', 'text')}
 SPLIT = 'district.defaults8'
 PARTS = ('', '.name', '.text', '.on')
