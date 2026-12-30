@@ -25,7 +25,7 @@ if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import district_accent  # noqa: E402
 from district_accent import clean, hls_hex, luminance  # noqa: E402
-from district_common import batch, builtin, loc, pick_colour, skin_string  # noqa: E402
+from district_common import PICK_DEFAULT, batch, builtin, loc, pick_colour, skin_string  # noqa: E402
 from district_filmcolour import from_lch, lab, lab_hex, lch  # noqa: E402
 
 # bump when the derivation changes: Startup.xml then derives a stored global colour again
@@ -304,6 +304,13 @@ def pick(prefix=BG_PREFIX):
             selected = AUTO_TILE
     chosen = pick_colour(prefix, loc(TITLES[prefix]), selected, colorlist=items)
     if not chosen:
+        return
+    if chosen == PICK_DEFAULT:
+        with batch():
+            reset(prefix)
+            for key, target in TARGETS.items():
+                if target == prefix and skin_string('district.%s.clear' % key):
+                    builtin('Skin.Reset(district.%s.clear)' % key)
         return
     chosen = chosen.lower()
     if chosen == AUTO_TILE:

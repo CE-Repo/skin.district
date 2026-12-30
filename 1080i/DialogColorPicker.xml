@@ -142,14 +142,25 @@
 				<height>200</height>
 				<orientation>vertical</orientation>
 				<itemgap>12</itemgap>
-				<onup condition="Control.IsVisible(9100)">SetFocus(9100)</onup>
-				<ondown condition="Control.IsVisible(9100)">SetFocus(9100)</ondown>
+				<!-- the slider (Dlg_PickSliders), without a condition: Kodi checks it while it loads the list, before there is a slider, and
+				     would lead the last button back to the first. Without a slider the focus stays -->
+				<onup>9100</onup>
+				<ondown>9100</ondown>
 				<onleft>6</onleft>
 				<onright>6</onright>
 				<include content="DS_DialogButton">
 					<param name="id" value="7"/>
 					<param name="width" value="280"/>
 					<param name="label" value="$LOCALIZE[222]"/>
+				</include>
+				<!-- only for a colour of the skin's: pick_colour (district_common.py) sees the property once the dialog is closed -->
+				<include content="DS_DialogButton">
+					<param name="id" value="8"/>
+					<param name="width" value="280"/>
+					<param name="label" value="$LOCALIZE[31655]"/>
+					<param name="onclick" value="SetProperty(district.pick.default,1,home)"/>
+					<param name="onclick2" value="SendClick(7)"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(district.pick))"/>
 				</include>
 			</control>
 			<include>Dlg_PickSliders</include>

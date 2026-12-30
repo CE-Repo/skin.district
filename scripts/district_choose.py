@@ -100,7 +100,8 @@ ROWS = {
     '9580': (31159, corner('district.mosd.corner')),
     '9581': (31174, end_time('district.mosd.time')),
     # tiles: icons of the ratings, runtime and year of the badges
-    '9621': (31876, [(31882, {'district.ratings.color': True}), (31881, {'district.ratings.color': False})]),
+    '9610': ((31876, 31878), [(31882, {'district.osd.ratings.color': True}), (31881, {'district.osd.ratings.color': False})]),
+    '9621': ((31876, 31877), [(31882, {'district.ratings.color': True}), (31881, {'district.ratings.color': False})]),
     '9652': (31134, [(31418, {'district.runtime.minutes': False}), (31419, {'district.runtime.minutes': True})]),
     '9653': (31136, [(31157, {'district.pill.yearonly': False}), (31156, {'district.pill.yearonly': True})]),
 }
@@ -138,10 +139,11 @@ def store(values):
 
 def choose(row):
     heading, options = ROWS[row]
+    heading = ': '.join(loc(part) for part in heading) if isinstance(heading, tuple) else loc(heading)
     now = chosen(row)
     if now < 0:
         now = default(row)
-    choice = xbmcgui.Dialog().select(loc(heading), [text(label) for label, _values in options], preselect=now)
+    choice = xbmcgui.Dialog().select(heading, [text(label) for label, _values in options], preselect=now)
     if choice < 0 or choice == now:
         return
     store(options[choice][1])

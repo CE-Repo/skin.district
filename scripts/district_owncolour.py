@@ -20,7 +20,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from district_accent import button_text, clean, contrast, hls_hex  # noqa: E402
-from district_common import builtin, loc, pick_colour, skin_string  # noqa: E402
+from district_common import PICK_DEFAULT, builtin, loc, pick_colour, skin_string  # noqa: E402
 from district_filmcolour import ACCENT_L, cusp, from_lch, lab, lab_hex, lch, max_chroma  # noqa: E402
 from district_ground import AUTO_TILE, FAMILIES, HEX_TILE_EMPTY, MUTED  # noqa: E402
 
@@ -137,7 +137,12 @@ def pick(key, group='own'):
     chosen = pick_colour(base, heading, 'ff' + colour if colour else AUTO_TILE, colorlist=items).lower()
     if not chosen:
         return
-    if chosen == AUTO_TILE:
+    if chosen == PICK_DEFAULT:
+        clear(base)
+        for name in clearness(group, key):
+            if skin_string(name):
+                builtin('Skin.Reset(%s)' % name)
+    elif chosen == AUTO_TILE:
         clear(base)
     elif chosen == hex_tile:
         ask(base, heading)

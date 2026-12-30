@@ -94,6 +94,7 @@ SWITCHES = {
             + ['district.clock.noday', 'district.clock.nodate', 'district.clock.noweather'],
     'inforows': hides('info') + hides('pinfo') + [PLACE_LAND % key for key in PLACE_FORMATS],
     'ratings': ['district.info.hide.ratings', 'district.home.hideratings', 'district.osd.hideratings', 'district.ratings.color',
+                'district.osd.ratings.color',
                 'district.rating.hide.top250'] + [rating_bool(key)[0] for key in RATING_DEFAULT],
     'hero': hides('pill') + hides('pill2') + ['district.hero.show.stars', 'district.runtime.minutes',
                                               'district.pill.yearonly'],
@@ -120,6 +121,9 @@ STRINGS = {
 }
 # switches that are on by default (Home.xml, district.defaults3)
 ON = {'weather': 'district.nosnow', 'hero': 'district.hero.hide.end'}
+# what Home.xml does once, noted here: after a reset of everything it would do it again at its next start, with what was chosen since then
+# (the OSDs would take over the new colours of the interface)
+ONCE = ['district.defaults%d' % n for n in (2, 3, 4, 5, 6, 8, 9)]
 
 
 def switched(name):
@@ -172,6 +176,8 @@ def reset_all():
             district_ground.reset(prefix)
         # Home.xml sets these at its next start; the skin settings are open now
         for name in ON.values():
+            builtin('Skin.SetBool(%s)' % name)
+        for name in ONCE:
             builtin('Skin.SetBool(%s)' % name)
         builtin('Skin.SetString(district.fanart.cycle,on)')
     builtin('ReloadSkin()')
