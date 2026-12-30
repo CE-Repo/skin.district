@@ -105,6 +105,8 @@ ROWS = {
     '9652': (31134, [(31418, {'district.runtime.minutes': False}), (31419, {'district.runtime.minutes': True})]),
     '9653': (31136, [(31157, {'district.pill.yearonly': False}), (31156, {'district.pill.yearonly': True})]),
 }
+# the backgrounds of the OSDs: with a preview (DialogSelect.xml, Dlg_SelectPreview), told by the same properties as the colour picker's
+PREVIEW = {'9573': 'osdown', '9560': 'mosdown', '9599': 'seekown'}
 # to be run after a choice
 AFTER = {'9546': 'RunScript(special://skin/scripts/district_spoiler.py)'}
 
@@ -143,7 +145,16 @@ def choose(row):
     now = chosen(row)
     if now < 0:
         now = default(row)
-    choice = xbmcgui.Dialog().select(heading, [text(label) for label, _values in options], preselect=now)
+    home = xbmcgui.Window(10000)
+    if row in PREVIEW:
+        home.setProperty('district.pick.set', PREVIEW[row])
+        home.setProperty('district.pick.kind', 'ground')
+    try:
+        choice = xbmcgui.Dialog().select(heading, [text(label) for label, _values in options], preselect=now)
+    finally:
+        if row in PREVIEW:
+            home.clearProperty('district.pick.set')
+            home.clearProperty('district.pick.kind')
     if choice < 0 or choice == now:
         return
     store(options[choice][1])
