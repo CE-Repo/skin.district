@@ -1434,9 +1434,11 @@
 	<!-- the buttons: always there (but for the row behind "More", 9100, in their place), or with "Always show the buttons" off
 	     (district.hero.nobuttons) only while they have the focus -->
 	<expression name="VidInfo_ButtonsShown">ControlGroup(9000).HasFocus() | [!Skin.HasSetting(district.hero.nobuttons) + !ControlGroup(9100).HasFocus()]</expression>
-	<!-- the first button (resume, play or browse, never two of them): with the focus, and open: also while the focus is in the rows -->
+	<!-- all the buttons with their words: the focus is on one of them (also while the row behind "More" takes their place, so that they
+	     stand there at once when it goes), else only the first one -->
+	<expression name="VidInfo_ButtonsOpen">ControlGroup(9000).HasFocus() | ControlGroup(9100).HasFocus()</expression>
+	<!-- the first button (resume, play or browse, never two of them) with the focus -->
 	<expression name="VidInfo_FirstLit">Control.HasFocus(9) | Control.HasFocus(8) | Control.HasFocus(9012)</expression>
-	<expression name="VidInfo_FirstOpen">$EXP[VidInfo_FirstLit] | [!ControlGroup(9000).HasFocus() + !ControlGroup(9100).HasFocus()]</expression>
 	<variable name="VidInfo_FirstWord">
 		<value condition="$EXP[VidView_IsFolderType]">$LOCALIZE[31670]</value>
 		<value condition="$EXP[VidInfo_ShowResume]">$LOCALIZE[31668]</value>
@@ -2268,7 +2270,7 @@
 					<usecontrolcoords>true</usecontrolcoords>
 					<include>Anim_TitleBtnLayer</include>
 					<visible>true</visible>
-					<include content="TitleBtn_Word"><param name="label" value="$LOCALIZE[31848]"/><param name="open" value="true"/></include>
+					<include content="TitleBtn_Word"><param name="label" value="$LOCALIZE[31848]"/></include>
 				</control>
 				<control type="grouplist">
 					<width>600</width>
@@ -2309,76 +2311,40 @@
 			<top>605</top>
 			<width>1284</width>
 			<height>101</height>
+			<!-- the buttons without the focus -->
 			<control type="grouplist">
+				<left>-1</left>
 				<width>1284</width>
 				<height>101</height>
 				<orientation>horizontal</orientation>
-				<itemgap>42</itemgap>
+				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="icon" value="$VAR[VidInfo_FirstIcon]"/><param name="on" value="true"/><param name="first" value="$EXP[VidInfo_FirstOpen]"/><param name="lit" value="$EXP[VidInfo_FirstLit]"/></include>
-				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="icon" value="district/icons/36/again.png"/><param name="on" value="[Control.HasFocus(9013)] | [Control.HasFocus(11) | Control.HasFocus(9016)] | [Control.HasFocus(9010)]"/><param name="lit" value="Control.HasFocus(9013)"/></include>
-				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="on" value="[Control.HasFocus(11) | Control.HasFocus(9016)] | [Control.HasFocus(9010)]"/><param name="lit" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
-				<include content="TitleBtn_Icon"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="on" value="[Control.HasFocus(9010)]"/><param name="lit" value="Control.HasFocus(9010)"/></include>
+				<include content="TitleBtn_Open"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="icon" value="$VAR[VidInfo_FirstIcon]"/><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="open" value="$EXP[VidInfo_ButtonsOpen]"/><param name="in" value="true"/><param name="first" value="$EXP[VidInfo_FirstLit] | ![$EXP[VidInfo_ButtonsOpen]]"/><param name="lit" value="$EXP[VidInfo_FirstLit]"/></include>
+				<include content="TitleBtn_Open"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="icon" value="district/icons/36/again.png"/><param name="label" value="$LOCALIZE[31413]"/><param name="open" value="$EXP[VidInfo_ButtonsOpen]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(9013)"/></include>
+				<include content="TitleBtn_Open"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="label" value="$LOCALIZE[31229]"/><param name="open" value="$EXP[VidInfo_ButtonsOpen]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
+				<include content="TitleBtn_Open"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="label" value="$LOCALIZE[31206]"/><param name="open" value="$EXP[VidInfo_ButtonsOpen]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(9010)"/></include>
 			</control>
+			<!-- the word of the first one alone, while the focus is in the rows -->
 			<control type="grouplist">
 				<width>1284</width>
 				<height>101</height>
 				<orientation>horizontal</orientation>
 				<itemgap>42</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include content="Anim_TitleBtnFade"><param name="on" value="$EXP[VidInfo_FirstOpen]"/><param name="delay" value="120"/></include>
-				<include content="TitleBtn_Word"><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="open" value="$EXP[VidInfo_FirstOpen]"/></include>
+				<include content="Anim_TitleBtnMix"><param name="on" value="![$EXP[VidInfo_ButtonsOpen]]"/></include>
+				<include content="TitleBtn_Word"><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
 			</control>
+			<!-- the word with the focus -->
 			<control type="grouplist">
 				<width>1284</width>
 				<height>101</height>
 				<orientation>horizontal</orientation>
 				<itemgap>42</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include content="Anim_TitleBtnFade"><param name="on" value="$EXP[VidInfo_FirstLit]"/><param name="delay" value="120"/></include>
-				<include content="TitleBtn_WordLit"><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="open" value="$EXP[VidInfo_FirstOpen]"/></include>
-				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="icon" value="district/icons/36/again.png"/><param name="open" value="$EXP[VidInfo_FirstLit]"/></include>
-				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="open" value="$EXP[VidInfo_FirstLit]"/></include>
-				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="open" value="$EXP[VidInfo_FirstLit]"/></include>
-			</control>
-			<control type="grouplist">
-				<width>1284</width>
-				<height>101</height>
-				<orientation>horizontal</orientation>
-				<itemgap>42</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include>Anim_TitleBtnLayer</include>
-				<visible>Control.HasFocus(9013)</visible>
-				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
-				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31413]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="open" value="Control.HasFocus(9013)"/></include>
-				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="icon" value="district/icons/36/clapper.png"/><param name="open" value="Control.HasFocus(9013)"/></include>
-				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="open" value="Control.HasFocus(9013)"/></include>
-			</control>
-			<control type="grouplist">
-				<width>1284</width>
-				<height>101</height>
-				<orientation>horizontal</orientation>
-				<itemgap>42</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include>Anim_TitleBtnLayer</include>
-				<visible>Control.HasFocus(11) | Control.HasFocus(9016)</visible>
-				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
-				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/></include>
-				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31229]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="open" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
-				<include content="TitleBtn_Next"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="icon" value="district/icons/36/more.png"/><param name="open" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
-			</control>
-			<control type="grouplist">
-				<width>1284</width>
-				<height>101</height>
-				<orientation>horizontal</orientation>
-				<itemgap>42</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<include>Anim_TitleBtnLayer</include>
-				<visible>Control.HasFocus(9010)</visible>
-				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/></include>
-				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/></include>
-				<include content="TitleBtn_Gap"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/></include>
-				<include content="TitleBtn_WordLit"><param name="label" value="$LOCALIZE[31206]"/><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="open" value="Control.HasFocus(9010)"/></include>
+				<include content="TitleBtn_OpenLit"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume] | $EXP[VidInfo_ShowPlay] | $EXP[VidView_IsFolderType]]"/><param name="label" value="$VAR[VidInfo_FirstWord]"/><param name="in" value="true"/><param name="lit" value="$EXP[VidInfo_FirstLit]"/></include>
+				<include content="TitleBtn_OpenLit"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowResume]]"/><param name="label" value="$LOCALIZE[31413]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(9013)"/></include>
+				<include content="TitleBtn_OpenLit"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + [$EXP[VidInfo_ShowTrailer] | [$EXP[DS_TMDbH] + $EXP[VidInfo_ShowTmdbTrailer]]]"/><param name="label" value="$LOCALIZE[31229]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(11) | Control.HasFocus(9016)"/></include>
+				<include content="TitleBtn_OpenLit"><param name="visible" value="![$EXP[VidInfo_IsPlaying]] + !$EXP[VidInfo_IsPerson]"/><param name="label" value="$LOCALIZE[31206]"/><param name="in" value="$EXP[VidInfo_ButtonsOpen]"/><param name="lit" value="Control.HasFocus(9010)"/></include>
 			</control>
 		</control>
 		<control type="grouplist" id="9000">
