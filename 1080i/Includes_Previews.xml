@@ -1,0 +1,641 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The previews of the skin settings beside a list of options (script-district-choose.xml, opened by scripts/district_choose.py): the screen at 50 %.
+     What they show goes by the entry in focus in the list (50) and by the other settings. Which one: Dlg_ChoosePreview, at the end.
+     The pictures (media/district/pv_*) are drawn for them -->
+<includes>
+	<include name="Dlg_PvPlace">
+		<left>480</left>
+		<top>dialog_content_top</top>
+		<width>960</width>
+		<height>540</height>
+	</include>
+	<!-- a line, a button, a card in outline -->
+	<include name="Dlg_PvBit">
+		<param name="h">12</param>
+		<param name="tex">district/track_12.png</param>
+		<param name="border">6,0,6,0</param>
+		<param name="colour">2bffffff</param>
+		<param name="on">true</param>
+		<definition>
+			<control type="image">
+				<left>$PARAM[x]</left>
+				<top>$PARAM[y]</top>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<texture border="$PARAM[border]" colordiffuse="$PARAM[colour]">$PARAM[tex]</texture>
+				<visible>$PARAM[on]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- the title of a film in text or as its clearlogo -->
+	<include name="Dlg_PvTitle">
+		<param name="x">0</param>
+		<param name="y">0</param>
+		<param name="w">340</param>
+		<param name="h">64</param>
+		<param name="label">District</param>
+		<param name="font">title_45</param>
+		<param name="ink">$VAR[DS_Ink]</param>
+		<param name="text">true</param>
+		<param name="logo">false</param>
+		<definition>
+			<control type="label">
+				<left>$PARAM[x]</left>
+				<top>$PARAM[y]</top>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<aligny>center</aligny>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[ink]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[text]</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[x]</left>
+				<top>$PARAM[y]</top>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<aspectratio align="left" aligny="center">keep</aspectratio>
+				<texture>district/pv_logo.png</texture>
+				<visible>$PARAM[logo]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- a film under an OSD, in the colour and with the transparency set for it. shape: district/pv_<shape>_<background>.png, white with the
+	     background in its alpha, at the places of DSOSD_Veil and DSOSD_Card (the soft edge three
+	     times as high, else it could hardly be told from the hard one); music as video. clear: the setting of the transparency.
+	     on1-4: when which background shows -->
+	<include name="Dlg_PvGrounds">
+		<param name="on1">Integer.IsEqual(Container(50).CurrentItem,1)</param>
+		<param name="on2">Integer.IsEqual(Container(50).CurrentItem,2)</param>
+		<param name="on3">Integer.IsEqual(Container(50).CurrentItem,3)</param>
+		<param name="on4">Integer.IsEqual(Container(50).CurrentItem,4)</param>
+		<definition>
+			<control type="group">
+				<include>Dlg_PvPlace</include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture diffuse="district/pv_mask.png">district/pv_film.jpg</texture>
+				</control>
+			</control>
+			<control type="group">
+				<include>Dlg_PvPlace</include>
+				<include content="DSOSD_GradClear"><param name="name" value="$PARAM[clear]"/></include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture colordiffuse="$VAR[Dlg_PvBase]">district/pv_$PARAM[shape]_gradient.png</texture>
+					<visible>$PARAM[on1]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture colordiffuse="$VAR[Dlg_PvBase]">district/pv_$PARAM[shape]_full.png</texture>
+					<visible>$PARAM[on2]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture colordiffuse="$VAR[Dlg_PvBase]">district/pv_$PARAM[shape]_soft.png</texture>
+					<visible>$PARAM[on3]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture colordiffuse="$VAR[Dlg_PvBase]">district/pv_$PARAM[shape]_card.png</texture>
+					<visible>$PARAM[on4]</visible>
+				</control>
+			</control>
+			<!-- a group of its own: Kodi looks for nested only directly in it -->
+			<control type="group">
+				<include>Dlg_PvPlace</include>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<!-- what stands in it. art: the width of the poster or cover, x: what stands beside it; without a title the lines take its place -->
+	<include name="Dlg_PvOsdParts">
+		<param name="label">$LOCALIZE[31378]</param>
+		<param name="font">ui_30_semibold</param>
+		<param name="text">true</param>
+		<param name="logo">false</param>
+		<param name="none">false</param>
+		<definition>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="284"/><param name="w" value="$PARAM[art]"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/></include>
+			<include content="Dlg_PvTitle">
+				<param name="x" value="$PARAM[x]"/>
+				<param name="y" value="278"/>
+				<param name="w" value="300"/>
+				<param name="h" value="56"/>
+				<param name="ink" value="$VAR[Dlg_PvInk]"/>
+				<param name="label" value="$PARAM[label]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="text" value="$PARAM[text]"/>
+				<param name="logo" value="$PARAM[logo]"/>
+			</include>
+			<control type="group">
+				<animation effect="slide" end="0,-56" time="0" condition="$PARAM[none]">Conditional</animation>
+				<include content="Dlg_PvBit"><param name="x" value="$PARAM[x]"/><param name="y" value="354"/><param name="w" value="420"/></include>
+				<include content="Dlg_PvBit"><param name="x" value="$PARAM[x]"/><param name="y" value="382"/><param name="w" value="300"/></include>
+			</control>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="456"/><param name="w" value="880"/><param name="colour" value="2bffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="456"/><param name="w" value="540"/><param name="colour" value="$VAR[Dlg_PvBase]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="456"/><param name="w" value="540"/><param name="colour" value="$VAR[Dlg_PvLine]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="567"/><param name="y" value="449"/><param name="w" value="26"/><param name="h" value="26"/><param name="tex" value="district/circle_24.png"/><param name="border" value="0"/><param name="colour" value="$VAR[Dlg_PvLineKnob]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="369"/><param name="y" value="488"/><param name="w" value="32"/><param name="h" value="32"/><param name="tex" value="district/circle_24.png"/><param name="border" value="0"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="417"/><param name="y" value="488"/><param name="w" value="32"/><param name="h" value="32"/><param name="tex" value="district/circle_24.png"/><param name="border" value="0"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="465"/><param name="y" value="488"/><param name="w" value="32"/><param name="h" value="32"/><param name="tex" value="district/circle_24.png"/><param name="border" value="0"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="513"/><param name="y" value="488"/><param name="w" value="32"/><param name="h" value="32"/><param name="tex" value="district/circle_24.png"/><param name="border" value="0"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="561"/><param name="y" value="488"/><param name="w" value="32"/><param name="h" value="32"/><param name="tex" value="district/circle_24.png"/><param name="border" value="0"/></include>
+		</definition>
+	</include>
+	<include name="Dlg_PvSeekParts">
+		<param name="label">$LOCALIZE[31378]</param>
+		<param name="font">ui_30_semibold</param>
+		<param name="text">true</param>
+		<param name="logo">false</param>
+		<param name="none">false</param>
+		<param name="plot">false</param>
+		<definition>
+			<include content="Dlg_PvTitle">
+				<param name="x" value="40"/>
+				<param name="y" value="410"/>
+				<param name="w" value="190"/>
+				<param name="h" value="56"/>
+				<param name="ink" value="$VAR[Dlg_PvInk]"/>
+				<param name="label" value="$PARAM[label]"/>
+				<param name="font" value="$PARAM[font]"/>
+				<param name="text" value="$PARAM[text]"/>
+				<param name="logo" value="$PARAM[logo]"/>
+			</include>
+			<include content="Dlg_PvBit"><param name="x" value="258"/><param name="y" value="418"/><param name="w" value="662"/><param name="on" value="$PARAM[plot] + ![$PARAM[none]]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="258"/><param name="y" value="444"/><param name="w" value="460"/><param name="on" value="$PARAM[plot] + ![$PARAM[none]]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="418"/><param name="w" value="880"/><param name="on" value="$PARAM[none]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="444"/><param name="w" value="600"/><param name="on" value="$PARAM[none]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="478"/><param name="w" value="880"/><param name="colour" value="2bffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="478"/><param name="w" value="540"/><param name="colour" value="$VAR[Dlg_PvBase]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="478"/><param name="w" value="540"/><param name="colour" value="$VAR[Dlg_PvLine]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="567"/><param name="y" value="471"/><param name="w" value="26"/><param name="h" value="26"/><param name="tex" value="district/circle_24.png"/><param name="border" value="0"/><param name="colour" value="$VAR[Dlg_PvLineKnob]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="506"/><param name="w" value="80"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="840"/><param name="y" value="506"/><param name="w" value="80"/></include>
+		</definition>
+	</include>
+	<!-- a page with a fanart, as Includes_BlurBackground.xml: its colours over the whole screen, the picture in the size of on1-4 (small, large,
+	     extra large, full screen), the shade. plain: full screen without soft edges; on Home it has them unless both of its sizes are full -->
+	<include name="Dlg_PvFanart">
+		<param name="on1">Integer.IsEqual(Container(50).CurrentItem,1)</param>
+		<param name="on2">Integer.IsEqual(Container(50).CurrentItem,2)</param>
+		<param name="on3">Integer.IsEqual(Container(50).CurrentItem,3)</param>
+		<param name="on4">Integer.IsEqual(Container(50).CurrentItem,4)</param>
+		<param name="plain">true</param>
+		<definition>
+			<control type="group">
+				<include>Dlg_PvPlace</include>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture diffuse="district/pv_mask.png" colordiffuse="ff000000">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture diffuse="district/pv_mask.png">district/pv_film_blur.jpg</texture>
+					<visible>!$EXP[DS_NoAmbient]</visible>
+				</control>
+				<control type="image">
+					<left>320</left>
+					<top>0</top>
+					<width>640</width>
+					<height>360</height>
+					<texture diffuse="district/pv_art_small.png">district/pv_film.jpg</texture>
+					<visible>$PARAM[on1]</visible>
+				</control>
+				<control type="image">
+					<left>240</left>
+					<top>0</top>
+					<width>720</width>
+					<height>405</height>
+					<texture diffuse="district/pv_art_large.png">district/pv_film.jpg</texture>
+					<visible>$PARAM[on2]</visible>
+				</control>
+				<control type="image">
+					<left>160</left>
+					<top>0</top>
+					<width>800</width>
+					<height>450</height>
+					<texture diffuse="district/pv_art_xl.png">district/pv_film.jpg</texture>
+					<visible>$PARAM[on3]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture diffuse="district/pv_art_full.png">district/pv_film.jpg</texture>
+					<visible>[$PARAM[on4]] + ![$PARAM[plain]]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture diffuse="district/pv_mask.png">district/pv_film.jpg</texture>
+					<visible>[$PARAM[on4]] + [$PARAM[plain]]</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>960</width>
+					<height>540</height>
+					<texture diffuse="district/pv_mask.png" colordiffuse="ff000000">district/pv_shade.png</texture>
+				</control>
+			</control>
+			<control type="group">
+				<include>Dlg_PvPlace</include>
+				<nested/>
+			</control>
+		</definition>
+	</include>
+	<!-- title, badges and plot -->
+	<include name="Dlg_PvLines">
+		<param name="x">40</param>
+		<param name="y">40</param>
+		<param name="text">Skin.HasSetting(district.title.text)</param>
+		<param name="logo">!Skin.HasSetting(district.title.text)</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[x]</left>
+				<top>$PARAM[y]</top>
+				<include content="Dlg_PvTitle">
+					<param name="text" value="$PARAM[text]"/>
+					<param name="logo" value="$PARAM[logo]"/>
+				</include>
+				<include content="Dlg_PvBit"><param name="x" value="0"/><param name="y" value="86"/><param name="w" value="78"/><param name="h" value="20"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/></include>
+				<include content="Dlg_PvBit"><param name="x" value="88"/><param name="y" value="86"/><param name="w" value="58"/><param name="h" value="20"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/></include>
+				<include content="Dlg_PvBit"><param name="x" value="156"/><param name="y" value="86"/><param name="w" value="98"/><param name="h" value="20"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/></include>
+				<include content="Dlg_PvBit"><param name="x" value="0"/><param name="y" value="128"/><param name="w" value="400"/></include>
+				<include content="Dlg_PvBit"><param name="x" value="0"/><param name="y" value="153"/><param name="w" value="400"/></include>
+				<include content="Dlg_PvBit"><param name="x" value="0"/><param name="y" value="178"/><param name="w" value="260"/></include>
+			</control>
+		</definition>
+	</include>
+	<!-- Home with the focus on the spotlight -->
+	<include name="Dlg_PvSpot">
+		<param name="text">Skin.HasSetting(district.title.text)</param>
+		<param name="logo">!Skin.HasSetting(district.title.text)</param>
+		<definition>
+			<include content="Dlg_PvLines">
+				<param name="text" value="$PARAM[text]"/>
+				<param name="logo" value="$PARAM[logo]"/>
+			</include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="262"/><param name="w" value="112"/><param name="h" value="40"/><param name="tex" value="district/card16.png"/><param name="border" value="20"/><param name="colour" value="d9ffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="164"/><param name="y" value="262"/><param name="w" value="74"/><param name="h" value="40"/><param name="tex" value="district/card16.png"/><param name="border" value="20"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="250"/><param name="y" value="262"/><param name="w" value="90"/><param name="h" value="40"/><param name="tex" value="district/card16.png"/><param name="border" value="20"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="334"/><param name="w" value="150"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="151"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="262"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="373"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="484"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="595"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="706"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="817"/><param name="y" value="362"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+		</definition>
+	</include>
+	<!-- Home with the focus in the rows -->
+	<include name="Dlg_PvRows">
+		<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="32"/><param name="w" value="66"/><param name="colour" value="8cffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="126"/><param name="y" value="32"/><param name="w" value="66"/><param name="colour" value="2bffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="212"/><param name="y" value="32"/><param name="w" value="66"/><param name="colour" value="2bffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="298"/><param name="y" value="32"/><param name="w" value="66"/><param name="colour" value="2bffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="384"/><param name="y" value="32"/><param name="w" value="66"/><param name="colour" value="2bffffff"/></include>
+		<include content="Dlg_PvLines">
+			<param name="y" value="66"/>
+		</include>
+		<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="300"/><param name="w" value="150"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="40"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="8cffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="151"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="262"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="373"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="484"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="595"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="706"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="817"/><param name="y" value="328"/><param name="w" value="98"/><param name="h" value="147"/><param name="tex" value="district/badge_32.png"/><param name="border" value="9"/><param name="colour" value="1fffffff"/></include>
+	</include>
+	<!-- an info page with its cast -->
+	<include name="Dlg_PvInfo">
+		<include content="Dlg_PvLines">
+			<param name="x" value="60"/>
+		</include>
+		<include content="Dlg_PvBit"><param name="x" value="60"/><param name="y" value="262"/><param name="w" value="112"/><param name="h" value="40"/><param name="tex" value="district/card16.png"/><param name="border" value="20"/><param name="colour" value="d9ffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="184"/><param name="y" value="262"/><param name="w" value="74"/><param name="h" value="40"/><param name="tex" value="district/card16.png"/><param name="border" value="20"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="270"/><param name="y" value="262"/><param name="w" value="90"/><param name="h" value="40"/><param name="tex" value="district/card16.png"/><param name="border" value="20"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="60"/><param name="y" value="334"/><param name="w" value="150"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="60"/><param name="y" value="366"/><param name="w" value="112"/><param name="h" value="112"/><param name="tex" value="district/mask_circle_150.png"/><param name="border" value="0"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="205"/><param name="y" value="366"/><param name="w" value="112"/><param name="h" value="112"/><param name="tex" value="district/mask_circle_150.png"/><param name="border" value="0"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="350"/><param name="y" value="366"/><param name="w" value="112"/><param name="h" value="112"/><param name="tex" value="district/mask_circle_150.png"/><param name="border" value="0"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="495"/><param name="y" value="366"/><param name="w" value="112"/><param name="h" value="112"/><param name="tex" value="district/mask_circle_150.png"/><param name="border" value="0"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="640"/><param name="y" value="366"/><param name="w" value="112"/><param name="h" value="112"/><param name="tex" value="district/mask_circle_150.png"/><param name="border" value="0"/><param name="colour" value="1fffffff"/></include>
+		<include content="Dlg_PvBit"><param name="x" value="785"/><param name="y" value="366"/><param name="w" value="112"/><param name="h" value="112"/><param name="tex" value="district/mask_circle_150.png"/><param name="border" value="0"/><param name="colour" value="1fffffff"/></include>
+	</include>
+	<!-- the markers of a film not watched yet, started and watched (DS_WatchedMarkers) -->
+	<include name="Dlg_PvMarkers">
+		<control type="group">
+			<include>Dlg_PvPlace</include>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>960</width>
+				<height>540</height>
+				<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+			</control>
+			<control type="group">
+				<left>60</left>
+				<top>50</top>
+				<width>240</width>
+				<height>440</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>240</width>
+					<height>360</height>
+					<texture diffuse="district/mask_poster_info_220x330.png">district/pv_poster_1.jpg</texture>
+				</control>
+				<!-- larger than on the cards, from the corner -->
+				<control type="group">
+					<animation effect="zoom" start="140" end="140" center="240,0" time="0" condition="true">Conditional</animation>
+					<include content="DS_Ring">
+						<param name="visible" value="Integer.IsEqual(Container(50).CurrentItem,2) | Integer.IsEqual(Container(50).CurrentItem,4)"/>
+						<param name="face" value=""/>
+						<param name="done" value="false"/>
+						<control type="image">
+							<left>10.5</left>
+							<top>10.5</top>
+							<width>14</width>
+							<height>14</height>
+							<colordiffuse>$VAR[DS_CardAccent]</colordiffuse>
+							<texture>district/circle_12.png</texture>
+						</control>
+					</include>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>384</top>
+					<width>240</width>
+					<height>40</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$LOCALIZE[31691]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>360</left>
+				<top>50</top>
+				<width>240</width>
+				<height>440</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>240</width>
+					<height>360</height>
+					<texture diffuse="district/mask_poster_info_220x330.png">district/pv_poster_2.jpg</texture>
+				</control>
+				<!-- larger than on the cards, from the corner -->
+				<control type="group">
+					<animation effect="zoom" start="140" end="140" center="240,0" time="0" condition="true">Conditional</animation>
+					<include content="DS_Ring">
+						<param name="visible" value="!Integer.IsEqual(Container(50).CurrentItem,1)"/>
+						<param name="face" value="district/ring/arc_50.png"/>
+						<param name="done" value="false"/>
+					</include>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>384</top>
+					<width>240</width>
+					<height>40</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$LOCALIZE[31690]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>660</left>
+				<top>50</top>
+				<width>240</width>
+				<height>440</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>240</width>
+					<height>360</height>
+					<texture diffuse="district/mask_poster_info_220x330.png">district/pv_poster_3.jpg</texture>
+				</control>
+				<!-- larger than on the cards, from the corner -->
+				<control type="group">
+					<animation effect="zoom" start="140" end="140" center="240,0" time="0" condition="true">Conditional</animation>
+					<include content="DS_Ring">
+						<param name="visible" value="Integer.IsEqual(Container(50).CurrentItem,3) | Integer.IsEqual(Container(50).CurrentItem,4)"/>
+						<param name="face" value="district/ring/track.png"/>
+						<param name="done" value="true"/>
+					</include>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>384</top>
+					<width>240</width>
+					<height>40</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>ui_26_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$LOCALIZE[31301]</label>
+				</control>
+			</control>
+		</control>
+	</include>
+	<!-- an episode not watched yet, its plot and picture with or without spoilers. 20370: what Kodi puts instead of the plot -->
+	<include name="Dlg_PvSpoiler">
+		<control type="group">
+			<include>Dlg_PvPlace</include>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>960</width>
+				<height>540</height>
+				<texture border="20" colordiffuse="$VAR[DS_BtnGlass]">district/card16.png</texture>
+			</control>
+			<control type="image">
+				<left>36</left>
+				<top>122</top>
+				<width>528</width>
+				<height>297</height>
+				<texture diffuse="district/mask_land_421x237.png">district/pv_episode.jpg</texture>
+				<visible>![Integer.IsEqual(Container(50).CurrentItem,3) | Integer.IsEqual(Container(50).CurrentItem,4)]</visible>
+			</control>
+			<control type="image">
+				<left>36</left>
+				<top>122</top>
+				<width>528</width>
+				<height>297</height>
+				<texture diffuse="district/mask_land_421x237.png">district/pv_episode_blur.jpg</texture>
+				<visible>[Integer.IsEqual(Container(50).CurrentItem,3) | Integer.IsEqual(Container(50).CurrentItem,4)]</visible>
+			</control>
+			<control type="label">
+				<left>604</left>
+				<top>132</top>
+				<width>320</width>
+				<height>44</height>
+				<aligny>center</aligny>
+				<font>ui_30_semibold</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$LOCALIZE[31691]</label>
+			</control>
+			<include content="Dlg_PvBit"><param name="x" value="604"/><param name="y" value="204"/><param name="w" value="320"/><param name="on" value="![Integer.IsEqual(Container(50).CurrentItem,2) | Integer.IsEqual(Container(50).CurrentItem,4)]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="604"/><param name="y" value="234"/><param name="w" value="320"/><param name="on" value="![Integer.IsEqual(Container(50).CurrentItem,2) | Integer.IsEqual(Container(50).CurrentItem,4)]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="604"/><param name="y" value="264"/><param name="w" value="320"/><param name="on" value="![Integer.IsEqual(Container(50).CurrentItem,2) | Integer.IsEqual(Container(50).CurrentItem,4)]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="604"/><param name="y" value="294"/><param name="w" value="320"/><param name="on" value="![Integer.IsEqual(Container(50).CurrentItem,2) | Integer.IsEqual(Container(50).CurrentItem,4)]"/></include>
+			<include content="Dlg_PvBit"><param name="x" value="604"/><param name="y" value="324"/><param name="w" value="200"/><param name="on" value="![Integer.IsEqual(Container(50).CurrentItem,2) | Integer.IsEqual(Container(50).CurrentItem,4)]"/></include>
+			<control type="textbox">
+				<left>604</left>
+				<top>192</top>
+				<width>320</width>
+				<height>160</height>
+				<font>ui_22</font>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$LOCALIZE[20370]</label>
+				<visible>[Integer.IsEqual(Container(50).CurrentItem,2) | Integer.IsEqual(Container(50).CurrentItem,4)]</visible>
+			</control>
+		</control>
+	</include>
+	<!-- the one of the list that is open: the number of its row in the settings (PREVIEW, district_choose.py) -->
+	<include name="Dlg_ChoosePreview">
+		<include content="Dlg_PvGrounds" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9573)">
+			<param name="shape" value="osd"/>
+			<param name="clear" value="district.osd.clear"/>
+			<include content="Dlg_PvOsdParts">
+				<param name="art" value="98"/>
+				<param name="x" value="154"/>
+			</include>
+		</include>
+		<include content="Dlg_PvGrounds" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9560)">
+			<param name="shape" value="osd"/>
+			<param name="clear" value="district.mosd.clear"/>
+			<include content="Dlg_PvOsdParts">
+				<param name="art" value="147"/>
+				<param name="x" value="203"/>
+			</include>
+		</include>
+		<include content="Dlg_PvGrounds" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9599)">
+			<param name="shape" value="seek"/>
+			<param name="clear" value="district.seek.clear"/>
+			<include>Dlg_PvSeekParts</include>
+		</include>
+		<include content="Dlg_PvGrounds" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9501)">
+			<param name="shape" value="osd"/>
+			<param name="clear" value="district.osd.clear"/>
+			<param name="on1" value="String.IsEmpty(Skin.String(district.osd.ground))"/>
+			<param name="on2" value="String.IsEqual(Skin.String(district.osd.ground),full)"/>
+			<param name="on3" value="String.IsEqual(Skin.String(district.osd.ground),soft)"/>
+			<param name="on4" value="String.IsEqual(Skin.String(district.osd.ground),card)"/>
+			<include content="Dlg_PvOsdParts">
+				<param name="art" value="98"/>
+				<param name="x" value="154"/>
+				<param name="font" value="title_45"/>
+				<param name="label" value="District"/>
+				<param name="text" value="Integer.IsEqual(Container(50).CurrentItem,1)"/>
+				<param name="logo" value="Integer.IsEqual(Container(50).CurrentItem,2)"/>
+				<param name="none" value="Integer.IsEqual(Container(50).CurrentItem,3)"/>
+			</include>
+		</include>
+		<include content="Dlg_PvGrounds" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9578)">
+			<param name="shape" value="osd"/>
+			<param name="clear" value="district.mosd.clear"/>
+			<param name="on1" value="String.IsEmpty(Skin.String(district.mosd.ground))"/>
+			<param name="on2" value="String.IsEqual(Skin.String(district.mosd.ground),full)"/>
+			<param name="on3" value="String.IsEqual(Skin.String(district.mosd.ground),soft)"/>
+			<param name="on4" value="String.IsEqual(Skin.String(district.mosd.ground),card)"/>
+			<include content="Dlg_PvOsdParts">
+				<param name="art" value="147"/>
+				<param name="x" value="203"/>
+				<param name="font" value="title_45"/>
+				<param name="label" value="District"/>
+				<param name="text" value="Integer.IsEqual(Container(50).CurrentItem,1)"/>
+				<param name="logo" value="Integer.IsEqual(Container(50).CurrentItem,2)"/>
+				<param name="none" value="Integer.IsEqual(Container(50).CurrentItem,3)"/>
+			</include>
+		</include>
+		<include content="Dlg_PvGrounds" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9570)">
+			<param name="shape" value="seek"/>
+			<param name="clear" value="district.seek.clear"/>
+			<param name="on1" value="String.IsEmpty(Skin.String(district.seek.ground))"/>
+			<param name="on2" value="String.IsEqual(Skin.String(district.seek.ground),full)"/>
+			<param name="on3" value="String.IsEqual(Skin.String(district.seek.ground),soft)"/>
+			<param name="on4" value="String.IsEqual(Skin.String(district.seek.ground),card)"/>
+			<include content="Dlg_PvSeekParts">
+				<param name="plot" value="true"/>
+				<param name="font" value="display_40"/>
+				<param name="label" value="District"/>
+				<param name="text" value="Integer.IsEqual(Container(50).CurrentItem,1)"/>
+				<param name="logo" value="Integer.IsEqual(Container(50).CurrentItem,2)"/>
+				<param name="none" value="Integer.IsEqual(Container(50).CurrentItem,3)"/>
+			</include>
+		</include>
+		<include content="Dlg_PvFanart" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9525)">
+			<param name="plain" value="Skin.String(district.blurbg.size,FullScreen)"/>
+			<include>Dlg_PvSpot</include>
+		</include>
+		<include content="Dlg_PvFanart" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9524)">
+			<param name="plain" value="Skin.String(district.blurbg.spot,FullScreen)"/>
+			<include>Dlg_PvRows</include>
+		</include>
+		<include content="Dlg_PvFanart" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9529)">
+			<include>Dlg_PvInfo</include>
+		</include>
+		<include content="Dlg_PvFanart" condition="String.IsEqual(Window(Home).Property(district.pick.kind),9500)">
+			<param name="on1" value="[String.IsEmpty(Skin.String(district.blurbg.spot)) | Skin.String(district.blurbg.spot,Small)]"/>
+			<param name="on2" value="Skin.String(district.blurbg.spot,Large)"/>
+			<param name="on3" value="Skin.String(district.blurbg.spot,ExtraLarge)"/>
+			<param name="on4" value="Skin.String(district.blurbg.spot,FullScreen)"/>
+			<param name="plain" value="Skin.String(district.blurbg.size,FullScreen)"/>
+			<include content="Dlg_PvSpot">
+				<param name="text" value="Integer.IsEqual(Container(50).CurrentItem,1)"/>
+				<param name="logo" value="Integer.IsEqual(Container(50).CurrentItem,2)"/>
+			</include>
+		</include>
+		<include condition="String.IsEqual(Window(Home).Property(district.pick.kind),9521)">Dlg_PvMarkers</include>
+		<include condition="String.IsEqual(Window(Home).Property(district.pick.kind),9546)">Dlg_PvSpoiler</include>
+	</include>
+	<!-- the progress bar of an OSD and its knob; its other colours: Dlg_PvBase, Dlg_PvInk, Dlg_PvRgb (Includes_Settings.xml) -->
+	<variable name="Dlg_PvLine">
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Skin.String(district.osdown.bar))">59$INFO[Skin.String(district.osdown.bar)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Skin.String(district.mosdown.bar))">59$INFO[Skin.String(district.mosdown.bar)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),seekown) + !String.IsEmpty(Skin.String(district.seekown.bar))">59$INFO[Skin.String(district.seekown.bar)]</value>
+		<value>59$VAR[Dlg_PvRgb]</value>
+	</variable>
+	<variable name="Dlg_PvLineKnob">
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),osdown) + !String.IsEmpty(Skin.String(district.osdown.bar))">ff$INFO[Skin.String(district.osdown.bar)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),mosdown) + !String.IsEmpty(Skin.String(district.mosdown.bar))">ff$INFO[Skin.String(district.mosdown.bar)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(district.pick.set),seekown) + !String.IsEmpty(Skin.String(district.seekown.bar))">ff$INFO[Skin.String(district.seekown.bar)]</value>
+		<value>d_ink</value>
+	</variable>
+</includes>

@@ -105,8 +105,9 @@ ROWS = {
     '9652': (31134, [(31418, {'district.runtime.minutes': False}), (31419, {'district.runtime.minutes': True})]),
     '9653': (31136, [(31157, {'district.pill.yearonly': False}), (31156, {'district.pill.yearonly': True})]),
 }
-# the backgrounds of the OSDs: with a preview (DialogSelect.xml, Dlg_SelectPreview), told by the same properties as the colour picker's
-PREVIEW = {'9573': 'osdown', '9560': 'mosdown', '9599': 'seekown'}
+# the lists with a preview, in a dialog of their own (Choice); for an OSD the name of its colours, as the colour picker's
+PREVIEW = {'9573': 'osdown', '9560': 'mosdown', '9599': 'seekown', '9501': 'osdown', '9578': 'mosdown', '9570': 'seekown',
+           '9500': '', '9521': '', '9546': '', '9524': '', '9525': '', '9529': ''}
 # to be run after a choice
 AFTER = {'9546': 'RunScript(special://skin/scripts/district_spoiler.py)'}
 
@@ -139,22 +140,60 @@ def store(values):
             builtin('Skin.Reset(%s)' % name)
 
 
+class Choice(xbmcgui.WindowXMLDialog):
+    """script-district-choose.xml: the options with the preview of the one in focus; what Dialog().select() is without one"""
+    HEADING, OPTIONS, CANCEL = 1, 50, 7
+    heading, labels, now, picked = '', [], -1, -1
+
+    def onInit(self):
+        self.getControl(self.HEADING).setLabel(self.heading)
+        items = [xbmcgui.ListItem(label) for label in self.labels]
+        if self.now >= 0:
+            items[self.now].select(True)
+        options = self.getControl(self.OPTIONS)
+        options.reset()
+        options.addItems(items)
+        options.selectItem(max(self.now, 0))
+        self.setFocusId(self.OPTIONS)
+
+    def onClick(self, control):
+        if control == self.OPTIONS:
+            self.picked = self.getControl(self.OPTIONS).getSelectedPosition()
+        if control in (self.OPTIONS, self.CANCEL):
+            self.close()
+
+
+def with_preview(row, heading, labels, now):
+    """the number of the option chosen, -1 for none. The two properties tell the dialog which preview it needs (Dlg_ChoosePreview)"""
+    home = xbmcgui.Window(10000)
+    home.setProperty('district.pick.set', PREVIEW[row])
+    home.setProperty('district.pick.kind', row)
+    dialog = Choice('script-district-choose.xml', os.path.dirname(SCRIPTS_DIR), 'default', '1080i')
+    dialog.heading, dialog.labels, dialog.now = heading, labels, now
+    dialog.doModal()
+    return dialog.picked
+
+
+def forget_preview(row):
+    """once the dialog has faded out, or its colours would change before that; not when another one has opened meanwhile"""
+    xbmc.sleep(400)
+    home = xbmcgui.Window(10000)
+    if home.getProperty('district.pick.kind') == row:
+        home.clearProperty('district.pick.set')
+        home.clearProperty('district.pick.kind')
+
+
 def choose(row):
     heading, options = ROWS[row]
     heading = ': '.join(loc(part) for part in heading) if isinstance(heading, tuple) else loc(heading)
     now = chosen(row)
     if now < 0:
         now = default(row)
-    home = xbmcgui.Window(10000)
+    labels = [text(label) for label, _values in options]
     if row in PREVIEW:
-        home.setProperty('district.pick.set', PREVIEW[row])
-        home.setProperty('district.pick.kind', 'ground')
-    try:
-        choice = xbmcgui.Dialog().select(heading, [text(label) for label, _values in options], preselect=now)
-    finally:
-        if row in PREVIEW:
-            home.clearProperty('district.pick.set')
-            home.clearProperty('district.pick.kind')
+        choice = with_preview(row, heading, labels, now)
+    else:
+        choice = xbmcgui.Dialog().select(heading, labels, preselect=now)
     if choice < 0 or choice == now:
         return
     store(options[choice][1])
@@ -164,4 +203,8 @@ def choose(row):
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] in ROWS:
-        choose(sys.argv[1])
+        try:
+            choose(sys.argv[1])
+        finally:
+            if sys.argv[1] in PREVIEW:
+                forget_preview(sys.argv[1])
