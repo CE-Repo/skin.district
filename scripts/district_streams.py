@@ -13,8 +13,8 @@ district.osd.cast) and whenever the streams may have changed it stores them in W
   district.osd.<audio|sub>.<n>.index / title / detail / flag / iscurrent   n = 1..MAX
   district.osd.<audio|sub>.count
 
-title and detail are the two texts of a row, the language or the stream's own name and what tells it from
-the others ("Deutsch" and "DTS-HD MA 5.1"): only as much detail as fits beside the title (texts).
+title and detail are the two texts of a row, the language and what tells the stream from the others ("Deutsch"
+and "DTS-HD MA 5.1" or "Forced"): only as much detail as fits beside the title (audio_texts, sub_texts).
 flag is the name of a picture in media/district/flags, empty when the language is unknown or has none (flag).
 
 It keeps both lists on the running stream while the user is not in them (show_playing).
@@ -141,6 +141,30 @@ QUALIFIERS = frozenset((
     'forced erzwungen full voll complete komplett sdh cc hi default standard sub subs subtitle subtitles untertitel '
     'pgs sup srt subrip vobsub ass ssa audio ton dubbed dts hd hra ma x es ac aac lc he eac dd ddp dolby digital plus '
     'truehd atmos flac pcm lpcm opus mp core stereo mono surround uhd bd bluray blu ray dvd web dl remux').split())
+# what else in an audio stream's name is only about its format or source (own_words)
+FORMATS = QUALIFIERS | frozenset((
+    'ac3 eac3 e ex hr dtshd dtsx master untouched kbps kbit khz bit web webdl hddvd freetv mixed remixed ch channel '
+    'channels kanal in und and the by').split())
+# what an audio stream may be besides a language: English, German
+KINDS = (
+    (re.compile(r'kom+entar|com+entar', re.I), ('Commentary', 'Kommentar')),
+    (re.compile(r'audio.?des[ck]ri|descriptive|h\u00f6rf(ilm|assung)', re.I), ('Audio description', 'Audiodeskription')),
+    (re.compile(r'neusynchro', re.I), ('New dub', 'Neusynchro')),
+    (re.compile(r'originalsynchro', re.I), ('Original dub', 'Originalsynchro')),
+    (re.compile(r'\bori?ginal\b', re.I), ('Original', 'Original')),
+)
+# what a subtitle stream may be besides a language, as it is written on discs, and the field of Kodi that says so too
+SUB_KINDS = (
+    (re.compile(r'(?<!\w)(?:forced|erzwungen)(?!\w)', re.I), 'isforced', 'Forced'),
+    (re.compile(r'(?<!\w)(?:sdh|cc|hearing impaired)(?!\w)', re.I), 'isimpaired', 'SDH'),
+)
+# languages by their own names, as the subtitles of streaming services carry them; the others are in LANGUAGES
+NATIVE = re.compile(r'(?<!\w)(?:%s)(?!\w)' % '|'.join((
+    'bahasa indonesia', 'bahasa melayu', 'català', 'čeština', 'dansk', 'eesti', 'español', 'euskara', 'français', 'galego',
+    'hrvatski', 'indonesia', 'íslenska', 'italiano', 'latviešu', 'lietuvių', 'magyar', 'melayu', 'nederlands',
+    'norsk bokmål', 'norsk nynorsk', 'norsk', 'polski', 'português', 'română', 'shqip', 'slovenčina', 'slovenščina',
+    'srpski', 'suomi', 'svenska', 'tiếng việt', 'türkçe', 'ελληνικά', 'български', 'македонски', 'монгол',
+    'русский', 'српски', 'українська', 'עברית', 'العربية', 'فارسی', 'हिन्दी', 'ไทย', '日本語', '한국어', '中文')), re.I)
 # Kodi's codec names -> as the skin writes them; the second name is for a row with little room
 CODECS = {
     'aac': ('AAC',), 'aac_latm': ('AAC',), 'aac_lc': ('AAC-LC',), 'he_aac': ('HE-AAC',), 'he_aac_v2': ('HE-AAC v2',),
@@ -162,6 +186,7 @@ CODECS = {
 CHANNELS = {1: '1.0', 2: '2.0', 4: '4.0', 5: '5.0', 6: '5.1', 7: '6.1', 8: '7.1', 10: '9.1'}
 # a row of the lists (Includes_OSD_District.xml, DSOSD_StreamRow): px for both texts, their font sizes
 ROOM = 352
+ROOM_FULL = 420  # for a detail in its short form
 TITLE_PX, DETAIL_PX = 27, 22
 SEP = ' \u00b7 '
 
@@ -205,12 +230,11 @@ def correct_codes(streams):
 
 
 def language(code):
-    """(name, tag, words) of a stream's language code, ger / deu / de / pt-BR: its name in the skin's language
-    ('' = unknown), its short form (DE) and all names a stream may carry it by."""
+    """The name of a stream's language code, ger / deu / de / pt-BR, in the skin's language, '' = unknown."""
     code = CODES.get(code.lower(), code)
     base, _, region = code.replace('_', '-').partition('-')
     if base.lower() in UNKNOWN:
-        return '', '', ()
+        return ''
     iso = xbmc.convertLanguage(base, xbmc.ISO_639_1) or base.lower()
     names = LANGUAGES.get(iso) or (xbmc.convertLanguage(base, xbmc.ENGLISH_NAME) or base.upper(),) * 2
     name = names[xbmc.getLanguage(xbmc.ISO_639_1) == 'de']
@@ -218,7 +242,7 @@ def language(code):
         name = name.upper()
     if len(region) == 2:
         name = '%s (%s)' % (name, region.upper())
-    return name, iso.upper(), tuple(word.lower() for word in names)
+    return name
 
 
 def flag(code):
@@ -241,48 +265,90 @@ def shortened(text, px, room):
     return text + '\u2026'
 
 
-def texts(kind, stream):
-    """(title, detail) of a stream's row: the first detail that fits beside the title.
+def own_words(name, everything=False):
+    """What an audio stream's name says besides language, format and source: "Isolated Score". everything: also what stands
+    in brackets, who mixed it and short forms like CA, to tell two streams apart."""
+    if not everything:
+        name = re.sub(r'\(.*?\)|\[.*?\]|mixed by.*', ' ', name, flags=re.S | re.I)
+    skip = FORMATS.union(word.lower() for names in LANGUAGES.values() for word in names)
+    return ' '.join(word for word in re.findall(r'\w+', name)
+                    if word.lower() not in skip and not word.isdigit()
+                    and (everything or not (re.search(r'\d', word) or word.isupper() and len(word) < 5)))
 
-    The title is the stream's own name (audio) or its language (subtitles, and audio without a name). A name that
-    does not say the language keeps its short form in the detail; a long one stands behind the language itself."""
+
+def audio_texts(stream, everything=False):
+    """(title, detail) of an audio stream's row: its language, and its format behind what else it is, "Kommentar \u00b7 DD 2.0".
+    What its name says about language and format is left out. everything: see own_words."""
     name = (stream.get('name') or '').strip()
-    lang, tag, words = language(stream.get('language') or '')
+    title = language(stream.get('language') or '')
+    channels = stream.get('channels') or 0
+    channels = CHANNELS.get(channels, '%s ch' % channels if channels else '')
     codecs = CODECS.get(stream.get('codec') or '', (stream.get('codec') or '',))
-    lower = name.lower()
-    named = not lang or any(word in lower for word in words)
-    sound, short = '', False
-    if kind == 'audio':
-        channels = stream.get('channels') or 0
-        channels = CHANNELS.get(channels, '%s ch' % channels if channels else '')
-        if name and any(codec and codec.lower() in lower for codec in codecs):  # a name like "DTS-HD MA 5.1"
-            if named:
-                codecs, channels = ('',), '' if channels in name else channels
-            else:
-                name = ''
-        sound = channels
-        codecs = [' '.join(filter(None, (codec, channels))) for codec in codecs]
-        short = not name or named or width(name, TITLE_PX) + width(tag, DETAIL_PX) <= ROOM
-    if kind == 'audio' and short:
-        title = name or lang or xbmc.getLocalizedString(13205)
-        tags = ('',) if named or not name else (tag, '')
-        details = [SEP.join(filter(None, (t, codec))) for t in tags for codec in codecs] + [tag if len(tags) > 1 else sound]
-    elif named:
-        title, details = name or xbmc.getLocalizedString(13205), [codecs[0]]
-    else:
-        title = lang
-        details = [SEP.join(filter(None, (name, codecs[0]))),
-                   shortened(name, DETAIL_PX, ROOM - width(title, TITLE_PX)) if name else '']
-    room = ROOM - width(title, TITLE_PX)
-    return title, next((detail for detail in details if width(detail, DETAIL_PX) <= room), '')
+    details = [' '.join(filter(None, (codec, channels))) for codec in codecs]
+    german = xbmc.getLanguage(xbmc.ISO_639_1) == 'de'
+    more = next((names[german] for kind, names in KINDS if kind.search(name)), '')
+    if everything or not more:
+        more = own_words(name, everything) or more
+    if not title:
+        title, more = more or xbmc.getLocalizedString(13205), ''
+    if more:
+        details = [SEP.join(filter(None, (more, detail))) for detail in details]
+    used = width(title, TITLE_PX)
+    if len(details) > 1 and width(details[0], DETAIL_PX) <= ROOM - used:
+        return title, details[0]
+    last = shortened(more, DETAIL_PX, ROOM_FULL - used) if more else channels
+    return title, next((detail for detail in (details[-1], last) if width(detail, DETAIL_PX) <= ROOM_FULL - used), '')
+
+
+def sub_words(name, everything=False):
+    """What a subtitle stream's name says besides its language and kind: "Brasil". everything: also its format and short
+    forms like CA, to tell two streams apart."""
+    for pattern in (NATIVE,) + tuple(kind[0] for kind in SUB_KINDS):
+        name = pattern.sub(' ', name)
+    skip = {word.lower() for names in LANGUAGES.values() for word in names}
+    skip.update(('sub', 'subs', 'subtitle', 'subtitles', 'untertitel') if everything else FORMATS)
+    return [word for word in re.findall(r'\w+', name)
+            if word.lower() not in skip and not word.isdigit() and not any(kind.search(word) for kind, _names in KINDS)
+            and (everything or not (re.search(r'\d', word) or word.isupper() and len(word) < 5))]
+
+
+def sub_texts(streams):
+    """(title, detail) of the rows of all subtitle streams: the language, and what else a stream is ("Forced", "SDH",
+    "Kommentar", "Brasil"). Those that would look the same show what their names differ in, as "Forced \u00b7 PGS"."""
+    german = xbmc.getLanguage(xbmc.ISO_639_1) == 'de'
+    rows = []
+    for stream in streams:
+        name = stream.get('name') or ''
+        title = language(stream.get('language') or '')
+        more = [text for pattern, field, text in SUB_KINDS if stream.get(field) or pattern.search(name)]
+        more += [names[german] for kind, names in KINDS if kind.search(name)][:1]
+        words = ' '.join(sub_words(name))
+        if not title:
+            title, words = words or xbmc.getLocalizedString(13205), ''
+        rows.append((title, SEP.join(filter(None, more + [words]))))
+    result = []
+    for stream, (title, detail) in zip(streams, rows):
+        same = [sub_words(other.get('name') or '', True) for other, row in zip(streams, rows) if row == (title, detail)]
+        words = [word for word in sub_words(stream.get('name') or '', True)
+                 if not all(word in other for other in same) and word not in detail]
+        detail = SEP.join(filter(None, (detail, ' '.join(words))))
+        result.append((title, shortened(detail, DETAIL_PX, ROOM_FULL - width(title, TITLE_PX))))
+    return result
+
+
+def texts(kind, streams):
+    """(title, detail) of all rows of a list. Audio streams that would look the same show more of their names."""
+    if kind == 'sub':
+        return sub_texts(streams)
+    rows = [audio_texts(stream) for stream in streams]
+    return [audio_texts(stream, True) if rows.count(row) > 1 else row for stream, row in zip(streams, rows)]
 
 
 def store(home, kind, streams, current):
     old = home.getProperty('district.osd.%s.count' % kind)
     old = int(old) if old.isdigit() else MAX[kind]
     streams = streams[:MAX[kind]]
-    for n, stream in enumerate(streams, 1):
-        title, detail = texts(kind, stream)
+    for n, (stream, (title, detail)) in enumerate(zip(streams, texts(kind, streams)), 1):
         values = {
             'index': str(stream.get('index', '')),
             'title': title,
