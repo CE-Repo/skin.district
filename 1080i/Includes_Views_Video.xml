@@ -856,8 +856,7 @@
 			<orientation>horizontal</orientation>
 			<itemgap>18</itemgap>
 			<usecontrolcoords>true</usecontrolcoords>
-			<visible>[$EXP[VidView_WideCard]]</visible>
-			<animation effect="slide" start="0,0" end="0,8" time="0" condition="$EXP[VidView_Wall]">Conditional</animation>
+			<visible>[$EXP[VidView_WideCard]] + ![$EXP[VidView_Wall]]</visible>
 			<control type="label">
 				<width max="586">auto</width>
 				<top>-4</top>
@@ -868,33 +867,13 @@
 				<label>$VAR[VidView_Title]</label>
 			</control>
 			<control type="label">
-				<width max="640">auto</width>
-				<top>-3</top>
-				<height>48</height>
-				<font>ui_22_semibold</font>
-				<aligny>center</aligny>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
-				<visible>[$EXP[VidView_WallItem]] + ![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
-			</control>
-			<control type="label">
-				<width max="490">auto</width>
-				<top>-3</top>
-				<height>48</height>
-				<font>ui_22_semibold</font>
-				<aligny>center</aligny>
-				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]</label>
-				<visible>[$EXP[VidView_WallItem]] + [$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]]</visible>
-			</control>
-			<control type="label">
 				<width max="380">auto</width>
 				<top>-3</top>
 				<height>48</height>
 				<font>ui_22_semibold</font>
 				<aligny>center</aligny>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$VAR[VidView_WideCaption]</label>
+				<label>$VAR[VidView_Caption]</label>
 				<visible>![$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
@@ -905,7 +884,7 @@
 				<font>ui_22_semibold</font>
 				<aligny>center</aligny>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$VAR[VidView_WideCaption]</label>
+				<label>$VAR[VidView_Caption]</label>
 				<visible>[$EXP[VidView_IsTVRoot] | $EXP[VidView_IsInProgressTV]] + ![$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 				<include>Anim_FadeVisible</include>
 			</control>
@@ -920,10 +899,9 @@
 			<aligny>center</aligny>
 			<textcolor>$VAR[DS_Ink2]</textcolor>
 			<label>$VAR[VidView_Caption]</label>
-			<visible>[$EXP[VidView_WideCard]] + [$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
+			<visible>[$EXP[VidView_WideCard]] + ![$EXP[VidView_Wall]] + [$EXP[VidView_BarHidden] | ![Control.IsVisible(9322) | Control.IsVisible(9323) | Control.IsVisible(9324) | Control.IsVisible(9325) | Control.IsVisible(9326) | Control.IsVisible(9327)]]</visible>
 			<!-- the buttons fade out first -->
 			<animation effect="fade" start="0" end="100" time="200" delay="240" tween="sine" easing="out">Visible</animation>
-			<animation effect="slide" start="0,0" end="0,4" time="0" condition="Control.IsVisible(501)">Conditional</animation>
 		</control>
 		<control type="label">
 			<left>1477</left>
@@ -935,13 +913,34 @@
 			<aligny>center</aligny>
 			<textcolor>$VAR[DS_Ink2]</textcolor>
 			<label>$VAR[VidView_Caption]</label>
-			<visible>$EXP[VidView_GridPage]</visible>
+			<visible>[$EXP[VidView_GridPage]] | [$EXP[VidView_Wall]]</visible>
+			<animation effect="slide" start="0,0" end="-3,-2" time="0" condition="$EXP[VidView_Wall]">Conditional</animation>
 			<!-- comes and goes with the letter bar -->
 			<animation type="Conditional" condition="!ControlGroup(8600).HasFocus" reversible="true">
 				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 			</animation>
 		</control>
-		<!-- 9000 holds both button bars: at the top right (poster grid: under the card), and beside the row's title in the spotlight view -->
+		<!-- the wall (501): its posters have no name, so it stands under the card. Not beside the buttons: a long one would run into them -->
+		<control type="label">
+			<left>460</left>
+			<top>1045</top>
+			<width>1000</width>
+			<height>48</height>
+			<font>ui_22_semibold</font>
+			<align>center</align>
+			<aligny>center</aligny>
+			<textcolor>$VAR[DS_Ink]</textcolor>
+			<label>$INFO[ListItem.Label]$INFO[ListItem.Year, (,)]</label>
+			<visible>$EXP[VidView_WallItem]</visible>
+			<!-- goes slowly after 3 s without a key, is back at once with the next one -->
+			<animation type="Conditional" condition="System.IdleTime(3)" reversible="false">
+				<effect type="fade" start="100" end="0" time="1200" tween="sine" easing="inout"/>
+			</animation>
+			<animation type="Conditional" condition="!$EXP[VidView_BarHidden]" reversible="true">
+				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
+			</animation>
+		</control>
+		<!-- 9000 holds both button bars: at the top right (poster grid and wall: under the card), and beside the row's title in the spotlight view -->
 		<control type="group" id="9000">
 			<animation type="Conditional" condition="$EXP[VidView_BarHidden]" reversible="true">
 				<effect type="fade" start="100" end="0" time="280" tween="sine" easing="out"/>
@@ -953,7 +952,7 @@
 				<height>47</height>
 				<align>right</align>
 				<include>VidView_BarList</include>
-				<animation effect="slide" start="0,0" end="0,5" time="0" condition="Control.IsVisible(501)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="42,876" time="0" condition="$EXP[VidView_Wall]">Conditional</animation>
 				<animation effect="slide" start="0,0" end="45,882" time="0" condition="$EXP[VidView_GridPage]">Conditional</animation>
 				<visible>!Control.IsVisible(502)</visible>
 				<include content="VidView_BarButtons">
@@ -987,12 +986,7 @@
 			<include>DS_Hidden</include>
 		</control>
 	</include>
-	<!-- its posters have no name -->
 	<expression name="VidView_WallItem">Control.IsVisible(501) + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder</expression>
-	<variable name="VidView_WideCaption">
-		<value condition="$EXP[VidView_WallItem]">·  $VAR[VidView_Caption]</value>
-		<value>$VAR[VidView_Caption]</value>
-	</variable>
 	<variable name="VidView_InProgressLabel">
 		<value condition="$EXP[VidView_IsInProgressTV]">$LOCALIZE[31713]</value>
 		<value>$LOCALIZE[31690]</value>
@@ -1000,8 +994,8 @@
 	<include name="VidView_BarList">
 		<orientation>horizontal</orientation>
 		<itemgap>10</itemgap>
-		<onup condition="!Control.IsVisible(500)">9400</onup>
-		<onup condition="Control.IsVisible(500)">50</onup>
+		<onup condition="!Control.IsVisible(500) + !Control.IsVisible(501)">9400</onup>
+		<onup condition="Control.IsVisible(500) | Control.IsVisible(501)">50</onup>
 		<ondown>50</ondown>
 		<onleft>50</onleft>
 		<onright>ActivateWindow(1160)</onright>
@@ -1885,13 +1879,13 @@
 		<control type="group">
 			<visible>Control.IsVisible(501)</visible>
 			<include>Anim_FadeVisible</include>
-			<!-- 10 x 3; ends short of the next row and column, with room for the focus ring -->
+			<!-- 9 x 3; ends short of the next row and column, with room for the focus ring. As much space between the posters as to the edge of the card -->
 			<control type="panel" id="501">
 				<onfocus>SetProperty(district.lib.shape,wall,home)</onfocus>
-				<left>62</left>
-				<top>237</top>
-				<width>1798</width>
-				<height>776</height>
+				<left>46</left>
+				<top>157</top>
+				<width>1830</width>
+				<height>873</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
 				<ondown>Action(firstpage)</ondown>
@@ -1903,20 +1897,20 @@
 				<viewtype label="31313">wrap</viewtype>
 				<visible>!$EXP[DS_AddonsPage]</visible>
 				<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(genres) | Container.Content(videos)</visible>
-				<itemlayout width="179" height="256">
+				<itemlayout width="202.4" height="288">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
-						<param name="w" value="154"/>
-						<param name="h" value="231"/>
+						<param name="w" value="176.4"/>
+						<param name="h" value="262"/>
 						<param name="mask" value="masks/poster_round8_184x276.png"/>
 						<param name="pad" value="16"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="179" height="256" infoupdate="100">
+				<focusedlayout width="202.4" height="288" infoupdate="100">
 					<include content="VidView_GridItem">
 						<param name="id" value="501"/>
-						<param name="w" value="154"/>
-						<param name="h" value="231"/>
+						<param name="w" value="176.4"/>
+						<param name="h" value="262"/>
 						<param name="mask" value="masks/poster_round8_184x276.png"/>
 						<param name="pad" value="16"/>
 						<param name="focused" value="true"/>
@@ -3110,17 +3104,16 @@
 		<definition>
 			<control type="group">
 				<top>$PARAM[y]</top>
-				<height>231</height>
-				<include content="Home_SkeletonCard"><param name="x" value="0"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="179"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="358"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="537"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="716"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="895"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="1074"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="1253"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="1432"/><param name="w" value="308"/><param name="h" value="462"/></include>
-				<include content="Home_SkeletonCard"><param name="x" value="1611"/><param name="w" value="308"/><param name="h" value="462"/></include>
+				<height>262</height>
+				<include content="Home_SkeletonCard"><param name="x" value="0"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="202.4"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="404.8"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="607.2"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="809.6"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="1012.0"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="1214.4"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="1416.8"/><param name="w" value="353"/><param name="h" value="524"/></include>
+				<include content="Home_SkeletonCard"><param name="x" value="1619.2"/><param name="w" value="353"/><param name="h" value="524"/></include>
 			</control>
 		</definition>
 	</include>
@@ -3138,16 +3131,16 @@
 			<include content="VidView_GapGridRow"><param name="y" value="580"/></include>
 		</control>
 		<control type="group">
-			<left>78</left>
-			<top>253</top>
-			<width>1765</width>
-			<height>743</height>
+			<left>62</left>
+			<top>173</top>
+			<width>1796</width>
+			<height>838</height>
 			<visible>Control.IsVisible(510) + String.IsEqual(Window(Home).Property(district.lib.shape),wall)</visible>
 			<!-- there at once, as the posters go at once; gives way to them as they fade in -->
 			<animation effect="fade" start="100" end="0" time="380" tween="sine" easing="inout">Hidden</animation>
 			<include content="VidView_GapWallRow"><param name="y" value="0"/></include>
-			<include content="VidView_GapWallRow"><param name="y" value="256"/></include>
-			<include content="VidView_GapWallRow"><param name="y" value="512"/></include>
+			<include content="VidView_GapWallRow"><param name="y" value="288"/></include>
+			<include content="VidView_GapWallRow"><param name="y" value="576"/></include>
 		</control>
 	</include>
 	<!-- a tile whose version has not loaded yet: the same places as in VidView_VerTile -->
