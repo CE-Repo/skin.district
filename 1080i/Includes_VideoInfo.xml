@@ -872,18 +872,12 @@
 	<expression name="VidMeta_PShows">$EXP[VidMeta_IsPerson] + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)</expression>
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<!-- the library's narrow card: shorter texts -->
-	<expression name="VidMeta_Tight">$EXP[VidView_DetailOn] + !$EXP[VidMeta_EpBelow] + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction) | String.StartsWith(ListItem.Genre,Dokumentarfilm) | String.StartsWith(ListItem.Genre,Documentary) | String.StartsWith(ListItem.Genre,Action &amp; Adventure) | String.StartsWith(ListItem.Genre,Sci-Fi &amp; Fantasy) | String.StartsWith(ListItem.Genre,War &amp; Politics)]</expression>
-	<variable name="VidMeta_GenreLabel">
-		<value condition="$EXP[VidMeta_Tight] + String.StartsWith(ListItem.Genre,Action &amp; Adventure)">Action</value>
-		<value condition="$EXP[VidMeta_Tight] + String.StartsWith(ListItem.Genre,Dokumentarfilm)">Doku</value>
-		<value condition="$EXP[VidMeta_Tight] + [$EXP[VidMeta_Stars] | $EXP[VidInfo_Chip_version]] + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction)]">Sci-Fi</value>
-		<value>$VAR[Home_HeroGenreLI]</value>
-	</variable>
 	<variable name="VidMeta_RuntimeLabel">
-		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | [$EXP[VidMeta_Genre] + [$EXP[VidMeta_Tight] | $EXP[VidMeta_Stars]]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+		<value condition="$EXP[VidMeta_EndShort] + $EXP[VidMeta_Genre] + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),,']</value>
+		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | [$EXP[VidMeta_Genre] + $EXP[VidMeta_Stars]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value>$VAR[DS_DurFocus]</value>
 	</variable>
-	<!-- with the stars and the version's icon there is no room for "ends at" -->
+	<!-- with the stars and the version's icon there is no room for "ends at" and "min" -->
 	<expression name="VidMeta_EndShort">$EXP[VidView_DetailOn] + $EXP[VidMeta_Stars] + $EXP[VidInfo_Chip_version]</expression>
 	<variable name="VidMeta_EndTime">
 		<value condition="ListItem.IsResumable">$INFO[ListItem.EndTimeResume]</value>
@@ -895,7 +889,7 @@
 		<value>$VAR[Home_EndChipLI]</value>
 	</variable>
 	<variable name="VidMeta_YearLabel">
-		<value condition="[$EXP[VidMeta_Tight] | [$EXP[VidView_DetailOn] + !String.IsEqual(ListItem.DBType,episode)]] + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
+		<value condition="$EXP[VidView_DetailOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$VAR[DS_YearLI]</value>
 	</variable>
