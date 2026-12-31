@@ -2536,7 +2536,7 @@
 				<onright condition="!$EXP[DS_LetterBarOn]">9000</onright>
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
-				<visible>!$EXP[DS_AddonsPage]</visible>
+				<visible>!$EXP[DS_AddonsPage] + ![$EXP[VidView_VerOn]]</visible>
 				<itemlayout width="1102" height="78">
 					<include content="DS_LibListRow">
 						<param name="w" value="1094"/>
@@ -2958,7 +2958,7 @@
 				<preloaditems>2</preloaditems>
 				<scrolltime tween="sine" easing="out">300</scrolltime>
 				<viewtype label="31321">wide</viewtype>
-				<visible>!$EXP[DS_AddonsPage]</visible>
+				<visible>!$EXP[DS_AddonsPage] + ![$EXP[VidView_VerOn]]</visible>
 				<itemlayout width="360" height="264" infoupdate="5000">
 					<include>VidView_WideItem</include>
 				</itemlayout>
@@ -2967,6 +2967,329 @@
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>
+			</control>
+		</control>
+	</include>
+	<!-- Versions (510): a film with several versions opens in a window of its own (off: district.lib.noversions). It is a view, so that OK, back and the context menu stay with Kodi.
+	     /-2/: the versions of one film; Kodi calls the list of all version names "videoversions" too -->
+	<expression name="VidView_VerOn">Container.Content(videoversions) + String.Contains(Container.FolderPath,/-2/) + !Skin.HasSetting(district.lib.noversions)</expression>
+	<!-- the first row is "..", which carries the heading. Without it (a setting of Kodi) the rows move down -->
+	<expression name="VidView_VerParent">Container(510).ListItemAbsolute(0).IsParentFolder</expression>
+	<expression name="VidView_VerTall">!$EXP[VidView_VerParent] + Integer.IsGreater(Container(510).NumItems,5)</expression>
+	<!-- the picture of the first version: "..", then the folder "Extras" can come before it -->
+	<variable name="VidView_VerFanart">
+		<value condition="!Container(510).ListItemAbsolute(0).IsFolder">$INFO[Container(510).ListItemAbsolute(0).Art(fanart)]</value>
+		<value condition="!Container(510).ListItemAbsolute(1).IsFolder">$INFO[Container(510).ListItemAbsolute(1).Art(fanart)]</value>
+		<value>$INFO[Container(510).ListItemAbsolute(2).Art(fanart)]</value>
+	</variable>
+	<variable name="VidView_VerPoster">
+		<value condition="!Container(510).ListItemAbsolute(0).IsFolder">$INFO[Container(510).ListItemAbsolute(0).Art(poster)]</value>
+		<value condition="!Container(510).ListItemAbsolute(1).IsFolder">$INFO[Container(510).ListItemAbsolute(1).Art(poster)]</value>
+		<value>$INFO[Container(510).ListItemAbsolute(2).Art(poster)]</value>
+	</variable>
+	<!-- not by ListItemAbsolute(n): in the heading, a row of the list, it is that row -->
+	<expression name="VidView_VerExtras">!String.IsEqual(Container(510).NumItems,Container(510).NumNonFolderItems)</expression>
+	<variable name="VidView_VerCount">
+		<value condition="$EXP[VidView_VerExtras] + String.IsEqual(Container(510).NumNonFolderItems,1)">1 $LOCALIZE[31356] &amp; $LOCALIZE[31675]</value>
+		<value condition="$EXP[VidView_VerExtras]">$INFO[Container(510).NumNonFolderItems] $LOCALIZE[31674] &amp; $LOCALIZE[31675]</value>
+		<value>$INFO[Container(510).NumNonFolderItems] $LOCALIZE[31674]</value>
+	</variable>
+	<variable name="VidView_VerRes">
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,8K)">8K UHD</value>
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,4K) | String.IsEqual(ListItem(0).VideoResolution,2160)">4K UHD</value>
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,1080)">Full HD</value>
+		<value condition="String.IsEqual(ListItem(0).VideoResolution,720)">HD</value>
+		<value>SD</value>
+	</variable>
+	<variable name="VidView_VerSound">
+		<value>$VAR[Home_HeroAudioCodecLI] $VAR[Home_HeroAudioChannelsLI]</value>
+	</variable>
+	<!-- fixed places, so that the versions compare from top to bottom. No DS_Badge: Kodi fills in a button in a list from the focused item -->
+	<include name="VidView_VerBadge">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>76</top>
+				<width>$PARAM[width]</width>
+				<height>34</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<texture border="8" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_28.png</texture>
+				</control>
+				<control type="label">
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>small_20_semibold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<selectedcolor>$VAR[DS_Ink]</selectedcolor>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="VidView_VerHeading">
+		<param name="left">52</param>
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>20</top>
+				<right>330</right>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>serif_34</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<selectedcolor>$VAR[DS_Ink]</selectedcolor>
+				<label>$VAR[VidView_Title]</label>
+			</control>
+			<control type="label">
+				<right>16</right>
+				<top>20</top>
+				<width>300</width>
+				<height>64</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
+				<label>$VAR[VidView_VerCount]</label>
+			</control>
+			<control type="image">
+				<left>16</left>
+				<top>100</top>
+				<right>16</right>
+				<height>2</height>
+				<texture colordiffuse="$VAR[DS_Line]">common/white.png</texture>
+			</control>
+		</definition>
+	</include>
+	<include name="VidView_VerRow">
+		<param name="focused">false</param>
+		<definition>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1252</width>
+				<height>132</height>
+				<visible>ListItem.IsParentFolder</visible>
+				<control type="group">
+					<left>0</left>
+					<top>20</top>
+					<width>1252</width>
+					<height>64</height>
+					<include content="Dlg_RowFocus" condition="$PARAM[focused]">
+						<param name="list_id" value="510"/>
+					</include>
+					<control type="image">
+						<left>10</left>
+						<top>16</top>
+						<width>32</width>
+						<height>32</height>
+						<colordiffuse>$VAR[DS_Ink]</colordiffuse>
+						<texture>district/icons/32/back.png</texture>
+					</control>
+				</control>
+				<include>VidView_VerHeading</include>
+			</control>
+			<control type="group">
+				<left>324</left>
+				<top>0</top>
+				<width>928</width>
+				<height>132</height>
+				<visible>!ListItem.IsParentFolder</visible>
+				<include content="Dlg_RowFocus" condition="$PARAM[focused]">
+					<param name="list_id" value="510"/>
+					<param name="gap" value="4"/>
+				</include>
+				<control type="label">
+					<left>28</left>
+					<top>22</top>
+					<width>580</width>
+					<height>38</height>
+					<aligny>center</aligny>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<selectedcolor>$VAR[DS_Ink]</selectedcolor>
+					<scroll>$PARAM[focused]</scroll>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!ListItem.IsFolder</visible>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>0</top>
+					<width>780</width>
+					<height>132</height>
+					<aligny>center</aligny>
+					<font>ui_24_bold</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<selectedcolor>$VAR[DS_Ink]</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>ListItem.IsFolder</visible>
+				</control>
+				<control type="label">
+					<left>626</left>
+					<top>22</top>
+					<width>210</width>
+					<height>38</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>small_20</font>
+					<textcolor>$VAR[DS_Ink2]</textcolor>
+					<selectedcolor>$VAR[DS_Ink2]</selectedcolor>
+					<label>$VAR[DS_DurItem]</label>
+				</control>
+				<include content="VidView_VerBadge">
+					<param name="left" value="28"/>
+					<param name="width" value="104"/>
+					<param name="label" value="$VAR[VidView_VerRes]"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.VideoResolution)"/>
+				</include>
+				<include content="VidView_VerBadge">
+					<param name="left" value="140"/>
+					<param name="width" value="140"/>
+					<param name="label" value="$VAR[Home_HeroHDRLongLI]"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.VideoResolution)"/>
+				</include>
+				<include content="VidView_VerBadge">
+					<param name="left" value="288"/>
+					<param name="width" value="224"/>
+					<param name="label" value="$VAR[VidView_VerSound]"/>
+					<param name="visible" value="!String.IsEmpty(ListItem.AudioCodec)"/>
+				</include>
+				<include content="VidView_VerBadge">
+					<param name="left" value="520"/>
+					<param name="width" value="92"/>
+					<param name="label" value="Atmos"/>
+					<param name="visible" value="$EXP[VidInfo_IsAtmos]"/>
+				</include>
+				<include content="VidView_VerBadge">
+					<param name="left" value="520"/>
+					<param name="width" value="56"/>
+					<param name="label" value="3D"/>
+					<param name="visible" value="ListItem.IsStereoscopic + ![$EXP[VidInfo_IsAtmos]]"/>
+				</include>
+				<include content="VidView_VerBadge">
+					<param name="left" value="620"/>
+					<param name="width" value="56"/>
+					<param name="label" value="3D"/>
+					<param name="visible" value="ListItem.IsStereoscopic + [$EXP[VidInfo_IsAtmos]]"/>
+				</include>
+				<control type="group">
+					<right>20</right>
+					<top>18</top>
+					<width>45</width>
+					<height>45</height>
+					<include>DS_WatchedMarkers</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- the card grows with the rows: 564 high up to three, 828 from five on, 960 for six without ".." -->
+	<include name="VidView_VerCard">
+		<definition>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1300</width>
+				<height>$PARAM[height]</height>
+				<visible>$PARAM[visible]</visible>
+				<include>DS_Card</include>
+			</control>
+		</definition>
+	</include>
+	<include name="VidView_510_Versions">
+		<control type="group">
+			<visible>Control.IsVisible(510)</visible>
+			<!-- no fade on the way out: the rows are gone at once, the empty card would stay over the film list -->
+			<animation effect="fade" start="0" end="100" time="380" tween="sine" easing="inout">Visible</animation>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio>scale</aspectratio>
+				<texture background="true">$VAR[VidView_VerFanart]</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="8c000000">common/white.png</texture>
+			</control>
+			<control type="group">
+				<left>310</left>
+				<top>258</top>
+				<width>1300</width>
+				<height>828</height>
+				<animation effect="slide" start="0,0" end="0,-66" time="0" condition="Integer.IsEqual(Container(510).NumItems,4)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-132" time="0" condition="Integer.IsGreater(Container(510).NumItems,4)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,-66" time="0" condition="$EXP[VidView_VerTall]">Conditional</animation>
+				<include content="VidView_VerCard">
+					<param name="height" value="564"/>
+					<param name="visible" value="!Integer.IsGreater(Container(510).NumItems,3)"/>
+				</include>
+				<include content="VidView_VerCard">
+					<param name="height" value="696"/>
+					<param name="visible" value="Integer.IsEqual(Container(510).NumItems,4)"/>
+				</include>
+				<include content="VidView_VerCard">
+					<param name="height" value="828"/>
+					<param name="visible" value="Integer.IsGreater(Container(510).NumItems,4) + ![$EXP[VidView_VerTall]]"/>
+				</include>
+				<include content="VidView_VerCard">
+					<param name="height" value="960"/>
+					<param name="visible" value="$EXP[VidView_VerTall]"/>
+				</include>
+				<control type="group">
+					<left>24</left>
+					<top>0</top>
+					<width>1252</width>
+					<height>132</height>
+					<visible>!$EXP[VidView_VerParent]</visible>
+					<include content="VidView_VerHeading">
+						<param name="left" value="16"/>
+					</include>
+				</control>
+				<control type="image">
+					<left>40</left>
+					<top>136</top>
+					<width>260</width>
+					<height>390</height>
+					<colordiffuse>$VAR[DS_BtnGlass]</colordiffuse>
+					<texture diffuse="district/mask_poster_140x210.png">common/white.png</texture>
+				</control>
+				<control type="image">
+					<left>40</left>
+					<top>136</top>
+					<width>260</width>
+					<height>390</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<colordiffuse>$VAR[DS_ArtDim]</colordiffuse>
+					<texture background="true" diffuse="district/mask_poster_140x210.png">$VAR[VidView_VerPoster]</texture>
+				</control>
+				<control type="list" id="510">
+					<left>24</left>
+					<top>0</top>
+					<width>1252</width>
+					<height>792</height>
+					<animation effect="slide" start="0,0" end="0,132" time="0" condition="!$EXP[VidView_VerParent]">Conditional</animation>
+					<orientation>vertical</orientation>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<scrolltime tween="sine" easing="out">240</scrolltime>
+					<viewtype label="31674">list</viewtype>
+					<visible>$EXP[VidView_VerOn] + !$EXP[DS_AddonsPage]</visible>
+					<itemlayout width="1252" height="132">
+						<include>VidView_VerRow</include>
+					</itemlayout>
+					<focusedlayout width="1252" height="132" infoupdate="100">
+						<include content="VidView_VerRow">
+							<param name="focused" value="true"/>
+						</include>
+					</focusedlayout>
+				</control>
 			</control>
 		</control>
 	</include>
@@ -3000,7 +3323,7 @@
 				<param name="soft" value="Window.Previous(home) + !String.IsEmpty(Window(Home).Property(district.home.widget))"/>
 			</include>
 			<control type="group">
-				<visible>!$EXP[DS_AddonsPage]</visible>
+				<visible>!$EXP[DS_AddonsPage] + !Control.IsVisible(510)</visible>
 				<include content="DS_LibCard">
 						<param name="left" value="726"/>
 					<param name="width" value="1114"/>
@@ -3047,6 +3370,7 @@
 					<param name="right" value="9000"/>
 				</include>
 			</control>
+			<include>VidView_510_Versions</include>
 			<include content="Misc_AddonsPage">
 				<param name="title" value="$LOCALIZE[1037]"/>
 				<param name="extra" value="Misc_Extra_Video"/>
