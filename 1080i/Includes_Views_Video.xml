@@ -920,15 +920,17 @@
 				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 			</animation>
 		</control>
-		<!-- the wall (501): its posters have no name, so it stands under the card. Not beside the buttons: a long one would run into them.
-		     A button that is off: its face grows with the text -->
-		<control type="grouplist">
+		<!-- the wall (501): its posters have no name, so it stands under the card. Not beside the buttons: a long one would run into them -->
+		<control type="label">
 			<left>460</left>
 			<top>1047</top>
 			<width>1000</width>
 			<height>47</height>
-			<orientation>horizontal</orientation>
+			<font>ui_22_semibold</font>
 			<align>center</align>
+			<aligny>center</aligny>
+			<textcolor>$VAR[DS_Ink]</textcolor>
+			<label>$INFO[ListItem.Label]$INFO[ListItem.Year,  ·  ,]$VAR[VidView_WallRuntime]</label>
 			<visible>$EXP[VidView_WallItem]</visible>
 			<!-- goes slowly after 3 s without a key, is back at once with the next one -->
 			<animation type="Conditional" condition="System.IdleTime(3)" reversible="false">
@@ -937,20 +939,6 @@
 			<animation type="Conditional" condition="!$EXP[VidView_BarHidden]" reversible="true">
 				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 			</animation>
-			<control type="button">
-				<width max="1000">auto</width>
-				<height>47</height>
-				<font>ui_22_semibold</font>
-				<textcolor>$VAR[DS_Ink]</textcolor>
-				<disabledcolor>$VAR[DS_Ink]</disabledcolor>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textoffsetx>24</textoffsetx>
-				<texturefocus border="20" colordiffuse="$VAR[DS_BtnGlass]">district/pill_48.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="$VAR[DS_BtnGlass]">district/pill_48.png</texturenofocus>
-				<label>$INFO[ListItem.Label]$INFO[ListItem.Year, (,)]</label>
-				<enable>false</enable>
-			</control>
 		</control>
 		<!-- 9000 holds both button bars: at the top right (poster grid and wall: under the card), and beside the row's title in the spotlight view -->
 		<control type="group" id="9000">
@@ -998,6 +986,9 @@
 			<include>DS_Hidden</include>
 		</control>
 	</include>
+	<variable name="VidView_WallRuntime">
+		<value condition="$EXP[VidView_IsPlayable] + !String.IsEmpty(ListItem.Duration(mins))">  ·  $VAR[DS_DurFocus]</value>
+	</variable>
 	<expression name="VidView_WallItem">Control.IsVisible(501) + Integer.IsGreater(Container.NumItems,0) + !ListItem.IsParentFolder</expression>
 	<variable name="VidView_InProgressLabel">
 		<value condition="$EXP[VidView_IsInProgressTV]">$LOCALIZE[31713]</value>
