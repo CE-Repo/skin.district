@@ -873,8 +873,8 @@
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<!-- the library's narrow card: shorter texts -->
 	<variable name="VidMeta_RuntimeLabel">
-		<value condition="$EXP[VidMeta_EndShort] + $EXP[VidMeta_Genre] + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),,']</value>
-		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | [$EXP[VidMeta_Genre] + $EXP[VidMeta_Stars]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+		<value condition="[$EXP[VidMeta_EndShort] | [$EXP[VidMeta_DateOn] + [$EXP[VidMeta_End] | $EXP[VidMeta_Stars] | $EXP[VidInfo_Chip_version]]]] + $EXP[VidMeta_Genre] + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),,']</value>
+		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | [$EXP[VidMeta_Genre] + $EXP[VidMeta_Stars]] | [$EXP[VidMeta_DateOn] + [$EXP[VidMeta_Genre] | $EXP[VidMeta_Stars]]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value>$VAR[DS_DurFocus]</value>
 	</variable>
 	<!-- with the stars and the version's icon there is no room for "ends at" and "min" -->
@@ -885,11 +885,13 @@
 	</variable>
 	<variable name="VidMeta_EndLabel">
 		<value condition="$EXP[VidMeta_EndShort] + $EXP[VidMeta_Runtime]">$VAR[VidMeta_EndTime]</value>
-		<value condition="$EXP[VidMeta_EndShort]">$LOCALIZE[31540] $VAR[VidMeta_EndTime]</value>
+		<value condition="$EXP[VidMeta_EndShort] | $EXP[VidMeta_DateOn]">$LOCALIZE[31540] $VAR[VidMeta_EndTime]</value>
 		<value>$VAR[Home_EndChipLI]</value>
 	</variable>
+	<!-- the narrow card: the full date, unless the stars or the version's icon leave no room for it beside the end time -->
+	<expression name="VidMeta_DateOn">$EXP[VidView_DetailOn] + !Skin.HasSetting(district.pill.yearonly) + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered) + $EXP[VidMeta_Year] + ![$EXP[VidMeta_End] + $EXP[VidMeta_Stars]] + ![$EXP[VidInfo_Chip_version] + [$EXP[VidMeta_End] | $EXP[VidMeta_Stars]]]</expression>
 	<variable name="VidMeta_YearLabel">
-		<value condition="$EXP[VidView_DetailOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
+		<value condition="$EXP[VidView_DetailOn] + !$EXP[VidMeta_DateOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$VAR[DS_YearLI]</value>
 	</variable>
@@ -1185,7 +1187,6 @@
 			<onright condition="$PARAM[right1_if]">$PARAM[right1]</onright>
 			<onright condition="$PARAM[right2_if]">$PARAM[right2]</onright>
 			<onright condition="$PARAM[right3_if]">$PARAM[right3]</onright>
-			<onup>noop</onup>
 			<include>VidInfo_DownRows</include>
 		</definition>
 	</include>
@@ -1226,6 +1227,7 @@
 					<include>DS_Tex_ButtonPrimary</include>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
+					<onup>noop</onup>
 					<include content="VidInfo_ButtonNav">
 						<param name="left1" value="$PARAM[left1]"/>
 						<param name="left1_if" value="$PARAM[left1_if]"/>
@@ -1292,6 +1294,7 @@
 				<label>$VAR[TitleBtn_L$PARAM[id]]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
+				<include>VidInfo_UpToText</include>
 				<include content="VidInfo_ButtonNav">
 					<param name="left1" value="9010"/>
 					<param name="left1_if" value="true"/>
@@ -1327,6 +1330,7 @@
 				<label>$VAR[TitleBtn_L$PARAM[id]]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
+				<include>VidInfo_UpToText</include>
 				<include content="VidInfo_ButtonNav">
 					<param name="left1" value="$PARAM[left1]"/>
 					<param name="left1_if" value="$PARAM[left1_if]"/>
@@ -2152,7 +2156,7 @@
 					<top>0</top>
 					<include>TitleBtn_Hit</include>
 					<label>&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31848][/UPPERCASE]</label>
-					<onup>noop</onup>
+					<include>VidInfo_UpToText</include>
 					<include>VidInfo_DownRows</include>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
@@ -2219,7 +2223,7 @@
 			<align>left</align>
 			<usecontrolcoords>true</usecontrolcoords>
 			<itemgap>42</itemgap>
-			<onup>noop</onup>
+			<include>VidInfo_UpToText</include>
 			<include>VidInfo_DownRows</include>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
@@ -2230,7 +2234,7 @@
 				<label/>
 				<texturefocus/>
 				<texturenofocus/>
-				<onup>noop</onup>
+				<include>VidInfo_UpToText</include>
 				<include>VidInfo_DownRows</include>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
@@ -6924,8 +6928,19 @@
 			</control>
 		</definition>
 	</include>
+	<!-- up from the buttons at the top: the tagline and the whole plot -->
+	<expression name="VidInfo_HasText">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Tagline)</expression>
+	<include name="VidInfo_UpToText">
+		<onup condition="$EXP[VidInfo_HasText]">SetFocus(61)</onup>
+		<onup condition="![$EXP[VidInfo_HasText]]">noop</onup>
+	</include>
+	<variable name="VidInfo_FullText">
+		<value condition="!String.IsEmpty(ListItem.Tagline) + !String.IsEmpty(ListItem.Plot)">[B]$INFO[ListItem.Tagline][/B][CR][CR]$INFO[ListItem.Plot]</value>
+		<value condition="!String.IsEmpty(ListItem.Tagline)">[B]$INFO[ListItem.Tagline][/B]</value>
+		<value>$INFO[ListItem.Plot]</value>
+	</variable>
 	<include name="VidInfo_FullPlot">
-		<!-- one of three heights, the smallest the plot fits in (measured by 7861-7863) -->
+		<!-- one of three heights, the smallest the text fits in (measured by 7861-7863) -->
 		<control type="textbox" id="7861">
 			<left>0</left>
 			<top>0</top>
@@ -6933,7 +6948,7 @@
 			<height>219</height>
 			<font>district_plot_page</font>
 			<textcolor>00ffffff</textcolor>
-			<label>$INFO[ListItem.Plot]</label>
+			<label>$VAR[VidInfo_FullText]</label>
 			<visible>ControlGroup(9200).HasFocus()</visible>
 		</control>
 		<control type="textbox" id="7862">
@@ -6943,7 +6958,7 @@
 			<height>399</height>
 			<font>district_plot_page</font>
 			<textcolor>00ffffff</textcolor>
-			<label>$INFO[ListItem.Plot]</label>
+			<label>$VAR[VidInfo_FullText]</label>
 			<visible>ControlGroup(9200).HasFocus()</visible>
 		</control>
 		<control type="textbox" id="7863">
@@ -6953,7 +6968,7 @@
 			<height>576</height>
 			<font>district_plot_page</font>
 			<textcolor>00ffffff</textcolor>
-			<label>$INFO[ListItem.Plot]</label>
+			<label>$VAR[VidInfo_FullText]</label>
 			<visible>ControlGroup(9200).HasFocus()</visible>
 		</control>
 		<control type="group" id="9200">
@@ -7014,7 +7029,7 @@
 					<font>district_plot_page</font>
 					<textcolor>$VAR[DS_Body]</textcolor>
 					<pagecontrol>61</pagecontrol>
-					<label>$INFO[ListItem.Plot]</label>
+					<label>$VAR[VidInfo_FullText]</label>
 				</control>
 				<control type="scrollbar" id="61">
 					<texturesliderbackground border="8" colordiffuse="$VAR[DS_Line]">district/track_8_2x.png</texturesliderbackground>
@@ -7028,9 +7043,13 @@
 					<showonepage>true</showonepage>
 					<!-- only drawn with more than one page, but always focusable -->
 					<visible allowhiddenfocus="true">Integer.IsGreater(Container(7863).NumPages,1)</visible>
-					<onleft>9002</onleft>
-					<onright>9002</onright>
-					<onback>9002</onback>
+					<!-- back to the button it was opened from -->
+					<onleft condition="$EXP[VidInfo_IsPerson]">9002</onleft>
+					<onleft condition="![$EXP[VidInfo_IsPerson]]">9000</onleft>
+					<onright condition="$EXP[VidInfo_IsPerson]">9002</onright>
+					<onright condition="![$EXP[VidInfo_IsPerson]]">9000</onright>
+					<onback condition="$EXP[VidInfo_IsPerson]">9002</onback>
+					<onback condition="![$EXP[VidInfo_IsPerson]]">9000</onback>
 					<include>DS_Half</include>
 				</control>
 			</control>

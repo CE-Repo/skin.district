@@ -144,21 +144,23 @@
 		<value condition="Integer.IsEqual(Window(Home).Property(district.list.count),1)">$LOCALIZE[31528]</value>
 		<value condition="Integer.IsGreater(Window(Home).Property(district.list.count),1)">$INFO[Window(Home).Property(district.list.count)] $LOCALIZE[31529]</value>
 	</variable>
+	<!-- "unwatched only" is on: everything in the list is unwatched. Kodi does not filter the lists of add-ons -->
+	<expression name="VidView_UnseenOnly">System.Setting(hidewatched) + [$EXP[VidView_IsLibraryVideo]] + !$EXP[VidView_IsAddon] + !$EXP[VidView_IsInProgressTV]</expression>
 	<variable name="VidView_Caption">
 		<value condition="Control.IsVisible(510)"/>
-		<!-- "56 of 60 titles unwatched"; with none left the number alone -->
+		<!-- "56 of 60 titles unwatched"; with none left, or only the unwatched shown, the number alone -->
 		<value condition="$EXP[VidView_AddonCounted] + [Container.Content(movies) | Container.Content(episodes)] + Integer.IsGreater(Window(Home).Property(district.list.left),0)">$INFO[Window(Home).Property(district.list.left)] $LOCALIZE[31542] $VAR[VidView_AddonCount] $LOCALIZE[31544]</value>
 		<value condition="$EXP[VidView_AddonCounted]">$VAR[VidView_AddonCount]</value>
 		<value condition="$EXP[VidView_IsAddon]"/>
 		<value condition="$EXP[VidView_IsLibSeasons]">$VAR[VidView_ShowSeasons]$VAR[VidView_ShowLeft]</value>
-		<value condition="$EXP[VidView_IsLibEpisodes] + Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0)">$INFO[Container.TotalUnWatched] $LOCALIZE[31542] $VAR[VidView_EpisodeCount] $LOCALIZE[31544]</value>
+		<value condition="$EXP[VidView_IsLibEpisodes] + Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0) + ![$EXP[VidView_UnseenOnly]]">$INFO[Container.TotalUnWatched] $LOCALIZE[31542] $VAR[VidView_EpisodeCount] $LOCALIZE[31544]</value>
 		<value condition="$EXP[VidView_IsLibEpisodes]">$VAR[VidView_EpisodeCount]</value>
-		<value condition="$EXP[VidView_IsLibMovies] + Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0)">$INFO[Container.TotalUnWatched] $LOCALIZE[31542] $VAR[VidView_TitleCount] $LOCALIZE[31544]</value>
+		<value condition="$EXP[VidView_IsLibMovies] + Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0) + ![$EXP[VidView_UnseenOnly]]">$INFO[Container.TotalUnWatched] $LOCALIZE[31542] $VAR[VidView_TitleCount] $LOCALIZE[31544]</value>
 		<value condition="$EXP[VidView_IsLibMovies]">$VAR[VidView_TitleCount]</value>
 		<!-- without the unwatched: a show that is only begun would count as one -->
 		<value condition="$EXP[VidView_IsLibShows]">$VAR[VidView_TitleCount]</value>
 		<value condition="$EXP[VidView_IsTVRoot] + Integer.IsGreater(Container.NumItems,0)">$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]</value>
-		<value condition="Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0)">$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]  ·  $INFO[Container.TotalUnWatched,, $LOCALIZE[31544]]</value>
+		<value condition="Integer.IsGreater(Container.NumItems,0) + Integer.IsGreater(Container.TotalUnWatched,0) + ![$EXP[VidView_UnseenOnly]]">$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]  ·  $INFO[Container.TotalUnWatched,, $LOCALIZE[31544]]</value>
 		<value condition="Integer.IsGreater(Container.NumItems,0)">$INFO[Container.CurrentItem,, $LOCALIZE[31542] ]$INFO[Container.NumItems]</value>
 	</variable>
 	<variable name="VidView_FilterLabel">
@@ -313,21 +315,19 @@
 			</include>
 		</control>
 	</include>
-	<!-- full hours: "2 h 00 min", on Home "2 h 0 min" -->
+	<!-- full hours: "2 h 0 min" -->
 	<variable name="DS_DurItem">
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<!-- string checks: Integer.IsGreater flipped between true and false for the same item in the info dialog -->
 		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0) + !String.IsEmpty(ListItem.Duration(m)) + !String.IsEqual(ListItem.Duration(m),0) + !String.IsEqual(ListItem.Duration(m),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
-		<value condition="Window.IsActive(home) + !String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 0 $LOCALIZE[31090]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 00 $LOCALIZE[31090]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 0 $LOCALIZE[31090]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<!-- for use outside a list, with conditions of its own: Kodi keeps one value per wording, and a list with the same one would overwrite it. Do not use hh / mm in a list -->
 	<variable name="DS_DurFocus">
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + !String.IsEqual(ListItem.Duration(mm),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
-		<value condition="Window.IsActive(home) + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 0 $LOCALIZE[31090]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 00 $LOCALIZE[31090]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 0 $LOCALIZE[31090]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<variable name="DS_DurHero">
@@ -868,8 +868,8 @@
 			<animation type="Conditional" condition="System.IdleTime(3)" reversible="false">
 				<effect type="fade" start="100" end="0" time="1200" tween="sine" easing="inout"/>
 			</animation>
-			<!-- comes and goes with the letter bar. Without that bar: always there, gives way to the buttons -->
-			<animation type="Conditional" condition="!ControlGroup(8600).HasFocus + ![![$EXP[DS_LetterBarOn]] + $EXP[VidView_BarHidden]]" reversible="true">
+			<!-- comes and goes with the letter bar. Without that bar: always there, gives way to the buttons, but not with "unwatched only" -->
+			<animation type="Conditional" condition="!ControlGroup(8600).HasFocus + ![![$EXP[DS_LetterBarOn]] + $EXP[VidView_BarHidden] + ![$EXP[VidView_UnseenOnly]]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 			</animation>
 		</control>
