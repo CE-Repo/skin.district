@@ -873,8 +873,8 @@
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<!-- the library's narrow card: shorter texts -->
 	<variable name="VidMeta_RuntimeLabel">
-		<value condition="$EXP[VidMeta_EndShort] + $EXP[VidMeta_Genre] + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),,']</value>
-		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | [$EXP[VidMeta_Genre] + $EXP[VidMeta_Stars]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+		<value condition="[$EXP[VidMeta_EndShort] | [$EXP[VidMeta_DateOn] + [$EXP[VidMeta_End] | $EXP[VidMeta_Stars] | $EXP[VidInfo_Chip_version]]]] + $EXP[VidMeta_Genre] + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),,']</value>
+		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | [$EXP[VidMeta_Genre] + $EXP[VidMeta_Stars]] | [$EXP[VidMeta_DateOn] + [$EXP[VidMeta_Genre] | $EXP[VidMeta_Stars]]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value>$VAR[DS_DurFocus]</value>
 	</variable>
 	<!-- with the stars and the version's icon there is no room for "ends at" and "min" -->
@@ -885,11 +885,13 @@
 	</variable>
 	<variable name="VidMeta_EndLabel">
 		<value condition="$EXP[VidMeta_EndShort] + $EXP[VidMeta_Runtime]">$VAR[VidMeta_EndTime]</value>
-		<value condition="$EXP[VidMeta_EndShort]">$LOCALIZE[31540] $VAR[VidMeta_EndTime]</value>
+		<value condition="$EXP[VidMeta_EndShort] | $EXP[VidMeta_DateOn]">$LOCALIZE[31540] $VAR[VidMeta_EndTime]</value>
 		<value>$VAR[Home_EndChipLI]</value>
 	</variable>
+	<!-- the narrow card: the full date, unless the stars or the version's icon leave no room for it beside the end time -->
+	<expression name="VidMeta_DateOn">$EXP[VidView_DetailOn] + !Skin.HasSetting(district.pill.yearonly) + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered) + $EXP[VidMeta_Year] + ![$EXP[VidMeta_End] + $EXP[VidMeta_Stars]] + ![$EXP[VidInfo_Chip_version] + [$EXP[VidMeta_End] | $EXP[VidMeta_Stars]]]</expression>
 	<variable name="VidMeta_YearLabel">
-		<value condition="$EXP[VidView_DetailOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
+		<value condition="$EXP[VidView_DetailOn] + !$EXP[VidMeta_DateOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$VAR[DS_YearLI]</value>
 	</variable>
@@ -1185,7 +1187,6 @@
 			<onright condition="$PARAM[right1_if]">$PARAM[right1]</onright>
 			<onright condition="$PARAM[right2_if]">$PARAM[right2]</onright>
 			<onright condition="$PARAM[right3_if]">$PARAM[right3]</onright>
-			<onup>noop</onup>
 			<include>VidInfo_DownRows</include>
 		</definition>
 	</include>
@@ -1226,6 +1227,7 @@
 					<include>DS_Tex_ButtonPrimary</include>
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
+					<onup>noop</onup>
 					<include content="VidInfo_ButtonNav">
 						<param name="left1" value="$PARAM[left1]"/>
 						<param name="left1_if" value="$PARAM[left1_if]"/>
@@ -1292,6 +1294,7 @@
 				<label>$VAR[TitleBtn_L$PARAM[id]]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
+				<include>VidInfo_UpToText</include>
 				<include content="VidInfo_ButtonNav">
 					<param name="left1" value="9010"/>
 					<param name="left1_if" value="true"/>
@@ -1327,6 +1330,7 @@
 				<label>$VAR[TitleBtn_L$PARAM[id]]</label>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>noop</onclick>
+				<include>VidInfo_UpToText</include>
 				<include content="VidInfo_ButtonNav">
 					<param name="left1" value="$PARAM[left1]"/>
 					<param name="left1_if" value="$PARAM[left1_if]"/>
@@ -2152,7 +2156,7 @@
 					<top>0</top>
 					<include>TitleBtn_Hit</include>
 					<label>&#160;&#160;&#160;&#160;&#160;[UPPERCASE]$LOCALIZE[31848][/UPPERCASE]</label>
-					<onup>noop</onup>
+					<include>VidInfo_UpToText</include>
 					<include>VidInfo_DownRows</include>
 					<onleft>noop</onleft>
 					<onright>noop</onright>
@@ -2219,7 +2223,7 @@
 			<align>left</align>
 			<usecontrolcoords>true</usecontrolcoords>
 			<itemgap>42</itemgap>
-			<onup>noop</onup>
+			<include>VidInfo_UpToText</include>
 			<include>VidInfo_DownRows</include>
 			<onleft>noop</onleft>
 			<onright>noop</onright>
@@ -2230,7 +2234,7 @@
 				<label/>
 				<texturefocus/>
 				<texturenofocus/>
-				<onup>noop</onup>
+				<include>VidInfo_UpToText</include>
 				<include>VidInfo_DownRows</include>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
@@ -6924,38 +6928,57 @@
 			</control>
 		</definition>
 	</include>
+	<!-- up from the buttons at the top: the tagline and the whole plot -->
+	<expression name="VidInfo_HasText">!String.IsEmpty(ListItem.Plot) | !String.IsEmpty(ListItem.Tagline)</expression>
+	<include name="VidInfo_UpToText">
+		<onup condition="$EXP[VidInfo_HasText]">SetFocus(61)</onup>
+		<onup condition="![$EXP[VidInfo_HasText]]">noop</onup>
+	</include>
+	<!-- the headline: the tagline, without one the title; the line above it names the film or the show -->
+	<variable name="VidInfo_TextHead">
+		<value condition="!String.IsEmpty(ListItem.Tagline) + ![$EXP[VidInfo_IsPerson]]">$INFO[ListItem.Tagline]</value>
+		<value>$VAR[VidInfo_Title]</value>
+	</variable>
+	<variable name="VidInfo_TextOver">
+		<value condition="!String.IsEmpty(ListItem.Tagline)">$VAR[VidInfo_Title]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E,  |  ]$INFO[ListItem.TVShowTitle]</value>
+		<value>$INFO[ListItem.TVShowTitle]</value>
+	</variable>
+	<expression name="VidInfo_HasOver">![$EXP[VidInfo_IsPerson]] + [!String.IsEmpty(ListItem.Tagline) | [!String.IsEmpty(ListItem.TVShowTitle) + [String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)]]]</expression>
+	<expression name="VidInfo_TextNoArt">String.IsEmpty(ListItem.Art(poster)) + String.IsEmpty(ListItem.Art(season.poster)) + String.IsEmpty(ListItem.Art(tvshow.poster)) + String.IsEmpty(ListItem.Art(thumb))</expression>
+	<!-- three sizes of the headline, the largest it fits in (measured by 7861, 7862) -->
+	<expression name="VidInfo_Head1">!Integer.IsGreater(Container(7861).NumPages,1)</expression>
+	<expression name="VidInfo_Head2">Integer.IsGreater(Container(7861).NumPages,1) + !Integer.IsGreater(Container(7862).NumPages,1)</expression>
+	<expression name="VidInfo_Head3">Integer.IsGreater(Container(7861).NumPages,1) + Integer.IsGreater(Container(7862).NumPages,1)</expression>
+	<include name="VidInfo_HeadMeasure">
+		<definition>
+			<control type="textbox" id="$PARAM[id]">
+				<left>0</left>
+				<top>0</top>
+				<width>800</width>
+				<height>$PARAM[h]</height>
+				<font>$PARAM[font]</font>
+				<textcolor>00ffffff</textcolor>
+				<label>$VAR[VidInfo_TextHead]</label>
+				<visible>ControlGroup(9200).HasFocus()</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="VidInfo_Head">
+		<definition>
+			<control type="textbox">
+				<width>800</width>
+				<height max="$PARAM[h]">auto</height>
+				<font>$PARAM[font]</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$VAR[VidInfo_TextHead]</label>
+				<visible>$PARAM[when]</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="VidInfo_FullPlot">
-		<!-- one of three heights, the smallest the plot fits in (measured by 7861-7863) -->
-		<control type="textbox" id="7861">
-			<left>0</left>
-			<top>0</top>
-			<width>1180</width>
-			<height>219</height>
-			<font>district_plot_page</font>
-			<textcolor>00ffffff</textcolor>
-			<label>$INFO[ListItem.Plot]</label>
-			<visible>ControlGroup(9200).HasFocus()</visible>
-		</control>
-		<control type="textbox" id="7862">
-			<left>0</left>
-			<top>0</top>
-			<width>1180</width>
-			<height>399</height>
-			<font>district_plot_page</font>
-			<textcolor>00ffffff</textcolor>
-			<label>$INFO[ListItem.Plot]</label>
-			<visible>ControlGroup(9200).HasFocus()</visible>
-		</control>
-		<control type="textbox" id="7863">
-			<left>0</left>
-			<top>0</top>
-			<width>1180</width>
-			<height>576</height>
-			<font>district_plot_page</font>
-			<textcolor>00ffffff</textcolor>
-			<label>$INFO[ListItem.Plot]</label>
-			<visible>ControlGroup(9200).HasFocus()</visible>
-		</control>
+		<include content="VidInfo_HeadMeasure"><param name="id" value="7861"/><param name="h" value="120"/><param name="font" value="title_45"/></include>
+		<include content="VidInfo_HeadMeasure"><param name="id" value="7862"/><param name="h" value="140"/><param name="font" value="title_37"/></include>
 		<control type="group" id="9200">
 			<visible allowhiddenfocus="true">ControlGroup(9200).HasFocus()</visible>
 			<include>Anim_FadeVisible</include>
@@ -6967,75 +6990,103 @@
 				<texture colordiffuse="$VAR[DS_DimDialog]">common/white.png</texture>
 			</control>
 			<control type="group">
-				<left>300</left>
-				<top>330</top>
-				<width>1320</width>
-				<height>420</height>
-				<visible>!Integer.IsGreater(Container(7861).NumPages,1)</visible>
+				<left>280</left>
+				<top>211</top>
+				<width>1360</width>
+				<height>658</height>
 				<include>DS_Card</include>
-			</control>
-			<control type="group">
-				<left>300</left>
-				<top>240</top>
-				<width>1320</width>
-				<height>600</height>
-				<visible>Integer.IsGreater(Container(7861).NumPages,1) + !Integer.IsGreater(Container(7862).NumPages,1)</visible>
-				<include>DS_Card</include>
-			</control>
-			<control type="group">
-				<left>300</left>
-				<top>150</top>
-				<width>1320</width>
-				<height>780</height>
-				<visible>Integer.IsGreater(Container(7862).NumPages,1)</visible>
-				<include>DS_Card</include>
-			</control>
-			<control type="group">
-				<left>300</left>
-				<top>150</top>
-				<width>1320</width>
-				<height>780</height>
-				<animation effect="slide" start="0,0" end="0,180" time="0" condition="!Integer.IsGreater(Container(7861).NumPages,1)">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,90" time="0" condition="Integer.IsGreater(Container(7861).NumPages,1) + !Integer.IsGreater(Container(7862).NumPages,1)">Conditional</animation>
-				<control type="label">
-					<left>60</left>
-					<top>48</top>
-					<width>1200</width>
-					<height>76</height>
-					<font>display_52</font>
-					<textcolor>$VAR[DS_Ink]</textcolor>
-					<label>$VAR[VidInfo_Title]</label>
+				<control type="group">
+					<left>44</left>
+					<top>44</top>
+					<width>380</width>
+					<height>570</height>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>380</width>
+						<height>570</height>
+						<colordiffuse>$VAR[DS_BtnGlass]</colordiffuse>
+						<texture diffuse="district/mask_poster_info_404x606.png">common/white.png</texture>
+						<visible>$EXP[VidInfo_TextNoArt]</visible>
+					</control>
+					<control type="image">
+						<left>142</left>
+						<top>237</top>
+						<width>96</width>
+						<height>96</height>
+						<texture colordiffuse="$VAR[DS_Ink3]">$VAR[VidInfo_TextGlyph]</texture>
+						<visible>$EXP[VidInfo_TextNoArt]</visible>
+					</control>
+					<include content="VidView_ArtImage">
+						<param name="art" value="$VAR[VidInfo_Poster]"/>
+						<param name="mask" value="district/mask_poster_info_404x606.png"/>
+						<param name="visible" value="![$EXP[VidInfo_TextNoArt]]"/>
+					</include>
 				</control>
-				<control type="textbox">
-					<left>60</left>
-					<top>150</top>
-					<width>1180</width>
-					<height>576</height>
-					<font>district_plot_page</font>
-					<textcolor>$VAR[DS_Body]</textcolor>
-					<pagecontrol>61</pagecontrol>
-					<label>$INFO[ListItem.Plot]</label>
+				<!-- the text stands centred beside the poster -->
+				<control type="grouplist">
+					<left>484</left>
+					<top>44</top>
+					<width>800</width>
+					<height>570</height>
+					<orientation>vertical</orientation>
+					<align>center</align>
+					<itemgap>0</itemgap>
+					<control type="label">
+						<width>800</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>district_caps_22</font>
+						<textcolor>$VAR[DS_LogoAccentText]</textcolor>
+						<label>[UPPERCASE]$VAR[VidInfo_TextOver][/UPPERCASE]</label>
+						<visible>$EXP[VidInfo_HasOver]</visible>
+					</control>
+					<include content="DS_GapIf"><param name="h" value="10"/><param name="when" value="$EXP[VidInfo_HasOver]"/></include>
+					<include content="VidInfo_Head"><param name="h" value="120"/><param name="font" value="title_45"/><param name="when" value="$EXP[VidInfo_Head1]"/></include>
+					<include content="VidInfo_Head"><param name="h" value="140"/><param name="font" value="title_37"/><param name="when" value="$EXP[VidInfo_Head2]"/></include>
+					<include content="VidInfo_Head"><param name="h" value="140"/><param name="font" value="district_tag_28"/><param name="when" value="$EXP[VidInfo_Head3]"/></include>
+					<include content="DS_GapIf"><param name="h" value="24"/><param name="when" value="!String.IsEmpty(ListItem.Plot)"/></include>
+					<!-- nine lines: what is left under the tallest headline -->
+					<control type="textbox" id="7863">
+						<width>800</width>
+						<height max="366">auto</height>
+						<font>district_plot_28</font>
+						<textcolor>$VAR[DS_Body]</textcolor>
+						<pagecontrol>61</pagecontrol>
+						<label>$INFO[ListItem.Plot]</label>
+						<visible>!String.IsEmpty(ListItem.Plot)</visible>
+					</control>
 				</control>
 				<control type="scrollbar" id="61">
 					<texturesliderbackground border="8" colordiffuse="$VAR[DS_Line]">district/track_8_2x.png</texturesliderbackground>
 					<texturesliderbar border="8" colordiffuse="$VAR[DS_ScrollOff]">district/track_8_2x.png</texturesliderbar>
 					<texturesliderbarfocus border="8" colordiffuse="$VAR[DS_LogoBar]">district/track_8_2x.png</texturesliderbarfocus>
-					<left>1268</left>
-					<top>150</top>
+					<left>1308</left>
+					<top>44</top>
 					<width>16</width>
-					<height>1152</height>
+					<height>1140</height>
 					<orientation>vertical</orientation>
 					<showonepage>true</showonepage>
 					<!-- only drawn with more than one page, but always focusable -->
 					<visible allowhiddenfocus="true">Integer.IsGreater(Container(7863).NumPages,1)</visible>
-					<onleft>9002</onleft>
-					<onright>9002</onright>
-					<onback>9002</onback>
+					<!-- back to the button it was opened from -->
+					<onleft condition="$EXP[VidInfo_IsPerson]">9002</onleft>
+					<onleft condition="![$EXP[VidInfo_IsPerson]]">9000</onleft>
+					<onright condition="$EXP[VidInfo_IsPerson]">9002</onright>
+					<onright condition="![$EXP[VidInfo_IsPerson]]">9000</onright>
+					<onback condition="$EXP[VidInfo_IsPerson]">9002</onback>
+					<onback condition="![$EXP[VidInfo_IsPerson]]">9000</onback>
 					<include>DS_Half</include>
 				</control>
 			</control>
 		</control>
 	</include>
+	<variable name="VidInfo_TextGlyph">
+		<value condition="$EXP[VidInfo_IsPerson]">district/icons/person_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">district/icons/music_l.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">district/icons/tv_l.png</value>
+		<value>district/icons/film_l.png</value>
+	</variable>
 	<include name="VidInfo_ImageViewer">
 		<control type="group" id="9300">
 			<visible allowhiddenfocus="true">ControlGroup(9300).HasFocus()</visible>
