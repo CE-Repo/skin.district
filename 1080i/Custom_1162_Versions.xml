@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The versions of a film, over the list. See VidView_VerOn -->
+<window type="dialog" id="1162">
+	<!-- TMDb Helper has nothing to look up here -->
+	<onload>SetProperty(TMDbHelper.ServicePause,True)</onload>
+	<defaultcontrol always="true">100</defaultcontrol>
+	<include>Anim_DialogOpenClose</include>
+	<!-- the versions load after the window has opened -->
+	<onload>AlarmClock(district_verfocus,SetFocus(200),00:00,silent)</onload>
+	<onload>AlarmClock(district_verfocus2,SetFocus(200),00:01,silent)</onload>
+	<onunload>CancelAlarm(district_verfocus,true)</onunload>
+	<onunload>CancelAlarm(district_verfocus2,true)</onunload>
+	<controls>
+		<control type="image">
+			<description>backdrop dim</description>
+			<left>0</left>
+			<top>0</top>
+			<width>screen_w</width>
+			<height>screen_h</height>
+			<include>Anim_DialogFade</include>
+			<texture colordiffuse="$VAR[DS_DimDialog]">common/white.png</texture>
+		</control>
+		<!-- holds the focus until the versions are there -->
+		<control type="button" id="100">
+			<include>DS_Hidden</include>
+			<onup>200</onup>
+			<ondown>200</ondown>
+			<onleft>200</onleft>
+			<onright>200</onright>
+			<onclick>SetFocus(200)</onclick>
+		</control>
+		<control type="group">
+			<left>370</left>
+			<top>213</top>
+			<width>1180</width>
+			<height>654</height>
+			<include>DS_Card</include>
+			<control type="label">
+				<left>40</left>
+				<right>354</right>
+				<top>20</top>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>serif_34</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
+				<label>$INFO[Window(Home).Property(district.ver.title)]</label>
+			</control>
+			<control type="label">
+				<right>40</right>
+				<width>300</width>
+				<top>20</top>
+				<height>64</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>ui_22_semibold</font>
+				<textcolor>$VAR[DS_Ink2]</textcolor>
+				<label>$VAR[VidView_VerCount]</label>
+				<visible>Integer.IsGreater(Container(200).NumItems,0)</visible>
+			</control>
+			<control type="image">
+				<left>40</left>
+				<top>100</top>
+				<right>40</right>
+				<height>2</height>
+				<texture colordiffuse="$VAR[DS_Line]">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>40</left>
+				<top>136</top>
+				<width>320</width>
+				<height>480</height>
+				<colordiffuse>$VAR[DS_BtnGlass]</colordiffuse>
+				<texture diffuse="district/mask_poster_info_404x606.png">common/white.png</texture>
+			</control>
+			<control type="image">
+				<left>40</left>
+				<top>136</top>
+				<width>320</width>
+				<height>480</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<colordiffuse>$VAR[DS_ArtDim]</colordiffuse>
+				<texture background="true" diffuse="district/mask_poster_info_404x606.png">$VAR[VidView_VerPoster]</texture>
+			</control>
+			<include content="VidView_WaitGroup">
+				<param name="cond" value="Integer.IsEqual(Container(200).NumItems,0)"/>
+				<include content="VidView_Wait"><param name="x" value="1010"/><param name="y" value="40"/><param name="w" value="260"/><param name="h" value="48"/></include>
+				<include content="VidView_VerWaitTile"><param name="y" value="136"/></include>
+				<include content="VidView_VerWaitTile"><param name="y" value="388"/></include>
+			</include>
+			<control type="list" id="200">
+				<!-- two versions; with more the list scrolls -->
+				<left>398</left>
+				<top>126</top>
+				<width>752</width>
+				<height>504</height>
+				<orientation>vertical</orientation>
+				<!-- to itself: from the last version on to the first -->
+				<onup>200</onup>
+				<ondown>200</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<scrolltime tween="sine" easing="out">240</scrolltime>
+				<!-- close first: Kodi opens no window under a dialog. The list is gone then, hence the properties -->
+				<onclick>SetProperty(district.ver.file,$ESCINFO[Container(200).ListItem.FilenameAndPath],home)</onclick>
+				<onclick>ClearProperty(district.ver.dir,home)</onclick>
+				<onclick condition="Container(200).ListItem.IsFolder">SetProperty(district.ver.dir,$ESCINFO[Container(200).ListItem.FolderPath],home)</onclick>
+				<onclick>Dialog.Close(1162,true)</onclick>
+				<onclick condition="!String.IsEmpty(Window(Home).Property(district.ver.dir))">ActivateWindow(videos,$ESCINFO[Window(Home).Property(district.ver.dir)],return)</onclick>
+				<onclick condition="String.IsEmpty(Window(Home).Property(district.ver.dir))">PlayMedia($ESCINFO[Window(Home).Property(district.ver.file)])</onclick>
+				<itemlayout width="752" height="252" infoupdate="100">
+					<include>VidView_VerTile</include>
+				</itemlayout>
+				<focusedlayout width="752" height="252" infoupdate="100">
+					<include content="VidView_VerTile">
+						<param name="focused" value="true"/>
+					</include>
+				</focusedlayout>
+				<content target="videos">$INFO[Window(Home).Property(district.ver.list)]</content>
+			</control>
+		</control>
+	</controls>
+</window>
