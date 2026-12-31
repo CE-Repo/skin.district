@@ -313,25 +313,28 @@
 			</include>
 		</control>
 	</include>
+	<!-- full hours: "2 h 00 min", on Home "2 h 0 min" -->
 	<variable name="DS_DurItem">
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<!-- string checks: Integer.IsGreater flipped between true and false for the same item in the info dialog -->
 		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0) + !String.IsEmpty(ListItem.Duration(m)) + !String.IsEqual(ListItem.Duration(m),0) + !String.IsEqual(ListItem.Duration(m),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
+		<value condition="Window.IsActive(home) + !String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 0 $LOCALIZE[31090]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration(h)) + !String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 00 $LOCALIZE[31090]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<!-- for use outside a list, with conditions of its own: Kodi keeps one value per wording, and a list with the same one would overwrite it. Do not use hh / mm in a list -->
 	<variable name="DS_DurFocus">
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + !String.IsEqual(ListItem.Duration(mm),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[ListItem.Duration(m),, $LOCALIZE[31090]]</value>
-		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]]</value>
+		<value condition="Window.IsActive(home) + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 0 $LOCALIZE[31090]</value>
+		<value condition="!String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00)">$INFO[ListItem.Duration(h),, $LOCALIZE[31089]] 00 $LOCALIZE[31090]</value>
 		<value condition="!String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<variable name="DS_DurHero">
 		<value condition="Skin.HasSetting(district.runtime.minutes) + !String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<!-- string checks, see DS_DurItem -->
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0) + !String.IsEmpty(Container(9101).ListItem.Duration(m)) + !String.IsEqual(Container(9101).ListItem.Duration(m),0) + !String.IsEqual(Container(9101).ListItem.Duration(m),00)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089] ]$INFO[Container(9101).ListItem.Duration(m),, $LOCALIZE[31090]]</value>
-		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]]</value>
+		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration(h)) + !String.IsEqual(Container(9101).ListItem.Duration(h),0)">$INFO[Container(9101).ListItem.Duration(h),, $LOCALIZE[31089]] 0 $LOCALIZE[31090]</value>
 		<value condition="!String.IsEmpty(Container(9101).ListItem.Duration)">$INFO[Container(9101).ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 	</variable>
 	<variable name="VidView_EpLine">
@@ -341,6 +344,8 @@
 	<variable name="VidView_EpKicker">
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[VidView_EpCode]</value>
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$VAR[VidView_SeasonsWord]$VAR[PL_TotalEpisodes_Episode]$INFO[ListItem.Studio,  ·  ,]</value>
+		<!-- "* all seasons": how many there are -->
+		<value condition="String.Contains(ListItem.FolderPath,/-1/) + $EXP[VidView_ShowKnown] + Integer.IsGreater(Window(Home).Property(district.show.seasons),0) + String.IsEqual(ListItem.DBType,season)">$VAR[VidView_ShowSeasons]  ·  $VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Property(UnWatchedEpisodes),  ·  , $LOCALIZE[31544]]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[PL_TotalEpisodes_Episode3]$INFO[ListItem.Property(WatchedEpisodes),  ·  , $LOCALIZE[31543]]$INFO[ListItem.Property(UnWatchedEpisodes),  ·  , $LOCALIZE[31544]]</value>
 	</variable>
 	<!-- an unwatched episode shows the show's fanart, or its own still blurred (district_spoiler.py) -->
@@ -769,7 +774,8 @@
 		</definition>
 	</include>
 	<!-- the poster grid (500) has no header: its posters fill the card, the buttons are under it, and the numbers while the letter bar shows -->
-	<expression name="VidView_GridPage">Control.IsVisible(500) | [Control.IsVisible(510) + String.IsEqual(Window(Home).Property(district.lib.shape),grid)]</expression>
+	<!-- grid, list and rows: no title, the number and the buttons are at the bottom right under the card -->
+	<expression name="VidView_GridPage">Control.IsVisible(500) | Control.IsVisible(50) | Control.IsVisible(509) | [Control.IsVisible(510) + String.IsEqual(Window(Home).Property(district.lib.shape),grid)]</expression>
 	<include name="VidView_Header">
 		<control type="group">
 			<left>731</left>
@@ -855,9 +861,11 @@
 			<textcolor>$VAR[DS_Ink2]</textcolor>
 			<label>$VAR[VidView_Caption]</label>
 			<visible>[$EXP[VidView_GridPage]] | [$EXP[VidView_WideCard]]</visible>
+			<!-- in the rows of the seasons the numbers are in the first one -->
+			<visible>!Control.IsVisible(509) | !Container.Content(seasons)</visible>
 			<animation effect="slide" start="0,0" end="-3,-2" time="0" condition="$EXP[VidView_WideCard]">Conditional</animation>
-			<!-- comes and goes with the letter bar -->
-			<animation type="Conditional" condition="!ControlGroup(8600).HasFocus" reversible="true">
+			<!-- comes and goes with the letter bar. Without that bar: always there, gives way to the buttons -->
+			<animation type="Conditional" condition="!ControlGroup(8600).HasFocus + ![![$EXP[DS_LetterBarOn]] + $EXP[VidView_BarHidden]]" reversible="true">
 				<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
 			</animation>
 		</control>
@@ -947,8 +955,8 @@
 	<include name="VidView_BarList">
 		<orientation>horizontal</orientation>
 		<itemgap>10</itemgap>
-		<onup condition="!Control.IsVisible(500) + !Control.IsVisible(501) + !Control.IsVisible(505)">9400</onup>
-		<onup condition="Control.IsVisible(500) | Control.IsVisible(501) | Control.IsVisible(505)">50</onup>
+		<onup condition="!Control.IsVisible(50) + !Control.IsVisible(509) + !Control.IsVisible(500) + !Control.IsVisible(501) + !Control.IsVisible(505)">9400</onup>
+		<onup condition="Control.IsVisible(50) | Control.IsVisible(509) | Control.IsVisible(500) | Control.IsVisible(501) | Control.IsVisible(505)">50</onup>
 		<ondown>50</ondown>
 		<onleft>50</onleft>
 		<onright>ActivateWindow(1160)</onright>
@@ -2134,9 +2142,6 @@
 		<param name="focused">false</param>
 		<definition>
 			<control type="group">
-				<include content="VidView_SeasonFade">
-					<param name="lit" value="$PARAM[focused] | $EXP[VidView_SeasonOpen]"/>
-				</include>
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
@@ -2176,57 +2181,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- fainter from the first to the fifth; one more fade for each place -->
-	<include name="VidView_SeasonFade">
-		<param name="lit">false</param>
-		<definition>
-			<animation effect="fade" start="100" end="85" time="500" tween="sine" easing="inout" condition="![$PARAM[lit]] + [$EXP[VidView_SeasonPast1]]">Conditional</animation>
-			<animation effect="fade" start="100" end="85" time="500" tween="sine" easing="inout" condition="![$PARAM[lit]] + [$EXP[VidView_SeasonPast2]]">Conditional</animation>
-			<animation effect="fade" start="100" end="85" time="500" tween="sine" easing="inout" condition="![$PARAM[lit]] + [$EXP[VidView_SeasonPast3]]">Conditional</animation>
-			<animation effect="fade" start="100" end="85" time="500" tween="sine" easing="inout" condition="![$PARAM[lit]] + [$EXP[VidView_SeasonPast4]]">Conditional</animation>
-		</definition>
-	</include>
-	<!-- an item only knows its number, not its place: VidView_SeasonOut<n>: n seasons are scrolled out on the left. Up to 40 seasons -->
-	<expression name="VidView_SeasonOut0">[Integer.IsEqual(Container(9661).CurrentItem,1) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,2) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,3) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,4) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut1">[Integer.IsEqual(Container(9661).CurrentItem,2) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,3) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,4) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,6) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut2">[Integer.IsEqual(Container(9661).CurrentItem,3) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,4) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,6) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,7) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut3">[Integer.IsEqual(Container(9661).CurrentItem,4) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,6) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,7) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,8) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut4">[Integer.IsEqual(Container(9661).CurrentItem,5) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,6) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,7) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,8) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,9) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut5">[Integer.IsEqual(Container(9661).CurrentItem,6) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,7) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,8) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,9) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,10) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut6">[Integer.IsEqual(Container(9661).CurrentItem,7) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,8) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,9) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,10) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,11) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut7">[Integer.IsEqual(Container(9661).CurrentItem,8) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,9) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,10) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,11) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,12) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut8">[Integer.IsEqual(Container(9661).CurrentItem,9) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,10) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,11) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,12) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,13) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut9">[Integer.IsEqual(Container(9661).CurrentItem,10) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,11) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,12) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,13) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,14) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut10">[Integer.IsEqual(Container(9661).CurrentItem,11) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,12) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,13) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,14) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,15) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut11">[Integer.IsEqual(Container(9661).CurrentItem,12) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,13) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,14) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,15) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,16) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut12">[Integer.IsEqual(Container(9661).CurrentItem,13) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,14) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,15) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,16) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,17) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut13">[Integer.IsEqual(Container(9661).CurrentItem,14) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,15) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,16) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,17) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,18) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut14">[Integer.IsEqual(Container(9661).CurrentItem,15) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,16) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,17) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,18) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,19) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut15">[Integer.IsEqual(Container(9661).CurrentItem,16) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,17) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,18) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,19) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,20) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut16">[Integer.IsEqual(Container(9661).CurrentItem,17) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,18) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,19) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,20) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,21) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut17">[Integer.IsEqual(Container(9661).CurrentItem,18) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,19) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,20) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,21) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,22) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut18">[Integer.IsEqual(Container(9661).CurrentItem,19) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,20) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,21) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,22) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,23) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut19">[Integer.IsEqual(Container(9661).CurrentItem,20) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,21) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,22) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,23) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,24) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut20">[Integer.IsEqual(Container(9661).CurrentItem,21) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,22) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,23) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,24) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,25) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut21">[Integer.IsEqual(Container(9661).CurrentItem,22) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,23) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,24) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,25) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,26) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut22">[Integer.IsEqual(Container(9661).CurrentItem,23) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,24) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,25) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,26) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,27) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut23">[Integer.IsEqual(Container(9661).CurrentItem,24) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,25) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,26) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,27) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,28) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut24">[Integer.IsEqual(Container(9661).CurrentItem,25) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,26) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,27) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,28) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,29) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut25">[Integer.IsEqual(Container(9661).CurrentItem,26) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,27) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,28) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,29) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,30) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut26">[Integer.IsEqual(Container(9661).CurrentItem,27) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,28) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,29) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,30) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,31) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut27">[Integer.IsEqual(Container(9661).CurrentItem,28) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,29) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,30) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,31) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,32) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut28">[Integer.IsEqual(Container(9661).CurrentItem,29) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,30) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,31) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,32) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,33) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut29">[Integer.IsEqual(Container(9661).CurrentItem,30) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,31) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,32) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,33) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,34) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut30">[Integer.IsEqual(Container(9661).CurrentItem,31) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,32) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,33) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,34) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,35) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut31">[Integer.IsEqual(Container(9661).CurrentItem,32) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,33) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,34) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,35) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,36) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut32">[Integer.IsEqual(Container(9661).CurrentItem,33) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,34) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,35) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,36) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,37) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut33">[Integer.IsEqual(Container(9661).CurrentItem,34) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,35) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,36) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,37) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,38) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut34">[Integer.IsEqual(Container(9661).CurrentItem,35) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,36) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,37) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,38) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,39) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonOut35">[Integer.IsEqual(Container(9661).CurrentItem,36) + Integer.IsEqual(Container(9661).Position,0)] | [Integer.IsEqual(Container(9661).CurrentItem,37) + Integer.IsEqual(Container(9661).Position,1)] | [Integer.IsEqual(Container(9661).CurrentItem,38) + Integer.IsEqual(Container(9661).Position,2)] | [Integer.IsEqual(Container(9661).CurrentItem,39) + Integer.IsEqual(Container(9661).Position,3)] | [Integer.IsEqual(Container(9661).CurrentItem,40) + Integer.IsEqual(Container(9661).Position,4)]</expression>
-	<expression name="VidView_SeasonPast1">[Integer.IsGreater(ListItem.CurrentItem,1) + [$EXP[VidView_SeasonOut0]]] | [Integer.IsGreater(ListItem.CurrentItem,2) + [$EXP[VidView_SeasonOut1]]] | [Integer.IsGreater(ListItem.CurrentItem,3) + [$EXP[VidView_SeasonOut2]]] | [Integer.IsGreater(ListItem.CurrentItem,4) + [$EXP[VidView_SeasonOut3]]] | [Integer.IsGreater(ListItem.CurrentItem,5) + [$EXP[VidView_SeasonOut4]]] | [Integer.IsGreater(ListItem.CurrentItem,6) + [$EXP[VidView_SeasonOut5]]] | [Integer.IsGreater(ListItem.CurrentItem,7) + [$EXP[VidView_SeasonOut6]]] | [Integer.IsGreater(ListItem.CurrentItem,8) + [$EXP[VidView_SeasonOut7]]] | [Integer.IsGreater(ListItem.CurrentItem,9) + [$EXP[VidView_SeasonOut8]]] | [Integer.IsGreater(ListItem.CurrentItem,10) + [$EXP[VidView_SeasonOut9]]] | [Integer.IsGreater(ListItem.CurrentItem,11) + [$EXP[VidView_SeasonOut10]]] | [Integer.IsGreater(ListItem.CurrentItem,12) + [$EXP[VidView_SeasonOut11]]] | [Integer.IsGreater(ListItem.CurrentItem,13) + [$EXP[VidView_SeasonOut12]]] | [Integer.IsGreater(ListItem.CurrentItem,14) + [$EXP[VidView_SeasonOut13]]] | [Integer.IsGreater(ListItem.CurrentItem,15) + [$EXP[VidView_SeasonOut14]]] | [Integer.IsGreater(ListItem.CurrentItem,16) + [$EXP[VidView_SeasonOut15]]] | [Integer.IsGreater(ListItem.CurrentItem,17) + [$EXP[VidView_SeasonOut16]]] | [Integer.IsGreater(ListItem.CurrentItem,18) + [$EXP[VidView_SeasonOut17]]] | [Integer.IsGreater(ListItem.CurrentItem,19) + [$EXP[VidView_SeasonOut18]]] | [Integer.IsGreater(ListItem.CurrentItem,20) + [$EXP[VidView_SeasonOut19]]] | [Integer.IsGreater(ListItem.CurrentItem,21) + [$EXP[VidView_SeasonOut20]]] | [Integer.IsGreater(ListItem.CurrentItem,22) + [$EXP[VidView_SeasonOut21]]] | [Integer.IsGreater(ListItem.CurrentItem,23) + [$EXP[VidView_SeasonOut22]]] | [Integer.IsGreater(ListItem.CurrentItem,24) + [$EXP[VidView_SeasonOut23]]] | [Integer.IsGreater(ListItem.CurrentItem,25) + [$EXP[VidView_SeasonOut24]]] | [Integer.IsGreater(ListItem.CurrentItem,26) + [$EXP[VidView_SeasonOut25]]] | [Integer.IsGreater(ListItem.CurrentItem,27) + [$EXP[VidView_SeasonOut26]]] | [Integer.IsGreater(ListItem.CurrentItem,28) + [$EXP[VidView_SeasonOut27]]] | [Integer.IsGreater(ListItem.CurrentItem,29) + [$EXP[VidView_SeasonOut28]]] | [Integer.IsGreater(ListItem.CurrentItem,30) + [$EXP[VidView_SeasonOut29]]] | [Integer.IsGreater(ListItem.CurrentItem,31) + [$EXP[VidView_SeasonOut30]]] | [Integer.IsGreater(ListItem.CurrentItem,32) + [$EXP[VidView_SeasonOut31]]] | [Integer.IsGreater(ListItem.CurrentItem,33) + [$EXP[VidView_SeasonOut32]]] | [Integer.IsGreater(ListItem.CurrentItem,34) + [$EXP[VidView_SeasonOut33]]] | [Integer.IsGreater(ListItem.CurrentItem,35) + [$EXP[VidView_SeasonOut34]]] | [Integer.IsGreater(ListItem.CurrentItem,36) + [$EXP[VidView_SeasonOut35]]]</expression>
-	<expression name="VidView_SeasonPast2">[Integer.IsGreater(ListItem.CurrentItem,2) + [$EXP[VidView_SeasonOut0]]] | [Integer.IsGreater(ListItem.CurrentItem,3) + [$EXP[VidView_SeasonOut1]]] | [Integer.IsGreater(ListItem.CurrentItem,4) + [$EXP[VidView_SeasonOut2]]] | [Integer.IsGreater(ListItem.CurrentItem,5) + [$EXP[VidView_SeasonOut3]]] | [Integer.IsGreater(ListItem.CurrentItem,6) + [$EXP[VidView_SeasonOut4]]] | [Integer.IsGreater(ListItem.CurrentItem,7) + [$EXP[VidView_SeasonOut5]]] | [Integer.IsGreater(ListItem.CurrentItem,8) + [$EXP[VidView_SeasonOut6]]] | [Integer.IsGreater(ListItem.CurrentItem,9) + [$EXP[VidView_SeasonOut7]]] | [Integer.IsGreater(ListItem.CurrentItem,10) + [$EXP[VidView_SeasonOut8]]] | [Integer.IsGreater(ListItem.CurrentItem,11) + [$EXP[VidView_SeasonOut9]]] | [Integer.IsGreater(ListItem.CurrentItem,12) + [$EXP[VidView_SeasonOut10]]] | [Integer.IsGreater(ListItem.CurrentItem,13) + [$EXP[VidView_SeasonOut11]]] | [Integer.IsGreater(ListItem.CurrentItem,14) + [$EXP[VidView_SeasonOut12]]] | [Integer.IsGreater(ListItem.CurrentItem,15) + [$EXP[VidView_SeasonOut13]]] | [Integer.IsGreater(ListItem.CurrentItem,16) + [$EXP[VidView_SeasonOut14]]] | [Integer.IsGreater(ListItem.CurrentItem,17) + [$EXP[VidView_SeasonOut15]]] | [Integer.IsGreater(ListItem.CurrentItem,18) + [$EXP[VidView_SeasonOut16]]] | [Integer.IsGreater(ListItem.CurrentItem,19) + [$EXP[VidView_SeasonOut17]]] | [Integer.IsGreater(ListItem.CurrentItem,20) + [$EXP[VidView_SeasonOut18]]] | [Integer.IsGreater(ListItem.CurrentItem,21) + [$EXP[VidView_SeasonOut19]]] | [Integer.IsGreater(ListItem.CurrentItem,22) + [$EXP[VidView_SeasonOut20]]] | [Integer.IsGreater(ListItem.CurrentItem,23) + [$EXP[VidView_SeasonOut21]]] | [Integer.IsGreater(ListItem.CurrentItem,24) + [$EXP[VidView_SeasonOut22]]] | [Integer.IsGreater(ListItem.CurrentItem,25) + [$EXP[VidView_SeasonOut23]]] | [Integer.IsGreater(ListItem.CurrentItem,26) + [$EXP[VidView_SeasonOut24]]] | [Integer.IsGreater(ListItem.CurrentItem,27) + [$EXP[VidView_SeasonOut25]]] | [Integer.IsGreater(ListItem.CurrentItem,28) + [$EXP[VidView_SeasonOut26]]] | [Integer.IsGreater(ListItem.CurrentItem,29) + [$EXP[VidView_SeasonOut27]]] | [Integer.IsGreater(ListItem.CurrentItem,30) + [$EXP[VidView_SeasonOut28]]] | [Integer.IsGreater(ListItem.CurrentItem,31) + [$EXP[VidView_SeasonOut29]]] | [Integer.IsGreater(ListItem.CurrentItem,32) + [$EXP[VidView_SeasonOut30]]] | [Integer.IsGreater(ListItem.CurrentItem,33) + [$EXP[VidView_SeasonOut31]]] | [Integer.IsGreater(ListItem.CurrentItem,34) + [$EXP[VidView_SeasonOut32]]] | [Integer.IsGreater(ListItem.CurrentItem,35) + [$EXP[VidView_SeasonOut33]]] | [Integer.IsGreater(ListItem.CurrentItem,36) + [$EXP[VidView_SeasonOut34]]] | [Integer.IsGreater(ListItem.CurrentItem,37) + [$EXP[VidView_SeasonOut35]]]</expression>
-	<expression name="VidView_SeasonPast3">[Integer.IsGreater(ListItem.CurrentItem,3) + [$EXP[VidView_SeasonOut0]]] | [Integer.IsGreater(ListItem.CurrentItem,4) + [$EXP[VidView_SeasonOut1]]] | [Integer.IsGreater(ListItem.CurrentItem,5) + [$EXP[VidView_SeasonOut2]]] | [Integer.IsGreater(ListItem.CurrentItem,6) + [$EXP[VidView_SeasonOut3]]] | [Integer.IsGreater(ListItem.CurrentItem,7) + [$EXP[VidView_SeasonOut4]]] | [Integer.IsGreater(ListItem.CurrentItem,8) + [$EXP[VidView_SeasonOut5]]] | [Integer.IsGreater(ListItem.CurrentItem,9) + [$EXP[VidView_SeasonOut6]]] | [Integer.IsGreater(ListItem.CurrentItem,10) + [$EXP[VidView_SeasonOut7]]] | [Integer.IsGreater(ListItem.CurrentItem,11) + [$EXP[VidView_SeasonOut8]]] | [Integer.IsGreater(ListItem.CurrentItem,12) + [$EXP[VidView_SeasonOut9]]] | [Integer.IsGreater(ListItem.CurrentItem,13) + [$EXP[VidView_SeasonOut10]]] | [Integer.IsGreater(ListItem.CurrentItem,14) + [$EXP[VidView_SeasonOut11]]] | [Integer.IsGreater(ListItem.CurrentItem,15) + [$EXP[VidView_SeasonOut12]]] | [Integer.IsGreater(ListItem.CurrentItem,16) + [$EXP[VidView_SeasonOut13]]] | [Integer.IsGreater(ListItem.CurrentItem,17) + [$EXP[VidView_SeasonOut14]]] | [Integer.IsGreater(ListItem.CurrentItem,18) + [$EXP[VidView_SeasonOut15]]] | [Integer.IsGreater(ListItem.CurrentItem,19) + [$EXP[VidView_SeasonOut16]]] | [Integer.IsGreater(ListItem.CurrentItem,20) + [$EXP[VidView_SeasonOut17]]] | [Integer.IsGreater(ListItem.CurrentItem,21) + [$EXP[VidView_SeasonOut18]]] | [Integer.IsGreater(ListItem.CurrentItem,22) + [$EXP[VidView_SeasonOut19]]] | [Integer.IsGreater(ListItem.CurrentItem,23) + [$EXP[VidView_SeasonOut20]]] | [Integer.IsGreater(ListItem.CurrentItem,24) + [$EXP[VidView_SeasonOut21]]] | [Integer.IsGreater(ListItem.CurrentItem,25) + [$EXP[VidView_SeasonOut22]]] | [Integer.IsGreater(ListItem.CurrentItem,26) + [$EXP[VidView_SeasonOut23]]] | [Integer.IsGreater(ListItem.CurrentItem,27) + [$EXP[VidView_SeasonOut24]]] | [Integer.IsGreater(ListItem.CurrentItem,28) + [$EXP[VidView_SeasonOut25]]] | [Integer.IsGreater(ListItem.CurrentItem,29) + [$EXP[VidView_SeasonOut26]]] | [Integer.IsGreater(ListItem.CurrentItem,30) + [$EXP[VidView_SeasonOut27]]] | [Integer.IsGreater(ListItem.CurrentItem,31) + [$EXP[VidView_SeasonOut28]]] | [Integer.IsGreater(ListItem.CurrentItem,32) + [$EXP[VidView_SeasonOut29]]] | [Integer.IsGreater(ListItem.CurrentItem,33) + [$EXP[VidView_SeasonOut30]]] | [Integer.IsGreater(ListItem.CurrentItem,34) + [$EXP[VidView_SeasonOut31]]] | [Integer.IsGreater(ListItem.CurrentItem,35) + [$EXP[VidView_SeasonOut32]]] | [Integer.IsGreater(ListItem.CurrentItem,36) + [$EXP[VidView_SeasonOut33]]] | [Integer.IsGreater(ListItem.CurrentItem,37) + [$EXP[VidView_SeasonOut34]]] | [Integer.IsGreater(ListItem.CurrentItem,38) + [$EXP[VidView_SeasonOut35]]]</expression>
-	<expression name="VidView_SeasonPast4">[Integer.IsGreater(ListItem.CurrentItem,4) + [$EXP[VidView_SeasonOut0]]] | [Integer.IsGreater(ListItem.CurrentItem,5) + [$EXP[VidView_SeasonOut1]]] | [Integer.IsGreater(ListItem.CurrentItem,6) + [$EXP[VidView_SeasonOut2]]] | [Integer.IsGreater(ListItem.CurrentItem,7) + [$EXP[VidView_SeasonOut3]]] | [Integer.IsGreater(ListItem.CurrentItem,8) + [$EXP[VidView_SeasonOut4]]] | [Integer.IsGreater(ListItem.CurrentItem,9) + [$EXP[VidView_SeasonOut5]]] | [Integer.IsGreater(ListItem.CurrentItem,10) + [$EXP[VidView_SeasonOut6]]] | [Integer.IsGreater(ListItem.CurrentItem,11) + [$EXP[VidView_SeasonOut7]]] | [Integer.IsGreater(ListItem.CurrentItem,12) + [$EXP[VidView_SeasonOut8]]] | [Integer.IsGreater(ListItem.CurrentItem,13) + [$EXP[VidView_SeasonOut9]]] | [Integer.IsGreater(ListItem.CurrentItem,14) + [$EXP[VidView_SeasonOut10]]] | [Integer.IsGreater(ListItem.CurrentItem,15) + [$EXP[VidView_SeasonOut11]]] | [Integer.IsGreater(ListItem.CurrentItem,16) + [$EXP[VidView_SeasonOut12]]] | [Integer.IsGreater(ListItem.CurrentItem,17) + [$EXP[VidView_SeasonOut13]]] | [Integer.IsGreater(ListItem.CurrentItem,18) + [$EXP[VidView_SeasonOut14]]] | [Integer.IsGreater(ListItem.CurrentItem,19) + [$EXP[VidView_SeasonOut15]]] | [Integer.IsGreater(ListItem.CurrentItem,20) + [$EXP[VidView_SeasonOut16]]] | [Integer.IsGreater(ListItem.CurrentItem,21) + [$EXP[VidView_SeasonOut17]]] | [Integer.IsGreater(ListItem.CurrentItem,22) + [$EXP[VidView_SeasonOut18]]] | [Integer.IsGreater(ListItem.CurrentItem,23) + [$EXP[VidView_SeasonOut19]]] | [Integer.IsGreater(ListItem.CurrentItem,24) + [$EXP[VidView_SeasonOut20]]] | [Integer.IsGreater(ListItem.CurrentItem,25) + [$EXP[VidView_SeasonOut21]]] | [Integer.IsGreater(ListItem.CurrentItem,26) + [$EXP[VidView_SeasonOut22]]] | [Integer.IsGreater(ListItem.CurrentItem,27) + [$EXP[VidView_SeasonOut23]]] | [Integer.IsGreater(ListItem.CurrentItem,28) + [$EXP[VidView_SeasonOut24]]] | [Integer.IsGreater(ListItem.CurrentItem,29) + [$EXP[VidView_SeasonOut25]]] | [Integer.IsGreater(ListItem.CurrentItem,30) + [$EXP[VidView_SeasonOut26]]] | [Integer.IsGreater(ListItem.CurrentItem,31) + [$EXP[VidView_SeasonOut27]]] | [Integer.IsGreater(ListItem.CurrentItem,32) + [$EXP[VidView_SeasonOut28]]] | [Integer.IsGreater(ListItem.CurrentItem,33) + [$EXP[VidView_SeasonOut29]]] | [Integer.IsGreater(ListItem.CurrentItem,34) + [$EXP[VidView_SeasonOut30]]] | [Integer.IsGreater(ListItem.CurrentItem,35) + [$EXP[VidView_SeasonOut31]]] | [Integer.IsGreater(ListItem.CurrentItem,36) + [$EXP[VidView_SeasonOut32]]] | [Integer.IsGreater(ListItem.CurrentItem,37) + [$EXP[VidView_SeasonOut33]]] | [Integer.IsGreater(ListItem.CurrentItem,38) + [$EXP[VidView_SeasonOut34]]] | [Integer.IsGreater(ListItem.CurrentItem,39) + [$EXP[VidView_SeasonOut35]]]</expression>
 	<include name="VidView_SeasonChipText">
 		<definition>
 			<control type="group">
@@ -2340,12 +2294,13 @@
 		<control type="group">
 			<visible>Control.IsVisible(509)</visible>
 			<include>Anim_FadeVisible</include>
+			<!-- 6 rows; the pictures stand 25 px from the edge of the card (26.4 before DS_LibCardFit) -->
 			<control type="list" id="509">
 				<onfocus>ClearProperty(district.lib.shape,home)</onfocus>
-				<left>729</left>
-				<top>vv_list_y</top>
+				<left>713.4</left>
+				<top>151.1</top>
 				<width>1140</width>
-				<height>vv_list_h</height>
+				<height>875</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
 				<ondown>Action(firstpage)</ondown>
@@ -2357,13 +2312,13 @@
 				<viewtype label="31329">bigwide</viewtype>
 				<visible>!$EXP[DS_AddonsPage]</visible>
 				<visible>Container.Content(tvshows) | Container.Content(seasons)</visible>
-				<itemlayout width="1140" height="157" infoupdate="5000">
+				<itemlayout width="1140" height="145.6" infoupdate="5000">
 					<include content="VidView_EpisodeRow">
 						<param name="id" value="509"/>
 						<param name="wide" value="true"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="1140" height="157" infoupdate="100">
+				<focusedlayout width="1140" height="145.6" infoupdate="100">
 					<include content="VidView_EpisodeRow">
 						<param name="focused" value="true"/>
 						<param name="id" value="509"/>
@@ -2373,16 +2328,24 @@
 			</control>
 		</control>
 	</include>
+	<!-- at the right of a row: the runtime, for a collection how many films, else what Kodi sorts by -->
+	<variable name="VidView_ListValue">
+		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[PL_Total_Film3]</value>
+		<!-- a film with several versions is a folder too -->
+		<value condition="[!ListItem.IsFolder | String.IsEqual(ListItem.DBType,movie)] + !String.IsEmpty(ListItem.Duration)">$VAR[DS_DurItem]</value>
+		<value>$INFO[ListItem.Label2]</value>
+	</variable>
 	<include name="VidView_50_List">
 		<control type="group">
 			<visible>Control.IsVisible(50)</visible>
 			<include>Anim_FadeVisible</include>
+			<!-- 11 rows, 25 px to the edge of the card on all sides (26.4 before DS_LibCardFit) -->
 			<control type="list" id="50">
 				<onfocus>ClearProperty(district.lib.shape,home)</onfocus>
-				<left>747</left>
-				<top>vv_list_y</top>
-				<width>1102</width>
-				<height>vv_list_h</height>
+				<left>731</left>
+				<top>168.8</top>
+				<width>1134</width>
+				<height>855</height>
 				<orientation>vertical</orientation>
 				<onup>9400</onup>
 				<ondown>Action(firstpage)</ondown>
@@ -2392,18 +2355,20 @@
 				<scrolltime tween="sine" easing="out">240</scrolltime>
 				<viewtype label="535">list</viewtype>
 				<visible>!$EXP[DS_AddonsPage] + ![$EXP[VidView_VerOn]]</visible>
-				<itemlayout width="1102" height="78">
+				<itemlayout width="1134" height="77.6">
 					<include content="DS_LibListRow">
-						<param name="w" value="1094"/>
-						<param name="label_w" value="724"/>
-						<param name="value_x" value="824"/>
+						<param name="w" value="1125.5"/>
+						<param name="label_w" value="755"/>
+						<param name="value_x" value="855.5"/>
+						<param name="value" value="$VAR[VidView_ListValue]"/>
 					</include>
 				</itemlayout>
-				<focusedlayout width="1102" height="78" infoupdate="100">
+				<focusedlayout width="1134" height="77.6" infoupdate="100">
 					<include content="DS_LibListRow">
-						<param name="w" value="1094"/>
-						<param name="label_w" value="724"/>
-						<param name="value_x" value="824"/>
+						<param name="w" value="1125.5"/>
+						<param name="label_w" value="755"/>
+						<param name="value_x" value="855.5"/>
+						<param name="value" value="$VAR[VidView_ListValue]"/>
 						<param name="focused" value="true"/>
 					</include>
 				</focusedlayout>

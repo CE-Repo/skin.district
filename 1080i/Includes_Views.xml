@@ -61,6 +61,7 @@
 		<param name="w">1148</param>
 		<param name="label_w">780</param>
 		<param name="value_x">880</param>
+		<param name="value">$VAR[DS_RowValue]</param>
 		<!-- row: its height; the highlight is 4 px less at top and bottom -->
 		<param name="row">76</param>
 		<param name="face">68</param>
@@ -146,7 +147,7 @@
 				<align>right</align>
 				<font>small_20</font>
 				<textcolor>$VAR[DS_Ink2]</textcolor>
-				<label>$VAR[DS_RowValue]</label>
+				<label>$PARAM[value]</label>
 				<visible>!$PARAM[focused] | !Control.HasFocus($PARAM[id])</visible>
 			</control>
 			<include content="DS_Nest" condition="$PARAM[focused]">
@@ -159,7 +160,7 @@
 					<font>small_20</font>
 					<textcolor>$VAR[DS_GlassText]</textcolor>
 					<selectedcolor>$VAR[DS_GlassText]</selectedcolor>
-					<label>$VAR[DS_RowValue]</label>
+					<label>$PARAM[value]</label>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
 			</include>
@@ -339,8 +340,8 @@
 	<expression name="DS_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
 	<!-- sorted by a name: Kodi's numbers for label, file, title, artist, artist and year, album, show, sort title and original title -->
 	<expression name="DS_SortedByName">Container.SortMethod(1) | Container.SortMethod(4) | Container.SortMethod(7) | Container.SortMethod(10) | Container.SortMethod(11) | Container.SortMethod(12) | Container.SortMethod(28) | Container.SortMethod(29) | Container.SortMethod(57)</expression>
-	<!-- the letter bar right of a long list, fades in with Right from the last column: OK goes to the first title with the letter (district_letter.py). Not in the views with one row across the page -->
-	<expression name="DS_LetterBarOn">$EXP[DS_SortedByName] + Integer.IsGreater(Container.NumItems,50) + !$EXP[DS_AddonsPage] + !Control.IsVisible(502) + !Control.IsVisible(507)</expression>
+	<!-- the letter bar right of a long list (TV shows: of any), fades in with Right from the last column: OK goes to the first title with the letter (district_letter.py). Not in the views with one row across the page -->
+	<expression name="DS_LetterBarOn">$EXP[DS_SortedByName] + [Integer.IsGreater(Container.NumItems,50) | [Container.Content(tvshows) + Integer.IsGreater(Container.NumItems,1)]] + !$EXP[DS_AddonsPage] + !Control.IsVisible(502) + !Control.IsVisible(507)</expression>
 	<!-- into the bar, to the letter of the title -->
 	<variable name="DS_LetterFocus">
 		<value condition="String.IsEqual(ListItem.SortLetter,A) | String.IsEqual(ListItem.SortLetter,Ä)">SetFocus(8602)</value>
