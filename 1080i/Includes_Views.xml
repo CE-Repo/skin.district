@@ -339,7 +339,7 @@
 	<expression name="DS_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
 	<!-- sorted by a name: Kodi's numbers for label, file, title, artist, artist and year, album, show, sort title and original title -->
 	<expression name="DS_SortedByName">Container.SortMethod(1) | Container.SortMethod(4) | Container.SortMethod(7) | Container.SortMethod(10) | Container.SortMethod(11) | Container.SortMethod(12) | Container.SortMethod(28) | Container.SortMethod(29) | Container.SortMethod(57)</expression>
-	<!-- the letter bar right of a long list: OK goes to the first title with the letter (district_letter.py). Not in the views with one row across the page -->
+	<!-- the letter bar right of a long list, fades in with Right from the last column: OK goes to the first title with the letter (district_letter.py). Not in the views with one row across the page -->
 	<expression name="DS_LetterBarOn">$EXP[DS_SortedByName] + Integer.IsGreater(Container.NumItems,50) + !$EXP[DS_AddonsPage] + !Control.IsVisible(502) + !Control.IsVisible(507)</expression>
 	<!-- into the bar, to the letter of the title -->
 	<variable name="DS_LetterFocus">
@@ -514,7 +514,11 @@
 				<onright>$PARAM[right]</onright>
 				<onback>50</onback>
 				<visible>$EXP[DS_LetterBarOn]</visible>
-				<include>Anim_FadeVisible</include>
+				<!-- shown only with the focus; by an animation, as Kodi gives a hidden control no focus -->
+				<animation type="Conditional" condition="!ControlGroup(8600).HasFocus" reversible="true">
+					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
+					<effect type="slide" start="0,0" end="16,0" time="200" tween="sine" easing="inout"/>
+				</animation>
 				<include content="DS_LetterButton"><param name="id" value="8601"/><param name="letter" value="#"/><param name="ink" value="$VAR[DS_LetterInk1]"/></include>
 				<include content="DS_LetterButton"><param name="id" value="8602"/><param name="letter" value="A"/><param name="ink" value="$VAR[DS_LetterInk2]"/></include>
 				<include content="DS_LetterButton"><param name="id" value="8603"/><param name="letter" value="B"/><param name="ink" value="$VAR[DS_LetterInk3]"/></include>
