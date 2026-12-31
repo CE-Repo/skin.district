@@ -846,20 +846,24 @@
 	<!-- the Video OSD always shows the playing video's; a person's page has none -->
 	<expression name="VidInfo_RatingsRow">[!$EXP[VidInfo_IsPerson] | [Window.IsVisible(videoosd) + !$EXP[VidInfo_IsInfoPage]]] + [$EXP[VidInfo_RatingsLine1] | $EXP[VidInfo_RatingsLine2]]</expression>
 	<expression name="VidInfo_RatingsLine2">$EXP[VidInfo_Has_trakt] | $EXP[VidInfo_Has_letterboxd] | $EXP[VidInfo_Has_metacriticuser] | $EXP[VidInfo_Has_rogerebert] | $EXP[VidInfo_Has_myanimelist] | $EXP[VidInfo_AwardShields]</expression>
-	<expression name="VidInfo_HasMedia">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_HasAtmos]</expression>
+	<expression name="VidInfo_HasMedia">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_HasAtmos] | $EXP[VidInfo_Chip_stereo]</expression>
 	<!-- keep in step with Home's spotlight (Home_HeroFace) -->
 	<expression name="VidInfo_Chip_res">!Skin.HasSetting(district.hero.hide.res) + !String.IsEmpty(ListItem.VideoResolution)</expression>
 	<expression name="VidInfo_Chip_hdr">!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(ListItem.HdrType) | !String.IsEmpty(ListItem.VideoResolution)]</expression>
 	<expression name="VidInfo_Chip_audio">!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(ListItem.AudioCodec)</expression>
 	<expression name="VidInfo_Chip_atmos">!Skin.HasSetting(district.hero.hide.atmos) + [String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)]</expression>
+	<expression name="VidInfo_Chip_stereo">!Skin.HasSetting(district.hero.hide.stereo) + ListItem.IsStereoscopic</expression>
 	<expression name="VidInfo_Chip_runtime">!Skin.HasSetting(district.hero.hide.runtime) + !String.IsEmpty(ListItem.Duration)</expression>
 	<expression name="VidInfo_Chip_age">!Skin.HasSetting(district.hero.hide.age) + !String.IsEmpty(ListItem.Mpaa) + !String.IsEqual(ListItem.Mpaa,Rated)</expression>
 	<expression name="VidInfo_Chip_year">!Skin.HasSetting(district.hero.hide.year) + !String.IsEmpty(ListItem.Year)</expression>
 	<expression name="VidInfo_Chip_genre">!Skin.HasSetting(district.hero.hide.genre) + !String.IsEmpty(ListItem.Genre)</expression>
 	<expression name="VidInfo_Chip_end">!Skin.HasSetting(district.hero.hide.end) + [[!ListItem.IsFolder + ListItem.IsResumable] | Integer.IsGreater(ListItem.Duration(mins),0)]</expression>
+	<!-- one switch for both -->
+	<expression name="VidInfo_Chip_version">!Skin.HasSetting(district.hero.hide.version) + ListItem.HasVideoVersions</expression>
+	<expression name="VidInfo_Chip_set">!Skin.HasSetting(district.hero.hide.version) + ListItem.IsCollection</expression>
 	<expression name="VidInfo_Chip_stars">Skin.HasSetting(district.hero.show.stars) + [Integer.IsGreater(ListItem.UserRating,0) | [!String.IsEmpty(ListItem.Rating) + !String.IsEqual(ListItem.Rating,0.0) + !String.IsEqual(ListItem.Rating,0)]]</expression>
-	<expression name="VidInfo_HasChips1">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_Chip_atmos]</expression>
-	<expression name="VidInfo_HasChips2">$EXP[VidInfo_Chip_runtime] | $EXP[VidInfo_Chip_age] | $EXP[VidInfo_Chip_year] | $EXP[VidInfo_Chip_genre] | $EXP[VidInfo_Chip_end] | $EXP[VidInfo_Chip_stars]</expression>
+	<expression name="VidInfo_HasChips1">$EXP[VidInfo_Chip_res] | $EXP[VidInfo_Chip_hdr] | $EXP[VidInfo_Chip_audio] | $EXP[VidInfo_Chip_atmos] | $EXP[VidInfo_Chip_stereo]</expression>
+	<expression name="VidInfo_HasChips2">$EXP[VidInfo_Chip_runtime] | $EXP[VidInfo_Chip_age] | $EXP[VidInfo_Chip_year] | $EXP[VidInfo_Chip_genre] | $EXP[VidInfo_Chip_end] | $EXP[VidInfo_Chip_version] | $EXP[VidInfo_Chip_set] | $EXP[VidInfo_Chip_stars]</expression>
 	<expression name="VidInfo_HasAtmos">!Skin.HasSetting(district.hero.hide.atmos) + $EXP[VidInfo_IsAtmos]</expression>
 	<expression name="VidInfo_IsAtmos">String.IsEqual(ListItem.AudioCodec,truehd_atmos) | String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)</expression>
 	<expression name="VidMeta_IsPerson">String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
@@ -868,19 +872,24 @@
 	<expression name="VidMeta_PShows">$EXP[VidMeta_IsPerson] + Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0)</expression>
 	<expression name="VidMeta_PCrew">$EXP[VidMeta_IsPerson] + !Integer.IsGreater(ListItem.Property(numitems.tmdb.movies.cast),0) + !Integer.IsGreater(ListItem.Property(numitems.tmdb.tvshows.cast),0) + Integer.IsGreater(ListItem.Property(numitems.tmdb.crew),0)</expression>
 	<!-- the library's narrow card: shorter texts -->
-	<expression name="VidMeta_Tight">$EXP[VidView_DetailOn] + !$EXP[VidMeta_EpBelow] + !String.IsEmpty(ListItem.Duration(hh)) + !String.IsEqual(ListItem.Duration(hh),00) + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction) | String.StartsWith(ListItem.Genre,Dokumentarfilm) | String.StartsWith(ListItem.Genre,Documentary) | String.StartsWith(ListItem.Genre,Action &amp; Adventure) | String.StartsWith(ListItem.Genre,Sci-Fi &amp; Fantasy) | String.StartsWith(ListItem.Genre,War &amp; Politics)]</expression>
-	<variable name="VidMeta_GenreLabel">
-		<value condition="$EXP[VidMeta_Tight] + String.StartsWith(ListItem.Genre,Action &amp; Adventure)">Action</value>
-		<value condition="$EXP[VidMeta_Tight] + String.StartsWith(ListItem.Genre,Dokumentarfilm)">Doku</value>
-		<value condition="$EXP[VidMeta_Tight] + $EXP[VidMeta_Stars] + [String.StartsWith(ListItem.Genre,Science Fiction) | String.StartsWith(ListItem.Genre,Science-Fiction)]">Sci-Fi</value>
-		<value>$VAR[Home_HeroGenreLI]</value>
-	</variable>
 	<variable name="VidMeta_RuntimeLabel">
-		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | [$EXP[VidMeta_Genre] + [$EXP[VidMeta_Tight] | $EXP[VidMeta_Stars]]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
+		<value condition="$EXP[VidMeta_EndShort] + $EXP[VidMeta_Genre] + !String.IsEmpty(ListItem.Duration(mins))">$INFO[ListItem.Duration(mins),,']</value>
+		<value condition="$EXP[VidView_DetailOn] + !String.IsEmpty(ListItem.Duration(mins)) + [$EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | [$EXP[VidMeta_Genre] + $EXP[VidMeta_Stars]]]">$INFO[ListItem.Duration(mins),, $LOCALIZE[31090]]</value>
 		<value>$VAR[DS_DurFocus]</value>
 	</variable>
+	<!-- with the stars and the version's icon there is no room for "ends at" and "min" -->
+	<expression name="VidMeta_EndShort">$EXP[VidView_DetailOn] + $EXP[VidMeta_Stars] + $EXP[VidInfo_Chip_version]</expression>
+	<variable name="VidMeta_EndTime">
+		<value condition="ListItem.IsResumable">$INFO[ListItem.EndTimeResume]</value>
+		<value>$INFO[ListItem.EndTime]</value>
+	</variable>
+	<variable name="VidMeta_EndLabel">
+		<value condition="$EXP[VidMeta_EndShort] + $EXP[VidMeta_Runtime]">$VAR[VidMeta_EndTime]</value>
+		<value condition="$EXP[VidMeta_EndShort]">$LOCALIZE[31540] $VAR[VidMeta_EndTime]</value>
+		<value>$VAR[Home_EndChipLI]</value>
+	</variable>
 	<variable name="VidMeta_YearLabel">
-		<value condition="[$EXP[VidMeta_Tight] | [$EXP[VidView_DetailOn] + !String.IsEqual(ListItem.DBType,episode)]] + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
+		<value condition="$EXP[VidView_DetailOn] + !String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Premiered)">$INFO[ListItem.Premiered]</value>
 		<value>$VAR[DS_YearLI]</value>
 	</variable>
@@ -896,7 +905,7 @@
 	<expression name="VidMeta_Studio">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Studio) + !Control.IsVisible(509)</expression>
 	<expression name="VidMeta_Watched">String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Property(WatchedEpisodes))</expression>
 	<expression name="VidMeta_Stars">Skin.HasSetting(district.hero.show.stars) + !$EXP[VidMeta_IsPerson] + [Integer.IsGreater(ListItem.UserRating,0) | $EXP[VidView_HasRating]]</expression>
-	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched] | $EXP[VidMeta_EpBelow]</expression>
+	<expression name="VidMeta_Has">$EXP[VidMeta_Stars] | $EXP[VidMeta_PMovies] | $EXP[VidMeta_PShows] | $EXP[VidMeta_PCrew] | $EXP[VidMeta_Year] | $EXP[VidMeta_Age] | $EXP[VidMeta_Runtime] | $EXP[VidMeta_Genre] | $EXP[VidMeta_End] | $EXP[VidInfo_Chip_version] | $EXP[VidInfo_Chip_set] | $EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Watched] | $EXP[VidMeta_EpBelow]</expression>
 	<!-- a show or season: its watched and unwatched episodes, or how many it has -->
 	<expression name="VidMeta_Counts">[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.Property(WatchedEpisodes)) + !String.IsEmpty(ListItem.Property(UnWatchedEpisodes))</expression>
 	<expression name="VidMeta_ShowRow2">[$EXP[VidMeta_Episodes] | $EXP[VidMeta_Studio] | $EXP[VidMeta_Counts]] + [$EXP[VidMeta_Stars] | $EXP[VidMeta_Year] | $EXP[VidMeta_Genre]] + !$EXP[VidInfo_HasMedia]</expression>
@@ -1016,6 +1025,7 @@
 					<param name="vis_hdr" value="$EXP[VidInfo_Chip_hdr]"/>
 					<param name="vis_audio" value="$EXP[VidInfo_Chip_audio]"/>
 					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
+					<param name="vis_stereo" value="$EXP[VidInfo_Chip_stereo]"/>
 				</include>
 			</control>
 			<control type="image">
@@ -1068,6 +1078,8 @@
 					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
 					<param name="vis_genre" value="$EXP[VidMeta_Genre]"/>
 					<param name="vis_end" value="$EXP[VidMeta_End]"/>
+					<param name="vis_version" value="$EXP[VidInfo_Chip_version]"/>
+					<param name="vis_set" value="$EXP[VidInfo_Chip_set]"/>
 				</include>
 				<include content="DS_BadgeGlass">
 					<param name="size" value="$PARAM[size]"/>
@@ -1956,6 +1968,7 @@
 							<param name="vis_hdr" value="$EXP[VidInfo_Chip_hdr]"/>
 							<param name="vis_audio" value="$EXP[VidInfo_Chip_audio]"/>
 							<param name="vis_atmos" value="$EXP[VidInfo_Chip_atmos]"/>
+							<param name="vis_stereo" value="$EXP[VidInfo_Chip_stereo]"/>
 						</include>
 					</control>
 					<include content="DS_GapIf"><param name="h" value="10"/><param name="when" value="[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]"/></include>
@@ -1972,6 +1985,8 @@
 							<param name="vis_year" value="$EXP[VidInfo_Chip_year]"/>
 							<param name="vis_genre" value="$EXP[VidInfo_Chip_genre]"/>
 							<param name="vis_end" value="$EXP[VidInfo_Chip_end]"/>
+							<param name="vis_version" value="$EXP[VidInfo_Chip_version]"/>
+							<param name="vis_set" value="$EXP[VidInfo_Chip_set]"/>
 							<param name="vis_stars" value="$EXP[VidInfo_Chip_stars]"/>
 						</include>
 					</control>

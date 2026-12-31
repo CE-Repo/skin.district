@@ -339,32 +339,213 @@
 	<expression name="DS_AddonsPage">String.StartsWith(Container.FolderPath,addons://sources/)</expression>
 	<!-- sorted by a name: Kodi's numbers for label, file, title, artist, artist and year, album, show, sort title and original title -->
 	<expression name="DS_SortedByName">Container.SortMethod(1) | Container.SortMethod(4) | Container.SortMethod(7) | Container.SortMethod(10) | Container.SortMethod(11) | Container.SortMethod(12) | Container.SortMethod(28) | Container.SortMethod(29) | Container.SortMethod(57)</expression>
-	<!-- the first letter, large over a long list while it goes on scrolling (Kodi: from 300 ms on) or jumps by a page. In views as wide as the page (wide) it moves by slide, to the middle of the screen -->
-	<include name="DS_ScrollLetter">
+	<!-- the letter bar right of a long list, fades in with Right from the last column: OK goes to the first title with the letter (district_letter.py). Not in the views with one row across the page -->
+	<expression name="DS_LetterBarOn">$EXP[DS_SortedByName] + Integer.IsGreater(Container.NumItems,50) + !$EXP[DS_AddonsPage] + !Control.IsVisible(502) + !Control.IsVisible(507)</expression>
+	<!-- into the bar, to the letter of the title -->
+	<variable name="DS_LetterFocus">
+		<value condition="String.IsEqual(ListItem.SortLetter,A) | String.IsEqual(ListItem.SortLetter,Ä)">SetFocus(8602)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,B)">SetFocus(8603)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,C)">SetFocus(8604)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,D)">SetFocus(8605)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,E)">SetFocus(8606)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,F)">SetFocus(8607)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,G)">SetFocus(8608)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,H)">SetFocus(8609)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,I)">SetFocus(8610)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,J)">SetFocus(8611)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,K)">SetFocus(8612)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,L)">SetFocus(8613)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,M)">SetFocus(8614)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,N)">SetFocus(8615)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,O) | String.IsEqual(ListItem.SortLetter,Ö)">SetFocus(8616)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,P)">SetFocus(8617)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,Q)">SetFocus(8618)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,R)">SetFocus(8619)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,S)">SetFocus(8620)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,T)">SetFocus(8621)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,U) | String.IsEqual(ListItem.SortLetter,Ü)">SetFocus(8622)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,V)">SetFocus(8623)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,W)">SetFocus(8624)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,X)">SetFocus(8625)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,Y)">SetFocus(8626)</value>
+		<value condition="String.IsEqual(ListItem.SortLetter,Z)">SetFocus(8627)</value>
+		<value>SetFocus(8601)</value>
+	</variable>
+	<!-- DS_LetterInk<n>: the letter of the title in the accent colour -->
+	<variable name="DS_LetterInk1">
+		<value condition="String.IsEqual(ListItem.SortLetter,0) | String.IsEqual(ListItem.SortLetter,1) | String.IsEqual(ListItem.SortLetter,2) | String.IsEqual(ListItem.SortLetter,3) | String.IsEqual(ListItem.SortLetter,4) | String.IsEqual(ListItem.SortLetter,5) | String.IsEqual(ListItem.SortLetter,6) | String.IsEqual(ListItem.SortLetter,7) | String.IsEqual(ListItem.SortLetter,8) | String.IsEqual(ListItem.SortLetter,9)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk2">
+		<value condition="String.IsEqual(ListItem.SortLetter,A) | String.IsEqual(ListItem.SortLetter,Ä)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk3">
+		<value condition="String.IsEqual(ListItem.SortLetter,B)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk4">
+		<value condition="String.IsEqual(ListItem.SortLetter,C)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk5">
+		<value condition="String.IsEqual(ListItem.SortLetter,D)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk6">
+		<value condition="String.IsEqual(ListItem.SortLetter,E)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk7">
+		<value condition="String.IsEqual(ListItem.SortLetter,F)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk8">
+		<value condition="String.IsEqual(ListItem.SortLetter,G)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk9">
+		<value condition="String.IsEqual(ListItem.SortLetter,H)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk10">
+		<value condition="String.IsEqual(ListItem.SortLetter,I)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk11">
+		<value condition="String.IsEqual(ListItem.SortLetter,J)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk12">
+		<value condition="String.IsEqual(ListItem.SortLetter,K)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk13">
+		<value condition="String.IsEqual(ListItem.SortLetter,L)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk14">
+		<value condition="String.IsEqual(ListItem.SortLetter,M)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk15">
+		<value condition="String.IsEqual(ListItem.SortLetter,N)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk16">
+		<value condition="String.IsEqual(ListItem.SortLetter,O) | String.IsEqual(ListItem.SortLetter,Ö)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk17">
+		<value condition="String.IsEqual(ListItem.SortLetter,P)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk18">
+		<value condition="String.IsEqual(ListItem.SortLetter,Q)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk19">
+		<value condition="String.IsEqual(ListItem.SortLetter,R)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk20">
+		<value condition="String.IsEqual(ListItem.SortLetter,S)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk21">
+		<value condition="String.IsEqual(ListItem.SortLetter,T)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk22">
+		<value condition="String.IsEqual(ListItem.SortLetter,U) | String.IsEqual(ListItem.SortLetter,Ü)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk23">
+		<value condition="String.IsEqual(ListItem.SortLetter,V)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk24">
+		<value condition="String.IsEqual(ListItem.SortLetter,W)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk25">
+		<value condition="String.IsEqual(ListItem.SortLetter,X)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk26">
+		<value condition="String.IsEqual(ListItem.SortLetter,Y)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<variable name="DS_LetterInk27">
+		<value condition="String.IsEqual(ListItem.SortLetter,Z)">$VAR[DS_AccentText]</value>
+		<value>$VAR[DS_Ink2]</value>
+	</variable>
+	<include name="DS_LetterButton">
 		<definition>
-			<control type="group">
-				<left>$PARAM[left]</left>
-				<top>520</top>
-				<width>200</width>
-				<height>200</height>
-				<visible>Container.Scrolling + $EXP[DS_SortedByName] + Integer.IsGreater(Container.NumItems,50) + !ListItem.IsParentFolder + !String.IsEmpty(ListItem.SortLetter)</visible>
-				<animation effect="fade" start="0" end="100" time="150" tween="sine" easing="out">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="250" delay="350" tween="sine" easing="in">Hidden</animation>
-				<control type="group">
-					<animation effect="slide" start="0,0" end="$PARAM[slide],0" time="0" condition="$PARAM[wide]">Conditional</animation>
-					<include>DS_Card</include>
-					<control type="label">
-						<left>0</left>
-						<top>0</top>
-						<width>200</width>
-						<height>200</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<font>display_160</font>
-						<textcolor>$VAR[DS_Ink]</textcolor>
-						<label>$INFO[ListItem.SortLetter]</label>
-					</control>
-				</control>
+			<control type="button" id="$PARAM[id]">
+				<width>44</width>
+				<height>31</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textoffsetx>0</textoffsetx>
+				<font>small_20_semibold</font>
+				<textcolor>$PARAM[ink]</textcolor>
+				<focusedcolor>$VAR[DS_OnAccent]</focusedcolor>
+				<texturefocus border="8" colordiffuse="$VAR[DS_Accent]">district/badge_28.png</texturefocus>
+				<texturenofocus/>
+				<label>$PARAM[letter]</label>
+				<onclick>RunScript(script.district.helper,letter,$PARAM[letter])</onclick>
+			</control>
+		</definition>
+	</include>
+	<!-- right: where to the right of the bar leads -->
+	<include name="DS_LetterBar">
+		<definition>
+			<control type="grouplist" id="8600">
+				<left>1858</left>
+				<top>173</top>
+				<width>44</width>
+				<height>837</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<onup>8627</onup>
+				<ondown>8601</ondown>
+				<onleft>50</onleft>
+				<onright>$PARAM[right]</onright>
+				<onback>50</onback>
+				<visible>$EXP[DS_LetterBarOn]</visible>
+				<!-- shown only with the focus; by an animation, as Kodi gives a hidden control no focus -->
+				<animation type="Conditional" condition="!ControlGroup(8600).HasFocus" reversible="true">
+					<effect type="fade" start="100" end="0" time="200" tween="sine" easing="inout"/>
+					<effect type="slide" start="0,0" end="16,0" time="200" tween="sine" easing="inout"/>
+				</animation>
+				<include content="DS_LetterButton"><param name="id" value="8601"/><param name="letter" value="#"/><param name="ink" value="$VAR[DS_LetterInk1]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8602"/><param name="letter" value="A"/><param name="ink" value="$VAR[DS_LetterInk2]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8603"/><param name="letter" value="B"/><param name="ink" value="$VAR[DS_LetterInk3]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8604"/><param name="letter" value="C"/><param name="ink" value="$VAR[DS_LetterInk4]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8605"/><param name="letter" value="D"/><param name="ink" value="$VAR[DS_LetterInk5]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8606"/><param name="letter" value="E"/><param name="ink" value="$VAR[DS_LetterInk6]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8607"/><param name="letter" value="F"/><param name="ink" value="$VAR[DS_LetterInk7]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8608"/><param name="letter" value="G"/><param name="ink" value="$VAR[DS_LetterInk8]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8609"/><param name="letter" value="H"/><param name="ink" value="$VAR[DS_LetterInk9]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8610"/><param name="letter" value="I"/><param name="ink" value="$VAR[DS_LetterInk10]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8611"/><param name="letter" value="J"/><param name="ink" value="$VAR[DS_LetterInk11]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8612"/><param name="letter" value="K"/><param name="ink" value="$VAR[DS_LetterInk12]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8613"/><param name="letter" value="L"/><param name="ink" value="$VAR[DS_LetterInk13]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8614"/><param name="letter" value="M"/><param name="ink" value="$VAR[DS_LetterInk14]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8615"/><param name="letter" value="N"/><param name="ink" value="$VAR[DS_LetterInk15]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8616"/><param name="letter" value="O"/><param name="ink" value="$VAR[DS_LetterInk16]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8617"/><param name="letter" value="P"/><param name="ink" value="$VAR[DS_LetterInk17]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8618"/><param name="letter" value="Q"/><param name="ink" value="$VAR[DS_LetterInk18]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8619"/><param name="letter" value="R"/><param name="ink" value="$VAR[DS_LetterInk19]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8620"/><param name="letter" value="S"/><param name="ink" value="$VAR[DS_LetterInk20]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8621"/><param name="letter" value="T"/><param name="ink" value="$VAR[DS_LetterInk21]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8622"/><param name="letter" value="U"/><param name="ink" value="$VAR[DS_LetterInk22]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8623"/><param name="letter" value="V"/><param name="ink" value="$VAR[DS_LetterInk23]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8624"/><param name="letter" value="W"/><param name="ink" value="$VAR[DS_LetterInk24]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8625"/><param name="letter" value="X"/><param name="ink" value="$VAR[DS_LetterInk25]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8626"/><param name="letter" value="Y"/><param name="ink" value="$VAR[DS_LetterInk26]"/></include>
+				<include content="DS_LetterButton"><param name="id" value="8627"/><param name="letter" value="Z"/><param name="ink" value="$VAR[DS_LetterInk27]"/></include>
 			</control>
 		</definition>
 	</include>

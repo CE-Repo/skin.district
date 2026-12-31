@@ -8,6 +8,7 @@
 	<expression name="DSOSD_On_hdr">!Skin.HasSetting(district.hero.hide.hdr) + [!String.IsEmpty(VideoPlayer.HdrType) | !String.IsEmpty(VideoPlayer.VideoResolution)]</expression>
 	<expression name="DSOSD_On_audio">!Skin.HasSetting(district.hero.hide.audio) + !String.IsEmpty(VideoPlayer.AudioCodec)</expression>
 	<expression name="DSOSD_On_atmos">!Skin.HasSetting(district.hero.hide.atmos) + $EXP[DSOSD_SegAtmos]</expression>
+	<expression name="DSOSD_On_stereo">!Skin.HasSetting(district.hero.hide.stereo) + VideoPlayer.IsStereoscopic + !String.IsEqual(VideoPlayer.StereoscopicMode,mono)</expression>
 	<expression name="DSOSD_On_stars">Skin.HasSetting(district.hero.show.stars) + $EXP[DSOSD_SegStar]</expression>
 	<expression name="DSOSD_On_episode">$EXP[DSOSD_SegEpNum]</expression>
 	<expression name="DSOSD_On_eptitle">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Title)</expression>
@@ -17,6 +18,7 @@
 	<expression name="DSOSD_On_year">!Skin.HasSetting(district.hero.hide.year) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Year)</expression>
 	<expression name="DSOSD_On_genre">!Skin.HasSetting(district.hero.hide.genre) + $EXP[DSOSD_SegFilm] + !String.IsEmpty(VideoPlayer.Genre)</expression>
 	<expression name="DSOSD_On_end">!Skin.HasSetting(district.hero.hide.end) + $EXP[OSD_HasEnd] + !$EXP[OSD_LiveEvent]</expression>
+	<expression name="DSOSD_On_version">!Skin.HasSetting(district.hero.hide.version) + $EXP[DSOSD_SegFilm] + VideoPlayer.HasVideoVersions</expression>
 	<!-- Kodi writes "01" -->
 	<variable name="DSOSD_ChapterNo">
 		<value condition="String.IsEqual(Player.Chapter,01)">1</value>
@@ -67,13 +69,13 @@
 		<value>$VAR[OSD_MPAA]</value>
 	</variable>
 	<variable name="DSOSD_Genre">
-		<value condition="String.StartsWith(VideoPlayer.Genre,Action &amp; Adventure / )">Action &amp; Adventure</value>
-		<value condition="String.StartsWith(VideoPlayer.Genre,Sci-Fi &amp; Fantasy / )">Sci-Fi &amp; Fantasy</value>
-		<value condition="String.StartsWith(VideoPlayer.Genre,War &amp; Politics / )">War &amp; Politics</value>
-		<value condition="String.StartsWith(VideoPlayer.Genre,Science Fiction / )">Science Fiction</value>
-		<value condition="String.StartsWith(VideoPlayer.Genre,Science-Fiction / )">Science-Fiction</value>
-		<value condition="String.StartsWith(VideoPlayer.Genre,Dokumentarfilm / )">Dokumentarfilm</value>
-		<value condition="String.StartsWith(VideoPlayer.Genre,Documentary / )">Documentary</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Action &amp; Adventure)">Action</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Sci-Fi &amp; Fantasy)">Sci-Fi</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,War &amp; Politics)">War</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Science Fiction)">Sci-Fi</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Science-Fiction)">Sci-Fi</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Dokumentarfilm)">Doku</value>
+		<value condition="String.StartsWith(VideoPlayer.Genre,Documentary)">Docu</value>
 		<value condition="String.StartsWith(VideoPlayer.Genre,Liebesfilm / )">Liebesfilm</value>
 		<value condition="String.StartsWith(VideoPlayer.Genre,Kriegsfilm / )">Kriegsfilm</value>
 		<value condition="String.StartsWith(VideoPlayer.Genre,Abenteuer / )">Abenteuer</value>
@@ -202,6 +204,12 @@
 				<param name="label" value="$VAR[DSOSD_PL4]"/>
 				<param name="visible" value="$EXP[DSOSD_PC4] + $PARAM[tech]"/>
 			</include>
+			<include content="DS_BadgeGlass">
+				<param name="size" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="label" value="$VAR[DSOSD_PL5]"/>
+				<param name="visible" value="$EXP[DSOSD_PC5] + $PARAM[tech]"/>
+			</include>
 			<include content="DS_BadgeStars">
 				<param name="sk" value="VP"/>
 				<param name="w" value="166"/>
@@ -329,36 +337,54 @@
 				<param name="visible" value="$EXP[DS_PillB5_genre] + [$PARAM[genre_on]] + $PARAM[meta] + $PARAM[genre] + ![[$PARAM[cut]]]"/>
 				<param name="max" value="420"/>
 			</include>
+			<include content="DS_BadgeIcon">
+				<param name="size" value="$PARAM[face]"/>
+				<param name="ink" value="$PARAM[ink]"/>
+				<param name="icon" value="district/icons/versions_l.png"/>
+				<param name="visible" value="$EXP[DSOSD_On_version] + $PARAM[meta]"/>
+			</include>
 		</definition>
 	</include>
 	<variable name="DSOSD_PL1">
 		<value condition="$EXP[DS_Pill1_res]">[UPPERCASE]$VAR[DSOSD_Res][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill1_hdr]">[UPPERCASE]$VAR[DSOSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[DS_Pill1_stereo]">3D</value>
 		<value condition="$EXP[DS_Pill1_audio]">[UPPERCASE]$VAR[DSOSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill1_atmos]">ATMOS</value>
 	</variable>
-	<expression name="DSOSD_PC1">[$EXP[DS_Pill1_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill1_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill1_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill1_atmos] + $EXP[DSOSD_On_atmos]]</expression>
+	<expression name="DSOSD_PC1">[$EXP[DS_Pill1_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill1_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill1_stereo] + $EXP[DSOSD_On_stereo]] | [$EXP[DS_Pill1_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill1_atmos] + $EXP[DSOSD_On_atmos]]</expression>
 	<variable name="DSOSD_PL2">
 		<value condition="$EXP[DS_Pill2_res]">[UPPERCASE]$VAR[DSOSD_Res][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill2_hdr]">[UPPERCASE]$VAR[DSOSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[DS_Pill2_stereo]">3D</value>
 		<value condition="$EXP[DS_Pill2_audio]">[UPPERCASE]$VAR[DSOSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill2_atmos]">ATMOS</value>
 	</variable>
-	<expression name="DSOSD_PC2">[$EXP[DS_Pill2_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill2_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill2_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill2_atmos] + $EXP[DSOSD_On_atmos]]</expression>
+	<expression name="DSOSD_PC2">[$EXP[DS_Pill2_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill2_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill2_stereo] + $EXP[DSOSD_On_stereo]] | [$EXP[DS_Pill2_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill2_atmos] + $EXP[DSOSD_On_atmos]]</expression>
 	<variable name="DSOSD_PL3">
 		<value condition="$EXP[DS_Pill3_res]">[UPPERCASE]$VAR[DSOSD_Res][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill3_hdr]">[UPPERCASE]$VAR[DSOSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[DS_Pill3_stereo]">3D</value>
 		<value condition="$EXP[DS_Pill3_audio]">[UPPERCASE]$VAR[DSOSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill3_atmos]">ATMOS</value>
 	</variable>
-	<expression name="DSOSD_PC3">[$EXP[DS_Pill3_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill3_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill3_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill3_atmos] + $EXP[DSOSD_On_atmos]]</expression>
+	<expression name="DSOSD_PC3">[$EXP[DS_Pill3_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill3_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill3_stereo] + $EXP[DSOSD_On_stereo]] | [$EXP[DS_Pill3_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill3_atmos] + $EXP[DSOSD_On_atmos]]</expression>
 	<variable name="DSOSD_PL4">
 		<value condition="$EXP[DS_Pill4_res]">[UPPERCASE]$VAR[DSOSD_Res][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill4_hdr]">[UPPERCASE]$VAR[DSOSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[DS_Pill4_stereo]">3D</value>
 		<value condition="$EXP[DS_Pill4_audio]">[UPPERCASE]$VAR[DSOSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
 		<value condition="$EXP[DS_Pill4_atmos]">ATMOS</value>
 	</variable>
-	<expression name="DSOSD_PC4">[$EXP[DS_Pill4_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill4_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill4_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill4_atmos] + $EXP[DSOSD_On_atmos]]</expression>
+	<expression name="DSOSD_PC4">[$EXP[DS_Pill4_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill4_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill4_stereo] + $EXP[DSOSD_On_stereo]] | [$EXP[DS_Pill4_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill4_atmos] + $EXP[DSOSD_On_atmos]]</expression>
+	<variable name="DSOSD_PL5">
+		<value condition="$EXP[DS_Pill5_res]">[UPPERCASE]$VAR[DSOSD_Res][/UPPERCASE]</value>
+		<value condition="$EXP[DS_Pill5_hdr]">[UPPERCASE]$VAR[DSOSD_HDR][/UPPERCASE]</value>
+		<value condition="$EXP[DS_Pill5_stereo]">3D</value>
+		<value condition="$EXP[DS_Pill5_audio]">[UPPERCASE]$VAR[DSOSD_AudioCodec]$VAR[OSD_AudioChannels, ,][/UPPERCASE]</value>
+		<value condition="$EXP[DS_Pill5_atmos]">ATMOS</value>
+	</variable>
+	<expression name="DSOSD_PC5">[$EXP[DS_Pill5_res] + $EXP[DSOSD_On_res]] | [$EXP[DS_Pill5_hdr] + $EXP[DSOSD_On_hdr]] | [$EXP[DS_Pill5_stereo] + $EXP[DSOSD_On_stereo]] | [$EXP[DS_Pill5_audio] + $EXP[DSOSD_On_audio]] | [$EXP[DS_Pill5_atmos] + $EXP[DSOSD_On_atmos]]</expression>
 	<variable name="DSOSD_PLB1">
 		<value condition="$EXP[DS_PillB1_age]">[UPPERCASE]$VAR[DSOSD_Age][/UPPERCASE]</value>
 		<value condition="$EXP[DS_PillB1_year]">[UPPERCASE]$VAR[DS_YearPlayer][/UPPERCASE]</value>
