@@ -59,24 +59,29 @@
 			<control type="grouplist">
 				<left>0</left>
 				<top>0</top>
-				<width>1070</width>
+				<width>1100</width>
 				<height>36</height>
 				<include>Anim_LeadRoom</include>
 				<orientation>horizontal</orientation>
 				<itemgap>10</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<include>DSOSD_LeadSlot</include>
-				<include content="DSOSD_Lead">
-					<param name="label" value="$VAR[NP_Lead]"/>
-					<param name="visible" value="Integer.IsGreater(MusicPlayer.PlaylistLength,1)"/>
+				<include content="DSOSD_LeadSlot">
+					<param name="more" value="Integer.IsGreater(MusicPlayer.PlaylistLength,1) | !String.IsEmpty(MusicPlayer.Codec) | !String.IsEmpty(MusicPlayer.SampleRate)"/>
 				</include>
-				<include content="DSOSD_Badge">
-					<param name="label" value="$VAR[NP_Codec]"/>
-					<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
-				</include>
-				<include content="DSOSD_Badge">
-					<param name="label" value="$INFO[MusicPlayer.SampleRate,, kHz]"/>
-					<param name="visible" value="!String.IsEmpty(MusicPlayer.SampleRate)"/>
+				<include content="DS_BadgeRow">
+					<include content="DSOSD_Lead">
+						<param name="label" value="$VAR[NP_Lead]"/>
+						<param name="visible" value="Integer.IsGreater(MusicPlayer.PlaylistLength,1)"/>
+					</include>
+					<include content="DSOSD_Badge">
+						<!-- not NP_Codec: Kodi shows the end tag of a second [UPPERCASE] -->
+						<param name="label" value="$INFO[MusicPlayer.Codec]$INFO[MusicPlayer.BitRate,  ·  , kbps]"/>
+						<param name="visible" value="!String.IsEmpty(MusicPlayer.Codec)"/>
+					</include>
+					<include content="DSOSD_Badge">
+						<param name="label" value="$INFO[MusicPlayer.SampleRate,, kHz]"/>
+						<param name="visible" value="!String.IsEmpty(MusicPlayer.SampleRate)"/>
+					</include>
 				</include>
 			</control>
 		</control>
@@ -90,17 +95,19 @@
 			<itemgap>10</itemgap>
 			<include>Anim_BadgeEnd</include>
 			<usecontrolcoords>true</usecontrolcoords>
-			<include content="DSOSD_Badge">
-				<param name="label" value="$INFO[MusicPlayer.Genre]"/>
-				<param name="visible" value="!String.IsEmpty(MusicPlayer.Genre)"/>
-			</include>
-			<include content="DSOSD_Badge">
-				<param name="label" value="$INFO[MusicPlayer.Year]"/>
-				<param name="visible" value="!String.IsEmpty(MusicPlayer.Year)"/>
-			</include>
-			<include content="DSOSD_Badge">
-				<param name="label" value="$VAR[Music_PlayModes]"/>
-				<param name="visible" value="Playlist.IsRandom | Playlist.IsRepeat | Playlist.IsRepeatOne"/>
+			<include content="DS_BadgeRow">
+				<include content="DSOSD_Badge">
+					<param name="label" value="$INFO[MusicPlayer.Genre]"/>
+					<param name="visible" value="!String.IsEmpty(MusicPlayer.Genre)"/>
+				</include>
+				<include content="DSOSD_Badge">
+					<param name="label" value="$INFO[MusicPlayer.Year]"/>
+					<param name="visible" value="!String.IsEmpty(MusicPlayer.Year)"/>
+				</include>
+				<include content="DSOSD_Badge">
+					<param name="label" value="$VAR[Music_PlayModes]"/>
+					<param name="visible" value="Playlist.IsRandom | Playlist.IsRepeat | Playlist.IsRepeatOne"/>
+				</include>
 			</include>
 		</control>
 	</include>
