@@ -62,10 +62,84 @@ Nothing of it is seen until Left, Back on Home or the mouse at the left edge ope
 		<!-- as Kodi does it from the menu bar -->
 		<onback condition="$EXP[DS_NavSide] + Player.HasMedia">Action(FullScreen)</onback>
 	</include>
-	<!-- the page makes room for the panel; the same time and tween as the panel itself. 8 less than the panel is wide, so no gap opens between them -->
+	<!-- the page makes room for the panel; the same time and tween as the panel itself -->
 	<include name="DS_SideShift">
 		<animation effect="slide" start="0,0" end="372,0" time="280" tween="cubic" easing="out" reversible="true" condition="Window.IsActive(1167)">Conditional</animation>
 	</include>
+	<!-- The ground of the panel is part of the page behind it and lies under the page's text, so no edge shows between the two.
+	A page with the picture of a film (Home, the spotlight view): a light from the left edge of the screen into the picture. It belongs into the group that DS_SideShift moves, over the picture -->
+	<include name="DS_SideLightFilm">
+		<control type="group">
+			<!-- as far as the page is moved -->
+			<left>-372</left>
+			<!-- comes at once and goes last: the left edge of the picture is never seen -->
+			<animation effect="fade" start="0" end="100" time="100" tween="sine" easing="out" reversible="false" condition="Window.IsActive(1167)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="280" delay="240" tween="sine" easing="inout" reversible="false" condition="!Window.IsActive(1167)">Conditional</animation>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1400</width>
+				<height>2160</height>
+				<texture colordiffuse="ff000000">district/side_light.png</texture>
+				<visible>String.IsEmpty(Window(Home).Property(district.blurbg))</visible>
+			</control>
+			<!-- the blurred picture, twice as high as the screen: the lower half of the tile is the picture upside down, and the mask leaves it out -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1400</width>
+				<height>2160</height>
+				<aspectratio scalediffuse="false" align="right">scale</aspectratio>
+				<fadetime>400</fadetime>
+				<texture background="true" diffuse="district/side_light.png" colordiffuse="$VAR[DS_SideFilmFill]">$VAR[Image_Background,,-tiled.jpg]</texture>
+			</control>
+			<!-- darker at the top and the bottom -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1400</width>
+				<height>screen_h</height>
+				<texture colordiffuse="ff000000">district/side_shade.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1400</width>
+				<height>screen_h</height>
+				<texture colordiffuse="$VAR[DS_SideFilmGlow]">district/side_glow.png</texture>
+			</control>
+		</control>
+	</include>
+	<!-- a page with a plain ground: that stands still and goes on under the panel, only the content is moved. So this belongs outside of DS_SideShift -->
+	<include name="DS_SideLightPage">
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1400</width>
+			<height>screen_h</height>
+			<animation effect="fade" start="100" end="0" time="280" tween="sine" easing="inout" reversible="true" condition="!Window.IsActive(1167)">Conditional</animation>
+			<texture colordiffuse="$VAR[DS_SidePageGlow]">district/side_glow.png</texture>
+		</control>
+	</include>
+	<!-- the logo has a colour of its own: not white, and not the default of a title without a logo -->
+	<expression name="DS_SideLogoLight">![$EXP[DS_DlgPalette]] + $EXP[DS_ArtPalette] + !String.IsEmpty(Window(Home).Property(district.tint.logo.accent)) + !String.IsEqual(Window(Home).Property(district.tint.logo.accent),ffffffff) + !String.IsEqual(Window(Home).Property(district.tint.logo.accent),Window(Home).Property(district.menu.accent))</expression>
+	<!-- the colour of the logo, as the bar of the focused entry (DS_NavLine); else the light is the picture alone, and without a picture that of a plain page -->
+	<variable name="DS_SideFilmGlow">
+		<value condition="$EXP[DS_SideLogoLight]">59$INFO[Window(Home).Property(district.tint.logo.accent.rgb)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(district.blurbg))">00ffffff</value>
+		<value>$VAR[DS_SidePageGlow]</value>
+	</variable>
+	<!-- the picture steps back behind the colour of the logo -->
+	<variable name="DS_SideFilmFill">
+		<value condition="$EXP[DS_SideLogoLight]">ff5a5a5a</value>
+		<value>ff969696</value>
+	</variable>
+	<variable name="DS_SidePageGlow">
+		<value condition="$EXP[DS_DlgPalette]">38$INFO[Window(Home).Property(district.menu.accent.rgb)]</value>
+		<value condition="$EXP[DS_ArtPalette]">38$INFO[Window(Home).Property(district.art.accent.rgb)]</value>
+		<value condition="$EXP[DS_FixPalette]">38$INFO[Skin.String(district.fix.d.accent.rgb)]</value>
+		<value>24b0b0b0</value>
+	</variable>
 	<include name="DS_SideSlide">
 		<animation effect="slide" start="-380,0" end="0,0" time="280" tween="cubic" easing="out">WindowOpen</animation>
 		<animation effect="slide" start="0,0" end="-380,0" time="280" tween="cubic" easing="in">WindowClose</animation>
