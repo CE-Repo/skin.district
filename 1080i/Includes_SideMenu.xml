@@ -1,0 +1,620 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The menu on the left, instead of the menu bar (district.nav.side).
+Nothing of it is seen until Left, Back on Home or the mouse at the left edge opens it: Custom_1167_SideMenu, a panel that comes in from the left and pushes the page to the right (DS_SideShift). A dialog, so the page behind keeps its focus. -->
+<includes>
+	<expression name="DS_NavSide">Skin.HasSetting(district.nav.side)</expression>
+	<!-- Left from the first entry of a page -->
+	<variable name="DS_SideLeft">
+		<value condition="$EXP[DS_NavSide]">ActivateWindow(1167)</value>
+		<value>noop</value>
+	</variable>
+	<include name="DS_SideLeftOrPanel">
+		<onleft condition="$EXP[DS_NavSide]">ActivateWindow(1167)</onleft>
+		<onleft condition="!$EXP[DS_NavSide]">ActivateWindow(1160)</onleft>
+	</include>
+	<!-- own id: Kodi goes on at the other end -->
+	<include name="DS_SideLeftOrEnd">
+		<definition>
+			<onleft condition="$EXP[DS_NavSide]">ActivateWindow(1167)</onleft>
+			<onleft condition="!$EXP[DS_NavSide]">$PARAM[id]</onleft>
+		</definition>
+	</include>
+	<!-- Up to the menu bar; with the menu on the left there is nothing above -->
+	<include name="DS_SideUp">
+		<param name="bar">9400</param>
+		<definition>
+			<onup condition="!$EXP[DS_NavSide]">$PARAM[bar]</onup>
+			<onup condition="$EXP[DS_NavSide]">noop</onup>
+		</definition>
+	</include>
+	<include name="DS_SideBackHome">
+		<onback condition="!$EXP[DS_NavSide]">9000</onback>
+		<onback condition="$EXP[DS_NavSide] + !Player.HasMedia">ActivateWindow(1167)</onback>
+		<!-- as Kodi does it from the menu bar -->
+		<onback condition="$EXP[DS_NavSide] + Player.HasMedia">Action(FullScreen)</onback>
+	</include>
+	<!-- the page makes room for the panel; the same time and tween as the panel itself. 8 less than the panel is wide, so no gap opens between them -->
+	<include name="DS_SideShift">
+		<animation effect="slide" start="0,0" end="372,0" time="280" tween="cubic" easing="out" reversible="true" condition="Window.IsActive(1167)">Conditional</animation>
+	</include>
+	<include name="DS_SideSlide">
+		<animation effect="slide" start="-380,0" end="0,0" time="280" tween="cubic" easing="out">WindowOpen</animation>
+		<animation effect="slide" start="0,0" end="-380,0" time="280" tween="cubic" easing="in">WindowClose</animation>
+	</include>
+	<include name="DS_SideFade">
+		<animation effect="fade" start="0" end="100" time="280" tween="cubic" easing="out">WindowOpen</animation>
+		<animation effect="fade" start="100" end="0" time="280" tween="cubic" easing="in">WindowClose</animation>
+	</include>
+	<!-- the clock of the page: the panel has its own, and the shift would cut this one off -->
+	<include name="DS_SideClockPage">
+		<control type="group">
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" easing="inout" reversible="true" condition="Window.IsActive(1167)">Conditional</animation>
+			<include>DS_Clock</include>
+		</control>
+	</include>
+	<!-- the clock at the top of the panel, with the lines chosen for the menu bar -->
+	<include name="DS_SideClock">
+		<control type="label">
+			<left>52</left>
+			<top>64</top>
+			<width>320</width>
+			<height>60</height>
+			<aligny>center</aligny>
+			<font>clock_56</font>
+			<textcolor>$VAR[DS_Ink]</textcolor>
+			<label>$VAR[ClockLabel]</label>
+		</control>
+		<control type="label">
+			<left>52</left>
+			<top>126</top>
+			<width>320</width>
+			<height>28</height>
+			<aligny>center</aligny>
+			<font>nav_date_20</font>
+			<textcolor>$VAR[DS_Ink2]</textcolor>
+			<label>$VAR[DS_ClockLineOnly]</label>
+		</control>
+		<control type="label">
+			<left>52</left>
+			<top>156</top>
+			<width>320</width>
+			<height>28</height>
+			<aligny>center</aligny>
+			<font>nav_date_20</font>
+			<textcolor>$VAR[DS_Ink2]</textcolor>
+			<label>$VAR[DS_ClockLine2]</label>
+			<visible>$EXP[DS_ClockTwoLines]</visible>
+		</control>
+	</include>
+	<!-- closed: nothing but the left edge for the mouse. The arrow keys never come here -->
+	<include name="DS_SideEdge">
+		<param name="back">50</param>
+		<definition>
+			<control type="button" id="9498">
+				<left>0</left>
+				<top>0</top>
+				<width>40</width>
+				<height>screen_h</height>
+				<label/>
+				<texturefocus/>
+				<texturenofocus/>
+				<onclick>ActivateWindow(1167)</onclick>
+				<onright>$PARAM[back]</onright>
+				<onback>$PARAM[back]</onback>
+			</control>
+		</definition>
+	</include>
+	<!-- where the search starts. With the menu on the left at once, not by way of 9099: while the menu still goes out, a SetFocus would end up in it -->
+	<include name="Search_StartBar">
+		<defaultcontrol always="true">9099</defaultcontrol>
+	</include>
+	<include name="Search_StartKeys">
+		<defaultcontrol always="true">9300</defaultcontrol>
+	</include>
+	<include name="Search_StartField">
+		<defaultcontrol always="true">9001</defaultcontrol>
+	</include>
+	<!-- Home: the focus that else goes to the menu bar (Back from a row) goes to the spotlight -->
+	<include name="DS_SideHome">
+		<include content="DS_SideEdge">
+			<param name="back" value="9110"/>
+		</include>
+		<control type="button" id="9000">
+			<include>DS_SideRelay</include>
+			<onfocus>SetFocus(9110)</onfocus>
+		</control>
+		<!-- the menu key: the focus goes back first, then the menu opens -->
+		<control type="button" id="9499">
+			<include>DS_SideRelay</include>
+			<onfocus>Action(Menu)</onfocus>
+			<onfocus>ActivateWindow(1167)</onfocus>
+		</control>
+	</include>
+	<include name="DS_SideRelay">
+		<left>-100</left>
+		<top>-100</top>
+		<width>1</width>
+		<height>1</height>
+		<label/>
+		<texturefocus/>
+		<texturenofocus/>
+		<visible allowhiddenfocus="true">false</visible>
+	</include>
+	<!-- one entry of the menu. act: the include with what it opens.
+	x: most symbols carry the space to a name after them (GAP in district_navfont.py), half of it centres them -->
+	<include name="DS_SideEntry">
+		<param name="n">0</param>
+		<param name="own">0</param>
+		<param name="shown">true</param>
+		<param name="x">36</param>
+		<definition>
+			<control type="group">
+				<width>379</width>
+				<height>64</height>
+				<control type="button" id="$PARAM[id]">
+					<left>0</left>
+					<top>0</top>
+					<width>379</width>
+					<height>64</height>
+					<font>nav_26</font>
+					<aligny>center</aligny>
+					<textoffsetx>96</textoffsetx>
+					<!-- else Kodi keeps the 96 free on the right as well -->
+					<textwidth>273</textwidth>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<focusedcolor>$VAR[DS_Ink]</focusedcolor>
+					<texturefocus colordiffuse="$VAR[DS_NavLine]">district/side_focus.png</texturefocus>
+					<texturenofocus/>
+					<label>$PARAM[label]</label>
+					<animation effect="fade" start="100" end="72" time="160" tween="sine" easing="inout" condition="!Control.HasFocus($PARAM[id])">Conditional</animation>
+					<!-- hidden places are passed over: Kodi goes on with the up or down of each -->
+					<onup>$PARAM[up]</onup>
+					<ondown>$PARAM[down]</ondown>
+					<onleft>noop</onleft>
+					<onright>Dialog.Close(1167)</onright>
+					<include content="$PARAM[act]">
+						<param name="n" value="$PARAM[n]"/>
+						<param name="own" value="$PARAM[own]"/>
+					</include>
+					<enable>$PARAM[shown]</enable>
+					<visible>$PARAM[shown]</visible>
+				</control>
+				<control type="label">
+					<left>$PARAM[x]</left>
+					<top>0</top>
+					<width>60</width>
+					<height>64</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>nav_icon_26</font>
+					<textcolor>$VAR[DS_Ink]</textcolor>
+					<label>$PARAM[icon]</label>
+					<animation effect="fade" start="100" end="72" time="160" tween="sine" easing="inout" condition="!Control.HasFocus($PARAM[id])">Conditional</animation>
+				</control>
+				<visible>$PARAM[shown]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- what place n opens; Home stays below the page that is opened from it -->
+	<include name="DS_SideOpen">
+		<definition>
+			<!-- on Home already: from a row up to the spotlight, by the onunload of the menu -->
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_home] + Window.IsActive(home)">SetProperty(district.side.home,1,home)</onclick>
+			<onclick>Dialog.Close(1167)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_home] + !Window.IsActive(home)">ActivateWindow(Home)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_films] + Window.IsActive(home)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_films] + !Window.IsActive(home)">ReplaceWindow(Videos,videodb://movies/titles/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_shows] + Window.IsActive(home)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_shows] + !Window.IsActive(home)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_livetv] + Window.IsActive(home)">ActivateWindow(TVChannels)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_livetv] + !Window.IsActive(home)">ReplaceWindow(TVChannels)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_weather] + Window.IsActive(home)">ActivateWindow(Weather)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_weather] + !Window.IsActive(home)">ReplaceWindow(Weather)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_radio] + Window.IsActive(home)">ActivateWindow(RadioChannels)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_radio] + !Window.IsActive(home)">ReplaceWindow(RadioChannels)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_music] + Window.IsActive(home)">ActivateWindow(Music,musicdb://albums/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_music] + !Window.IsActive(home)">ReplaceWindow(Music,musicdb://albums/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_musicvideos] + Window.IsActive(home)">ActivateWindow(Videos,videodb://musicvideos/titles/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_musicvideos] + !Window.IsActive(home)">ReplaceWindow(Videos,videodb://musicvideos/titles/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_pictures] + Window.IsActive(home)">ActivateWindow(Pictures)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_pictures] + !Window.IsActive(home)">ReplaceWindow(Pictures)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_games] + Window.IsActive(home)">ActivateWindow(Games)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_games] + !Window.IsActive(home)">ReplaceWindow(Games)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_programs] + Window.IsActive(home)">ActivateWindow(Programs,addons://sources/executable/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_programs] + !Window.IsActive(home)">ReplaceWindow(Programs,addons://sources/executable/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_videoaddons] + Window.IsActive(home)">ActivateWindow(Videos,addons://sources/video/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_videoaddons] + !Window.IsActive(home)">ReplaceWindow(Videos,addons://sources/video/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_musicaddons] + Window.IsActive(home)">ActivateWindow(Music,addons://sources/audio/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_musicaddons] + !Window.IsActive(home)">ReplaceWindow(Music,addons://sources/audio/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_pictureaddons] + Window.IsActive(home)">ActivateWindow(Pictures,addons://sources/image/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_pictureaddons] + !Window.IsActive(home)">ReplaceWindow(Pictures,addons://sources/image/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_gameaddons] + Window.IsActive(home)">ActivateWindow(Games,addons://sources/game/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_gameaddons] + !Window.IsActive(home)">ReplaceWindow(Games,addons://sources/game/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_favourites] + Window.IsActive(home)">ActivateWindow(FavouritesBrowser)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_favourites] + !Window.IsActive(home)">ReplaceWindow(FavouritesBrowser)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_files] + Window.IsActive(home)">ActivateWindow(Videos,sources://video/,return)</onclick>
+			<onclick condition="$EXP[DS_NavIs$PARAM[n]_files] + !Window.IsActive(home)">ReplaceWindow(Videos,sources://video/,return)</onclick>
+		</definition>
+	</include>
+	<include name="DS_SideOpenSearch">
+		<onclick>Dialog.Close(1167)</onclick>
+		<onclick condition="Window.IsActive(home)">ActivateWindow(1150)</onclick>
+		<onclick condition="!Window.IsActive(home)">ReplaceWindow(1150)</onclick>
+	</include>
+	<include name="DS_SideOpenSystem">
+		<onclick>Dialog.Close(1167)</onclick>
+		<onclick>ActivateWindow(1151)</onclick>
+	</include>
+	<include name="DS_SideOpenOwn">
+		<definition>
+			<onclick>Dialog.Close(1167)</onclick>
+			<onclick>SetProperty(district.custommenu,$PARAM[own],home)</onclick>
+			<onclick>SetProperty(district.custommenu.path,$ESCINFO[Skin.String(CustomMenu.$PARAM[n].Path)],home)</onclick>
+			<onclick>SetProperty(district.custommenu.addon,$ESCINFO[Skin.String(CustomMenu.$PARAM[n].Addon)],home)</onclick>
+			<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.$PARAM[n].Target)) + Window.IsActive(home)">ActivateWindow($INFO[Skin.String(CustomMenu.$PARAM[n].Target)],"$INFO[Skin.String(CustomMenu.$PARAM[n].Path)]",return)</onclick>
+			<onclick condition="!String.IsEmpty(Skin.String(CustomMenu.$PARAM[n].Target)) + !Window.IsActive(home)">ReplaceWindow($INFO[Skin.String(CustomMenu.$PARAM[n].Target)],"$INFO[Skin.String(CustomMenu.$PARAM[n].Path)]",return)</onclick>
+			<onclick condition="String.IsEmpty(Skin.String(CustomMenu.$PARAM[n].Target))">$INFO[Skin.String(CustomMenu.$PARAM[n].Path)]</onclick>
+		</definition>
+	</include>
+	<include name="DS_SideEntries">
+		<control type="grouplist">
+			<!-- eight entries fit; with more it scrolls -->
+			<left>0</left>
+			<top>330</top>
+			<width>379</width>
+			<height>596</height>
+			<orientation>vertical</orientation>
+			<itemgap>12</itemgap>
+			<scrolltime tween="sine" easing="out">240</scrolltime>
+			<include content="DS_SideEntry">
+				<param name="id" value="16730"/>
+				<param name="up" value="16706"/>
+				<param name="down" value="16731"/>
+				<param name="icon" value="$VAR[DS_NavIconSearch]"/>
+				<param name="label" value="$LOCALIZE[31302]"/>
+				<param name="shown" value="!Skin.HasSetting(HideMenu.Search)"/>
+				<param name="act" value="DS_SideOpenSearch"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16731"/>
+				<param name="up" value="16730"/>
+				<param name="down" value="16732"/>
+				<param name="icon" value="$VAR[DS_NavIcon1]"/>
+				<param name="label" value="$VAR[DS_NavName1]"/>
+				<param name="shown" value="$EXP[DS_NavShown1]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="1"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16732"/>
+				<param name="up" value="16731"/>
+				<param name="down" value="16733"/>
+				<param name="icon" value="$VAR[DS_NavIcon2]"/>
+				<param name="label" value="$VAR[DS_NavName2]"/>
+				<param name="shown" value="$EXP[DS_NavShown2]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="2"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16733"/>
+				<param name="up" value="16732"/>
+				<param name="down" value="16734"/>
+				<param name="icon" value="$VAR[DS_NavIcon3]"/>
+				<param name="label" value="$VAR[DS_NavName3]"/>
+				<param name="shown" value="$EXP[DS_NavShown3]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="3"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16734"/>
+				<param name="up" value="16733"/>
+				<param name="down" value="16735"/>
+				<param name="icon" value="$VAR[DS_NavIcon4]"/>
+				<param name="label" value="$VAR[DS_NavName4]"/>
+				<param name="shown" value="$EXP[DS_NavShown4]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="4"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16735"/>
+				<param name="up" value="16734"/>
+				<param name="down" value="16736"/>
+				<param name="icon" value="$VAR[DS_NavIcon5]"/>
+				<param name="label" value="$VAR[DS_NavName5]"/>
+				<param name="shown" value="$EXP[DS_NavShown5]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="5"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16736"/>
+				<param name="up" value="16735"/>
+				<param name="down" value="16737"/>
+				<param name="icon" value="$VAR[DS_NavIcon6]"/>
+				<param name="label" value="$VAR[DS_NavName6]"/>
+				<param name="shown" value="$EXP[DS_NavShown6]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="6"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16737"/>
+				<param name="up" value="16736"/>
+				<param name="down" value="16738"/>
+				<param name="icon" value="$VAR[DS_NavIcon7]"/>
+				<param name="label" value="$VAR[DS_NavName7]"/>
+				<param name="shown" value="$EXP[DS_NavShown7]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="7"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16738"/>
+				<param name="up" value="16737"/>
+				<param name="down" value="16739"/>
+				<param name="icon" value="$VAR[DS_NavIcon8]"/>
+				<param name="label" value="$VAR[DS_NavName8]"/>
+				<param name="shown" value="$EXP[DS_NavShown8]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="8"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16739"/>
+				<param name="up" value="16738"/>
+				<param name="down" value="16740"/>
+				<param name="icon" value="$VAR[DS_NavIcon9]"/>
+				<param name="label" value="$VAR[DS_NavName9]"/>
+				<param name="shown" value="$EXP[DS_NavShown9]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="9"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16740"/>
+				<param name="up" value="16739"/>
+				<param name="down" value="16741"/>
+				<param name="icon" value="$VAR[DS_NavIcon10]"/>
+				<param name="label" value="$VAR[DS_NavName10]"/>
+				<param name="shown" value="$EXP[DS_NavShown10]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="10"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16741"/>
+				<param name="up" value="16740"/>
+				<param name="down" value="16742"/>
+				<param name="icon" value="$VAR[DS_NavIcon11]"/>
+				<param name="label" value="$VAR[DS_NavName11]"/>
+				<param name="shown" value="$EXP[DS_NavShown11]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="11"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16742"/>
+				<param name="up" value="16741"/>
+				<param name="down" value="16743"/>
+				<param name="icon" value="$VAR[DS_NavIcon12]"/>
+				<param name="label" value="$VAR[DS_NavName12]"/>
+				<param name="shown" value="$EXP[DS_NavShown12]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="12"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16743"/>
+				<param name="up" value="16742"/>
+				<param name="down" value="16744"/>
+				<param name="icon" value="$VAR[DS_NavIcon13]"/>
+				<param name="label" value="$VAR[DS_NavName13]"/>
+				<param name="shown" value="$EXP[DS_NavShown13]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="13"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16744"/>
+				<param name="up" value="16743"/>
+				<param name="down" value="16745"/>
+				<param name="icon" value="$VAR[DS_NavIcon14]"/>
+				<param name="label" value="$VAR[DS_NavName14]"/>
+				<param name="shown" value="$EXP[DS_NavShown14]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="14"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16745"/>
+				<param name="up" value="16744"/>
+				<param name="down" value="16746"/>
+				<param name="icon" value="$VAR[DS_NavIcon15]"/>
+				<param name="label" value="$VAR[DS_NavName15]"/>
+				<param name="shown" value="$EXP[DS_NavShown15]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="15"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16746"/>
+				<param name="up" value="16745"/>
+				<param name="down" value="16747"/>
+				<param name="icon" value="$VAR[DS_NavIcon16]"/>
+				<param name="label" value="$VAR[DS_NavName16]"/>
+				<param name="shown" value="$EXP[DS_NavShown16]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="16"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16747"/>
+				<param name="up" value="16746"/>
+				<param name="down" value="16751"/>
+				<param name="icon" value="$VAR[DS_NavIcon17]"/>
+				<param name="label" value="$VAR[DS_NavName17]"/>
+				<param name="shown" value="$EXP[DS_NavShown17]"/>
+				<param name="act" value="DS_SideOpen"/>
+				<param name="n" value="17"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16751"/>
+				<param name="up" value="16747"/>
+				<param name="down" value="16752"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.1.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu1Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="1"/>
+				<param name="own" value="60001"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16752"/>
+				<param name="up" value="16751"/>
+				<param name="down" value="16753"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.2.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu2Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="2"/>
+				<param name="own" value="60002"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16753"/>
+				<param name="up" value="16752"/>
+				<param name="down" value="16754"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.3.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu3Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="3"/>
+				<param name="own" value="60003"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16754"/>
+				<param name="up" value="16753"/>
+				<param name="down" value="16755"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.4.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu4Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="4"/>
+				<param name="own" value="60004"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16755"/>
+				<param name="up" value="16754"/>
+				<param name="down" value="16756"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.5.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu5Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="5"/>
+				<param name="own" value="60005"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16756"/>
+				<param name="up" value="16755"/>
+				<param name="down" value="16757"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.6.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu6Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="6"/>
+				<param name="own" value="60006"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16757"/>
+				<param name="up" value="16756"/>
+				<param name="down" value="16758"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.7.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu7Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="7"/>
+				<param name="own" value="60007"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16758"/>
+				<param name="up" value="16757"/>
+				<param name="down" value="16759"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.8.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu8Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="8"/>
+				<param name="own" value="60008"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16759"/>
+				<param name="up" value="16758"/>
+				<param name="down" value="16760"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.9.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu9Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="9"/>
+				<param name="own" value="60009"/>
+			</include>
+			<include content="DS_SideEntry">
+				<param name="id" value="16760"/>
+				<param name="up" value="16759"/>
+				<param name="down" value="16706"/>
+				<param name="icon" value="$VAR[DS_NavIconOwn]"/>
+				<param name="label" value="$INFO[Skin.String(CustomMenu.10.Label)]"/>
+				<param name="shown" value="$EXP[CustomMenu10Used]"/>
+				<param name="act" value="DS_SideOpenOwn"/>
+				<param name="n" value="10"/>
+				<param name="own" value="60010"/>
+			</include>
+		</control>
+		<control type="group">
+			<top>980</top>
+			<include content="DS_SideEntry">
+				<param name="id" value="16706"/>
+				<param name="up" value="16760"/>
+				<param name="down" value="16730"/>
+				<param name="icon" value="&#xE029;"/>
+				<param name="label" value="$LOCALIZE[31020]"/>
+				<param name="x" value="32"/>
+				<param name="act" value="DS_SideOpenSystem"/>
+			</include>
+		</control>
+	</include>
+	<!-- where the open menu starts: Home, or the entry of the page behind it -->
+	<include name="DS_SideStart">
+		<onfocus condition="$EXP[DS_NavIs1_home]">SetFocus(16731)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs2_home]">SetFocus(16732)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs3_home]">SetFocus(16733)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs4_home]">SetFocus(16734)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs5_home]">SetFocus(16735)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs6_home]">SetFocus(16736)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs7_home]">SetFocus(16737)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs8_home]">SetFocus(16738)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs9_home]">SetFocus(16739)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs10_home]">SetFocus(16740)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs11_home]">SetFocus(16741)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs12_home]">SetFocus(16742)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs13_home]">SetFocus(16743)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs14_home]">SetFocus(16744)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs15_home]">SetFocus(16745)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs16_home]">SetFocus(16746)</onfocus>
+		<onfocus condition="$EXP[DS_NavIs17_home]">SetFocus(16747)</onfocus>
+		<onfocus condition="Window.IsActive(1150) + !Skin.HasSetting(HideMenu.Search)">SetFocus(16730)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive1] + [$EXP[DS_NavShown1]]">SetFocus(16731)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive2] + [$EXP[DS_NavShown2]]">SetFocus(16732)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive3] + [$EXP[DS_NavShown3]]">SetFocus(16733)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive4] + [$EXP[DS_NavShown4]]">SetFocus(16734)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive5] + [$EXP[DS_NavShown5]]">SetFocus(16735)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive6] + [$EXP[DS_NavShown6]]">SetFocus(16736)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive7] + [$EXP[DS_NavShown7]]">SetFocus(16737)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive8] + [$EXP[DS_NavShown8]]">SetFocus(16738)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive9] + [$EXP[DS_NavShown9]]">SetFocus(16739)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive10] + [$EXP[DS_NavShown10]]">SetFocus(16740)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive11] + [$EXP[DS_NavShown11]]">SetFocus(16741)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive12] + [$EXP[DS_NavShown12]]">SetFocus(16742)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive13] + [$EXP[DS_NavShown13]]">SetFocus(16743)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive14] + [$EXP[DS_NavShown14]]">SetFocus(16744)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive15] + [$EXP[DS_NavShown15]]">SetFocus(16745)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive16] + [$EXP[DS_NavShown16]]">SetFocus(16746)</onfocus>
+		<onfocus condition="$EXP[DS_NavActive17] + [$EXP[DS_NavShown17]]">SetFocus(16747)</onfocus>
+		<onfocus condition="$EXP[CustomMenu1Active]">SetFocus(16751)</onfocus>
+		<onfocus condition="$EXP[CustomMenu2Active]">SetFocus(16752)</onfocus>
+		<onfocus condition="$EXP[CustomMenu3Active]">SetFocus(16753)</onfocus>
+		<onfocus condition="$EXP[CustomMenu4Active]">SetFocus(16754)</onfocus>
+		<onfocus condition="$EXP[CustomMenu5Active]">SetFocus(16755)</onfocus>
+		<onfocus condition="$EXP[CustomMenu6Active]">SetFocus(16756)</onfocus>
+		<onfocus condition="$EXP[CustomMenu7Active]">SetFocus(16757)</onfocus>
+		<onfocus condition="$EXP[CustomMenu8Active]">SetFocus(16758)</onfocus>
+		<onfocus condition="$EXP[CustomMenu9Active]">SetFocus(16759)</onfocus>
+		<onfocus condition="$EXP[CustomMenu10Active]">SetFocus(16760)</onfocus>
+	</include>
+</includes>

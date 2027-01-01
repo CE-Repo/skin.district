@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<defaultcontrol always="true">9000</defaultcontrol>
-	<menucontrol>9000</menucontrol>
+	<include condition="!$EXP[DS_NavSide]">Home_StartBar</include>
+	<include condition="$EXP[DS_NavSide]">Home_StartSide</include>
 	<backgroundcolor>ff000000</backgroundcolor>
 	<!-- never start paused, for example after a crash -->
 	<onload>ClearProperty(TMDbHelper.ServicePause,home)</onload>
@@ -106,7 +106,7 @@
 	<onload condition="!Skin.HasSetting(district.defaults9) + Skin.HasSetting(district.ratings.color)">Skin.SetBool(district.osd.ratings.color)</onload>
 	<onload condition="!Skin.HasSetting(district.defaults9)">Skin.SetBool(district.defaults9)</onload>
 	<!-- back from an own menu item: focus it again -->
-	<onload condition="!String.IsEmpty(Window(Home).Property(district.custommenu))">SetFocus($INFO[Window(Home).Property(district.custommenu)])</onload>
+	<onload condition="!String.IsEmpty(Window(Home).Property(district.custommenu)) + !$EXP[DS_NavSide]">SetFocus($INFO[Window(Home).Property(district.custommenu)])</onload>
 	<onload>ClearProperty(district.custommenu,home)</onload>
 	<onload condition="$EXP[CustomRows_ProbeStale]">RunScript(script.district.helper,slots,probe)</onload>
 	<controls>
@@ -123,9 +123,13 @@
 			<focusedlayout width="1" height="1"/>
 			<content target="videos" limit="1">$VAR[Home_HeroRatingsPath]</content>
 		</control>
-		<include>Home_Background</include>
+		<control type="group">
+			<include>DS_SideShift</include>
+			<include>Home_Background</include>
+		</control>
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
+			<include>DS_SideShift</include>
 			<include>Home_DataLists</include>
 			<!-- keep it visible: Kodi does not load hidden containers -->
 			<control type="list" id="9157">
@@ -144,7 +148,8 @@
 				<include>Home_Cards</include>
 				<include>Home_CustomRows</include>
 			</control>
-			<include>Home_TopLine</include>
+			<include condition="!$EXP[DS_NavSide]">Home_TopLine</include>
+			<include condition="$EXP[DS_NavSide]">DS_SideHome</include>
 			<include>Home_NowPlaying</include>
 			<include>Home_Hero</include>
 		</control>

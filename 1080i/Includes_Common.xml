@@ -599,8 +599,8 @@
 	<expression name="DS_NavIs17_gameaddons">String.IsEqual(Skin.String(district.nav.17),gameaddons)</expression>
 	<expression name="DS_NavIs17_favourites">String.IsEqual(Skin.String(district.nav.17),favourites)</expression>
 	<expression name="DS_NavIs17_files">String.IsEqual(Skin.String(district.nav.17),files) | String.IsEmpty(Skin.String(district.nav.1))</expression>
-	<!-- the icons are characters of the font nav_26 (tools/district_navfont.py in script.district.helper); Arial has none -->
-	<expression name="DS_NavIcons">!Skin.HasSetting(district.menu.noicons) + !String.IsEqual(Skin.Font,Arial)</expression>
+	<!-- the icons are characters of the font nav_26 (tools/district_navfont.py in script.district.helper); Arial has none. The menu on the left always has them (nav_icon_26) -->
+	<expression name="DS_NavIcons">Skin.HasSetting(district.nav.side) | [!Skin.HasSetting(district.menu.noicons) + !String.IsEqual(Skin.Font,Arial)]</expression>
 	<variable name="DS_NavIconSearch">
 		<value condition="!$EXP[DS_NavIcons]"/>
 		<value>&#xE001;</value>
@@ -2323,13 +2323,14 @@
 	<include name="DS_LibraryTopLine">
 		<param name="ondown">noop</param>
 		<definition>
-			<include content="DS_NavPills">
+			<include content="DS_NavPills" condition="!$EXP[DS_NavSide]">
 				<param name="gid" value="$PARAM[gid]"/>
 				<param name="p" value="$PARAM[p]"/>
 				<param name="ondown" value="$PARAM[ondown]"/>
 				<param name="open" value="ReplaceWindow"/>
 				<param name="custom" value="true"/>
 			</include>
+			<include condition="$EXP[DS_NavSide]">DS_SideClockPage</include>
 		</definition>
 	</include>
 	<!-- sharp corners at 4K: the control is laid out at twice its size with a *_2x.png texture, this zoom brings it back. Keep it the last animation of the control -->

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window type="window" id="1150">
-	<defaultcontrol always="true">9099</defaultcontrol>
+	<include condition="!$EXP[DS_NavSide]">Search_StartBar</include>
+	<include condition="$EXP[DS_NavSide] + !Skin.HasSetting(district.search.field)">Search_StartKeys</include>
+	<include condition="$EXP[DS_NavSide] + Skin.HasSetting(district.search.field)">Search_StartField</include>
 	<backgroundcolor>ff0e0e0e</backgroundcolor>
 	<!-- district_search.py -->
 	<include content="DS_PyRun"><param name="task" value="search"/></include>
@@ -18,13 +20,20 @@
 			<onfocus condition="Skin.HasSetting(district.search.field)">SetFocus(9001)</onfocus>
 			<visible allowhiddenfocus="true">false</visible>
 		</control>
-		<include>DS_PlainBackground</include>
+		<control type="group">
+			<include>DS_SideShift</include>
+			<include>DS_PlainBackground</include>
+		</control>
 		<control type="group">
 			<include>Anim_WindowOpenClose</include>
+			<include>DS_SideShift</include>
 			<include content="DS_LibraryTopLine">
 				<param name="gid" value="9400"/>
 				<param name="p" value="940"/>
 				<param name="ondown" value="9300"/>
+			</include>
+			<include content="DS_SideEdge" condition="$EXP[DS_NavSide]">
+				<param name="back" value="9300"/>
 			</include>
 			<include>Search_Keyboard</include>
 			<include>Search_Results</include>
