@@ -1409,8 +1409,10 @@
 			<ondown condition="[$PARAM[when]] + !Control.IsVisible(9) + !Control.IsVisible(8) + !Control.IsVisible(9012)">9000</ondown>
 		</definition>
 	</include>
-	<!-- four lines of the plot, without badges six -->
-	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</expression>
+	<!-- four lines of the plot, five with one row of badges, six without -->
+	<expression name="VidInfo_PlotFour">[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]</expression>
+	<expression name="VidInfo_PlotFive">[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</expression>
+	<expression name="VidInfo_PlotSix">![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</expression>
 	<!-- the same text in two pieces: the lines below the seam fade in. seam: between two lines, rest: h less seam -->
 	<include name="VidInfo_PlotMore">
 		<definition>
@@ -1907,7 +1909,7 @@
 					</control>
 					<control type="image">
 						<width>640</width>
-						<height>46</height>
+						<height>14</height>
 						<texture/>
 						<visible>[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]</visible>
 					</control>
@@ -1938,7 +1940,6 @@
 						<width>720</width>
 						<height>180</height>
 						<visible>!$EXP[DS_LogoPage]</visible>
-						<animation effect="slide" start="0,0" end="0,-18" time="0" condition="[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]] + ![[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]]">Conditional</animation>
 						<animation effect="slide" start="0,0" end="0,2" time="0" condition="![$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]">Conditional</animation>
 						<control type="textbox">
 							<left>0</left>
@@ -1986,6 +1987,7 @@
 					</control>
 					<include content="DS_GapIf"><param name="h" value="20"/><param name="when" value="true"/></include>
 					<include content="DS_GapIf"><param name="h" value="4"/><param name="when" value="true"/></include>
+					<include content="DS_GapIf"><param name="h" value="6"/><param name="when" value="$EXP[VidInfo_PlotFive]"/></include>
 					<include content="DS_GapIf"><param name="h" value="8"/><param name="when" value="[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]"/></include>
 					<!-- keep in step with Home's spotlight (Home_HeroFace) -->
 					<control type="grouplist">
@@ -2053,11 +2055,30 @@
 							<height>166</height>
 							<orientation>vertical</orientation>
 							<itemgap>0</itemgap>
-							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + [$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]</visible>
+							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + $EXP[VidInfo_PlotFour]</visible>
 							<include>Anim_HeroPlotLine</include>
 							<control type="textbox">
 								<width>720</width>
 								<height max="166">auto</height>
+								<font>district_plot_28</font>
+								<textcolor>$VAR[DS_InkSoft]</textcolor>
+								<label>$INFO[ListItem.Plot]</label>
+								<visible>!String.IsEmpty(ListItem.Plot)</visible>
+							</control>
+							<include content="Plot_FillLines">
+								<param name="set" value="Info"/>
+							</include>
+						</control>
+						<control type="grouplist">
+							<width>720</width>
+							<height>206</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<visible>![$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong]] + $EXP[VidInfo_PlotFive]</visible>
+							<include>Anim_HeroPlotLine</include>
+							<control type="textbox">
+								<width>720</width>
+								<height max="206">auto</height>
 								<font>district_plot_28</font>
 								<textcolor>$VAR[DS_InkSoft]</textcolor>
 								<label>$INFO[ListItem.Plot]</label>
@@ -2093,10 +2114,16 @@
 							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
 						</include>
 						<include content="VidInfo_PlotMore">
+							<param name="h" value="246"/>
+							<param name="seam" value="203"/>
+							<param name="rest" value="43"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFive]]"/>
+						</include>
+						<include content="VidInfo_PlotMore">
 							<param name="h" value="287"/>
 							<param name="seam" value="244"/>
 							<param name="rest" value="43"/>
-							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotSix]]"/>
 						</include>
 						<include content="VidInfo_PlotMore">
 							<param name="h" value="246"/>
@@ -2105,10 +2132,16 @@
 							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
 						</include>
 						<include content="VidInfo_PlotMore">
+							<param name="h" value="287"/>
+							<param name="seam" value="203"/>
+							<param name="rest" value="84"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFive]]"/>
+						</include>
+						<include content="VidInfo_PlotMore">
 							<param name="h" value="328"/>
 							<param name="seam" value="244"/>
 							<param name="rest" value="84"/>
-							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + $EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotSix]]"/>
 						</include>
 						<include content="VidInfo_PlotMore">
 							<param name="h" value="246"/>
@@ -2117,10 +2150,16 @@
 							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
 						</include>
 						<include content="VidInfo_PlotMore">
+							<param name="h" value="287"/>
+							<param name="seam" value="203"/>
+							<param name="rest" value="84"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFive]]"/>
+						</include>
+						<include content="VidInfo_PlotMore">
 							<param name="h" value="328"/>
 							<param name="seam" value="244"/>
 							<param name="rest" value="84"/>
-							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + $EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotSix]]"/>
 						</include>
 						<include content="VidInfo_PlotMore">
 							<param name="h" value="287"/>
@@ -2129,17 +2168,23 @@
 							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFour]]"/>
 						</include>
 						<include content="VidInfo_PlotMore">
+							<param name="h" value="328"/>
+							<param name="seam" value="203"/>
+							<param name="rest" value="125"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotFive]]"/>
+						</include>
+						<include content="VidInfo_PlotMore">
 							<param name="h" value="369"/>
 							<param name="seam" value="244"/>
 							<param name="rest" value="125"/>
-							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + ![$EXP[VidInfo_PlotFour]]"/>
+							<param name="when" value="$EXP[VidInfo_InRows] + $EXP[VidInfo_PlotLong] + !$EXP[VidInfo_RatingsRow] + !$EXP[VidInfo_HasTag] + [$EXP[VidInfo_PlotSix]]"/>
 						</include>
 					</control>
 				</control>
 			</control>
 			<control type="grouplist">
-				<animation effect="slide" start="0,0" end="0,40" time="300" tween="sine" easing="inout" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_PlotFour] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]] | [![$EXP[VidInfo_PlotFour]] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(77981).NumPages,1)]]]]">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,14" time="0" condition="[$EXP[VidInfo_HasChips1]] + [$EXP[VidInfo_HasChips2]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,40" time="300" tween="sine" easing="inout" condition="$EXP[VidInfo_InRows] + [[$EXP[VidInfo_PlotFour] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7796).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)]]] | [$EXP[VidInfo_PlotFive] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7797).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)]]] | [[$EXP[VidInfo_PlotSix]] + [[$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(7798).NumPages,1)] | [!$EXP[VidInfo_HasTag] + Integer.IsGreater(Container(77981).NumPages,1)]]]]">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,14" time="0" condition="[$EXP[VidInfo_HasChips1] | $EXP[VidInfo_HasChips2]]">Conditional</animation>
 				<left>-40</left>
 				<top>564</top>
 				<width>1140</width>
