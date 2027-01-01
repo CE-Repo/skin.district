@@ -21,11 +21,40 @@ Nothing of it is seen until Left, Back on Home or the mouse at the left edge ope
 	</include>
 	<!-- Up to the menu bar; with the menu on the left there is nothing above -->
 	<include name="DS_SideUp">
-		<param name="bar">9400</param>
-		<definition>
-			<onup condition="!$EXP[DS_NavSide]">$PARAM[bar]</onup>
-			<onup condition="$EXP[DS_NavSide]">noop</onup>
-		</definition>
+		<onup condition="!$EXP[DS_NavSide]">9400</onup>
+		<onup condition="$EXP[DS_NavSide]">noop</onup>
+	</include>
+	<!-- the same in the spotlight of Home, but it is felt: the page gives way a little and springs back (DS_SideSpring). Only that the property changes counts, not its value -->
+	<include name="DS_SideUpSpot">
+		<onup condition="!$EXP[DS_NavSide]">9000</onup>
+		<onup condition="$EXP[DS_NavSide] + String.IsEmpty(Window(Home).Property(district.side.up))">SetProperty(district.side.up,1,home)</onup>
+		<onup condition="$EXP[DS_NavSide] + !String.IsEmpty(Window(Home).Property(district.side.up))">ClearProperty(district.side.up,home)</onup>
+	</include>
+	<!-- After each Up both of these are out for the time of the delay: the one leaves at once, the other waits. So a held key springs once and not again and again -->
+	<include name="DS_SideSpringWatch">
+		<control type="image" id="9496">
+			<include>DS_SideSpringWait</include>
+			<visible>String.IsEmpty(Window(Home).Property(district.side.up))</visible>
+		</control>
+		<control type="image" id="9497">
+			<include>DS_SideSpringWait</include>
+			<visible>!String.IsEmpty(Window(Home).Property(district.side.up))</visible>
+		</control>
+	</include>
+	<!-- the delay: longer than the spring takes, and than the pause before a held key repeats -->
+	<include name="DS_SideSpringWait">
+		<left>-100</left>
+		<top>-100</top>
+		<width>1</width>
+		<height>1</height>
+		<animation effect="fade" start="100" end="100" time="0" delay="600" reversible="false">Visible</animation>
+	</include>
+	<!-- ends where it began: nothing jumps when the condition goes -->
+	<include name="DS_SideSpring">
+		<animation type="Conditional" condition="![Control.IsVisible(9496) | Control.IsVisible(9497)]" reversible="false">
+			<effect type="slide" start="0,0" end="0,16" time="140" tween="sine" easing="out"/>
+			<effect type="slide" start="0,0" end="0,-16" time="340" delay="140" tween="sine" easing="inout"/>
+		</animation>
 	</include>
 	<include name="DS_SideBackHome">
 		<onback condition="!$EXP[DS_NavSide]">9000</onback>
@@ -119,6 +148,7 @@ Nothing of it is seen until Left, Back on Home or the mouse at the left edge ope
 		<include content="DS_SideEdge">
 			<param name="back" value="9110"/>
 		</include>
+		<include>DS_SideSpringWatch</include>
 		<control type="button" id="9000">
 			<include>DS_SideRelay</include>
 			<onfocus>SetFocus(9110)</onfocus>
