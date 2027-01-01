@@ -3807,22 +3807,68 @@
 	<expression name="Dlg_RAwards2">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.bafta)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
 	<expression name="Dlg_RAwards3">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.emmy)] | [!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)] | [Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
 	<expression name="Dlg_RAwards4">[!Skin.HasSetting(district.rating.hide.oscar) + Skin.HasSetting(district.rating.show.globe) + Skin.HasSetting(district.rating.show.bafta) + Skin.HasSetting(district.rating.show.emmy)]</expression>
+	<!-- the ratings of the preview -->
+	<expression name="Dlg_RPv1">$EXP[Dlg_RSet1]</expression>
+	<expression name="Dlg_RPvBefore1">false</expression>
+	<expression name="Dlg_RPv2">$EXP[Dlg_RSet2]</expression>
+	<expression name="Dlg_RPvBefore2">$EXP[Dlg_RPv1]</expression>
+	<expression name="Dlg_RPv3">$EXP[Dlg_RSet3] + !$EXP[Dlg_RAwards4]</expression>
+	<expression name="Dlg_RPvBefore3">$EXP[Dlg_RPv2] | $EXP[Dlg_RPvBefore2]</expression>
+	<expression name="Dlg_RPv4">$EXP[Dlg_RSet4] + !$EXP[Dlg_RAwards3]</expression>
+	<expression name="Dlg_RPvBefore4">$EXP[Dlg_RPv3] | $EXP[Dlg_RPvBefore3]</expression>
+	<expression name="Dlg_RPv5">$EXP[Dlg_RSet5] + !$EXP[Dlg_RAwards2]</expression>
+	<expression name="Dlg_RPvBefore5">$EXP[Dlg_RPv4] | $EXP[Dlg_RPvBefore4]</expression>
+	<expression name="Dlg_RPv6">$EXP[Dlg_RSet6] + !$EXP[Dlg_RAwards1]</expression>
+	<expression name="Dlg_RPvBefore6">$EXP[Dlg_RPv5] | $EXP[Dlg_RPvBefore5]</expression>
+	<expression name="Dlg_RPv7">!Skin.HasSetting(district.rating.hide.oscar)</expression>
+	<expression name="Dlg_RPvBefore7">$EXP[Dlg_RPv6] | $EXP[Dlg_RPvBefore6]</expression>
+	<expression name="Dlg_RPv8">Skin.HasSetting(district.rating.show.globe)</expression>
+	<expression name="Dlg_RPvBefore8">$EXP[Dlg_RPv7] | $EXP[Dlg_RPvBefore7]</expression>
+	<expression name="Dlg_RPv9">Skin.HasSetting(district.rating.show.bafta)</expression>
+	<expression name="Dlg_RPvBefore9">$EXP[Dlg_RPv8] | $EXP[Dlg_RPvBefore8]</expression>
+	<expression name="Dlg_RPv10">Skin.HasSetting(district.rating.show.emmy)</expression>
+	<expression name="Dlg_RPvBefore10">$EXP[Dlg_RPv9] | $EXP[Dlg_RPvBefore9]</expression>
+	<!-- looks like VidInfo_RatingSlot; before: one before it is shown -->
 	<include name="Dlg_RPreview">
 		<param name="wide">false</param>
+		<param name="slim">false</param>
+		<param name="before">true</param>
 		<param name="tint">$VAR[VidInfo_RatingTint]</param>
 		<definition>
 			<control type="image">
-				<top>16</top>
-				<width>32</width>
-				<height>32</height>
-				<aspectratio>keep</aspectratio>
-				<texture colordiffuse="$PARAM[tint]">$PARAM[icon]</texture>
-				<visible>[$PARAM[when]] + ![$PARAM[wide]]</visible>
+				<left>18</left>
+				<top>20</top>
+				<width>2</width>
+				<height>24</height>
+				<texture colordiffuse="$VAR[DS_RatingLine]">common/white.png</texture>
+				<visible>[$PARAM[when]] + [$PARAM[before]]</visible>
 			</control>
 			<control type="image">
-				<top>16</top>
-				<width>53</width>
-				<height>32</height>
+				<width>18</width>
+				<height>36</height>
+				<texture/>
+				<visible>[$PARAM[when]] + [$PARAM[before]]</visible>
+			</control>
+			<control type="image">
+				<top>20</top>
+				<width>27</width>
+				<height>24</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[tint]">$PARAM[icon]</texture>
+				<visible>[$PARAM[when]] + ![$PARAM[wide]] + ![$PARAM[slim]]</visible>
+			</control>
+			<control type="image">
+				<top>20</top>
+				<width>21</width>
+				<height>24</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[tint]">$PARAM[icon]</texture>
+				<visible>[$PARAM[when]] + [$PARAM[slim]]</visible>
+			</control>
+			<control type="image">
+				<top>20</top>
+				<width>48</width>
+				<height>24</height>
 				<aspectratio>keep</aspectratio>
 				<texture colordiffuse="$PARAM[tint]">$PARAM[icon]</texture>
 				<visible>[$PARAM[when]] + [$PARAM[wide]]</visible>
@@ -3833,15 +3879,9 @@
 				<width>auto</width>
 				<height>36</height>
 				<aligny>center</aligny>
-				<font>district_rating_28</font>
-				<textcolor>$VAR[DS_Body]</textcolor>
+				<font>district_rating_25</font>
+				<textcolor>$VAR[DS_Ink]</textcolor>
 				<label>$PARAM[value]</label>
-				<visible>$PARAM[when]</visible>
-			</control>
-			<control type="image">
-				<width>21</width>
-				<height>36</height>
-				<texture/>
 				<visible>$PARAM[when]</visible>
 			</control>
 		</definition>
