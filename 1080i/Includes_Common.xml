@@ -2653,6 +2653,20 @@
 		<value condition="!Skin.HasSetting(district.pill.yearonly) + !String.IsEmpty(VideoPlayer.Premiered)">$INFO[VideoPlayer.Premiered]</value>
 		<value>$INFO[VideoPlayer.Year]</value>
 	</variable>
+	<include name="DS_BadgeStarsBare">
+		<definition>
+			<left>-$PARAM[left]</left>
+		</definition>
+	</include>
+	<include name="DS_BadgeStarsGlass">
+		<definition>
+			<control type="image">
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<texture border="$PARAM[border]" colordiffuse="$PARAM[glass]">district/badge_$PARAM[bg].png</texture>
+			</control>
+		</definition>
+	</include>
 	<include name="DS_BadgeStars">
 		<param name="sk"></param>
 		<param name="visible">true</param>
@@ -2665,16 +2679,22 @@
 		<param name="stars_w">122</param>
 		<param name="stars_h">22</param>
 		<param name="stars_top">3</param>
+		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
 			<control type="group">
+				<include content="DS_BadgeStarsBare" condition="$PARAM[text]">
+					<param name="left" value="$PARAM[left]"/>
+				</include>
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
 				<visible>$PARAM[visible]</visible>
-				<control type="image">
-					<width>$PARAM[w]</width>
-					<height>$PARAM[h]</height>
-					<texture border="$PARAM[border]" colordiffuse="$PARAM[glass]">district/badge_$PARAM[bg].png</texture>
-				</control>
+				<include content="DS_BadgeStarsGlass" condition="![$PARAM[text]]">
+					<param name="w" value="$PARAM[w]"/>
+					<param name="h" value="$PARAM[h]"/>
+					<param name="bg" value="$PARAM[bg]"/>
+					<param name="border" value="$PARAM[border]"/>
+					<param name="glass" value="$PARAM[glass]"/>
+				</include>
 				<control type="image">
 					<left>$PARAM[left]</left>
 					<top>$PARAM[stars_top]</top>
@@ -2808,6 +2828,29 @@
 	<variable name="DS_BadgeSndCBHLI">
 		<value>$VAR[Home_HeroAudioChannelsLI]</value>
 	</variable>
+	<!-- badges as plain text, without their box: the text starts where the box would, and 24 px lie between two of them.
+	Before the other tags, as the first one counts. The list needs usecontrolcoords -->
+	<expression name="DS_BadgeText">Skin.HasSetting(district.badge.text)</expression>
+	<include name="DS_BadgeBare">
+		<left>-14</left>
+		<textoffsetx>14</textoffsetx>
+		<include>DS_BadgeNoBox</include>
+	</include>
+	<!-- text is larger than what stands in a box -->
+	<include name="DS_BadgeFont">
+		<font>district_caps_25</font>
+	</include>
+	<include name="DS_BadgeNoBox">
+		<texturefocus/>
+		<texturenofocus/>
+	</include>
+	<!-- a badge ends with 14 px of nothing: a centred line goes back by 7, one on the right by 14 -->
+	<include name="Anim_BadgeEnd">
+		<param name="by">14</param>
+		<definition>
+			<animation effect="slide" start="0,0" end="$PARAM[by],0" time="0" condition="$EXP[DS_BadgeText]">Conditional</animation>
+		</definition>
+	</include>
 	<include name="DS_BadgeFace">
 		<height>28</height>
 		<font>district_caps_16</font>
@@ -2816,6 +2859,7 @@
 	</include>
 	<include name="DS_BadgeFaceBig">
 		<height>36</height>
+		<include condition="$EXP[DS_BadgeText]">DS_BadgeFont</include>
 		<font>district_caps_22</font>
 		<texturefocus border="9" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_32.png</texturefocus>
 		<texturenofocus border="9" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_32.png</texturenofocus>
@@ -2828,6 +2872,7 @@
 	</include>
 	<include name="DS_BadgeFaceOsd">
 		<height>36</height>
+		<include condition="$EXP[DS_BadgeText]">DS_BadgeFont</include>
 		<font>district_caps_22</font>
 		<texturefocus border="9" colordiffuse="$VAR[DS_OsdTrack]">district/badge_32.png</texturefocus>
 		<texturenofocus border="9" colordiffuse="$VAR[DS_OsdTrack]">district/badge_32.png</texturenofocus>
@@ -2839,8 +2884,10 @@
 		<param name="pad">10</param>
 		<param name="size"></param>
 		<param name="ink">$VAR[DS_BtnInk]</param>
+		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
 			<control type="button">
+				<include condition="$PARAM[text]">DS_BadgeBare</include>
 				<width max="$PARAM[max]">auto</width>
 				<include>DS_BadgeFace$PARAM[size]</include>
 				<textcolor>$PARAM[ink]</textcolor>
@@ -2860,14 +2907,17 @@
 		<param name="visible">false</param>
 		<param name="pad">10</param>
 		<param name="size"></param>
+		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="$VAR[DS_Badge$PARAM[kind]$PARAM[sfx]] $VAR[DS_Badge$PARAM[kind]B$PARAM[sfx]]"/>
 				<param name="visible" value="[$PARAM[visible]] + [$PARAM[two]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="$VAR[DS_Badge$PARAM[kind]$PARAM[sfx]]"/>
@@ -2878,6 +2928,8 @@
 	<!-- a badge with a picture; its height goes with DS_BadgeFace<size> -->
 	<include name="DS_BadgeIconFace">
 		<height>28</height>
+	</include>
+	<include name="DS_BadgeIconGlass">
 		<control type="image">
 			<width>46</width>
 			<height>28</height>
@@ -2887,6 +2939,8 @@
 	</include>
 	<include name="DS_BadgeIconFaceBig">
 		<height>36</height>
+	</include>
+	<include name="DS_BadgeIconGlassBig">
 		<control type="image">
 			<width>46</width>
 			<height>36</height>
@@ -2896,6 +2950,8 @@
 	</include>
 	<include name="DS_BadgeIconFaceLib">
 		<height>34</height>
+	</include>
+	<include name="DS_BadgeIconGlassLib">
 		<control type="image">
 			<width>46</width>
 			<height>34</height>
@@ -2905,6 +2961,8 @@
 	</include>
 	<include name="DS_BadgeIconFaceOsd">
 		<height>36</height>
+	</include>
+	<include name="DS_BadgeIconGlassOsd">
 		<control type="image">
 			<width>46</width>
 			<height>36</height>
@@ -2912,15 +2970,21 @@
 			<texture border="9">district/badge_32.png</texture>
 		</control>
 	</include>
+	<include name="DS_BadgeIconBare">
+		<left>-9</left>
+	</include>
 	<include name="DS_BadgeIcon">
 		<param name="icon"></param>
 		<param name="visible">false</param>
 		<param name="size"></param>
 		<param name="ink">$VAR[DS_BtnInk]</param>
+		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
 			<control type="group">
+				<include condition="$PARAM[text]">DS_BadgeIconBare</include>
 				<width>46</width>
 				<include>DS_BadgeIconFace$PARAM[size]</include>
+				<include condition="![$PARAM[text]]">DS_BadgeIconGlass$PARAM[size]</include>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>
@@ -2946,8 +3010,10 @@
 		<param name="vis_stereo">false</param>
 		<param name="pad">10</param>
 		<param name="size"></param>
+		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Res"/>
@@ -2956,6 +3022,7 @@
 				<param name="visible" value="[$EXP[DS_Pill1_res]] + [$PARAM[vis_res]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Hdr"/>
@@ -2964,12 +3031,14 @@
 				<param name="visible" value="[$EXP[DS_Pill1_hdr]] + [$PARAM[vis_hdr]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="3D"/>
 				<param name="visible" value="[$EXP[DS_Pill1_stereo]] + [$PARAM[vis_stereo]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="$PARAM[snd]"/>
@@ -2978,12 +3047,14 @@
 				<param name="visible" value="[$EXP[DS_Pill1_audio]] + [$PARAM[vis_audio]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="ATMOS"/>
 				<param name="visible" value="[$EXP[DS_Pill1_atmos]] + [$PARAM[vis_atmos]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Res"/>
@@ -2992,6 +3063,7 @@
 				<param name="visible" value="[$EXP[DS_Pill2_res]] + [$PARAM[vis_res]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Hdr"/>
@@ -3000,12 +3072,14 @@
 				<param name="visible" value="[$EXP[DS_Pill2_hdr]] + [$PARAM[vis_hdr]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="3D"/>
 				<param name="visible" value="[$EXP[DS_Pill2_stereo]] + [$PARAM[vis_stereo]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="$PARAM[snd]"/>
@@ -3014,12 +3088,14 @@
 				<param name="visible" value="[$EXP[DS_Pill2_audio]] + [$PARAM[vis_audio]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="ATMOS"/>
 				<param name="visible" value="[$EXP[DS_Pill2_atmos]] + [$PARAM[vis_atmos]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Res"/>
@@ -3028,6 +3104,7 @@
 				<param name="visible" value="[$EXP[DS_Pill3_res]] + [$PARAM[vis_res]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Hdr"/>
@@ -3036,12 +3113,14 @@
 				<param name="visible" value="[$EXP[DS_Pill3_hdr]] + [$PARAM[vis_hdr]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="3D"/>
 				<param name="visible" value="[$EXP[DS_Pill3_stereo]] + [$PARAM[vis_stereo]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="$PARAM[snd]"/>
@@ -3050,12 +3129,14 @@
 				<param name="visible" value="[$EXP[DS_Pill3_audio]] + [$PARAM[vis_audio]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="ATMOS"/>
 				<param name="visible" value="[$EXP[DS_Pill3_atmos]] + [$PARAM[vis_atmos]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Res"/>
@@ -3064,6 +3145,7 @@
 				<param name="visible" value="[$EXP[DS_Pill4_res]] + [$PARAM[vis_res]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Hdr"/>
@@ -3072,12 +3154,14 @@
 				<param name="visible" value="[$EXP[DS_Pill4_hdr]] + [$PARAM[vis_hdr]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="3D"/>
 				<param name="visible" value="[$EXP[DS_Pill4_stereo]] + [$PARAM[vis_stereo]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="$PARAM[snd]"/>
@@ -3086,12 +3170,14 @@
 				<param name="visible" value="[$EXP[DS_Pill4_audio]] + [$PARAM[vis_audio]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="ATMOS"/>
 				<param name="visible" value="[$EXP[DS_Pill4_atmos]] + [$PARAM[vis_atmos]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Res"/>
@@ -3100,6 +3186,7 @@
 				<param name="visible" value="[$EXP[DS_Pill5_res]] + [$PARAM[vis_res]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="Hdr"/>
@@ -3108,12 +3195,14 @@
 				<param name="visible" value="[$EXP[DS_Pill5_hdr]] + [$PARAM[vis_hdr]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="3D"/>
 				<param name="visible" value="[$EXP[DS_Pill5_stereo]] + [$PARAM[vis_stereo]]"/>
 			</include>
 			<include content="DS_Badge">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="kind" value="$PARAM[snd]"/>
@@ -3122,6 +3211,7 @@
 				<param name="visible" value="[$EXP[DS_Pill5_audio]] + [$PARAM[vis_audio]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="pad" value="$PARAM[pad]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="ATMOS"/>
@@ -3288,8 +3378,10 @@
 		<param name="stars_ih">22</param>
 		<param name="stars_top">3</param>
 		<param name="size"></param>
+		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
 			<include content="DS_BadgeStars">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="sk" value="$PARAM[sk_stars]"/>
 				<param name="w" value="$PARAM[stars_w]"/>
 				<param name="h" value="$PARAM[stars_h]"/>
@@ -3302,36 +3394,43 @@
 				<param name="visible" value="$PARAM[vis_stars]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="$PARAM[uo]$VAR[DS_LPillB1_$PARAM[set]]$PARAM[uc]"/>
 				<param name="visible" value="[$EXP[DS_PillB1_runtime] + [$PARAM[vis_runtime]]] | [$EXP[DS_PillB1_age] + [$PARAM[vis_age]]] | [$EXP[DS_PillB1_year] + [$PARAM[vis_year]]] | [$EXP[DS_PillB1_genre] + [$PARAM[vis_genre]]] | [$EXP[DS_PillB1_end] + [$PARAM[vis_end]]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="$PARAM[uo]$VAR[DS_LPillB2_$PARAM[set]]$PARAM[uc]"/>
 				<param name="visible" value="[$EXP[DS_PillB2_runtime] + [$PARAM[vis_runtime]]] | [$EXP[DS_PillB2_age] + [$PARAM[vis_age]]] | [$EXP[DS_PillB2_year] + [$PARAM[vis_year]]] | [$EXP[DS_PillB2_genre] + [$PARAM[vis_genre]]] | [$EXP[DS_PillB2_end] + [$PARAM[vis_end]]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="$PARAM[uo]$VAR[DS_LPillB3_$PARAM[set]]$PARAM[uc]"/>
 				<param name="visible" value="[$EXP[DS_PillB3_runtime] + [$PARAM[vis_runtime]]] | [$EXP[DS_PillB3_age] + [$PARAM[vis_age]]] | [$EXP[DS_PillB3_year] + [$PARAM[vis_year]]] | [$EXP[DS_PillB3_genre] + [$PARAM[vis_genre]]] | [$EXP[DS_PillB3_end] + [$PARAM[vis_end]]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="$PARAM[uo]$VAR[DS_LPillB4_$PARAM[set]]$PARAM[uc]"/>
 				<param name="visible" value="[$EXP[DS_PillB4_runtime] + [$PARAM[vis_runtime]]] | [$EXP[DS_PillB4_age] + [$PARAM[vis_age]]] | [$EXP[DS_PillB4_year] + [$PARAM[vis_year]]] | [$EXP[DS_PillB4_genre] + [$PARAM[vis_genre]]] | [$EXP[DS_PillB4_end] + [$PARAM[vis_end]]]"/>
 			</include>
 			<include content="DS_BadgeGlass">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="label" value="$PARAM[uo]$VAR[DS_LPillB5_$PARAM[set]]$PARAM[uc]"/>
 				<param name="visible" value="[$EXP[DS_PillB5_runtime] + [$PARAM[vis_runtime]]] | [$EXP[DS_PillB5_age] + [$PARAM[vis_age]]] | [$EXP[DS_PillB5_year] + [$PARAM[vis_year]]] | [$EXP[DS_PillB5_genre] + [$PARAM[vis_genre]]] | [$EXP[DS_PillB5_end] + [$PARAM[vis_end]]]"/>
 			</include>
 			<include content="DS_BadgeIcon">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="icon" value="district/icons/versions_l.png"/>
 				<param name="visible" value="$PARAM[vis_version]"/>
 			</include>
 			<include content="DS_BadgeIcon">
+				<param name="text" value="$PARAM[text]"/>
 				<param name="size" value="$PARAM[size]"/>
 				<param name="icon" value="district/icons/shelf_l.png"/>
 				<param name="visible" value="$PARAM[vis_set]"/>

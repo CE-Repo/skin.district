@@ -997,6 +997,8 @@
 		<!-- pad: left and right of a chip's text; hgap: between two chips -->
 		<param name="hgap">12</param>
 		<param name="align">left</param>
+		<!-- see Anim_BadgeEnd -->
+		<param name="end_by">0</param>
 		<!-- size: DS_BadgeFace<size>, h: its height, stars_t: top of the stars in it -->
 		<param name="size">Big</param>
 		<param name="h">36</param>
@@ -1013,6 +1015,9 @@
 				<height>$PARAM[h]</height>
 				<orientation>horizontal</orientation>
 				<align>$PARAM[align]</align>
+				<include content="Anim_BadgeEnd">
+					<param name="by" value="$PARAM[end_by]"/>
+				</include>
 				<itemgap>$PARAM[hgap]</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia]</visible>
@@ -1043,6 +1048,9 @@
 				<height>$PARAM[h]</height>
 				<orientation>horizontal</orientation>
 				<align>$PARAM[align]</align>
+				<include content="Anim_BadgeEnd">
+					<param name="by" value="$PARAM[end_by]"/>
+				</include>
 				<itemgap>$PARAM[hgap]</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible] + $EXP[VidMeta_Has]</visible>
@@ -1123,6 +1131,9 @@
 				<height>$PARAM[h]</height>
 				<orientation>horizontal</orientation>
 				<align>$PARAM[align]</align>
+				<include content="Anim_BadgeEnd">
+					<param name="by" value="$PARAM[end_by]"/>
+				</include>
 				<itemgap>$PARAM[hgap]</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $PARAM[showrow2] + $EXP[VidMeta_ShowRow2]</visible>
@@ -1468,10 +1479,15 @@
 			</control>
 		</definition>
 	</include>
+	<include name="VidInfo_PersonIconBare">
+		<left>-37</left>
+		<include>DS_BadgeBare</include>
+	</include>
 	<!-- the icon is an item of its own before the badge; hard spaces in the label make room for it -->
 	<include name="VidInfo_PersonIconBadge">
 		<definition>
 			<control type="image">
+				<include condition="$EXP[DS_BadgeText]">DSOSD_PillEndFlag</include>
 				<left>11</left>
 				<top>10</top>
 				<width>12</width>
@@ -1481,6 +1497,7 @@
 				<visible>$PARAM[visible]</visible>
 			</control>
 			<control type="button">
+				<include condition="$EXP[DS_BadgeText]">VidInfo_PersonIconBare</include>
 				<left>-34</left>
 				<width max="520">auto</width>
 				<include>DS_BadgeFaceBig</include>
@@ -1960,6 +1977,7 @@
 						<height>36</height>
 						<orientation>horizontal</orientation>
 						<itemgap>11</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
 						<visible>$EXP[VidInfo_HasChips1]</visible>
 						<include content="DS_BadgeLine">
 							<param name="size" value="Big"/>
@@ -1981,6 +1999,7 @@
 						<height>36</height>
 						<orientation>horizontal</orientation>
 						<itemgap>11</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
 						<visible>$EXP[VidInfo_HasChips2]</visible>
 						<include content="DS_FilmLine">
 							<param name="sfx" value="HLI"/>
@@ -2001,7 +2020,7 @@
 						<height>34</height>
 						<aligny>center</aligny>
 						<font>district_tag_28</font>
-						<textcolor>$VAR[DS_Ink]</textcolor>
+						<textcolor>$VAR[DS_BtnInk]</textcolor>
 						<label>$VAR[VidInfo_Tag]</label>
 						<include condition="Skin.HasSetting(district.tag.scroll)">DS_TagScroll</include>
 						<visible>$EXP[VidInfo_HasTag]</visible>
