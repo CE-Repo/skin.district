@@ -25,13 +25,17 @@
 	</include>
 	<!-- Conditions for the Python loops, read in one call per tick (district_common.info_labels). Kodi crashes when two threads evaluate the same "+" or "|" condition at once: these need a wording of their own that nothing else uses in a variable, an include condition or an action ("true + [...]" makes one). Hence also the second set of picture variables (DSPy_HeroArt ...) -->
 	<expression name="DSPyE_HomeFront">Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Window.IsVisible(movieinformation)</expression>
-	<!-- every DSPy_* that reads a list or the focus needs this check first: with a dialog open Kodi would look in the dialog -->
+	<!-- every DSPy_* that reads a list or the focus needs this check first: with a dialog open Kodi would look in the dialog and give the page behind it the same answer until the next picture (the spotlight's button turned to "Movies" and back). Not as a part of the same condition: Kodi changes the order of the parts. So the check is the condition and the rest a variable of its own (DSPy_...In, ...Home, ...Lib, ...Info) -->
 	<expression name="DSPyE_InfoFront">Window.IsActive(movieinformation) + Window.IsModalDialogTopmost(movieinformation)</expression>
 	<variable name="DSPy_HomeFront"><value condition="$EXP[DSPyE_HomeFront]">1</value></variable>
-	<variable name="DSPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies) + Integer.IsGreater(Container(9101).NumItems,1) + !Control.HasFocus(9101) + [!Control.HasFocus(9140) | Skin.HasSetting(district.hero.stay)]">1</value></variable>
-	<variable name="DSPy_HomeCard"><value condition="$EXP[DSPyE_HomeFront] + [Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + !Skin.HasSetting(district.hero.stay)">1</value></variable>
-	<variable name="DSPy_HomeRowsLost"><value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_RowsLost]]">1</value></variable>
-	<variable name="DSPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[DSPyE_HomeFront] + ![$EXP[Home_RowsLost]]">1</value></variable>
+	<variable name="DSPy_HomeReady"><value condition="Window.IsActive(home) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog + !Window.IsVisible(1151) + !Window.IsVisible(1160) + !Window.IsVisible(1161) + !Skin.HasSetting(HideMenu.Movies)">$VAR[DSPy_HomeReadyIn]</value></variable>
+	<variable name="DSPy_HomeReadyIn"><value condition="Integer.IsGreater(Container(9101).NumItems,1) + !Control.HasFocus(9101) + [!Control.HasFocus(9140) | Skin.HasSetting(district.hero.stay)]">1</value></variable>
+	<variable name="DSPy_HomeCard"><value condition="$EXP[DSPyE_HomeFront] + !Skin.HasSetting(district.hero.stay)">$VAR[DSPy_HomeCardIn]</value></variable>
+	<variable name="DSPy_HomeCardIn"><value condition="[Control.HasFocus(9140) | $EXP[Home_RowsFocus]] + !String.IsEmpty(ListItem.Label) + ![ListItem.IsFolder + String.IsEmpty(ListItem.DBID)] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]">1</value></variable>
+	<variable name="DSPy_HomeRowsLost"><value condition="$EXP[DSPyE_HomeFront] + true">$VAR[DSPy_HomeRowsLostIn]</value></variable>
+	<variable name="DSPy_HomeRowsLostIn"><value condition="true + [$EXP[Home_RowsLost]]">1</value></variable>
+	<variable name="DSPy_HomeRest"><value condition="System.IdleTime(15) + String.IsEmpty(Window(Home).Property(TMDbHelper.IsUpdating)) + $EXP[DSPyE_HomeFront]">$VAR[DSPy_HomeRestIn]</value></variable>
+	<variable name="DSPy_HomeRestIn"><value condition="true + ![$EXP[Home_RowsLost]]">1</value></variable>
 	<variable name="DSPy_InfoTop"><value condition="Window.IsTopMost(movieinformation)">1</value></variable>
 	<variable name="DSPy_InfoRowGone"><value condition="[[Control.HasFocus(9405) | Control.HasFocus(50)] + !Control.IsVisible(9407)] | [Control.HasFocus(9405) + !Control.IsVisible(9406)] | [Control.HasFocus(50) + !Control.IsVisible(9401)] | [Control.HasFocus(9410) + !Control.IsVisible(9411)] | [Control.HasFocus(9420) + !Control.IsVisible(9421)] | [Control.HasFocus(9430) + !Control.IsVisible(9431)] | [Control.HasFocus(9440) + !Control.IsVisible(9441)] | [Control.HasFocus(9450) + !Control.IsVisible(9451)] | [Control.HasFocus(9460) + !Control.IsVisible(9461)] | [Control.HasFocus(9470) + !Control.IsVisible(9471)] | [Control.HasFocus(9480) + !Control.IsVisible(9481)] | [Control.HasFocus(9485) + !Control.IsVisible(9486)] | [Control.HasFocus(9490) + !Control.IsVisible(9491)]">1</value></variable>
 	<expression name="DSPyE_LibFront">Window.IsActive(videos) + !System.HasActiveModalDialog + !System.HasVisibleModalDialog</expression>
@@ -68,37 +72,55 @@
 	<variable name="DSPy_TitleOn">
 		<!-- the info page is opening or closing: its picture is not set -->
 		<value condition="$EXP[DSPyE_InfoFront] + String.IsEmpty(Window(Home).Property(district.info.opened))">wait</value>
-		<value condition="$EXP[DSPyE_InfoFront] + !$EXP[VidInfo_IsPerson]">info</value>
-		<value condition="$EXP[DSPyE_InfoFront]">person</value>
+		<value condition="$EXP[DSPyE_InfoFront] + true">$VAR[DSPy_TitleOnInfo]</value>
 		<!-- 1170: between two info pages -->
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(1170)">wait</value>
 		<value condition="Window.IsActive(fullscreenvideo)">player</value>
 		<value condition="Window.IsActive(visualisation) + Player.HasAudio">song</value>
 		<value condition="Window.IsActive(visualisation)">wait</value>
-		<value condition="$EXP[DSPyE_HomeFront] + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value>
+		<value condition="true + $EXP[DSPyE_HomeFront]">$VAR[DSPy_TitleOnHome]</value>
 		<value condition="Window.IsActive(home) + !$EXP[DSPyE_HomeFront]">wait</value>
-		<value condition="$EXP[DSPyE_LibFront] + $EXP[DSPyE_SpotView] + Integer.IsGreater(Container.NumItems,0)">1</value>
+		<value condition="true + $EXP[DSPyE_LibFront]">$VAR[DSPy_TitleOnLib]</value>
 		<value condition="Window.IsActive(videos) + $EXP[DSPyE_SpotView] + !$EXP[DSPyE_LibFront]">wait</value>
 	</variable>
+	<variable name="DSPy_TitleOnInfo">
+		<value condition="true + ![$EXP[VidInfo_IsPerson]]">info</value>
+		<value>person</value>
+	</variable>
+	<variable name="DSPy_TitleOnHome">
+		<value condition="true + [$EXP[Home_CardHero] | $EXP[Home_HasHero]]">1</value>
+	</variable>
+	<variable name="DSPy_TitleOnLib">
+		<value condition="true + [$EXP[DSPyE_SpotView] + Integer.IsGreater(Container.NumItems,0)]">1</value>
+	</variable>
 	<variable name="DSPy_TitleLogo">
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfoEp]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + $EXP[Home_CardHero] + $EXP[DS_LogoHeroEpLI]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + $EXP[Home_CardHero] + $EXP[DS_LogoHeroLI] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + $EXP[Home_CardHero] + $EXP[DS_LogoHeroLI]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + !$EXP[Home_CardHero] + $EXP[DS_LogoHeroEp]">$INFO[Container(9101).ListItem.Art(tvshow.clearlogo)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + !$EXP[Home_CardHero] + $EXP[DS_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
-		<value condition="$EXP[DSPyE_HomeFront] + !$EXP[Home_CardHero] + $EXP[DS_LogoHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+		<value condition="true + $EXP[DSPyE_InfoFront]">$VAR[DSPy_TitleLogoInfo]</value>
+		<value condition="true + [$EXP[DSPyE_HomeFront]]">$VAR[DSPy_TitleLogoHome]</value>
+	</variable>
+	<variable name="DSPy_TitleLogoInfo">
+		<value condition="[$EXP[VidInfo_IsPerson]] + true"/>
+		<value condition="true + $EXP[DS_LogoInfoEp]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="true + $EXP[DS_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+		<value condition="true + $EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+	</variable>
+	<variable name="DSPy_TitleLogoHome">
+		<value condition="true + $EXP[Home_CardHero] + $EXP[DS_LogoHeroEpLI]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="true + $EXP[Home_CardHero] + $EXP[DS_LogoHeroLI] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+		<value condition="true + $EXP[Home_CardHero] + $EXP[DS_LogoHeroLI]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+		<value condition="true + !$EXP[Home_CardHero] + $EXP[DS_LogoHeroEp]">$INFO[Container(9101).ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="true + !$EXP[Home_CardHero] + $EXP[DS_LogoHero] + !String.IsEmpty(Container(9101).ListItem.Art(clearlogo))">$INFO[Container(9101).ListItem.Art(clearlogo)]</value>
+		<value condition="true + !$EXP[Home_CardHero] + $EXP[DS_LogoHero]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<!-- the logo on screen; a black one gets a light copy (district_host.py, LightLogo) -->
 	<variable name="DSPy_ShownLogo">
-		<value condition="$EXP[DSPyE_InfoFront] + $EXP[VidInfo_IsPerson]"/>
 		<value condition="Window.IsActive(fullscreenvideo) + !Window.IsActive(movieinformation)">$VAR[DSPy_PlayerLogo]</value>
 		<value condition="Window.IsActive(movieinformation) | Window.IsActive(home)">$VAR[DSPy_TitleLogo]</value>
-		<value condition="$EXP[DSPyE_LibFront] + $EXP[DS_LogoSub]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
-		<value condition="$EXP[DSPyE_LibFront] + $EXP[DS_LogoInfo] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
-		<value condition="$EXP[DSPyE_LibFront] + $EXP[DS_LogoInfo]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
+		<value condition="true + [$EXP[DSPyE_LibFront]]">$VAR[DSPy_ShownLogoLib]</value>
+	</variable>
+	<variable name="DSPy_ShownLogoLib">
+		<value condition="true + [$EXP[DS_LogoSub]]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="true + [$EXP[DS_LogoInfo]] + !String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+		<value condition="true + [$EXP[DS_LogoInfo]]">$INFO[Window(Home).Property(TMDbHelper.ListItem.CropImage)]</value>
 	</variable>
 	<!-- a person page without a picture; "rows": its film row has loaded (district_host.py) -->
 	<variable name="DSPy_PersonArtWait"><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation) + Integer.IsGreater(Container(9480).NumItems,0) + !Container(9480).IsUpdating">rows</value><value condition="!String.IsEmpty(Window(Home).Property(district.info.open)) + String.IsEmpty(Window(Home).Property(district.personfanart)) + String.IsEqual(Window(Home).Property(district.info.type),person) + Window.IsActive(movieinformation)">open</value></variable>
