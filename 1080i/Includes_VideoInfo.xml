@@ -717,8 +717,12 @@
 	<expression name="VidInfo_Has_imdb_Def">!Skin.HasSetting(district.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.imdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]]</expression>
 	<expression name="VidInfo_Off_imdb">Skin.HasSetting(district.rating.hide.imdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.imdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.imdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))]]]</expression>
 	<expression name="VidInfo_Has_imdb">Control.IsVisible(69912)</expression>
-	<expression name="VidInfo_Has_tmdb_Def">[!Skin.HasSetting(district.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.tmdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]]] + !$EXP[VidInfo_NoVotes]</expression>
-	<expression name="VidInfo_Off_tmdb">[Skin.HasSetting(district.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.tmdb_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))]]]] + !$EXP[VidInfo_NoVotes]</expression>
+	<!-- TMDb Helper says 0.0 when nobody has voted: that is no rating. Each source for itself, as the others may still hold another title -->
+	<expression name="VidInfo_TmdbSvc">!String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating)) + !String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) + !String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0)</expression>
+	<expression name="VidInfo_TmdbRt">!String.IsEmpty(Window(Home).Property(district.rt.tmdb_rating)) + !String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0) + !String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0.0)</expression>
+	<expression name="VidInfo_TmdbOSD">!String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating)) + !String.IsEqual(Container(9102).ListItem.Property(tmdb_rating),0) + !String.IsEqual(Container(9102).ListItem.Property(tmdb_rating),0.0)</expression>
+	<expression name="VidInfo_Has_tmdb_Def">!Skin.HasSetting(district.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + $EXP[VidInfo_TmdbSvc]] | [[$EXP[VidInfo_RHeroList] + $EXP[VidInfo_TmdbRt]] | [$EXP[VidInfo_ROSDList] + $EXP[VidInfo_TmdbOSD]]]]</expression>
+	<expression name="VidInfo_Off_tmdb">Skin.HasSetting(district.rating.hide.tmdb) + [[$EXP[VidInfo_RatingsCurrent] + $EXP[VidInfo_TmdbSvc]] | [[$EXP[VidInfo_RHeroList] + $EXP[VidInfo_TmdbRt]] | [$EXP[VidInfo_ROSDList] + $EXP[VidInfo_TmdbOSD]]]]</expression>
 	<expression name="VidInfo_Has_tmdb">Control.IsVisible(69923)</expression>
 	<expression name="VidInfo_Has_metacritic_Def">!Skin.HasSetting(district.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.metacritic_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]]</expression>
 	<expression name="VidInfo_Off_metacritic">Skin.HasSetting(district.rating.hide.metacritic) + [[$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.metacritic_rating))] | [[$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.metacritic_rating))] | [$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(metacritic_rating))]]]</expression>
@@ -761,7 +765,7 @@
 	<expression name="VidInfo_TmdbPending">$EXP[DS_TMDbH] + [[$EXP[VidInfo_RHero] + !String.IsEmpty(Container(9101).ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_RItem] + !$EXP[VidInfo_RHeroFresh]] | [$EXP[VidInfo_Online] + [[$EXP[VidInfo_ROSD] + !$EXP[VidInfo_RHeroList] + !Integer.IsGreater(Container(9102).NumItems,0) + !String.IsEmpty(Window(Home).Property(district.player.token))] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + !String.IsEmpty(ListItem.UniqueID(tmdb)) + !$EXP[VidInfo_RatingsFresh] + !String.IsEqual(Window(Home).Property(district.tmdb.timeout),ListItem.UniqueID(tmdb))]]]]</expression>
 	<!-- in TMDb's place: the Kodi rating only when TMDb has none -->
 	<!-- online ratings switched off: the Kodi rating alone, no waiting for TMDb -->
-	<expression name="VidInfo_Has_kodi_Def">[!Skin.HasSetting(district.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating))] + ![$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.tmdb_rating))] + ![$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(tmdb_rating))] + !Skin.HasSetting(district.rating.show.kodi) + !$EXP[VidInfo_TmdbPending] + $EXP[VidInfo_KodiHasValue]] | [Skin.HasSetting(district.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(district.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow) | String.IsEqual(Container(9101).ListItem.DBType,episode)]] | [$EXP[VidInfo_RCard] + !Skin.HasSetting(district.home.hideratings)] | $EXP[VidInfo_RLib] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(district.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[DSOSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson]]] + $EXP[VidInfo_KodiHasValue]]</expression>
+	<expression name="VidInfo_Has_kodi_Def">[!Skin.HasSetting(district.rating.hide.tmdb) + $EXP[VidInfo_RatingsOn] + ![$EXP[VidInfo_RatingsCurrent] + $EXP[VidInfo_TmdbSvc]] + ![$EXP[VidInfo_RHeroList] + $EXP[VidInfo_TmdbRt]] + ![$EXP[VidInfo_ROSDList] + $EXP[VidInfo_TmdbOSD]] + !Skin.HasSetting(district.rating.show.kodi) + !$EXP[VidInfo_TmdbPending] + $EXP[VidInfo_KodiHasValue]] | [Skin.HasSetting(district.info.hide.ratings) + [[$EXP[VidInfo_RHero] + !Skin.HasSetting(district.home.hideratings) + [String.IsEqual(Container(9101).ListItem.DBType,movie) | String.IsEqual(Container(9101).ListItem.DBType,tvshow) | String.IsEqual(Container(9101).ListItem.DBType,episode)]] | [$EXP[VidInfo_RCard] + !Skin.HasSetting(district.home.hideratings)] | $EXP[VidInfo_RLib] | [$EXP[VidInfo_ROSD] + !Skin.HasSetting(district.osd.hideratings) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)] + !$EXP[DSOSD_IsPVR]] | [!$EXP[VidInfo_RHero] + !$EXP[VidInfo_RItem] + !$EXP[VidInfo_ROSD] + $EXP[VidInfo_HasTmdb] + !$EXP[VidInfo_IsPerson]]] + $EXP[VidInfo_KodiHasValue]]</expression>
 	<expression name="VidInfo_Has_kodi">Control.IsVisible(69913)</expression>
 	<variable name="VidInfo_KodiRating">
 		<value condition="$EXP[VidInfo_RHero]">$INFO[Container(9101).ListItem.Rating]</value>
@@ -1035,21 +1039,24 @@
 				<include content="Anim_BadgeEnd">
 					<param name="by" value="$PARAM[end_by]"/>
 				</include>
+				<include condition="$EXP[DS_BadgeText]">DS_BadgeGap</include>
 				<itemgap>$PARAM[hgap]</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[VidInfo_HasMedia]</visible>
-				<include content="DS_BadgeLine">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="sfx" value="HLI"/>
-					<param name="snd" value="$PARAM[snd]"/>
-					<param name="two_res" value="$EXP[DS_BadgeRes2HLI]"/>
-					<param name="two_hdr" value="$EXP[DS_BadgeHdr2HLI]"/>
-					<param name="two_snd" value="$EXP[DS_BadgeSnd2HLI]"/>
-					<param name="vis_res" value="$EXP[VidInfo_Chip_res]"/>
-					<param name="vis_hdr" value="$EXP[VidInfo_Chip_hdr]"/>
-					<param name="vis_audio" value="$EXP[VidInfo_Chip_audio]"/>
-					<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
-					<param name="vis_stereo" value="$EXP[VidInfo_Chip_stereo]"/>
+				<include content="DS_BadgeRow">
+					<include content="DS_BadgeLine">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="sfx" value="HLI"/>
+						<param name="snd" value="$PARAM[snd]"/>
+						<param name="two_res" value="$EXP[DS_BadgeRes2HLI]"/>
+						<param name="two_hdr" value="$EXP[DS_BadgeHdr2HLI]"/>
+						<param name="two_snd" value="$EXP[DS_BadgeSnd2HLI]"/>
+						<param name="vis_res" value="$EXP[VidInfo_Chip_res]"/>
+						<param name="vis_hdr" value="$EXP[VidInfo_Chip_hdr]"/>
+						<param name="vis_audio" value="$EXP[VidInfo_Chip_audio]"/>
+						<param name="vis_atmos" value="$EXP[VidInfo_HasAtmos]"/>
+						<param name="vis_stereo" value="$EXP[VidInfo_Chip_stereo]"/>
+					</include>
 				</include>
 			</control>
 			<control type="image">
@@ -1068,71 +1075,74 @@
 				<include content="Anim_BadgeEnd">
 					<param name="by" value="$PARAM[end_by]"/>
 				</include>
+				<include condition="$EXP[DS_BadgeText]">DS_BadgeGap</include>
 				<itemgap>$PARAM[hgap]</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible] + $EXP[VidMeta_Has]</visible>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_PMovies]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_PShows]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_PCrew]"/>
-				</include>
-				<include content="DS_PillSlotsB">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="set" value="VidMeta"/>
-					<param name="uo" value="[UPPERCASE]"/>
-					<param name="uc" value="[/UPPERCASE]"/>
-					<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
-					<param name="stars_w" value="$PARAM[stars_w]"/>
-					<param name="stars_h" value="$PARAM[h]"/>
-					<param name="stars_bg" value="32"/>
-					<param name="stars_b" value="9"/>
-					<param name="stars_l" value="$PARAM[stars_l]"/>
-					<param name="stars_iw" value="$PARAM[stars_iw]"/>
-					<param name="stars_ih" value="$PARAM[stars_ih]"/>
-					<param name="stars_top" value="$PARAM[stars_top]"/>
-					<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
-					<param name="vis_age" value="$EXP[VidMeta_Age]"/>
-					<param name="vis_year" value="$EXP[VidMeta_Year]"/>
-					<param name="vis_genre" value="$EXP[VidMeta_Genre]"/>
-					<param name="vis_end" value="$EXP[VidMeta_End]"/>
-					<param name="vis_version" value="$EXP[VidInfo_Chip_version]"/>
-					<param name="vis_set" value="$EXP[VidInfo_Chip_set]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$LOCALIZE[31301][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_EpBelow] + $EXP[ListItemWatched]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$LOCALIZE[31691][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_EpBelow] + !$EXP[ListItemWatched]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$VAR[PL_TotalEpisodes_Episode3][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Episodes] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2]]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Watched] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2] + $EXP[VidMeta_Counts]]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2]]"/>
-					<param name="max" value="360"/>
+				<include content="DS_BadgeRow">
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.movies.cast),, $LOCALIZE[31854]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_PMovies]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.tvshows.cast),, $LOCALIZE[31855]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_PShows]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(numitems.tmdb.crew),, $LOCALIZE[31856]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_PCrew]"/>
+					</include>
+					<include content="DS_PillSlotsB">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="set" value="VidMeta"/>
+						<param name="uo" value="[UPPERCASE]"/>
+						<param name="uc" value="[/UPPERCASE]"/>
+						<param name="vis_stars" value="$EXP[VidMeta_Stars]"/>
+						<param name="stars_w" value="$PARAM[stars_w]"/>
+						<param name="stars_h" value="$PARAM[h]"/>
+						<param name="stars_bg" value="32"/>
+						<param name="stars_b" value="9"/>
+						<param name="stars_l" value="$PARAM[stars_l]"/>
+						<param name="stars_iw" value="$PARAM[stars_iw]"/>
+						<param name="stars_ih" value="$PARAM[stars_ih]"/>
+						<param name="stars_top" value="$PARAM[stars_top]"/>
+						<param name="vis_runtime" value="$EXP[VidMeta_Runtime]"/>
+						<param name="vis_age" value="$EXP[VidMeta_Age]"/>
+						<param name="vis_year" value="$EXP[VidMeta_Year]"/>
+						<param name="vis_genre" value="$EXP[VidMeta_Genre]"/>
+						<param name="vis_end" value="$EXP[VidMeta_End]"/>
+						<param name="vis_version" value="$EXP[VidInfo_Chip_version]"/>
+						<param name="vis_set" value="$EXP[VidInfo_Chip_set]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$LOCALIZE[31301][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_EpBelow] + $EXP[ListItemWatched]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$LOCALIZE[31691][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_EpBelow] + !$EXP[ListItemWatched]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$VAR[PL_TotalEpisodes_Episode3][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Episodes] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2]]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Watched] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2] + $EXP[VidMeta_Counts]]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Studio] + ![$PARAM[showrow2] + $EXP[VidMeta_ShowRow2]]"/>
+						<param name="max" value="360"/>
+					</include>
 				</include>
 			</control>
 			<control type="image">
@@ -1151,35 +1161,38 @@
 				<include content="Anim_BadgeEnd">
 					<param name="by" value="$PARAM[end_by]"/>
 				</include>
+				<include condition="$EXP[DS_BadgeText]">DS_BadgeGap</include>
 				<itemgap>$PARAM[hgap]</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $PARAM[showrow2] + $EXP[VidMeta_ShowRow2]</visible>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Counts]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31691]][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Counts]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$VAR[PL_TotalEpisodes_Episode3][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Episodes] + ![$EXP[VidMeta_Counts]]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio] + ![$EXP[VidMeta_Counts]]"/>
-					<param name="max" value="360"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="$PARAM[size]"/>
-					<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[VidMeta_Studio] + $EXP[VidMeta_Counts]"/>
-					<param name="max" value="174"/>
+				<include content="DS_BadgeRow">
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(WatchedEpisodes),, $LOCALIZE[31543]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Counts]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Property(UnWatchedEpisodes),, $LOCALIZE[31691]][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Counts]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$VAR[PL_TotalEpisodes_Episode3][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Episodes] + ![$EXP[VidMeta_Counts]]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Studio] + ![$EXP[VidMeta_Counts]]"/>
+						<param name="max" value="360"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="$PARAM[size]"/>
+						<param name="label" value="[UPPERCASE]$INFO[ListItem.Studio][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[VidMeta_Studio] + $EXP[VidMeta_Counts]"/>
+						<param name="max" value="174"/>
+					</include>
 				</include>
 			</control>
 		</definition>
@@ -1493,12 +1506,16 @@
 		</definition>
 	</include>
 	<include name="VidInfo_PersonIconBare">
-		<left>-37</left>
-		<include>DS_BadgeBare</include>
+		<left>-46</left>
+		<include>DS_BadgeBareBig</include>
 	</include>
 	<!-- the icon is an item of its own before the badge; hard spaces in the label make room for it -->
 	<include name="VidInfo_PersonIconBadge">
 		<definition>
+			<include content="DS_BadgeRule" condition="$EXP[DS_BadgeText]">
+				<param name="size" value="Big"/>
+				<param name="visible" value="$PARAM[visible]"/>
+			</include>
 			<control type="image">
 				<include condition="$EXP[DS_BadgeText]">DSOSD_PillEndFlag</include>
 				<left>11</left>
@@ -1735,6 +1752,7 @@
 					<orientation>horizontal</orientation>
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
+					<include condition="$EXP[DS_BadgeText]">DS_BadgeGap</include>
 					<itemgap>11</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="VidInfo_PersonIconBadge">
@@ -1757,6 +1775,7 @@
 					<animation effect="slide" start="0,0" end="0,-62" time="0" condition="$EXP[VidInfo_PersonNameShort]">Conditional</animation>
 					<animation effect="slide" start="0,0" end="0,-46" time="0" condition="![$EXP[VidInfo_PersonHasLife]]">Conditional</animation>
 					<visible>$EXP[VidInfo_IsPerson]</visible>
+					<include condition="$EXP[DS_BadgeText]">DS_BadgeGap</include>
 					<itemgap>11</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="DS_BadgeGlass">
@@ -2003,6 +2022,7 @@
 						<width>1680</width>
 						<height>36</height>
 						<orientation>horizontal</orientation>
+						<include condition="$EXP[DS_BadgeText]">DS_BadgeGap</include>
 						<itemgap>11</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<visible>$EXP[VidInfo_HasChips1]</visible>
@@ -2025,6 +2045,7 @@
 						<width>1680</width>
 						<height>36</height>
 						<orientation>horizontal</orientation>
+						<include condition="$EXP[DS_BadgeText]">DS_BadgeGap</include>
 						<itemgap>11</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<visible>$EXP[VidInfo_HasChips2]</visible>
@@ -5064,6 +5085,8 @@
 	<variable name="VidInfo_RVal_imdb">
 		<value condition="$EXP[VidInfo_RHeroList] + !String.IsEmpty(Window(Home).Property(district.rt.imdb_rating))">$INFO[Window(Home).Property(district.rt.imdb_rating)]$VAR[VidInfo_Top250]</value>
 		<value condition="$EXP[VidInfo_ROSDList] + !String.IsEmpty(Container(9102).ListItem.Property(imdb_rating))">$INFO[Container(9102).ListItem.Property(imdb_rating)]$VAR[VidInfo_Top250]</value>
+		<!-- only the Top 250 place is known: the service may still hold another title -->
+		<value condition="!$EXP[VidInfo_RatingsCurrent]">$VAR[VidInfo_Top250]</value>
 		<value>$INFO[Window(Home).Property(TMDbHelper.ListItem.imdb_rating)]$VAR[VidInfo_Top250]</value>
 	</variable>
 	<variable name="VidInfo_RVal_tmdb">
@@ -5174,7 +5197,8 @@
 		<value condition="$EXP[VidInfo_RIs1_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel1">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs1_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage1]</value>
 		<value>$VAR[VidInfo_RValue1]</value>
@@ -5259,7 +5283,8 @@
 		<value condition="$EXP[VidInfo_RIs2_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel2">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs2_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage2]</value>
 		<value>$VAR[VidInfo_RValue2]</value>
@@ -5344,7 +5369,8 @@
 		<value condition="$EXP[VidInfo_RIs3_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel3">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs3_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage3]</value>
 		<value>$VAR[VidInfo_RValue3]</value>
@@ -5429,7 +5455,8 @@
 		<value condition="$EXP[VidInfo_RIs4_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel4">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs4_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage4]</value>
 		<value>$VAR[VidInfo_RValue4]</value>
@@ -5514,7 +5541,8 @@
 		<value condition="$EXP[VidInfo_RIs5_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel5">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs5_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage5]</value>
 		<value>$VAR[VidInfo_RValue5]</value>
@@ -5599,7 +5627,8 @@
 		<value condition="$EXP[VidInfo_RIs6_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel6">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs6_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage6]</value>
 		<value>$VAR[VidInfo_RValue6]</value>
@@ -5684,7 +5713,8 @@
 		<value condition="$EXP[VidInfo_RIs7_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel7">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs7_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage7]</value>
 		<value>$VAR[VidInfo_RValue7]</value>
@@ -5769,7 +5799,8 @@
 		<value condition="$EXP[VidInfo_RIs8_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel8">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs8_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage8]</value>
 		<value>$VAR[VidInfo_RValue8]</value>
@@ -5854,7 +5885,8 @@
 		<value condition="$EXP[VidInfo_RIs9_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel9">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs9_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage9]</value>
 		<value>$VAR[VidInfo_RValue9]</value>
@@ -5939,7 +5971,8 @@
 		<value condition="$EXP[VidInfo_RIs10_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel10">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs10_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage10]</value>
 		<value>$VAR[VidInfo_RValue10]</value>
@@ -6024,7 +6057,8 @@
 		<value condition="$EXP[VidInfo_RIs11_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel11">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs11_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage11]</value>
 		<value>$VAR[VidInfo_RValue11]</value>
@@ -6109,7 +6143,8 @@
 		<value condition="$EXP[VidInfo_RIs12_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel12">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs12_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage12]</value>
 		<value>$VAR[VidInfo_RValue12]</value>
@@ -6194,7 +6229,8 @@
 		<value condition="$EXP[VidInfo_RIs13_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel13">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs13_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage13]</value>
 		<value>$VAR[VidInfo_RValue13]</value>
@@ -6279,7 +6315,8 @@
 		<value condition="$EXP[VidInfo_RIs14_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel14">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs14_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage14]</value>
 		<value>$VAR[VidInfo_RValue14]</value>
@@ -6363,7 +6400,8 @@
 		<value condition="$EXP[VidInfo_RIs15_emmy]">$VAR[VidInfo_RatingDir]emmy.png</value>
 	</variable>
 	<variable name="VidInfo_RLabel15">
-		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_imdb] + !$EXP[VidInfo_Has_imdb]">$INFO[ListItem.Top250,#]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250] + $EXP[VidInfo_RatingsCurrent] + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.top250))">#$INFO[Window(Home).Property(TMDbHelper.ListItem.top250)]</value>
+		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_imdb] + !$EXP[VidInfo_Has_imdb] + $EXP[VidInfo_Has_top250]">$INFO[ListItem.Top250,#]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage] + $EXP[VidInfo_RIs15_tmdb] + $EXP[VidInfo_Has_kodi]">$INFO[ListItem.Rating]</value>
 		<value condition="$EXP[VidInfo_IsInfoPage]">$VAR[VidInfo_RPage15]</value>
 		<value>$VAR[VidInfo_RValue15]</value>
@@ -7513,7 +7551,6 @@
 		<value condition="String.StartsWith(ListItem.Mpaa,Rated 12)">12+</value>
 		<value>$INFO[ListItem.Mpaa]</value>
 	</variable>
-	<expression name="VidInfo_NoVotes">[String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0) | String.IsEqual(Window(Home).Property(TMDbHelper.ListItem.tmdb_rating),0.0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0) | String.IsEqual(Window(Home).Property(district.rt.tmdb_rating),0.0)]</expression>
 	<expression name="VidInfo_InRows">[$EXP[VidInfo_IsPlaying]] | [Skin.HasSetting(district.hero.nobuttons) + !$EXP[VidInfo_IsPerson] + [ControlGroup(9400).HasFocus() | ControlGroup(9300).HasFocus() | ControlGroup(9310).HasFocus()]]</expression>
 	<expression name="VidInfo_BelowFirst">$EXP[VidInfo_Above_cast] | $EXP[VidInfo_Above_crew] | $EXP[VidInfo_Above_set] | $EXP[VidInfo_Above_recs] | $EXP[VidInfo_Above_similar] | $EXP[VidInfo_Above_videos] | $EXP[VidInfo_Above_images] | $EXP[VidInfo_Above_reviews] | $EXP[VidInfo_Above_pmovies] | $EXP[VidInfo_Above_ptv] | $EXP[VidInfo_Above_pcrew]</expression>
 	<!-- the name fits on one line (7701 measures it) -->

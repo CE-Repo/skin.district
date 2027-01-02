@@ -144,13 +144,17 @@
 		<left>0</left>
 	</include>
 	<include name="DSOSD_PillEndBare">
-		<left>-46</left>
-		<include>DS_BadgeBare</include>
+		<left>-56</left>
+		<include>DS_BadgeBareOsd</include>
 	</include>
 	<!-- four fixed spaces keep the text clear of the flag -->
 	<include name="DSOSD_PillEnd">
 		<param name="face"></param>
 		<definition>
+			<include content="DS_BadgeRule" condition="$EXP[DS_BadgeText]">
+				<param name="size" value="$PARAM[face]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+			</include>
 			<control type="image">
 				<include condition="$EXP[DS_BadgeText]">DSOSD_PillEndFlag</include>
 				<left>10</left>
@@ -187,7 +191,7 @@
 		<!-- face: DS_BadgeFace<face>, glass: the same for the stars -->
 		<param name="face"></param>
 		<param name="ink">$VAR[DS_BtnInk]</param>
-		<param name="glass">$VAR[DS_BtnGlassAuto]</param>
+		<param name="glass">$VAR[DS_BadgeFill]</param>
 		<definition>
 			<include content="DS_BadgeGlass">
 				<param name="size" value="$PARAM[face]"/>
@@ -220,6 +224,7 @@
 				<param name="visible" value="$EXP[DSOSD_PC5] + $PARAM[tech]"/>
 			</include>
 			<include content="DS_BadgeStars">
+				<param name="size" value="$PARAM[face]"/>
 				<param name="sk" value="VP"/>
 				<param name="w" value="166"/>
 				<param name="h" value="36"/>
@@ -433,8 +438,7 @@
 		<value condition="$EXP[DSOSD_Buffering]">$LOCALIZE[31016]$INFO[Player.CacheLevel, ,%]</value>
 		<value condition="!String.IsEmpty(Player.SeekNumeric)">$LOCALIZE[31610] $INFO[Player.SeekNumeric]</value>
 		<value condition="$EXP[OSD_HasSkipStep]">$INFO[Player.SeekStepSize]</value>
-		<value condition="Player.Forwarding">$LOCALIZE[31125] $VAR[OSD_Speed]</value>
-		<value condition="Player.Rewinding">$LOCALIZE[31122] $VAR[OSD_Speed]</value>
+		<value condition="Player.Forwarding | Player.Rewinding">$LOCALIZE[31125] $VAR[OSD_Speed]</value>
 		<value condition="Player.Paused">$LOCALIZE[31536]</value>
 	</variable>
 	<!-- in the order of DSOSD_State -->
@@ -899,17 +903,27 @@
 	<expression name="DSOSD_StateNow">$EXP[DSOSD_HasState] + !$EXP[DSOSD_PausedOnly]</expression>
 	<expression name="DSOSD_LeadPlain">$EXP[DSOSD_StateNow] + String.IsEmpty(Player.SeekNumeric) + !$EXP[DSOSD_Buffering]</expression>
 	<expression name="DSOSD_LeadSkip">$EXP[DSOSD_LeadPlain] + $EXP[OSD_HasSkipStep]</expression>
-	<expression name="DSOSD_LeadF">$EXP[DSOSD_LeadPlain] + !$EXP[OSD_HasSkipStep] + Player.Forwarding</expression>
+	<expression name="DSOSD_LeadF">$EXP[DSOSD_LeadPlain] + !$EXP[OSD_HasSkipStep] + [Player.Forwarding | Player.Rewinding]</expression>
 	<expression name="DSOSD_LeadW">$EXP[DSOSD_StateNow] + !$EXP[DSOSD_LeadSkip] + !$EXP[DSOSD_LeadF]</expression>
-	<!-- the larger text (DS_BadgeText) needs wider places: 172, 260, 360 instead of 152, 228, 320. The *_text animations add the difference -->
+	<!-- the larger text (DS_BadgeText) needs wider places: 164, 216, 364 instead of 152, 196, 320. The *_text animations add the difference -->
 	<include name="DSOSD_LeadW_1">
-		<width>172</width>
+		<width>164</width>
 	</include>
 	<include name="DSOSD_LeadW_2">
-		<width>260</width>
+		<width>216</width>
 	</include>
 	<include name="DSOSD_LeadW_3">
-		<width>360</width>
+		<width>364</width>
+	</include>
+	<!-- the text in it: 24 px less, which the line to the next badge needs -->
+	<include name="DSOSD_LeadTextW_1">
+		<width>140</width>
+	</include>
+	<include name="DSOSD_LeadTextW_2">
+		<width>192</width>
+	</include>
+	<include name="DSOSD_LeadTextW_3">
+		<width>340</width>
 	</include>
 	<include name="DSOSD_LeadSolid">
 		<definition>
@@ -920,7 +934,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- as text (DS_BadgeText): at the left edge, or 24 px before the next badge -->
+	<!-- as text (DS_BadgeText): at the left edge, or right before the line to the next badge -->
 	<include name="DSOSD_LeadBare_left">
 		<align>left</align>
 		<textoffsetx>0</textoffsetx>
@@ -930,12 +944,29 @@
 	</include>
 	<include name="DSOSD_LeadBare_right">
 		<align>right</align>
-		<textoffsetx>14</textoffsetx>
+		<textoffsetx>0</textoffsetx>
 		<texturefocus/>
 		<texturenofocus/>
 		<include>DS_BadgeFont</include>
 	</include>
+	<!-- DS_BadgeRule, but it comes and goes with the first badge. more: another one follows -->
+	<include name="DSOSD_LeadRule">
+		<definition>
+			<control type="group">
+				<right>0</right>
+				<top>6</top>
+				<width>8</width>
+				<height>24</height>
+				<visible>$PARAM[more]</visible>
+				<include>DS_BadgeRuleLine</include>
+			</control>
+		</definition>
+	</include>
+	<expression name="DSOSD_AnyTech">$EXP[DSOSD_PC1] | $EXP[DSOSD_PC2] | $EXP[DSOSD_PC3] | $EXP[DSOSD_PC4] | $EXP[DSOSD_PC5]</expression>
+	<!-- without the genre, the end and the chapter, which not every row has -->
+	<expression name="DSOSD_AnyMeta">$EXP[DSOSD_On_stars] | $EXP[DSOSD_On_episode] | $EXP[DSOSD_On_eptitle] | $EXP[DSOSD_On_artist] | $EXP[DSOSD_On_album] | $EXP[DSOSD_PM1] | $EXP[DSOSD_PM2] | $EXP[DSOSD_PM3] | $EXP[DSOSD_PM4] | $EXP[DSOSD_PM5] | $EXP[DSOSD_On_version]</expression>
 	<include name="DSOSD_LeadFace">
+		<param name="more">true</param>
 		<!-- the others overlap with "Paused", so the badge is never quite gone -->
 		<param name="out">200</param>
 		<param name="delay">100</param>
@@ -950,9 +981,12 @@
 				<include content="DSOSD_LeadSolid" condition="!$EXP[DS_BadgeText]">
 					<param name="width" value="$PARAM[width]"/>
 				</include>
+				<include content="DSOSD_LeadRule" condition="$EXP[DS_BadgeText]">
+					<param name="more" value="$PARAM[more]"/>
+				</include>
 				<control type="button">
 					<include condition="$EXP[DS_BadgeText]">DSOSD_LeadBare_$PARAM[side]</include>
-					<include condition="$EXP[DS_BadgeText]">DSOSD_LeadW_$PARAM[size]</include>
+					<include condition="$EXP[DS_BadgeText]">DSOSD_LeadTextW_$PARAM[size]</include>
 					<width>$PARAM[width]</width>
 					<height>36</height>
 					<font>district_caps_22</font>
@@ -971,7 +1005,8 @@
 	</include>
 	<include name="DSOSD_LeadSlot">
 		<param name="a">162</param>
-		<param name="a_text">20</param>
+		<param name="a_text">12</param>
+		<param name="more">true</param>
 		<!-- side: DSOSD_LeadBare_<side> -->
 		<param name="side">left</param>
 		<definition>
@@ -985,6 +1020,7 @@
 				</include>
 				<include content="DSOSD_LeadFace">
 					<param name="side" value="$PARAM[side]"/>
+					<param name="more" value="$PARAM[more]"/>
 					<param name="when" value="$EXP[DSOSD_PausedOnly]"/>
 					<param name="out" value="100"/>
 					<param name="delay" value="180"/>
@@ -997,6 +1033,7 @@
 				<!-- as wide as "Paused": nothing moves between the two -->
 				<include content="DSOSD_LeadFace">
 					<param name="side" value="$PARAM[side]"/>
+					<param name="more" value="$PARAM[more]"/>
 					<param name="when" value="$EXP[DSOSD_LeadSkip]"/>
 					<param name="out" value="100"/>
 					<param name="width" value="152"/>
@@ -1007,8 +1044,9 @@
 				</include>
 				<include content="DSOSD_LeadFace">
 					<param name="side" value="$PARAM[side]"/>
+					<param name="more" value="$PARAM[more]"/>
 					<param name="when" value="$EXP[DSOSD_LeadF]"/>
-					<param name="width" value="228"/>
+					<param name="width" value="196"/>
 					<param name="size" value="2"/>
 					<param name="label" value="$LOCALIZE[31125] $VAR[OSD_Speed]"/>
 					<param name="align" value="center"/>
@@ -1016,6 +1054,7 @@
 				</include>
 				<include content="DSOSD_LeadFace">
 					<param name="side" value="$PARAM[side]"/>
+					<param name="more" value="$PARAM[more]"/>
 					<param name="when" value="$EXP[DSOSD_LeadW]"/>
 					<param name="width" value="320"/>
 					<param name="size" value="3"/>
@@ -1037,7 +1076,7 @@
 			</control>
 			<control type="group">
 				<include condition="$EXP[DS_BadgeText]">DSOSD_LeadW_2</include>
-				<width>228</width>
+				<width>196</width>
 				<height>36</height>
 				<visible>[$PARAM[state]] + $EXP[DSOSD_LeadF]</visible>
 			</control>
@@ -1051,11 +1090,11 @@
 	</include>
 	<include name="Anim_LeadRoom">
 		<param name="a">162</param>
-		<param name="a_text">20</param>
-		<param name="b">76</param>
-		<param name="b_text">12</param>
-		<param name="d">92</param>
-		<param name="d_text">8</param>
+		<param name="a_text">12</param>
+		<param name="b">44</param>
+		<param name="b_text">8</param>
+		<param name="d">124</param>
+		<param name="d_text">24</param>
 		<definition>
 			<animation effect="slide" start="0,0" end="-$PARAM[a],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_HasState]]">Conditional</animation>
 			<animation effect="slide" start="0,0" end="-$PARAM[b],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]]">Conditional</animation>
@@ -1067,14 +1106,14 @@
 	</include>
 	<include name="Anim_LeadStill">
 		<param name="a">162</param>
-		<param name="a_text">20</param>
+		<param name="a_text">12</param>
 		<definition>
 			<animation effect="slide" start="0,0" end="$PARAM[a],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_HasState]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="76,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="92,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="44,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="124,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]]">Conditional</animation>
 			<animation effect="slide" start="0,0" end="$PARAM[a_text],0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_HasState]] + $EXP[DS_BadgeText]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="12,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]] + $EXP[DS_BadgeText]">Conditional</animation>
-			<animation effect="slide" start="0,0" end="8,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]] + $EXP[DS_BadgeText]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="8,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadF] | $EXP[DSOSD_LeadW]] + $EXP[DS_BadgeText]">Conditional</animation>
+			<animation effect="slide" start="0,0" end="24,0" time="300" tween="sine" easing="inout" condition="![$EXP[DSOSD_LeadW]] + $EXP[DS_BadgeText]">Conditional</animation>
 		</definition>
 	</include>
 	<include name="Anim_PausedSoft">
@@ -1119,22 +1158,26 @@
 				<include content="DSOSD_LeadSize" condition="$PARAM[tech] + $PARAM[hide]">
 					<param name="state" value="$PARAM[state]"/>
 				</include>
-				<include content="DSOSD_LeadSlot" condition="$PARAM[tech] + ![$PARAM[hide]]"/>
-				<include content="DSOSD_Pills">
-					<param name="face" value="Osd"/>
-					<param name="ink" value="$VAR[DS_Ink]"/>
-					<param name="glass" value="$VAR[DS_OsdTrack]"/>
-					<param name="tech" value="$PARAM[tech]"/>
-					<param name="cut" value="![$PARAM[hide]] + $EXP[DSOSD_LineCut2]"/>
-					<param name="genre" value="$PARAM[genre]"/>
-					<param name="meta" value="$PARAM[meta]"/>
-					<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
+				<include content="DSOSD_LeadSlot" condition="$PARAM[tech] + ![$PARAM[hide]]">
+					<param name="more" value="$EXP[DSOSD_AnyTech] | [[$PARAM[meta]] + [$EXP[DSOSD_AnyMeta] | [[$PARAM[genre]] + $EXP[DSOSD_On_genre]] | [$EXP[DSOSD_On_end] + !Skin.HasSetting(district.osd.end)] | $EXP[DSOSD_On_chapter]]]"/>
 				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="Osd"/>
-					<param name="ink" value="$VAR[DS_Ink]"/>
-					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="$EXP[DSOSD_On_chapter] + $PARAM[meta] + $PARAM[chapter] + ![![$PARAM[hide]] + $EXP[DSOSD_LineCut]]"/>
+				<include content="DS_BadgeRow">
+					<include content="DSOSD_Pills">
+						<param name="face" value="Osd"/>
+						<param name="ink" value="$VAR[DS_Ink]"/>
+						<param name="glass" value="$VAR[DS_BadgeFillOsd]"/>
+						<param name="tech" value="$PARAM[tech]"/>
+						<param name="cut" value="![$PARAM[hide]] + $EXP[DSOSD_LineCut2]"/>
+						<param name="genre" value="$PARAM[genre]"/>
+						<param name="meta" value="$PARAM[meta]"/>
+						<param name="end" value="!Skin.HasSetting(district.osd.end)"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="Osd"/>
+						<param name="ink" value="$VAR[DS_Ink]"/>
+						<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
+						<param name="visible" value="$EXP[DSOSD_On_chapter] + $PARAM[meta] + $PARAM[chapter] + ![![$PARAM[hide]] + $EXP[DSOSD_LineCut]]"/>
+					</include>
 				</include>
 			</control>
 		</definition>
@@ -1573,7 +1616,7 @@
 								<include content="DSOSD_BadgeLine">
 									<param name="width" value="1536"/>
 									<param name="align" value="right"/>
-									<param name="end_by" value="14"/>
+									<param name="end_by" value="24"/>
 									<param name="tech" value="false"/>
 								</include>
 							</control>
@@ -1582,7 +1625,7 @@
 								<include content="DSOSD_BadgeLine">
 									<param name="width" value="1536"/>
 									<param name="align" value="right"/>
-									<param name="end_by" value="14"/>
+									<param name="end_by" value="24"/>
 									<param name="tech" value="false"/>
 									<param name="genre" value="false"/>
 								</include>
@@ -1940,9 +1983,10 @@
 		<param name="state">false</param>
 		<definition>
 			<control type="grouplist" id="$PARAM[id]">
+				<include condition="$EXP[DS_BadgeText]">DSOSD_MeasureText</include>
 				<left>220</left>
 				<top>882</top>
-				<width>$PARAM[width]</width>
+				<width>1480</width>
 				<height>40</height>
 				<orientation>horizontal</orientation>
 				<animation effect="fade" start="100" end="0" time="0" condition="true">Conditional</animation>
@@ -1954,7 +1998,7 @@
 				<include content="DSOSD_Pills">
 					<param name="face" value="Osd"/>
 					<param name="ink" value="$VAR[DS_Ink]"/>
-					<param name="glass" value="$VAR[DS_OsdTrack]"/>
+					<param name="glass" value="$VAR[DS_BadgeFillOsd]"/>
 					<param name="tech" value="Player.HasVideo"/>
 					<param name="meta" value="Player.HasVideo"/>
 					<param name="names" value="$PARAM[names]"/>
@@ -1971,17 +2015,21 @@
 			</control>
 		</definition>
 	</include>
+	<!-- as text: 24 px more, which the last badge leaves empty (Anim_BadgeEnd), and the wider first badge -->
+	<include name="DSOSD_MeasureText">
+		<width>1504</width>
+	</include>
 	<include name="DSOSD_RowText_left">
 		<left>220</left>
-		<width>1850</width>
+		<width>1878</width>
 	</include>
 	<include name="DSOSD_RowText_center">
-		<left>35</left>
-		<width>1850</width>
+		<left>21</left>
+		<width>1878</width>
 	</include>
 	<include name="DSOSD_RowText_right">
-		<left>-150</left>
-		<width>1850</width>
+		<left>-178</left>
+		<width>1878</width>
 	</include>
 	<!-- a, b, d: how far the list moves for the first badge; *_text: how much more with the larger text -->
 	<include name="DSOSD_BadgeRowList">
@@ -2014,27 +2062,30 @@
 					<param name="d_text" value="$PARAM[d_text]"/>
 				</include>
 				<include content="DSOSD_LeadSlot">
+					<param name="more" value="[Player.HasVideo + [$EXP[DSOSD_AnyTech] | $EXP[DSOSD_AnyMeta] | [[$PARAM[genre]] + [$PARAM[genre_on]]] | [[$PARAM[end]] + $EXP[DSOSD_On_end]]]] | [$PARAM[chapter]]"/>
 					<param name="side" value="$PARAM[side]"/>
 					<param name="a" value="$PARAM[a]"/>
 					<param name="a_text" value="$PARAM[a_text]"/>
 				</include>
-				<include content="DSOSD_Pills">
-					<param name="face" value="Osd"/>
-					<param name="ink" value="$VAR[DS_Ink]"/>
-					<param name="glass" value="$VAR[DS_OsdTrack]"/>
-					<param name="tech" value="Player.HasVideo"/>
-					<param name="meta" value="Player.HasVideo"/>
-					<param name="names" value="$PARAM[names]"/>
-					<param name="genre" value="$PARAM[genre]"/>
-					<param name="end" value="$PARAM[end]"/>
-					<param name="genre_on" value="$PARAM[genre_on]"/>
-					<param name="cut" value="$EXP[DSOSD_RowCut2]"/>
-				</include>
-				<include content="DS_BadgeGlass">
-					<param name="size" value="Osd"/>
-					<param name="ink" value="$VAR[DS_Ink]"/>
-					<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
-					<param name="visible" value="[$PARAM[chapter]] + !$EXP[DSOSD_RowCut]"/>
+				<include content="DS_BadgeRow">
+					<include content="DSOSD_Pills">
+						<param name="face" value="Osd"/>
+						<param name="ink" value="$VAR[DS_Ink]"/>
+						<param name="glass" value="$VAR[DS_BadgeFillOsd]"/>
+						<param name="tech" value="Player.HasVideo"/>
+						<param name="meta" value="Player.HasVideo"/>
+						<param name="names" value="$PARAM[names]"/>
+						<param name="genre" value="$PARAM[genre]"/>
+						<param name="end" value="$PARAM[end]"/>
+						<param name="genre_on" value="$PARAM[genre_on]"/>
+						<param name="cut" value="$EXP[DSOSD_RowCut2]"/>
+					</include>
+					<include content="DS_BadgeGlass">
+						<param name="size" value="Osd"/>
+						<param name="ink" value="$VAR[DS_Ink]"/>
+						<param name="label" value="[UPPERCASE]$LOCALIZE[21396] $VAR[DSOSD_ChapterNo][/UPPERCASE]"/>
+						<param name="visible" value="[$PARAM[chapter]] + !$EXP[DSOSD_RowCut]"/>
+					</include>
 				</include>
 			</control>
 		</definition>
@@ -2050,14 +2101,12 @@
 		<definition>
 			<include content="DSOSD_BadgeMeasure">
 				<param name="id" value="7316"/>
-				<param name="width" value="1480"/>
 				<param name="end" value="$PARAM[end]"/>
 				<param name="genre_on" value="$PARAM[genre_on]"/>
 				<param name="chapter" value="$PARAM[chapter]"/>
 			</include>
 			<include content="DSOSD_BadgeMeasure">
 				<param name="id" value="7317"/>
-				<param name="width" value="1480"/>
 				<param name="names" value="false"/>
 				<param name="genre" value="$PARAM[genre_keep]"/>
 				<param name="end" value="$PARAM[end]"/>
@@ -2066,7 +2115,6 @@
 			</include>
 			<include content="DSOSD_BadgeMeasure">
 				<param name="id" value="7318"/>
-				<param name="width" value="1480"/>
 				<param name="names" value="!Container(7316).HasNext"/>
 				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
 				<param name="end" value="$PARAM[end]"/>
@@ -2076,7 +2124,6 @@
 			</include>
 			<include content="DSOSD_BadgeMeasure">
 				<param name="id" value="7319"/>
-				<param name="width" value="1480"/>
 				<param name="names" value="!Container(7316).HasNext"/>
 				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
 				<param name="end" value="$PARAM[end]"/>
@@ -2089,11 +2136,11 @@
 				<param name="align" value="left"/>
 				<param name="left" value="220"/>
 				<param name="a" value="162"/>
-				<param name="a_text" value="20"/>
-				<param name="b" value="76"/>
-				<param name="b_text" value="12"/>
-				<param name="d" value="92"/>
-				<param name="d_text" value="8"/>
+				<param name="a_text" value="12"/>
+				<param name="b" value="44"/>
+				<param name="b_text" value="8"/>
+				<param name="d" value="124"/>
+				<param name="d_text" value="24"/>
 				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
 				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
 				<param name="end" value="$PARAM[end]"/>
@@ -2103,15 +2150,15 @@
 			<include content="DSOSD_BadgeRowList">
 				<param name="when" value="![String.IsEqual(Skin.String($PARAM[setting]),left) | String.IsEqual(Skin.String($PARAM[setting]),right)]"/>
 				<param name="align" value="center"/>
-				<param name="end_by" value="7"/>
+				<param name="end_by" value="12"/>
 				<param name="side" value="right"/>
 				<param name="left" value="55"/>
 				<param name="a" value="81"/>
-				<param name="a_text" value="10"/>
-				<param name="b" value="38"/>
-				<param name="b_text" value="6"/>
-				<param name="d" value="46"/>
-				<param name="d_text" value="4"/>
+				<param name="a_text" value="6"/>
+				<param name="b" value="22"/>
+				<param name="b_text" value="4"/>
+				<param name="d" value="62"/>
+				<param name="d_text" value="12"/>
 				<param name="genre" value="[$PARAM[genre_keep] | !Container(7316).HasNext]"/>
 				<param name="chapter" value="[$PARAM[chapter]] + !Container(7317).HasNext"/>
 				<param name="end" value="$PARAM[end]"/>
@@ -2121,7 +2168,7 @@
 			<include content="DSOSD_BadgeRowList">
 				<param name="when" value="String.IsEqual(Skin.String($PARAM[setting]),right)"/>
 				<param name="align" value="right"/>
-				<param name="end_by" value="14"/>
+				<param name="end_by" value="24"/>
 				<param name="side" value="right"/>
 				<param name="left" value="-110"/>
 				<param name="a" value="0"/>

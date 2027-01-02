@@ -1101,7 +1101,7 @@
 			<include content="VidInfo_PillRows">
 				<param name="width" value="591"/>
 				<param name="align" value="center"/>
-				<param name="end_by" value="7"/>
+				<param name="end_by" value="8"/>
 				<param name="size" value="Lib"/>
 				<param name="snd" value="SndC"/>
 				<param name="h" value="34"/>
@@ -2508,7 +2508,12 @@
 			<visible>Control.IsVisible(502)</visible>
 			<include>Anim_FadeVisible</include>
 			<include>Home_Background</include>
-			<include>BlurBg_Spot</include>
+			<!-- the picture is moved with the page, as on Home -->
+			<control type="group">
+				<include>DS_SideShift</include>
+				<include>BlurBg_Spot</include>
+				<include condition="$EXP[DS_NavSide]">DS_SideLightFilm</include>
+			</control>
 		</control>
 	</include>
 	<include name="VidView_SpotHero">
@@ -2545,7 +2550,7 @@
 				<param name="none" value="[$EXP[Home_HeroNoRowLI]]"/>
 				<param name="two" value="!$EXP[Home_HeroOneRowLI]"/>
 				<param name="one" value="[$EXP[Home_HeroOneRowLI] + !$EXP[Home_HeroNoRowLI]]"/>
-				<param name="ratings" value="!ListItem(0).IsParentFolder + !Skin.HasSetting(district.home.hideratings) + $EXP[VidInfo_RatingsRow]"/>
+				<param name="ratings" value="!ListItem(0).IsParentFolder + $EXP[VidInfo_RatingsRow]"/>
 			</include>
 		</control>
 	</include>
@@ -2861,14 +2866,18 @@
 	<variable name="VidView_VerSound">
 		<value>$VAR[Home_HeroAudioCodecLI] $VAR[Home_HeroAudioChannelsLI]</value>
 	</variable>
-	<include name="VidView_VerNoBox">
-		<texture/>
+	<include name="VidView_VerBox">
+		<control type="image">
+			<texture border="8" colordiffuse="$VAR[DS_BadgeFill]">district/badge_28.png</texture>
+		</control>
 	</include>
 	<include name="VidView_VerLeft">
 		<align>left</align>
 	</include>
 	<!-- fixed places, so that the versions compare from top to bottom. No DS_Badge: Kodi fills in a button in a list from the focused item -->
 	<include name="VidView_VerBadge">
+		<!-- before: another one stands on its left, so a line goes between them as text -->
+		<param name="before">false</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -2876,10 +2885,11 @@
 				<width>$PARAM[width]</width>
 				<height>34</height>
 				<visible>$PARAM[visible]</visible>
-				<control type="image">
-					<include condition="$EXP[DS_BadgeText]">VidView_VerNoBox</include>
-					<texture border="8" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_28.png</texture>
-				</control>
+				<include content="DS_BadgeRule" condition="$EXP[DS_BadgeText]">
+					<param name="size" value="Lib"/>
+					<param name="visible" value="$PARAM[before]"/>
+				</include>
+				<include condition="!$EXP[DS_BadgeText]">VidView_VerBox</include>
 				<control type="label">
 					<include condition="$EXP[DS_BadgeText]">VidView_VerLeft</include>
 					<align>center</align>
@@ -2987,6 +2997,7 @@
 					<param name="width" value="148"/>
 					<param name="label" value="$VAR[Home_HeroHDRLongLI]"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.VideoResolution)"/>
+					<param name="before" value="true"/>
 				</include>
 				<include content="VidView_VerBadge">
 					<param name="left" value="304"/>
@@ -2994,6 +3005,7 @@
 					<param name="width" value="220"/>
 					<param name="label" value="$VAR[VidView_VerSound]"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.AudioCodec)"/>
+					<param name="before" value="!String.IsEmpty(ListItem.VideoResolution)"/>
 				</include>
 				<include content="VidView_VerBadge">
 					<param name="left" value="532"/>
@@ -3001,6 +3013,7 @@
 					<param name="width" value="172"/>
 					<param name="label" value="$VAR[DS_DurItem]"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Duration) + !ListItem.IsFolder"/>
+					<param name="before" value="!String.IsEmpty(ListItem.VideoResolution) | !String.IsEmpty(ListItem.AudioCodec)"/>
 				</include>
 				<!-- few have these: a row of their own above -->
 				<include content="VidView_VerBadge">
@@ -3023,6 +3036,7 @@
 					<param name="width" value="88"/>
 					<param name="label" value="3D"/>
 					<param name="visible" value="ListItem.IsStereoscopic + [$EXP[VidInfo_IsAtmos]]"/>
+					<param name="before" value="true"/>
 				</include>
 				<control type="group">
 					<right>23</right>
@@ -3158,8 +3172,8 @@
 	<!-- not in the spotlight view, whose picture fills the page -->
 	<include name="VidView_Window">
 		<control type="group">
-			<include>DS_SideShift</include>
 			<include>DS_PlainBackground</include>
+			<include condition="$EXP[DS_NavSide]">DS_SideLightPage</include>
 			<include>VidView_SpotBackground</include>
 		</control>
 		<!-- keep it visible: Kodi does not load hidden containers -->

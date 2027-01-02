@@ -2656,10 +2656,21 @@
 		<value condition="!Skin.HasSetting(district.pill.yearonly) + !String.IsEmpty(VideoPlayer.Premiered)">$INFO[VideoPlayer.Premiered]</value>
 		<value>$INFO[VideoPlayer.Year]</value>
 	</variable>
+	<!-- text: from the first star on, and as much after the last one as after a text (DS_BadgeBare<size>) -->
 	<include name="DS_BadgeStarsBare">
-		<definition>
-			<left>-$PARAM[left]</left>
-		</definition>
+		<left>-10</left>
+		<width>144</width>
+	</include>
+	<include name="DS_BadgeStarsBareBig">
+		<left>-11</left>
+		<width>179</width>
+	</include>
+	<include name="DS_BadgeStarsBareLib">
+		<left>-10</left>
+		<width>163</width>
+	</include>
+	<include name="DS_BadgeStarsBareOsd">
+		<include>DS_BadgeStarsBareBig</include>
 	</include>
 	<include name="DS_BadgeStarsGlass">
 		<definition>
@@ -2672,22 +2683,25 @@
 	</include>
 	<include name="DS_BadgeStars">
 		<param name="sk"></param>
+		<param name="size"></param>
 		<param name="visible">true</param>
 		<param name="w">142</param>
 		<param name="h">28</param>
 		<param name="bg">28</param>
 		<param name="border">8</param>
-		<param name="glass">$VAR[DS_BtnGlassAuto]</param>
+		<param name="glass">$VAR[DS_BadgeFill]</param>
 		<param name="left">10</param>
 		<param name="stars_w">122</param>
 		<param name="stars_h">22</param>
 		<param name="stars_top">3</param>
 		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
+			<include content="DS_BadgeRule" condition="$PARAM[text]">
+				<param name="size" value="$PARAM[size]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+			</include>
 			<control type="group">
-				<include content="DS_BadgeStarsBare" condition="$PARAM[text]">
-					<param name="left" value="$PARAM[left]"/>
-				</include>
+				<include condition="$PARAM[text]">DS_BadgeStarsBare$PARAM[size]</include>
 				<width>$PARAM[w]</width>
 				<height>$PARAM[h]</height>
 				<visible>$PARAM[visible]</visible>
@@ -2831,13 +2845,84 @@
 	<variable name="DS_BadgeSndCBHLI">
 		<value>$VAR[Home_HeroAudioChannelsLI]</value>
 	</variable>
-	<!-- badges as plain text, without their box: the text starts where the box would, and 24 px lie between two of them.
-	Before the other tags, as the first one counts. The list needs usecontrolcoords -->
+	<!-- badges as plain text, without their box: the text starts where the box would, and a line lies between two of them
+	(DS_BadgeRule). Before the other tags, as the first one counts. The list needs usecontrolcoords and an itemgap of 10.
+	<size> as in DS_BadgeFace<size> -->
 	<expression name="DS_BadgeText">Skin.HasSetting(district.badge.text)</expression>
 	<include name="DS_BadgeBare">
-		<left>-14</left>
-		<textoffsetx>14</textoffsetx>
+		<left>-12</left>
+		<textoffsetx>12</textoffsetx>
 		<include>DS_BadgeNoBox</include>
+	</include>
+	<include name="DS_BadgeBareBig">
+		<left>-24</left>
+		<textoffsetx>24</textoffsetx>
+		<include>DS_BadgeNoBox</include>
+	</include>
+	<include name="DS_BadgeBareLib">
+		<left>-16</left>
+		<textoffsetx>16</textoffsetx>
+		<include>DS_BadgeNoBox</include>
+	</include>
+	<include name="DS_BadgeBareOsd">
+		<include>DS_BadgeBareBig</include>
+	</include>
+	<include name="DS_BadgeGap">
+		<itemgap>10</itemgap>
+	</include>
+	<!-- the line before a badge, as between two ratings (VidInfo_RatingSlot). It takes no room in the list: left + width = -itemgap.
+	The left edge of the list cuts off the one before the first badge -->
+	<include name="DS_BadgeRule">
+		<param name="size"></param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<include>DS_BadgeRuleAt$PARAM[size]</include>
+				<visible>$PARAM[visible]</visible>
+				<include>DS_BadgeRuleLine</include>
+			</control>
+		</definition>
+	</include>
+	<include name="DS_BadgeRuleLine">
+		<control type="image">
+			<width>2</width>
+			<texture colordiffuse="$VAR[DS_RatingLine]">common/white.png</texture>
+		</control>
+	</include>
+	<include name="DS_BadgeRuleAt">
+		<left>-12</left>
+		<top>6</top>
+		<width>2</width>
+		<height>16</height>
+	</include>
+	<include name="DS_BadgeRuleAtBig">
+		<left>-18</left>
+		<top>6</top>
+		<width>8</width>
+		<height>24</height>
+	</include>
+	<include name="DS_BadgeRuleAtLib">
+		<left>-14</left>
+		<top>5</top>
+		<width>4</width>
+		<height>24</height>
+	</include>
+	<include name="DS_BadgeRuleAtOsd">
+		<include>DS_BadgeRuleAtBig</include>
+	</include>
+	<!-- badges which do not begin at the left edge of their list (centred, on the right, after another one): a list of their own,
+	whose edge cuts off the first line. It is only as wide as its badges -->
+	<include name="DS_BadgeRow">
+		<definition>
+			<control type="grouplist">
+				<width>3000</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<itemgap>10</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<nested/>
+			</control>
+		</definition>
 	</include>
 	<!-- text is larger than what stands in a box -->
 	<include name="DS_BadgeFont">
@@ -2847,9 +2932,9 @@
 		<texturefocus/>
 		<texturenofocus/>
 	</include>
-	<!-- a badge ends with 14 px of nothing: a centred line goes back by 7, one on the right by 14 -->
+	<!-- a badge ends with 24 px of nothing (Lib: 16): a centred line goes back by half of it, one on the right by all of it -->
 	<include name="Anim_BadgeEnd">
-		<param name="by">14</param>
+		<param name="by">24</param>
 		<definition>
 			<animation effect="slide" start="0,0" end="$PARAM[by],0" time="0" condition="$EXP[DS_BadgeText]">Conditional</animation>
 		</definition>
@@ -2857,28 +2942,28 @@
 	<include name="DS_BadgeFace">
 		<height>28</height>
 		<font>district_caps_16</font>
-		<texturefocus border="8" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_28.png</texturefocus>
-		<texturenofocus border="8" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_28.png</texturenofocus>
+		<texturefocus border="8" colordiffuse="$VAR[DS_BadgeFill]">district/badge_28.png</texturefocus>
+		<texturenofocus border="8" colordiffuse="$VAR[DS_BadgeFill]">district/badge_28.png</texturenofocus>
 	</include>
 	<include name="DS_BadgeFaceBig">
 		<height>36</height>
 		<include condition="$EXP[DS_BadgeText]">DS_BadgeFont</include>
 		<font>district_caps_22</font>
-		<texturefocus border="9" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_32.png</texturefocus>
-		<texturenofocus border="9" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_32.png</texturenofocus>
+		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturefocus>
+		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturenofocus>
 	</include>
 	<include name="DS_BadgeFaceLib">
 		<height>34</height>
 		<font>district_caps_21</font>
-		<texturefocus border="9" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_32.png</texturefocus>
-		<texturenofocus border="9" colordiffuse="$VAR[DS_BtnGlassAuto]">district/badge_32.png</texturenofocus>
+		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturefocus>
+		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFill]">district/badge_32.png</texturenofocus>
 	</include>
 	<include name="DS_BadgeFaceOsd">
 		<height>36</height>
 		<include condition="$EXP[DS_BadgeText]">DS_BadgeFont</include>
 		<font>district_caps_22</font>
-		<texturefocus border="9" colordiffuse="$VAR[DS_OsdTrack]">district/badge_32.png</texturefocus>
-		<texturenofocus border="9" colordiffuse="$VAR[DS_OsdTrack]">district/badge_32.png</texturenofocus>
+		<texturefocus border="9" colordiffuse="$VAR[DS_BadgeFillOsd]">district/badge_32.png</texturefocus>
+		<texturenofocus border="9" colordiffuse="$VAR[DS_BadgeFillOsd]">district/badge_32.png</texturenofocus>
 	</include>
 	<include name="DS_BadgeGlass">
 		<param name="label"></param>
@@ -2889,8 +2974,12 @@
 		<param name="ink">$VAR[DS_BtnInk]</param>
 		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
+			<include content="DS_BadgeRule" condition="$PARAM[text]">
+				<param name="size" value="$PARAM[size]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+			</include>
 			<control type="button">
-				<include condition="$PARAM[text]">DS_BadgeBare</include>
+				<include condition="$PARAM[text]">DS_BadgeBare$PARAM[size]</include>
 				<width max="$PARAM[max]">auto</width>
 				<include>DS_BadgeFace$PARAM[size]</include>
 				<textcolor>$PARAM[ink]</textcolor>
@@ -2936,7 +3025,7 @@
 		<control type="image">
 			<width>46</width>
 			<height>28</height>
-			<colordiffuse>$VAR[DS_BtnGlassAuto]</colordiffuse>
+			<colordiffuse>$VAR[DS_BadgeFill]</colordiffuse>
 			<texture border="8">district/badge_28.png</texture>
 		</control>
 	</include>
@@ -2947,7 +3036,7 @@
 		<control type="image">
 			<width>46</width>
 			<height>36</height>
-			<colordiffuse>$VAR[DS_BtnGlassAuto]</colordiffuse>
+			<colordiffuse>$VAR[DS_BadgeFill]</colordiffuse>
 			<texture border="9">district/badge_32.png</texture>
 		</control>
 	</include>
@@ -2958,7 +3047,7 @@
 		<control type="image">
 			<width>46</width>
 			<height>34</height>
-			<colordiffuse>$VAR[DS_BtnGlassAuto]</colordiffuse>
+			<colordiffuse>$VAR[DS_BadgeFill]</colordiffuse>
 			<texture border="9">district/badge_32.png</texture>
 		</control>
 	</include>
@@ -2969,12 +3058,24 @@
 		<control type="image">
 			<width>46</width>
 			<height>36</height>
-			<colordiffuse>$VAR[DS_OsdTrack]</colordiffuse>
+			<colordiffuse>$VAR[DS_BadgeFillOsd]</colordiffuse>
 			<texture border="9">district/badge_32.png</texture>
 		</control>
 	</include>
 	<include name="DS_BadgeIconBare">
 		<left>-9</left>
+		<width>49</width>
+	</include>
+	<include name="DS_BadgeIconBareBig">
+		<left>-9</left>
+		<width>61</width>
+	</include>
+	<include name="DS_BadgeIconBareLib">
+		<left>-9</left>
+		<width>53</width>
+	</include>
+	<include name="DS_BadgeIconBareOsd">
+		<include>DS_BadgeIconBareBig</include>
 	</include>
 	<include name="DS_BadgeIcon">
 		<param name="icon"></param>
@@ -2983,13 +3084,17 @@
 		<param name="ink">$VAR[DS_BtnInk]</param>
 		<param name="text">$EXP[DS_BadgeText]</param>
 		<definition>
+			<include content="DS_BadgeRule" condition="$PARAM[text]">
+				<param name="size" value="$PARAM[size]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+			</include>
 			<control type="group">
-				<include condition="$PARAM[text]">DS_BadgeIconBare</include>
+				<include condition="$PARAM[text]">DS_BadgeIconBare$PARAM[size]</include>
 				<width>46</width>
 				<include>DS_BadgeIconFace$PARAM[size]</include>
 				<include condition="![$PARAM[text]]">DS_BadgeIconGlass$PARAM[size]</include>
 				<control type="image">
-					<centerleft>50%</centerleft>
+					<left>9</left>
 					<centertop>50%</centertop>
 					<width>28</width>
 					<height>28</height>
@@ -3305,6 +3410,7 @@
 		<param name="vis_stars">false</param>
 		<definition>
 			<include content="DS_BadgeStars">
+				<param name="size" value="Big"/>
 				<param name="sk" value="$PARAM[sfx]"/>
 				<param name="visible" value="$PARAM[vis_stars]"/>
 				<param name="w" value="166"/>
@@ -3385,6 +3491,7 @@
 		<definition>
 			<include content="DS_BadgeStars">
 				<param name="text" value="$PARAM[text]"/>
+				<param name="size" value="$PARAM[size]"/>
 				<param name="sk" value="$PARAM[sk_stars]"/>
 				<param name="w" value="$PARAM[stars_w]"/>
 				<param name="h" value="$PARAM[stars_h]"/>
